@@ -16,31 +16,12 @@ void main() {
   runApp(MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Amplified Todo',
-      home: TodosPage(),
-    );
-  }
+  State<MyApp> createState() => _MyAppState();
 }
 
-class TodosPage extends StatefulWidget {
-  @override
-  _TodosPageState createState() => _TodosPageState();
-}
-
-class _TodosPageState extends State<TodosPage> {
-
-  // subscription of Todo QuerySnapshots - to be initialized at runtime
-  late StreamSubscription<QuerySnapshot<Task>> _subscription;
-
-  // loading ui state - initially set to a loading state
-  bool _isLoading = true;
-
-  // list of Todos - initially empty
-  List<Task> _todos = [];
+class _MyAppState extends State<MyApp> {
 
   // amplify plugins
   final AmplifyDataStore _dataStorePlugin = AmplifyDataStore(modelProvider: ModelProvider.instance);
@@ -64,21 +45,6 @@ class _TodosPageState extends State<TodosPage> {
   Future<void> _initializeApp() async {
     // configure Amplify
     await _configureAmplify();
-
-    // Query and Observe updates to Todo models. DataStore.observeQuery() will
-    // emit an initial QuerySnapshot with a list of Todo models in the local store,
-    // and will emit subsequent snapshots as updates are made
-    //
-    // each time a snapshot is received, the following will happen:
-    // _isLoading is set to false if it is not already false
-    // _todos is set to the value in the latest snapshot
-    _subscription = Amplify.DataStore.observeQuery(Task.classType)
-        .listen((QuerySnapshot<Task> snapshot) {
-      setState(() {
-        if (_isLoading) _isLoading = false;
-        _todos = snapshot.items;
-      });
-    });
   }
 
   Future<void> _configureAmplify() async {
@@ -104,74 +70,116 @@ class _TodosPageState extends State<TodosPage> {
     return Authenticator(
       child: MaterialApp(
         builder: Authenticator.builder(),
-        home: Scaffold(
-          appBar: AppBar(
-            title: Text('My Todo List'),
-          ),
-          body: _isLoading
-              ? Center(child: CircularProgressIndicator())
-              : TodosList(todos: _todos),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => AddTodoForm()),
-              );
-            },
-            tooltip: 'Add Todo',
-            label: Row(
-              children: [Icon(Icons.add), Text('Add todo')],
-            ),
-          ),
-          floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-        ),
+        home: TasksPage(),
       ),
     );
   }
 }
 
-class TodosList extends StatelessWidget {
-  final List<Task> todos;
+class TasksPage extends StatefulWidget {
+  @override
+  _TasksPageState createState() => _TasksPageState();
+}
 
-  TodosList({required this.todos});
+class _TasksPageState extends State<TasksPage> {
+
+  // subscription of Task QuerySnapshots - to be initialized at runtime
+  late StreamSubscription<QuerySnapshot<Task>> _subscription;
+
+  // loading ui state - initially set to a loading state
+  bool _isLoading = true;
+
+  // list of Tasks - initially empty
+  List<Task> _task = [];
+
+  @override
+  void initState() {
+    // Query and Observe updates to Task models. DataStore.observeQuery() will
+    // emit an initial QuerySnapshot with a list of Task models in the local store,
+    // and will emit subsequent snapshots as updates are made
+    //
+    // each time a snapshot is received, the following will happen:
+    // _isLoading is set to false if it is not already false
+    // _task is set to the value in the latest snapshot
+    _subscription = Amplify.DataStore.observeQuery(Task.classType)
+        .listen((QuerySnapshot<Task> snapshot) {
+      setState(() {
+        if (_isLoading) _isLoading = false;
+        _task = snapshot.items;
+      });
+    });
+
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return todos.length >= 1
+    return Scaffold(
+        appBar: AppBar(
+          title: Text('My Task List'),
+        ),
+        body: _isLoading
+            ? Center(child: CircularProgressIndicator())
+            : TasksList(task: _task),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => AddTaskForm()),
+            );
+          },
+          tooltip: 'Add Task',
+          label: Row(
+            children: [Icon(Icons.add), Text('Add todo')],
+          ),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      );
+  }
+}
+
+class TasksList extends StatelessWidget {
+  final List<Task> task;
+
+  TasksList({required this.task});
+
+  @override
+  Widget build(BuildContext context) {
+    return task.length >= 1
         ? ListView(
         padding: EdgeInsets.all(8),
-        children: todos.map((todo) => TodoItem(todo: todo)).toList())
+        children: task.map((todo) => TaskItem(todo: todo)).toList())
         : Center(child: Text('Tap button below to add a todo!'));
   }
 }
 
-class TodoItem extends StatelessWidget {
+class TaskItem extends StatelessWidget {
   final double iconSize = 24.0;
   final Task todo;
 
-  TodoItem({required this.todo});
+  TaskItem({required this.todo});
 
-  void _deleteTodo(BuildContext context) async {
+  void _deleteTask(BuildContext context) async {
     try {
       // to delete data from DataStore, we pass the model instance to
       // Amplify.DataStore.delete()
       await Amplify.DataStore.delete(todo);
     } catch (e) {
-      print('An error occurred while deleting Todo: $e');
+      print('An error occurred while deleting Task: $e');
     }
   }
 
   Future<void> _toggleIsComplete() async {
 
-    // copy the Todo we wish to update, but with updated properties
-    Task updatedTodo = todo.copyWith(completed: !todo.completed);
+    // copy the Task we wish to update, but with updated properties
+    Task updatedTask = todo.copyWith(completed: !todo.completed);
     try {
 
       // to update data in DataStore, we again pass an instance of a model to
       // Amplify.DataStore.save()
-      await Amplify.DataStore.save(updatedTodo);
+      await Amplify.DataStore.save(updatedTask);
     } catch (e) {
-      print('An error occurred while saving Todo: $e');
+      print('An error occurred while saving Task: $e');
     }
   }
 
@@ -183,7 +191,7 @@ class TodoItem extends StatelessWidget {
           _toggleIsComplete();
         },
         onLongPress: () {
-          _deleteTodo(context);
+          _deleteTask(context);
         },
         child: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -211,24 +219,24 @@ class TodoItem extends StatelessWidget {
   }
 }
 
-class AddTodoForm extends StatefulWidget {
+class AddTaskForm extends StatefulWidget {
   @override
-  _AddTodoFormState createState() => _AddTodoFormState();
+  _AddTaskFormState createState() => _AddTaskFormState();
 }
 
-class _AddTodoFormState extends State<AddTodoForm> {
+class _AddTaskFormState extends State<AddTaskForm> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
 
-  Future<void> _saveTodo() async {
+  Future<void> _saveTask() async {
 
     // get the current text field contents
     String name = _nameController.text;
     String description = _descriptionController.text;
 
-    // create a new Todo from the form values
-    // `isComplete` is also required, but should start false in a new Todo
-    Task newTodo = Task(
+    // create a new Task from the form values
+    // `isComplete` is also required, but should start false in a new Task
+    Task newTask = Task(
         name: name,
         description: description.isNotEmpty ? description : null,
         completed: false);
@@ -236,12 +244,12 @@ class _AddTodoFormState extends State<AddTodoForm> {
     try {
       // to write data to DataStore, we simply pass an instance of a model to
       // Amplify.DataStore.save()
-      await Amplify.DataStore.save(newTodo);
+      await Amplify.DataStore.save(newTask);
 
-      // after creating a new Todo, close the form
+      // after creating a new Task, close the form
       Navigator.of(context).pop();
     } catch (e) {
-      print('An error occurred while saving Todo: $e');
+      print('An error occurred while saving Task: $e');
     }
   }
 
@@ -249,7 +257,7 @@ class _AddTodoFormState extends State<AddTodoForm> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Add Todo'),
+        title: Text('Add Task'),
       ),
       body: Container(
         padding: EdgeInsets.all(8.0),
@@ -264,7 +272,7 @@ class _AddTodoFormState extends State<AddTodoForm> {
                   controller: _descriptionController,
                   decoration:
                   InputDecoration(filled: true, labelText: 'Description')),
-              ElevatedButton(onPressed: _saveTodo, child: Text('Save'))
+              ElevatedButton(onPressed: _saveTask, child: Text('Save'))
             ],
           ),
         ),
