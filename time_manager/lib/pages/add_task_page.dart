@@ -1,7 +1,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 
-import 'models/ModelProvider.dart';
+import '../models/ModelProvider.dart';
 
 class AddTaskPage extends StatefulWidget {
   @override
@@ -13,17 +13,13 @@ class _AddTaskPageState extends State<AddTaskPage> {
   final _descriptionController = TextEditingController();
 
   Future<void> _saveTask() async {
-
     // get the current text field contents
     String name = _nameController.text;
     String description = _descriptionController.text;
 
     // create a new Task from the form values
     // `isComplete` is also required, but should start false in a new Task
-    Task newTask = Task(
-        name: name,
-        description: description.isNotEmpty ? description : null,
-        completed: false);
+    Task newTask = Task(name: name, description: description.isNotEmpty ? description : null, completed: false);
 
     try {
       // to write data to DataStore, we simply pass an instance of a model to
@@ -49,13 +45,8 @@ class _AddTaskPageState extends State<AddTaskPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
-                  controller: _nameController,
-                  decoration: InputDecoration(filled: true, labelText: 'Name')),
-              TextFormField(
-                  controller: _descriptionController,
-                  decoration:
-                  InputDecoration(filled: true, labelText: 'Description')),
+              TextFormField(controller: _nameController, decoration: InputDecoration(filled: true, labelText: 'Name')),
+              TextFormField(controller: _descriptionController, decoration: InputDecoration(filled: true, labelText: 'Description')),
               ElevatedButton(onPressed: _saveTask, child: Text('Save'))
             ],
           ),

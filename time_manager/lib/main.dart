@@ -1,12 +1,14 @@
 // flutter and ui libraries
 import 'package:flutter/material.dart';
+
 // amplify packages we will need to use
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_api/amplify_api.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_authenticator/amplify_authenticator.dart';
-import 'package:time_manager/task_explorer.dart';
+import 'package:time_manager/pages/task_explorer_page.dart';
+
 // amplify configuration and models that should have been generated for you
 import 'amplifyconfiguration.dart';
 import 'models/ModelProvider.dart';
@@ -21,7 +23,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-
   // amplify plugins
   final AmplifyDataStore _dataStorePlugin = AmplifyDataStore(modelProvider: ModelProvider.instance);
   final AmplifyAPI _apiPlugin = AmplifyAPI();
@@ -48,7 +49,6 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> _configureAmplify() async {
     try {
-
       // add Amplify plugins
       await Amplify.addPlugins([_dataStorePlugin, _apiPlugin, _authPlugin]);
 
@@ -57,7 +57,6 @@ class _MyAppState extends State<MyApp> {
       // During hot reload, depending on how and when you are calling Amplify.configure, you may wish to check whether or not Amplify has already been configured using Amplify.isConfigured because it should not be configured more than once.
       await Amplify.configure(amplifyconfig);
     } catch (e) {
-
       // error handling can be improved for sure!
       // but this will be sufficient for the purposes of this tutorial
       print('An error occurred while configuring Amplify: $e');
@@ -69,16 +68,18 @@ class _MyAppState extends State<MyApp> {
     return Authenticator(
       child: MaterialApp(
         builder: Authenticator.builder(),
-        home: TaskExplorer(),
+        home: TaskExplorerPage(),
       ),
     );
   }
 }
 
 
-/*import 'package:flutter/material.dart';
+/*  // OLD TRY AT PAGE ROUTING WITH NAMED ROUTES // */ /*
+
+import 'package:flutter/material.dart';
 import 'package:time_manager/auth_page.dart';
-import 'package:time_manager/task_explorer.dart';
+import 'package:time_manager/task_explorer_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -99,4 +100,5 @@ class MyApp extends StatelessWidget {
       },
     );
   }
-}*/
+}
+*/

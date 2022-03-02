@@ -3,22 +3,20 @@ import 'dart:async';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/add_task_page.dart';
+import 'package:time_manager/pages/add_task_page.dart';
 import 'package:time_manager/main.dart';
-import 'package:time_manager/tasks_list.dart';
+import 'package:time_manager/widgets/tasks_list.dart';
 
 // amplify configuration and models that should have been generated for you
-import 'amplifyconfiguration.dart';
-import 'models/ModelProvider.dart';
+import '../amplifyconfiguration.dart';
+import '../models/ModelProvider.dart';
 
-
-class TaskExplorer extends StatefulWidget {
+class TaskExplorerPage extends StatefulWidget {
   @override
-  _TaskExplorerState createState() => _TaskExplorerState();
+  _TaskExplorerPageState createState() => _TaskExplorerPageState();
 }
 
-class _TaskExplorerState extends State<TaskExplorer> {
-
+class _TaskExplorerPageState extends State<TaskExplorerPage> {
   // subscription of Task QuerySnapshots - to be initialized at runtime
   late StreamSubscription<QuerySnapshot<Task>> _subscription;
 
@@ -37,8 +35,7 @@ class _TaskExplorerState extends State<TaskExplorer> {
     // each time a snapshot is received, the following will happen:
     // _isLoading is set to false if it is not already false
     // _task is set to the value in the latest snapshot
-    _subscription = Amplify.DataStore.observeQuery(Task.classType)
-        .listen((QuerySnapshot<Task> snapshot) {
+    _subscription = Amplify.DataStore.observeQuery(Task.classType).listen((QuerySnapshot<Task> snapshot) {
       setState(() {
         if (_isLoading) _isLoading = false;
         _task = snapshot.items;
@@ -52,21 +49,16 @@ class _TaskExplorerState extends State<TaskExplorer> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('My Task List'),
+        title: const Text('Tasks explorer'),
       ),
-      body: _isLoading
-          ? Center(child: CircularProgressIndicator())
-          : TasksList(task: _task),
+      body: _isLoading ? const Center(child: CircularProgressIndicator()) : TasksList(task: _task),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => AddTaskPage()),
-          );
+          Navigator.push(context, MaterialPageRoute(builder: (context) => AddTaskPage()));
         },
-        tooltip: 'Add Task',
+        tooltip: 'Open the page to create a new task',
         label: Row(
-          children: [Icon(Icons.add), Text('Add todo')],
+          children: const [Icon(Icons.add), Text('Add task')],
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
