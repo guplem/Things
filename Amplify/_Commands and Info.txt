@@ -11,5 +11,6 @@ Run 'amplify pull' to sync future upstream changes.
 
 
 User Pool Domain / Hosted UI Endpoint: https://timemanager5c3c9872-5c3c9872-staging.auth.eu-central-1.amazoncognito.com/
-Test Your Hosted UI Endpoint: https://timemanager5c3c9872-5c3c9872-staging.auth.eu-central-1.amazoncognito.com/login?response_type=code&client_id=2j16mpniasush7h1g5868igss9&redirect_uri=TimeManager://
+
+Test Your Hosted UI Endpoint: https://timemanager5c3c9872-5c3c9872-staging.auth.eu-central-1.amazoncognito.com/login?response_type=code&client_id=2j16mpniasush7h1g5868igss9&redirect_uri=timemanager://
 
