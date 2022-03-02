@@ -1,0 +1,20 @@
+{
+  "staging": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-timemanager-staging-95414-authRole",
+      "UnauthRoleArn": "arn:aws:iam::609600090524:role/amplify-timemanager-staging-95414-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::609600090524:role/amplify-timemanager-staging-95414-authRole",
+      "Region": "eu-central-1",
+      "DeploymentBucketName": "amplify-timemanager-staging-95414-deployment",
+      "UnauthRoleName": "amplify-timemanager-staging-95414-unauthRole",
+      "StackName": "amplify-timemanager-staging-95414",
+      "StackId": "arn:aws:cloudformation:eu-central-1:609600090524:stack/amplify-timemanager-staging-95414/b7e91c10-9a0e-11ec-ac26-06cb3db620fe",
+      "AmplifyAppId": "dnz7d3km8a1gi"
+    },
+    "categories": {
+      "auth": {
+        "TimeManager": {}
+      }
+    }
+  }
+}

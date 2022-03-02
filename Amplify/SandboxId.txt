@@ -1,3 +1,0 @@
-SandboxID: d9af1a54-d06c-4894-b9fc-f4776e5555d6
-
-COMMAND TO PULL: amplify pull --sandboxId d9af1a54-d06c-4894-b9fc-f4776e5555d6

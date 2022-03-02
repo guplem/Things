@@ -1,0 +1,6 @@
+SandboxID: d9af1a54-d06c-4894-b9fc-f4776e5555d6
+
+COMMAND TO PULL: amplify pull --sandboxId d9af1a54-d06c-4894-b9fc-f4776e5555d6
+
+I do believe that it is not necessary to do the full command. THis appeared in the console after pulling the authentication update:
+Run 'amplify pull' to sync future upstream changes.

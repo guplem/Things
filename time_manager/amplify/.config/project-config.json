@@ -1,10 +1,10 @@
 {
-  "projectName": "time_manager",
-  "version": "2.0",
-  "frontend": "flutter",
   "providers": [
     "awscloudformation"
   ],
+  "projectName": "TimeManager",
+  "version": "3.1",
+  "frontend": "flutter",
   "flutter": {
     "config": {
       "ResDir": "./lib/"
