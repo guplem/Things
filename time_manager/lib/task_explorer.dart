@@ -1,10 +1,75 @@
+// dart async library we will refer to when setting up real time updates
+import 'dart:async';
+import 'package:amplify_datastore/amplify_datastore.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/add_task_page.dart';
+import 'package:time_manager/main.dart';
+import 'package:time_manager/tasks_list.dart';
 
-class TaskExplorer extends StatelessWidget {
-  const TaskExplorer({Key? key}) : super(key: key);
+// amplify configuration and models that should have been generated for you
+import 'amplifyconfiguration.dart';
+import 'models/ModelProvider.dart';
+
+
+class TaskExplorer extends StatefulWidget {
+  @override
+  _TaskExplorerState createState() => _TaskExplorerState();
+}
+
+class _TaskExplorerState extends State<TaskExplorer> {
+
+  // subscription of Task QuerySnapshots - to be initialized at runtime
+  late StreamSubscription<QuerySnapshot<Task>> _subscription;
+
+  // loading ui state - initially set to a loading state
+  bool _isLoading = true;
+
+  // list of Tasks - initially empty
+  List<Task> _task = [];
+
+  @override
+  void initState() {
+    // Query and Observe updates to Task models. DataStore.observeQuery() will
+    // emit an initial QuerySnapshot with a list of Task models in the local store,
+    // and will emit subsequent snapshots as updates are made
+    //
+    // each time a snapshot is received, the following will happen:
+    // _isLoading is set to false if it is not already false
+    // _task is set to the value in the latest snapshot
+    _subscription = Amplify.DataStore.observeQuery(Task.classType)
+        .listen((QuerySnapshot<Task> snapshot) {
+      setState(() {
+        if (_isLoading) _isLoading = false;
+        _task = snapshot.items;
+      });
+    });
+
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: Center(child: TextButton(child: const Text("TASK EXPLORER"), onPressed: () => Navigator.pushNamed(context, '/auth') ),));
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('My Task List'),
+      ),
+      body: _isLoading
+          ? Center(child: CircularProgressIndicator())
+          : TasksList(task: _task),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => AddTaskPage()),
+          );
+        },
+        tooltip: 'Add Task',
+        label: Row(
+          children: [Icon(Icons.add), Text('Add todo')],
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+    );
   }
 }
