@@ -4,3 +4,12 @@ COMMAND TO PULL: amplify pull --sandboxId d9af1a54-d06c-4894-b9fc-f4776e5555d6
 
 I do believe that it is not necessary to do the full command. THis appeared in the console after pulling the authentication update:
 Run 'amplify pull' to sync future upstream changes.
+
+
+
+
+
+
+User Pool Domain / Hosted UI Endpoint: https://timemanager5c3c9872-5c3c9872-staging.auth.eu-central-1.amazoncognito.com/
+Test Your Hosted UI Endpoint: https://timemanager5c3c9872-5c3c9872-staging.auth.eu-central-1.amazoncognito.com/login?response_type=code&client_id=2j16mpniasush7h1g5868igss9&redirect_uri=TimeManager://
+
