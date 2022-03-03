@@ -1,6 +1,8 @@
+import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/managers/tasks_manager.dart';
 import 'package:time_manager/models/Task.dart';
+import 'package:time_manager/poy/debug.dart';
 
 class FeaturedTask extends StatefulWidget {
   Task task;
@@ -12,6 +14,8 @@ class FeaturedTask extends StatefulWidget {
 }
 
 class _FeaturedTaskState extends State<FeaturedTask> {
+  bool paused = false;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -21,32 +25,66 @@ class _FeaturedTaskState extends State<FeaturedTask> {
         children: [
           Text(
             widget.task.name,
-            style: Theme.of(context).textTheme.headline2?.copyWith(color: widget.task.isCurrentlyActiveTask()? Colors.green : Theme.of(context).highlightColor),
+            style: Theme.of(context)
+                .textTheme
+                .headline2
+                ?.copyWith(color: widget.task.isCurrentlyActiveTask() ? (paused ? Colors.red : Colors.green) : Theme.of(context).highlightColor),
           ),
           const SizedBox(height: 30),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (!widget.task.isCurrentlyActiveTask()) IconButton(
-                iconSize: 50,
-                onPressed: () {},
-                icon: const Icon(Icons.cancel_outlined),
-              ),
-              if (!widget.task.isCurrentlyActiveTask()) const SizedBox(width: 70),
-              if (!widget.task.isCurrentlyActiveTask()) IconButton(
-                iconSize: 50,
-                onPressed: () => setState(() {
-                  TaskManager.currentlyActiveTask = widget.task;
-                }),
-                icon: const Icon(Icons.whatshot_sharp),
-              ),
-              if (widget.task.isCurrentlyActiveTask()) IconButton(
-                iconSize: 50,
-                onPressed: () => setState(() {
-                  TaskManager.currentlyActiveTask = null;
-                }),
-                icon: const Icon(Icons.pause),
-              )
+              if (!widget.task.isCurrentlyActiveTask())
+                IconButton(
+                  icon: const Icon(Icons.cancel_outlined),
+                  onPressed: () {},
+                  iconSize: 50,
+                ),
+              if (widget.task.isCurrentlyActiveTask() && paused)
+                IconButton(
+                  icon: const Icon(Icons.stop),
+                  onPressed: () => setState(() {
+                    TasksManager.currentlyActiveTask = null;
+                  }),
+                  iconSize: 50,
+                ),
+              if (widget.task.isCurrentlyActiveTask() && !paused)
+                IconButton(
+                  icon: const Icon(Icons.done),
+                  onPressed: () async {
+                    setState(() {
+                      widget.task.setIsComplete(true);
+                      TasksManager.currentlyActiveTask = null;
+                    });
+                  },
+                  iconSize: 50,
+                ),
+              const SizedBox(width: 25),
+              if (widget.task.isCurrentlyActiveTask() && !paused)
+                IconButton(
+                  icon: const Icon(Icons.pause),
+                  onPressed: () => setState(() {
+                    paused = true;
+                  }),
+                  iconSize: 50,
+                ),
+              if (!widget.task.isCurrentlyActiveTask())
+                IconButton(
+                  icon: const Icon(Icons.whatshot_sharp),
+                  onPressed: () => setState(() {
+                    TasksManager.currentlyActiveTask = widget.task;
+                    paused = false;
+                  }),
+                  iconSize: 50,
+                ),
+              if (widget.task.isCurrentlyActiveTask() && paused)
+                IconButton(
+                  icon: const Icon(Icons.play_arrow),
+                  onPressed: () => setState(() {
+                    paused = false;
+                  }),
+                  iconSize: 50,
+                ),
             ],
           )
         ],
