@@ -1,5 +1,6 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/poy/flutter_shortcuts.dart';
 
 import '../models/ModelProvider.dart';
 
@@ -39,7 +40,7 @@ class TaskCard extends StatelessWidget {
           _toggleIsComplete();
         },
         onLongPress: () {
-          _deleteTask(context);
+          FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${todo.name}"?', actions: {"Cancel" : null, "Ok": () => _deleteTask(context)});
         },
         child: Padding(
           padding: const EdgeInsets.all(8.0),
