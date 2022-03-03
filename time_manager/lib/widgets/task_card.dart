@@ -1,34 +1,23 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/managers/tasks_manager.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 
 import '../models/ModelProvider.dart';
 
 class TaskCard extends StatelessWidget {
   final double iconSize = 24.0;
-  final Task todo;
+  final Task task;
 
-  TaskCard({required this.todo});
+  TaskCard({required this.task});
 
   void _deleteTask(BuildContext context) async {
     try {
       // to delete data from DataStore, we pass the model instance to
       // Amplify.DataStore.delete()
-      await Amplify.DataStore.delete(todo);
+      await Amplify.DataStore.delete(task);
     } catch (e) {
       print('An error occurred while deleting Task: $e');
-    }
-  }
-
-  Future<void> _toggleIsComplete() async {
-    // copy the Task we wish to update, but with updated properties
-    Task updatedTask = todo.copyWith(completed: !todo.completed);
-    try {
-      // to update data in DataStore, we again pass an instance of a model to
-      // Amplify.DataStore.save()
-      await Amplify.DataStore.save(updatedTask);
-    } catch (e) {
-      print('An error occurred while saving Task: $e');
     }
   }
 
@@ -36,11 +25,11 @@ class TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: InkWell(
-        onTap: () {
-          _toggleIsComplete();
+        onTap: () async {
+          await task.setIsComplete(!task.completed);
         },
         onLongPress: () {
-          FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${todo.name}"?', actions: {"Cancel" : null, "Ok": () => _deleteTask(context)});
+          FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${task.name}"?', actions: {"Cancel" : null, "Ok": () => _deleteTask(context)});
         },
         child: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -49,14 +38,14 @@ class TaskCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(todo.name, style: Theme.of(context).textTheme.headline6),
+                  Text(task.name, style: Theme.of(context).textTheme.headline6),
                   const SizedBox(height: 5),
-                  Text(todo.description ?? 'No description'),
+                  Text(task.description ?? 'No description'),
                 ],
               ),
             ),
             const SizedBox(width: 5),
-            Icon(todo.completed ? Icons.check_box : Icons.check_box_outline_blank, size: iconSize),
+            Icon(task.completed ? Icons.check_box : Icons.check_box_outline_blank, size: iconSize),
           ]),
         ),
       ),
