@@ -8,6 +8,7 @@ import 'package:amplify_api/amplify_api.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_authenticator/amplify_authenticator.dart';
 import 'package:time_manager/pages/task_explorer_page.dart';
+import 'package:time_manager/utils.dart';
 
 // amplify configuration and models that should have been generated for you
 import 'amplifyconfiguration.dart';
@@ -68,12 +69,21 @@ class _MyAppState extends State<MyApp> {
     return Authenticator(
       child: MaterialApp(
         builder: Authenticator.builder(),
-        home: TaskExplorerPage(),
+        home: FutureBuilder<AuthUser>(
+            future: Amplify.Auth.getCurrentUser(),
+            builder: (context, snapshot) {
+              if (snapshot.data == null) {
+                // TODO: Probably it is not necessary to show a CircularProgressIndicator. A SizedBox.shrink might be enough
+                return const Center(child: CircularProgressIndicator(color: Colors.green,));
+              } else {
+                Utils.userId = snapshot.data!.userId;
+                return TaskExplorerPage();
+              }
+            }),
       ),
     );
   }
 }
-
 
 /*  // OLD TRY AT PAGE ROUTING WITH NAMED ROUTES // */ /*
 

@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+
+class FlutterShortcuts {
+  static pushPage(BuildContext context, Widget pageToOpen, {bool fadeAnimation = false}) async {
+    if (!fadeAnimation) {
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) {
+        return pageToOpen;
+      }));
+    } else {
+      Navigator.push(
+        context,
+        PageRouteBuilder(
+          pageBuilder: (_, animation, __) => FadeTransition(
+            opacity: animation,
+            child: pageToOpen,
+          ),
+        ),
+      );
+    }
+  }
+
+  static pushAndRemoveAllPrevious(BuildContext context, Widget pageToOpen) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => pageToOpen),
+          (Route<dynamic> route) => false,
+    );
+  }
+
+  static void pop(BuildContext context, {int times = 1}) {
+    for (var i = 0; i < times; i++) {
+      Navigator.pop(
+        context,
+            (Route<dynamic> route) => false,
+      );
+    }
+  }
+
+  static void showAlertDialog(BuildContext context, String message, {double borderRadius = 20, String title = "", required Map<String, VoidCallback?> actions}) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: title == "" ? const SizedBox.shrink() : Text(title),
+          content: Text(message),
+          actions: [
+            ...actions.entries.map((e) {
+              return TextButton(
+                child: Text(e.key),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  if (e.value != null) {
+                    e.value!();
+                  }
+                },
+              );
+            })
+          ],
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(borderRadius)),
+        );
+      },
+    );
+  }
+}
