@@ -1,7 +1,7 @@
 import 'package:time_manager/models/Task.dart';
 
 class TaskManager {
-  static Task? currentlyActiveTask;
+  static Task? currentlyActiveTask = null;
 }
 
 extension TaskExtension on Task {
