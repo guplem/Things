@@ -60,21 +60,17 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
           IconButton(
             icon: const Icon(Icons.sync),
             tooltip: 'Clear local data',
-            onPressed: () async {
-              await Amplify.DataStore.clear();
+            onPressed: () {
+              setState(() {
+                Amplify.DataStore.clear();
+              });
             },
           ),
           /* // TODO: Logout
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Clear local data',
-            onPressed: () async {
-              try {
-                await Amplify.Auth.signOut();
-              } on AuthException catch (e) {
-                Debug.logError(e.message);
-              }
-            },
+            onPressed: () { },
           )
           */
         ],
