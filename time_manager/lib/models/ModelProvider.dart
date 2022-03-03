@@ -26,7 +26,7 @@ export 'Task.dart';
 
 class ModelProvider implements ModelProviderInterface {
   @override
-  String version = "97be7a53ac8ccc69e6102b6c6dc4743b";
+  String version = "e80d71c477c9b3a62f57f0f05ed7aef3";
   @override
   List<ModelSchema> modelSchemas = [Task.schema];
   static final ModelProvider _instance = ModelProvider();

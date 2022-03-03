@@ -29,8 +29,9 @@ class Task extends Model {
   static const classType = const _TaskModelType();
   final String id;
   final String? _name;
-  final String? _description;
   final bool? _completed;
+  final String? _description;
+  final String? _creator;
   final TemporalDateTime? _createdAt;
   final TemporalDateTime? _updatedAt;
 
@@ -55,10 +56,6 @@ class Task extends Model {
     }
   }
   
-  String? get description {
-    return _description;
-  }
-  
   bool get completed {
     try {
       return _completed!;
@@ -72,6 +69,14 @@ class Task extends Model {
     }
   }
   
+  String? get description {
+    return _description;
+  }
+  
+  String? get creator {
+    return _creator;
+  }
+  
   TemporalDateTime? get createdAt {
     return _createdAt;
   }
@@ -80,14 +85,15 @@ class Task extends Model {
     return _updatedAt;
   }
   
-  const Task._internal({required this.id, required name, description, required completed, createdAt, updatedAt}): _name = name, _description = description, _completed = completed, _createdAt = createdAt, _updatedAt = updatedAt;
+  const Task._internal({required this.id, required name, required completed, description, creator, createdAt, updatedAt}): _name = name, _completed = completed, _description = description, _creator = creator, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory Task({String? id, required String name, String? description, required bool completed}) {
+  factory Task({String? id, required String name, required bool completed, String? description, String? creator}) {
     return Task._internal(
       id: id == null ? UUID.getUUID() : id,
       name: name,
+      completed: completed,
       description: description,
-      completed: completed);
+      creator: creator);
   }
   
   bool equals(Object other) {
@@ -100,8 +106,9 @@ class Task extends Model {
     return other is Task &&
       id == other.id &&
       _name == other._name &&
+      _completed == other._completed &&
       _description == other._description &&
-      _completed == other._completed;
+      _creator == other._creator;
   }
   
   @override
@@ -114,8 +121,9 @@ class Task extends Model {
     buffer.write("Task {");
     buffer.write("id=" + "$id" + ", ");
     buffer.write("name=" + "$_name" + ", ");
-    buffer.write("description=" + "$_description" + ", ");
     buffer.write("completed=" + (_completed != null ? _completed!.toString() : "null") + ", ");
+    buffer.write("description=" + "$_description" + ", ");
+    buffer.write("creator=" + "$_creator" + ", ");
     buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
     buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
     buffer.write("}");
@@ -123,30 +131,33 @@ class Task extends Model {
     return buffer.toString();
   }
   
-  Task copyWith({String? id, String? name, String? description, bool? completed}) {
+  Task copyWith({String? id, String? name, bool? completed, String? description, String? creator}) {
     return Task._internal(
       id: id ?? this.id,
       name: name ?? this.name,
+      completed: completed ?? this.completed,
       description: description ?? this.description,
-      completed: completed ?? this.completed);
+      creator: creator ?? this.creator);
   }
   
   Task.fromJson(Map<String, dynamic> json)  
     : id = json['id'],
       _name = json['name'],
-      _description = json['description'],
       _completed = json['completed'],
+      _description = json['description'],
+      _creator = json['creator'],
       _createdAt = json['createdAt'] != null ? TemporalDateTime.fromString(json['createdAt']) : null,
       _updatedAt = json['updatedAt'] != null ? TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'name': _name, 'description': _description, 'completed': _completed, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'name': _name, 'completed': _completed, 'description': _description, 'creator': _creator, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
 
   static final QueryField ID = QueryField(fieldName: "task.id");
   static final QueryField NAME = QueryField(fieldName: "name");
-  static final QueryField DESCRIPTION = QueryField(fieldName: "description");
   static final QueryField COMPLETED = QueryField(fieldName: "completed");
+  static final QueryField DESCRIPTION = QueryField(fieldName: "description");
+  static final QueryField CREATOR = QueryField(fieldName: "creator");
   static var schema = Model.defineSchema(define: (ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "Task";
     modelSchemaDefinition.pluralName = "Tasks";
@@ -171,15 +182,21 @@ class Task extends Model {
     ));
     
     modelSchemaDefinition.addField(ModelFieldDefinition.field(
+      key: Task.COMPLETED,
+      isRequired: true,
+      ofType: ModelFieldType(ModelFieldTypeEnum.bool)
+    ));
+    
+    modelSchemaDefinition.addField(ModelFieldDefinition.field(
       key: Task.DESCRIPTION,
       isRequired: false,
       ofType: ModelFieldType(ModelFieldTypeEnum.string)
     ));
     
     modelSchemaDefinition.addField(ModelFieldDefinition.field(
-      key: Task.COMPLETED,
-      isRequired: true,
-      ofType: ModelFieldType(ModelFieldTypeEnum.bool)
+      key: Task.CREATOR,
+      isRequired: false,
+      ofType: ModelFieldType(ModelFieldTypeEnum.string)
     ));
     
     modelSchemaDefinition.addField(ModelFieldDefinition.nonQueryField(

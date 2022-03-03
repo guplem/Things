@@ -1,5 +1,6 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/utils.dart';
 
 import '../models/ModelProvider.dart';
 
@@ -19,7 +20,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
 
     // create a new Task from the form values
     // `isComplete` is also required, but should start false in a new Task
-    Task newTask = Task(name: name, description: description.isNotEmpty ? description : null, completed: false);
+    Task newTask = Task(creator: Utils.userId, name: name, description: description.isNotEmpty ? description : null, completed: false);
 
     try {
       // to write data to DataStore, we simply pass an instance of a model to
