@@ -23,13 +23,33 @@ class _FeaturedTaskState extends State<FeaturedTask> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            widget.task.name,
-            style: Theme.of(context)
-                .textTheme
-                .headline2
-                ?.copyWith(color: widget.task.isCurrentlyActiveTask() ? (paused ? Colors.red : Colors.green) : Theme.of(context).highlightColor),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15.0),
+            child: Column(
+              children: [
+                Text(
+                  widget.task.name,
+                  style: Theme.of(context)
+                      .textTheme
+                      .headline3
+                      ?.copyWith(color: widget.task.isCurrentlyActiveTask() ? (paused ? Colors.red : Colors.green) : Theme.of(context).highlightColor),
+                ),
+                const SizedBox(height: 5),
+                Padding(
+                  padding: const EdgeInsets.only(right: 30.0),
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: Text(
+                      widget.task.description != null ? widget.task.description! : "",
+                      style: Theme.of(context).textTheme.caption,
+                      textAlign: TextAlign.right,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
+
           const SizedBox(height: 30),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
