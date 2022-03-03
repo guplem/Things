@@ -69,19 +69,26 @@ class _MyAppState extends State<MyApp> {
     return Authenticator(
       child: MaterialApp(
         builder: Authenticator.builder(),
-        home: FutureBuilder<AuthUser>(
-            future: Amplify.Auth.getCurrentUser(),
-            builder: (context, snapshot) {
-              if (snapshot.data == null) {
-                // TODO: Probably it is not necessary to show a CircularProgressIndicator. A SizedBox.shrink might be enough
-                return const Center(child: CircularProgressIndicator(color: Colors.green));
-              } else {
-                Utils.userId = snapshot.data!.userId;
-                return TaskExplorerPage();
-              }
-            }),
+        home: TaskExplorerPage(),
+        // FutureBuilder<void>(
+        //     future: _saveCurrentUser(),
+        //     builder: (context, snapshot) {
+        //       if (snapshot.connectionState != ConnectionState.done) {
+        //         // TODO: Probably it is not necessary to show a CircularProgressIndicator. A SizedBox.shrink might be enough
+        //         return const Center(child: CircularProgressIndicator(color: Colors.green));
+        //       } else {
+        //         return TaskExplorerPage();
+        //       }
+        //     }),
       ),
     );
+  }
+
+  Future<void>_saveCurrentUser() async {
+    //await Future.delayed(const Duration(seconds: 2), (){});
+    //var user = await Amplify.Auth.getCurrentUser();
+    //Utils.userId = user.userId;
+    //Utils.userId = "83f4d5f5-2528-4644-9d9b-44bce3d5608f";
   }
 }
 

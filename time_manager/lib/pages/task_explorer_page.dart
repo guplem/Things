@@ -1,10 +1,13 @@
 // dart async library we will refer to when setting up real time updates
 import 'dart:async';
+import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/pages/add_task_page.dart';
 import 'package:time_manager/main.dart';
+import 'package:time_manager/poy/debug.dart';
+import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/tasks_list.dart';
 
 // amplify configuration and models that should have been generated for you
@@ -35,7 +38,10 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     // each time a snapshot is received, the following will happen:
     // _isLoading is set to false if it is not already false
     // _task is set to the value in the latest snapshot
-    _subscription = Amplify.DataStore.observeQuery(Task.classType).listen((QuerySnapshot<Task> snapshot) {
+    _subscription = Amplify.DataStore.observeQuery(
+      Task.classType,
+      where: Task.CREATOR.eq(Utils.userId),
+    ).listen((QuerySnapshot<Task> snapshot) {
       setState(() {
         if (_isLoading) _isLoading = false;
         _task = snapshot.items;
@@ -50,6 +56,28 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tasks explorer'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.sync),
+            tooltip: 'Clear local data',
+            onPressed: () async {
+              await Amplify.DataStore.clear();
+            },
+          ),
+          /* // TODO: Logout
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Clear local data',
+            onPressed: () async {
+              try {
+                await Amplify.Auth.signOut();
+              } on AuthException catch (e) {
+                Debug.logError(e.message);
+              }
+            },
+          )
+          */
+        ],
       ),
       body: _isLoading ? const Center(child: CircularProgressIndicator()) : TasksList(task: _task),
       floatingActionButton: FloatingActionButton.extended(

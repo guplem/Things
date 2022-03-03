@@ -3,10 +3,10 @@
   "serviceConfiguration": {
     "apiName": "TimeManager",
     "serviceName": "AppSync",
-    "gqlSchemaPath": "/tmp/amplify-39cf8ba2-f183-435b-865c-e23887188fe3/amplify/backend/api/TimeManager/schema.graphql",
+    "gqlSchemaPath": "/tmp/amplify-74e9d462-5264-4940-8ac8-14893176688d/amplify/backend/api/TimeManager/schema.graphql",
     "defaultAuthType": {
       "mode": "API_KEY",
-      "keyDescription": "This is an api key",
+      "keyDescription": "api key description",
       "expirationTime": 30
     },
     "additionalAuthTypes": [
