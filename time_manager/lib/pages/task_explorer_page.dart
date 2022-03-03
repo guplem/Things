@@ -8,7 +8,8 @@ import 'package:time_manager/pages/add_task_page.dart';
 import 'package:time_manager/main.dart';
 import 'package:time_manager/poy/debug.dart';
 import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/tasks_list.dart';
+import 'package:time_manager/widgets/featured_task.dart';
+import 'package:time_manager/widgets/task_card.dart';
 
 // amplify configuration and models that should have been generated for you
 import '../amplifyconfiguration.dart';
@@ -27,7 +28,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
   bool _isLoading = true;
 
   // list of Tasks - initially empty
-  List<Task> _task = [];
+  List<Task> _tasks = [];
 
   @override
   void initState() {
@@ -44,7 +45,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     ).listen((QuerySnapshot<Task> snapshot) {
       setState(() {
         if (_isLoading) _isLoading = false;
-        _task = snapshot.items;
+        _tasks = snapshot.items;
       });
     });
 
@@ -54,28 +55,20 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tasks explorer'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.sync),
-            tooltip: 'Clear local data',
-            onPressed: () {
-              setState(() {
-                Amplify.DataStore.clear();
-              });
-            },
-          ),
-          /* // TODO: Logout
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Clear local data',
-            onPressed: () { },
-          )
-          */
-        ],
-      ),
-      body: _isLoading ? const Center(child: CircularProgressIndicator()) : TasksList(task: _task),
+      // NO APPBAR IN EXPLORER PAGE, MAKE FLOATING ICONS APPEAR ON SCROLL
+      // appBar: AppBar(),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : (_tasks.isNotEmpty
+              ? ListView.builder(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.all(8),
+                  itemCount: _tasks.length + 1,
+                  itemBuilder: (context, index) {
+                    return index == 0 ? FeaturedTask(task: _tasks.first) : TaskCard(todo: _tasks.elementAt(index - 1));
+                  },
+                )
+              : const Center(child: Text('Tap button below to add a task!'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(context, MaterialPageRoute(builder: (context) => AddTaskPage()));
