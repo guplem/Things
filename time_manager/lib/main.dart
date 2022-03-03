@@ -74,7 +74,7 @@ class _MyAppState extends State<MyApp> {
             builder: (context, snapshot) {
               if (snapshot.data == null) {
                 // TODO: Probably it is not necessary to show a CircularProgressIndicator. A SizedBox.shrink might be enough
-                return const Center(child: CircularProgressIndicator(color: Colors.green,));
+                return const Center(child: CircularProgressIndicator(color: Colors.green));
               } else {
                 Utils.userId = snapshot.data!.userId;
                 return TaskExplorerPage();
