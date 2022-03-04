@@ -55,12 +55,13 @@ class _RejectionPageState extends State<RejectionPage> {
               const SizedBox(width: 50),
               ElevatedButton(
                 onPressed: () {
-                  AnalyticsEvent event = AnalyticsEvent(selectedRejectionReason);
+                  //AnalyticsEvent event = AnalyticsEvent(selectedRejectionReason);
                   if (selectedRejectionReason == "Other") {
                     // TODO: Proper text
-                    event.properties.addStringProperty('text', 'Lorem ipsum, another reason text place holder...');
+                    //event.properties.addStringProperty('text', 'Lorem ipsum, another reason text place holder...');
                   }
-                  Amplify.Analytics.recordEvent(event: event);
+                  // TODO: Save on database
+                  //Amplify.Analytics.recordEvent(event: event);
                   Navigator.of(context).pop();
                 },
                 child: const Text("Reject task"),
