@@ -53,5 +53,11 @@
         ]
       }
     }
+  },
+  "analytics": {
+    "timemanager": {
+      "service": "Pinpoint",
+      "providerPlugin": "awscloudformation"
+    }
   }
 }

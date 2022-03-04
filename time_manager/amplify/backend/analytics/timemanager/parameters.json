@@ -1,0 +1,21 @@
+{
+    "appName": "timemanager",
+    "roleName": "pinpointLambdaRoled374fb63",
+    "cloudformationPolicyName": "cloudformationPolicyd374fb63",
+    "cloudWatchPolicyName": "cloudWatchPolicyd374fb63",
+    "pinpointPolicyName": "pinpointPolicyd374fb63",
+    "authPolicyName": "pinpoint_amplify_d374fb63",
+    "unauthPolicyName": "pinpoint_amplify_d374fb63",
+    "authRoleName": {
+        "Ref": "AuthRoleName"
+    },
+    "unauthRoleName": {
+        "Ref": "UnauthRoleName"
+    },
+    "authRoleArn": {
+        "Fn::GetAtt": [
+            "AuthRole",
+            "Arn"
+        ]
+    }
+}
