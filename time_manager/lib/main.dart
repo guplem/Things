@@ -1,4 +1,5 @@
 // flutter and ui libraries
+import 'package:amplify_analytics_pinpoint/amplify_analytics_pinpoint.dart';
 import 'package:flutter/material.dart';
 
 // amplify packages we will need to use
@@ -28,6 +29,7 @@ class _MyAppState extends State<MyApp> {
   final AmplifyDataStore _dataStorePlugin = AmplifyDataStore(modelProvider: ModelProvider.instance);
   final AmplifyAPI _apiPlugin = AmplifyAPI();
   final AmplifyAuthCognito _authPlugin = AmplifyAuthCognito();
+  final AmplifyAnalyticsPinpoint _analyticsPlugin = AmplifyAnalyticsPinpoint();
 
   @override
   void initState() {
@@ -51,7 +53,7 @@ class _MyAppState extends State<MyApp> {
   Future<void> _configureAmplify() async {
     try {
       // add Amplify plugins
-      await Amplify.addPlugins([_dataStorePlugin, _apiPlugin, _authPlugin]);
+      await Amplify.addPlugins([_dataStorePlugin, _apiPlugin, _authPlugin, _analyticsPlugin]);
 
       // configure Amplify
       // note that Amplify cannot be configured more than once!
