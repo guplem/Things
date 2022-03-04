@@ -37,3 +37,19 @@ class GlassMorphism extends StatelessWidget {
     );
   }
 }
+
+class GlassMorphismCapsule extends StatelessWidget {
+  GlassMorphismCapsule({Key? key, this.child}) : super(key: key);
+
+  Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassMorphism(
+      //color: Color.fromRGBO(255, 215, 0, 1.0),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.5),
+          child: child,
+        ));
+  }
+}
