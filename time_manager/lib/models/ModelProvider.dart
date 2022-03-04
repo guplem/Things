@@ -21,14 +21,16 @@
 
 import 'package:amplify_core/amplify_core.dart';
 import 'Task.dart';
+import 'UserData.dart';
 
 export 'Task.dart';
+export 'UserData.dart';
 
 class ModelProvider implements ModelProviderInterface {
   @override
-  String version = "e80d71c477c9b3a62f57f0f05ed7aef3";
+  String version = "1e93f89ac6dda0e9541e18fcad9bf344";
   @override
-  List<ModelSchema> modelSchemas = [Task.schema];
+  List<ModelSchema> modelSchemas = [Task.schema, UserData.schema];
   static final ModelProvider _instance = ModelProvider();
   @override
   List<ModelSchema> customTypeSchemas = [];
@@ -39,6 +41,8 @@ class ModelProvider implements ModelProviderInterface {
     switch(modelName) {
       case "Task":
         return Task.classType;
+      case "UserData":
+        return UserData.classType;
       default:
         throw Exception("Failed to find model in model provider for model name: " + modelName);
     }

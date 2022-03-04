@@ -2,5 +2,11 @@
   "AppSyncApiName": "TimeManager",
   "DynamoDBBillingMode": "PAY_PER_REQUEST",
   "DynamoDBEnableServerSideEncryption": false,
-  "AuthModeLastUpdated": "2022-03-03T15:02:00.050Z"
+  "AuthModeLastUpdated": "2022-03-04T22:02:42.507Z",
+  "AuthCognitoUserPoolId": {
+    "Fn::GetAtt": [
+      "authTimeManager",
+      "Outputs.UserPoolId"
+    ]
+  }
 }
