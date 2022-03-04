@@ -1,8 +1,11 @@
+import 'package:amplify_analytics_pinpoint/amplify_analytics_pinpoint.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/managers/tasks_manager.dart';
 import 'package:time_manager/models/Task.dart';
+import 'package:time_manager/pages/rejection_page.dart';
 import 'package:time_manager/poy/debug.dart';
+import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/full_screen_semi_opaque_dialog.dart';
 import 'package:time_manager/poy/blur_effect.dart';
@@ -59,16 +62,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
               if (!widget.task.isCurrentlyActiveTask())
                 IconButton(
                   icon: const Icon(Icons.cancel_outlined),
-                  onPressed: () => Navigator.of(context).push(
-                    FullScreenGlassMorphismDialog(
-                      child: Center(
-                        child: ElevatedButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text("Cancel"),
-                        ),
-                      ),
-                    ),
-                  ),
+                  onPressed: () => FlutterShortcuts.pushPage(context, const RejectionPage()),
                   iconSize: 50,
                 ),
               if (widget.task.isCurrentlyActiveTask() && paused)
