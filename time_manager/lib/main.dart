@@ -1,5 +1,4 @@
 // flutter and ui libraries
-import 'package:amplify_analytics_pinpoint/amplify_analytics_pinpoint.dart';
 import 'package:flutter/material.dart';
 
 // amplify packages we will need to use
