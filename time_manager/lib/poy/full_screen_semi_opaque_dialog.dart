@@ -76,7 +76,7 @@ class MyApp extends StatelessWidget {
 
 class TestPage extends StatelessWidget {
   void _showOverlay(BuildContext context) {
-    Navigator.of(context).push(TutorialOverlay());
+    Navigator.of(context).push(FullScreenSemiOpaqueDialog());
   }
 
   @override
