@@ -18,5 +18,12 @@ export type AmplifyDependentResourcesAttributes = {
             "AppClientIDWeb": "string",
             "AppClientID": "string"
         }
+    },
+    "analytics": {
+        "timemanager": {
+            "Region": "string",
+            "Id": "string",
+            "appName": "string"
+        }
     }
 }
