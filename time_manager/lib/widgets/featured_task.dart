@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/managers/tasks_manager.dart';
 import 'package:time_manager/models/Task.dart';
 import 'package:time_manager/poy/debug.dart';
+import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/full_screen_semi_opaque_dialog.dart';
-import 'package:time_manager/poy/glass_morphism.dart';
+import 'package:time_manager/poy/blur_effect.dart';
 
 class FeaturedTask extends StatefulWidget {
   Task task;
@@ -59,11 +60,11 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                 IconButton(
                   icon: const Icon(Icons.cancel_outlined),
                   onPressed: () => Navigator.of(context).push(
-                    FullScreenSemiOpaqueDialog(
+                    FullScreenGlassMorphismDialog(
                       child: Center(
                         child: ElevatedButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: Text("Cancel"),
+                          child: const Text("Cancel"),
                         ),
                       ),
                     ),
