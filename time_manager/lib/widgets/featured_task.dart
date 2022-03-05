@@ -48,8 +48,8 @@ class _FeaturedTaskState extends State<FeaturedTask> {
           }
           return FutureBuilder<List<Task>>(
             future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData!.selectedTaskId)),
-            builder: (context, snapshot) {
-              return (userData!.selectedTaskId == "" || !snapshot.hasData || snapshot.data!.isEmpty) ?
+            builder: (context, snapshotTask) {
+              return (userData!.selectedTaskId == "" || !snapshotTask.hasData || snapshotTask.data!.isEmpty) ?
                       Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                           const Text("No active task"),
                           const SizedBox(height: 15),
@@ -70,7 +70,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                           child: Column(
                             children: [
                               Text(
-                                snapshot.data!.first.name,
+                                snapshotTask.data!.first.name,
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline3
@@ -82,7 +82,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                 child: Align(
                                   alignment: Alignment.topRight,
                                   child: Text(
-                                    snapshot.data!.first.description != null ? snapshot.data!.first.description! : "",
+                                    snapshotTask.data!.first.description != null ? snapshotTask.data!.first.description! : "",
                                     style: Theme.of(context).textTheme.caption,
                                     textAlign: TextAlign.right,
                                   ),
@@ -98,7 +98,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                             if (!(userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
                               IconButton(
                                 icon: const Icon(Icons.cancel_outlined),
-                                onPressed: () => FlutterShortcuts.pushPage(context, const RejectionPage()),
+                                onPressed: () => FlutterShortcuts.pushPage(context, RejectionPage(task: snapshotTask.data!.first,)),
                                 iconSize: 50,
                               ),
                             if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
@@ -106,7 +106,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                 icon: const Icon(Icons.done),
                                 onPressed: () async {
                                   setState(() {
-                                    Amplify.DataStore.save(snapshot.data!.first.copyWith(completed: true));
+                                    Amplify.DataStore.save(snapshotTask.data!.first.copyWith(completed: true));
                                     Amplify.DataStore.save(userData!.copyWith(selectedTaskId: ""));
                                   });
                                 },

@@ -1,3 +1,17 @@
+enum FeedbackCategory {
+  GENERAL
+  TASK_REJECTION_REASON
+  AUTOMATIC_EVENT
+}
+
+type FeedbackMessage @model @auth(rules: [{allow: public}]) {
+  id: ID!
+  category: FeedbackCategory!
+  mainInformation: String!
+  secondaryInformation: String
+  logs: String
+}
+
 type UserData @model @auth(rules: [{allow: public}]) {
   id: ID!
   user: String!
