@@ -1,22 +1,23 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/models/UserData.dart';
+import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/utils.dart';
 
 class RejectionPage extends StatefulWidget {
-  const RejectionPage({Key? key}) : super(key: key);
+  Task task;
+
+  RejectionPage({Key? key, required this.task}) : super(key: key);
 
   @override
   State<RejectionPage> createState() => _RejectionPageState();
 }
 
 class _RejectionPageState extends State<RejectionPage> {
-
   String selectedRejectionReason = "Other";
 
   @override
   Widget build(BuildContext context) {
-    return                           Scaffold(
+    return Scaffold(
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -34,17 +35,14 @@ class _RejectionPageState extends State<RejectionPage> {
                 selectedRejectionReason = newValue!;
               });
             },
-            items:
-                <String>['Location', 'Time', 'Missing People', 'Depends on another task', 'Not a priority', 'Other'].map<DropdownMenuItem<String>>((String value) {
+            items: <String>['Location', 'Time', 'Missing People', 'Depends on another task', 'Not a priority', 'Not interested anymore', 'Other']
+                .map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Text(value),
               );
             }).toList(),
           ),
-
-
-
           const SizedBox(height: 50),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -56,17 +54,23 @@ class _RejectionPageState extends State<RejectionPage> {
               const SizedBox(width: 50),
               ElevatedButton(
                 onPressed: () {
-                  //AnalyticsEvent event = AnalyticsEvent(selectedRejectionReason);
+                  String additionalText = "";
                   if (selectedRejectionReason == "Other") {
-                    // TODO: Proper text
-                    //event.properties.addStringProperty('text', 'Lorem ipsum, another reason text place holder...');
+                    // TODO: Proper text field
+                    additionalText = 'Lorem ipsum, another reason text place holder...';
                   }
-                  // TODO: Save on database, without analytics
-                  //Amplify.Analytics.recordEvent(event: event);
+                  Amplify.DataStore.save(FeedbackMessage(
+                    category: FeedbackCategory.TASK_REJECTION_REASON,
+                    mainInformation: selectedRejectionReason,
+                    secondaryInformation: additionalText,
+                    logs: "{Task Name: ${widget.task.name}} \n{Task Description: ${widget.task.description}}"
+                  ));
+
+                  // Update User Data
                   Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId)).then((userData) {
                     Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: ""));
                   });
-                  
+
                   Navigator.of(context).pop();
                 },
                 child: const Text("Reject task"),
