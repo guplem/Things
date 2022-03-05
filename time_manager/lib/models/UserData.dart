@@ -19,9 +19,7 @@
 
 // ignore_for_file: public_member_api_docs, file_names, unnecessary_new, prefer_if_null_operators, prefer_const_constructors, slash_for_doc_comments, annotate_overrides, non_constant_identifier_names, unnecessary_string_interpolations, prefer_adjacent_string_concatenation, unnecessary_const, dead_code
 
-import 'ModelProvider.dart';
 import 'package:amplify_core/amplify_core.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 
@@ -31,11 +29,9 @@ class UserData extends Model {
   static const classType = const _UserDataModelType();
   final String id;
   final String? _user;
-  final List<Task>? _tasks;
-  final Task? _activeTask;
+  final String? _activeTaskId;
   final TemporalDateTime? _createdAt;
   final TemporalDateTime? _updatedAt;
-  final String? _userDataActiveTaskId;
 
   @override
   getInstanceType() => classType;
@@ -58,12 +54,8 @@ class UserData extends Model {
     }
   }
   
-  List<Task>? get tasks {
-    return _tasks;
-  }
-  
-  Task? get activeTask {
-    return _activeTask;
+  String? get activeTaskId {
+    return _activeTaskId;
   }
   
   TemporalDateTime? get createdAt {
@@ -74,19 +66,13 @@ class UserData extends Model {
     return _updatedAt;
   }
   
-  String? get userDataActiveTaskId {
-    return _userDataActiveTaskId;
-  }
+  const UserData._internal({required this.id, required user, activeTaskId, createdAt, updatedAt}): _user = user, _activeTaskId = activeTaskId, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  const UserData._internal({required this.id, required user, tasks, activeTask, createdAt, updatedAt, userDataActiveTaskId}): _user = user, _tasks = tasks, _activeTask = activeTask, _createdAt = createdAt, _updatedAt = updatedAt, _userDataActiveTaskId = userDataActiveTaskId;
-  
-  factory UserData({String? id, required String user, List<Task>? tasks, Task? activeTask, String? userDataActiveTaskId}) {
+  factory UserData({String? id, required String user, String? activeTaskId}) {
     return UserData._internal(
       id: id == null ? UUID.getUUID() : id,
       user: user,
-      tasks: tasks != null ? List<Task>.unmodifiable(tasks) : tasks,
-      activeTask: activeTask,
-      userDataActiveTaskId: userDataActiveTaskId);
+      activeTaskId: activeTaskId);
   }
   
   bool equals(Object other) {
@@ -99,9 +85,7 @@ class UserData extends Model {
     return other is UserData &&
       id == other.id &&
       _user == other._user &&
-      DeepCollectionEquality().equals(_tasks, other._tasks) &&
-      _activeTask == other._activeTask &&
-      _userDataActiveTaskId == other._userDataActiveTaskId;
+      _activeTaskId == other._activeTaskId;
   }
   
   @override
@@ -114,52 +98,35 @@ class UserData extends Model {
     buffer.write("UserData {");
     buffer.write("id=" + "$id" + ", ");
     buffer.write("user=" + "$_user" + ", ");
+    buffer.write("activeTaskId=" + "$_activeTaskId" + ", ");
     buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
-    buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null") + ", ");
-    buffer.write("userDataActiveTaskId=" + "$_userDataActiveTaskId");
+    buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
     buffer.write("}");
     
     return buffer.toString();
   }
   
-  UserData copyWith({String? id, String? user, List<Task>? tasks, Task? activeTask, String? userDataActiveTaskId}) {
+  UserData copyWith({String? id, String? user, String? activeTaskId}) {
     return UserData._internal(
       id: id ?? this.id,
       user: user ?? this.user,
-      tasks: tasks ?? this.tasks,
-      activeTask: activeTask ?? this.activeTask,
-      userDataActiveTaskId: userDataActiveTaskId ?? this.userDataActiveTaskId);
+      activeTaskId: activeTaskId ?? this.activeTaskId);
   }
   
   UserData.fromJson(Map<String, dynamic> json)  
     : id = json['id'],
       _user = json['user'],
-      _tasks = json['tasks'] is List
-        ? (json['tasks'] as List)
-          .where((e) => e?['serializedData'] != null)
-          .map((e) => Task.fromJson(new Map<String, dynamic>.from(e['serializedData'])))
-          .toList()
-        : null,
-      _activeTask = json['activeTask']?['serializedData'] != null
-        ? Task.fromJson(new Map<String, dynamic>.from(json['activeTask']['serializedData']))
-        : null,
+      _activeTaskId = json['activeTaskId'],
       _createdAt = json['createdAt'] != null ? TemporalDateTime.fromString(json['createdAt']) : null,
-      _updatedAt = json['updatedAt'] != null ? TemporalDateTime.fromString(json['updatedAt']) : null,
-      _userDataActiveTaskId = json['userDataActiveTaskId'];
+      _updatedAt = json['updatedAt'] != null ? TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'user': _user, 'tasks': _tasks?.map((Task? e) => e?.toJson()).toList(), 'activeTask': _activeTask?.toJson(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format(), 'userDataActiveTaskId': _userDataActiveTaskId
+    'id': id, 'user': _user, 'activeTaskId': _activeTaskId, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
 
   static final QueryField ID = QueryField(fieldName: "userData.id");
   static final QueryField USER = QueryField(fieldName: "user");
-  static final QueryField TASKS = QueryField(
-    fieldName: "tasks",
-    fieldType: ModelFieldType(ModelFieldTypeEnum.model, ofModelName: (Task).toString()));
-  static final QueryField ACTIVETASK = QueryField(
-    fieldName: "activeTask",
-    fieldType: ModelFieldType(ModelFieldTypeEnum.model, ofModelName: (Task).toString()));
-  static final QueryField USERDATAACTIVETASKID = QueryField(fieldName: "userDataActiveTaskId");
+  static final QueryField ACTIVETASKID = QueryField(fieldName: "activeTaskId");
   static var schema = Model.defineSchema(define: (ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "UserData";
     modelSchemaDefinition.pluralName = "UserData";
@@ -167,17 +134,6 @@ class UserData extends Model {
     modelSchemaDefinition.authRules = [
       AuthRule(
         authStrategy: AuthStrategy.PUBLIC,
-        operations: [
-          ModelOperation.CREATE,
-          ModelOperation.UPDATE,
-          ModelOperation.DELETE,
-          ModelOperation.READ
-        ]),
-      AuthRule(
-        authStrategy: AuthStrategy.OWNER,
-        ownerField: "owner",
-        identityClaim: "cognito:username",
-        provider: AuthRuleProvider.USERPOOLS,
         operations: [
           ModelOperation.CREATE,
           ModelOperation.UPDATE,
@@ -194,18 +150,10 @@ class UserData extends Model {
       ofType: ModelFieldType(ModelFieldTypeEnum.string)
     ));
     
-    modelSchemaDefinition.addField(ModelFieldDefinition.hasMany(
-      key: UserData.TASKS,
+    modelSchemaDefinition.addField(ModelFieldDefinition.field(
+      key: UserData.ACTIVETASKID,
       isRequired: false,
-      ofModelName: (Task).toString(),
-      associatedKey: Task.CREATOR
-    ));
-    
-    modelSchemaDefinition.addField(ModelFieldDefinition.hasOne(
-      key: UserData.ACTIVETASK,
-      isRequired: false,
-      ofModelName: (Task).toString(),
-      associatedKey: Task.ID
+      ofType: ModelFieldType(ModelFieldTypeEnum.string)
     ));
     
     modelSchemaDefinition.addField(ModelFieldDefinition.nonQueryField(
@@ -220,12 +168,6 @@ class UserData extends Model {
       isRequired: false,
       isReadOnly: true,
       ofType: ModelFieldType(ModelFieldTypeEnum.dateTime)
-    ));
-    
-    modelSchemaDefinition.addField(ModelFieldDefinition.field(
-      key: UserData.USERDATAACTIVETASKID,
-      isRequired: false,
-      ofType: ModelFieldType(ModelFieldTypeEnum.string)
     ));
   });
 }
