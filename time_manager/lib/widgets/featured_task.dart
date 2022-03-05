@@ -107,7 +107,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                 onPressed: () async {
                                   setState(() {
                                     Amplify.DataStore.save(snapshotTask.data!.first.copyWith(completed: true));
-                                    Amplify.DataStore.save(userData!.copyWith(selectedTaskId: ""));
+                                    Amplify.DataStore.save(userData!.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
                                   });
                                 },
                                 iconSize: 50,
