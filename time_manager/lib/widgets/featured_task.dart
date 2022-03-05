@@ -28,17 +28,8 @@ class _FeaturedTaskState extends State<FeaturedTask> {
       UserData.classType,
       where: UserData.USER.eq(Utils.userId),
     ).listen((QuerySnapshot<UserData> snapshot) {
-      //List<Task> possibleTasks = Amplify.DataStore.query(Task.classType, where: Task.ID.eq(snapshot.items.first.activeTaskId));
       setState(() {
-        // if (possibleTasks.isNotEmpty) {
-        //   task = possibleTasks.first;
-        // }
-        //task = snapshot.items.first.activeTask;
-
-        //taskId = (snapshot.items.first.activeTaskId != null) ? snapshot.items.first.activeTaskId! : "";
-
         userData = snapshot.items.first;
-
         if (_isLoading) _isLoading = false;
       });
     });
