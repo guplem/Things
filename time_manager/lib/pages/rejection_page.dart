@@ -13,7 +13,13 @@ class RejectionPage extends StatefulWidget {
 }
 
 class _RejectionPageState extends State<RejectionPage> {
+  final _otherTextFieldController = TextEditingController();
   String selectedRejectionReason = "Other";
+
+  void dispose() {
+    _otherTextFieldController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +49,8 @@ class _RejectionPageState extends State<RejectionPage> {
               );
             }).toList(),
           ),
+          if (selectedRejectionReason == "Other")
+            TextFormField(controller: _otherTextFieldController, decoration: const InputDecoration(filled: true, labelText: 'Reason')),
           const SizedBox(height: 50),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -57,7 +65,7 @@ class _RejectionPageState extends State<RejectionPage> {
                   String additionalText = "";
                   if (selectedRejectionReason == "Other") {
                     // TODO: Proper text field
-                    additionalText = 'Lorem ipsum, another reason text place holder...';
+                    additionalText = _otherTextFieldController.text;
                   }
                   Amplify.DataStore.save(FeedbackMessage(
                     category: FeedbackCategory.TASK_REJECTION_REASON,

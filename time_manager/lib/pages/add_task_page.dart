@@ -13,6 +13,13 @@ class _AddTaskPageState extends State<AddTaskPage> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
   Future<void> _saveTask() async {
     // get the current text field contents
     String name = _nameController.text;
@@ -46,8 +53,8 @@ class _AddTaskPageState extends State<AddTaskPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(controller: _nameController, decoration: InputDecoration(filled: true, labelText: 'Name')),
-              TextFormField(controller: _descriptionController, decoration: InputDecoration(filled: true, labelText: 'Description')),
+              TextFormField(controller: _nameController, decoration: const InputDecoration(filled: true, labelText: 'Name')),
+              TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description')),
               ElevatedButton(onPressed: _saveTask, child: Text('Save'))
             ],
           ),
