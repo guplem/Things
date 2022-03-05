@@ -66,7 +66,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                   padding: const EdgeInsets.all(8),
                   itemCount: _tasks.length + 1,
                   itemBuilder: (context, index) {
-                    return index == 0 ? FeaturedTask(task: _tasks.first) : TaskCard(task: _tasks.elementAt(index - 1));
+                    return index == 0 ? FeaturedTask() : TaskCard(task: _tasks.elementAt(index - 1));
                   },
                 )
               : const Center(child: Text('Tap button below to add a task!'))),

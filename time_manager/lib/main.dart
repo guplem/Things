@@ -90,6 +90,13 @@ class _MyAppState extends State<MyApp> {
     }
     AuthUser user = await Amplify.Auth.getCurrentUser();
     Utils.userId = user.userId;
+
+    List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
+    late UserData newUserData;
+    if (userData.isEmpty) {
+      newUserData = UserData(user: Utils.userId);
+      Amplify.DataStore.save(newUserData);
+    }
   }
 }
 

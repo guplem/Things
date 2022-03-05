@@ -1,8 +1,7 @@
-type UserData @model @auth(rules: [{allow: public}, {allow: owner}]) {
+type UserData @model @auth(rules: [{allow: public}]) {
   id: ID!
   user: String!
-  tasks: [Task] @hasMany(indexName: "byUserData", fields: ["id"])
-  activeTask: Task @hasOne
+  activeTaskId: String
 }
 
 type Task @model @auth(rules: [{allow: public}]) {
@@ -10,6 +9,6 @@ type Task @model @auth(rules: [{allow: public}]) {
   name: String!
   completed: Boolean!
   description: String
-  creator: ID @index(name: "byUserData")
+  creator: String
 }
  
