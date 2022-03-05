@@ -1,6 +1,5 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/managers/tasks_manager.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 
 import '../models/ModelProvider.dart';
@@ -26,7 +25,7 @@ class TaskCard extends StatelessWidget {
     return Card(
       child: InkWell(
         onTap: () async {
-          await task.setIsComplete(!task.completed);
+          await Amplify.DataStore.save(task.copyWith(completed: !task.completed));
         },
         onLongPress: () {
           FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${task.name}"?', actions: {"Cancel" : null, "Ok": () => _deleteTask(context)});
