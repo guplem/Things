@@ -17,7 +17,6 @@ class FeaturedTask extends StatefulWidget {
 }
 
 class _FeaturedTaskState extends State<FeaturedTask> {
-  bool paused = false;
   bool _isLoading = true;
   UserData? userData;
 
@@ -84,7 +83,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline3
-                                    ?.copyWith(color: (userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) ? (paused ? Colors.red : Colors.green) : Theme.of(context).highlightColor),
+                                    ?.copyWith(color: (userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) ? Theme.of(context).colorScheme.secondary : Theme.of(context).colorScheme.primary),
                               ),
                               const SizedBox(height: 5),
                               Padding(
@@ -111,15 +110,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                 onPressed: () => FlutterShortcuts.pushPage(context, const RejectionPage()),
                                 iconSize: 50,
                               ),
-                            if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) && paused)
-                              IconButton(
-                                icon: const Icon(Icons.stop),
-                                onPressed: () => setState(() {
-                                  Amplify.DataStore.save(userData!.copyWith(selectedTaskId: ""));//userData!.setCurrentlyActiveTask(id: "");
-                                }),
-                                iconSize: 50,
-                              ),
-                            if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) && !paused)
+                            if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
                               IconButton(
                                 icon: const Icon(Icons.done),
                                 onPressed: () async {
@@ -131,11 +122,11 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                 iconSize: 50,
                               ),
                             const SizedBox(width: 25),
-                            if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) && !paused)
+                            if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
                               IconButton(
                                 icon: const Icon(Icons.pause),
                                 onPressed: () => setState(() {
-                                  paused = true;
+                                  Amplify.DataStore.save(userData!.copyWith(selectedTaskOngoing: false));
                                 }),
                                 iconSize: 50,
                               ),
@@ -143,16 +134,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                               IconButton(
                                 icon: const Icon(Icons.whatshot_sharp),
                                 onPressed: () => setState(() {
-                                  Amplify.DataStore.save(userData!.copyWith(selectedTaskId: snapshot.data!.first.id));
-                                  paused = false;
-                                }),
-                                iconSize: 50,
-                              ),
-                            if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) && paused)
-                              IconButton(
-                                icon: const Icon(Icons.play_arrow),
-                                onPressed: () => setState(() {
-                                  paused = false;
+                                  Amplify.DataStore.save(userData!.copyWith(selectedTaskOngoing: true));
                                 }),
                                 iconSize: 50,
                               ),
