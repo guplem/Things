@@ -1,12 +1,9 @@
 // dart async library we will refer to when setting up real time updates
 import 'dart:async';
-import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/pages/add_task_page.dart';
-import 'package:time_manager/main.dart';
-import 'package:time_manager/poy/debug.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/featured_task.dart';
 import 'package:time_manager/widgets/task_card.dart';

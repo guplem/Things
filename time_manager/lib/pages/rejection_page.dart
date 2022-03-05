@@ -1,6 +1,5 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/managers/user_data_manager.dart';
 import 'package:time_manager/models/UserData.dart';
 import 'package:time_manager/utils.dart';
 
@@ -64,7 +63,9 @@ class _RejectionPageState extends State<RejectionPage> {
                   }
                   // TODO: Save on database, without analytics
                   //Amplify.Analytics.recordEvent(event: event);
-                  Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId)).then((value) => value.first.setCurrentlyActiveTask(id: ''));
+                  Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId)).then((userData) {
+                    Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: ""));
+                  });
                   
                   Navigator.of(context).pop();
                 },

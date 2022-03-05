@@ -4,16 +4,9 @@ import 'dart:math';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/managers/tasks_manager.dart';
-import 'package:time_manager/managers/user_data_manager.dart';
 import 'package:time_manager/models/ModelProvider.dart';
-import 'package:time_manager/models/Task.dart';
 import 'package:time_manager/pages/rejection_page.dart';
-import 'package:time_manager/poy/debug.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
-import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
-import 'package:time_manager/poy/full_screen_semi_opaque_dialog.dart';
-import 'package:time_manager/poy/blur_effect.dart';
 import 'package:time_manager/utils.dart';
 
 class FeaturedTask extends StatefulWidget {
@@ -76,7 +69,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                 List<Task> possibleTasks = await Amplify.DataStore.query(Task.classType, where: Task.CREATOR.eq(Utils.userId).and(Task.COMPLETED.eq(false)));
                                 Task selectedTask = possibleTasks.elementAt((Random()).nextInt(possibleTasks.length));
                                 List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
-                                userData.first.setCurrentlyActiveTask(id: selectedTask.id);
+                                Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: selectedTask.id));
                               }),
                         ])
                   : Column(
@@ -122,7 +115,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                               IconButton(
                                 icon: const Icon(Icons.stop),
                                 onPressed: () => setState(() {
-                                  userData!.setCurrentlyActiveTask(id: "");
+                                  Amplify.DataStore.save(userData!.copyWith(selectedTaskId: ""));//userData!.setCurrentlyActiveTask(id: "");
                                 }),
                                 iconSize: 50,
                               ),
@@ -131,8 +124,8 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                 icon: const Icon(Icons.done),
                                 onPressed: () async {
                                   setState(() {
-                                    snapshot.data!.first.setIsComplete(true);
-                                    userData!.setCurrentlyActiveTask(id: "");
+                                    Amplify.DataStore.save(snapshot.data!.first.copyWith(completed: true));
+                                    Amplify.DataStore.save(userData!.copyWith(selectedTaskId: ""));
                                   });
                                 },
                                 iconSize: 50,
@@ -150,7 +143,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                               IconButton(
                                 icon: const Icon(Icons.whatshot_sharp),
                                 onPressed: () => setState(() {
-                                  userData!.setCurrentlyActiveTask(id: snapshot.data!.first.id);
+                                  Amplify.DataStore.save(userData!.copyWith(selectedTaskId: snapshot.data!.first.id));
                                   paused = false;
                                 }),
                                 iconSize: 50,
