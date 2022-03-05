@@ -1,15 +1,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:time_manager/models/Task.dart';
 
-class TasksManager {
-  static Task? currentlyActiveTask = null;
-}
-
 extension TaskExtension on Task {
-
-  bool isCurrentlyActiveTask () {
-    return TasksManager.currentlyActiveTask == this;
-  }
 
   Future<void> setIsComplete (completed) async {
     // copy the Task we wish to update, but with updated properties

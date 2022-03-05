@@ -29,7 +29,8 @@ class UserData extends Model {
   static const classType = const _UserDataModelType();
   final String id;
   final String? _user;
-  final String? _activeTaskId;
+  final String? _selectedTaskId;
+  final bool? _selectedTaskOngoing;
   final TemporalDateTime? _createdAt;
   final TemporalDateTime? _updatedAt;
 
@@ -54,8 +55,12 @@ class UserData extends Model {
     }
   }
   
-  String? get activeTaskId {
-    return _activeTaskId;
+  String? get selectedTaskId {
+    return _selectedTaskId;
+  }
+  
+  bool? get selectedTaskOngoing {
+    return _selectedTaskOngoing;
   }
   
   TemporalDateTime? get createdAt {
@@ -66,13 +71,14 @@ class UserData extends Model {
     return _updatedAt;
   }
   
-  const UserData._internal({required this.id, required user, activeTaskId, createdAt, updatedAt}): _user = user, _activeTaskId = activeTaskId, _createdAt = createdAt, _updatedAt = updatedAt;
+  const UserData._internal({required this.id, required user, selectedTaskId, selectedTaskOngoing, createdAt, updatedAt}): _user = user, _selectedTaskId = selectedTaskId, _selectedTaskOngoing = selectedTaskOngoing, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory UserData({String? id, required String user, String? activeTaskId}) {
+  factory UserData({String? id, required String user, String? selectedTaskId, bool? selectedTaskOngoing}) {
     return UserData._internal(
       id: id == null ? UUID.getUUID() : id,
       user: user,
-      activeTaskId: activeTaskId);
+      selectedTaskId: selectedTaskId,
+      selectedTaskOngoing: selectedTaskOngoing);
   }
   
   bool equals(Object other) {
@@ -85,7 +91,8 @@ class UserData extends Model {
     return other is UserData &&
       id == other.id &&
       _user == other._user &&
-      _activeTaskId == other._activeTaskId;
+      _selectedTaskId == other._selectedTaskId &&
+      _selectedTaskOngoing == other._selectedTaskOngoing;
   }
   
   @override
@@ -98,7 +105,8 @@ class UserData extends Model {
     buffer.write("UserData {");
     buffer.write("id=" + "$id" + ", ");
     buffer.write("user=" + "$_user" + ", ");
-    buffer.write("activeTaskId=" + "$_activeTaskId" + ", ");
+    buffer.write("selectedTaskId=" + "$_selectedTaskId" + ", ");
+    buffer.write("selectedTaskOngoing=" + (_selectedTaskOngoing != null ? _selectedTaskOngoing!.toString() : "null") + ", ");
     buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
     buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
     buffer.write("}");
@@ -106,27 +114,30 @@ class UserData extends Model {
     return buffer.toString();
   }
   
-  UserData copyWith({String? id, String? user, String? activeTaskId}) {
+  UserData copyWith({String? id, String? user, String? selectedTaskId, bool? selectedTaskOngoing}) {
     return UserData._internal(
       id: id ?? this.id,
       user: user ?? this.user,
-      activeTaskId: activeTaskId ?? this.activeTaskId);
+      selectedTaskId: selectedTaskId ?? this.selectedTaskId,
+      selectedTaskOngoing: selectedTaskOngoing ?? this.selectedTaskOngoing);
   }
   
   UserData.fromJson(Map<String, dynamic> json)  
     : id = json['id'],
       _user = json['user'],
-      _activeTaskId = json['activeTaskId'],
+      _selectedTaskId = json['selectedTaskId'],
+      _selectedTaskOngoing = json['selectedTaskOngoing'],
       _createdAt = json['createdAt'] != null ? TemporalDateTime.fromString(json['createdAt']) : null,
       _updatedAt = json['updatedAt'] != null ? TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'user': _user, 'activeTaskId': _activeTaskId, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'user': _user, 'selectedTaskId': _selectedTaskId, 'selectedTaskOngoing': _selectedTaskOngoing, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
 
   static final QueryField ID = QueryField(fieldName: "userData.id");
   static final QueryField USER = QueryField(fieldName: "user");
-  static final QueryField ACTIVETASKID = QueryField(fieldName: "activeTaskId");
+  static final QueryField SELECTEDTASKID = QueryField(fieldName: "selectedTaskId");
+  static final QueryField SELECTEDTASKONGOING = QueryField(fieldName: "selectedTaskOngoing");
   static var schema = Model.defineSchema(define: (ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "UserData";
     modelSchemaDefinition.pluralName = "UserData";
@@ -151,9 +162,15 @@ class UserData extends Model {
     ));
     
     modelSchemaDefinition.addField(ModelFieldDefinition.field(
-      key: UserData.ACTIVETASKID,
+      key: UserData.SELECTEDTASKID,
       isRequired: false,
       ofType: ModelFieldType(ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(ModelFieldDefinition.field(
+      key: UserData.SELECTEDTASKONGOING,
+      isRequired: false,
+      ofType: ModelFieldType(ModelFieldTypeEnum.bool)
     ));
     
     modelSchemaDefinition.addField(ModelFieldDefinition.nonQueryField(

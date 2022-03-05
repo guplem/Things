@@ -1,5 +1,8 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/managers/user_data_manager.dart';
+import 'package:time_manager/models/UserData.dart';
+import 'package:time_manager/utils.dart';
 
 class RejectionPage extends StatefulWidget {
   const RejectionPage({Key? key}) : super(key: key);
@@ -59,8 +62,10 @@ class _RejectionPageState extends State<RejectionPage> {
                     // TODO: Proper text
                     //event.properties.addStringProperty('text', 'Lorem ipsum, another reason text place holder...');
                   }
-                  // TODO: Save on database
+                  // TODO: Save on database, without analytics
                   //Amplify.Analytics.recordEvent(event: event);
+                  Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId)).then((value) => value.first.setCurrentlyActiveTask(id: ''));
+                  
                   Navigator.of(context).pop();
                 },
                 child: const Text("Reject task"),
