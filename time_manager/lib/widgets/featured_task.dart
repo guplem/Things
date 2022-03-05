@@ -5,6 +5,7 @@ import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/managers/tasks_manager.dart';
+import 'package:time_manager/managers/user_data_manager.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/models/Task.dart';
 import 'package:time_manager/pages/rejection_page.dart';
@@ -24,9 +25,8 @@ class FeaturedTask extends StatefulWidget {
 
 class _FeaturedTaskState extends State<FeaturedTask> {
   bool paused = false;
-  Task? task;
   bool _isLoading = true;
-  String taskId = "";
+  UserData? userData;
 
   late StreamSubscription<QuerySnapshot<UserData>> _subscription;
 
@@ -41,7 +41,12 @@ class _FeaturedTaskState extends State<FeaturedTask> {
         // if (possibleTasks.isNotEmpty) {
         //   task = possibleTasks.first;
         // }
-        taskId = (snapshot.items.first.activeTaskId != null)? snapshot.items.first.activeTaskId! : "null";
+        //task = snapshot.items.first.activeTask;
+
+        //taskId = (snapshot.items.first.activeTaskId != null) ? snapshot.items.first.activeTaskId! : "";
+
+        userData = snapshot.items.first;
+
         if (_isLoading) _isLoading = false;
       });
     });
@@ -52,123 +57,119 @@ class _FeaturedTaskState extends State<FeaturedTask> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: MediaQuery
-          .of(context)
-          .size
-          .height,
-      child: (task == null)
-          ? _isLoading ? const Center(child: CircularProgressIndicator()) : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text("No active task.\nTaskId: '$taskId'"),
-        const SizedBox(height: 15),
-        ElevatedButton(child: const Text("Give me a task!"), onPressed: () async {
-          List<Task> possibleTasks = await Amplify.DataStore.query(Task.classType, where: Task.CREATOR.eq(Utils.userId).and(Task.COMPLETED.eq(false)));
-          List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
-          late UserData newUserData;
-          if (userData.isNotEmpty) {
-            newUserData = userData.first.copyWith(activeTaskId: possibleTasks.elementAt((Random()).nextInt(possibleTasks.length)).id);
-          } else {
-            newUserData = UserData(user: Utils.userId, activeTaskId: possibleTasks.elementAt((Random()).nextInt(possibleTasks.length)).id);
+      height: MediaQuery.of(context).size.height,
+      child: Builder(
+        builder: (context) {
+          if (userData == null) {
+            return const Center(child: CircularProgressIndicator());
           }
-          Amplify.DataStore.save(newUserData);
-        }),
-      ])
-          : Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15.0),
-            child: Column(
-              children: [
-                Text(
-                  task!.name,
-                  style: Theme
-                      .of(context)
-                      .textTheme
-                      .headline3
-                      ?.copyWith(color: task!.isCurrentlyActiveTask() ? (paused ? Colors.red : Colors.green) : Theme
-                      .of(context)
-                      .highlightColor),
-                ),
-                const SizedBox(height: 5),
-                Padding(
-                  padding: const EdgeInsets.only(right: 30.0),
-                  child: Align(
-                    alignment: Alignment.topRight,
-                    child: Text(
-                      task!.description != null ? task!.description! : "",
-                      style: Theme
-                          .of(context)
-                          .textTheme
-                          .caption,
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 30),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (!task!.isCurrentlyActiveTask())
-                IconButton(
-                  icon: const Icon(Icons.cancel_outlined),
-                  onPressed: () => FlutterShortcuts.pushPage(context, const RejectionPage()),
-                  iconSize: 50,
-                ),
-              if (task!.isCurrentlyActiveTask() && paused)
-                IconButton(
-                  icon: const Icon(Icons.stop),
-                  onPressed: () =>
-                      setState(() {
-                        TasksManager.currentlyActiveTask = null;
-                      }),
-                  iconSize: 50,
-                ),
-              if (task!.isCurrentlyActiveTask() && !paused)
-                IconButton(
-                  icon: const Icon(Icons.done),
-                  onPressed: () async {
-                    setState(() {
-                      task!.setIsComplete(true);
-                      TasksManager.currentlyActiveTask = null;
-                    });
-                  },
-                  iconSize: 50,
-                ),
-              const SizedBox(width: 25),
-              if (task!.isCurrentlyActiveTask() && !paused)
-                IconButton(
-                  icon: const Icon(Icons.pause),
-                  onPressed: () =>
-                      setState(() {
-                        paused = true;
-                      }),
-                  iconSize: 50,
-                ),
-              if (!task!.isCurrentlyActiveTask())
-                IconButton(
-                  icon: const Icon(Icons.whatshot_sharp),
-                  onPressed: () =>
-                      setState(() {
-                        TasksManager.currentlyActiveTask = task;
-                        paused = false;
-                      }),
-                  iconSize: 50,
-                ),
-              if (task!.isCurrentlyActiveTask() && paused)
-                IconButton(
-                  icon: const Icon(Icons.play_arrow),
-                  onPressed: () =>
-                      setState(() {
-                        paused = false;
-                      }),
-                  iconSize: 50,
-                ),
-            ],
-          )
-        ],
+          return FutureBuilder<List<Task>>(
+            future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData!.selectedTaskId)),
+            builder: (context, snapshot) {
+              return (userData!.selectedTaskId == "" || !snapshot.hasData || snapshot.data!.isEmpty) ?
+                      Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          const Text("No active task"),
+                          const SizedBox(height: 15),
+                          ElevatedButton(
+                              child: const Text("Give me a task!"),
+                              onPressed: () async {
+                                List<Task> possibleTasks = await Amplify.DataStore.query(Task.classType, where: Task.CREATOR.eq(Utils.userId).and(Task.COMPLETED.eq(false)));
+                                Task selectedTask = possibleTasks.elementAt((Random()).nextInt(possibleTasks.length));
+                                List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
+                                userData.first.setCurrentlyActiveTask(id: selectedTask.id);
+                              }),
+                        ])
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                          child: Column(
+                            children: [
+                              Text(
+                                snapshot.data!.first.name,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline3
+                                    ?.copyWith(color: (userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) ? (paused ? Colors.red : Colors.green) : Theme.of(context).highlightColor),
+                              ),
+                              const SizedBox(height: 5),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 30.0),
+                                child: Align(
+                                  alignment: Alignment.topRight,
+                                  child: Text(
+                                    snapshot.data!.first.description != null ? snapshot.data!.first.description! : "",
+                                    style: Theme.of(context).textTheme.caption,
+                                    textAlign: TextAlign.right,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 30),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (!(userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
+                              IconButton(
+                                icon: const Icon(Icons.cancel_outlined),
+                                onPressed: () => FlutterShortcuts.pushPage(context, const RejectionPage()),
+                                iconSize: 50,
+                              ),
+                            if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) && paused)
+                              IconButton(
+                                icon: const Icon(Icons.stop),
+                                onPressed: () => setState(() {
+                                  userData!.setCurrentlyActiveTask(id: "");
+                                }),
+                                iconSize: 50,
+                              ),
+                            if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) && !paused)
+                              IconButton(
+                                icon: const Icon(Icons.done),
+                                onPressed: () async {
+                                  setState(() {
+                                    snapshot.data!.first.setIsComplete(true);
+                                    userData!.setCurrentlyActiveTask(id: "");
+                                  });
+                                },
+                                iconSize: 50,
+                              ),
+                            const SizedBox(width: 25),
+                            if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) && !paused)
+                              IconButton(
+                                icon: const Icon(Icons.pause),
+                                onPressed: () => setState(() {
+                                  paused = true;
+                                }),
+                                iconSize: 50,
+                              ),
+                            if (!(userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
+                              IconButton(
+                                icon: const Icon(Icons.whatshot_sharp),
+                                onPressed: () => setState(() {
+                                  userData!.setCurrentlyActiveTask(id: snapshot.data!.first.id);
+                                  paused = false;
+                                }),
+                                iconSize: 50,
+                              ),
+                            if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) && paused)
+                              IconButton(
+                                icon: const Icon(Icons.play_arrow),
+                                onPressed: () => setState(() {
+                                  paused = false;
+                                }),
+                                iconSize: 50,
+                              ),
+                          ],
+                        )
+                      ],
+                    );
+            }
+          );
+        }
       ),
     );
   }

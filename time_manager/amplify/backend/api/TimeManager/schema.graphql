@@ -1,7 +1,8 @@
 type UserData @model @auth(rules: [{allow: public}]) {
   id: ID!
   user: String!
-  activeTaskId: String
+  selectedTaskId: String
+  selectedTaskOngoing: Boolean
 }
 
 type Task @model @auth(rules: [{allow: public}]) {
