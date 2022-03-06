@@ -68,25 +68,26 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return Authenticator(
       child: MaterialApp(
+        theme: ThemeData.light().copyWith(useMaterial3: true),
         builder: Authenticator.builder(),
         home: //TaskExplorerPage(),
-        FutureBuilder<void>(
-            future: _saveCurrentUser(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                // TODO: Probably it is not necessary to show a CircularProgressIndicator. A SizedBox.shrink might be enough
-                return const Center(child: CircularProgressIndicator(color: Colors.green));
-              } else {
-                return TaskExplorerPage();
-              }
-            }),
+            FutureBuilder<void>(
+                future: _saveCurrentUser(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    // TODO: Probably it is not necessary to show a CircularProgressIndicator. A SizedBox.shrink might be enough
+                    return const Center(child: CircularProgressIndicator(color: Colors.green));
+                  } else {
+                    return TaskExplorerPage();
+                  }
+                }),
       ),
     );
   }
 
-  Future<void>_saveCurrentUser() async {
+  Future<void> _saveCurrentUser() async {
     while (!Amplify.isConfigured) {
-        await Future.delayed(const Duration(milliseconds: 5), (){});
+      await Future.delayed(const Duration(milliseconds: 5), () {});
     }
     AuthUser user = await Amplify.Auth.getCurrentUser();
     Utils.userId = user.userId;
