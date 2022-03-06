@@ -15,7 +15,21 @@ class RejectionPage extends StatefulWidget {
 class _RejectionPageState extends State<RejectionPage> {
   final _otherTextFieldController = TextEditingController();
   String selectedRejectionReason = "Other";
+  Set<String> databaseRejectionOptions = {};
 
+  @override
+  void initState() {
+    Amplify.DataStore.query(FeedbackMessage.classType, where: FeedbackMessage.MAININFORMATION.eq("Other")).then((feedbacks) {
+      setState(() {
+        databaseRejectionOptions =
+            feedbacks.where((element) => (element.secondaryInformation != null && element.secondaryInformation != "")).map((e) => e.secondaryInformation!).toSet();
+      });
+    });
+
+    super.initState();
+  }
+
+  @override
   void dispose() {
     _otherTextFieldController.dispose();
     super.dispose();
@@ -41,8 +55,18 @@ class _RejectionPageState extends State<RejectionPage> {
                 selectedRejectionReason = newValue!;
               });
             },
-            items: <String>['Location', 'Time', 'Missing People', 'Depends on another task', 'Not a priority', 'Not interested anymore', 'Other']
-                .map<DropdownMenuItem<String>>((String value) {
+            items: <String>[
+              'I am not in the proper location',
+              'Now it is not the time',
+              'I need more time',
+              'Depends on another task',
+              'Not a priority',
+              'Another person is needed',
+              'Not interested anymore',
+              'The task is wrong, should be edited',
+              ...databaseRejectionOptions,
+              'Other',
+            ].map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Text(value),
@@ -68,11 +92,10 @@ class _RejectionPageState extends State<RejectionPage> {
                     additionalText = _otherTextFieldController.text;
                   }
                   Amplify.DataStore.save(FeedbackMessage(
-                    category: FeedbackCategory.TASK_REJECTION_REASON,
-                    mainInformation: selectedRejectionReason,
-                    secondaryInformation: additionalText,
-                    logs: "{Task Name: ${widget.task.name}} \n{Task Description: ${widget.task.description}}"
-                  ));
+                      category: FeedbackCategory.TASK_REJECTION_REASON,
+                      mainInformation: selectedRejectionReason,
+                      secondaryInformation: additionalText,
+                      logs: "{Task Name: ${widget.task.name}} \n{Task Description: ${widget.task.description}}"));
 
                   // Update User Data
                   Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId)).then((userData) {
