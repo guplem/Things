@@ -53,8 +53,8 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // NO APPBAR IN EXPLORER PAGE, MAKE FLOATING ICONS APPEAR ON SCROLL
-      // appBar: AppBar(),
+      // TODO: NO APPBAR IN EXPLORER PAGE, MAKE FLOATING ICONS APPEAR ON SCROLL
+      appBar: AppBar(title: Text("User: '${Utils.userId.substring(0, 6)}'")),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : (_tasks.isNotEmpty

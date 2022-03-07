@@ -6,6 +6,7 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/pages/rejection_page.dart';
+import 'package:time_manager/poy/debug.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 
@@ -30,6 +31,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
     ).listen((QuerySnapshot<UserData> snapshot) {
       setState(() {
         userData = snapshot.items.first;
+        if (snapshot.items.length > 1) Debug.logError("More than one (${snapshot.items.length}) userData entry found for the user '${Utils.userId}'");
         if (_isLoading) _isLoading = false;
       });
     });
@@ -61,8 +63,8 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                               sortBy: [Task.LASTREJECTION.ascending()],
                             );
                             Task selectedTask = possibleTasks.first;
-                            List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
-                            Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: selectedTask.id));
+                            UserData userData = await Utils.getUserData();
+                            Amplify.DataStore.save(userData.copyWith(selectedTaskId: selectedTask.id));
                           }),
                     ])
                   : Column(
