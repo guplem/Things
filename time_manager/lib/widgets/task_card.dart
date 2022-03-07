@@ -24,8 +24,8 @@ class TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: InkWell(
-        onTap: () async {
-          await Amplify.DataStore.save(task.copyWith(completed: !task.completed));
+        onTap: () {
+          // TODO: Open Task Details
         },
         onLongPress: () {
           FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${task.name}"?', actions: {"Cancel" : null, "Ok": () => _deleteTask(context)});
@@ -44,7 +44,9 @@ class TaskCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 5),
-            Icon(task.completed ? Icons.check_box : Icons.check_box_outline_blank, size: iconSize),
+            GestureDetector(child: Icon(task.completed ? Icons.check_box : Icons.check_box_outline_blank, size: iconSize), onTap: () async {
+              await Amplify.DataStore.save(task.copyWith(completed: !task.completed));
+            }),
           ]),
         ),
       ),
