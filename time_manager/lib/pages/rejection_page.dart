@@ -99,8 +99,8 @@ class _RejectionPageState extends State<RejectionPage> {
                       logs: "{Task Name: ${widget.task.name}} \n{Task Description: ${widget.task.description}}"));
 
                   // Update User Data
-                  Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId)).then((userData) {
-                    Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: ""));
+                  Utils.getUserData().then((userData) {
+                    Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
                   });
                   
                   // Update task rejection date

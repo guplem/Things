@@ -78,6 +78,18 @@ class _MyAppState extends State<MyApp> {
                     // TODO: Probably it is not necessary to show a CircularProgressIndicator. A SizedBox.shrink might be enough
                     return const Center(child: CircularProgressIndicator(color: Colors.green));
                   } else {
+                    if (snapshot.hasError) {
+                      return Scaffold(
+                        body: Padding(
+                          padding: const EdgeInsets.all(15.0),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text("Something went wrong.", style: Theme.of(context).textTheme.headline5),
+                            const SizedBox(height: 5),
+                            Text("${snapshot.error}"),
+                          ]),
+                        ),
+                      );
+                    }
                     return TaskExplorerPage();
                   }
                 }),
@@ -86,18 +98,29 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _saveCurrentUser() async {
-    while (!Amplify.isConfigured) {
-      await Future.delayed(const Duration(milliseconds: 5), () {});
-    }
-    AuthUser user = await Amplify.Auth.getCurrentUser();
-    Utils.userId = user.userId;
+    do {
+      while (!Amplify.isConfigured) {
+        await Future.delayed(const Duration(milliseconds: 5), () {});
+      }
 
-    List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
-    late UserData newUserData;
-    if (userData.isEmpty) {
-      newUserData = UserData(user: Utils.userId);
-      Amplify.DataStore.save(newUserData);
-    }
+      AuthUser user;
+      Utils.userId = "";
+
+      // The intention of this was to remove the error that appears after doing the first login of the app... didn't work...
+      // bool repeatUserFetch = false;
+      // do {
+      //   try {
+      user = await Amplify.Auth.getCurrentUser();
+      Utils.userId = user.userId;
+      //   } catch (e) {
+      //     repeatUserFetch = true;
+      //     await Future.delayed(const Duration(milliseconds: 5), () {});
+      //   }
+      // } while (repeatUserFetch);
+
+      if (Utils.userId == "") await Future.delayed(const Duration(milliseconds: 5), () {});
+    } while (Utils.userId == "");
+
   }
 }
 
