@@ -1,0 +1,23 @@
+import 'package:amplify_flutter/amplify_flutter.dart';
+import 'package:flutter/material.dart';
+import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/utils.dart';
+
+class NoSelectedTask extends StatelessWidget {
+  const NoSelectedTask({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      const Text("No active task"),
+      const SizedBox(height: 15),
+      ElevatedButton(
+          child: const Text("Give me a task!"),
+          onPressed: () async {
+            Task selectedTask = await Utils.getNewTaskToDo();
+            UserData userData = await Utils.getUserData();
+            Amplify.DataStore.save(userData.copyWith(selectedTaskId: selectedTask.id));
+          }),
+    ]);
+  }
+}
