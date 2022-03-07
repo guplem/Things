@@ -39,7 +39,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     _subscription = Amplify.DataStore.observeQuery(
       Task.classType,
       where: Task.CREATOR.eq(Utils.userId),
-      sortBy: [Task.COMPLETED.ascending()],
+      sortBy: [Task.COMPLETED.ascending(), Task.LASTREJECTION.ascending()],
     ).listen((QuerySnapshot<Task> snapshot) {
       setState(() {
         if (_isLoading) _isLoading = false;

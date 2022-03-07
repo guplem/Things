@@ -25,5 +25,6 @@ type Task @model @auth(rules: [{allow: public}]) {
   completed: Boolean!
   description: String
   creator: String
+  lastRejection: AWSDateTime
 }
  
