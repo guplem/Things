@@ -91,6 +91,7 @@ class _RejectionPageState extends State<RejectionPage> {
                     // TODO: Proper text field
                     additionalText = _otherTextFieldController.text;
                   }
+                  // Save feedback message
                   Amplify.DataStore.save(FeedbackMessage(
                       category: FeedbackCategory.TASK_REJECTION_REASON,
                       mainInformation: selectedRejectionReason,
@@ -101,6 +102,9 @@ class _RejectionPageState extends State<RejectionPage> {
                   Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId)).then((userData) {
                     Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: ""));
                   });
+                  
+                  // Update task rejection date
+                  Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
 
                   Navigator.of(context).pop();
                 },

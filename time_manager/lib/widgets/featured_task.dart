@@ -41,27 +41,30 @@ class _FeaturedTaskState extends State<FeaturedTask> {
   Widget build(BuildContext context) {
     return SizedBox(
       height: MediaQuery.of(context).size.height,
-      child: Builder(
-        builder: (context) {
-          if (userData == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return FutureBuilder<List<Task>>(
+      child: Builder(builder: (context) {
+        if (userData == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return FutureBuilder<List<Task>>(
             future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData!.selectedTaskId)),
             builder: (context, snapshotTask) {
-              return (userData!.selectedTaskId == "" || !snapshotTask.hasData || snapshotTask.data!.isEmpty) ?
-                      Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          const Text("No active task"),
-                          const SizedBox(height: 15),
-                          ElevatedButton(
-                              child: const Text("Give me a task!"),
-                              onPressed: () async {
-                                List<Task> possibleTasks = await Amplify.DataStore.query(Task.classType, where: Task.CREATOR.eq(Utils.userId).and(Task.COMPLETED.eq(false)));
-                                Task selectedTask = possibleTasks.elementAt((Random()).nextInt(possibleTasks.length));
-                                List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
-                                Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: selectedTask.id));
-                              }),
-                        ])
+              return (userData!.selectedTaskId == "" || !snapshotTask.hasData || snapshotTask.data!.isEmpty)
+                  ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      const Text("No active task"),
+                      const SizedBox(height: 15),
+                      ElevatedButton(
+                          child: const Text("Give me a task!"),
+                          onPressed: () async {
+                            List<Task> possibleTasks = await Amplify.DataStore.query(
+                              Task.classType,
+                              where: Task.CREATOR.eq(Utils.userId).and(Task.COMPLETED.eq(false)),
+                              sortBy: [Task.LASTREJECTION.ascending()],
+                            );
+                            Task selectedTask = possibleTasks.first;
+                            List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
+                            Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: selectedTask.id));
+                          }),
+                    ])
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -71,10 +74,10 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                             children: [
                               Text(
                                 snapshotTask.data!.first.name,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headline3
-                                    ?.copyWith(color: (userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!) ? Theme.of(context).colorScheme.secondary : Theme.of(context).colorScheme.primary),
+                                style: Theme.of(context).textTheme.headline3?.copyWith(
+                                    color: (userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!)
+                                        ? Theme.of(context).colorScheme.secondary
+                                        : Theme.of(context).colorScheme.primary),
                               ),
                               const SizedBox(height: 5),
                               Padding(
@@ -98,7 +101,11 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                             if (!(userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
                               IconButton(
                                 icon: const Icon(Icons.cancel_outlined),
-                                onPressed: () => FlutterShortcuts.pushPage(context, RejectionPage(task: snapshotTask.data!.first,)),
+                                onPressed: () => FlutterShortcuts.pushPage(
+                                    context,
+                                    RejectionPage(
+                                      task: snapshotTask.data!.first,
+                                    )),
                                 iconSize: 50,
                               ),
                             if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
@@ -133,10 +140,8 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                         )
                       ],
                     );
-            }
-          );
-        }
-      ),
+            });
+      }),
     );
   }
 }
