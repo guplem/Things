@@ -14,4 +14,15 @@ class Utils {
     }
     return userData.first;
   }
+
+  static Future<Task> getNewTaskToDo() async {
+    List<Task> possibleTasks = await Amplify.DataStore.query(
+      Task.classType,
+      where: Task.CREATOR.eq(Utils.userId).and(Task.COMPLETED.eq(false)),
+      sortBy: [Task.LASTREJECTION.ascending()],
+    );
+    return possibleTasks.first;
+  }
+
+
 }
