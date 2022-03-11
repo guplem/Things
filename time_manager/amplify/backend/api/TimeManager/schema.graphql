@@ -1,3 +1,9 @@
+type TaskDependency @model @auth(rules: [{allow: public}]) {
+  id: ID!
+  dependsOnTask: String
+  partOfTask: String
+}
+
 enum FeedbackCategory {
   GENERAL
   TASK_REJECTION_REASON
