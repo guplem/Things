@@ -104,20 +104,29 @@ class _RejectionPageState extends State<RejectionPage> {
                   Utils.getUserData().then((userData) {
                     Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
                   });
-                  
+
                   // Update task rejection date
                   Task updatedTask = widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now()));
                   Amplify.DataStore.save(updatedTask);
 
                   if (selectedRejectionReason == "Not a priority") {
-                    FlutterShortcuts.showInBottomSheet(context: context, child: TaskPriority(task: updatedTask, functionToCallOnceCompleted: (task) {
-                      Navigator.of(context).pop();
-                      Navigator.of(context).pop();
-                    }));
+                    FlutterShortcuts.showInBottomSheet(
+                        context: context,
+                        child: Column(
+                          children: [
+                            Text("Set a priority", style: Theme.of(context).textTheme.headline5),
+                            TaskPriority(
+                                task: updatedTask,
+                                functionToCallOnceCompleted: (task) {
+                                  FlutterShortcuts.pop(context);
+                                  FlutterShortcuts.pop(context);
+                                }),
+                          ],
+                        ));
                   } else {
-                    Navigator.of(context).pop();
+                    FlutterShortcuts.pop(context);
                   }
-                  },
+                },
                 child: const Text("Reject task"),
               ),
             ],

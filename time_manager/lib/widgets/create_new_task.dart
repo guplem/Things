@@ -1,5 +1,6 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/poy/debug.dart';
 import 'package:time_manager/utils.dart';
 
 import '../models/ModelProvider.dart';
@@ -45,7 +46,7 @@ class _CreateNewTask extends State<CreateNewTask> {
       await Amplify.DataStore.save(newTask);
       widget.functionToCallOnceCompleted(newTask);
     } catch (e) {
-      print('An error occurred while saving Task: $e');
+      Debug.logError('An error occurred while saving Task: $e');
     }
   }
 
