@@ -19,7 +19,7 @@ class Utils {
     List<Task> possibleTasks = await Amplify.DataStore.query(
       Task.classType,
       where: Task.CREATOR.eq(Utils.userId).and(Task.COMPLETED.eq(false)),
-      sortBy: [Task.LASTREJECTION.ascending()],
+      sortBy: [Task.LASTREJECTION.ascending(), Task.PRIORITY.descending()],
     );
     return possibleTasks.first;
   }
