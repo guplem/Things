@@ -1,0 +1,73 @@
+import 'package:amplify_flutter/amplify_flutter.dart';
+import 'package:flutter/material.dart';
+import 'package:time_manager/utils.dart';
+
+import '../models/ModelProvider.dart';
+
+class TaskPriority extends StatefulWidget {
+  Task task;
+  Function(Task newTask) functionToCallOnceCompleted;
+
+  TaskPriority({Key? key, required this.task, required this.functionToCallOnceCompleted}) : super(key: key);
+
+  @override
+  State<TaskPriority> createState() => _TaskPriorityState();
+}
+
+class _TaskPriorityState extends State<TaskPriority> {
+  late double priority;
+
+  get labelOfCurrentPriority {
+    if (priority < 1 / 3) {
+      return "If possible";
+    } else if (priority <= 1 - 1 / 3) {
+      return "It must be done";
+    } else {
+      return "As soon as possible";
+    }
+  }
+
+  @override
+  void initState() {
+    priority = widget.task.priority ?? 1;
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Slider(
+              value: priority,
+              onChanged: (double value) {
+                setState(() {
+                  priority = value;
+                });
+              },
+              label: labelOfCurrentPriority,
+              min: 0.0,
+              max: 1.0,
+              divisions: 2,
+            ),
+            ElevatedButton(onPressed: _saveTask, child: Text('Save'))
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _saveTask() async {
+    try {
+      // to write data to DataStore, we simply pass an instance of a model to
+      // Amplify.DataStore.save()
+      Task newTask = widget.task.copyWith(priority: priority);
+      await Amplify.DataStore.save(newTask);
+      widget.functionToCallOnceCompleted(newTask);
+    } catch (e) {
+      print('An error occurred while saving Task: $e');
+    }
+  }
+}

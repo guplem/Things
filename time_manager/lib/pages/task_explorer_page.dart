@@ -70,7 +70,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
               : const Center(child: Text('Tap button below to add a task!'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          Navigator.push(context, MaterialPageRoute(builder: (context) => Scaffold(body: AddTask())));
+          //Navigator.push(context, MaterialPageRoute(builder: (context) => Scaffold(body: AddTask())));
           FlutterShortcuts.showInBottomSheet(context: context, child: AddTask()); // TODO: activate bottom sheet for testing?
         },
         tooltip: 'Open the page to create a new task',

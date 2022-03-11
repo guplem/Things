@@ -52,7 +52,7 @@ class _CreateNewTask extends State<CreateNewTask> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextFormField(controller: _nameController, decoration: const InputDecoration(filled: true, labelText: 'Name')),
-            TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description')),
+            TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description'), maxLines: null),
             ElevatedButton(onPressed: _saveTask, child: Text('Save'))
           ],
         ),
