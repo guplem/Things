@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/poy/debug.dart';
 import 'package:time_manager/widgets/add_task.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
@@ -42,10 +43,14 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
       where: Task.CREATOR.eq(Utils.userId),
       sortBy: [Task.COMPLETED.ascending(), Task.LASTREJECTION.ascending()],
     ).listen((QuerySnapshot<Task> snapshot) {
-      setState(() {
-        if (_isLoading) _isLoading = false;
-        _tasks = snapshot.items;
-      });
+      try {
+        setState(() {
+          if (_isLoading) _isLoading = false;
+          _tasks = snapshot.items;
+        });
+      } catch (e) {
+        Debug.logError("The callback of the 'observeQuery' is called on a state that is no longer part of the widget tree: \n$e");
+      }
     });
 
     super.initState();
@@ -71,7 +76,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           //Navigator.push(context, MaterialPageRoute(builder: (context) => Scaffold(body: AddTask())));
-          FlutterShortcuts.showInBottomSheet(context: context, child: AddTask()); // TODO: activate bottom sheet for testing?
+          FlutterShortcuts.showInBottomSheet(context: context, child: const AddTask()); // TODO: activate bottom sheet for testing?
         },
         tooltip: 'Open the page to create a new task',
         label: Row(
