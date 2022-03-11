@@ -61,4 +61,18 @@ class FlutterShortcuts {
       },
     );
   }
+
+
+  static showInBottomSheet({required BuildContext context, required Widget child}) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
+      ),
+      backgroundColor: Colors.white,
+      builder: (BuildContext context) {
+        return child;
+      },
+    );
+  }
 }

@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/pages/add_task_page.dart';
+import 'package:time_manager/widgets/add_task.dart';
+import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/featured_task.dart';
 import 'package:time_manager/widgets/task_card.dart';
@@ -69,7 +70,8 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
               : const Center(child: Text('Tap button below to add a task!'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          Navigator.push(context, MaterialPageRoute(builder: (context) => AddTaskPage()));
+          Navigator.push(context, MaterialPageRoute(builder: (context) => Scaffold(body: AddTask())));
+          FlutterShortcuts.showInBottomSheet(context: context, child: AddTask()); // TODO: activate bottom sheet for testing?
         },
         tooltip: 'Open the page to create a new task',
         label: Row(

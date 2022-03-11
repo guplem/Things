@@ -4,12 +4,17 @@ import 'package:time_manager/utils.dart';
 
 import '../models/ModelProvider.dart';
 
-class AddTaskPage extends StatefulWidget {
+class CreateNewTask extends StatefulWidget {
+
+  Function(Task newTask) functionToCallOnceCompleted;
+
   @override
-  _AddTaskPageState createState() => _AddTaskPageState();
+  _CreateNewTask createState() => _CreateNewTask();
+
+  CreateNewTask({Key? key, required this.functionToCallOnceCompleted}) : super(key: key);
 }
 
-class _AddTaskPageState extends State<AddTaskPage> {
+class _CreateNewTask extends State<CreateNewTask> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
 
@@ -33,9 +38,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
       // to write data to DataStore, we simply pass an instance of a model to
       // Amplify.DataStore.save()
       await Amplify.DataStore.save(newTask);
-
-      // after creating a new Task, close the form
-      Navigator.of(context).pop();
+      widget.functionToCallOnceCompleted(newTask);
     } catch (e) {
       print('An error occurred while saving Task: $e');
     }
@@ -43,21 +46,15 @@ class _AddTaskPageState extends State<AddTaskPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Add Task'),
-      ),
-      body: Container(
-        padding: EdgeInsets.all(8.0),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(controller: _nameController, decoration: const InputDecoration(filled: true, labelText: 'Name')),
-              TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description')),
-              ElevatedButton(onPressed: _saveTask, child: Text('Save'))
-            ],
-          ),
+    return Container(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(controller: _nameController, decoration: const InputDecoration(filled: true, labelText: 'Name')),
+            TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description')),
+            ElevatedButton(onPressed: _saveTask, child: Text('Save'))
+          ],
         ),
       ),
     );
