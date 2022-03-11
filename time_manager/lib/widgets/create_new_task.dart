@@ -5,7 +5,6 @@ import 'package:time_manager/utils.dart';
 import '../models/ModelProvider.dart';
 
 class CreateNewTask extends StatefulWidget {
-
   Function(Task newTask) functionToCallOnceCompleted;
 
   @override
@@ -32,7 +31,13 @@ class _CreateNewTask extends State<CreateNewTask> {
 
     // create a new Task from the form values
     // `isComplete` is also required, but should start false in a new Task
-    Task newTask = Task(creator: Utils.userId, name: name, description: description.isNotEmpty ? description : null, completed: false);
+    Task newTask = Task(
+      creator: Utils.userId,
+      name: name,
+      description: description.isNotEmpty ? description : null,
+      completed: false,
+      priority: 1,
+    );
 
     try {
       // to write data to DataStore, we simply pass an instance of a model to

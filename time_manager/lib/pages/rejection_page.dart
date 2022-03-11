@@ -1,7 +1,9 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
+import 'package:time_manager/widgets/task_priority.dart';
 
 class RejectionPage extends StatefulWidget {
   Task task;
@@ -104,10 +106,18 @@ class _RejectionPageState extends State<RejectionPage> {
                   });
                   
                   // Update task rejection date
-                  Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+                  Task updatedTask = widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now()));
+                  Amplify.DataStore.save(updatedTask);
 
-                  Navigator.of(context).pop();
-                },
+                  if (selectedRejectionReason == "Not a priority") {
+                    FlutterShortcuts.showInBottomSheet(context: context, child: TaskPriority(task: updatedTask, functionToCallOnceCompleted: (task) {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pop();
+                    }));
+                  } else {
+                    Navigator.of(context).pop();
+                  }
+                  },
                 child: const Text("Reject task"),
               ),
             ],
