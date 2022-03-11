@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/widgets/create_new_task.dart';
+import 'package:time_manager/widgets/task_priority.dart';
 
 class AddTask extends StatefulWidget {
   const AddTask({Key? key}) : super(key: key);
@@ -11,6 +13,7 @@ class AddTask extends StatefulWidget {
 
 class _AddTaskState extends State<AddTask> {
   Task? task;
+  int step = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -27,14 +30,38 @@ class _AddTaskState extends State<AddTask> {
               color: Colors.black12,
             ),
           ),
-          Text("Create a new task", style: Theme.of(context).textTheme.headline5),
-          CreateNewTask(functionToCallOnceCompleted: taskCreated),
+          ...getStepWidgets(),
         ],
       ),
     );
   }
 
+  getStepWidgets() {
+    switch (step) {
+      case 0:
+        return [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text("Create a new task", style: Theme.of(context).textTheme.headline5),
+          ),
+          CreateNewTask(functionToCallOnceCompleted: taskCreated),
+        ];
+      case 1:
+        return [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text("Set its priority", style: Theme.of(context).textTheme.headline5),
+          ),
+          TaskPriority(functionToCallOnceCompleted: taskCreated, task: task!),
+        ];
+    }
+    return [ElevatedButton(onPressed: () => FlutterShortcuts.pop(context), child: Text("Exit"))];
+  }
+
   taskCreated(Task newTask) {
-    print("NEXT STEP HERE"); // TODO
+    setState(() {
+      task = newTask;
+      step++;
+    });
   }
 }
