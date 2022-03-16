@@ -1,0 +1,26 @@
+Main (unique) font: 
+Poppins font ( https://fonts.google.com/specimen/Poppins?query=Poppins )
+
+
+
+Task Title: 18 Medium 3F4765
+
+Section Title: 16 Medium 3F4765
+
+Subtitles, small text, captions, ...:
+Regular 12 8991AC
+
+Tags:
+Regular 12 3F4765
+
+Tags selector:
+Medium 14 3F4765
+
+Main Text:
+Regular 14 717B9D
+
+Buttons:
+Regular 14 FFFFFF (onAccent) or Accent (00B267)
+
+Tab/Section selector:
+SemiBold 12 FFFFFF (onAccent) or 3F4765
