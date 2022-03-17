@@ -75,14 +75,14 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                         case 0:
                           return Padding(
                             padding: const EdgeInsets.all(15.0),
-                            child: Text("Featured Tasks", style: Theme.of(context).textTheme.headline6,),
+                            child: Text("Featured Tasks", style: Theme.of(context).textTheme.headline5,),
                           );
                         case 1:
                           return FeaturedTask();
                         case 2:
                           return Padding(
                             padding: const EdgeInsets.all(15.0),
-                            child: Text("All Tasks", style: Theme.of(context).textTheme.headline6),
+                            child: Text("All Tasks", style: Theme.of(context).textTheme.headline5),
                           );
                         default:
                           return TaskCard(task: _tasks.elementAt(index - 3));
