@@ -67,10 +67,12 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                               children: [
                                 Text(
                                   snapshotTask.data!.first.name,
-                                  style: Theme.of(context).textTheme.headline3?.copyWith(
+                                  style: Theme.of(context).textTheme.headline3
+                                      ?.copyWith(
                                       color: (userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!)
                                           ? Theme.of(context).colorScheme.secondary
-                                          : Theme.of(context).colorScheme.primary),
+                                          : Theme.of(context).colorScheme.primary)
+                                  ,
                                 ),
                                 const SizedBox(height: 5),
                                 Padding(
@@ -84,6 +86,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                     ),
                                   ),
                                 ),
+                                Text("Almost before we knew it, we had left the ground.", style: Theme.of(context).textTheme.headline1),
                               ],
                             ),
                           ),

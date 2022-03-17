@@ -8,6 +8,7 @@ import 'package:amplify_api/amplify_api.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_authenticator/amplify_authenticator.dart';
 import 'package:time_manager/pages/task_explorer_page.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
 
 // amplify configuration and models that should have been generated for you
@@ -68,7 +69,13 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return Authenticator(
       child: MaterialApp(
-        theme: ThemeData.light().copyWith(useMaterial3: true),
+        theme: CustomTheme.theme,
+        // ThemeData(
+        //   useMaterial3: true,
+        //   textTheme: GoogleFonts.latoTextTheme(textTheme).copyWith(
+        //     body1: GoogleFonts.oswald(textStyle: textTheme.body1),
+        //   ),
+        // ),
         builder: Authenticator.builder(),
         home: //TaskExplorerPage(),
             FutureBuilder<void>(
@@ -120,7 +127,6 @@ class _MyAppState extends State<MyApp> {
 
       if (Utils.userId == "") await Future.delayed(const Duration(milliseconds: 5), () {});
     } while (Utils.userId == "");
-
   }
 }
 
