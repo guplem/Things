@@ -1,6 +1,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
+import 'package:time_manager/widgets/card_custom.dart';
 
 import '../models/ModelProvider.dart';
 
@@ -22,7 +23,7 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return CardCustom(
       child: InkWell(
         onTap: () {
           // TODO: Open Task Details
