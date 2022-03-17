@@ -38,9 +38,9 @@ class TaskCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(task.name, style: Theme.of(context).textTheme.headline6),
+                  Text(task.name, style: Theme.of(context).textTheme.headline4),
                   const SizedBox(height: 5),
-                  Text(task.description ?? 'No description'),
+                  Text(task.description ?? '', style: Theme.of(context).textTheme.subtitle1),
                 ],
               ),
             ),

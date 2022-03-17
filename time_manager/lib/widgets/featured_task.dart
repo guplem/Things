@@ -69,7 +69,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                 children: [
                                   Text(
                                     snapshotTask.data!.first.name,
-                                    style: Theme.of(context).textTheme.headline3
+                                    style: Theme.of(context).textTheme.headline4
                                         ?.copyWith(
                                         color: (userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!)
                                             ? Theme.of(context).colorScheme.secondary
@@ -83,7 +83,7 @@ class _FeaturedTaskState extends State<FeaturedTask> {
                                       alignment: Alignment.topRight,
                                       child: Text(
                                         snapshotTask.data!.first.description != null ? snapshotTask.data!.first.description! : "",
-                                        style: Theme.of(context).textTheme.caption,
+                                        style: Theme.of(context).textTheme.subtitle1,
                                         textAlign: TextAlign.right,
                                       ),
                                     ),
