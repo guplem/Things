@@ -60,14 +60,14 @@ class CustomTheme {
       /// Used for large text in dialogs (e.g., the month and year in the dialog shown by [showDatePicker]).
       headline5: TextStyle(
         fontFamily: "Poppins",
-        fontSize: 24,
+        fontSize: 18,
         fontWeight: FontWeight.w500, // medium
       ),
 
       /// Used for the primary text in app bars and dialogs (e.g., [AppBar.title] and [AlertDialog.title]).
       headline6: TextStyle(
         fontFamily: "Poppins",
-        fontSize: 20,
+        fontSize: 16,
         fontWeight: FontWeight.w500, // medium
       ),
 
