@@ -8,6 +8,7 @@ import 'package:time_manager/widgets/add_task.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/featured_task.dart';
+import 'package:time_manager/widgets/page_padding.dart';
 import 'package:time_manager/widgets/task_card.dart';
 
 // amplify configuration and models that should have been generated for you
@@ -60,18 +61,35 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       // TODO: NO APPBAR IN EXPLORER PAGE, MAKE FLOATING ICONS APPEAR ON SCROLL
-      appBar: AppBar(title: Text("User: '${Utils.userId.substring(0, 6)}'...")),
+      //appBar: AppBar(title: Text("User: '${Utils.userId.substring(0, 6)}'...")),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : (_tasks.isNotEmpty
-              ? ListView.builder(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.all(8),
-                  itemCount: _tasks.length + 1,
-                  itemBuilder: (context, index) {
-                    return index == 0 ? FeaturedTask() : TaskCard(task: _tasks.elementAt(index - 1));
-                  },
-                )
+              ? SafeArea(
+                child: ListView.builder(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.all(8),
+                    itemCount: _tasks.length + 3,
+                    itemBuilder: (context, index) {
+                      switch (index) {
+                        case 0:
+                          return Padding(
+                            padding: const EdgeInsets.all(15.0),
+                            child: Text("Featured Tasks", style: Theme.of(context).textTheme.headline6,),
+                          );
+                        case 1:
+                          return FeaturedTask();
+                        case 2:
+                          return Padding(
+                            padding: const EdgeInsets.all(15.0),
+                            child: Text("All Tasks", style: Theme.of(context).textTheme.headline6),
+                          );
+                        default:
+                          return TaskCard(task: _tasks.elementAt(index - 3));
+                      }
+                    },
+                  ),
+              )
               : const Center(child: Text('Tap button below to add a task!'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
