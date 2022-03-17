@@ -9,6 +9,7 @@ import 'package:time_manager/pages/rejection_page.dart';
 import 'package:time_manager/poy/debug.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
+import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/no_selected_task.dart';
 
 class FeaturedTask extends StatefulWidget {
@@ -44,101 +45,102 @@ class _FeaturedTaskState extends State<FeaturedTask> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height,
-      child: Builder(builder: (context) {
-        if (_isLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (userData == null) {
-          return const NoSelectedTask();
-        } else /*if (userData != null)*/ {
-          return FutureBuilder<List<Task>>(
-              future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData!.selectedTaskId)),
-              builder: (context, snapshotTask) {
-                return (userData!.selectedTaskId == "" || !snapshotTask.hasData || snapshotTask.data!.isEmpty)
-                    ? const NoSelectedTask()
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                            child: Column(
-                              children: [
-                                Text(
-                                  snapshotTask.data!.first.name,
-                                  style: Theme.of(context).textTheme.headline3
-                                      ?.copyWith(
-                                      color: (userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!)
-                                          ? Theme.of(context).colorScheme.secondary
-                                          : Theme.of(context).colorScheme.primary)
-                                  ,
-                                ),
-                                const SizedBox(height: 5),
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 30.0),
-                                  child: Align(
-                                    alignment: Alignment.topRight,
-                                    child: Text(
-                                      snapshotTask.data!.first.description != null ? snapshotTask.data!.first.description! : "",
-                                      style: Theme.of(context).textTheme.caption,
-                                      textAlign: TextAlign.right,
+    return CardCustom(
+      child: SizedBox(
+        height: 300,//MediaQuery.of(context).size.height,
+        child: Builder(builder: (context) {
+          if (_isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (userData == null) {
+            return const NoSelectedTask();
+          } else /*if (userData != null)*/ {
+            return FutureBuilder<List<Task>>(
+                future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData!.selectedTaskId)),
+                builder: (context, snapshotTask) {
+                  return (userData!.selectedTaskId == "" || !snapshotTask.hasData || snapshotTask.data!.isEmpty)
+                      ? const NoSelectedTask()
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    snapshotTask.data!.first.name,
+                                    style: Theme.of(context).textTheme.headline3
+                                        ?.copyWith(
+                                        color: (userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!)
+                                            ? Theme.of(context).colorScheme.secondary
+                                            : Theme.of(context).colorScheme.primary)
+                                    ,
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 30.0),
+                                    child: Align(
+                                      alignment: Alignment.topRight,
+                                      child: Text(
+                                        snapshotTask.data!.first.description != null ? snapshotTask.data!.first.description! : "",
+                                        style: Theme.of(context).textTheme.caption,
+                                        textAlign: TextAlign.right,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                Text("Almost before we knew it, we had left the ground.", style: Theme.of(context).textTheme.headline1),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 30),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (!(userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
-                                IconButton(
-                                  icon: const Icon(Icons.cancel_outlined),
-                                  onPressed: () => FlutterShortcuts.pushPage(
-                                      context,
-                                      RejectionPage(
-                                        task: snapshotTask.data!.first,
-                                      )),
-                                  iconSize: 50,
-                                ),
-                              if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
-                                IconButton(
-                                  icon: const Icon(Icons.done),
-                                  onPressed: () async {
-                                    setState(() {
-                                      Amplify.DataStore.save(snapshotTask.data!.first.copyWith(completed: true));
-                                      Amplify.DataStore.save(userData!.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
-                                    });
-                                  },
-                                  iconSize: 50,
-                                ),
-                              const SizedBox(width: 25),
-                              if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
-                                IconButton(
-                                  icon: const Icon(Icons.pause),
-                                  onPressed: () => setState(() {
-                                    Amplify.DataStore.save(userData!.copyWith(selectedTaskOngoing: false));
-                                  }),
-                                  iconSize: 50,
-                                ),
-                              if (!(userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
-                                IconButton(
-                                  icon: const Icon(Icons.whatshot_sharp),
-                                  onPressed: () => setState(() {
-                                    Amplify.DataStore.save(userData!.copyWith(selectedTaskOngoing: true));
-                                  }),
-                                  iconSize: 50,
-                                ),
-                            ],
-                          )
-                        ],
-                      );
-              });
-        }
-      }),
+                            const SizedBox(height: 30),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (!(userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
+                                  IconButton(
+                                    icon: const Icon(Icons.cancel_outlined),
+                                    onPressed: () => FlutterShortcuts.pushPage(
+                                        context,
+                                        RejectionPage(
+                                          task: snapshotTask.data!.first,
+                                        )),
+                                    iconSize: 50,
+                                  ),
+                                if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
+                                  IconButton(
+                                    icon: const Icon(Icons.done),
+                                    onPressed: () async {
+                                      setState(() {
+                                        Amplify.DataStore.save(snapshotTask.data!.first.copyWith(completed: true));
+                                        Amplify.DataStore.save(userData!.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
+                                      });
+                                    },
+                                    iconSize: 50,
+                                  ),
+                                const SizedBox(width: 25),
+                                if ((userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
+                                  IconButton(
+                                    icon: const Icon(Icons.pause),
+                                    onPressed: () => setState(() {
+                                      Amplify.DataStore.save(userData!.copyWith(selectedTaskOngoing: false));
+                                    }),
+                                    iconSize: 50,
+                                  ),
+                                if (!(userData!.selectedTaskOngoing != null && userData!.selectedTaskOngoing!))
+                                  IconButton(
+                                    icon: const Icon(Icons.whatshot_sharp),
+                                    onPressed: () => setState(() {
+                                      Amplify.DataStore.save(userData!.copyWith(selectedTaskOngoing: true));
+                                    }),
+                                    iconSize: 50,
+                                  ),
+                              ],
+                            )
+                          ],
+                        );
+                });
+          }
+        }),
+      ),
     );
   }
 }
