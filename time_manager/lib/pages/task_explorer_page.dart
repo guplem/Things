@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/pages/ongoing_task_page.dart';
 import 'package:time_manager/poy/debug.dart';
+import 'package:time_manager/poy/iterable_extensions.dart';
 import 'package:time_manager/widgets/add_task.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/featured_task.dart';
+import 'package:time_manager/widgets/no_selected_task.dart';
 import 'package:time_manager/widgets/page_padding.dart';
 import 'package:time_manager/widgets/task_card.dart';
 
@@ -22,13 +25,16 @@ class TaskExplorerPage extends StatefulWidget {
 
 class _TaskExplorerPageState extends State<TaskExplorerPage> {
   // subscription of Task QuerySnapshots - to be initialized at runtime
-  late StreamSubscription<QuerySnapshot<Task>> _subscription;
+  late StreamSubscription<QuerySnapshot<Task>> _allTasksSubscription;
+  late StreamSubscription<QuerySnapshot<UserData>> _userDataSubscription;
 
   // loading ui state - initially set to a loading state
-  bool _isLoading = true;
+  bool _isLoadingTasks = true;
+  bool _isLoadingUserData = true;
 
   // list of Tasks - initially empty
   List<Task> _tasks = [];
+  UserData? userData;
 
   @override
   void initState() {
@@ -39,14 +45,14 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     // each time a snapshot is received, the following will happen:
     // _isLoading is set to false if it is not already false
     // _task is set to the value in the latest snapshot
-    _subscription = Amplify.DataStore.observeQuery(
+    _allTasksSubscription = Amplify.DataStore.observeQuery(
       Task.classType,
       where: Task.CREATOR.eq(Utils.userId),
       sortBy: [Task.COMPLETED.ascending(), Task.LASTREJECTION.ascending()],
     ).listen((QuerySnapshot<Task> snapshot) {
       try {
         setState(() {
-          if (_isLoading) _isLoading = false;
+          if (_isLoadingTasks) _isLoadingTasks = false;
           _tasks = snapshot.items;
         });
       } catch (e) {
@@ -54,19 +60,43 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
       }
     });
 
+    _userDataSubscription = Amplify.DataStore.observeQuery(
+      UserData.classType,
+      where: UserData.USER.eq(Utils.userId),
+    ).listen((QuerySnapshot<UserData> snapshot) {
+      setState(() {
+        if (snapshot.items.isNotEmpty) {
+          userData = snapshot.items.first;
+          if (userData?.selectedTaskOngoing ?? false) {
+            switchPageToOngoingTask();
+          }
+        }
+        if (snapshot.items.length > 1) Debug.logError("More than one (${snapshot.items.length}) userData entry found for the user '${Utils.userId}'");
+        if (_isLoadingUserData) _isLoadingUserData = false;
+      });
+    });
+
     super.initState();
+  }
+
+  switchPageToOngoingTask() async {
+    List<Task> ongoingTask = await Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData?.selectedTaskId ?? ""));
+    Task? featuredTask;
+    try {
+      featuredTask = ongoingTask.first;
+      FlutterShortcuts.pushAndRemoveAllPrevious(context, OngoingTaskPage(task: featuredTask));
+    } catch (e) {}
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // TODO: NO APPBAR IN EXPLORER PAGE, MAKE FLOATING ICONS APPEAR ON SCROLL
       //appBar: AppBar(title: Text("User: '${Utils.userId.substring(0, 6)}'...")),
-      body: _isLoading
+      body: _isLoadingTasks
           ? const Center(child: CircularProgressIndicator())
           : (_tasks.isNotEmpty
               ? SafeArea(
-                child: ListView.builder(
+                  child: ListView.builder(
                     physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsets.all(8),
                     itemCount: _tasks.length + 3,
@@ -75,10 +105,29 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                         case 0:
                           return Padding(
                             padding: const EdgeInsets.all(15.0),
-                            child: Text("Featured Tasks", style: Theme.of(context).textTheme.headline5,),
+                            child: Text(
+                              "Featured Tasks",
+                              style: Theme.of(context).textTheme.headline5,
+                            ),
                           );
                         case 1:
-                          return FeaturedTask();
+                          //Task? featuredTask = _tasks.firstWhereOrNull((element) => element.id == (userData?.selectedTaskId ?? ""));
+                          // return (userData!.selectedTaskId == "" || featuredTask == null)
+                          //     ? const NoSelectedTask()
+                          //     : ;
+                          if (userData!.selectedTaskId == null || userData!.selectedTaskId == "") {
+                            return const NoSelectedTask();
+                          }
+                          return FutureBuilder<List<Task>>(
+                              future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData!.selectedTaskId)),
+                              builder: (context, snapshotFeaturedTask) {
+                                if (snapshotFeaturedTask.connectionState == ConnectionState.done) {
+                                  if (snapshotFeaturedTask.hasData) {
+                                    return FeaturedTask(task: snapshotFeaturedTask.data!.first);
+                                  }
+                                }
+                                return const SizedBox.shrink();
+                              });
                         case 2:
                           return Padding(
                             padding: const EdgeInsets.all(15.0),
@@ -89,7 +138,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                       }
                     },
                   ),
-              )
+                )
               : const Center(child: Text('Tap button below to add a task!'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {

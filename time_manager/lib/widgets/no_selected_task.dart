@@ -8,16 +8,19 @@ class NoSelectedTask extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      const Text("No active task"),
-      const SizedBox(height: 15),
-      ElevatedButton(
-          child: const Text("Give me a task!"),
-          onPressed: () async {
-            Task selectedTask = await Utils.getNewTaskToDo();
-            UserData userData = await Utils.getUserData();
-            Amplify.DataStore.save(userData.copyWith(selectedTaskId: selectedTask.id));
-          }),
-    ]);
+    return SizedBox(
+      height: 150,
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        const Text("No active task"),
+        const SizedBox(height: 15),
+        ElevatedButton(
+            child: const Text("Give me a task!"),
+            onPressed: () async {
+              Task selectedTask = await Utils.getNewTaskToDo();
+              UserData userData = await Utils.getUserData();
+              Amplify.DataStore.save(userData.copyWith(selectedTaskId: selectedTask.id));
+            }),
+      ]),
+    );
   }
 }
