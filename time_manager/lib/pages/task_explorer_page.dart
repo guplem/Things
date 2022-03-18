@@ -11,7 +11,6 @@ import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/featured_task.dart';
 import 'package:time_manager/widgets/no_selected_task.dart';
-import 'package:time_manager/widgets/page_padding.dart';
 import 'package:time_manager/widgets/task_card.dart';
 
 // amplify configuration and models that should have been generated for you
@@ -79,12 +78,21 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     super.initState();
   }
 
+  @override
+  void dispose() {
+    _allTasksSubscription.cancel();
+    _userDataSubscription.cancel();
+
+    super.dispose();
+  }
+
   switchPageToOngoingTask() async {
     List<Task> ongoingTask = await Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData?.selectedTaskId ?? ""));
     Task? featuredTask;
     try {
       featuredTask = ongoingTask.first;
-      FlutterShortcuts.pushAndRemoveAllPrevious(context, OngoingTaskPage(task: featuredTask));
+      Debug.log("PUSHING OngoingTaskPage");
+      FlutterShortcuts.pushPage(context, OngoingTaskPage(task: featuredTask), );
     } catch (e) {}
   }
 
@@ -125,8 +133,15 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                                   if (snapshotFeaturedTask.hasData) {
                                     return FeaturedTask(task: snapshotFeaturedTask.data!.first);
                                   }
+                                } else if (snapshotFeaturedTask.connectionState == ConnectionState.active ||
+                                    snapshotFeaturedTask.connectionState == ConnectionState.waiting) {
+                                  Task? cachedFeaturedTask = _tasks.firstWhereOrNull((p0) => p0.id == userData!.selectedTaskId);
+                                  if (cachedFeaturedTask != null) {
+                                    return FeaturedTask(task: cachedFeaturedTask);
+                                  }
+                                  return const Center(child: Text("Featured task loading..."));
                                 }
-                                return const SizedBox.shrink();
+                                return const Center(child: Text("Something went wrong"));
                               });
                         case 2:
                           return Padding(
