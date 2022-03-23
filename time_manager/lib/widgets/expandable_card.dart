@@ -26,7 +26,9 @@ class ExpandableCard extends StatefulWidget {
 class _ExpandableCardState extends State<ExpandableCard> {
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return AnimatedContainer(
+      duration: kThemeAnimationDuration,
+        curve: Curves.easeInOut,
         height: !widget.isExpanded ? widget.collapsedHeight : widget.expandedHeight,
         width: !widget.isExpanded ? widget.collapsedWidth : widget.expandedWidth,
         child: CardCustom(
