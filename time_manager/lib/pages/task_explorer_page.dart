@@ -9,8 +9,10 @@ import 'package:time_manager/poy/iterable_extensions.dart';
 import 'package:time_manager/widgets/add_task.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
+import 'package:time_manager/widgets/expandable_card.dart';
 import 'package:time_manager/widgets/featured_task.dart';
 import 'package:time_manager/widgets/no_selected_task.dart';
+import 'package:time_manager/widgets/ongoing_task.dart';
 import 'package:time_manager/widgets/task_card.dart';
 
 // amplify configuration and models that should have been generated for you
@@ -66,9 +68,9 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
       setState(() {
         if (snapshot.items.isNotEmpty) {
           userData = snapshot.items.first;
-          if (userData?.selectedTaskOngoing ?? false) {
-            switchPageToOngoingTask();
-          }
+          // if (userData?.selectedTaskOngoing ?? false) {
+          //   switchPageToOngoingTask();
+          // }
         }
         if (snapshot.items.length > 1) Debug.logError("More than one (${snapshot.items.length}) userData entry found for the user '${Utils.userId}'");
         if (_isLoadingUserData) _isLoadingUserData = false;
@@ -86,15 +88,15 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     super.dispose();
   }
 
-  switchPageToOngoingTask() async {
-    List<Task> ongoingTask = await Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData?.selectedTaskId ?? ""));
-    Task? featuredTask;
-    try {
-      featuredTask = ongoingTask.first;
-      Debug.log("PUSHING OngoingTaskPage");
-      FlutterShortcuts.pushPage(context, OngoingTaskPage(task: featuredTask), );
-    } catch (e) {}
-  }
+  // switchPageToOngoingTask() async {
+  //   List<Task> ongoingTask = await Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData?.selectedTaskId ?? ""));
+  //   Task? featuredTask;
+  //   try {
+  //     featuredTask = ongoingTask.first;
+  //     Debug.log("PUSHING OngoingTaskPage");
+  //     FlutterShortcuts.pushPage(context, OngoingTaskPage(task: featuredTask), );
+  //   } catch (e) {}
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +116,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                           return Padding(
                             padding: const EdgeInsets.all(15.0),
                             child: Text(
-                              "Featured Tasks",
+                              "Featured Task",
                               style: Theme.of(context).textTheme.headline5,
                             ),
                           );
@@ -126,20 +128,33 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                           if (userData!.selectedTaskId == null || userData!.selectedTaskId == "") {
                             return const NoSelectedTask();
                           }
+                          Task? featuredTask;
                           return FutureBuilder<List<Task>>(
                               future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData!.selectedTaskId)),
                               builder: (context, snapshotFeaturedTask) {
                                 if (snapshotFeaturedTask.connectionState == ConnectionState.done) {
                                   if (snapshotFeaturedTask.hasData) {
-                                    return FeaturedTask(task: snapshotFeaturedTask.data!.first);
+                                    featuredTask = snapshotFeaturedTask.data!.first;
                                   }
                                 } else if (snapshotFeaturedTask.connectionState == ConnectionState.active ||
                                     snapshotFeaturedTask.connectionState == ConnectionState.waiting) {
                                   Task? cachedFeaturedTask = _tasks.firstWhereOrNull((p0) => p0.id == userData!.selectedTaskId);
                                   if (cachedFeaturedTask != null) {
-                                    return FeaturedTask(task: cachedFeaturedTask);
+                                    featuredTask = cachedFeaturedTask;
                                   }
-                                  return const Center(child: Text("Featured task loading..."));
+                                  if (featuredTask == null) {
+                                    return const Center(child: Text("Featured task loading..."));
+                                  }
+                                }
+                                if (featuredTask != null) {
+                                  bool isExpanded = userData!.selectedTaskOngoing ?? false;
+                                  return ExpandableCard(
+                                    isExpanded: isExpanded,
+                                    child: FeaturedTask(task: featuredTask!),
+                                    expandedChild: OngoingTask(task: featuredTask!),
+                                    collapsedHeight: 300,
+                                    expandedHeight: MediaQuery.of(context).size.height * 0.75,
+                                  );
                                 }
                                 return const Center(child: Text("Something went wrong"));
                               });

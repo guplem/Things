@@ -14,56 +14,50 @@ class FeaturedTask extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Hero(
-      tag: "aaa",
-      child: CardCustom(
-        child: SizedBox(
-          height: 300, //MediaQuery.of(context).size.height,
-          child: Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: Builder(builder: (context) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: IconButton(
-                      padding: EdgeInsets.zero, // To remove the default padding
-                      constraints: const BoxConstraints(), // To remove the default padding
-                      icon: const Icon(Icons.close),
-                      onPressed: () => FlutterShortcuts.pushPage(
-                          context,
-                          RejectionPage(
-                            task: task,
-                          )),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    task.name.capitalize(),
-                    style: Theme.of(context).textTheme.headline4,
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    task.description != null ? task.description! : "",
-                    style: Theme.of(context).textTheme.subtitle1,
-                  ),
-                  const Spacer(),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
-                        Amplify.DataStore.save(userData.first.copyWith(selectedTaskOngoing: true));
-                      },
-                      child: const Text("Start"),
-                    ),
-                  )
-                ],
-              );
-            }),
-          ),
-        ),
+    return CardCustom(
+      child: Padding(
+        padding: const EdgeInsets.all(15.0),
+        child: Builder(builder: (context) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  padding: EdgeInsets.zero, // To remove the default padding
+                  constraints: const BoxConstraints(), // To remove the default padding
+                  icon: const Icon(Icons.close),
+                  onPressed: () => FlutterShortcuts.pushPage(
+                      context,
+                      RejectionPage(
+                        task: task,
+                      )),
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                task.name.capitalize(),
+                style: Theme.of(context).textTheme.headline4,
+              ),
+              const SizedBox(height: 5),
+              Text(
+                task.description != null ? task.description! : "",
+                style: Theme.of(context).textTheme.subtitle1,
+              ),
+              const Spacer(),
+              Align(
+                alignment: Alignment.centerRight,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
+                    Amplify.DataStore.save(userData.first.copyWith(selectedTaskOngoing: true));
+                  },
+                  child: const Text("Start"),
+                ),
+              )
+            ],
+          );
+        }),
       ),
     );
   }
