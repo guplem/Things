@@ -2,6 +2,7 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/poy/debug.dart';
 import 'package:time_manager/utils.dart';
+import 'package:time_manager/widgets/elevated_button_custom.dart';
 
 import '../models/ModelProvider.dart';
 
@@ -52,7 +53,7 @@ class _TaskPriorityState extends State<TaskPriority> {
             max: 1.0,
             divisions: 2,
           ),
-          ElevatedButton(onPressed: _saveTask, child: const Text('Save'))
+          ElevatedButtonCustom(onPressed: _saveTask, child: const Text('Save'))
         ],
       ),
     );
