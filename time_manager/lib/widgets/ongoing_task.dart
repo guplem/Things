@@ -41,7 +41,6 @@ class OngoingTask extends StatelessWidget {
                   onPressed: () async {
                     List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
                     Amplify.DataStore.save(userData.first.copyWith(selectedTaskOngoing: false));
-                    //FlutterShortcuts.pop(context);
                   },
                   child: const Text("Stop"),
                 ),
@@ -51,7 +50,6 @@ class OngoingTask extends StatelessWidget {
                     // Amplify.DataStore.save(userData!.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
                     List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
                     Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
-                    //FlutterShortcuts.pop(context);
                   },
                   child: const Text("Finish"),
                 ),
