@@ -18,46 +18,44 @@ class OngoingTask extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CardCustom(
-      child: Padding(
-        padding: const EdgeInsets.all(15.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 30),
-            Text(
-              task.name.capitalize(),
-              style: Theme.of(context).textTheme.headline4,
-            ),
-            const SizedBox(height: 5),
-            Text(
-              task.description ?? "",
-              style: Theme.of(context).textTheme.subtitle1,
-            ),
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                TextButton(
-                  onPressed: () async {
-                    List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
-                    Amplify.DataStore.save(userData.first.copyWith(selectedTaskOngoing: false));
-                  },
-                  child: const Text("Stop"),
-                ),
-                ElevatedButtonCustom(
-                  onPressed: () async {
-                    Amplify.DataStore.save(task.copyWith(completed: true));
-                    // Amplify.DataStore.save(userData!.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
-                    List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
-                    Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
-                  },
-                  child: const Text("Finish"),
-                ),
-              ],
-            )
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.all(15.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 30),
+          Text(
+            task.name.capitalize(),
+            style: Theme.of(context).textTheme.headline4,
+          ),
+          const SizedBox(height: 5),
+          Text(
+            task.description ?? "",
+            style: Theme.of(context).textTheme.subtitle1,
+          ),
+          const Spacer(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              TextButton(
+                onPressed: () async {
+                  List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
+                  Amplify.DataStore.save(userData.first.copyWith(selectedTaskOngoing: false));
+                },
+                child: const Text("Stop"),
+              ),
+              ElevatedButtonCustom(
+                onPressed: () async {
+                  Amplify.DataStore.save(task.copyWith(completed: true));
+                  // Amplify.DataStore.save(userData!.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
+                  List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
+                  Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
+                },
+                child: const Text("Finish"),
+              ),
+            ],
+          )
+        ],
       ),
     );
   }
