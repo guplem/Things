@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
+import 'package:time_manager/widgets/elevated_button_custom.dart';
 import 'package:time_manager/widgets/task_priority.dart';
 
 class RejectionPage extends StatefulWidget {
@@ -86,7 +87,7 @@ class _RejectionPageState extends State<RejectionPage> {
                 child: const Text("Cancel"),
               ),
               const SizedBox(width: 50),
-              ElevatedButton(
+              ElevatedButtonCustom(
                 onPressed: () {
                   String additionalText = "";
                   if (selectedRejectionReason == "Other") {

@@ -2,6 +2,7 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/poy/debug.dart';
 import 'package:time_manager/utils.dart';
+import 'package:time_manager/widgets/elevated_button_custom.dart';
 
 import '../models/ModelProvider.dart';
 
@@ -54,13 +55,24 @@ class _CreateNewTask extends State<CreateNewTask> {
   Widget build(BuildContext context) {
     return Container(
       child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextFormField(controller: _nameController, decoration: const InputDecoration(filled: true, labelText: 'Name')),
-            TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description'), maxLines: null),
-            ElevatedButton(onPressed: _saveTask, child: Text('Save'))
-          ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 10,),
+              TextFormField(controller: _nameController, decoration: const InputDecoration(filled: true, labelText: 'Name')),
+              const SizedBox(height: 10,),
+              TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description'), maxLines: null, ),
+              const SizedBox(height: 25,),
+              Row(
+                children: [
+                  const Spacer(),
+                  ElevatedButtonCustom(onPressed: _saveTask, child: const Text('Save')),
+                ],
+              )
+            ],
+          ),
         ),
       ),
     );

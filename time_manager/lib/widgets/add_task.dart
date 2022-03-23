@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/widgets/create_new_task.dart';
+import 'package:time_manager/widgets/elevated_button_custom.dart';
 import 'package:time_manager/widgets/task_priority.dart';
 
 class AddTask extends StatefulWidget {
@@ -55,7 +56,7 @@ class _AddTaskState extends State<AddTask> {
           TaskPriority(functionToCallOnceCompleted: taskCreated, task: task!),
         ];
     }
-    return [ElevatedButton(onPressed: () => FlutterShortcuts.pop(context), child: Text("Exit"))];
+    return [ElevatedButtonCustom(onPressed: () => FlutterShortcuts.pop(context), child: Text("Exit"))];
   }
 
   taskCreated(Task newTask) {

@@ -4,6 +4,7 @@ import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/poy/string_extensions.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/card_custom.dart';
+import 'package:time_manager/widgets/elevated_button_custom.dart';
 
 import '../models/ModelProvider.dart';
 
@@ -44,7 +45,7 @@ class OngoingTask extends StatelessWidget {
                   },
                   child: const Text("Stop"),
                 ),
-                ElevatedButton(
+                ElevatedButtonCustom(
                   onPressed: () async {
                     Amplify.DataStore.save(task.copyWith(completed: true));
                     // Amplify.DataStore.save(userData!.copyWith(selectedTaskId: "", selectedTaskOngoing: false));

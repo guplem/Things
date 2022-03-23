@@ -6,6 +6,7 @@ import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/poy/string_extensions.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/card_custom.dart';
+import 'package:time_manager/widgets/elevated_button_custom.dart';
 
 class FeaturedTask extends StatelessWidget {
   Task task;
@@ -47,7 +48,7 @@ class FeaturedTask extends StatelessWidget {
               const Spacer(),
               Align(
                 alignment: Alignment.centerRight,
-                child: ElevatedButton(
+                child: ElevatedButtonCustom(
                   onPressed: () async {
                     List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
                     Amplify.DataStore.save(userData.first.copyWith(selectedTaskOngoing: true));

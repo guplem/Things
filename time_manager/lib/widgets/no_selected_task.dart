@@ -2,6 +2,7 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/utils.dart';
+import 'package:time_manager/widgets/elevated_button_custom.dart';
 
 class NoSelectedTask extends StatelessWidget {
   const NoSelectedTask({Key? key}) : super(key: key);
@@ -13,7 +14,7 @@ class NoSelectedTask extends StatelessWidget {
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         const Text("No active task"),
         const SizedBox(height: 15),
-        ElevatedButton(
+        ElevatedButtonCustom(
             child: const Text("Give me a task!"),
             onPressed: () async {
               Task selectedTask = await Utils.getNewTaskToDo();
