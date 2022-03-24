@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/poy/extensions/string_extensions.dart';
 import 'package:time_manager/utils.dart';
+import 'package:time_manager/widgets/big_title.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
 
@@ -22,10 +23,7 @@ class TaskOngoing extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 30),
-        Text(
-          task.name.capitalize(),
-          style: Theme.of(context).textTheme.headline4,
-        ),
+        BigTitle(task.name.capitalize()),
         const SizedBox(height: 5),
         Text(
           task.description ?? "",
