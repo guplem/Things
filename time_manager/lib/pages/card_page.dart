@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 
 class CardPage extends StatelessWidget {
@@ -11,8 +12,11 @@ class CardPage extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 50),
-          child: CardCustom(child: child),
+            padding: CustomTheme.horizontalPadding,
+          child: Padding(
+            padding: const EdgeInsets.symmetric( vertical: 50),
+            child: CardCustom(child: child),
+          ),
         ),
       ),
     );

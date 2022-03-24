@@ -1,6 +1,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/big_title.dart';
 import 'package:time_manager/widgets/section_title.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_priority_configuration.dart';
@@ -62,7 +63,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         children: [
           const SizedBox(height: 20),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15.0),
+            padding: CustomTheme.horizontalPadding,
             child: BigTitle(widget.task?.name ?? "Create a new task"),
           ),
           const SizedBox(height: 30),
