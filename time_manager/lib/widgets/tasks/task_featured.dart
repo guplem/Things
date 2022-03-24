@@ -1,7 +1,9 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/pages/task_rejection_page.dart';
+import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/poy/extensions/string_extensions.dart';
 import 'package:time_manager/utils.dart';
@@ -17,42 +19,47 @@ class TaskFeatured extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Builder(builder: (context) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: IconButton(
-              padding: EdgeInsets.zero, // To remove the default padding
-              constraints: const BoxConstraints(), // To remove the default padding
-              icon: const Icon(Icons.close),
-              onPressed: () => FlutterShortcuts.pushPage(
-                  context,
-                  TaskRejectionPage(
-                    task: task,
-                  )),
+      return GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          FlutterShortcuts.pushPage(context, TaskDetailsPage(task: task));
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                padding: EdgeInsets.zero, // To remove the default padding
+                constraints: const BoxConstraints(), // To remove the default padding
+                icon: const Icon(Icons.close),
+                onPressed: () => FlutterShortcuts.pushPage(
+                    context,
+                    TaskRejectionPage(
+                      task: task,
+                    )),
+              ),
             ),
-          ),
-          const SizedBox(height: 5),
-
-          SmallTitle(task.name.capitalize()),
-          const SizedBox(height: 5),
-          Text(
-            task.description != null ? task.description! : "",
-            style: Theme.of(context).textTheme.subtitle1,
-          ),
-          const Spacer(),
-          Align(
-            alignment: Alignment.centerRight,
-            child: ElevatedButtonCustom(
-              onPressed: () async {
-                List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
-                Amplify.DataStore.save(userData.first.copyWith(selectedTaskOngoing: true));
-              },
-              child: const Text("Start"),
+            const SizedBox(height: 5),
+            SmallTitle(task.name.capitalize()),
+            const SizedBox(height: 5),
+            Text(
+              task.description != null ? task.description! : "",
+              style: Theme.of(context).textTheme.subtitle1,
             ),
-          )
-        ],
+            const Spacer(),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ElevatedButtonCustom(
+                onPressed: () async {
+                  List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
+                  Amplify.DataStore.save(userData.first.copyWith(selectedTaskOngoing: true));
+                },
+                child: const Text("Start"),
+              ),
+            )
+          ],
+        ),
       );
     });
   }
