@@ -2,12 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-class ColorGenerator{
-
-}
-
 class CustomTheme {
   CustomTheme._();
+
+  static BorderRadius borderRadius = BorderRadius.circular(12);
 
   static ThemeData get theme => ThemeData(
         colorScheme: ColorScheme.fromSwatch(

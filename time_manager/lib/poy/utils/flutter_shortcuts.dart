@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 
 class FlutterShortcuts {
   static pushPage(BuildContext context, Widget pageToOpen, {bool fadeAnimation = false}) async {
@@ -36,7 +37,7 @@ class FlutterShortcuts {
     }
   }
 
-  static void showAlertDialog(BuildContext context, String message, {double borderRadius = 20, String title = "", required Map<String, VoidCallback?> actions}) {
+  static void showAlertDialog(BuildContext context, String message, {BorderRadius? borderRadius, String title = "", required Map<String, VoidCallback?> actions}) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -56,7 +57,7 @@ class FlutterShortcuts {
               );
             })
           ],
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(borderRadius)),
+          shape: RoundedRectangleBorder(borderRadius: borderRadius ?? CustomTheme.borderRadius /*BorderRadius.circular(20)*/ ),
         );
       },
     );
@@ -66,8 +67,8 @@ class FlutterShortcuts {
   static showInBottomSheet({required BuildContext context, required Widget child}) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(topLeft: CustomTheme.borderRadius.topLeft, topRight: CustomTheme.borderRadius.topRight),
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
