@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/widgets/big_title.dart';
 import 'package:time_manager/widgets/section_title.dart';
+import 'package:time_manager/widgets/tasks/configuration/task_priority_configuration.dart';
 import 'package:time_manager/widgets/text_form_field_custom.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
@@ -20,6 +21,7 @@ class TaskDetailsPage extends StatefulWidget {
 class _TaskDetailsPageState extends State<TaskDetailsPage> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
+  late double priority;
 
   @override
   void initState() {
@@ -28,6 +30,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
       setState(() {});
     });
     _descriptionController.text = widget.task?.description ?? "";
+    priority = widget.task!.priority ?? 1;
     super.initState();
   }
 
@@ -67,7 +70,8 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           TextFormFieldCustom(controller: _nameController, label: 'Name'),
           const SizedBox(height: 10),
           TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-          const SizedBox(height: 25),
+          const SizedBox(height: 10),
+          TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => priority = newValue,),
         ],
       ),
     );
@@ -86,15 +90,17 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         creator: Utils.userId,
         completed: false,
         name: name,
-        description: description.isNotEmpty ? description : null,
-        priority: 1,
       );
     } else {
       newTask = widget.task!.copyWith(
         name: name,
-        description: description,
       );
     }
+
+    newTask = newTask.copyWith(
+      description: description.isNotEmpty ? description : null,
+      priority: priority,
+    );
 
     try {
       // to write data to DataStore, we simply pass an instance of a model to
