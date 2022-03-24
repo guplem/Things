@@ -19,7 +19,7 @@ class ElevatedButtonCustom extends StatelessWidget {
             //side: BorderSide(color: Colors.red),
           ),
         ),
-        padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(horizontal: 30)),
+        padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(horizontal: 30)), // Aesthetic empty space
       ),
     );
   }

@@ -90,7 +90,7 @@ class _MyAppState extends State<MyApp> {
                     if (snapshot.hasError) {
                       return Scaffold(
                         body: Padding(
-                          padding: const EdgeInsets.all(15.0),
+                          padding: CustomTheme.horizontalPadding,
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text("Something went wrong.", style: Theme.of(context).textTheme.headline5),
                             const SizedBox(height: 8),

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/section_title.dart';
 import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/poy/extensions/iterable_extensions.dart';
@@ -106,14 +107,16 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
               ? SafeArea(
                   child: ListView.builder(
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.all(8),
                     itemCount: _tasks.length + 3,
                     itemBuilder: (context, index) {
                       switch (index) {
                         case 0:
                           return const Padding(
-                            padding: EdgeInsets.all(15),
-                            child: SectionTitle("Featured Task"),
+                            padding: CustomTheme.horizontalPadding,
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: CustomTheme.verticalPadding),
+                              child: SectionTitle("Featured Task"),
+                            ),
                           );
                         case 1:
                           //Task? featuredTask = _tasks.firstWhereOrNull((element) => element.id == (userData?.selectedTaskId ?? ""));
@@ -149,15 +152,18 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                                     expandedChild: TaskOngoing(task: featuredTask!),
                                     collapsedHeight: 300,
                                     expandedHeight: MediaQuery.of(context).size.height * 0.75,
-                                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                                    //padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                                   );
                                 }
                                 return const Center(child: Text("Something went wrong"));
                               });
                         case 2:
                           return const Padding(
-                            padding: EdgeInsets.all(15),
-                            child: SectionTitle("All Tasks"),
+                            padding: CustomTheme.horizontalPadding,
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: CustomTheme.verticalPadding),
+                              child: SectionTitle("All Tasks"),
+                            ),
                           );
                         default:
                           return TaskCard(task: _tasks.elementAt(index - 3));
