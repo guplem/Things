@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 class SectionTitle extends StatelessWidget {
-  String text;
+  final String text;
 
-  SectionTitle(this.text, {
+  const SectionTitle(this.text, {
     Key? key,
   }) : super(key: key);
 
