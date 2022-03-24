@@ -1,11 +1,11 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
-import 'package:time_manager/widgets/section_title.dart';
+import 'package:time_manager/pages/task_priority_rejection.dart';
+import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
-import 'package:time_manager/widgets/tasks/configuration/task_priority_configuration.dart';
 
 class TaskRejectionPage extends StatefulWidget {
   Task task;
@@ -89,6 +89,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
               ),
               const SizedBox(width: 50),
               ElevatedButtonCustom(
+                child: const Text("Reject task"),
                 onPressed: () {
                   String additionalText = "";
                   if (selectedRejectionReason == "Other") {
@@ -112,24 +113,21 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
                   Amplify.DataStore.save(updatedTask);
 
                   if (selectedRejectionReason == "Not a priority") {
-                    FlutterShortcuts.showInBottomSheet(
-                        context: context,
-                        child: Column(
-                          children: [
-                            SectionTitle("Set a priority"),
-                            TaskPriorityConfiguration(
-                                task: updatedTask,
-                                functionToCallOnceCompleted: (task) {
-                                  FlutterShortcuts.pop(context);
-                                  FlutterShortcuts.pop(context);
-                                }),
-                          ],
-                        ));
+                    Navigator.of(context).push(
+                      FullScreenGlassMorphismDialog(
+                        child: task_priority_rejection(
+                          initialPriority: widget.task.priority ?? 1,
+                          onSave: (newPriority) {
+                            Amplify.DataStore.save(widget.task.copyWith(priority: newPriority));
+                            FlutterShortcuts.pop(context);
+                          },
+                        ),
+                      ),
+                    );
                   } else {
                     FlutterShortcuts.pop(context);
                   }
                 },
-                child: const Text("Reject task"),
               ),
             ],
           ),

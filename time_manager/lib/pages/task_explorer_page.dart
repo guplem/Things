@@ -111,7 +111,10 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                     itemBuilder: (context, index) {
                       switch (index) {
                         case 0:
-                          return SectionTitle("Featured Task");
+                          return const Padding(
+                            padding: EdgeInsets.all(15),
+                            child: SectionTitle("Featured Task"),
+                          );
                         case 1:
                           //Task? featuredTask = _tasks.firstWhereOrNull((element) => element.id == (userData?.selectedTaskId ?? ""));
                           // return (userData!.selectedTaskId == "" || featuredTask == null)
@@ -152,7 +155,10 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                                 return const Center(child: Text("Something went wrong"));
                               });
                         case 2:
-                          return SectionTitle("All Tasks");
+                          return const Padding(
+                            padding: EdgeInsets.all(15),
+                            child: SectionTitle("All Tasks"),
+                          );
                         default:
                           return TaskCard(task: _tasks.elementAt(index - 3));
                       }
