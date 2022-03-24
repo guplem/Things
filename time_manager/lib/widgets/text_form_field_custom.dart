@@ -14,6 +14,13 @@ class TextFormFieldCustom extends StatefulWidget {
 
 class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
   double topPadding = 0;
+  double maxTopPadding = 18;
+
+  @override
+  void initState() {
+    topPadding = widget.controller.text.isNotEmpty ? maxTopPadding : 0;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +32,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
           padding: EdgeInsets.only(top: topPadding),
           child: Focus(
             onFocusChange: (newFocus) => setState(() {
-              topPadding = newFocus || widget.controller.text.isNotEmpty ? 18 : 0;
+              topPadding = newFocus || widget.controller.text.isNotEmpty ? maxTopPadding : 0;
             }),
             child: TextFormField(
               // focusNode: _focus,
