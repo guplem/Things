@@ -57,7 +57,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         Text(widget.task?.name ?? "Create a new task"),
         const SizedBox(height: 20),
         //Row(children: [SectionTitle("Name")]),
-        TextFormFieldCustom(controller: _nameController),
+        TextFormFieldCustom(controller: _nameController, label: 'Name'),
         const SizedBox(height: 10),
         TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description'), maxLines: null),
         const SizedBox(height: 25),

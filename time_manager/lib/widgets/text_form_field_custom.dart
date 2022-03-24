@@ -3,9 +3,10 @@ import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 
 class TextFormFieldCustom extends StatefulWidget {
-  TextFormFieldCustom({Key? key, required this.controller}) : super(key: key);
+  TextFormFieldCustom({Key? key, required this.controller, required this.label}) : super(key: key);
 
   final TextEditingController controller;
+  final String label;
 
   @override
   State<TextFormFieldCustom> createState() => _TextFormFieldCustomState();
@@ -30,7 +31,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
               style: Theme.of(context).textTheme.bodyText1,
               decoration: InputDecoration(
                  filled: true,
-                labelText: 'Name',
+                labelText: widget.label,
                 fillColor: Colors.transparent,
                 floatingLabelStyle: Theme.of(context).textTheme.headline5!.copyWith(fontSize: Theme.of(context).textTheme.headline5!.fontSize! * 1.35),
                 labelStyle: Theme.of(context).textTheme.headline5,
