@@ -30,7 +30,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
       setState(() {});
     });
     _descriptionController.text = widget.task?.description ?? "";
-    priority = widget.task!.priority ?? 1;
+    priority = widget.task?.priority ?? 1;
     super.initState();
   }
 
