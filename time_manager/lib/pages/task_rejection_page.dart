@@ -1,6 +1,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/tasks/rejection/task_priority_rejection.dart';
 import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
@@ -79,7 +80,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
           ),
           if (selectedRejectionReason == "Other")
             TextFormField(controller: _otherTextFieldController, decoration: const InputDecoration(filled: true, labelText: 'Reason')),
-          const SizedBox(height: 50),
+          const SizedBox(height: CustomTheme.verticalSeparation * 3),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

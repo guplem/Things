@@ -41,7 +41,7 @@ class TaskCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SmallTitle(task.name.capitalize()),
-                const SizedBox(height: 5),
+                const SizedBox(height: CustomTheme.verticalSeparation / 3),
                 Text(task.description ?? '', style: Theme.of(context).textTheme.subtitle1),
               ],
             ),

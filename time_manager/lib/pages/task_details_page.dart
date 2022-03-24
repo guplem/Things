@@ -61,17 +61,16 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(height: 20),
+          const SizedBox(height: CustomTheme.verticalSeparation * 2),
           Padding(
             padding: CustomTheme.horizontalPadding,
             child: BigTitle(widget.task?.name ?? "Create a new task"),
           ),
-          const SizedBox(height: 30),
-          //Row(children: [SectionTitle("Name")]),
+          const SizedBox(height: CustomTheme.verticalSeparation * 2),
           TextFormFieldCustom(controller: _nameController, label: 'Name'),
-          const SizedBox(height: 10),
+          const SizedBox(height: CustomTheme.verticalSeparation / 2),
           TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-          const SizedBox(height: 10),
+          const SizedBox(height: CustomTheme.verticalSeparation / 2),
           TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => priority = newValue,),
         ],
       ),

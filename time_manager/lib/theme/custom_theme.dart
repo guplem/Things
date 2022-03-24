@@ -8,7 +8,7 @@ class CustomTheme {
   static BorderRadius borderRadius = BorderRadius.circular(12);
 
   static const EdgeInsets horizontalPadding = EdgeInsets.symmetric(horizontal: 15);
-  static const double verticalPadding = 15;
+  static const double verticalSeparation = 15;
 
   static ThemeData get theme => ThemeData(
         colorScheme: ColorScheme.fromSwatch(

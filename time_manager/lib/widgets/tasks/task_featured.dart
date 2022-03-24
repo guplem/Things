@@ -6,6 +6,7 @@ import 'package:time_manager/pages/task_rejection_page.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/poy/extensions/string_extensions.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
@@ -40,9 +41,9 @@ class TaskFeatured extends StatelessWidget {
                     )),
               ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: CustomTheme.verticalSeparation / 3),
             SmallTitle(task.name.capitalize()),
-            const SizedBox(height: 5),
+            const SizedBox(height: CustomTheme.verticalSeparation / 3),
             Text(
               task.description != null ? task.description! : "",
               style: Theme.of(context).textTheme.subtitle1,

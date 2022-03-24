@@ -93,9 +93,9 @@ class _MyAppState extends State<MyApp> {
                           padding: CustomTheme.horizontalPadding,
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text("Something went wrong.", style: Theme.of(context).textTheme.headline5),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: CustomTheme.verticalSeparation / 2),
                             Text("${snapshot.error}"),
-                            const SizedBox(height: 25),
+                            const SizedBox(height: CustomTheme.verticalSeparation * 2),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
