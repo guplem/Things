@@ -1,6 +1,6 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:time_manager/models/ModelProvider.dart';
-import 'package:time_manager/poy/debug.dart';
+import 'package:time_manager/poy/utils/debug.dart';
 
 class Utils {
   static String userId = "";

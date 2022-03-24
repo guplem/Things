@@ -1,10 +1,10 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/pages/task_details_page.dart';
-import 'package:time_manager/poy/flutter_shortcuts.dart';
+import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 
-import '../models/ModelProvider.dart';
+import '../../models/ModelProvider.dart';
 
 class TaskCard extends StatelessWidget {
   final double iconSize = 24.0;
@@ -32,25 +32,22 @@ class TaskCard extends StatelessWidget {
         onLongPress: () {
           FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${task.name}"?', actions: {"Cancel" : null, "Ok": () => _deleteTask(context)});
         },
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Row(children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(task.name, style: Theme.of(context).textTheme.headline4),
-                  const SizedBox(height: 5),
-                  Text(task.description ?? '', style: Theme.of(context).textTheme.subtitle1),
-                ],
-              ),
+        child: Row(children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(task.name, style: Theme.of(context).textTheme.headline4),
+                const SizedBox(height: 5),
+                Text(task.description ?? '', style: Theme.of(context).textTheme.subtitle1),
+              ],
             ),
-            const SizedBox(width: 5),
-            GestureDetector(child: Icon(task.completed ? Icons.check_box : Icons.check_box_outline_blank, size: iconSize), onTap: () async {
-              await Amplify.DataStore.save(task.copyWith(completed: !task.completed));
-            }),
-          ]),
-        ),
+          ),
+          const SizedBox(width: 5),
+          GestureDetector(child: Icon(task.completed ? Icons.check_box : Icons.check_box_outline_blank, size: iconSize), onTap: () async {
+            await Amplify.DataStore.save(task.copyWith(completed: !task.completed));
+          }),
+        ]),
       ),
     );
   }

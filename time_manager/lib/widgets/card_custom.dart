@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 class CardCustom extends StatelessWidget {
   Widget? child;
+  EdgeInsetsGeometry? padding;
 
-  CardCustom({Key? key, this.child}) : super(key: key);
+  CardCustom({Key? key, this.child, this.padding}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -15,13 +16,16 @@ class CardCustom extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [BoxShadow(
-            color: Color(0xFF887AA6).withAlpha(25),
+            color: const Color(0xFF887AA6).withAlpha(25),
             spreadRadius: 0,
             blurRadius: 40,
-            offset: Offset(0, 4), // changes position of shadow
+            offset: const Offset(0, 4), // changes position of shadow
           )],
         ),
-        child: child,
+        child: Padding(
+          padding: padding ?? const EdgeInsets.all(13.0),
+          child: child,
+        ),
       ),
     );
   }

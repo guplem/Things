@@ -4,8 +4,8 @@ import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
 
-class NoSelectedTask extends StatelessWidget {
-  const NoSelectedTask({Key? key}) : super(key: key);
+class TaskNotSelected extends StatelessWidget {
+  const TaskNotSelected({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
