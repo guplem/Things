@@ -80,7 +80,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
           ),
           if (selectedRejectionReason == "Other")
             TextFormField(controller: _otherTextFieldController, decoration: const InputDecoration(filled: true, labelText: 'Reason')),
-          const SizedBox(height: CustomTheme.verticalSeparation * 3),
+          const SizedBox(height: CustomTheme.standardSeparation * 3),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

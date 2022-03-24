@@ -23,9 +23,9 @@ class TaskOngoing extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: CustomTheme.verticalSeparation * 2),
+        const SizedBox(height: CustomTheme.standardSeparation * 2),
         BigTitle(task.name.capitalize()),
-        const SizedBox(height: CustomTheme.verticalSeparation / 3),
+        const SizedBox(height: CustomTheme.standardSeparation / 3),
         Text(
           task.description ?? "",
           style: Theme.of(context).textTheme.subtitle1,

@@ -90,12 +90,12 @@ class _MyAppState extends State<MyApp> {
                     if (snapshot.hasError) {
                       return Scaffold(
                         body: Padding(
-                          padding: CustomTheme.horizontalPadding,
+                          padding: CustomTheme.standardHorizontalPadding,
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text("Something went wrong.", style: Theme.of(context).textTheme.headline5),
-                            const SizedBox(height: CustomTheme.verticalSeparation / 2),
+                            const SizedBox(height: CustomTheme.standardSeparation / 2),
                             Text("${snapshot.error}"),
-                            const SizedBox(height: CustomTheme.verticalSeparation * 2),
+                            const SizedBox(height: CustomTheme.standardSeparation * 2),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,

@@ -11,7 +11,7 @@ class CardCustom extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       //padding: const EdgeInsets.only(bottom: 12.0),
-      padding: EdgeInsets.fromLTRB(CustomTheme.horizontalPadding.left, 0, CustomTheme.horizontalPadding.right, CustomTheme.verticalSeparation),
+      padding: EdgeInsets.fromLTRB(CustomTheme.standardHorizontalPadding.left, 0, CustomTheme.standardHorizontalPadding.right, CustomTheme.standardSeparation),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -24,7 +24,7 @@ class CardCustom extends StatelessWidget {
           )],
         ),
         child: Padding(
-          padding: padding ?? EdgeInsets.fromLTRB(CustomTheme.horizontalPadding.left, CustomTheme.verticalSeparation, CustomTheme.horizontalPadding.right, CustomTheme.verticalSeparation),
+          padding: padding ?? EdgeInsets.fromLTRB(CustomTheme.standardHorizontalPadding.left, CustomTheme.standardSeparation, CustomTheme.standardHorizontalPadding.right, CustomTheme.standardSeparation),
           child: child,
         ),
       ),

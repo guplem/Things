@@ -12,7 +12,7 @@ class CardPage extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-            padding: CustomTheme.horizontalPadding,
+            padding: CustomTheme.standardHorizontalPadding,
           child: Padding(
             padding: const EdgeInsets.symmetric( vertical: 50),
             child: CardCustom(child: child),
