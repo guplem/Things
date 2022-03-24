@@ -15,7 +15,7 @@ class ElevatedButtonCustom extends StatelessWidget {
         //backgroundColor: MaterialStateProperty.all<Color>(Theme.of(context).colorScheme.primary),
         shape: MaterialStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18.0),
+            borderRadius: BorderRadius.circular(10000000000000000000) // To ensure its circular,
             //side: BorderSide(color: Colors.red),
           ),
         ),

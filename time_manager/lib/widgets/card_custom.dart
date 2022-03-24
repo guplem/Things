@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 
 class CardCustom extends StatelessWidget {
   Widget? child;
@@ -14,7 +15,7 @@ class CardCustom extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: CustomTheme.borderRadius,
           boxShadow: [BoxShadow(
             color: const Color(0xFF887AA6).withAlpha(25),
             spreadRadius: 0,

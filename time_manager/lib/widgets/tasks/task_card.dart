@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/poy/extensions/string_extensions.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/small_title.dart';
 
