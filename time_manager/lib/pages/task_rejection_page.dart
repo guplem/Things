@@ -1,6 +1,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/pages/section_title.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
@@ -115,7 +116,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
                         context: context,
                         child: Column(
                           children: [
-                            Text("Set a priority", style: Theme.of(context).textTheme.headline5),
+                            SectionTitle("Set a priority"),
                             TaskPriorityConfiguration(
                                 task: updatedTask,
                                 functionToCallOnceCompleted: (task) {
