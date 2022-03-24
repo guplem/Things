@@ -18,7 +18,7 @@ class CustomTheme {
           elevation: 0, // This property controls the size of the shadow below the app bar.
           backgroundColor: Colors.white,
           centerTitle: true,
-          //iconTheme: const IconThemeData(color: Colors.black),
+          iconTheme: const IconThemeData(color: Color(0xFF3F4765)),
           titleTextStyle: textTheme.headline6!.copyWith(color: Colors.black),
         ),
         //buttonTheme: ButtonThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff09c793))),
