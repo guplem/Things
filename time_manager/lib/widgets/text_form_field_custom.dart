@@ -20,6 +20,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
     return FocusScope(
       child: CardCustom(
         child: AnimatedPadding(
+          curve: Curves.easeInOut,
           duration: kThemeAnimationDuration,
           padding: EdgeInsets.only(top: topPadding),
           child: Focus(
