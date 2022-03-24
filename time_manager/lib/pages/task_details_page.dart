@@ -1,6 +1,7 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/pages/section_title.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
@@ -23,7 +24,9 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   @override
   void initState() {
     _nameController.text = widget.task?.name ?? "";
-    _nameController.addListener(() { setState(() {}); });
+    _nameController.addListener(() {
+      setState(() {});
+    });
     _descriptionController.text = widget.task?.description ?? "";
     super.initState();
   }
@@ -37,7 +40,6 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(
         title: const Text("Task Details"),
@@ -53,9 +55,30 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         ),
       ),
       body: Column(children: [
+        const SizedBox(height: 20),
         Text(widget.task?.name ?? "Create a new task"),
         const SizedBox(height: 20),
-        TextFormField(controller: _nameController, decoration: const InputDecoration(filled: true, labelText: 'Name')),
+        //Row(children: [SectionTitle("Name")]),
+        CardCustom(
+          child: Padding(
+            padding: EdgeInsets.only(top: _nameController.text.isNotEmpty? 18 : 0),
+            child: TextFormField(
+              controller: _nameController,
+              style: Theme.of(context).textTheme.bodyText1,
+              decoration: InputDecoration(
+                filled: true,
+                labelText: 'Name',
+                fillColor: Colors.transparent,
+                floatingLabelStyle: Theme.of(context).textTheme.headline5!.copyWith(fontSize: Theme.of(context).textTheme.headline5!.fontSize! * 1.35),
+                labelStyle: Theme.of(context).textTheme.headline5,
+                contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 0),
+                border: const OutlineInputBorder( borderSide: BorderSide.none /*tansparent border*/ ),
+              ),
+              maxLines: null,
+            ),
+          ),
+          //padding: const EdgeInsets.only(left: 13, right: 13, top: 20),
+        ),
         const SizedBox(height: 10),
         TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description'), maxLines: null),
         const SizedBox(height: 25),
@@ -75,7 +98,6 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
       newTask = Task(
         creator: Utils.userId,
         completed: false,
-
         name: name,
         description: description.isNotEmpty ? description : null,
         priority: 1,
