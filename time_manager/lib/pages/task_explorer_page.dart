@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/pages/section_title.dart';
+import 'package:time_manager/widgets/section_title.dart';
 import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/poy/extensions/iterable_extensions.dart';
 import 'package:time_manager/poy/utils/debug.dart';

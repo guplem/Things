@@ -1,12 +1,10 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
-import 'package:time_manager/pages/section_title.dart';
+import 'package:time_manager/widgets/text_form_field_custom.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/card_custom.dart';
-import 'package:time_manager/widgets/z_old/create_new_task.dart';
 
 class TaskDetailsPage extends StatefulWidget {
   Task? task;
@@ -59,26 +57,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         Text(widget.task?.name ?? "Create a new task"),
         const SizedBox(height: 20),
         //Row(children: [SectionTitle("Name")]),
-        CardCustom(
-          child: Padding(
-            padding: EdgeInsets.only(top: _nameController.text.isNotEmpty? 18 : 0),
-            child: TextFormField(
-              controller: _nameController,
-              style: Theme.of(context).textTheme.bodyText1,
-              decoration: InputDecoration(
-                filled: true,
-                labelText: 'Name',
-                fillColor: Colors.transparent,
-                floatingLabelStyle: Theme.of(context).textTheme.headline5!.copyWith(fontSize: Theme.of(context).textTheme.headline5!.fontSize! * 1.35),
-                labelStyle: Theme.of(context).textTheme.headline5,
-                contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 0),
-                border: const OutlineInputBorder( borderSide: BorderSide.none /*tansparent border*/ ),
-              ),
-              maxLines: null,
-            ),
-          ),
-          //padding: const EdgeInsets.only(left: 13, right: 13, top: 20),
-        ),
+        TextFormFieldCustom(nameController: _nameController),
         const SizedBox(height: 10),
         TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description'), maxLines: null),
         const SizedBox(height: 25),
