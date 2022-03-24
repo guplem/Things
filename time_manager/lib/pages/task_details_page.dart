@@ -23,6 +23,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   @override
   void initState() {
     _nameController.text = widget.task?.name ?? "";
+    _nameController.addListener(() { setState(() {}); });
     _descriptionController.text = widget.task?.description ?? "";
     super.initState();
   }
@@ -41,13 +42,14 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
       appBar: AppBar(
         title: const Text("Task Details"),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          _saveTask();
-        },
-        tooltip: 'Save the task',
-        label: Row(
-          children: const [Icon(Icons.save), Text('  Save ')], // Spaces for proper positioning of icon-text inside the button
+      floatingActionButton: Visibility(
+        visible: _nameController.text.isNotEmpty,
+        child: FloatingActionButton.extended(
+          onPressed: () => _saveTask(),
+          tooltip: 'Save the task',
+          label: Row(
+            children: const [Icon(Icons.save), Text('  Save ')], // Spaces for proper positioning of icon-text inside the button
+          ),
         ),
       ),
       body: Column(children: [
@@ -68,13 +70,22 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
 
     // create a new Task from the form values
     // `isComplete` is also required, but should start false in a new Task
-    Task newTask = Task(
-      creator: Utils.userId,
-      name: name,
-      description: description.isNotEmpty ? description : null,
-      completed: false,
-      priority: 1,
-    );
+    late Task newTask;
+    if (widget.task == null) {
+      newTask = Task(
+        creator: Utils.userId,
+        completed: false,
+
+        name: name,
+        description: description.isNotEmpty ? description : null,
+        priority: 1,
+      );
+    } else {
+      newTask = widget.task!.copyWith(
+        name: name,
+        description: description,
+      );
+    }
 
     try {
       // to write data to DataStore, we simply pass an instance of a model to

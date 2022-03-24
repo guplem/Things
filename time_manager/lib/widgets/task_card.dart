@@ -1,5 +1,6 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/poy/flutter_shortcuts.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 
@@ -26,7 +27,7 @@ class TaskCard extends StatelessWidget {
     return CardCustom(
       child: InkWell(
         onTap: () {
-          // TODO: Open Task Details
+          FlutterShortcuts.pushPage(context, TaskDetailsPage(task: task));
         },
         onLongPress: () {
           FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${task.name}"?', actions: {"Cancel" : null, "Ok": () => _deleteTask(context)});
