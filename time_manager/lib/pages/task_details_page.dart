@@ -59,7 +59,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         //Row(children: [SectionTitle("Name")]),
         TextFormFieldCustom(controller: _nameController, label: 'Name'),
         const SizedBox(height: 10),
-        TextFormField(controller: _descriptionController, decoration: const InputDecoration(filled: true, labelText: 'Description'), maxLines: null),
+        TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
         const SizedBox(height: 25),
       ]),
     );
