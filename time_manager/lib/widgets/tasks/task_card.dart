@@ -41,12 +41,12 @@ class TaskCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SmallTitle(task.name.capitalize()),
-                const SizedBox(height: CustomTheme.verticalSeparation / 3),
+                const SizedBox(height: CustomTheme.standardSeparation / 3),
                 Text(task.description ?? '', style: Theme.of(context).textTheme.subtitle1),
               ],
             ),
           ),
-          const SizedBox(width: 5),
+          const SizedBox(width: CustomTheme.standardSeparation / 3),
           GestureDetector(
               child: Icon(task.completed ? Icons.check_box : Icons.check_box_outline_blank, size: iconSize),
               onTap: () async {

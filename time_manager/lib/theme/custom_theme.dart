@@ -7,8 +7,8 @@ class CustomTheme {
 
   static BorderRadius borderRadius = BorderRadius.circular(12);
 
-  static const EdgeInsets horizontalPadding = EdgeInsets.symmetric(horizontal: 15);
-  static const double verticalSeparation = 15;
+  static const EdgeInsets standardHorizontalPadding = EdgeInsets.symmetric(horizontal: 15); // Especially used for padding a whole page or elements inside elements (like cards in a scaffold)
+  static const double standardSeparation = 15; // Vertical (usually) and horizontal (some times)
 
   static ThemeData get theme => ThemeData(
         colorScheme: ColorScheme.fromSwatch(
