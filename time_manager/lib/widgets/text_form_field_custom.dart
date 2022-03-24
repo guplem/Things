@@ -19,7 +19,8 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
   Widget build(BuildContext context) {
     return FocusScope(
       child: CardCustom(
-        child: Padding(
+        child: AnimatedPadding(
+          duration: kThemeAnimationDuration,
           padding: EdgeInsets.only(top: topPadding),
           child: Focus(
             onFocusChange: (newFocus) => setState(() {
