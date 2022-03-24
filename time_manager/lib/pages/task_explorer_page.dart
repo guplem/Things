@@ -1,23 +1,20 @@
 // dart async library we will refer to when setting up real time updates
 import 'dart:async';
+
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/pages/card_page.dart';
+import 'package:time_manager/pages/section_title.dart';
 import 'package:time_manager/pages/task_details_page.dart';
-import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/extensions/iterable_extensions.dart';
-import 'package:time_manager/widgets/z_old/add_task.dart';
-import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
+import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/expandable_card_custom.dart';
+import 'package:time_manager/widgets/tasks/task_card.dart';
 import 'package:time_manager/widgets/tasks/task_featured.dart';
 import 'package:time_manager/widgets/tasks/task_not_selected.dart';
 import 'package:time_manager/widgets/tasks/task_ongoing.dart';
-import 'package:time_manager/widgets/tasks/task_card.dart';
 
-// amplify configuration and models that should have been generated for you
-import '../amplifyconfiguration.dart';
 import '../models/ModelProvider.dart';
 
 class TaskExplorerPage extends StatefulWidget {
@@ -114,13 +111,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                     itemBuilder: (context, index) {
                       switch (index) {
                         case 0:
-                          return Padding(
-                            padding: const EdgeInsets.all(15.0),
-                            child: Text(
-                              "Featured Task",
-                              style: Theme.of(context).textTheme.headline5,
-                            ),
-                          );
+                          return SectionTitle("Featured Task");
                         case 1:
                           //Task? featuredTask = _tasks.firstWhereOrNull((element) => element.id == (userData?.selectedTaskId ?? ""));
                           // return (userData!.selectedTaskId == "" || featuredTask == null)
@@ -161,10 +152,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                                 return const Center(child: Text("Something went wrong"));
                               });
                         case 2:
-                          return Padding(
-                            padding: const EdgeInsets.all(15.0),
-                            child: Text("All Tasks", style: Theme.of(context).textTheme.headline5),
-                          );
+                          return SectionTitle("All Tasks");
                         default:
                           return TaskCard(task: _tasks.elementAt(index - 3));
                       }
