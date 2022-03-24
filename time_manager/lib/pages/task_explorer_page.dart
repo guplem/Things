@@ -114,7 +114,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                           return const Padding(
                             padding: CustomTheme.horizontalPadding,
                             child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: CustomTheme.verticalPadding),
+                              padding: EdgeInsets.symmetric(vertical: CustomTheme.verticalSeparation),
                               child: SectionTitle("Featured Task"),
                             ),
                           );
@@ -161,7 +161,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                           return const Padding(
                             padding: CustomTheme.horizontalPadding,
                             child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: CustomTheme.verticalPadding),
+                              padding: EdgeInsets.symmetric(vertical: CustomTheme.verticalSeparation),
                               child: SectionTitle("All Tasks"),
                             ),
                           );
