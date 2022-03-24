@@ -14,7 +14,7 @@ class TaskNotSelected extends StatelessWidget {
       height: 150,
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         const Text("No active task"),
-        const SizedBox(height: CustomTheme.verticalSeparation),
+        const SizedBox(height: CustomTheme.standardSeparation),
         ElevatedButtonCustom(
             child: const Text("Give me a task!"),
             onPressed: () async {

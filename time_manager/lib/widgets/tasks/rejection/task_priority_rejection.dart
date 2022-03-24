@@ -42,7 +42,7 @@ class _task_priority_rejectionState extends State<task_priority_rejection> {
           children: [
             const Spacer(),
             Padding(
-              padding: CustomTheme.horizontalPadding,
+              padding: CustomTheme.standardHorizontalPadding,
               child: ElevatedButtonCustom(
                   child: const Text("Save"),
                   onPressed: () {
