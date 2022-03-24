@@ -1,6 +1,8 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/widgets/big_title.dart';
+import 'package:time_manager/widgets/section_title.dart';
 import 'package:time_manager/widgets/text_form_field_custom.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
@@ -40,7 +42,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Task Details"),
+        title: const SectionTitle("Task Details"),
       ),
       floatingActionButton: Visibility(
         visible: _nameController.text.isNotEmpty,
@@ -52,16 +54,22 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           ),
         ),
       ),
-      body: Column(children: [
-        const SizedBox(height: 20),
-        Text(widget.task?.name ?? "Create a new task"),
-        const SizedBox(height: 20),
-        //Row(children: [SectionTitle("Name")]),
-        TextFormFieldCustom(controller: _nameController, label: 'Name'),
-        const SizedBox(height: 10),
-        TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-        const SizedBox(height: 25),
-      ]),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15.0),
+            child: BigTitle(widget.task?.name ?? "Create a new task"),
+          ),
+          const SizedBox(height: 30),
+          //Row(children: [SectionTitle("Name")]),
+          TextFormFieldCustom(controller: _nameController, label: 'Name'),
+          const SizedBox(height: 10),
+          TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
+          const SizedBox(height: 25),
+        ],
+      ),
     );
   }
 
