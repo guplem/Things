@@ -5,16 +5,16 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/pages/card_page.dart';
 import 'package:time_manager/pages/task_details_page.dart';
-import 'package:time_manager/poy/debug.dart';
-import 'package:time_manager/poy/iterable_extensions.dart';
-import 'package:time_manager/widgets/add_task.dart';
-import 'package:time_manager/poy/flutter_shortcuts.dart';
+import 'package:time_manager/poy/utils/debug.dart';
+import 'package:time_manager/poy/extensions/iterable_extensions.dart';
+import 'package:time_manager/widgets/z_old/add_task.dart';
+import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/expandable_card.dart';
-import 'package:time_manager/widgets/featured_task.dart';
-import 'package:time_manager/widgets/no_selected_task.dart';
-import 'package:time_manager/widgets/ongoing_task.dart';
-import 'package:time_manager/widgets/task_card.dart';
+import 'package:time_manager/widgets/expandable_card_custom.dart';
+import 'package:time_manager/widgets/tasks/task_featured.dart';
+import 'package:time_manager/widgets/tasks/task_not_selected.dart';
+import 'package:time_manager/widgets/tasks/task_ongoing.dart';
+import 'package:time_manager/widgets/tasks/task_card.dart';
 
 // amplify configuration and models that should have been generated for you
 import '../amplifyconfiguration.dart';
@@ -127,7 +127,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                           //     ? const NoSelectedTask()
                           //     : ;
                           if (userData!.selectedTaskId == null || userData!.selectedTaskId == "") {
-                            return const NoSelectedTask();
+                            return const TaskNotSelected();
                           }
                           Task? featuredTask;
                           return FutureBuilder<List<Task>>(
@@ -149,12 +149,13 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                                 }
                                 if (featuredTask != null) {
                                   bool isExpanded = userData!.selectedTaskOngoing ?? false;
-                                  return ExpandableCard(
+                                  return ExpandableCardCustom(
                                     isExpanded: isExpanded,
-                                    child: FeaturedTask(task: featuredTask!),
-                                    expandedChild: OngoingTask(task: featuredTask!),
+                                    child: TaskFeatured(task: featuredTask!),
+                                    expandedChild: TaskOngoing(task: featuredTask!),
                                     collapsedHeight: 300,
                                     expandedHeight: MediaQuery.of(context).size.height * 0.75,
+                                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                                   );
                                 }
                                 return const Center(child: Text("Something went wrong"));

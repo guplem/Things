@@ -1,22 +1,22 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/poy/debug.dart';
+import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
 
-import '../models/ModelProvider.dart';
+import '../../../models/ModelProvider.dart';
 
-class TaskPriority extends StatefulWidget {
+class TaskPriorityConfiguration extends StatefulWidget {
   Task task;
   Function(Task newTask) functionToCallOnceCompleted;
 
-  TaskPriority({Key? key, required this.task, required this.functionToCallOnceCompleted}) : super(key: key);
+  TaskPriorityConfiguration({Key? key, required this.task, required this.functionToCallOnceCompleted}) : super(key: key);
 
   @override
-  State<TaskPriority> createState() => _TaskPriorityState();
+  State<TaskPriorityConfiguration> createState() => _TaskPriorityConfigurationState();
 }
 
-class _TaskPriorityState extends State<TaskPriority> {
+class _TaskPriorityConfigurationState extends State<TaskPriorityConfiguration> {
   late double priority;
 
   get labelOfCurrentPriority {

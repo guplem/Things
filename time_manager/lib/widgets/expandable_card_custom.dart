@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 
-class ExpandableCard extends StatefulWidget {
+class ExpandableCardCustom extends StatefulWidget {
   var child, expandedChild, isExpanded;
+  EdgeInsetsGeometry? padding;
   double? collapsedHeight = double.infinity;
   double? collapsedWidth = double.infinity;
   double? expandedHeight = double.infinity;
   double? expandedWidth = double.infinity;
 
-  ExpandableCard(
+  ExpandableCardCustom(
       {Key? key,
       required this.child,
+      this.padding,
       required this.expandedChild,
       required this.isExpanded,
       this.collapsedHeight,
@@ -20,10 +22,10 @@ class ExpandableCard extends StatefulWidget {
       : super(key: key);
 
   @override
-  State<ExpandableCard> createState() => _ExpandableCardState();
+  State<ExpandableCardCustom> createState() => _ExpandableCardCustomState();
 }
 
-class _ExpandableCardState extends State<ExpandableCard> {
+class _ExpandableCardCustomState extends State<ExpandableCardCustom> {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
@@ -33,6 +35,7 @@ class _ExpandableCardState extends State<ExpandableCard> {
         width: !widget.isExpanded ? widget.collapsedWidth : widget.expandedWidth,
         child: CardCustom(
           child: !widget.isExpanded ? widget.child : widget.expandedChild,
+          padding: widget.padding,
         ));
   }
 }

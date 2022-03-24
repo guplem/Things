@@ -1,21 +1,21 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
-import 'package:time_manager/poy/flutter_shortcuts.dart';
+import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
-import 'package:time_manager/widgets/task_priority.dart';
+import 'package:time_manager/widgets/tasks/configuration/task_priority_configuration.dart';
 
-class RejectionPage extends StatefulWidget {
+class TaskRejectionPage extends StatefulWidget {
   Task task;
 
-  RejectionPage({Key? key, required this.task}) : super(key: key);
+  TaskRejectionPage({Key? key, required this.task}) : super(key: key);
 
   @override
-  State<RejectionPage> createState() => _RejectionPageState();
+  State<TaskRejectionPage> createState() => _TaskRejectionPageState();
 }
 
-class _RejectionPageState extends State<RejectionPage> {
+class _TaskRejectionPageState extends State<TaskRejectionPage> {
   final _otherTextFieldController = TextEditingController();
   String selectedRejectionReason = "Other";
   Set<String> databaseRejectionOptions = {};
@@ -116,7 +116,7 @@ class _RejectionPageState extends State<RejectionPage> {
                         child: Column(
                           children: [
                             Text("Set a priority", style: Theme.of(context).textTheme.headline5),
-                            TaskPriority(
+                            TaskPriorityConfiguration(
                                 task: updatedTask,
                                 functionToCallOnceCompleted: (task) {
                                   FlutterShortcuts.pop(context);

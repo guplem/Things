@@ -1,11 +1,11 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
-import 'package:time_manager/poy/debug.dart';
-import 'package:time_manager/poy/flutter_shortcuts.dart';
+import 'package:time_manager/poy/utils/debug.dart';
+import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/card_custom.dart';
-import 'package:time_manager/widgets/create_new_task.dart';
+import 'package:time_manager/widgets/z_old/create_new_task.dart';
 
 class TaskDetailsPage extends StatefulWidget {
   Task? task;
