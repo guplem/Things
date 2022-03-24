@@ -45,7 +45,7 @@ class _AddTaskState extends State<AddTask> {
             padding: const EdgeInsets.all(8.0),
             child: Text("Create a new task", style: Theme.of(context).textTheme.headline5),
           ),
-          CreateNewTask(functionToCallOnceCompleted: taskCreated),
+          // CreateNewTask(functionToCallOnceCompleted: taskCreated),
         ];
       case 1:
         return [
