@@ -3,15 +3,16 @@ import 'package:time_manager/theme/custom_theme.dart';
 
 class CardCustom extends StatelessWidget {
   Widget? child;
-  EdgeInsetsGeometry? padding;
+  EdgeInsetsGeometry? innerPadding;
+  EdgeInsetsGeometry? outerPadding;
 
-  CardCustom({Key? key, this.child, this.padding}) : super(key: key);
+  CardCustom({Key? key, this.child, this.innerPadding, this.outerPadding}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       //padding: const EdgeInsets.only(bottom: 12.0),
-      padding: EdgeInsets.fromLTRB(CustomTheme.standardHorizontalPadding.left, 0, CustomTheme.standardHorizontalPadding.right, CustomTheme.standardSeparation),
+      padding: outerPadding ?? EdgeInsets.fromLTRB(CustomTheme.standardHorizontalPadding.left, 0, CustomTheme.standardHorizontalPadding.right, CustomTheme.standardSeparation),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -24,7 +25,7 @@ class CardCustom extends StatelessWidget {
           )],
         ),
         child: Padding(
-          padding: padding ?? EdgeInsets.fromLTRB(CustomTheme.standardHorizontalPadding.left, CustomTheme.standardSeparation, CustomTheme.standardHorizontalPadding.right, CustomTheme.standardSeparation),
+          padding: innerPadding ?? EdgeInsets.fromLTRB(CustomTheme.standardHorizontalPadding.left, CustomTheme.standardSeparation, CustomTheme.standardHorizontalPadding.right, CustomTheme.standardSeparation),
           child: child,
         ),
       ),
