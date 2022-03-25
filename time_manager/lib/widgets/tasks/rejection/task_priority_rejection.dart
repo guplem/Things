@@ -8,17 +8,17 @@ import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_priority_configuration.dart';
 
-class task_priority_rejection extends StatefulWidget {
-  task_priority_rejection({Key? key, required this.onSave, required this.initialPriority}) : super(key: key);
+class TaskPriorityRejection extends StatefulWidget {
+  TaskPriorityRejection({Key? key, required this.onSave, required this.initialPriority}) : super(key: key);
 
   double initialPriority;
   Function(double newPriority) onSave;
 
   @override
-  State<task_priority_rejection> createState() => _task_priority_rejectionState();
+  State<TaskPriorityRejection> createState() => _TaskPriorityRejectionState();
 }
 
-class _task_priority_rejectionState extends State<task_priority_rejection> {
+class _TaskPriorityRejectionState extends State<TaskPriorityRejection> {
   late double updatedPriority;
 
   @override
