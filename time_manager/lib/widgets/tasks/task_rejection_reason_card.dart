@@ -7,12 +7,14 @@ import 'package:time_manager/widgets/outlined_button_custom.dart';
 class TaskRejectionReasonCard extends StatelessWidget {
   Image image;
   String buttonText, explanation;
+  VoidCallback onButtonPressed;
 
   TaskRejectionReasonCard({
     Key? key,
     required this.image,
     required this.buttonText,
     required this.explanation,
+    required this.onButtonPressed,
   }) : super(key: key);
 
   @override
@@ -35,7 +37,7 @@ class TaskRejectionReasonCard extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: CustomTheme.standardSeparation / 2.5),
-              OutlinedButtonCustom(onPressed: () => {}, child: Text(buttonText), distanceFromTextToEdge: 12,),
+              OutlinedButtonCustom(onPressed: () => onButtonPressed(), child: Text(buttonText), distanceFromTextToEdge: 12,),
             ],
           ),
         ));
