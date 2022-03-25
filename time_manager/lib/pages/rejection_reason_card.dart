@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
+import 'package:time_manager/widgets/outlined_button_custom.dart';
 
 class RejectionReasonCard extends StatelessWidget {
   Image image;
@@ -34,7 +35,7 @@ class RejectionReasonCard extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: CustomTheme.standardSeparation / 2.5),
-              ElevatedButtonCustom(onPressed: () => {}, child: Text(buttonText), distanceFromTextToEdge: 12),
+              OutlinedButtonCustom(onPressed: () => {}, child: Text(buttonText), distanceFromTextToEdge: 12,),
             ],
           ),
         ));
