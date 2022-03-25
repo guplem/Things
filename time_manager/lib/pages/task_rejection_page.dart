@@ -2,7 +2,7 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:time_manager/models/ModelProvider.dart';
-import 'package:time_manager/pages/rejection_reason_card.dart';
+import 'package:time_manager/widgets/tasks/task_rejection_reason_card.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
@@ -66,9 +66,9 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
               scrollDirection: Axis.horizontal,
               child: Row(children: [
                 SizedBox(width: CustomTheme.standardHorizontalPadding.left * 0.7),
-                RejectionReasonCard(buttonText: "Location", explanation: "A specific location is required", image: Image.asset("assets/images/location.png")),
-                RejectionReasonCard(buttonText: "Collaborator", explanation: "Somebody else is required", image: Image.asset("assets/images/friends.png")),
-                RejectionReasonCard(buttonText: "Task", explanation: "Another task must be completed", image: Image.asset("assets/images/list.png")),
+                TaskRejectionReasonCard(buttonText: "Location", explanation: "A specific location is required", image: Image.asset("assets/images/location.png")),
+                TaskRejectionReasonCard(buttonText: "Collaborator", explanation: "Somebody else is required", image: Image.asset("assets/images/friends.png")),
+                TaskRejectionReasonCard(buttonText: "Task", explanation: "Another task must be completed", image: Image.asset("assets/images/list.png")),
                 SizedBox(width: CustomTheme.standardHorizontalPadding.right * 0.7),
               ]),
             ),
@@ -78,8 +78,8 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
               scrollDirection: Axis.horizontal,
               child: Row(children: [
                 SizedBox(width: CustomTheme.standardHorizontalPadding.left * 0.7),
-                RejectionReasonCard(buttonText: "Not enough", explanation: "There is not enough time right now", image: Image.asset("assets/images/hourglass.png")),
-                RejectionReasonCard(buttonText: "Not now", explanation: "Right now is not the proper time", image: Image.asset("assets/images/schedule.png")),
+                TaskRejectionReasonCard(buttonText: "Not enough", explanation: "There is not enough time right now", image: Image.asset("assets/images/hourglass.png")),
+                TaskRejectionReasonCard(buttonText: "Not now", explanation: "Right now is not the proper time", image: Image.asset("assets/images/schedule.png")),
                 SizedBox(width: CustomTheme.standardHorizontalPadding.right * 0.7),
               ]),
             ),
@@ -89,8 +89,8 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
               scrollDirection: Axis.horizontal,
               child: Row(children: [
                 SizedBox(width: CustomTheme.standardHorizontalPadding.left * 0.7),
-                RejectionReasonCard(buttonText: "Priority", explanation: "The task is not as high a priority", image: Image.asset("assets/images/bring.png")),
-                RejectionReasonCard(buttonText: "Delete", explanation: "This task is no longer required", image: Image.asset("assets/images/delete.png")),
+                TaskRejectionReasonCard(buttonText: "Priority", explanation: "The task is not as high a priority", image: Image.asset("assets/images/bring.png")),
+                TaskRejectionReasonCard(buttonText: "Delete", explanation: "This task is no longer required", image: Image.asset("assets/images/delete.png")),
                 SizedBox(width: CustomTheme.standardHorizontalPadding.right * 0.7),
               ]),
             ),
