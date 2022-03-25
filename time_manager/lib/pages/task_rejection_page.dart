@@ -100,7 +100,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
             Align(
               alignment: Alignment.center,
               //padding: CustomTheme.standardHorizontalPadding,
-              child: ElevatedButtonCustom(
+              child: TextButton(
                 onPressed: () {},
                 child: const Text("Other"),
               ),
