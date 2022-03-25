@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/pages/rejection_reason_card.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
 import 'package:time_manager/widgets/section_title.dart';
@@ -55,33 +56,57 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
         ),
       ),
       body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SectionTitlePadded("Dependency"),
             SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               child: Row(children: [
+                SizedBox(width: CustomTheme.standardHorizontalPadding.left * 0.7),
                 RejectionReasonCard(buttonText: "Location", explanation: "A specific location is required", image: Image.asset("assets/images/location.png")),
                 RejectionReasonCard(buttonText: "Collaborator", explanation: "Somebody else is required", image: Image.asset("assets/images/friends.png")),
                 RejectionReasonCard(buttonText: "Task", explanation: "Another task must be completed", image: Image.asset("assets/images/list.png")),
+                SizedBox(width: CustomTheme.standardHorizontalPadding.right * 0.7),
               ]),
             ),
             const SectionTitlePadded("Time"),
             SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               child: Row(children: [
+                SizedBox(width: CustomTheme.standardHorizontalPadding.left * 0.7),
                 RejectionReasonCard(buttonText: "Not enough", explanation: "There is not enough time right now", image: Image.asset("assets/images/hourglass.png")),
                 RejectionReasonCard(buttonText: "Not now", explanation: "Right now is not the proper time", image: Image.asset("assets/images/schedule.png")),
+                SizedBox(width: CustomTheme.standardHorizontalPadding.right * 0.7),
               ]),
             ),
             const SectionTitlePadded("Task Properties"),
             SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               child: Row(children: [
+                SizedBox(width: CustomTheme.standardHorizontalPadding.left * 0.7),
                 RejectionReasonCard(buttonText: "Priority", explanation: "The task is not as high a priority", image: Image.asset("assets/images/bring.png")),
                 RejectionReasonCard(buttonText: "Delete", explanation: "This task is no longer required", image: Image.asset("assets/images/delete.png")),
+                SizedBox(width: CustomTheme.standardHorizontalPadding.right * 0.7),
               ]),
+            ),
+            const SizedBox(
+              height: CustomTheme.standardSeparation,
+            ),
+            Align(
+              alignment: Alignment.center,
+              //padding: CustomTheme.standardHorizontalPadding,
+              child: ElevatedButtonCustom(
+                onPressed: () {},
+                child: const Text("Other"),
+              ),
+            ),
+            const SizedBox(
+              height: CustomTheme.standardSeparation * 2,
             ),
           ],
         ),
@@ -139,7 +164,6 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
     //             onPressed: () {
     //               String additionalText = "";
     //               if (selectedRejectionReason == "Other") {
-    //                 // TODO: Proper text field
     //                 additionalText = _otherTextFieldController.text;
     //               }
     //               // Save feedback message
