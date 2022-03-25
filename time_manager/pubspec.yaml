@@ -69,7 +69,7 @@ flutter:
   #   - images/a_dot_ham.jpeg
 
   assets: # How to import them all --> https://stackoverflow.com/a/62549978/7927429
-    - assets/images
+    - assets/images/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware.

@@ -1,12 +1,12 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:time_manager/models/ModelProvider.dart';
-import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/widgets/tasks/rejection/task_priority_rejection.dart';
-import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
-import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
-import 'package:time_manager/utils.dart';
+import 'package:time_manager/pages/rejection_reason_card.dart';
+import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
+import 'package:time_manager/widgets/section_title.dart';
+import 'package:time_manager/widgets/section_title_padded.dart';
 
 class TaskRejectionPage extends StatefulWidget {
   Task task;
@@ -43,97 +43,142 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Text("What is the reason to reject this task?"),
-          DropdownButton<String>(
-            value: selectedRejectionReason,
-            icon: const Icon(Icons.arrow_downward),
-            elevation: 16,
-            underline: Container(
-              height: 2,
-              color: Theme.of(context).colorScheme.primary,
+      appBar: AppBar(
+        title: Column(
+          children: [
+            const SectionTitle("Reject a Task"),
+            Text(
+              "Pick a reason to reject this task",
+              style: Theme.of(context).textTheme.subtitle1,
+            )
+          ],
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SectionTitlePadded("Dependency"),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                RejectionReasonCard(buttonText: "Location", explanation: "A specific location is required", image: Image.asset("assets/images/location.png")),
+                RejectionReasonCard(buttonText: "Collaborator", explanation: "Somebody else is required", image: Image.asset("assets/images/friends.png")),
+                RejectionReasonCard(buttonText: "Task", explanation: "Another task must be completed", image: Image.asset("assets/images/list.png")),
+              ]),
             ),
-            onChanged: (newValue) {
-              setState(() {
-                selectedRejectionReason = newValue!;
-              });
-            },
-            items: <String>[
-              'I am not in the proper location',
-              'Now it is not the time',
-              'I need more time',
-              'Depends on another task',
-              'Not a priority',
-              'Another person is needed',
-              'Not interested anymore',
-              'The task is wrong, should be edited',
-              ...databaseRejectionOptions,
-              'Other',
-            ].map<DropdownMenuItem<String>>((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
-            }).toList(),
-          ),
-          if (selectedRejectionReason == "Other")
-            TextFormField(controller: _otherTextFieldController, decoration: const InputDecoration(filled: true, labelText: 'Reason')),
-          const SizedBox(height: CustomTheme.standardSeparation * 3),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text("Cancel"),
-              ),
-              const SizedBox(width: 50),
-              ElevatedButtonCustom(
-                child: const Text("Reject task"),
-                onPressed: () {
-                  String additionalText = "";
-                  if (selectedRejectionReason == "Other") {
-                    // TODO: Proper text field
-                    additionalText = _otherTextFieldController.text;
-                  }
-                  // Save feedback message
-                  Amplify.DataStore.save(FeedbackMessage(
-                      category: FeedbackCategory.TASK_REJECTION_REASON,
-                      mainInformation: selectedRejectionReason,
-                      secondaryInformation: additionalText,
-                      logs: "{Task Name: ${widget.task.name}} \n{Task Description: ${widget.task.description}}"));
-
-                  // Update User Data
-                  Utils.getUserData().then((userData) {
-                    Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
-                  });
-
-                  // Update task rejection date
-                  Task updatedTask = widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now()));
-                  Amplify.DataStore.save(updatedTask);
-
-                  if (selectedRejectionReason == "Not a priority") {
-                    Navigator.of(context).push(
-                      FullScreenGlassMorphismDialog(
-                        child: task_priority_rejection(
-                          initialPriority: widget.task.priority ?? 1,
-                          onSave: (newPriority) {
-                            Amplify.DataStore.save(widget.task.copyWith(priority: newPriority));
-                            FlutterShortcuts.pop(context);
-                          },
-                        ),
-                      ),
-                    );
-                  } else {
-                    FlutterShortcuts.pop(context);
-                  }
-                },
-              ),
-            ],
-          ),
-        ],
+            const SectionTitlePadded("Time"),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                RejectionReasonCard(buttonText: "Not enough", explanation: "There is not enough time right now", image: Image.asset("assets/images/hourglass.png")),
+                RejectionReasonCard(buttonText: "Not now", explanation: "Right now is not the proper time", image: Image.asset("assets/images/schedule.png")),
+              ]),
+            ),
+            const SectionTitlePadded("Task Properties"),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                RejectionReasonCard(buttonText: "Priority", explanation: "The task is not as high a priority", image: Image.asset("assets/images/bring.png")),
+                RejectionReasonCard(buttonText: "Delete", explanation: "This task is no longer required", image: Image.asset("assets/images/delete.png")),
+              ]),
+            ),
+          ],
+        ),
       ),
     );
+    // return Scaffold(
+    //   body: Column(
+    //     mainAxisAlignment: MainAxisAlignment.center,
+    //     children: [
+    //       const Text("What is the reason to reject this task?"),
+    //       DropdownButton<String>(
+    //         value: selectedRejectionReason,
+    //         icon: const Icon(Icons.arrow_downward),
+    //         elevation: 16,
+    //         underline: Container(
+    //           height: 2,
+    //           color: Theme.of(context).colorScheme.primary,
+    //         ),
+    //         onChanged: (newValue) {
+    //           setState(() {
+    //             selectedRejectionReason = newValue!;
+    //           });
+    //         },
+    //         items: <String>[
+    //           'I am not in the proper location',
+    //           'Now it is not the time',
+    //           'I need more time',
+    //           'Depends on another task',
+    //           'Not a priority',
+    //           'Another person is needed',
+    //           'Not interested anymore',
+    //           'The task is wrong, should be edited',
+    //           ...databaseRejectionOptions,
+    //           'Other',
+    //         ].map<DropdownMenuItem<String>>((String value) {
+    //           return DropdownMenuItem<String>(
+    //             value: value,
+    //             child: Text(value),
+    //           );
+    //         }).toList(),
+    //       ),
+    //       if (selectedRejectionReason == "Other")
+    //         TextFormField(controller: _otherTextFieldController, decoration: const InputDecoration(filled: true, labelText: 'Reason')),
+    //       const SizedBox(height: CustomTheme.standardSeparation * 3),
+    //       Row(
+    //         mainAxisAlignment: MainAxisAlignment.center,
+    //         children: [
+    //           TextButton(
+    //             onPressed: () => Navigator.of(context).pop(),
+    //             child: const Text("Cancel"),
+    //           ),
+    //           const SizedBox(width: 50),
+    //           ElevatedButtonCustom(
+    //             child: const Text("Reject task"),
+    //             onPressed: () {
+    //               String additionalText = "";
+    //               if (selectedRejectionReason == "Other") {
+    //                 // TODO: Proper text field
+    //                 additionalText = _otherTextFieldController.text;
+    //               }
+    //               // Save feedback message
+    //               Amplify.DataStore.save(FeedbackMessage(
+    //                   category: FeedbackCategory.TASK_REJECTION_REASON,
+    //                   mainInformation: selectedRejectionReason,
+    //                   secondaryInformation: additionalText,
+    //                   logs: "{Task Name: ${widget.task.name}} \n{Task Description: ${widget.task.description}}"));
+    //
+    //               // Update User Data
+    //               Utils.getUserData().then((userData) {
+    //                 Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
+    //               });
+    //
+    //               // Update task rejection date
+    //               Task updatedTask = widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now()));
+    //               Amplify.DataStore.save(updatedTask);
+    //
+    //               if (selectedRejectionReason == "Not a priority") {
+    //                 Navigator.of(context).push(
+    //                   FullScreenGlassMorphismDialog(
+    //                     child: task_priority_rejection(
+    //                       initialPriority: widget.task.priority ?? 1,
+    //                       onSave: (newPriority) {
+    //                         Amplify.DataStore.save(widget.task.copyWith(priority: newPriority));
+    //                         FlutterShortcuts.pop(context);
+    //                       },
+    //                     ),
+    //                   ),
+    //                 );
+    //               } else {
+    //                 FlutterShortcuts.pop(context);
+    //               }
+    //             },
+    //           ),
+    //         ],
+    //       ),
+    //     ],
+    //   ),
+    // );
   }
 }

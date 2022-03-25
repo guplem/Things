@@ -35,7 +35,7 @@ class _ExpandableCardCustomState extends State<ExpandableCardCustom> {
         width: !widget.isExpanded ? widget.collapsedWidth : widget.expandedWidth,
         child: CardCustom(
           child: !widget.isExpanded ? widget.child : widget.expandedChild,
-          padding: widget.padding,
+          innerPadding: widget.padding,
         ));
   }
 }

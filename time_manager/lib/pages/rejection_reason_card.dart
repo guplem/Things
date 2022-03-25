@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'package:time_manager/theme/custom_theme.dart';
+import 'package:time_manager/widgets/card_custom.dart';
+import 'package:time_manager/widgets/elevated_button_custom.dart';
+
+class RejectionReasonCard extends StatelessWidget {
+  Image image;
+  String buttonText, explanation;
+
+  RejectionReasonCard({
+    Key? key,
+    required this.image,
+    required this.buttonText,
+    required this.explanation,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return CardCustom(
+      outerPadding: EdgeInsets.fromLTRB(CustomTheme.standardHorizontalPadding.left/2, 0, CustomTheme.standardHorizontalPadding.right/2, CustomTheme.standardSeparation/2),
+      //padding: EdgeInsets.all(0),
+        child: SizedBox(
+      width: MediaQuery.of(context).size.width / 3.5,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Padding(
+            padding: CustomTheme.standardHorizontalPadding.copyWith(bottom: CustomTheme.standardSeparation/2),
+            child: Image(image: image.image),
+          ),
+          Text(explanation),
+          const SizedBox(height: CustomTheme.standardSeparation/2),
+          ElevatedButtonCustom(onPressed: () => {}, child: Text(buttonText)),
+        ],
+      ),
+    ));
+  }
+}

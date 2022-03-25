@@ -4,13 +4,14 @@ import 'dart:async';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/widgets/section_title.dart';
+import 'package:time_manager/widgets/section_title_padded.dart';
 import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/poy/extensions/iterable_extensions.dart';
 import 'package:time_manager/poy/utils/debug.dart';
+import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/expandable_card_custom.dart';
+import 'package:time_manager/widgets/section_title.dart';
 import 'package:time_manager/widgets/tasks/task_card.dart';
 import 'package:time_manager/widgets/tasks/task_featured.dart';
 import 'package:time_manager/widgets/tasks/task_not_selected.dart';
@@ -111,13 +112,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                     itemBuilder: (context, index) {
                       switch (index) {
                         case 0:
-                          return const Padding(
-                            padding: CustomTheme.standardHorizontalPadding,
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: CustomTheme.standardSeparation),
-                              child: SectionTitle("Featured Task"),
-                            ),
-                          );
+                          return const SectionTitlePadded("Featured Task");
                         case 1:
                           //Task? featuredTask = _tasks.firstWhereOrNull((element) => element.id == (userData?.selectedTaskId ?? ""));
                           // return (userData!.selectedTaskId == "" || featuredTask == null)
@@ -158,13 +153,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                                 return const Center(child: Text("Something went wrong"));
                               });
                         case 2:
-                          return const Padding(
-                            padding: CustomTheme.standardHorizontalPadding,
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: CustomTheme.standardSeparation),
-                              child: SectionTitle("All Tasks"),
-                            ),
-                          );
+                          return const SectionTitlePadded("All Tasks");
                         default:
                           return TaskCard(task: _tasks.elementAt(index - 3));
                       }
