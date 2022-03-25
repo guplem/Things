@@ -4,11 +4,11 @@ import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
 import 'package:time_manager/widgets/outlined_button_custom.dart';
 
-class RejectionReasonCard extends StatelessWidget {
+class TaskRejectionReasonCard extends StatelessWidget {
   Image image;
   String buttonText, explanation;
 
-  RejectionReasonCard({
+  TaskRejectionReasonCard({
     Key? key,
     required this.image,
     required this.buttonText,
