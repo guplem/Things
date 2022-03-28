@@ -33,7 +33,7 @@ export 'UserData.dart';
 
 class ModelProvider implements ModelProviderInterface {
   @override
-  String version = "11ab96ad5f0224176cd493a0cbe7a879";
+  String version = "28be664177ff2992307de631de274df1";
   @override
   List<ModelSchema> modelSchemas = [FeedbackMessage.schema, Task.schema, TaskDependency.schema, UserData.schema];
   static final ModelProvider _instance = ModelProvider();

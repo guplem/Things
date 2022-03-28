@@ -34,7 +34,8 @@ class Task extends Model {
   final String? _creator;
   final TemporalDateTime? _lastRejection;
   final double? _priority;
-  final TemporalTime? _duration;
+  final TemporalTime? _durationMin;
+  final TemporalTime? _durationMax;
   final TemporalDateTime? _createdAt;
   final TemporalDateTime? _updatedAt;
 
@@ -88,8 +89,12 @@ class Task extends Model {
     return _priority;
   }
   
-  TemporalTime? get duration {
-    return _duration;
+  TemporalTime? get durationMin {
+    return _durationMin;
+  }
+  
+  TemporalTime? get durationMax {
+    return _durationMax;
   }
   
   TemporalDateTime? get createdAt {
@@ -100,9 +105,9 @@ class Task extends Model {
     return _updatedAt;
   }
   
-  const Task._internal({required this.id, required name, required completed, description, creator, lastRejection, priority, duration, createdAt, updatedAt}): _name = name, _completed = completed, _description = description, _creator = creator, _lastRejection = lastRejection, _priority = priority, _duration = duration, _createdAt = createdAt, _updatedAt = updatedAt;
+  const Task._internal({required this.id, required name, required completed, description, creator, lastRejection, priority, durationMin, durationMax, createdAt, updatedAt}): _name = name, _completed = completed, _description = description, _creator = creator, _lastRejection = lastRejection, _priority = priority, _durationMin = durationMin, _durationMax = durationMax, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory Task({String? id, required String name, required bool completed, String? description, String? creator, TemporalDateTime? lastRejection, double? priority, TemporalTime? duration}) {
+  factory Task({String? id, required String name, required bool completed, String? description, String? creator, TemporalDateTime? lastRejection, double? priority, TemporalTime? durationMin, TemporalTime? durationMax}) {
     return Task._internal(
       id: id == null ? UUID.getUUID() : id,
       name: name,
@@ -111,7 +116,8 @@ class Task extends Model {
       creator: creator,
       lastRejection: lastRejection,
       priority: priority,
-      duration: duration);
+      durationMin: durationMin,
+      durationMax: durationMax);
   }
   
   bool equals(Object other) {
@@ -129,7 +135,8 @@ class Task extends Model {
       _creator == other._creator &&
       _lastRejection == other._lastRejection &&
       _priority == other._priority &&
-      _duration == other._duration;
+      _durationMin == other._durationMin &&
+      _durationMax == other._durationMax;
   }
   
   @override
@@ -147,7 +154,8 @@ class Task extends Model {
     buffer.write("creator=" + "$_creator" + ", ");
     buffer.write("lastRejection=" + (_lastRejection != null ? _lastRejection!.format() : "null") + ", ");
     buffer.write("priority=" + (_priority != null ? _priority!.toString() : "null") + ", ");
-    buffer.write("duration=" + (_duration != null ? _duration!.format() : "null") + ", ");
+    buffer.write("durationMin=" + (_durationMin != null ? _durationMin!.format() : "null") + ", ");
+    buffer.write("durationMax=" + (_durationMax != null ? _durationMax!.format() : "null") + ", ");
     buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
     buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
     buffer.write("}");
@@ -155,7 +163,7 @@ class Task extends Model {
     return buffer.toString();
   }
   
-  Task copyWith({String? id, String? name, bool? completed, String? description, String? creator, TemporalDateTime? lastRejection, double? priority, TemporalTime? duration}) {
+  Task copyWith({String? id, String? name, bool? completed, String? description, String? creator, TemporalDateTime? lastRejection, double? priority, TemporalTime? durationMin, TemporalTime? durationMax}) {
     return Task._internal(
       id: id ?? this.id,
       name: name ?? this.name,
@@ -164,7 +172,8 @@ class Task extends Model {
       creator: creator ?? this.creator,
       lastRejection: lastRejection ?? this.lastRejection,
       priority: priority ?? this.priority,
-      duration: duration ?? this.duration);
+      durationMin: durationMin ?? this.durationMin,
+      durationMax: durationMax ?? this.durationMax);
   }
   
   Task.fromJson(Map<String, dynamic> json)  
@@ -175,12 +184,13 @@ class Task extends Model {
       _creator = json['creator'],
       _lastRejection = json['lastRejection'] != null ? TemporalDateTime.fromString(json['lastRejection']) : null,
       _priority = (json['priority'] as num?)?.toDouble(),
-      _duration = json['duration'] != null ? TemporalTime.fromString(json['duration']) : null,
+      _durationMin = json['durationMin'] != null ? TemporalTime.fromString(json['durationMin']) : null,
+      _durationMax = json['durationMax'] != null ? TemporalTime.fromString(json['durationMax']) : null,
       _createdAt = json['createdAt'] != null ? TemporalDateTime.fromString(json['createdAt']) : null,
       _updatedAt = json['updatedAt'] != null ? TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'name': _name, 'completed': _completed, 'description': _description, 'creator': _creator, 'lastRejection': _lastRejection?.format(), 'priority': _priority, 'duration': _duration?.format(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'name': _name, 'completed': _completed, 'description': _description, 'creator': _creator, 'lastRejection': _lastRejection?.format(), 'priority': _priority, 'durationMin': _durationMin?.format(), 'durationMax': _durationMax?.format(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
 
   static final QueryField ID = QueryField(fieldName: "task.id");
@@ -190,7 +200,8 @@ class Task extends Model {
   static final QueryField CREATOR = QueryField(fieldName: "creator");
   static final QueryField LASTREJECTION = QueryField(fieldName: "lastRejection");
   static final QueryField PRIORITY = QueryField(fieldName: "priority");
-  static final QueryField DURATION = QueryField(fieldName: "duration");
+  static final QueryField DURATIONMIN = QueryField(fieldName: "durationMin");
+  static final QueryField DURATIONMAX = QueryField(fieldName: "durationMax");
   static var schema = Model.defineSchema(define: (ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "Task";
     modelSchemaDefinition.pluralName = "Tasks";
@@ -245,7 +256,13 @@ class Task extends Model {
     ));
     
     modelSchemaDefinition.addField(ModelFieldDefinition.field(
-      key: Task.DURATION,
+      key: Task.DURATIONMIN,
+      isRequired: false,
+      ofType: ModelFieldType(ModelFieldTypeEnum.time)
+    ));
+    
+    modelSchemaDefinition.addField(ModelFieldDefinition.field(
+      key: Task.DURATIONMAX,
       isRequired: false,
       ofType: ModelFieldType(ModelFieldTypeEnum.time)
     ));

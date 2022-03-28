@@ -24,7 +24,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   late double priority;
-  late Duration duration;
+  late Duration? durationMin, durationMax;
 
   @override
   void initState() {
@@ -34,7 +34,8 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     });
     _descriptionController.text = widget.task?.description ?? "";
     priority = widget.task?.priority ?? 1;
-    duration = Duration(milliseconds: widget.task?.duration?.getDateTime().millisecondsSinceEpoch ?? 0);
+    durationMin = widget.task?.durationMin != null ? Duration(milliseconds: widget.task!.durationMin!.getDateTime().millisecondsSinceEpoch) : null;
+    durationMax = widget.task?.durationMax != null ? Duration(milliseconds: widget.task!.durationMax!.getDateTime().millisecondsSinceEpoch) : null;
     super.initState();
   }
 
@@ -74,9 +75,13 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           const SizedBox(height: CustomTheme.standardSeparation / 2),
           TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
-          TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => priority = newValue,),
+          TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue) ,),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
-          TaskDurationConfiguration(initialValue: duration, onSave: (newValue) => {},)
+          TaskDurationConfiguration(initialValueMin: durationMin, initialValueMax: durationMax, onSave: (min, max) => setState(() {
+            durationMin = min;
+            durationMax = max;
+            print("Setting state of page details with $min and $max");
+          }),)
         ],
       ),
     );
@@ -105,7 +110,16 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     newTask = newTask.copyWith(
       description: description.isNotEmpty ? description : null,
       priority: priority,
+      durationMin: durationMin == null ? null : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMin!.inMilliseconds)),
+      durationMax: durationMax == null ? null : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMax!.inMilliseconds)),
     );
+
+    if (durationMin == null) {
+      print ("durationMin == null");
+    }
+    if (durationMax == null) {
+      print ("durationMax == null");
+    }
 
     try {
       // to write data to DataStore, we simply pass an instance of a model to
