@@ -1,11 +1,12 @@
+import 'dart:async';
+
 import 'package:amplify_flutter/amplify_flutter.dart';
-import 'package:duration_picker/duration_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/poy/extensions/duration_extensions.dart';
 import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/duration_picker_custom.dart';
-import 'package:time_manager/widgets/elevated_button_custom.dart';
 
 import '../models/ModelProvider.dart';
 
@@ -19,6 +20,18 @@ class SessionInfo extends StatefulWidget {
 }
 
 class _SessionInfoState extends State<SessionInfo> {
+
+  int get sessionDurationMilliseconds => widget.userData.maxSessionDuration!.getDateTime().millisecondsSinceEpoch;
+  DateTime get sessionEndDateTime => widget.userData.sessionStart!.getDateTimeInUtc().add(Duration(milliseconds: sessionDurationMilliseconds));
+  int get remainingTimeMilliseconds => sessionEndDateTime.subtract(Duration(milliseconds: DateTime.now().millisecondsSinceEpoch)).millisecondsSinceEpoch;
+  Duration get remainingTime => Duration(milliseconds: remainingTimeMilliseconds);
+
+  @override
+  void initState() {
+    Timer.periodic(const Duration(seconds: 1), (Timer t) => setState((){}));
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -27,7 +40,7 @@ class _SessionInfoState extends State<SessionInfo> {
         GestureDetector(
           child: Padding(
             padding: const EdgeInsets.only(top: CustomTheme.standardSeparation, right: CustomTheme.standardSeparation),
-            child: Text(widget.userData.maxSessionDuration == null? "Select session duration" : widget.userData.maxSessionDuration.toString()),
+            child: Text(widget.userData.maxSessionDuration == null || remainingTime.inMilliseconds < 0 ? "Select session duration" : remainingTime.toStringFormatted() ),
           ),
           onTap: () {
             Navigator.of(context).push(
@@ -36,7 +49,7 @@ class _SessionInfoState extends State<SessionInfo> {
                   initialDuration: Duration.zero,
                   onCancel: () => FlutterShortcuts.pop(context),
                   onSave: (newDur) {
-                    Amplify.DataStore.save(widget.userData.copyWith(maxSessionDuration: TemporalTime(DateTime.fromMillisecondsSinceEpoch(newDur.inMilliseconds))));
+                    Amplify.DataStore.save(widget.userData.copyWith(sessionStart: TemporalDateTime(DateTime.now()), maxSessionDuration: TemporalTime(DateTime.fromMillisecondsSinceEpoch(newDur.inMilliseconds))));
                     FlutterShortcuts.pop(context);
                   },
                 ),
