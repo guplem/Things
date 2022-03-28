@@ -1,3 +1,4 @@
+import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/outlined_button_custom.dart';
@@ -7,36 +8,31 @@ import 'package:time_manager/widgets/switch_button_custom.dart';
 import '../../../models/ModelProvider.dart';
 
 class TaskDurationConfiguration extends StatefulWidget {
-  Duration initialValue;
-  Function(Duration newValue) onSave;
+  Duration? initialValueMin, initialValueMax;
+  Function(Duration? minDuration, Duration? maxDuration) onSave;
 
-  TaskDurationConfiguration({Key? key, required this.initialValue, required this.onSave}) : super(key: key);
+  TaskDurationConfiguration({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onSave}) : super(key: key);
 
   @override
   State<TaskDurationConfiguration> createState() => _TaskDurationConfigurationState();
 }
 
 class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
-  late double priority;
 
-  get labelOfCurrentPriority {
-    if (priority < 1 / 3) {
-      return "If possible";
-    } else if (priority <= 1 - 1 / 3) {
-      return "It must be done";
-    } else {
-      return "As soon as possible";
-    }
-  }
+
+  Duration? stateMinDur, stateMaxDur;
 
   @override
   void initState() {
-    //priority = widget.initialValue;
+    stateMinDur = widget.initialValueMin;
+    stateMaxDur = widget.initialValueMax;
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
+    print ("Building duration configuration");
+
     return CardCustom(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,48 +41,59 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              SwitchButtonCustom(child: const Text("< 5 min."), onUpdate: (value) => {}, startSelected: false),
-              SwitchButtonCustom(child: const Text("< 30 min."), onUpdate: (value) => {}, startSelected: false),
+              SwitchButtonCustom(child: const Text("< 5 min."), onUpdate: (value) => setNewDuration(min: value? 0 : null, max: value? 5 : null, ), startSelected: isInBetween(0,5)),
+              SwitchButtonCustom(child: const Text("< 30 min."), onUpdate: (value) => setNewDuration(min: value? 5 : null, max: value? 30 : null, ), startSelected: isInBetween(5,30)),
             ],
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              SwitchButtonCustom(child: const Text("< 1:30 hrs."), onUpdate: (value) => {}, startSelected: false),
-              SwitchButtonCustom(child: const Text("> 1:30hrs."), onUpdate: (value) => {}, startSelected: false),
+              SwitchButtonCustom(child: const Text("< 1:30 hrs."), onUpdate: (value) => setNewDuration(min: value? 30 : null, max: value? 90 : null, ), startSelected: isInBetween(30,90)),
+              SwitchButtonCustom(child: const Text("> 1:30hrs."), onUpdate: (value) => setNewDuration(min: value? 90 : null, max: value? 9999 : null, ), startSelected: isInBetween(90,9999)),
             ],
           )
-          // Slider(
-          //   value: priority,
-          //   onChanged: (double value) {
-          //     setState(() {
-          //       priority = value;
-          //       widget.onUpdate(value);
-          //     });
-          //   },
-          //   label: labelOfCurrentPriority,
-          //   min: 0.0,
-          //   max: 1.0,
-          //   divisions: 2,
-          // ),
         ],
       ),
     );
   }
 
-// Future<void> _saveTask() async {
-//   try {
-//     // to write data to DataStore, we simply pass an instance of a model to
-//     // Amplify.DataStore.save()
-//     Task newTask = widget.task.copyWith(priority: priority);
-//     await Amplify.DataStore.save(newTask);
-//     try {
-//       widget.functionToCallOnceCompleted(newTask);
-//     } catch (e) {
-//       Debug.logError('An error occurred in the callback function: $e');
-//     }
-//   } catch (e) {
-//     Debug.logError('An error occurred while saving Task: $e');
-//   }
-// }
+  setNewDuration({int? min, int? max}) {
+
+    print("NEW DURATION Set in duration configuration: $min and $max");
+
+    Duration? minDuration;
+    if (min != null) {
+      minDuration = Duration(minutes: min);
+    }
+
+    Duration? maxDuration;
+    if (max != null) {
+      maxDuration = Duration(minutes: max);
+    }
+
+    setState(() {
+      stateMinDur = minDuration;
+      stateMaxDur = maxDuration;
+      widget.onSave(minDuration, maxDuration);
+    });
+
+  }
+
+  isInBetween(int min, int max) {
+    print("~~~~~~~~ Evaluating in between $min and $max from... $stateMinDur and $stateMaxDur");
+
+    if (stateMinDur == null) {
+      return false;
+    }
+    if (stateMaxDur == null) {
+      return false;
+    }
+    int initialMin = stateMinDur!.inMinutes;
+    int initialMax = stateMaxDur!.inMinutes;
+    double average = (initialMax + initialMin) / 2.0;
+    bool result = min <= average && average <= max;
+    print ("Evaluation result = $result");
+    return result;
+  }
+
 }

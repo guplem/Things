@@ -16,31 +16,34 @@ class SwitchButtonCustom extends StatefulWidget {
 
 class _SwitchButtonCustomState extends State<SwitchButtonCustom> {
 
-  late bool isSelected;
 
   @override
   void initState() {
-    isSelected = widget.startSelected;
+     widget.startSelected;
+    print ("Start selected? $widget.startSelected");
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (isSelected) {
+    if (widget.startSelected) {
       return ElevatedButtonCustom(onPressed: switchState, child: widget.child);
     }
     return OutlinedButtonCustom(onPressed: switchState, child: widget.child);
   }
 
   switchState() {
-    setButtonState(!isSelected);
+    setButtonState(!widget.startSelected);
   }
 
-  void setButtonState(bool bool) {
+  setButtonState(bool bool) {
     setState(() {
-      isSelected = bool;
+      widget.startSelected = bool;
       if (widget.onUpdate != null) {
-        widget.onUpdate!(isSelected);
+        print ("Updating switch button!");
+        widget.onUpdate!(bool);
+      } else {
+        print ("WARNING: On update is null");
       }
     });
   }
