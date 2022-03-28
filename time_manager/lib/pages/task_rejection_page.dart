@@ -48,6 +48,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
           children: [
             const SectionTitlePadded("Dependency"),
             SingleChildScrollView(
+              clipBehavior: Clip.none,
               physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               child: Row(children: [
@@ -72,6 +73,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
             ),
             const SectionTitlePadded("Time"),
             SingleChildScrollView(
+              clipBehavior: Clip.none,
               physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               child: Row(children: [
@@ -91,6 +93,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
             ),
             const SectionTitlePadded("Task Properties"),
             SingleChildScrollView(
+              clipBehavior: Clip.none,
               physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               child: Row(children: [
