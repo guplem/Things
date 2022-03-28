@@ -18,8 +18,8 @@ class TaskNotSelected extends StatelessWidget {
         ElevatedButtonCustom(
             child: const Text("Give me a task!"),
             onPressed: () async {
-              Task selectedTask = await Utils.getNewTaskToDo();
               UserData userData = await Utils.getUserData();
+              Task selectedTask = await Utils.getNewTaskToDo(userData);
               Amplify.DataStore.save(userData.copyWith(selectedTaskId: selectedTask.id));
             }),
       ]),

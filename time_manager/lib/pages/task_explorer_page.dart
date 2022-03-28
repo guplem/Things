@@ -48,7 +48,10 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     _allTasksSubscription = Amplify.DataStore.observeQuery(
       Task.classType,
       where: Task.CREATOR.eq(Utils.userId),
-      sortBy: [Task.COMPLETED.ascending(), Task.LASTREJECTION.ascending()],
+      sortBy: [
+        Task.COMPLETED.ascending(),
+        Task.LASTREJECTION.ascending(),
+      ],
     ).listen((QuerySnapshot<Task> snapshot) {
       try {
         setState(() {
@@ -86,7 +89,6 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
 
   @override
   Widget build(BuildContext context) {
-
     int additionalItems = 4;
 
     return Scaffold(
