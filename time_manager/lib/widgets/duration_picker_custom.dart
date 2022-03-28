@@ -51,9 +51,6 @@ class _DurationPickerCustomState extends State<DurationPickerCustom> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-            // OutlinedButtonCustom(child: const Text("5 min."), onPressed: () => {setState(()=> _duration = const Duration(minutes: 5))}),
-            // OutlinedButtonCustom(child: const Text("30 min."), onPressed: () => {setState(()=> _duration = const Duration(minutes: 30))}),
-            // OutlinedButtonCustom(child: const Text("1 hrs."), onPressed: () => {setState(()=> _duration = const Duration(hours: 1))}),
               OutlinedButtonCustom(child: const Text("5 min."), onPressed: () => {widget.onSave(const Duration(minutes: 5))}),
               OutlinedButtonCustom(child: const Text("30 min."), onPressed: () => {widget.onSave(const Duration(minutes: 30))}),
               OutlinedButtonCustom(child: const Text("1 hrs."), onPressed: () => {widget.onSave(const Duration(hours: 1))}),
