@@ -4,6 +4,7 @@ import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/big_title.dart';
 import 'package:time_manager/widgets/section_title.dart';
+import 'package:time_manager/widgets/tasks/configuration/task_duration_configuration.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_priority_configuration.dart';
 import 'package:time_manager/widgets/text_form_field_custom.dart';
 import 'package:time_manager/poy/utils/debug.dart';
@@ -23,6 +24,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   late double priority;
+  late Duration duration;
 
   @override
   void initState() {
@@ -32,6 +34,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     });
     _descriptionController.text = widget.task?.description ?? "";
     priority = widget.task?.priority ?? 1;
+    duration = Duration(milliseconds: widget.task?.duration?.getDateTime().millisecondsSinceEpoch ?? 0);
     super.initState();
   }
 
@@ -72,6 +75,8 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
           TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => priority = newValue,),
+          const SizedBox(height: CustomTheme.standardSeparation / 2),
+          TaskDurationConfiguration(initialValue: duration, onUpdate: (newValue) => priority = newValue,)
         ],
       ),
     );

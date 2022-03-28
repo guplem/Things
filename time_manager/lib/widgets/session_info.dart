@@ -21,6 +21,8 @@ class SessionInfo extends StatefulWidget {
 
 class _SessionInfoState extends State<SessionInfo> {
 
+  late final _refreshTimer;
+
   int get sessionDurationMilliseconds => widget.userData.maxSessionDuration!.getDateTime().millisecondsSinceEpoch;
   DateTime get sessionEndDateTime => widget.userData.sessionStart!.getDateTimeInUtc().add(Duration(milliseconds: sessionDurationMilliseconds));
   int get remainingTimeMilliseconds => sessionEndDateTime.subtract(Duration(milliseconds: DateTime.now().millisecondsSinceEpoch)).millisecondsSinceEpoch;
@@ -28,8 +30,14 @@ class _SessionInfoState extends State<SessionInfo> {
 
   @override
   void initState() {
-    Timer.periodic(const Duration(seconds: 1), (Timer t) => setState((){}));
+    _refreshTimer = Timer.periodic(const Duration(seconds: 1), (Timer t) => setState((){}));
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer.cancel();
+    super.dispose();
   }
 
   @override
