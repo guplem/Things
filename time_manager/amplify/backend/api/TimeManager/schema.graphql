@@ -23,6 +23,8 @@ type UserData @model @auth(rules: [{allow: public}]) {
   user: String!
   selectedTaskId: String
   selectedTaskOngoing: Boolean
+  maxSessionDuration: AWSTime
+  sessionStart: AWSDateTime
 }
 
 type Task @model @auth(rules: [{allow: public}]) {
