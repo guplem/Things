@@ -62,7 +62,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         ),
       ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: CustomTheme.standardSeparation * 2),
           Padding(
@@ -76,7 +76,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           const SizedBox(height: CustomTheme.standardSeparation / 2),
           TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => priority = newValue,),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
-          TaskDurationConfiguration(initialValue: duration, onUpdate: (newValue) => priority = newValue,)
+          TaskDurationConfiguration(initialValue: duration, onSave: (newValue) => {},)
         ],
       ),
     );

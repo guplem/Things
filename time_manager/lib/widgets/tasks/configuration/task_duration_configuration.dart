@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:time_manager/widgets/card_custom.dart';
+import 'package:time_manager/widgets/outlined_button_custom.dart';
 import 'package:time_manager/widgets/section_title.dart';
+import 'package:time_manager/widgets/switch_button_custom.dart';
 
 import '../../../models/ModelProvider.dart';
 
 class TaskDurationConfiguration extends StatefulWidget {
   Duration initialValue;
-  Function(double newValue) onUpdate;
+  Function(Duration newValue) onSave;
 
-  TaskDurationConfiguration({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
+  TaskDurationConfiguration({Key? key, required this.initialValue, required this.onSave}) : super(key: key);
 
   @override
   State<TaskDurationConfiguration> createState() => _TaskDurationConfigurationState();
@@ -40,6 +42,20 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionTitle("Duration"),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              SwitchButtonCustom(child: const Text("< 5 min."), onUpdate: (value) => {}, startSelected: false),
+              SwitchButtonCustom(child: const Text("< 30 min."), onUpdate: (value) => {}, startSelected: false),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              SwitchButtonCustom(child: const Text("< 1:30 hrs."), onUpdate: (value) => {}, startSelected: false),
+              SwitchButtonCustom(child: const Text("> 1:30hrs."), onUpdate: (value) => {}, startSelected: false),
+            ],
+          )
           // Slider(
           //   value: priority,
           //   onChanged: (double value) {
