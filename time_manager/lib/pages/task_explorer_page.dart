@@ -12,6 +12,7 @@ import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/expandable_card_custom.dart';
 import 'package:time_manager/widgets/section_title.dart';
+import 'package:time_manager/widgets/session_info.dart';
 import 'package:time_manager/widgets/tasks/task_card.dart';
 import 'package:time_manager/widgets/tasks/task_featured.dart';
 import 'package:time_manager/widgets/tasks/task_not_selected.dart';
@@ -112,12 +113,10 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                     itemBuilder: (context, index) {
                       switch (index) {
                         case 0:
-                          return const SectionTitlePadded("Featured Task");
+                          return SessionInfo(userData: userData!);
                         case 1:
-                          //Task? featuredTask = _tasks.firstWhereOrNull((element) => element.id == (userData?.selectedTaskId ?? ""));
-                          // return (userData!.selectedTaskId == "" || featuredTask == null)
-                          //     ? const NoSelectedTask()
-                          //     : ;
+                          return const SectionTitlePadded("Featured Task");
+                        case 2:
                           if (userData!.selectedTaskId == null || userData!.selectedTaskId == "") {
                             return const TaskNotSelected();
                           }
@@ -152,7 +151,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                                 }
                                 return const Center(child: Text("Something went wrong"));
                               });
-                        case 2:
+                        case 3:
                           return const SectionTitlePadded("All Tasks");
                         default:
                           return TaskCard(task: _tasks.elementAt(index - 3));
