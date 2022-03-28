@@ -12,7 +12,7 @@ class CustomTheme {
 
   static ThemeData get theme => ThemeData(
         colorScheme: ColorScheme.fromSwatch(
-          primarySwatch: generateMaterialColor(const Color(0xff00B267)),
+          primarySwatch: generateMaterialColor(const Color(0xff00B267)), // Ma molao: 0xffa76dee
         ),
         scaffoldBackgroundColor: const Color(0xFFFCFCFC),
         appBarTheme: AppBarTheme(
