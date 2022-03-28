@@ -8,10 +8,8 @@ import 'package:time_manager/widgets/section_title_padded.dart';
 import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/poy/extensions/iterable_extensions.dart';
 import 'package:time_manager/poy/utils/debug.dart';
-import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/expandable_card_custom.dart';
-import 'package:time_manager/widgets/section_title.dart';
 import 'package:time_manager/widgets/session_info.dart';
 import 'package:time_manager/widgets/tasks/task_card.dart';
 import 'package:time_manager/widgets/tasks/task_featured.dart';
@@ -69,9 +67,6 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
       setState(() {
         if (snapshot.items.isNotEmpty) {
           userData = snapshot.items.first;
-          // if (userData?.selectedTaskOngoing ?? false) {
-          //   switchPageToOngoingTask();
-          // }
         }
         if (snapshot.items.length > 1) Debug.logError("More than one (${snapshot.items.length}) userData entry found for the user '${Utils.userId}'");
         if (_isLoadingUserData) _isLoadingUserData = false;
@@ -89,18 +84,11 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     super.dispose();
   }
 
-  // switchPageToOngoingTask() async {
-  //   List<Task> ongoingTask = await Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData?.selectedTaskId ?? ""));
-  //   Task? featuredTask;
-  //   try {
-  //     featuredTask = ongoingTask.first;
-  //     Debug.log("PUSHING OngoingTaskPage");
-  //     FlutterShortcuts.pushPage(context, OngoingTaskPage(task: featuredTask), );
-  //   } catch (e) {}
-  // }
-
   @override
   Widget build(BuildContext context) {
+
+    int additionalItems = 4;
+
     return Scaffold(
       //appBar: AppBar(title: Text("User: '${Utils.userId.substring(0, 6)}'...")),
       body: _isLoadingTasks
@@ -109,7 +97,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
               ? SafeArea(
                   child: ListView.builder(
                     physics: const BouncingScrollPhysics(),
-                    itemCount: _tasks.length + 3,
+                    itemCount: _tasks.length + additionalItems,
                     itemBuilder: (context, index) {
                       switch (index) {
                         case 0:
@@ -146,15 +134,15 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                                     expandedChild: TaskOngoing(task: featuredTask!),
                                     collapsedHeight: 300,
                                     expandedHeight: MediaQuery.of(context).size.height * 0.75,
-                                    //padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                                   );
                                 }
                                 return const Center(child: Text("Something went wrong"));
                               });
                         case 3:
                           return const SectionTitlePadded("All Tasks");
+
                         default:
-                          return TaskCard(task: _tasks.elementAt(index - 3));
+                          return TaskCard(task: _tasks.elementAt(index - additionalItems));
                       }
                     },
                   ),
@@ -163,7 +151,6 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(context, MaterialPageRoute(builder: (context) => TaskDetailsPage(task: null)));
-          //FlutterShortcuts.showInBottomSheet(context: context, child: const AddTask());
         },
         tooltip: 'Open the page to create a new task',
         label: Row(
