@@ -35,5 +35,6 @@ type Task @model @auth(rules: [{allow: public}]) {
   creator: String
   lastRejection: AWSDateTime
   priority: Float
+  duration: AWSTime
 }
  
