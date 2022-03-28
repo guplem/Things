@@ -1,8 +1,10 @@
+import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:duration_picker/duration_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
+import 'package:time_manager/widgets/duration_picker_custom.dart';
 import 'package:time_manager/widgets/elevated_button_custom.dart';
 
 import '../models/ModelProvider.dart';
@@ -17,8 +19,6 @@ class SessionInfo extends StatefulWidget {
 }
 
 class _SessionInfoState extends State<SessionInfo> {
-  Duration _duration = const Duration(hours: 0, minutes: 0);
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -27,39 +27,18 @@ class _SessionInfoState extends State<SessionInfo> {
         GestureDetector(
           child: Padding(
             padding: const EdgeInsets.only(top: CustomTheme.standardSeparation, right: CustomTheme.standardSeparation),
-            child: Text(widget.userData.maxSessionDuration.toString()),
+            child: Text(widget.userData.maxSessionDuration == null? "Select session duration" : widget.userData.maxSessionDuration.toString()),
           ),
-          // onTap: () => FlutterShortcuts.showAlertDialog(context, "HOLA!", actions: {"Close": null/*, "Ok": () => _deleteTask(context)*/} ),
           onTap: () {
-            print("HOLA!!!");
             Navigator.of(context).push(
               FullScreenGlassMorphismDialog(
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: CustomTheme.standardSeparation, right: CustomTheme.standardSeparation),
-                        child: IconButton(
-                          padding: EdgeInsets.zero, // To remove the default padding
-                          constraints: const BoxConstraints(), // To remove the default padding
-                          icon: const Icon(Icons.close),
-                          onPressed: () => FlutterShortcuts.pop(context),
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    DurationPicker(
-                      duration: _duration,
-                      baseUnit: BaseUnit.minute,
-                      onChange: (val) {
-                        setState(() => _duration = val);
-                      },
-                      snapToMins: 5.0,
-                    ),
-                    ElevatedButtonCustom(child: Text("Save"), onPressed: () => FlutterShortcuts.pop(context),),
-                    const Spacer(),
-                  ],
+                child: DurationPickerCustom(
+                  initialDuration: Duration.zero,
+                  onCancel: () => FlutterShortcuts.pop(context),
+                  onSave: (newDur) {
+                    Amplify.DataStore.save(widget.userData.copyWith(maxSessionDuration: TemporalTime(DateTime.fromMillisecondsSinceEpoch(newDur.inMilliseconds))));
+                    FlutterShortcuts.pop(context);
+                  },
                 ),
               ),
             );
