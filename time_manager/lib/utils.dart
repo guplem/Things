@@ -15,13 +15,22 @@ class Utils {
     return userData.first;
   }
 
-  static Future<Task> getNewTaskToDo() async {
+  static Future<Task> getNewTaskToDo(UserData userData) async {
     List<Task> possibleTasks = await Amplify.DataStore.query(
       Task.classType,
       where: Task.CREATOR.eq(Utils.userId).and(Task.COMPLETED.eq(false)),
       sortBy: [Task.PRIORITY.descending(), Task.LASTREJECTION.ascending()],
     );
+    possibleTasks.removeWhere((element) => element.durationMin != null && element.durationMin!.getDateTime().millisecondsSinceEpoch > getRemainingSessionTime(userData).inMilliseconds);
     return possibleTasks.first;
+  }
+
+  static Duration getRemainingSessionTime(UserData userData) {
+    int sessionDurationMilliseconds = userData.maxSessionDuration!.getDateTime().millisecondsSinceEpoch;
+    DateTime sessionEndDateTime = userData.sessionStart!.getDateTimeInUtc().add(Duration(milliseconds: sessionDurationMilliseconds));
+    int remainingTimeMilliseconds = sessionEndDateTime.subtract(Duration(milliseconds: DateTime.now().millisecondsSinceEpoch)).millisecondsSinceEpoch;
+    Duration remainingTime = Duration(milliseconds: remainingTimeMilliseconds);
+    return remainingTime;
   }
 
 

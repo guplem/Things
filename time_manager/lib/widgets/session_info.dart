@@ -6,6 +6,7 @@ import 'package:time_manager/poy/extensions/duration_extensions.dart';
 import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
+import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/duration_picker_custom.dart';
 
 import '../models/ModelProvider.dart';
@@ -23,11 +24,6 @@ class _SessionInfoState extends State<SessionInfo> {
 
   late final _refreshTimer;
 
-  int get sessionDurationMilliseconds => widget.userData.maxSessionDuration!.getDateTime().millisecondsSinceEpoch;
-  DateTime get sessionEndDateTime => widget.userData.sessionStart!.getDateTimeInUtc().add(Duration(milliseconds: sessionDurationMilliseconds));
-  int get remainingTimeMilliseconds => sessionEndDateTime.subtract(Duration(milliseconds: DateTime.now().millisecondsSinceEpoch)).millisecondsSinceEpoch;
-  Duration get remainingTime => Duration(milliseconds: remainingTimeMilliseconds);
-
   @override
   void initState() {
     _refreshTimer = Timer.periodic(const Duration(seconds: 1), (Timer t) => setState((){}));
@@ -42,6 +38,9 @@ class _SessionInfoState extends State<SessionInfo> {
 
   @override
   Widget build(BuildContext context) {
+
+    var remainingTime = Utils.getRemainingSessionTime(widget.userData);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [

@@ -173,8 +173,11 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
         );
         break;
       case Reason.Delete:
-        // TODO: Handle this case.
-        FlutterShortcuts.pop(context);
+        FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${widget.task.name}"?', actions: {"Cancel": null, "Ok": () async {
+          registerRejectionInDatabase(reason);
+          await Amplify.DataStore.delete(widget.task);
+          FlutterShortcuts.pop(context);
+        }});
         break;
       case Reason.Other:
       // TODO: Handle this case.
