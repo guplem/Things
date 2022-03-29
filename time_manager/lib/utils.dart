@@ -6,6 +6,9 @@ import 'package:time_manager/poy/utils/debug.dart';
 class Utils {
   static String userId = "";
 
+  // Used to consider (for instance) 2 minutes remaining as session time as "infinite", because at that point, almost no tasks can be done so a new "session time" should be configured
+  static num get lowerSessionTimeThresholdMilliseconds => 250000; //* < 5 minutes */
+
   static Future<UserData> getUserData() async {
     List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
     if (userData.isEmpty) {
@@ -23,9 +26,8 @@ class Utils {
       sortBy: [Task.PRIORITY.descending(), Task.LASTREJECTION.ascending()],
     );
     int remainingSessionTimeMilliseconds = getRemainingSessionTime(userData).inMilliseconds;
-    if (remainingSessionTimeMilliseconds > 250000) {
-      possibleTasks.removeWhere(
-        (element) => element.durationMin != null && element.durationMin!.getDateTime().millisecondsSinceEpoch > remainingSessionTimeMilliseconds);
+    if (remainingSessionTimeMilliseconds > lowerSessionTimeThresholdMilliseconds) {
+      possibleTasks.removeWhere((element) => element.durationMin != null && element.durationMin!.getDateTime().millisecondsSinceEpoch > remainingSessionTimeMilliseconds);
     }
     return possibleTasks.firstOrNull();
   }
@@ -41,5 +43,4 @@ class Utils {
       return const Duration(milliseconds: -1);
     }
   }
-
 }
