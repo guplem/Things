@@ -166,46 +166,20 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
               initialMaxDuration: widget.task.durationMax?.getDateTime(),
               onSave: (newMin, newMax) async {
                 Utils.getUserData().then((userData) async {
-                  var userDataModified = userData;
-
-                  if (newMin != null && newMin.millisecondsSinceEpoch >= 250000 /* < 5 minutes*/) {
-                    // TODO: change all "250000" in the project for a minimum standard time threshold
+                  var userDataNewSessionTime = userData;
+                  if (newMin != null && newMin.millisecondsSinceEpoch >= Utils.lowerSessionTimeThresholdMilliseconds) {
                     int remainingSessionTimeMilliseconds = Utils.getRemainingSessionTime(userData).inMilliseconds;
                     if (newMin.millisecondsSinceEpoch < remainingSessionTimeMilliseconds || remainingSessionTimeMilliseconds < 0) {
-                      print("UPDATING USER SESSION TO ${TemporalTime(newMin)}");
-                      userDataModified = userData.copyWith(sessionStart: TemporalDateTime(DateTime.now()), maxSessionDuration: TemporalTime(newMin));
-                      print("USER SESSION UPDATED");
+                      userDataNewSessionTime = userData.copyWith(sessionStart: TemporalDateTime(DateTime.now()), maxSessionDuration: TemporalTime(newMin));
                     }
                   }
-
-                  await Amplify.DataStore.save(userDataModified.copyWith(selectedTaskId: ""));
-                  print("SAVING REJECTION: min ${newMin == null ? null : TemporalTime(newMin)}, max ${newMax == null ? null : TemporalTime(newMax)}");
+                  await Amplify.DataStore.save(userDataNewSessionTime.copyWith(selectedTaskId: ""));
                   await Amplify.DataStore.save(widget.task.copyWith(
                       lastRejection: TemporalDateTime(DateTime.now()),
                       durationMin: newMin == null ? null : TemporalTime(newMin),
                       durationMax: newMax == null ? null : TemporalTime(newMax)));
-                  print("SENT REJECTION");
                   await saveFeedbackMessage(reason);
                 });
-
-                // print("SAVING REJECTION: min ${newMin == null ? null : TemporalTime(newMin)}, max ${newMax == null ? null : TemporalTime(newMax)}");
-                // await Amplify.DataStore.save(widget.task.copyWith(
-                //     lastRejection: TemporalDateTime(DateTime.now()),
-                //     durationMin: newMin == null ? null : TemporalTime(newMin),
-                //     durationMax: newMax == null ? null : TemporalTime(newMax)));
-                // print("SENT REJECTION");
-                // if (newMin != null && newMin.millisecondsSinceEpoch >= 250000 /* < 5 minutes*/) {
-                //   Utils.getUserData().then((userData) async {
-                //     int remainingSessionTimeMilliseconds = Utils.getRemainingSessionTime(userData).inMilliseconds;
-                //     if (newMin.millisecondsSinceEpoch < remainingSessionTimeMilliseconds || remainingSessionTimeMilliseconds < 0) {
-                //       print("UPDATING USER SESSION TO ${TemporalTime(newMin)}");
-                //       await Amplify.DataStore.save(userData.copyWith(sessionStart: TemporalDateTime(DateTime.now()), maxSessionDuration: TemporalTime(newMin)));
-                //       print("SENT UPDATE");
-                //     }
-                //     await saveFeedbackMessage(reason);
-                //   });
-                // }
-
                 FlutterShortcuts.pop(context);
               },
             ),

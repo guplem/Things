@@ -41,7 +41,7 @@ class _SessionInfoState extends State<SessionInfo> {
     var remainingTime = Utils.getRemainingSessionTime(widget.userData);
 
     return remainingTime.inMilliseconds <= 0
-        ? SizedBox.shrink()
+        ? const SizedBox.shrink()
         : Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [

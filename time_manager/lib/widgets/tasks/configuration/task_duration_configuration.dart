@@ -22,6 +22,8 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
 
   Duration? stateMinDur, stateMaxDur;
 
+  int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
+
   @override
   void initState() {
     stateMinDur = widget.initialValueMin;
@@ -49,7 +51,7 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               SwitchButtonCustom(child: const Text("< 1:30 hrs."), onUpdate: (value) => setNewDuration(min: value? 30 : null, max: value? 90 : null, ), startSelected: isInBetween(30,90)),
-              SwitchButtonCustom(child: const Text("> 1:30hrs."), onUpdate: (value) => setNewDuration(min: value? 90 : null, max: value? 9999 : null, ), startSelected: isInBetween(90,9999)),
+              SwitchButtonCustom(child: const Text("> 1:30hrs."), onUpdate: (value) => setNewDuration(min: value? 90 : null, max: value? minutesInADay : null, ), startSelected: isInBetween(90,minutesInADay)),
             ],
           )
         ],
