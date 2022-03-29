@@ -5,4 +5,11 @@ extension IterableExtensions<E> on Iterable<E> {
     }
     return null;
   }
+
+  E? firstOrNull() {
+    for (E element in this) {
+      return element;
+    }
+    return null;
+  }
 }

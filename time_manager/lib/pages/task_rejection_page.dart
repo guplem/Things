@@ -6,11 +6,10 @@ import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
+import 'package:time_manager/widgets/tasks/rejection/task_duration_rejection.dart';
 import 'package:time_manager/widgets/tasks/rejection/task_priority_rejection.dart';
 import 'package:time_manager/widgets/tasks/task_rejection_reason_card.dart';
 import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/widgets/card_custom.dart';
-import 'package:time_manager/widgets/elevated_button_custom.dart';
 import 'package:time_manager/widgets/section_title.dart';
 import 'package:time_manager/widgets/section_title_padded.dart';
 
@@ -26,7 +25,6 @@ class TaskRejectionPage extends StatefulWidget {
 }
 
 class _TaskRejectionPageState extends State<TaskRejectionPage> {
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -134,28 +132,93 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
   rejectWithReason(Reason reason) {
     switch (reason) {
       case Reason.Location:
-      // TODO: Handle this case.
-        registerRejectionInDatabase(reason);
+        Utils.getUserData().then((userData) async {
+          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
+          // TODO: Handle this case:
+          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+          await saveFeedbackMessage(reason);
+        });
         FlutterShortcuts.pop(context);
         break;
       case Reason.Collaborator:
-      // TODO: Handle this case.
-        registerRejectionInDatabase(reason);
+        Utils.getUserData().then((userData) async {
+          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
+          // TODO: Handle this case:
+          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+          await saveFeedbackMessage(reason);
+        });
         FlutterShortcuts.pop(context);
         break;
       case Reason.TaskDependency:
-      // TODO: Handle this case.
-        registerRejectionInDatabase(reason);
+        Utils.getUserData().then((userData) async {
+          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
+          // TODO: Handle this case:
+          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+          await saveFeedbackMessage(reason);
+        });
         FlutterShortcuts.pop(context);
         break;
       case Reason.LackOfTime:
-      // TODO: Handle this case.
-        registerRejectionInDatabase(reason);
-        FlutterShortcuts.pop(context);
+        Navigator.of(context).push(
+          FullScreenGlassMorphismDialog(
+            child: TaskDurationRejection(
+              initialMinDuration: widget.task.durationMin?.getDateTime(),
+              initialMaxDuration: widget.task.durationMax?.getDateTime(),
+              onSave: (newMin, newMax) async {
+                Utils.getUserData().then((userData) async {
+                  var userDataModified = userData;
+
+                  if (newMin != null && newMin.millisecondsSinceEpoch >= 250000 /* < 5 minutes*/) {
+                    // TODO: change all "250000" in the project for a minimum standard time threshold
+                    int remainingSessionTimeMilliseconds = Utils.getRemainingSessionTime(userData).inMilliseconds;
+                    if (newMin.millisecondsSinceEpoch < remainingSessionTimeMilliseconds || remainingSessionTimeMilliseconds < 0) {
+                      print("UPDATING USER SESSION TO ${TemporalTime(newMin)}");
+                      userDataModified = userData.copyWith(sessionStart: TemporalDateTime(DateTime.now()), maxSessionDuration: TemporalTime(newMin));
+                      print("USER SESSION UPDATED");
+                    }
+                  }
+
+                  await Amplify.DataStore.save(userDataModified.copyWith(selectedTaskId: ""));
+                  print("SAVING REJECTION: min ${newMin == null ? null : TemporalTime(newMin)}, max ${newMax == null ? null : TemporalTime(newMax)}");
+                  await Amplify.DataStore.save(widget.task.copyWith(
+                      lastRejection: TemporalDateTime(DateTime.now()),
+                      durationMin: newMin == null ? null : TemporalTime(newMin),
+                      durationMax: newMax == null ? null : TemporalTime(newMax)));
+                  print("SENT REJECTION");
+                  await saveFeedbackMessage(reason);
+                });
+
+                // print("SAVING REJECTION: min ${newMin == null ? null : TemporalTime(newMin)}, max ${newMax == null ? null : TemporalTime(newMax)}");
+                // await Amplify.DataStore.save(widget.task.copyWith(
+                //     lastRejection: TemporalDateTime(DateTime.now()),
+                //     durationMin: newMin == null ? null : TemporalTime(newMin),
+                //     durationMax: newMax == null ? null : TemporalTime(newMax)));
+                // print("SENT REJECTION");
+                // if (newMin != null && newMin.millisecondsSinceEpoch >= 250000 /* < 5 minutes*/) {
+                //   Utils.getUserData().then((userData) async {
+                //     int remainingSessionTimeMilliseconds = Utils.getRemainingSessionTime(userData).inMilliseconds;
+                //     if (newMin.millisecondsSinceEpoch < remainingSessionTimeMilliseconds || remainingSessionTimeMilliseconds < 0) {
+                //       print("UPDATING USER SESSION TO ${TemporalTime(newMin)}");
+                //       await Amplify.DataStore.save(userData.copyWith(sessionStart: TemporalDateTime(DateTime.now()), maxSessionDuration: TemporalTime(newMin)));
+                //       print("SENT UPDATE");
+                //     }
+                //     await saveFeedbackMessage(reason);
+                //   });
+                // }
+
+                FlutterShortcuts.pop(context);
+              },
+            ),
+          ),
+        );
         break;
       case Reason.Schedule:
-      // TODO: Handle this case.
-        registerRejectionInDatabase(reason);
+        Utils.getUserData().then((userData) async {
+          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
+          // TODO: Handle this case:
+          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+          await saveFeedbackMessage(reason);
+        });
         FlutterShortcuts.pop(context);
         break;
       case Reason.Priority:
@@ -164,45 +227,53 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
             child: TaskPriorityRejection(
               initialPriority: widget.task.priority ?? 1,
               onSave: (newPriority) {
-                Amplify.DataStore.save(widget.task.copyWith(priority: newPriority));
+                Utils.getUserData().then((userData) async {
+                  await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
+                  await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now()), priority: newPriority));
+                  await saveFeedbackMessage(reason);
+                });
                 FlutterShortcuts.pop(context);
-                registerRejectionInDatabase(reason);
               },
             ),
           ),
         );
         break;
       case Reason.Delete:
-        FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${widget.task.name}"?', actions: {"Cancel": null, "Ok": () async {
-          registerRejectionInDatabase(reason);
-          await Amplify.DataStore.delete(widget.task);
-          FlutterShortcuts.pop(context);
-        }});
+        FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${widget.task.name}"?', actions: {
+          "Cancel": null,
+          "Ok": () async {
+            Utils.getUserData().then((userData) async {
+              await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
+              await Amplify.DataStore.delete(widget.task);
+              await saveFeedbackMessage(reason);
+            });
+            FlutterShortcuts.pop(context);
+          }
+        });
         break;
       case Reason.Other:
-      // TODO: Handle this case.
-        registerRejectionInDatabase(reason);
+        Utils.getUserData().then((userData) async {
+          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
+          // TODO: Handle this case:
+          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+          await saveFeedbackMessage(reason);
+        });
         FlutterShortcuts.pop(context);
         break;
       default:
         Debug.logError("Unknown reason to reject a task: " + reason.toString());
-        registerRejectionInDatabase(reason);
+        Utils.getUserData().then((userData) async {
+          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
+          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+          await saveFeedbackMessage(reason);
+        });
         FlutterShortcuts.pop(context);
         break;
     }
   }
 
-  void registerRejectionInDatabase(Reason reason) {
-    // Update User Data
-    Utils.getUserData().then((userData) {
-      Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
-    });
-
-    // Update task rejection date
-    Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
-
-    // Save feedback message
-    Amplify.DataStore.save(
+  saveFeedbackMessage(Reason reason) async {
+    await Amplify.DataStore.save(
       FeedbackMessage(
           category: FeedbackCategory.TASK_REJECTION_REASON,
           mainInformation: reason.toString(),
@@ -210,5 +281,4 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
           logs: "{Task Name: ${widget.task.name}} \n{Task Description: ${widget.task.description}}"),
     );
   }
-
 }

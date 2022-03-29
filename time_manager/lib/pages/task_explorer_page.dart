@@ -103,7 +103,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                     itemBuilder: (context, index) {
                       switch (index) {
                         case 0:
-                          return SessionInfo(userData: userData!);
+                          return userData == null ? const SizedBox.shrink() : SessionInfo(userData: userData!);
                         case 1:
                           return const SectionTitlePadded("Featured Task");
                         case 2:

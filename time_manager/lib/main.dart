@@ -72,12 +72,6 @@ class _MyAppState extends State<MyApp> {
     return Authenticator(
       child: MaterialApp(
         theme: CustomTheme.theme,
-        // ThemeData(
-        //   useMaterial3: true,
-        //   textTheme: GoogleFonts.latoTextTheme(textTheme).copyWith(
-        //     body1: GoogleFonts.oswald(textStyle: textTheme.body1),
-        //   ),
-        // ),
         builder: Authenticator.builder(),
         home: //TaskExplorerPage(),
             FutureBuilder<void>(

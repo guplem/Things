@@ -1,5 +1,6 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/poy/extensions/iterable_extensions.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 
 class Utils {
@@ -15,23 +16,30 @@ class Utils {
     return userData.first;
   }
 
-  static Future<Task> getNewTaskToDo(UserData userData) async {
+  static Future<Task?> getNewTaskToDo(UserData userData) async {
     List<Task> possibleTasks = await Amplify.DataStore.query(
       Task.classType,
       where: Task.CREATOR.eq(Utils.userId).and(Task.COMPLETED.eq(false)),
       sortBy: [Task.PRIORITY.descending(), Task.LASTREJECTION.ascending()],
     );
-    possibleTasks.removeWhere((element) => element.durationMin != null && element.durationMin!.getDateTime().millisecondsSinceEpoch > getRemainingSessionTime(userData).inMilliseconds);
-    return possibleTasks.first;
+    int remainingSessionTimeMilliseconds = getRemainingSessionTime(userData).inMilliseconds;
+    if (remainingSessionTimeMilliseconds > 250000) {
+      possibleTasks.removeWhere(
+        (element) => element.durationMin != null && element.durationMin!.getDateTime().millisecondsSinceEpoch > remainingSessionTimeMilliseconds);
+    }
+    return possibleTasks.firstOrNull();
   }
 
   static Duration getRemainingSessionTime(UserData userData) {
-    int sessionDurationMilliseconds = userData.maxSessionDuration!.getDateTime().millisecondsSinceEpoch;
-    DateTime sessionEndDateTime = userData.sessionStart!.getDateTimeInUtc().add(Duration(milliseconds: sessionDurationMilliseconds));
-    int remainingTimeMilliseconds = sessionEndDateTime.subtract(Duration(milliseconds: DateTime.now().millisecondsSinceEpoch)).millisecondsSinceEpoch;
-    Duration remainingTime = Duration(milliseconds: remainingTimeMilliseconds);
-    return remainingTime;
+    try {
+      int sessionDurationMilliseconds = userData.maxSessionDuration!.getDateTime().millisecondsSinceEpoch;
+      DateTime sessionEndDateTime = userData.sessionStart!.getDateTimeInUtc().add(Duration(milliseconds: sessionDurationMilliseconds));
+      int remainingTimeMilliseconds = sessionEndDateTime.subtract(Duration(milliseconds: DateTime.now().millisecondsSinceEpoch)).millisecondsSinceEpoch;
+      Duration remainingTime = Duration(milliseconds: remainingTimeMilliseconds);
+      return remainingTime;
+    } catch (e) {
+      return const Duration(milliseconds: -1);
+    }
   }
-
 
 }
