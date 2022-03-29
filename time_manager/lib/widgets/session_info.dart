@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:amplify_flutter/amplify_flutter.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/poy/extensions/duration_extensions.dart';
 import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
@@ -21,12 +22,11 @@ class SessionInfo extends StatefulWidget {
 }
 
 class _SessionInfoState extends State<SessionInfo> {
-
   late final _refreshTimer;
 
   @override
   void initState() {
-    _refreshTimer = Timer.periodic(const Duration(seconds: 1), (Timer t) => setState((){}));
+    _refreshTimer = Timer.periodic(const Duration(seconds: 1), (Timer t) => setState(() {}));
     super.initState();
   }
 
@@ -38,33 +38,37 @@ class _SessionInfoState extends State<SessionInfo> {
 
   @override
   Widget build(BuildContext context) {
-
     var remainingTime = Utils.getRemainingSessionTime(widget.userData);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        GestureDetector(
-          child: Padding(
-            padding: const EdgeInsets.only(top: CustomTheme.standardSeparation, right: CustomTheme.standardSeparation),
-            child: Text(widget.userData.maxSessionDuration == null || remainingTime.inMilliseconds < 0 ? "Select session duration" : remainingTime.toStringFormatted() ),
-          ),
-          onTap: () {
-            Navigator.of(context).push(
-              FullScreenGlassMorphismDialog(
-                child: DurationPickerCustom(
-                  initialDuration: Duration.zero,
-                  onCancel: () => FlutterShortcuts.pop(context),
-                  onSave: (newDur) {
-                    Amplify.DataStore.save(widget.userData.copyWith(sessionStart: TemporalDateTime(DateTime.now()), maxSessionDuration: TemporalTime(DateTime.fromMillisecondsSinceEpoch(newDur.inMilliseconds))));
-                    FlutterShortcuts.pop(context);
-                  },
+    return remainingTime.inMilliseconds <= 0
+        ? SizedBox.shrink()
+        : Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              GestureDetector(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: CustomTheme.standardSeparation, right: CustomTheme.standardSeparation),
+                  child: Text(
+                      widget.userData.maxSessionDuration == null || remainingTime.inMilliseconds < 0 ? "Select session duration" : remainingTime.toStringFormatted()),
                 ),
+                onTap: () {
+                  Navigator.of(context).push(
+                    FullScreenGlassMorphismDialog(
+                      child: DurationPickerCustom(
+                        initialDuration: Duration.zero,
+                        onCancel: () => FlutterShortcuts.pop(context),
+                        onSave: (newDur) {
+                          Amplify.DataStore.save(widget.userData.copyWith(
+                              sessionStart: TemporalDateTime(DateTime.now()),
+                              maxSessionDuration: TemporalTime(DateTime.fromMillisecondsSinceEpoch(newDur.inMilliseconds))));
+                          FlutterShortcuts.pop(context);
+                        },
+                      ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
-      ],
-    );
+            ],
+          );
   }
 }
