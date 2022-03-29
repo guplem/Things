@@ -31,7 +31,7 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
 
   @override
   Widget build(BuildContext context) {
-    print ("Building duration configuration");
+    //print ("Building duration configuration");
 
     return CardCustom(
       child: Column(
@@ -80,7 +80,7 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
   }
 
   isInBetween(int min, int max) {
-    print("~~~~~~~~ Evaluating in between $min and $max from... $stateMinDur and $stateMaxDur");
+    //print("~~~~~~~~ Evaluating in between $min and $max from... $stateMinDur and $stateMaxDur");
 
     if (stateMinDur == null) {
       return false;
@@ -92,7 +92,8 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
     int initialMax = stateMaxDur!.inMinutes;
     double average = (initialMax + initialMin) / 2.0;
     bool result = min <= average && average <= max;
-    print ("Evaluation result = $result");
+
+    //print ("Evaluation result = $result");
     return result;
   }
 

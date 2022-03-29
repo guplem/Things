@@ -20,7 +20,7 @@ class _SwitchButtonCustomState extends State<SwitchButtonCustom> {
   @override
   void initState() {
      widget.startSelected;
-    print ("Start selected? $widget.startSelected");
+    // print ("Start selected? $widget.startSelected");
     super.initState();
   }
 
@@ -40,7 +40,7 @@ class _SwitchButtonCustomState extends State<SwitchButtonCustom> {
     setState(() {
       widget.startSelected = bool;
       if (widget.onUpdate != null) {
-        print ("Updating switch button!");
+        // print ("Updating switch button!");
         widget.onUpdate!(bool);
       } else {
         print ("WARNING: On update is null");
