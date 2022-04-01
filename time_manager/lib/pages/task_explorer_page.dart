@@ -5,6 +5,7 @@ import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/widgets/section_title.dart';
 import 'package:time_manager/widgets/section_title_padded.dart';
 import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/poy/extensions/iterable_extensions.dart';
@@ -118,56 +119,69 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
               //   ),
               // )
               SafeArea(
-                  child: ListView.builder(
-                    physics: const BouncingScrollPhysics(),
-                    itemCount: _tasks.length + additionalItems,
-                    itemBuilder: (context, index) {
-                      switch (index) {
-                        case 0:
-                          return userData == null ? const SizedBox.shrink() : SessionInfo(userData: userData!);
-                        case 1:
-                          return const SectionTitlePadded("Featured Task");
-                        case 2:
-                          if (userData!.selectedTaskId == null || userData!.selectedTaskId == "") {
-                            return const TaskNotSelected();
-                          }
-                          Task? featuredTask;
-                          return FutureBuilder<List<Task>>(
-                              future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData!.selectedTaskId)),
-                              builder: (context, snapshotFeaturedTask) {
-                                if (snapshotFeaturedTask.connectionState == ConnectionState.done) {
-                                  if (snapshotFeaturedTask.hasData) {
-                                    featuredTask = snapshotFeaturedTask.data!.first;
-                                  }
-                                } else if (snapshotFeaturedTask.connectionState == ConnectionState.active ||
-                                    snapshotFeaturedTask.connectionState == ConnectionState.waiting) {
-                                  Task? cachedFeaturedTask = _tasks.firstWhereOrNull((p0) => p0.id == userData!.selectedTaskId);
-                                  if (cachedFeaturedTask != null) {
-                                    featuredTask = cachedFeaturedTask;
-                                  }
-                                  if (featuredTask == null) {
-                                    return const Center(child: Text("Featured task loading..."));
-                                  }
-                                }
-                                if (featuredTask != null) {
-                                  bool isExpanded = userData!.selectedTaskOngoing ?? false;
-                                  return ExpandableCardCustom(
-                                    isExpanded: isExpanded,
-                                    child: TaskFeatured(task: featuredTask!),
-                                    expandedChild: TaskOngoing(task: featuredTask!),
-                                    collapsedHeight: 300,
-                                    expandedHeight: MediaQuery.of(context).size.height * 0.75,
-                                  );
-                                }
-                                return const Center(child: Text("Something went wrong"));
-                              });
-                        case 3:
-                          return const SectionTitlePadded("All Tasks");
-
-                        default:
-                          return TaskCard(task: _tasks.elementAt(index - additionalItems));
-                      }
+                  child: NestedScrollView(
+                    floatHeaderSlivers: true,
+                    headerSliverBuilder: (context, innerBoxIsScrolled) {
+                      return [
+                        const SliverAppBar(
+                          floating: true,
+                          snap: true,
+                          title: SectionTitle("Task and Time Manager"),
+                          centerTitle: true,
+                        )
+                      ];
                     },
+                    body: ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: _tasks.length + additionalItems,
+                      itemBuilder: (context, index) {
+                        switch (index) {
+                          case 0:
+                            return userData == null ? const SizedBox.shrink() : SessionInfo(userData: userData!);
+                          case 1:
+                            return const SectionTitlePadded("Featured Task");
+                          case 2:
+                            if (userData!.selectedTaskId == null || userData!.selectedTaskId == "") {
+                              return const TaskNotSelected();
+                            }
+                            Task? featuredTask;
+                            return FutureBuilder<List<Task>>(
+                                future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData!.selectedTaskId)),
+                                builder: (context, snapshotFeaturedTask) {
+                                  if (snapshotFeaturedTask.connectionState == ConnectionState.done) {
+                                    if (snapshotFeaturedTask.hasData) {
+                                      featuredTask = snapshotFeaturedTask.data!.first;
+                                    }
+                                  } else if (snapshotFeaturedTask.connectionState == ConnectionState.active ||
+                                      snapshotFeaturedTask.connectionState == ConnectionState.waiting) {
+                                    Task? cachedFeaturedTask = _tasks.firstWhereOrNull((p0) => p0.id == userData!.selectedTaskId);
+                                    if (cachedFeaturedTask != null) {
+                                      featuredTask = cachedFeaturedTask;
+                                    }
+                                    if (featuredTask == null) {
+                                      return const Center(child: Text("Featured task loading..."));
+                                    }
+                                  }
+                                  if (featuredTask != null) {
+                                    bool isExpanded = userData!.selectedTaskOngoing ?? false;
+                                    return ExpandableCardCustom(
+                                      isExpanded: isExpanded,
+                                      child: TaskFeatured(task: featuredTask!),
+                                      expandedChild: TaskOngoing(task: featuredTask!),
+                                      collapsedHeight: 300,
+                                      expandedHeight: MediaQuery.of(context).size.height * 0.75,
+                                    );
+                                  }
+                                  return const Center(child: Text("Something went wrong"));
+                                });
+                          case 3:
+                            return const SectionTitlePadded("All Tasks");
+
+                          default:
+                            return TaskCard(task: _tasks.elementAt(index - additionalItems));
+                        }
+                      },
+                    ),
                   ),
                 )
               : const Center(child: Text('Tap button below to add a task!'))),
