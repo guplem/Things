@@ -116,7 +116,8 @@ class _SettingsPageState extends State<SettingsPage> {
     String username = _usernameController.text;
 
     try {
-      UserData newUserData = userData!.copyWith(username: username.isNotEmpty ? username : null);
+      UserData newUserData = userData!.copyWith(username: username.isNotEmpty ? username : ""); // TODO: Change to NULL when the issue of uploading null things is fixed
+      //Debug.log("Username isNotEmpty? ${ username.isNotEmpty}. newUserData username = '${newUserData.username}'");
       await Amplify.DataStore.save(newUserData);
       Debug.log("UserData saved: '${newUserData}'");
       FlutterShortcuts.pop(context);
