@@ -1,6 +1,7 @@
 // dart async library we will refer to when setting up real time updates
 import 'dart:async';
 
+import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
@@ -96,7 +97,27 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
       body: _isLoadingTasks
           ? const Center(child: CircularProgressIndicator())
           : (_tasks.isNotEmpty
-              ? SafeArea(
+              ?
+              // User attributes fetching
+              // SafeArea(
+              //   child: FutureBuilder<List<AuthUserAttribute>>(
+              //     future: Amplify.Auth.fetchUserAttributes(), // a previously-obtained Future<String> or null
+              //     builder: (context, snapshot) {
+              //       if (snapshot.hasData) {
+              //         return ListView.builder(
+              //             itemCount: snapshot.data!.length,
+              //             itemBuilder: (context, index) {
+              //               return Padding(
+              //                 padding: const EdgeInsets.all(8.0),
+              //                 child: Text("${snapshot.data![index].userAttributeKey}: ${snapshot.data![index].value}"),
+              //               );
+              //             });
+              //       }
+              //       return const CircularProgressIndicator(color: Colors.pink);
+              //     },
+              //   ),
+              // )
+              SafeArea(
                   child: ListView.builder(
                     physics: const BouncingScrollPhysics(),
                     itemCount: _tasks.length + additionalItems,
