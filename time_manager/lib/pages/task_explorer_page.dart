@@ -96,31 +96,10 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     int additionalItems = 4;
 
     return Scaffold(
-      //appBar: AppBar(title: Text("User: '${Utils.userId.substring(0, 6)}'...")),
       body: _isLoadingTasks
           ? const Center(child: CircularProgressIndicator())
           : (_tasks.isNotEmpty
-              ?
-              // User attributes fetching
-              // SafeArea(
-              //   child: FutureBuilder<List<AuthUserAttribute>>(
-              //     future: Amplify.Auth.fetchUserAttributes(), // a previously-obtained Future<String> or null
-              //     builder: (context, snapshot) {
-              //       if (snapshot.hasData) {
-              //         return ListView.builder(
-              //             itemCount: snapshot.data!.length,
-              //             itemBuilder: (context, index) {
-              //               return Padding(
-              //                 padding: const EdgeInsets.all(8.0),
-              //                 child: Text("${snapshot.data![index].userAttributeKey}: ${snapshot.data![index].value}"),
-              //               );
-              //             });
-              //       }
-              //       return const CircularProgressIndicator(color: Colors.pink);
-              //     },
-              //   ),
-              // )
-              SafeArea(
+              ? SafeArea(
                   child: NestedScrollView(
                     floatHeaderSlivers: true,
                     headerSliverBuilder: (context, innerBoxIsScrolled) {

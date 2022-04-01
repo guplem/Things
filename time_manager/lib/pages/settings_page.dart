@@ -1,3 +1,4 @@
+import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
@@ -12,7 +13,6 @@ import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 
 class SettingsPage extends StatefulWidget {
-
   SettingsPage({Key? key}) : super(key: key);
 
   @override
@@ -21,14 +21,24 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   final _usernameController = TextEditingController();
-  late double priority;
-  late Duration? durationMin, durationMax;
+  UserData? userData;
 
   @override
   void initState() {
-    //_usernameController.text = userData.username ?? "";
     _usernameController.addListener(() => setState(() {}));
     super.initState();
+
+    Utils.getUserData().then((value) {
+      userData = value;
+      if (userData != null) {
+        _usernameController.text = userData?.username ?? "";
+        Debug.log("User data received = '${userData}'");
+      }
+      else {
+        Debug.logError("User data is null in the settings page");
+      }
+      setState(() {});
+    });
   }
 
   @override
@@ -52,24 +62,56 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: CustomTheme.standardSeparation * 2),
-          TextFormFieldCustom(controller: _usernameController, label: 'Username'),
-        ],
-      ),
+      body: userData == null
+          ? const Padding(padding: CustomTheme.standardHorizontalPadding, child: Center(child: CircularProgressIndicator(color: Colors.blue)))
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: CustomTheme.standardSeparation * 2),
+                TextFormFieldCustom(controller: _usernameController, label: 'Username'),
+                const SizedBox(height: CustomTheme.standardSeparation * 2),
+                Padding(
+                  padding: CustomTheme.standardHorizontalPadding.copyWith(bottom: CustomTheme.standardSeparation),
+                  child: Text("AWS UserID stored in RAM:\n${Utils.userId}"),
+                ),
+                const SizedBox(height: CustomTheme.standardSeparation * 2),
+                Expanded(
+                  child: FutureBuilder<List<AuthUserAttribute>>(
+                    future: Amplify.Auth.fetchUserAttributes(), // a previously-obtained Future<String> or null
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        return ListView.builder(
+                            itemCount: snapshot.data!.length,
+                            itemBuilder: (context, index) {
+                              return Padding(
+                                padding: CustomTheme.standardHorizontalPadding.copyWith(bottom: CustomTheme.standardSeparation),
+                                child: Text("${snapshot.data![index].userAttributeKey}: ${snapshot.data![index].value}"),
+                              );
+                            });
+                      }
+                      return const Padding(padding: CustomTheme.standardHorizontalPadding, child: Center(child: CircularProgressIndicator(color: Colors.pink)));
+                    },
+                  ),
+                )
+              ],
+            ),
     );
   }
 
   Future<void> _saveSettings() async {
+    if (userData == null) {
+      return;
+    }
+
     String username = _usernameController.text;
 
     try {
-      //await Amplify.DataStore.save(userData.copyWith(username: username));
+      UserData newUserData = userData!.copyWith(username: username.isNotEmpty ? username : null);
+      await Amplify.DataStore.save(newUserData);
+      Debug.log("UserData saved: '${newUserData}'");
       FlutterShortcuts.pop(context);
     } catch (e) {
-      Debug.logError('An error occurred while saving Task: $e');
+      Debug.logError('An error occurred while saving UserData: $e');
     }
   }
 }
