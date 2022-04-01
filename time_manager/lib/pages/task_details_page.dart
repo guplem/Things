@@ -50,7 +50,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const SectionTitle("Task Details"),
+        title: SectionTitle((widget.task?.name != null) ? "Task Details" : "Create a new Task"),
       ),
       floatingActionButton: Visibility(
         visible: _nameController.text.isNotEmpty,
@@ -65,12 +65,11 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: CustomTheme.standardSeparation * 2),
-          Padding(
-            padding: CustomTheme.standardHorizontalPadding,
-            child: BigTitle(widget.task?.name ?? "Create a new task"),
-          ),
-          const SizedBox(height: CustomTheme.standardSeparation * 2),
+          // const SizedBox(height: CustomTheme.standardSeparation * 2),
+          // Padding(
+          //   padding: CustomTheme.standardHorizontalPadding,
+          //   child: BigTitle(widget.task?.name ?? "Create a new task"),
+          // ),
           TextFormFieldCustom(controller: _nameController, label: 'Name'),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
           TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
