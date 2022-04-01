@@ -67,20 +67,15 @@ class _SettingsPageState extends State<SettingsPage> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: CustomTheme.standardSeparation * 2),
-                TextFormFieldCustom(controller: _usernameController, label: 'Username'),
-                const SizedBox(height: CustomTheme.standardSeparation * 2),
-                Padding(
-                  padding: CustomTheme.standardHorizontalPadding.copyWith(bottom: CustomTheme.standardSeparation),
-                  child: Text("AWS UserID stored in RAM:\n${Utils.userId}"),
-                ),
-                const SizedBox(height: CustomTheme.standardSeparation * 2),
-                Expanded(
+                TextFormFieldCustom(controller: _usernameController, label: 'Username', note: "If you choose a username, people will be able to share tasks with you using this username."),
+                const SizedBox(height: CustomTheme.standardSeparation * 4),
+                Flexible(
                   child: FutureBuilder<List<AuthUserAttribute>>(
                     future: Amplify.Auth.fetchUserAttributes(), // a previously-obtained Future<String> or null
                     builder: (context, snapshot) {
                       if (snapshot.hasData) {
                         return ListView.builder(
+                            shrinkWrap: true,
                             itemCount: snapshot.data!.length,
                             itemBuilder: (context, index) {
                               return Padding(
@@ -92,7 +87,22 @@ class _SettingsPageState extends State<SettingsPage> {
                       return const Padding(padding: CustomTheme.standardHorizontalPadding, child: Center(child: CircularProgressIndicator(color: Colors.pink)));
                     },
                   ),
-                )
+                ),
+                
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: CustomTheme.standardSeparation*2),
+                      Padding(
+                        padding: CustomTheme.standardHorizontalPadding.copyWith(bottom: CustomTheme.standardSeparation),
+                        child: Text("AWS UserID stored in RAM:\n${Utils.userId}"),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
     );
