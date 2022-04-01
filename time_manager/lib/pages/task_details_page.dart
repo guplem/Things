@@ -124,6 +124,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     try {
       // to write data to DataStore, we simply pass an instance of a model to
       await Amplify.DataStore.save(newTask);
+      Debug.log("Task saved: '${newTask}'");
       FlutterShortcuts.pop(context);
     } catch (e) {
       Debug.logError('An error occurred while saving Task: $e');
