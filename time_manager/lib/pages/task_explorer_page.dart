@@ -5,6 +5,8 @@ import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/pages/settings_page.dart';
+import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/widgets/section_title.dart';
 import 'package:time_manager/widgets/section_title_padded.dart';
 import 'package:time_manager/pages/task_details_page.dart';
@@ -123,11 +125,12 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                     floatHeaderSlivers: true,
                     headerSliverBuilder: (context, innerBoxIsScrolled) {
                       return [
-                        const SliverAppBar(
+                        SliverAppBar(
                           floating: true,
                           snap: true,
-                          title: SectionTitle("Task and Time Manager"),
+                          title: const SectionTitle("Task and Time Manager"),
                           centerTitle: true,
+                          actions: [IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage()), icon: const Icon(Icons.settings))],
                         )
                       ];
                     },
