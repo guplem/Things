@@ -43,12 +43,6 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionTitle("Collaborators"),
-          // TextField(
-          //   onChanged: (text) {
-          //     print('First text field: $text');
-          //     log("LOG THIS");
-          //   },
-          // ),
           TextField(
             controller: searchUserController,
             decoration: const InputDecoration(
