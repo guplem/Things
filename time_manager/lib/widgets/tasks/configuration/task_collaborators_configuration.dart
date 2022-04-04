@@ -11,7 +11,7 @@ import 'package:time_manager/widgets/section_title_padded.dart';
 import '../../../models/ModelProvider.dart';
 
 class TaskCollaboratorsConfiguration extends StatefulWidget {
-  Set<String> collaborators;
+  Set<UserData> collaborators;
   Function(Set<String> newCollaborators) onSave;
 
   TaskCollaboratorsConfiguration({Key? key, required this.collaborators, required this.onSave}) : super(key: key);
@@ -22,7 +22,7 @@ class TaskCollaboratorsConfiguration extends StatefulWidget {
 
 class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfiguration> {
   final TextEditingController searchUserController = TextEditingController();
-  late Set<String> collaborators;
+  late Set<UserData> collaborators;
 
   @override
   void initState() {
@@ -38,6 +38,7 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
 
   @override
   Widget build(BuildContext context) {
+    Debug.log("Building collaborators configuration. ${collaborators.length} coll.");
     return CardCustom(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,14 +52,14 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
             ),
             onChanged: (text) async {
               setState(() {
-                Debug.log("ON CHANGED");
+                Debug.log("Search text changed. New text: '$text'");
               });
             },
             onEditingComplete: () {
-              print("EDIT COMPLETED");
               FocusManager.instance.primaryFocus?.unfocus();
             },
-          )
+          ),
+          ...collaborators.map((e) => Text(e.username ?? "No username")).toList(),
         ],
       ),
     );

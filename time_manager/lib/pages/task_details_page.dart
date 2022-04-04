@@ -22,21 +22,30 @@ class TaskDetailsPage extends StatefulWidget {
 }
 
 class _TaskDetailsPageState extends State<TaskDetailsPage> {
+  late final isTaskCreation;
+
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   late double priority;
   late Duration? durationMin, durationMax;
+  Set<UserData> collaborators = {};
 
   @override
   void initState() {
+    isTaskCreation = widget.task == null;
+
     _nameController.text = widget.task?.name ?? "";
-    _nameController.addListener(() {
-      setState(() {});
-    });
+    _nameController.addListener(() => setState(() {}));
     _descriptionController.text = widget.task?.description ?? "";
     priority = widget.task?.priority ?? 1;
     durationMin = widget.task?.durationMin != null ? Duration(milliseconds: widget.task!.durationMin!.getDateTime().millisecondsSinceEpoch) : null;
     durationMax = widget.task?.durationMax != null ? Duration(milliseconds: widget.task!.durationMax!.getDateTime().millisecondsSinceEpoch) : null;
+
+    if (isTaskCreation) {
+      _setInitialCollaborators();
+    } else {
+      collaborators = widget.task?.collaborators?.toSet() ?? {};
+    }
     super.initState();
   }
 
@@ -85,7 +94,10 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                     print("Setting state of page details with $min and $max");
                   })),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
-          TaskCollaboratorsConfiguration(collaborators: {"", ""}, onSave: (newCollaborators) => {}),
+          TaskCollaboratorsConfiguration(collaborators: collaborators, onSave: (collaborators) => setState ((){
+            collaborators.removeWhere((element) => !collaborators.contains(element));
+            collaborators.addAll(collaborators);
+          })),
 
           const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
         ],
@@ -135,5 +147,15 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     } catch (e) {
       Debug.logError('An error occurred while saving Task: $e');
     }
+  }
+
+  void _setInitialCollaborators() async {
+    Utils.getUserData().then((value) {
+      Debug.log("Setting initial collaborators: " + value.user);
+      setState(() {
+        collaborators.add(value);
+        //Debug.log("Total: " + collaborators.length.toString());
+      });
+    });
   }
 }

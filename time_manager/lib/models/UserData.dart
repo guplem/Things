@@ -79,17 +79,8 @@ class UserData extends Model {
     return _username;
   }
   
-  String get taskID {
-    try {
-      return _taskID!;
-    } catch(e) {
-      throw new AmplifyCodeGenModelException(
-          AmplifyExceptionMessages.codeGenRequiredFieldForceCastExceptionMessage,
-          recoverySuggestion:
-            AmplifyExceptionMessages.codeGenRequiredFieldForceCastRecoverySuggestion,
-          underlyingException: e.toString()
-          );
-    }
+  String? get taskID {
+    return _taskID;
   }
   
   TemporalDateTime? get createdAt {
@@ -100,9 +91,9 @@ class UserData extends Model {
     return _updatedAt;
   }
   
-  const UserData._internal({required this.id, required user, selectedTaskId, selectedTaskOngoing, maxSessionDuration, sessionStart, username, required taskID, createdAt, updatedAt}): _user = user, _selectedTaskId = selectedTaskId, _selectedTaskOngoing = selectedTaskOngoing, _maxSessionDuration = maxSessionDuration, _sessionStart = sessionStart, _username = username, _taskID = taskID, _createdAt = createdAt, _updatedAt = updatedAt;
+  const UserData._internal({required this.id, required user, selectedTaskId, selectedTaskOngoing, maxSessionDuration, sessionStart, username, taskID, createdAt, updatedAt}): _user = user, _selectedTaskId = selectedTaskId, _selectedTaskOngoing = selectedTaskOngoing, _maxSessionDuration = maxSessionDuration, _sessionStart = sessionStart, _username = username, _taskID = taskID, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory UserData({String? id, required String user, String? selectedTaskId, bool? selectedTaskOngoing, TemporalTime? maxSessionDuration, TemporalDateTime? sessionStart, String? username, required String taskID}) {
+  factory UserData({String? id, required String user, String? selectedTaskId, bool? selectedTaskOngoing, TemporalTime? maxSessionDuration, TemporalDateTime? sessionStart, String? username, String? taskID}) {
     return UserData._internal(
       id: id == null ? UUID.getUUID() : id,
       user: user,
@@ -246,7 +237,7 @@ class UserData extends Model {
     
     modelSchemaDefinition.addField(ModelFieldDefinition.field(
       key: UserData.TASKID,
-      isRequired: true,
+      isRequired: false,
       ofType: ModelFieldType(ModelFieldTypeEnum.string)
     ));
     
