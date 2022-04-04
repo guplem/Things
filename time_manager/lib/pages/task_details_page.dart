@@ -4,6 +4,7 @@ import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/big_title.dart';
 import 'package:time_manager/widgets/section_title.dart';
+import 'package:time_manager/widgets/tasks/configuration/task_collaborators_configuration.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_duration_configuration.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_priority_configuration.dart';
 import 'package:time_manager/widgets/text_form_field_custom.dart';
@@ -62,8 +63,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           ),
         ),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: ListView(
         children: [
           // const SizedBox(height: CustomTheme.standardSeparation * 2),
           // Padding(
@@ -74,13 +74,20 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           const SizedBox(height: CustomTheme.standardSeparation / 2),
           TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
-          TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue) ,),
+          TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
-          TaskDurationConfiguration(initialValueMin: durationMin, initialValueMax: durationMax, onSave: (min, max) => setState(() {
-            durationMin = min;
-            durationMax = max;
-            print("Setting state of page details with $min and $max");
-          }),)
+          TaskDurationConfiguration(
+              initialValueMin: durationMin,
+              initialValueMax: durationMax,
+              onSave: (min, max) => setState(() {
+                    durationMin = min;
+                    durationMax = max;
+                    print("Setting state of page details with $min and $max");
+                  })),
+          const SizedBox(height: CustomTheme.standardSeparation / 2),
+          TaskCollaboratorsConfiguration(collaborators: {"", ""}, onSave: (newCollaborators) => {}),
+
+          const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
         ],
       ),
     );
@@ -114,10 +121,10 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     );
 
     if (durationMin == null) {
-      print ("durationMin == null");
+      print("durationMin == null");
     }
     if (durationMax == null) {
-      print ("durationMax == null");
+      print("durationMax == null");
     }
 
     try {
