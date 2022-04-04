@@ -34,6 +34,7 @@ class UserData extends Model {
   final TemporalTime? _maxSessionDuration;
   final TemporalDateTime? _sessionStart;
   final String? _username;
+  final String? _taskID;
   final TemporalDateTime? _createdAt;
   final TemporalDateTime? _updatedAt;
 
@@ -78,6 +79,19 @@ class UserData extends Model {
     return _username;
   }
   
+  String get taskID {
+    try {
+      return _taskID!;
+    } catch(e) {
+      throw new AmplifyCodeGenModelException(
+          AmplifyExceptionMessages.codeGenRequiredFieldForceCastExceptionMessage,
+          recoverySuggestion:
+            AmplifyExceptionMessages.codeGenRequiredFieldForceCastRecoverySuggestion,
+          underlyingException: e.toString()
+          );
+    }
+  }
+  
   TemporalDateTime? get createdAt {
     return _createdAt;
   }
@@ -86,9 +100,9 @@ class UserData extends Model {
     return _updatedAt;
   }
   
-  const UserData._internal({required this.id, required user, selectedTaskId, selectedTaskOngoing, maxSessionDuration, sessionStart, username, createdAt, updatedAt}): _user = user, _selectedTaskId = selectedTaskId, _selectedTaskOngoing = selectedTaskOngoing, _maxSessionDuration = maxSessionDuration, _sessionStart = sessionStart, _username = username, _createdAt = createdAt, _updatedAt = updatedAt;
+  const UserData._internal({required this.id, required user, selectedTaskId, selectedTaskOngoing, maxSessionDuration, sessionStart, username, required taskID, createdAt, updatedAt}): _user = user, _selectedTaskId = selectedTaskId, _selectedTaskOngoing = selectedTaskOngoing, _maxSessionDuration = maxSessionDuration, _sessionStart = sessionStart, _username = username, _taskID = taskID, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory UserData({String? id, required String user, String? selectedTaskId, bool? selectedTaskOngoing, TemporalTime? maxSessionDuration, TemporalDateTime? sessionStart, String? username}) {
+  factory UserData({String? id, required String user, String? selectedTaskId, bool? selectedTaskOngoing, TemporalTime? maxSessionDuration, TemporalDateTime? sessionStart, String? username, required String taskID}) {
     return UserData._internal(
       id: id == null ? UUID.getUUID() : id,
       user: user,
@@ -96,7 +110,8 @@ class UserData extends Model {
       selectedTaskOngoing: selectedTaskOngoing,
       maxSessionDuration: maxSessionDuration,
       sessionStart: sessionStart,
-      username: username);
+      username: username,
+      taskID: taskID);
   }
   
   bool equals(Object other) {
@@ -113,7 +128,8 @@ class UserData extends Model {
       _selectedTaskOngoing == other._selectedTaskOngoing &&
       _maxSessionDuration == other._maxSessionDuration &&
       _sessionStart == other._sessionStart &&
-      _username == other._username;
+      _username == other._username &&
+      _taskID == other._taskID;
   }
   
   @override
@@ -131,6 +147,7 @@ class UserData extends Model {
     buffer.write("maxSessionDuration=" + (_maxSessionDuration != null ? _maxSessionDuration!.format() : "null") + ", ");
     buffer.write("sessionStart=" + (_sessionStart != null ? _sessionStart!.format() : "null") + ", ");
     buffer.write("username=" + "$_username" + ", ");
+    buffer.write("taskID=" + "$_taskID" + ", ");
     buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
     buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
     buffer.write("}");
@@ -138,7 +155,7 @@ class UserData extends Model {
     return buffer.toString();
   }
   
-  UserData copyWith({String? id, String? user, String? selectedTaskId, bool? selectedTaskOngoing, TemporalTime? maxSessionDuration, TemporalDateTime? sessionStart, String? username}) {
+  UserData copyWith({String? id, String? user, String? selectedTaskId, bool? selectedTaskOngoing, TemporalTime? maxSessionDuration, TemporalDateTime? sessionStart, String? username, String? taskID}) {
     return UserData._internal(
       id: id ?? this.id,
       user: user ?? this.user,
@@ -146,7 +163,8 @@ class UserData extends Model {
       selectedTaskOngoing: selectedTaskOngoing ?? this.selectedTaskOngoing,
       maxSessionDuration: maxSessionDuration ?? this.maxSessionDuration,
       sessionStart: sessionStart ?? this.sessionStart,
-      username: username ?? this.username);
+      username: username ?? this.username,
+      taskID: taskID ?? this.taskID);
   }
   
   UserData.fromJson(Map<String, dynamic> json)  
@@ -157,11 +175,12 @@ class UserData extends Model {
       _maxSessionDuration = json['maxSessionDuration'] != null ? TemporalTime.fromString(json['maxSessionDuration']) : null,
       _sessionStart = json['sessionStart'] != null ? TemporalDateTime.fromString(json['sessionStart']) : null,
       _username = json['username'],
+      _taskID = json['taskID'],
       _createdAt = json['createdAt'] != null ? TemporalDateTime.fromString(json['createdAt']) : null,
       _updatedAt = json['updatedAt'] != null ? TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'user': _user, 'selectedTaskId': _selectedTaskId, 'selectedTaskOngoing': _selectedTaskOngoing, 'maxSessionDuration': _maxSessionDuration?.format(), 'sessionStart': _sessionStart?.format(), 'username': _username, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'user': _user, 'selectedTaskId': _selectedTaskId, 'selectedTaskOngoing': _selectedTaskOngoing, 'maxSessionDuration': _maxSessionDuration?.format(), 'sessionStart': _sessionStart?.format(), 'username': _username, 'taskID': _taskID, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
 
   static final QueryField ID = QueryField(fieldName: "userData.id");
@@ -171,6 +190,7 @@ class UserData extends Model {
   static final QueryField MAXSESSIONDURATION = QueryField(fieldName: "maxSessionDuration");
   static final QueryField SESSIONSTART = QueryField(fieldName: "sessionStart");
   static final QueryField USERNAME = QueryField(fieldName: "username");
+  static final QueryField TASKID = QueryField(fieldName: "taskID");
   static var schema = Model.defineSchema(define: (ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "UserData";
     modelSchemaDefinition.pluralName = "UserData";
@@ -221,6 +241,12 @@ class UserData extends Model {
     modelSchemaDefinition.addField(ModelFieldDefinition.field(
       key: UserData.USERNAME,
       isRequired: false,
+      ofType: ModelFieldType(ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(ModelFieldDefinition.field(
+      key: UserData.TASKID,
+      isRequired: true,
       ofType: ModelFieldType(ModelFieldTypeEnum.string)
     ));
     
