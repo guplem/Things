@@ -23,19 +23,21 @@ import 'package:amplify_core/amplify_core.dart';
 import 'FeedbackMessage.dart';
 import 'Task.dart';
 import 'TaskDependency.dart';
+import 'TaskUserData.dart';
 import 'UserData.dart';
 
 export 'FeedbackCategory.dart';
 export 'FeedbackMessage.dart';
 export 'Task.dart';
 export 'TaskDependency.dart';
+export 'TaskUserData.dart';
 export 'UserData.dart';
 
 class ModelProvider implements ModelProviderInterface {
   @override
-  String version = "03e4c93d908745c366a374f20831cd2c";
+  String version = "187bad9a87b17d11ec75f26d1cae08d8";
   @override
-  List<ModelSchema> modelSchemas = [FeedbackMessage.schema, Task.schema, TaskDependency.schema, UserData.schema];
+  List<ModelSchema> modelSchemas = [FeedbackMessage.schema, Task.schema, TaskDependency.schema, TaskUserData.schema, UserData.schema];
   static final ModelProvider _instance = ModelProvider();
   @override
   List<ModelSchema> customTypeSchemas = [];
@@ -50,6 +52,8 @@ class ModelProvider implements ModelProviderInterface {
         return Task.classType;
       case "TaskDependency":
         return TaskDependency.classType;
+      case "TaskUserData":
+        return TaskUserData.classType;
       case "UserData":
         return UserData.classType;
       default:
