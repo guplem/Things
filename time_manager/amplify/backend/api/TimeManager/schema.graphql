@@ -26,7 +26,7 @@ type UserData @model @auth(rules: [{allow: public}]) {
   maxSessionDuration: AWSTime
   sessionStart: AWSDateTime
   username: String
-  taskID: ID @index(name: "byTask")
+  tasks: [Task] @manyToMany(relationName: "TaskUserData")
 }
 
 type Task @model @auth(rules: [{allow: public}]) {
@@ -39,6 +39,6 @@ type Task @model @auth(rules: [{allow: public}]) {
   priority: Float
   durationMin: AWSTime
   durationMax: AWSTime
-  collaborators: [UserData] @hasMany(indexName: "byTask", fields: ["id"])
+  collaborators: [UserData] @manyToMany(relationName: "TaskUserData")
 }
  
