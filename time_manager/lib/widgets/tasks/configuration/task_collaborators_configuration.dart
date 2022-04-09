@@ -1,17 +1,13 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:time_manager/poy/utils/debug.dart';
-import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/card_custom.dart';
 import 'package:time_manager/widgets/section_title.dart';
-import 'package:time_manager/widgets/section_title_padded.dart';
 
 import '../../../models/ModelProvider.dart';
 
 class TaskCollaboratorsConfiguration extends StatefulWidget {
-  Set<UserData> collaborators;
+  Set<TaskUserData> collaborators;
   Function(Set<String> newCollaborators) onSave;
 
   TaskCollaboratorsConfiguration({Key? key, required this.collaborators, required this.onSave}) : super(key: key);
@@ -22,7 +18,7 @@ class TaskCollaboratorsConfiguration extends StatefulWidget {
 
 class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfiguration> {
   final TextEditingController searchUserController = TextEditingController();
-  late Set<UserData> collaborators;
+  late Set<TaskUserData> collaborators;
 
   @override
   void initState() {
@@ -59,7 +55,7 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
               FocusManager.instance.primaryFocus?.unfocus();
             },
           ),
-          ...collaborators.map((e) => Text(e.username ?? "No username")).toList(),
+          ...collaborators.map((e) => UserInCollaboratorsList(user: e.userData,)).toList(),
         ],
       ),
     );
@@ -82,4 +78,25 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
 //     Debug.logError('An error occurred while saving Task: $e');
 //   }
 // }
+}
+
+
+class UserInCollaboratorsList extends StatelessWidget {
+  UserData user;
+
+  UserInCollaboratorsList({required this.user, Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(left: CustomTheme.standardHorizontalPadding.left, right: CustomTheme.standardHorizontalPadding.right * 0.2, top: CustomTheme.standardSeparation * 0.5),
+      child: Row(
+        children: [
+          Text(user.username ?? "No username"),
+          const Spacer(),
+          IconButton(onPressed: () => {}, icon: const Icon(Icons.close)),
+        ],
+      ),
+    );
+  }
 }
