@@ -2,7 +2,6 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/widgets/big_title.dart';
 import 'package:time_manager/widgets/section_title.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_collaborators_configuration.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_duration_configuration.dart';
@@ -28,11 +27,17 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   final _descriptionController = TextEditingController();
   late double priority;
   late Duration? durationMin, durationMax;
-  Set<UserData> collaborators = {};
+  Set<TaskUserData> collaborators = {};
 
   @override
   void initState() {
     isTaskCreation = widget.task == null;
+
+    widget.task ??= Task(
+      creator: Utils.userId,
+      completed: false,
+      name: "",
+    );
 
     _nameController.text = widget.task?.name ?? "";
     _nameController.addListener(() => setState(() {}));
@@ -88,16 +93,18 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           TaskDurationConfiguration(
               initialValueMin: durationMin,
               initialValueMax: durationMax,
-              onSave: (min, max) => setState(() {
+              onSave: (min, max) =>
+                  setState(() {
                     durationMin = min;
                     durationMax = max;
                     print("Setting state of page details with $min and $max");
                   })),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
-          TaskCollaboratorsConfiguration(collaborators: collaborators, onSave: (collaborators) => setState ((){
-            collaborators.removeWhere((element) => !collaborators.contains(element));
-            collaborators.addAll(collaborators);
-          })),
+          TaskCollaboratorsConfiguration(collaborators: collaborators, onSave: (collaborators) =>
+              setState(() {
+                collaborators.removeWhere((element) => !collaborators.contains(element));
+                collaborators.addAll(collaborators);
+              })),
 
           const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
         ],
@@ -112,20 +119,8 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
 
     // create a new Task from the form values
     // `isComplete` is also required, but should start false in a new Task
-    late Task newTask;
-    if (widget.task == null) {
-      newTask = Task(
-        creator: Utils.userId,
-        completed: false,
-        name: name,
-      );
-    } else {
-      newTask = widget.task!.copyWith(
-        name: name,
-      );
-    }
-
-    newTask = newTask.copyWith(
+    late Task newTask = widget.task!.copyWith(
+      name: name,
       description: description.isNotEmpty ? description : null,
       priority: priority,
       durationMin: durationMin == null ? null : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMin!.inMilliseconds)),
@@ -153,7 +148,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     Utils.getUserData().then((value) {
       Debug.log("Setting initial collaborators: " + value.user);
       setState(() {
-        collaborators.add(value);
+        collaborators.add(TaskUserData(userData: value, task: widget.task!));
         //Debug.log("Total: " + collaborators.length.toString());
       });
     });
