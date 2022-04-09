@@ -13,8 +13,9 @@ import 'package:time_manager/utils.dart';
 
 class TaskDetailsPage extends StatefulWidget {
   Task? task;
+  UserData loggedUserData;
 
-  TaskDetailsPage({Key? key, required this.task}) : super(key: key);
+  TaskDetailsPage({Key? key, required this.task, required this.loggedUserData}) : super(key: key);
 
   @override
   State<TaskDetailsPage> createState() => _TaskDetailsPageState();
@@ -34,10 +35,14 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     isTaskCreation = widget.task == null;
 
     widget.task ??= Task(
-      creator: Utils.userId,
+      creator: widget.loggedUserData.user,
       completed: false,
       name: "",
     );
+
+    if (isTaskCreation) {
+      widget.task = widget.task!.copyWith(collaborators: [TaskUserData(userData: widget.loggedUserData, task: widget.task!)]);
+    }
 
     _nameController.text = widget.task?.name ?? "";
     _nameController.addListener(() => setState(() {}));
@@ -45,12 +50,8 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     priority = widget.task?.priority ?? 1;
     durationMin = widget.task?.durationMin != null ? Duration(milliseconds: widget.task!.durationMin!.getDateTime().millisecondsSinceEpoch) : null;
     durationMax = widget.task?.durationMax != null ? Duration(milliseconds: widget.task!.durationMax!.getDateTime().millisecondsSinceEpoch) : null;
+    collaborators = widget.task?.collaborators?.toSet() ?? {};
 
-    if (isTaskCreation) {
-      _setInitialCollaborators();
-    } else {
-      collaborators = widget.task?.collaborators?.toSet() ?? {};
-    }
     super.initState();
   }
 
@@ -93,18 +94,17 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           TaskDurationConfiguration(
               initialValueMin: durationMin,
               initialValueMax: durationMax,
-              onSave: (min, max) =>
-                  setState(() {
+              onSave: (min, max) => setState(() {
                     durationMin = min;
                     durationMax = max;
                     print("Setting state of page details with $min and $max");
                   })),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
-          TaskCollaboratorsConfiguration(collaborators: collaborators, onSave: (collaborators) =>
-              setState(() {
-                collaborators.removeWhere((element) => !collaborators.contains(element));
-                collaborators.addAll(collaborators);
-              })),
+          TaskCollaboratorsConfiguration(
+              collaborators: collaborators.map((e) => e.userData).toSet(),
+              onSave: (collaborators) => setState(() {
+                    this.collaborators = collaborators.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
+                  })),
 
           const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
         ],
@@ -144,13 +144,13 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     }
   }
 
-  void _setInitialCollaborators() async {
-    Utils.getUserData().then((value) {
-      Debug.log("Setting initial collaborators: " + value.user);
-      setState(() {
-        collaborators.add(TaskUserData(userData: value, task: widget.task!));
-        //Debug.log("Total: " + collaborators.length.toString());
-      });
-    });
-  }
+// void _setInitialCollaborators() async {
+//   Utils.getUserData().then((value) {
+//     Debug.log("Setting initial collaborators: " + value.user);
+//     setState(() {
+//       collaborators.add(TaskUserData(userData: value, task: widget.task!));
+//       Debug.log("Total collaborators after initial set: " + collaborators.length.toString());
+//     });
+//   });
+// }
 }

@@ -22,8 +22,9 @@ class TaskFeatured extends StatelessWidget {
     return Builder(builder: (context) {
       return GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onTap: () {
-          FlutterShortcuts.pushPage(context, TaskDetailsPage(task: task));
+        onTap: () async {
+          UserData loggedUserData = await Utils.getUserData();
+          FlutterShortcuts.pushPage(context, TaskDetailsPage(task: task, loggedUserData: loggedUserData));
         },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
