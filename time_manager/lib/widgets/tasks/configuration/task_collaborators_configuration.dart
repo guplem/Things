@@ -1,14 +1,18 @@
+import 'package:amplify_api/amplify_api.dart';
+import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/theme/custom_theme.dart';
+import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/card_custom.dart';
+import 'package:time_manager/widgets/outlined_button_custom.dart';
 import 'package:time_manager/widgets/section_title.dart';
 
 import '../../../models/ModelProvider.dart';
 
 class TaskCollaboratorsConfiguration extends StatefulWidget {
-  Set<TaskUserData> collaborators;
-  Function(Set<String> newCollaborators) onSave;
+  Set<UserData> collaborators;
+  Function(Set<UserData> newCollaborators) onSave;
 
   TaskCollaboratorsConfiguration({Key? key, required this.collaborators, required this.onSave}) : super(key: key);
 
@@ -18,7 +22,8 @@ class TaskCollaboratorsConfiguration extends StatefulWidget {
 
 class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfiguration> {
   final TextEditingController searchUserController = TextEditingController();
-  late Set<TaskUserData> collaborators;
+  late Set<UserData> collaborators;
+  Set<UserData> searchedUsers = {};
 
   @override
   void initState() {
@@ -34,7 +39,7 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
 
   @override
   Widget build(BuildContext context) {
-    Debug.log("Building collaborators configuration. ${collaborators.length} coll.");
+    Debug.log("Building collaborators configuration. ${collaborators.length} collaborators. ${searchedUsers.length} searched.");
     return CardCustom(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,16 +51,45 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
               // border: OutlineInputBorder(),
               hintText: 'Add a collaborator',
             ),
-            onChanged: (text) async {
-              setState(() {
-                Debug.log("Search text changed. New text: '$text'");
-              });
+            onChanged: (newSearchText) async {
+              Debug.log("Search text changed. New text: '$newSearchText'");
+
+              if (newSearchText.isNotEmpty) {
+                try {
+                  List<UserData> users = await Amplify.DataStore.query(UserData.classType, where: UserData.USERNAME.beginsWith(newSearchText).and(UserData.USER.ne(Utils.userId)));
+                  print('Query result: ' + users.toString());
+                  setState(() {
+                    searchedUsers = users.toSet();
+                  });
+                } on ApiException catch (e) {
+                  print('Query failed: $e');
+                }
+              } else {
+                setState(() {
+                  searchedUsers = {};
+                });
+              }
             },
             onEditingComplete: () {
               FocusManager.instance.primaryFocus?.unfocus();
             },
           ),
-          ...collaborators.map((e) => UserInCollaboratorsList(user: e.userData,)).toList(),
+          if (searchedUsers.isEmpty)
+            ...collaborators
+                .map((e) => UserInCollaboratorsList(
+                      user: e,
+                      isACollaborator: true,
+                      onButtonPressed: () => collaborators.remove(e),
+                    ))
+                .toList(),
+          if (searchedUsers.isNotEmpty)
+            ...searchedUsers
+                .map((e) => UserInCollaboratorsList(
+                      user: e,
+                      isACollaborator: false,
+              onButtonPressed:  () => collaborators.add(e),
+                    ))
+                .toList(),
         ],
       ),
     );
@@ -80,21 +114,24 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
 // }
 }
 
-
 class UserInCollaboratorsList extends StatelessWidget {
   UserData user;
+  bool isACollaborator;
+  Function onButtonPressed;
 
-  UserInCollaboratorsList({required this.user, Key? key}) : super(key: key);
+  UserInCollaboratorsList({required this.user, Key? key, required this.isACollaborator, required this.onButtonPressed}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(left: CustomTheme.standardHorizontalPadding.left, right: CustomTheme.standardHorizontalPadding.right * 0.2, top: CustomTheme.standardSeparation * 0.5),
+      padding: EdgeInsets.only(
+          left: CustomTheme.standardHorizontalPadding.left, right: CustomTheme.standardHorizontalPadding.right * 0.2, top: CustomTheme.standardSeparation * 0.5),
       child: Row(
         children: [
           Text(user.username ?? "No username"),
           const Spacer(),
-          IconButton(onPressed: () => {}, icon: const Icon(Icons.close)),
+          if (isACollaborator) IconButton(onPressed: () => onButtonPressed(), icon: const Icon(Icons.close)),
+          if (!isACollaborator) OutlinedButtonCustom(onPressed: () => onButtonPressed(), child: const Text("Add")),
         ],
       ),
     );

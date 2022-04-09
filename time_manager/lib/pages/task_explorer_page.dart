@@ -168,8 +168,9 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                 )
               : const Center(child: Text('Tap button below to add a task!'))),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(context, MaterialPageRoute(builder: (context) => TaskDetailsPage(task: null)));
+        onPressed: () async {
+          UserData loggedUserData = userData ?? await Utils.getUserData();
+          Navigator.push(context, MaterialPageRoute(builder: (context) => TaskDetailsPage(task: null, loggedUserData: loggedUserData,)));
         },
         tooltip: 'Open the page to create a new task',
         label: Row(
