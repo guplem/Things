@@ -56,9 +56,12 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
 
               if (newSearchText.isNotEmpty) {
                 try {
-                  List<UserData> users = await Amplify.DataStore.query(UserData.classType, where: UserData.USERNAME.beginsWith(newSearchText).and(UserData.USER.ne(Utils.userId)));
+                  List<UserData> users =
+                      await Amplify.DataStore.query(UserData.classType, where: UserData.USERNAME.beginsWith(newSearchText).and(UserData.USER.ne(Utils.userId)));
                   print('Query result: ' + users.toString());
+
                   setState(() {
+                    users.removeWhere((element) => collaborators.contains(element));
                     searchedUsers = users.toSet();
                   });
                 } on ApiException catch (e) {
@@ -74,28 +77,36 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
               FocusManager.instance.primaryFocus?.unfocus();
             },
           ),
-          if (searchedUsers.isEmpty)
-            ...collaborators
-                .map((e) => UserInCollaboratorsList(
-                      user: e,
-                      isACollaborator: true,
-                      onButtonPressed: () => collaborators.remove(e),
-                    ))
-                .toList(),
           if (searchedUsers.isNotEmpty)
             ...searchedUsers
                 .map((e) => UserInCollaboratorsList(
                       user: e,
                       isACollaborator: false,
-              onButtonPressed:  () => collaborators.add(e),
+                      onButtonPressed: () {
+                        setState(() {
+                          collaborators.add(e);
+                          searchUserController.clear();
+                          searchedUsers = {};
+                        });
+                      },
+                    ))
+                .toList(),
+          //if (searchedUsers.isEmpty)
+            ...collaborators
+                .map((e) => UserInCollaboratorsList(
+                      user: e,
+                      isACollaborator: true,
+                      onButtonPressed: () {
+                        setState(() {
+                          collaborators.remove(e);
+                        });
+                      },
                     ))
                 .toList(),
         ],
       ),
     );
   }
-
-  addCollaborator(collaborator) {}
 
 // Future<void> _saveTask() async {
 //   try {
