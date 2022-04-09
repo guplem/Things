@@ -87,22 +87,23 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
                           collaborators.add(e);
                           searchUserController.clear();
                           searchedUsers = {};
+                          widget.onSave(collaborators);
                         });
                       },
                     ))
                 .toList(),
-          //if (searchedUsers.isEmpty)
-            ...collaborators
-                .map((e) => UserInCollaboratorsList(
-                      user: e,
-                      isACollaborator: true,
-                      onButtonPressed: () {
-                        setState(() {
-                          collaborators.remove(e);
-                        });
-                      },
-                    ))
-                .toList(),
+          ...collaborators
+              .map((e) => UserInCollaboratorsList(
+                    user: e,
+                    isACollaborator: true,
+                    onButtonPressed: () {
+                      setState(() {
+                        collaborators.remove(e);
+                        widget.onSave(collaborators);
+                      });
+                    },
+                  ))
+              .toList(),
         ],
       ),
     );
@@ -129,8 +130,9 @@ class UserInCollaboratorsList extends StatelessWidget {
   UserData user;
   bool isACollaborator;
   Function onButtonPressed;
+  bool hideButton;
 
-  UserInCollaboratorsList({required this.user, Key? key, required this.isACollaborator, required this.onButtonPressed}) : super(key: key);
+  UserInCollaboratorsList({required this.user, Key? key, required this.isACollaborator, required this.onButtonPressed, this.hideButton = false}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -141,8 +143,8 @@ class UserInCollaboratorsList extends StatelessWidget {
         children: [
           Text(user.username ?? "No username"),
           const Spacer(),
-          if (isACollaborator) IconButton(onPressed: () => onButtonPressed(), icon: const Icon(Icons.close)),
-          if (!isACollaborator) OutlinedButtonCustom(onPressed: () => onButtonPressed(), child: const Text("Add")),
+          if (isACollaborator && !hideButton) IconButton(onPressed: () => onButtonPressed(), icon: const Icon(Icons.close)),
+          if (!isACollaborator && !hideButton) OutlinedButtonCustom(onPressed: () => onButtonPressed(), child: const Text("Add")),
         ],
       ),
     );

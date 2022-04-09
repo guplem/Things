@@ -113,26 +113,20 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   }
 
   Future<void> _saveTask() async {
-    // get the current text field contents
-    String name = _nameController.text;
-    String description = _descriptionController.text;
+
 
     // create a new Task from the form values
     // `isComplete` is also required, but should start false in a new Task
     late Task newTask = widget.task!.copyWith(
-      name: name,
-      description: description.isNotEmpty ? description : null,
+      name: _nameController.text,
+      description: _descriptionController.text.isNotEmpty ? _descriptionController.text : null,
       priority: priority,
       durationMin: durationMin == null ? null : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMin!.inMilliseconds)),
       durationMax: durationMax == null ? null : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMax!.inMilliseconds)),
+      collaborators: collaborators.toList(),
     );
 
-    if (durationMin == null) {
-      print("durationMin == null");
-    }
-    if (durationMax == null) {
-      print("durationMax == null");
-    }
+    Debug.log("SAVING WITH ${collaborators.length} COLLABORATORS");
 
     try {
       // to write data to DataStore, we simply pass an instance of a model to
