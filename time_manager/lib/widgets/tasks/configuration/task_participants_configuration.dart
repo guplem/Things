@@ -46,6 +46,21 @@ class _TaskParticipantsConfigurationState extends State<TaskParticipantsConfigur
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionTitle("Participants"),
+          if (searchedUsers.isNotEmpty)
+            ...searchedUsers
+                .map((e) => UserInCollaboratorsList(
+                      user: e,
+                      isACollaborator: false,
+                      onButtonPressed: () {
+                        setState(() {
+                          userParticipants.add(e);
+                          searchUserController.clear();
+                          searchedUsers = {};
+                          widget.onSave(userParticipants);
+                        });
+                      },
+                    ))
+                .toList(),
           TextField(
             controller: searchUserController,
             decoration: const InputDecoration(
@@ -54,12 +69,11 @@ class _TaskParticipantsConfigurationState extends State<TaskParticipantsConfigur
             ),
             onChanged: (newSearchText) async {
               Debug.log("Search text changed. New text: '$newSearchText'");
-
               if (newSearchText.isNotEmpty) {
                 try {
                   List<UserData> users = await Amplify.DataStore.query(UserData.classType,
                       where: (UserData.USERNAME.beginsWith(newSearchText).or(UserData.USERNAME.contains(newSearchText))).and(UserData.USER.ne(Utils.user)));
-                  print('Query result: ' + users.toString());
+                  // TODO: Limit the results (max 5?)
 
                   setState(() {
                     users.removeWhere((element) => userParticipants.contains(element));
@@ -78,24 +92,10 @@ class _TaskParticipantsConfigurationState extends State<TaskParticipantsConfigur
               FocusManager.instance.primaryFocus?.unfocus();
             },
           ),
-          if (searchedUsers.isNotEmpty)
-            ...searchedUsers
-                .map((e) => UserInCollaboratorsList(
-                      user: e,
-                      isACollaborator: false,
-                      onButtonPressed: () {
-                        setState(() {
-                          userParticipants.add(e);
-                          searchUserController.clear();
-                          searchedUsers = {};
-                          widget.onSave(userParticipants);
-                        });
-                      },
-                    ))
-                .toList(),
           ...userParticipants
               .map((e) => UserInCollaboratorsList(
                     user: e,
+                    hideButton: Utils.user == e.user,
                     isACollaborator: true,
                     onButtonPressed: () {
                       setState(() {
@@ -157,7 +157,7 @@ class UserInCollaboratorsList extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-          left: CustomTheme.standardHorizontalPadding.left, right: CustomTheme.standardHorizontalPadding.right * 0.2, top: CustomTheme.standardSeparation * 0.5),
+          left: CustomTheme.standardHorizontalPadding.left, right: CustomTheme.standardHorizontalPadding.right * 0.2, top: !hideButton? CustomTheme.standardSeparation * 0.5 : CustomTheme.standardSeparation * 1.5, bottom: !hideButton? 0 : 10),
       child: Row(
         children: [
           Text(user.username ?? "No username"),
