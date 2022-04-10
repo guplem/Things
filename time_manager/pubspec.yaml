@@ -30,10 +30,10 @@ dependencies:
   flutter:
     sdk: flutter
 
-  amplify_flutter: ^0.4.1
-  amplify_datastore: ^0.4.1
-  amplify_api: ^0.4.1
-  amplify_auth_cognito: ^0.4.1
+  amplify_flutter: ^0.4.4
+  amplify_datastore: ^0.4.4
+  amplify_api: ^0.4.4
+  amplify_auth_cognito: ^0.4.4
   amplify_authenticator: ^0.1.0 # Authenticator UI
 
   # The following adds the Cupertino Icons font to your application.
