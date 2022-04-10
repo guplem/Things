@@ -32,7 +32,8 @@ class TaskCard extends StatelessWidget {
       child: InkWell(
         onTap: () async {
           UserData loggedUserData = await Utils.getUserData();
-          FlutterShortcuts.pushPage(context, TaskDetailsPage(task: task, loggedUserData: loggedUserData));
+          List<TaskParticipation> participations = await Amplify.DataStore.query(TaskParticipation.classType, where: TaskParticipation.TASK.eq(task.id));
+          FlutterShortcuts.pushPage(context, TaskDetailsPage(task: task, loggedUserData: loggedUserData, participants: participations.toSet()));
         },
         onLongPress: () {
           FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${task.name}"?', actions: {"Cancel": null, "Ok": () => _deleteTask(context)});

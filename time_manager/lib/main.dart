@@ -115,22 +115,22 @@ class _MyAppState extends State<MyApp> {
       }
 
       AuthUser user;
-      Utils.userId = "";
+      Utils.user = "";
 
       // The intention of this was to remove the error that appears after doing the first login of the app... didn't work...
       // bool repeatUserFetch = false;
       // do {
       //   try {
       user = await Amplify.Auth.getCurrentUser();
-      Utils.userId = user.userId;
+      Utils.user = user.userId;
       //   } catch (e) {
       //     repeatUserFetch = true;
       //     await Future.delayed(const Duration(milliseconds: 5), () {});
       //   }
       // } while (repeatUserFetch);
 
-      if (Utils.userId == "") await Future.delayed(const Duration(milliseconds: 5), () {});
-    } while (Utils.userId == "");
+      if (Utils.user == "") await Future.delayed(const Duration(milliseconds: 5), () {});
+    } while (Utils.user == "");
   }
 }
 

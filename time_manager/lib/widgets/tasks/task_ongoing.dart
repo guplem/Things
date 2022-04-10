@@ -36,7 +36,7 @@ class TaskOngoing extends StatelessWidget {
           children: [
             TextButton(
               onPressed: () async {
-                List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
+                List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.user));
                 Amplify.DataStore.save(userData.first.copyWith(selectedTaskOngoing: false));
               },
               child: const Text("Stop"),
@@ -45,7 +45,7 @@ class TaskOngoing extends StatelessWidget {
               onPressed: () async {
                 Amplify.DataStore.save(task.copyWith(completed: true));
                 // Amplify.DataStore.save(userData!.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
-                List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
+                List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.user));
                 Amplify.DataStore.save(userData.first.copyWith(selectedTaskId: "", selectedTaskOngoing: false));
               },
               child: const Text("Finish"),

@@ -10,24 +10,24 @@ import 'package:time_manager/widgets/section_title.dart';
 
 import '../../../models/ModelProvider.dart';
 
-class TaskCollaboratorsConfiguration extends StatefulWidget {
-  Set<UserData> collaborators;
-  Function(Set<UserData> newCollaborators) onSave;
+class TaskParticipantsConfiguration extends StatefulWidget {
+  Set<TaskParticipation> taskParticipants;
+  Function(Set<UserData> newParticipants) onSave;
 
-  TaskCollaboratorsConfiguration({Key? key, required this.collaborators, required this.onSave}) : super(key: key);
+  TaskParticipantsConfiguration({Key? key, required this.taskParticipants, required this.onSave}) : super(key: key);
 
   @override
-  State<TaskCollaboratorsConfiguration> createState() => _TaskCollaboratorsConfigurationState();
+  State<TaskParticipantsConfiguration> createState() => _TaskParticipantsConfigurationState();
 }
 
-class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfiguration> {
+class _TaskParticipantsConfigurationState extends State<TaskParticipantsConfiguration> {
   final TextEditingController searchUserController = TextEditingController();
-  late Set<UserData> collaborators;
+  late Set<UserData> userParticipants = {};
   Set<UserData> searchedUsers = {};
 
   @override
   void initState() {
-    collaborators = widget.collaborators;
+    _getUserParticipants();
     super.initState();
   }
 
@@ -39,29 +39,30 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
 
   @override
   Widget build(BuildContext context) {
-    Debug.log("Building collaborators configuration. ${collaborators.length} collaborators. ${searchedUsers.length} searched.");
+    Debug.log(
+        "Building participants configuration. ${widget.taskParticipants.length} participants in the task, ${userParticipants.length} loaded users. ${searchedUsers.length} searched.");
     return CardCustom(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionTitle("Collaborators"),
+          const SectionTitle("Participants"),
           TextField(
             controller: searchUserController,
             decoration: const InputDecoration(
               // border: OutlineInputBorder(),
-              hintText: 'Add a collaborator',
+              hintText: 'Add a participant',
             ),
             onChanged: (newSearchText) async {
               Debug.log("Search text changed. New text: '$newSearchText'");
 
               if (newSearchText.isNotEmpty) {
                 try {
-                  List<UserData> users =
-                      await Amplify.DataStore.query(UserData.classType, where: UserData.USERNAME.beginsWith(newSearchText).and(UserData.USER.ne(Utils.userId)));
+                  List<UserData> users = await Amplify.DataStore.query(UserData.classType,
+                      where: (UserData.USERNAME.beginsWith(newSearchText).or(UserData.USERNAME.contains(newSearchText))).and(UserData.USER.ne(Utils.user)));
                   print('Query result: ' + users.toString());
 
                   setState(() {
-                    users.removeWhere((element) => collaborators.contains(element));
+                    users.removeWhere((element) => userParticipants.contains(element));
                     searchedUsers = users.toSet();
                   });
                 } on ApiException catch (e) {
@@ -84,22 +85,22 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
                       isACollaborator: false,
                       onButtonPressed: () {
                         setState(() {
-                          collaborators.add(e);
+                          userParticipants.add(e);
                           searchUserController.clear();
                           searchedUsers = {};
-                          widget.onSave(collaborators);
+                          widget.onSave(userParticipants);
                         });
                       },
                     ))
                 .toList(),
-          ...collaborators
+          ...userParticipants
               .map((e) => UserInCollaboratorsList(
                     user: e,
                     isACollaborator: true,
                     onButtonPressed: () {
                       setState(() {
-                        collaborators.remove(e);
-                        widget.onSave(collaborators);
+                        userParticipants.remove(e);
+                        widget.onSave(userParticipants);
                       });
                     },
                   ))
@@ -107,6 +108,24 @@ class _TaskCollaboratorsConfigurationState extends State<TaskCollaboratorsConfig
         ],
       ),
     );
+  }
+
+  void _getUserParticipants() async {
+    Set<UserData> users = {};
+
+    for (var participant in widget.taskParticipants) {
+      Debug.log("Looking for user with id: " + participant.user);
+      List<UserData> usersFound = await Amplify.DataStore.query(UserData.classType, where: UserData.ID.eq(participant.user));
+      Debug.log("Found users: " + usersFound.length.toString());
+      if (usersFound.isNotEmpty) {
+        users.add(usersFound.first);
+      }
+    }
+
+    Debug.log("FOUND ${users.length} CONSTRUCTING TASK_PARTICIPANTS_CONFIGURATION");
+    setState(() {
+      userParticipants.addAll(users);
+    });
   }
 
 // Future<void> _saveTask() async {

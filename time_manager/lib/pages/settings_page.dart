@@ -98,7 +98,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(height: CustomTheme.standardSeparation*2),
                       Padding(
                         padding: CustomTheme.standardHorizontalPadding.copyWith(bottom: CustomTheme.standardSeparation),
-                        child: Text("AWS UserID stored in RAM:\n${Utils.userId}"),
+                        child: Text("AWS UserID stored in RAM:\n${Utils.user}"),
                       ),
                     ],
                   ),

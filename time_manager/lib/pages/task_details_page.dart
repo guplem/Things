@@ -3,19 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/section_title.dart';
-import 'package:time_manager/widgets/tasks/configuration/task_collaborators_configuration.dart';
+import 'package:time_manager/widgets/tasks/configuration/task_participants_configuration.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_duration_configuration.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_priority_configuration.dart';
 import 'package:time_manager/widgets/text_form_field_custom.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
-import 'package:time_manager/utils.dart';
 
 class TaskDetailsPage extends StatefulWidget {
-  Task? task;
+  Task task;
   UserData loggedUserData;
+  Set<TaskParticipation> participants;
+  bool isTaskCreation;
 
-  TaskDetailsPage({Key? key, required this.task, required this.loggedUserData}) : super(key: key);
+  TaskDetailsPage({Key? key, required this.task, required this.loggedUserData, required this.participants, this.isTaskCreation = false}) : super(key: key);
 
   @override
   State<TaskDetailsPage> createState() => _TaskDetailsPageState();
@@ -28,29 +29,15 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   final _descriptionController = TextEditingController();
   late double priority;
   late Duration? durationMin, durationMax;
-  Set<TaskUserData> collaborators = {};
 
   @override
   void initState() {
-    isTaskCreation = widget.task == null;
-
-    widget.task ??= Task(
-      creator: widget.loggedUserData.user,
-      completed: false,
-      name: "",
-    );
-
-    if (isTaskCreation) {
-      widget.task = widget.task!.copyWith(collaborators: [TaskUserData(userData: widget.loggedUserData, task: widget.task!)]);
-    }
-
-    _nameController.text = widget.task?.name ?? "";
+    _nameController.text = widget.task.name;
     _nameController.addListener(() => setState(() {}));
-    _descriptionController.text = widget.task?.description ?? "";
-    priority = widget.task?.priority ?? 1;
-    durationMin = widget.task?.durationMin != null ? Duration(milliseconds: widget.task!.durationMin!.getDateTime().millisecondsSinceEpoch) : null;
-    durationMax = widget.task?.durationMax != null ? Duration(milliseconds: widget.task!.durationMax!.getDateTime().millisecondsSinceEpoch) : null;
-    collaborators = widget.task?.collaborators?.toSet() ?? {};
+    _descriptionController.text = widget.task.description ?? "";
+    priority = widget.task.priority ?? 1;
+    durationMin = widget.task.durationMin != null ? Duration(milliseconds: widget.task.durationMin!.getDateTime().millisecondsSinceEpoch) : null;
+    durationMax = widget.task.durationMax != null ? Duration(milliseconds: widget.task.durationMax!.getDateTime().millisecondsSinceEpoch) : null;
 
     super.initState();
   }
@@ -66,7 +53,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: SectionTitle((widget.task?.name != null) ? "Task Details" : "Create a new Task"),
+        title: SectionTitle((widget.task.name != null) ? "Task Details" : "Create a new Task"),
       ),
       floatingActionButton: Visibility(
         visible: _nameController.text.isNotEmpty,
@@ -100,10 +87,10 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                     print("Setting state of page details with $min and $max");
                   })),
           const SizedBox(height: CustomTheme.standardSeparation / 2),
-          TaskCollaboratorsConfiguration(
-              collaborators: collaborators.map((e) => e.userData).toSet(),
-              onSave: (collaborators) => setState(() {
-                    this.collaborators = collaborators.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
+          TaskParticipantsConfiguration(
+              taskParticipants: widget.participants, // participations.map((e) => e.userData).toSet(),
+              onSave: (newParticipants) => setState(() {
+                    widget.participants = newParticipants.map((e) => TaskParticipation(accepted: false, task: widget.task.id, user: e.id)).toSet();//newParticipants.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
                   })),
 
           const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
@@ -117,34 +104,36 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
 
     // create a new Task from the form values
     // `isComplete` is also required, but should start false in a new Task
-    late Task newTask = widget.task!.copyWith(
+    late Task newTask = widget.task.copyWith(
       name: _nameController.text,
       description: _descriptionController.text.isNotEmpty ? _descriptionController.text : null,
       priority: priority,
       durationMin: durationMin == null ? null : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMin!.inMilliseconds)),
       durationMax: durationMax == null ? null : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMax!.inMilliseconds)),
-      collaborators: collaborators.toList(),
     );
 
-    Debug.log("SAVING WITH ${collaborators.length} COLLABORATORS");
+    Debug.log("SAVING WITH ${widget.participants.length} COLLABORATORS");
 
     try {
       // to write data to DataStore, we simply pass an instance of a model to
       await Amplify.DataStore.save(newTask);
       Debug.log("Task saved: '${newTask}'");
+
+      List<TaskParticipation> onlineParticipants = await Amplify.DataStore.query(TaskParticipation.classType, where: TaskParticipation.TASK.eq(widget.task.id));
+      onlineParticipants.removeWhere((element) => widget.participants.contains(element));
+      onlineParticipants.forEach((participant) async {
+        await Amplify.DataStore.delete(participant);
+        Debug.log("participant deleted: '${participant}'");
+      });
+      widget.participants.forEach((participant) async {
+        await Amplify.DataStore.save(participant);
+        Debug.log("participant saved: '${participant}'");
+      });
+
       FlutterShortcuts.pop(context);
     } catch (e) {
       Debug.logError('An error occurred while saving Task: $e');
     }
   }
 
-// void _setInitialCollaborators() async {
-//   Utils.getUserData().then((value) {
-//     Debug.log("Setting initial collaborators: " + value.user);
-//     setState(() {
-//       collaborators.add(TaskUserData(userData: value, task: widget.task!));
-//       Debug.log("Total collaborators after initial set: " + collaborators.length.toString());
-//     });
-//   });
-// }
 }
