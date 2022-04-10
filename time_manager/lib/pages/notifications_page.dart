@@ -5,6 +5,7 @@ import 'package:time_manager/models/TaskParticipation.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/card_custom.dart';
+import 'package:time_manager/widgets/elevated_button_custom.dart';
 import 'package:time_manager/widgets/outlined_button_custom.dart';
 
 class NotificationsPage extends StatelessWidget {
@@ -15,7 +16,7 @@ class NotificationsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(title: const Text("Notifications")),
+        appBar: AppBar(title: const Text("Participation Requests")),
         body: Padding(
           padding: CustomTheme.standardHorizontalPadding,
           child: ListView.builder(
@@ -50,9 +51,10 @@ class _NotificationState extends State<Notification> {
             } else {
               return Column(
                 children: [
-                  Text(snapshot.data!.first.name, style: Theme.of(context).textTheme.bodyText1, textAlign: TextAlign.left),
+                  Align(alignment: Alignment.centerLeft, child: Text(snapshot.data!.first.name, style: Theme.of(context).textTheme.headline5)),
+                  const SizedBox(height: CustomTheme.standardSeparation * 0.6),
                   Builder(builder: (context) {
-                    if (!widget.participation.accepted) {
+                    if (!widget.participation.accepted && !rejected) {
                       return Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
@@ -64,7 +66,7 @@ class _NotificationState extends State<Notification> {
                                 Amplify.DataStore.delete(widget.participation);
                               },
                               child: const Text("Reject")),
-                          ElevatedButton(
+                          ElevatedButtonCustom(
                               onPressed: () {
                                 setState(() {
                                   widget.participation = widget.participation.copyWith(accepted: true);
