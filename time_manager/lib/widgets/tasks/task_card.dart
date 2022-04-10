@@ -2,6 +2,7 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/poy/extensions/string_extensions.dart';
+import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
@@ -33,6 +34,7 @@ class TaskCard extends StatelessWidget {
         onTap: () async {
           UserData loggedUserData = await Utils.getUserData();
           List<TaskParticipation> participations = await Amplify.DataStore.query(TaskParticipation.classType, where: TaskParticipation.TASK.eq(task.id));
+          Debug.log("BEFORE OPENING DETAILS, ${participations.length} participations have been found");
           FlutterShortcuts.pushPage(context, TaskDetailsPage(task: task, loggedUserData: loggedUserData, participants: participations.toSet()));
         },
         onLongPress: () {

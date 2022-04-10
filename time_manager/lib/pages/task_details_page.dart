@@ -32,6 +32,8 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
 
   @override
   void initState() {
+    Debug.log("AT START OF INIT STATE ${widget.participants.length} participations have been found");
+
     _nameController.text = widget.task.name;
     _nameController.addListener(() => setState(() {}));
     _descriptionController.text = widget.task.description ?? "";
@@ -90,7 +92,9 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           TaskParticipantsConfiguration(
               taskParticipants: widget.participants, // participations.map((e) => e.userData).toSet(),
               onSave: (newParticipants) => setState(() {
-                    widget.participants = newParticipants.map((e) => TaskParticipation(accepted: false, task: widget.task.id, user: e.user)).toSet();//newParticipants.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
+                    widget.participants = newParticipants
+                        .map((e) => TaskParticipation(accepted: false, task: widget.task.id, user: e.user))
+                        .toSet(); //newParticipants.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
                   })),
 
           const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
@@ -100,8 +104,6 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   }
 
   Future<void> _saveTask() async {
-
-
     // create a new Task from the form values
     // `isComplete` is also required, but should start false in a new Task
     late Task newTask = widget.task.copyWith(
@@ -135,5 +137,4 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
       Debug.logError('An error occurred while saving Task: $e');
     }
   }
-
 }
