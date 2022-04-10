@@ -51,7 +51,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     // _task is set to the value in the latest snapshot
     _allTasksSubscription = Amplify.DataStore.observeQuery(
       Task.classType,
-      where: Task.CREATOR.eq(Utils.userId),
+      where: Task.CREATOR.eq(Utils.user),
       sortBy: [
         Task.COMPLETED.ascending(),
         Task.LASTREJECTION.ascending(),
@@ -69,13 +69,13 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
 
     _userDataSubscription = Amplify.DataStore.observeQuery(
       UserData.classType,
-      where: UserData.USER.eq(Utils.userId),
+      where: UserData.USER.eq(Utils.user),
     ).listen((QuerySnapshot<UserData> snapshot) {
       setState(() {
         if (snapshot.items.isNotEmpty) {
           userData = snapshot.items.first;
         }
-        if (snapshot.items.length > 1) Debug.logError("More than one (${snapshot.items.length}) userData entry found for the user '${Utils.userId}'");
+        if (snapshot.items.length > 1) Debug.logError("More than one (${snapshot.items.length}) userData entry found for the user '${Utils.user}'");
         if (_isLoadingUserData) _isLoadingUserData = false;
       });
     });
@@ -170,7 +170,8 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           UserData loggedUserData = userData ?? await Utils.getUserData();
-          Navigator.push(context, MaterialPageRoute(builder: (context) => TaskDetailsPage(task: null, loggedUserData: loggedUserData,)));
+          Task task = Utils.getNewTask();
+          Navigator.push(context, MaterialPageRoute(builder: (context) => TaskDetailsPage(task: task, isTaskCreation: true, loggedUserData: loggedUserData, participants: {TaskParticipation(accepted: true, user: loggedUserData.id, task: task.id)})));
         },
         tooltip: 'Open the page to create a new task',
         label: Row(

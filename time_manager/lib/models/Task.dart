@@ -19,9 +19,7 @@
 
 // ignore_for_file: public_member_api_docs, file_names, unnecessary_new, prefer_if_null_operators, prefer_const_constructors, slash_for_doc_comments, annotate_overrides, non_constant_identifier_names, unnecessary_string_interpolations, prefer_adjacent_string_concatenation, unnecessary_const, dead_code
 
-import 'ModelProvider.dart';
 import 'package:amplify_core/amplify_core.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 
@@ -38,7 +36,6 @@ class Task extends Model {
   final double? _priority;
   final TemporalTime? _durationMin;
   final TemporalTime? _durationMax;
-  final List<TaskUserData>? _collaborators;
   final TemporalDateTime? _createdAt;
   final TemporalDateTime? _updatedAt;
 
@@ -100,10 +97,6 @@ class Task extends Model {
     return _durationMax;
   }
   
-  List<TaskUserData>? get collaborators {
-    return _collaborators;
-  }
-  
   TemporalDateTime? get createdAt {
     return _createdAt;
   }
@@ -112,9 +105,9 @@ class Task extends Model {
     return _updatedAt;
   }
   
-  const Task._internal({required this.id, required name, required completed, description, creator, lastRejection, priority, durationMin, durationMax, collaborators, createdAt, updatedAt}): _name = name, _completed = completed, _description = description, _creator = creator, _lastRejection = lastRejection, _priority = priority, _durationMin = durationMin, _durationMax = durationMax, _collaborators = collaborators, _createdAt = createdAt, _updatedAt = updatedAt;
+  const Task._internal({required this.id, required name, required completed, description, creator, lastRejection, priority, durationMin, durationMax, createdAt, updatedAt}): _name = name, _completed = completed, _description = description, _creator = creator, _lastRejection = lastRejection, _priority = priority, _durationMin = durationMin, _durationMax = durationMax, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory Task({String? id, required String name, required bool completed, String? description, String? creator, TemporalDateTime? lastRejection, double? priority, TemporalTime? durationMin, TemporalTime? durationMax, List<TaskUserData>? collaborators}) {
+  factory Task({String? id, required String name, required bool completed, String? description, String? creator, TemporalDateTime? lastRejection, double? priority, TemporalTime? durationMin, TemporalTime? durationMax}) {
     return Task._internal(
       id: id == null ? UUID.getUUID() : id,
       name: name,
@@ -124,8 +117,7 @@ class Task extends Model {
       lastRejection: lastRejection,
       priority: priority,
       durationMin: durationMin,
-      durationMax: durationMax,
-      collaborators: collaborators != null ? List<TaskUserData>.unmodifiable(collaborators) : collaborators);
+      durationMax: durationMax);
   }
   
   bool equals(Object other) {
@@ -144,8 +136,7 @@ class Task extends Model {
       _lastRejection == other._lastRejection &&
       _priority == other._priority &&
       _durationMin == other._durationMin &&
-      _durationMax == other._durationMax &&
-      DeepCollectionEquality().equals(_collaborators, other._collaborators);
+      _durationMax == other._durationMax;
   }
   
   @override
@@ -172,7 +163,7 @@ class Task extends Model {
     return buffer.toString();
   }
   
-  Task copyWith({String? id, String? name, bool? completed, String? description, String? creator, TemporalDateTime? lastRejection, double? priority, TemporalTime? durationMin, TemporalTime? durationMax, List<TaskUserData>? collaborators}) {
+  Task copyWith({String? id, String? name, bool? completed, String? description, String? creator, TemporalDateTime? lastRejection, double? priority, TemporalTime? durationMin, TemporalTime? durationMax}) {
     return Task._internal(
       id: id ?? this.id,
       name: name ?? this.name,
@@ -182,8 +173,7 @@ class Task extends Model {
       lastRejection: lastRejection ?? this.lastRejection,
       priority: priority ?? this.priority,
       durationMin: durationMin ?? this.durationMin,
-      durationMax: durationMax ?? this.durationMax,
-      collaborators: collaborators ?? this.collaborators);
+      durationMax: durationMax ?? this.durationMax);
   }
   
   Task.fromJson(Map<String, dynamic> json)  
@@ -196,17 +186,11 @@ class Task extends Model {
       _priority = (json['priority'] as num?)?.toDouble(),
       _durationMin = json['durationMin'] != null ? TemporalTime.fromString(json['durationMin']) : null,
       _durationMax = json['durationMax'] != null ? TemporalTime.fromString(json['durationMax']) : null,
-      _collaborators = json['collaborators'] is List
-        ? (json['collaborators'] as List)
-          .where((e) => e?['serializedData'] != null)
-          .map((e) => TaskUserData.fromJson(new Map<String, dynamic>.from(e['serializedData'])))
-          .toList()
-        : null,
       _createdAt = json['createdAt'] != null ? TemporalDateTime.fromString(json['createdAt']) : null,
       _updatedAt = json['updatedAt'] != null ? TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'name': _name, 'completed': _completed, 'description': _description, 'creator': _creator, 'lastRejection': _lastRejection?.format(), 'priority': _priority, 'durationMin': _durationMin?.format(), 'durationMax': _durationMax?.format(), 'collaborators': _collaborators?.map((TaskUserData? e) => e?.toJson()).toList(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'name': _name, 'completed': _completed, 'description': _description, 'creator': _creator, 'lastRejection': _lastRejection?.format(), 'priority': _priority, 'durationMin': _durationMin?.format(), 'durationMax': _durationMax?.format(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
 
   static final QueryField ID = QueryField(fieldName: "task.id");
@@ -218,9 +202,6 @@ class Task extends Model {
   static final QueryField PRIORITY = QueryField(fieldName: "priority");
   static final QueryField DURATIONMIN = QueryField(fieldName: "durationMin");
   static final QueryField DURATIONMAX = QueryField(fieldName: "durationMax");
-  static final QueryField COLLABORATORS = QueryField(
-    fieldName: "collaborators",
-    fieldType: ModelFieldType(ModelFieldTypeEnum.model, ofModelName: (TaskUserData).toString()));
   static var schema = Model.defineSchema(define: (ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "Task";
     modelSchemaDefinition.pluralName = "Tasks";
@@ -284,13 +265,6 @@ class Task extends Model {
       key: Task.DURATIONMAX,
       isRequired: false,
       ofType: ModelFieldType(ModelFieldTypeEnum.time)
-    ));
-    
-    modelSchemaDefinition.addField(ModelFieldDefinition.hasMany(
-      key: Task.COLLABORATORS,
-      isRequired: false,
-      ofModelName: (TaskUserData).toString(),
-      associatedKey: TaskUserData.TASK
     ));
     
     modelSchemaDefinition.addField(ModelFieldDefinition.nonQueryField(

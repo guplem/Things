@@ -24,7 +24,8 @@ class TaskFeatured extends StatelessWidget {
         behavior: HitTestBehavior.translucent,
         onTap: () async {
           UserData loggedUserData = await Utils.getUserData();
-          FlutterShortcuts.pushPage(context, TaskDetailsPage(task: task, loggedUserData: loggedUserData));
+          List<TaskParticipation> participations = await Amplify.DataStore.query(TaskParticipation.classType, where: TaskParticipation.TASK.eq(task.id));
+          FlutterShortcuts.pushPage(context, TaskDetailsPage(task: task, loggedUserData: loggedUserData, participants: participations.toSet(),));
         },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +55,7 @@ class TaskFeatured extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: ElevatedButtonCustom(
                 onPressed: () async {
-                  List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.userId));
+                  List<UserData> userData = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(Utils.user));
                   Amplify.DataStore.save(userData.first.copyWith(selectedTaskOngoing: true));
                 },
                 child: const Text("Start"),
