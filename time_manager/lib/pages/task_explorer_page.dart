@@ -205,7 +205,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                       task: task,
                       isTaskCreation: true,
                       loggedUserData: loggedUserData,
-                      participants: {TaskParticipation(accepted: true, user: loggedUserData.id, task: task.id)})));
+                      participants: {TaskParticipation(accepted: true, user: loggedUserData.user, task: task.id)})));
         },
         tooltip: 'Open the page to create a new task',
         label: Row(

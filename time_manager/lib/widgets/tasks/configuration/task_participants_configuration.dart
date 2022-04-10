@@ -27,6 +27,7 @@ class _TaskParticipantsConfigurationState extends State<TaskParticipantsConfigur
 
   @override
   void initState() {
+    Debug.log("AT START OF INIT STATE ${widget.taskParticipants.length} taskParticipants have been found");
     _getUserParticipants();
     super.initState();
   }
@@ -115,7 +116,7 @@ class _TaskParticipantsConfigurationState extends State<TaskParticipantsConfigur
 
     for (var participant in widget.taskParticipants) {
       Debug.log("Looking for user with id: " + participant.user);
-      List<UserData> usersFound = await Amplify.DataStore.query(UserData.classType, where: UserData.ID.eq(participant.user));
+      List<UserData> usersFound = await Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(participant.user));
       Debug.log("Found users: " + usersFound.length.toString());
       if (usersFound.isNotEmpty) {
         users.add(usersFound.first);
