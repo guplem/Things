@@ -5,6 +5,7 @@ import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:time_manager/pages/notifications_page.dart';
 import 'package:time_manager/pages/settings_page.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/widgets/section_title.dart';
@@ -31,14 +32,17 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
   // subscription of Task QuerySnapshots - to be initialized at runtime
   late StreamSubscription<QuerySnapshot<Task>> _allTasksSubscription;
   late StreamSubscription<QuerySnapshot<UserData>> _userDataSubscription;
+  late StreamSubscription<QuerySnapshot<TaskParticipation>> _taskParticipationSubscription;
 
   // loading ui state - initially set to a loading state
   bool _isLoadingTasks = true;
   bool _isLoadingUserData = true;
+  bool _isLoadingTaskParticipations = true;
 
   // list of Tasks - initially empty
   List<Task> _tasks = [];
-  UserData? userData;
+  UserData? _userData;
+  List<TaskParticipation> _taskParticipations = [];
 
   @override
   void initState() {
@@ -57,14 +61,10 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
         Task.LASTREJECTION.ascending(),
       ],
     ).listen((QuerySnapshot<Task> snapshot) {
-      try {
-        setState(() {
-          if (_isLoadingTasks) _isLoadingTasks = false;
-          _tasks = snapshot.items;
-        });
-      } catch (e) {
-        Debug.logError("The callback of the 'observeQuery' is called on a state that is no longer part of the widget tree: \n$e");
-      }
+      setState(() {
+        if (_isLoadingTasks) _isLoadingTasks = false;
+        _tasks = snapshot.items;
+      });
     });
 
     _userDataSubscription = Amplify.DataStore.observeQuery(
@@ -73,10 +73,20 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
     ).listen((QuerySnapshot<UserData> snapshot) {
       setState(() {
         if (snapshot.items.isNotEmpty) {
-          userData = snapshot.items.first;
+          _userData = snapshot.items.first;
         }
         if (snapshot.items.length > 1) Debug.logError("More than one (${snapshot.items.length}) userData entry found for the user '${Utils.user}'");
         if (_isLoadingUserData) _isLoadingUserData = false;
+      });
+    });
+
+    _taskParticipationSubscription = Amplify.DataStore.observeQuery(
+      TaskParticipation.classType,
+      where: TaskParticipation.USER.eq(Utils.user),
+    ).listen((QuerySnapshot<TaskParticipation> snapshot) {
+      setState(() {
+        if (_isLoadingTaskParticipations) _isLoadingTaskParticipations = false;
+        _taskParticipations = snapshot.items;
       });
     });
 
@@ -87,6 +97,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
   void dispose() {
     _allTasksSubscription.cancel();
     _userDataSubscription.cancel();
+    _taskParticipationSubscription.cancel();
 
     super.dispose();
   }
@@ -109,7 +120,23 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                           snap: true,
                           title: const SectionTitle("Task and Time Manager"),
                           centerTitle: true,
-                          actions: [IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage()), icon: const Icon(Icons.settings))],
+                          actions: [
+                            IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage()), icon: const Icon(Icons.settings)),
+                            //IconButton(icon: const Icon(Icons.notifications), onPressed: () => {}),
+                          ],
+                          leading: Builder(
+                            builder: (context) {
+                              var notAccepted = _taskParticipations.where((element) => !element.accepted);
+                              return IconButton(icon: Icon(notAccepted.isEmpty ? Icons.notifications_none : Icons.notification_important), onPressed: () => FlutterShortcuts.pushPage(context, NotificationsPage(notAccepted)));
+                            }
+                          ),
+                          // FutureBuilder<List<TaskParticipation>>(
+                          //   future: Amplify.DataStore.query(TaskParticipation.classType, where: TaskParticipation.USER.eq(Utils.user)),
+                          //   builder: (context, snapshot) {
+                          //     Debug.log("NOTIFICATIONS: ${snapshot.data?.length ?? -1}");
+                          //     return IconButton(icon: Icon(snapshot.data == null || snapshot.data!.isEmpty ? Icons.notifications_none : Icons.notification_important), onPressed: () => {});
+                          //   }
+                          // ),
                         )
                       ];
                     },
@@ -119,16 +146,16 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                       itemBuilder: (context, index) {
                         switch (index) {
                           case 0:
-                            return userData == null ? const SizedBox.shrink() : SessionInfo(userData: userData!);
+                            return _userData == null ? const SizedBox.shrink() : SessionInfo(userData: _userData!);
                           case 1:
                             return const SectionTitlePadded("Featured Task");
                           case 2:
-                            if (userData!.selectedTaskId == null || userData!.selectedTaskId == "") {
+                            if (_userData!.selectedTaskId == null || _userData!.selectedTaskId == "") {
                               return const TaskNotSelected();
                             }
                             Task? featuredTask;
                             return FutureBuilder<List<Task>>(
-                                future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(userData!.selectedTaskId)),
+                                future: Amplify.DataStore.query(Task.classType, where: Task.ID.eq(_userData!.selectedTaskId)),
                                 builder: (context, snapshotFeaturedTask) {
                                   if (snapshotFeaturedTask.connectionState == ConnectionState.done) {
                                     if (snapshotFeaturedTask.hasData) {
@@ -136,7 +163,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                                     }
                                   } else if (snapshotFeaturedTask.connectionState == ConnectionState.active ||
                                       snapshotFeaturedTask.connectionState == ConnectionState.waiting) {
-                                    Task? cachedFeaturedTask = _tasks.firstWhereOrNull((p0) => p0.id == userData!.selectedTaskId);
+                                    Task? cachedFeaturedTask = _tasks.firstWhereOrNull((p0) => p0.id == _userData!.selectedTaskId);
                                     if (cachedFeaturedTask != null) {
                                       featuredTask = cachedFeaturedTask;
                                     }
@@ -145,7 +172,7 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
                                     }
                                   }
                                   if (featuredTask != null) {
-                                    bool isExpanded = userData!.selectedTaskOngoing ?? false;
+                                    bool isExpanded = _userData!.selectedTaskOngoing ?? false;
                                     return ExpandableCardCustom(
                                       isExpanded: isExpanded,
                                       child: TaskFeatured(task: featuredTask!),
@@ -169,9 +196,16 @@ class _TaskExplorerPageState extends State<TaskExplorerPage> {
               : const Center(child: Text('Tap button below to add a task!'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
-          UserData loggedUserData = userData ?? await Utils.getUserData();
+          UserData loggedUserData = _userData ?? await Utils.getUserData();
           Task task = Utils.getNewTask();
-          Navigator.push(context, MaterialPageRoute(builder: (context) => TaskDetailsPage(task: task, isTaskCreation: true, loggedUserData: loggedUserData, participants: {TaskParticipation(accepted: true, user: loggedUserData.id, task: task.id)})));
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => TaskDetailsPage(
+                      task: task,
+                      isTaskCreation: true,
+                      loggedUserData: loggedUserData,
+                      participants: {TaskParticipation(accepted: true, user: loggedUserData.id, task: task.id)})));
         },
         tooltip: 'Open the page to create a new task',
         label: Row(

@@ -90,7 +90,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           TaskParticipantsConfiguration(
               taskParticipants: widget.participants, // participations.map((e) => e.userData).toSet(),
               onSave: (newParticipants) => setState(() {
-                    widget.participants = newParticipants.map((e) => TaskParticipation(accepted: false, task: widget.task.id, user: e.id)).toSet();//newParticipants.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
+                    widget.participants = newParticipants.map((e) => TaskParticipation(accepted: false, task: widget.task.id, user: e.user)).toSet();//newParticipants.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
                   })),
 
           const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
