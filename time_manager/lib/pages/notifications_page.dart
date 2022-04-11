@@ -1,10 +1,12 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
+import 'package:time_manager/poy/extensions/string_extensions.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/cards/card_custom.dart';
 import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
 import 'package:time_manager/widgets/buttons/outlined_button_custom.dart';
+import 'package:time_manager/widgets/texts/small_title.dart';
 
 class NotificationsPage extends StatelessWidget {
   Iterable<TaskParticipation> notAcceptedParticipations;
@@ -49,7 +51,7 @@ class _NotificationState extends State<Notification> {
             } else {
               return Column(
                 children: [
-                  Align(alignment: Alignment.centerLeft, child: Text(snapshot.data!.first.name, style: Theme.of(context).textTheme.headline5)),
+                  Align(alignment: Alignment.centerLeft, child: SmallTitle(snapshot.data!.first.name.capitalize())),
                   const SizedBox(height: CustomTheme.standardSeparation * 0.6),
                   Builder(builder: (context) {
                     if (!widget.participation.accepted && !rejected) {

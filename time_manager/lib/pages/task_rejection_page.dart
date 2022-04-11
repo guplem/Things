@@ -9,6 +9,7 @@ import 'package:time_manager/widgets/session/configuration/task_duration_rejecti
 import 'package:time_manager/widgets/session/configuration/task_priority_rejection.dart';
 import 'package:time_manager/widgets/tasks/task_rejection_reason_card.dart';
 import 'package:time_manager/theme/custom_theme.dart';
+import 'package:time_manager/widgets/texts/description_text.dart';
 import 'package:time_manager/widgets/texts/section_title.dart';
 import 'package:time_manager/widgets/texts/section_title_padded.dart';
 
@@ -29,13 +30,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
     return Scaffold(
       appBar: AppBar(
         title: Column(
-          children: [
-            const SectionTitle("Reject a Task"),
-            Text(
-              "Pick a reason to reject this task",
-              style: Theme.of(context).textTheme.subtitle1,
-            )
-          ],
+          children: const [SectionTitle("Reject a Task"), DescriptionText("Pick a reason to reject this task")],
         ),
       ),
       body: SingleChildScrollView(

@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/pages/task_rejection_page.dart';
-import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/poy/extensions/string_extensions.dart';
+import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
+import 'package:time_manager/widgets/texts/description_text.dart';
 import 'package:time_manager/widgets/texts/small_title.dart';
 
 class TaskFeatured extends StatelessWidget {
@@ -23,7 +24,13 @@ class TaskFeatured extends StatelessWidget {
         onTap: () async {
           UserData loggedUserData = await Utils.getUserData();
           List<TaskParticipation> participations = await Amplify.DataStore.query(TaskParticipation.classType, where: TaskParticipation.TASK.eq(task.id));
-          FlutterShortcuts.pushPage(context, TaskDetailsPage(task: task, loggedUserData: loggedUserData, participants: participations.toSet(),));
+          FlutterShortcuts.pushPage(
+              context,
+              TaskDetailsPage(
+                task: task,
+                loggedUserData: loggedUserData,
+                participants: participations.toSet(),
+              ));
         },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,10 +51,7 @@ class TaskFeatured extends StatelessWidget {
             const SizedBox(height: CustomTheme.standardSeparation / 3),
             SmallTitle(task.name.capitalize()),
             const SizedBox(height: CustomTheme.standardSeparation / 3),
-            Text(
-              task.description != null ? task.description! : "",
-              style: Theme.of(context).textTheme.subtitle1,
-            ),
+            DescriptionText(task.description != null ? task.description! : ""),
             const Spacer(),
             Align(
               alignment: Alignment.centerRight,

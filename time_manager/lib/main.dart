@@ -12,6 +12,7 @@ import 'package:time_manager/pages/task_explorer_page.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
+import 'package:time_manager/widgets/texts/section_title.dart';
 
 // amplify configuration and models that should have been generated for you
 import 'amplifyconfiguration.dart';
@@ -86,7 +87,7 @@ class _MyAppState extends State<MyApp> {
                         body: Padding(
                           padding: CustomTheme.standardHorizontalPadding,
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text("Something went wrong.", style: Theme.of(context).textTheme.headline5),
+                            const SectionTitle("Something went wrong."),
                             const SizedBox(height: CustomTheme.standardSeparation / 2),
                             Text("${snapshot.error}"),
                             const SizedBox(height: CustomTheme.standardSeparation * 2),

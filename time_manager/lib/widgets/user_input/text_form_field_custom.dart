@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/cards/card_custom.dart';
+import 'package:time_manager/widgets/texts/description_text.dart';
 
 class TextFormFieldCustom extends StatefulWidget {
   TextFormFieldCustom({Key? key, required this.controller, required this.label, this.note}) : super(key: key);
@@ -60,7 +61,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
             padding: CustomTheme.standardHorizontalPadding,
             child: Padding(
               padding: CustomTheme.standardHorizontalPadding.copyWith(top: CustomTheme.standardSeparation*0.25),
-              child: Text(widget.note!, style: Theme.of(context).textTheme.subtitle1),
+              child: DescriptionText(widget.note!),
             ),
           ) : const SizedBox.shrink(),
         ],
