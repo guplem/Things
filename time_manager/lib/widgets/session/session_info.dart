@@ -55,6 +55,7 @@ class _SessionInfoState extends State<SessionInfo> {
                   Navigator.of(context).push(
                     FullScreenGlassMorphismDialog(
                       child: DurationPickerCustom(
+                        title: "Session duration",
                         initialDuration: Duration.zero,
                         onCancel: () => FlutterShortcuts.pop(context),
                         onSave: (newDur) {

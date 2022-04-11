@@ -49,6 +49,9 @@ class Utils {
       name: taskDefaults.name,
       creator: user,
       completed: taskDefaults.completed,
+      durationMin: taskDefaults.durationMin_DB,
+      durationMax: taskDefaults.durationMax_DB,
+      priority: taskDefaults.priority,
     );
   }
 
@@ -56,7 +59,7 @@ class Utils {
 
 class taskDefaults {
 
-  // Whenever a "..._DB" ecists in the name, indicates that that is the value to store, by default, in the database, not to use in flutter
+  // Whenever a "..._DB" exists at the end of the name, indicates that that is the value to store, by default, in the database, not to use in flutter
   // But the flutter default value can be stored in the database if if no field ended in _DB exists for it
 
   static const String name = '';
@@ -68,8 +71,8 @@ class taskDefaults {
   static const String? description_DB = null;
   static final String description = description_DB == null? '' : description_DB!;
 
-  static const TemporalTime? durationMin_DB = null;
+  static final TemporalTime? durationMin_DB = TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 0).inMilliseconds));
   static final Duration? durationMin = durationMin_DB == null ? null : Duration(milliseconds: durationMin_DB!.getDateTime().millisecondsSinceEpoch);
-  static const TemporalTime? durationMax_DB = null;
+  static final TemporalTime? durationMax_DB = TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 5).inMilliseconds));
   static final Duration? durationMax = durationMax_DB == null ? null : Duration(milliseconds: durationMax_DB!.getDateTime().millisecondsSinceEpoch);
 }

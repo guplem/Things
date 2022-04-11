@@ -5,13 +5,16 @@ import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
+import 'package:time_manager/widgets/cards/card_custom.dart';
 import 'package:time_manager/widgets/session/configuration/task_duration_rejection.dart';
 import 'package:time_manager/widgets/session/configuration/task_priority_rejection.dart';
+import 'package:time_manager/widgets/tasks/configuration/task_duration_configuration.dart';
 import 'package:time_manager/widgets/tasks/task_rejection_reason_card.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/widgets/texts/description_text.dart';
 import 'package:time_manager/widgets/texts/section_title.dart';
 import 'package:time_manager/widgets/texts/section_title_padded.dart';
+import 'package:time_manager/widgets/user_input/duration_picker_custom.dart';
 
 enum Reason { Location, Collaborator, TaskDependency, LackOfTime, Schedule, Priority, Delete, Other }
 
@@ -155,25 +158,41 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
       case Reason.LackOfTime:
         Navigator.of(context).push(
           FullScreenGlassMorphismDialog(
-            child: TaskDurationRejection(
-              initialMinDuration: widget.task.durationMin?.getDateTime(),
-              initialMaxDuration: widget.task.durationMax?.getDateTime(),
-              onSave: (newMin, newMax) async {
+            child: DurationPickerCustom(
+              title: "How much time do you have?",
+              initialDuration: Duration.zero, // TODO: remaining time in session. Utils.getRemainingSessionTime // I do believe there is a bug with the time display
+              onCancel: () => FlutterShortcuts.pop(context),
+              onSave: (newDur) {
                 Utils.getUserData().then((userData) async {
-                  var userDataNewSessionTime = userData;
-                  if (newMin != null && newMin.millisecondsSinceEpoch >= Utils.lowerSessionTimeThresholdMilliseconds) {
-                    int remainingSessionTimeMilliseconds = Utils.getRemainingSessionTime(userData).inMilliseconds;
-                    if (newMin.millisecondsSinceEpoch < remainingSessionTimeMilliseconds || remainingSessionTimeMilliseconds < 0) {
-                      userDataNewSessionTime = userData.copyWith(sessionStart: TemporalDateTime(DateTime.now()), maxSessionDuration: TemporalTime(newMin));
-                    }
+                  UserData newUserData = userData.copyWith(
+                    selectedTaskId: "",
+                    sessionStart: TemporalDateTime(DateTime.now()),
+                    maxSessionDuration: TemporalTime(DateTime.fromMillisecondsSinceEpoch(newDur.inMilliseconds)),
+                  );
+                  Task newTask = widget.task.copyWith(
+                    lastRejection: TemporalDateTime(DateTime.now()),
+                  );
+                  if (newDur.inMinutes <= 5) {
+                    newTask = newTask.copyWith(
+                      durationMin: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 5).inMilliseconds)),
+                      durationMax: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 30).inMilliseconds)),
+                    );
+                  } else if (newDur.inMinutes <= 30) {
+                    newTask = newTask.copyWith(
+                      durationMin: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 30).inMilliseconds)),
+                      durationMax: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 90).inMilliseconds)),
+                    );
+                  } else /*if (newDur.inMinutes <= 90)*/ {
+                    newTask = newTask.copyWith(
+                      durationMin: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 90).inMilliseconds)),
+                      durationMax: TemporalTime(DateTime.fromMillisecondsSinceEpoch(Duration(minutes: TaskDurationConfiguration.minutesInADay).inMilliseconds)),
+                    );
                   }
-                  await Amplify.DataStore.save(userDataNewSessionTime.copyWith(selectedTaskId: ""));
-                  await Amplify.DataStore.save(widget.task.copyWith(
-                      lastRejection: TemporalDateTime(DateTime.now()),
-                      durationMin: newMin == null ? null : TemporalTime(newMin),
-                      durationMax: newMax == null ? null : TemporalTime(newMax)));
+                  await Amplify.DataStore.save(newTask);
+                  await Amplify.DataStore.save(newUserData);
                   await saveFeedbackMessage(reason);
                 });
+                FlutterShortcuts.pop(context);
                 FlutterShortcuts.pop(context);
               },
             ),
