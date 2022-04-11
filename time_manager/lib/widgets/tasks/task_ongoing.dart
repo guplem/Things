@@ -5,6 +5,7 @@ import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/texts/big_title.dart';
 import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
+import 'package:time_manager/widgets/texts/description_text.dart';
 
 import '../../models/ModelProvider.dart';
 
@@ -24,10 +25,7 @@ class TaskOngoing extends StatelessWidget {
         const SizedBox(height: CustomTheme.standardSeparation * 2),
         BigTitle(task.name.capitalize()),
         const SizedBox(height: CustomTheme.standardSeparation / 3),
-        Text(
-          task.description ?? "",
-          style: Theme.of(context).textTheme.subtitle1,
-        ),
+        DescriptionText(task.description ?? ""),
         const Spacer(),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,

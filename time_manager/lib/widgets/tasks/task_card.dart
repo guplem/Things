@@ -7,6 +7,7 @@ import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/cards/card_custom.dart';
+import 'package:time_manager/widgets/texts/description_text.dart';
 import 'package:time_manager/widgets/texts/small_title.dart';
 
 import 'package:time_manager/models/ModelProvider.dart';
@@ -47,7 +48,7 @@ class TaskCard extends StatelessWidget {
               children: [
                 SmallTitle(task.name.capitalize()),
                 const SizedBox(height: CustomTheme.standardSeparation / 3),
-                Text(task.description ?? '', style: Theme.of(context).textTheme.subtitle1),
+                DescriptionText(task.description ?? ''),
               ],
             ),
           ),
