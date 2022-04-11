@@ -1,21 +1,19 @@
-// dart async library we will refer to when setting up real time updates
-import 'dart:async';
+import 'dart:async'; // dart async library we will refer to when setting up real time updates
 
-import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_datastore/amplify_datastore.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/pages/notifications_page.dart';
 import 'package:time_manager/pages/settings_page.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
-import 'package:time_manager/widgets/section_title.dart';
-import 'package:time_manager/widgets/section_title_padded.dart';
+import 'package:time_manager/widgets/texts/section_title.dart';
+import 'package:time_manager/widgets/texts/section_title_padded.dart';
 import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/poy/extensions/iterable_extensions.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/expandable_card_custom.dart';
-import 'package:time_manager/widgets/session_info.dart';
+import 'package:time_manager/widgets/cards/expandable_card_custom.dart';
+import 'package:time_manager/widgets/session/session_info.dart';
 import 'package:time_manager/widgets/tasks/task_card.dart';
 import 'package:time_manager/widgets/tasks/task_featured.dart';
 import 'package:time_manager/widgets/tasks/task_not_selected.dart';

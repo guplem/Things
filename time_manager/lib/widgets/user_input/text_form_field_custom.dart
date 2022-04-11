@@ -1,8 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/widgets/card_custom.dart';
+import 'package:time_manager/widgets/cards/card_custom.dart';
 
 class TextFormFieldCustom extends StatefulWidget {
   TextFormFieldCustom({Key? key, required this.controller, required this.label, this.note}) : super(key: key);

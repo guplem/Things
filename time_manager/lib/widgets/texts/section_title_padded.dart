@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/widgets/section_title.dart';
+import 'package:time_manager/widgets/texts/section_title.dart';
 
 class SectionTitlePadded extends StatelessWidget {
   final String text;

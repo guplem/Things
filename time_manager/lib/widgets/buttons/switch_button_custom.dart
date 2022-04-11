@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:time_manager/widgets/elevated_button_custom.dart';
-import 'package:time_manager/widgets/outlined_button_custom.dart';
+import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
+import 'package:time_manager/widgets/buttons/outlined_button_custom.dart';
 
 class SwitchButtonCustom extends StatefulWidget {
 

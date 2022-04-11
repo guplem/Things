@@ -1,9 +1,8 @@
 import 'package:duration_picker/duration_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/widgets/elevated_button_custom.dart';
-import 'package:time_manager/widgets/outlined_button_custom.dart';
+import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
+import 'package:time_manager/widgets/buttons/outlined_button_custom.dart';
 
 class DurationPickerCustom extends StatefulWidget {
 
