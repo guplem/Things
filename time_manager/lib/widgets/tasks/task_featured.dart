@@ -41,11 +41,15 @@ class TaskFeatured extends StatelessWidget {
                 padding: EdgeInsets.zero, // To remove the default padding
                 constraints: const BoxConstraints(), // To remove the default padding
                 icon: const Icon(Icons.close),
-                onPressed: () => FlutterShortcuts.pushPage(
+                onPressed: () async {
+                  UserData loggedUserData = await Utils.getUserData();
+                  FlutterShortcuts.pushPage(
                     context,
                     TaskRejectionPage(
                       task: task,
-                    )),
+                      userData: loggedUserData,
+                    ));
+                },
               ),
             ),
             const SizedBox(height: CustomTheme.standardSeparation / 3),
