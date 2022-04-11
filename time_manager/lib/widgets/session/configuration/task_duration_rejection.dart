@@ -8,6 +8,7 @@ class TaskDurationRejection extends StatefulWidget {
   DateTime? initialMinDuration, initialMaxDuration;
   Function(DateTime? newMin, DateTime? newMax) onSave;
 
+  // TODO: Not in use(?) Delete(?)
   TaskDurationRejection({Key? key, this.initialMinDuration, this.initialMaxDuration, required this.onSave}) : super(key: key);
 
   @override
