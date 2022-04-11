@@ -1,11 +1,7 @@
-import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/widgets/card_custom.dart';
-import 'package:time_manager/widgets/outlined_button_custom.dart';
-import 'package:time_manager/widgets/section_title.dart';
-import 'package:time_manager/widgets/switch_button_custom.dart';
-
-import '../../../models/ModelProvider.dart';
+import 'package:time_manager/widgets/cards/card_custom.dart';
+import 'package:time_manager/widgets/texts/section_title.dart';
+import 'package:time_manager/widgets/buttons/switch_button_custom.dart';
 
 class TaskDurationConfiguration extends StatefulWidget {
   Duration? initialValueMin, initialValueMax;

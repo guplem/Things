@@ -1,12 +1,10 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
-import 'package:time_manager/models/TaskParticipation.dart';
 import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/card_custom.dart';
-import 'package:time_manager/widgets/elevated_button_custom.dart';
-import 'package:time_manager/widgets/outlined_button_custom.dart';
+import 'package:time_manager/widgets/cards/card_custom.dart';
+import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
+import 'package:time_manager/widgets/buttons/outlined_button_custom.dart';
 
 class NotificationsPage extends StatelessWidget {
   Iterable<TaskParticipation> notAcceptedParticipations;

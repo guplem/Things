@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:time_manager/widgets/card_custom.dart';
-import 'package:time_manager/widgets/section_title.dart';
-
-import '../../../models/ModelProvider.dart';
+import 'package:time_manager/widgets/cards/card_custom.dart';
+import 'package:time_manager/widgets/texts/section_title.dart';
 
 class TaskPriorityConfiguration extends StatefulWidget {
   double initialValue;

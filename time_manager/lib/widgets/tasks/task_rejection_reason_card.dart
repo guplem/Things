@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/widgets/card_custom.dart';
-import 'package:time_manager/widgets/elevated_button_custom.dart';
-import 'package:time_manager/widgets/outlined_button_custom.dart';
+import 'package:time_manager/widgets/cards/card_custom.dart';
+import 'package:time_manager/widgets/buttons/outlined_button_custom.dart';
 
 class TaskRejectionReasonCard extends StatelessWidget {
   Image image;

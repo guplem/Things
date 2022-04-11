@@ -1,17 +1,16 @@
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/tasks/rejection/task_duration_rejection.dart';
-import 'package:time_manager/widgets/tasks/rejection/task_priority_rejection.dart';
+import 'package:time_manager/widgets/session/configuration/task_duration_rejection.dart';
+import 'package:time_manager/widgets/session/configuration/task_priority_rejection.dart';
 import 'package:time_manager/widgets/tasks/task_rejection_reason_card.dart';
 import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/widgets/section_title.dart';
-import 'package:time_manager/widgets/section_title_padded.dart';
+import 'package:time_manager/widgets/texts/section_title.dart';
+import 'package:time_manager/widgets/texts/section_title_padded.dart';
 
 enum Reason { Location, Collaborator, TaskDependency, LackOfTime, Schedule, Priority, Delete, Other }
 

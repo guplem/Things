@@ -3,14 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/models/ModelProvider.dart';
 import 'package:time_manager/pages/task_details_page.dart';
 import 'package:time_manager/pages/task_rejection_page.dart';
-import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/poy/extensions/string_extensions.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/card_custom.dart';
-import 'package:time_manager/widgets/elevated_button_custom.dart';
-import 'package:time_manager/widgets/small_title.dart';
+import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
+import 'package:time_manager/widgets/texts/small_title.dart';
 
 class TaskFeatured extends StatelessWidget {
   Task task;
