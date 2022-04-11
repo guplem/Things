@@ -155,7 +155,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
           FullScreenGlassMorphismDialog(
             child: DurationPickerCustom(
               title: "How much time do you have?",
-              initialDuration: Utils.getRemainingSessionTime(widget.userData), // TODO: display the remaining time in session. I do believe there is a bug with the time display
+              initialDuration: Utils.getRemainingSessionTime(widget.userData),
               onCancel: () => FlutterShortcuts.pop(context),
               onSave: (newDur) async {
                 UserData newUserData = widget.userData.copyWith(

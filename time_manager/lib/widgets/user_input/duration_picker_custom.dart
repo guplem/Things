@@ -19,7 +19,13 @@ class DurationPickerCustom extends StatefulWidget {
 }
 
 class _DurationPickerCustomState extends State<DurationPickerCustom> {
-  Duration _duration = const Duration(hours: 0, minutes: 0);
+  late Duration _duration;
+
+  @override
+  void initState() {
+    _duration = widget.initialDuration;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
