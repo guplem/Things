@@ -7,6 +7,7 @@ import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/utils.dart';
 import 'package:time_manager/widgets/cards/card_custom.dart';
 import 'package:time_manager/widgets/session/configuration/task_duration_rejection.dart';
+import 'package:time_manager/widgets/session/configuration/task_missing_collaborators_rejection.dart';
 import 'package:time_manager/widgets/session/configuration/task_priority_rejection.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_duration_configuration.dart';
 import 'package:time_manager/widgets/tasks/task_rejection_reason_card.dart';
@@ -137,11 +138,19 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
         FlutterShortcuts.pop(context);
         break;
       case Reason.Collaborator:
-        Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
-        // TODO: Handle this case:
-        Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
-        saveFeedbackMessage(reason);
-        FlutterShortcuts.pop(context);
+        Navigator.of(context).push(FullScreenGlassMorphismDialog(
+          child: TaskMissingCollaboratorsRejection(
+            task: widget.task,
+            onSave: (missingUsers, presentUsers) async {
+              Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
+              // TODO: Handle this case:
+              Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+              saveFeedbackMessage(reason);
+              FlutterShortcuts.pop(context);
+              FlutterShortcuts.pop(context);
+            },
+          ),
+        ));
         break;
       case Reason.TaskDependency:
         await Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
@@ -208,6 +217,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
                 Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
                 Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now()), priority: newPriority));
                 saveFeedbackMessage(reason);
+                FlutterShortcuts.pop(context);
                 FlutterShortcuts.pop(context);
               },
             ),

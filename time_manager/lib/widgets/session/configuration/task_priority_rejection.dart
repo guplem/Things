@@ -38,7 +38,6 @@ class _TaskPriorityRejectionState extends State<TaskPriorityRejection> {
             child: const Text("Save"),
             onPressed: () {
               widget.onSave(updatedPriority);
-              FlutterShortcuts.pop(context);
             }),
       ],
     );
