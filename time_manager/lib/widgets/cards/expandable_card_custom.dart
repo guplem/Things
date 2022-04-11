@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:time_manager/widgets/card_custom.dart';
+import 'package:time_manager/widgets/cards/card_custom.dart';
 
 class ExpandableCardCustom extends StatefulWidget {
   var child, expandedChild, isExpanded;

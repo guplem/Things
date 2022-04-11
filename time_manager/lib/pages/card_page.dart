@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/widgets/card_custom.dart';
+import 'package:time_manager/widgets/cards/card_custom.dart';
 
 // NOT IN USE // TODO: Delete (?)
 class CardPage extends StatelessWidget {

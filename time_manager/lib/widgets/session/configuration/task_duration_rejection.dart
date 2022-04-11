@@ -1,13 +1,8 @@
-import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:time_manager/models/ModelProvider.dart';
-import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
-import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/elevated_button_custom.dart';
+import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_duration_configuration.dart';
-import 'package:time_manager/widgets/tasks/configuration/task_priority_configuration.dart';
 
 class TaskDurationRejection extends StatefulWidget {
   DateTime? initialMinDuration, initialMaxDuration;
@@ -40,7 +35,7 @@ class _TaskDurationRejectionState extends State<TaskDurationRejection> {
           initialValueMax: durationMax,
           initialValueMin: durationMin,
           onSave: (min, max) => setState(() {
-            print("NEW DURATION Set in duration rejection: $min and $max");
+            print("NEW DURATION Set in duration configuration: $min and $max");
             durationMin = min;
             durationMax = max;
           }),

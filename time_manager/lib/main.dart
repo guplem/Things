@@ -11,7 +11,7 @@ import 'package:restart_app/restart_app.dart';
 import 'package:time_manager/pages/task_explorer_page.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/elevated_button_custom.dart';
+import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
 
 // amplify configuration and models that should have been generated for you
 import 'amplifyconfiguration.dart';

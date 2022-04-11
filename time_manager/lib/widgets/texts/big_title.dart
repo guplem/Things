@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../models/ModelProvider.dart';
-
 class BigTitle extends StatelessWidget {
   const BigTitle(this.text, {Key? key}) : super(key: key);
 

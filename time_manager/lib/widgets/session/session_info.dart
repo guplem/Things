@@ -8,9 +8,9 @@ import 'package:time_manager/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/duration_picker_custom.dart';
+import 'package:time_manager/widgets/user_input/duration_picker_custom.dart';
 
-import '../models/ModelProvider.dart';
+import 'package:time_manager/models/ModelProvider.dart';
 
 class SessionInfo extends StatefulWidget {
   UserData userData;
