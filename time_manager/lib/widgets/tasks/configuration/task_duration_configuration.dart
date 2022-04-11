@@ -4,6 +4,8 @@ import 'package:time_manager/widgets/texts/section_title.dart';
 import 'package:time_manager/widgets/buttons/switch_button_custom.dart';
 
 class TaskDurationConfiguration extends StatefulWidget {
+  static int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
+
   Duration? initialValueMin, initialValueMax;
   Function(Duration? minDuration, Duration? maxDuration) onSave;
 
@@ -17,8 +19,6 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
 
 
   Duration? stateMinDur, stateMaxDur;
-
-  int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
 
   @override
   void initState() {
@@ -47,7 +47,7 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               SwitchButtonCustom(child: const Text("< 1:30 hrs."), onUpdate: (value) => setNewDuration(min: value? 30 : null, max: value? 90 : null, ), startSelected: isInBetween(30,90)),
-              SwitchButtonCustom(child: const Text("> 1:30hrs."), onUpdate: (value) => setNewDuration(min: value? 90 : null, max: value? minutesInADay : null, ), startSelected: isInBetween(90,minutesInADay)),
+              SwitchButtonCustom(child: const Text("> 1:30hrs."), onUpdate: (value) => setNewDuration(min: value? 90 : null, max: value? TaskDurationConfiguration.minutesInADay : null, ), startSelected: isInBetween(90,TaskDurationConfiguration.minutesInADay)),
             ],
           )
         ],
@@ -55,7 +55,7 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
     );
   }
 
-  setNewDuration({int? min, int? max}) {
+  void setNewDuration({int? min, int? max}) {
 
     print("NEW DURATION Set in duration configuration: $min and $max");
 
@@ -77,7 +77,7 @@ class _TaskDurationConfigurationState extends State<TaskDurationConfiguration> {
 
   }
 
-  isInBetween(int min, int max) {
+  bool isInBetween(int min, int max) {
     //print("~~~~~~~~ Evaluating in between $min and $max from... $stateMinDur and $stateMaxDur");
 
     if (stateMinDur == null) {
