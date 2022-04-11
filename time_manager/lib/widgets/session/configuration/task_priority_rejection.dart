@@ -5,8 +5,6 @@ import 'package:time_manager/widgets/buttons/elevated_button_custom.dart';
 import 'package:time_manager/widgets/tasks/configuration/task_priority_configuration.dart';
 
 class TaskPriorityRejection extends StatefulWidget {
-
-  // TODO: Not in use(?) Delete(?)
   TaskPriorityRejection({Key? key, required this.onSave, required this.initialPriority}) : super(key: key);
 
   double initialPriority;
@@ -35,20 +33,13 @@ class _TaskPriorityRejectionState extends State<TaskPriorityRejection> {
           initialValue: updatedPriority,
           onUpdate: (newValue) => setState(() => updatedPriority = newValue),
         ),
-        Row(
-          children: [
-            const Spacer(),
-            Padding(
-              padding: CustomTheme.standardHorizontalPadding,
-              child: ElevatedButtonCustom(
-                  child: const Text("Save"),
-                  onPressed: () {
-                    widget.onSave(updatedPriority);
-                    FlutterShortcuts.pop(context);
-                  }),
-            ),
-          ],
-        ),
+        const SizedBox(height: CustomTheme.standardSeparation),
+        ElevatedButtonCustom(
+            child: const Text("Save"),
+            onPressed: () {
+              widget.onSave(updatedPriority);
+              FlutterShortcuts.pop(context);
+            }),
       ],
     );
   }
