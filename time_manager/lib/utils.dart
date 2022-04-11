@@ -46,10 +46,30 @@ class Utils {
 
   static Task getNewTask() {
     return Task(
+      name: taskDefaults.name,
       creator: user,
-      completed: false,
-      name: "",
+      completed: taskDefaults.completed,
     );
   }
 
+}
+
+class taskDefaults {
+
+  // Whenever a "..._DB" ecists in the name, indicates that that is the value to store, by default, in the database, not to use in flutter
+  // But the flutter default value can be stored in the database if if no field ended in _DB exists for it
+
+  static const String name = '';
+  static const bool completed = false;
+  static const double priority = 1;
+
+  static const DateTime? lastRejection = null; // It will possibly need a "..._DB" of type "TemporalTime" in the future
+
+  static const String? description_DB = null;
+  static final String description = description_DB == null? '' : description_DB!;
+
+  static const TemporalTime? durationMin_DB = null;
+  static final Duration? durationMin = durationMin_DB == null ? null : Duration(milliseconds: durationMin_DB!.getDateTime().millisecondsSinceEpoch);
+  static const TemporalTime? durationMax_DB = null;
+  static final Duration? durationMax = durationMax_DB == null ? null : Duration(milliseconds: durationMax_DB!.getDateTime().millisecondsSinceEpoch);
 }

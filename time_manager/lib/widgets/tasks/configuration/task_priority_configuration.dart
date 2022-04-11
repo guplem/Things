@@ -56,19 +56,4 @@ class _TaskPriorityConfigurationState extends State<TaskPriorityConfiguration> {
     );
   }
 
-  // Future<void> _saveTask() async {
-  //   try {
-  //     // to write data to DataStore, we simply pass an instance of a model to
-  //     // Amplify.DataStore.save()
-  //     Task newTask = widget.task.copyWith(priority: priority);
-  //     await Amplify.DataStore.save(newTask);
-  //     try {
-  //       widget.functionToCallOnceCompleted(newTask);
-  //     } catch (e) {
-  //       Debug.logError('An error occurred in the callback function: $e');
-  //     }
-  //   } catch (e) {
-  //     Debug.logError('An error occurred while saving Task: $e');
-  //   }
-  // }
 }

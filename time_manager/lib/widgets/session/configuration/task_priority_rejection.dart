@@ -29,7 +29,6 @@ class _TaskPriorityRejectionState extends State<TaskPriorityRejection> {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        //const SmallTitle("Set a new priority"),
         TaskPriorityConfiguration(
           initialValue: updatedPriority,
           onUpdate: (newValue) => setState(() => updatedPriority = newValue),
