@@ -33,6 +33,7 @@ type UserData @model @auth(rules: [{allow: public}]) {
   maxSessionDuration: AWSTime
   sessionStart: AWSDateTime
   username: String
+  presentUsers: [String!]
 }
 
 type Task @model @auth(rules: [{allow: public}]) {

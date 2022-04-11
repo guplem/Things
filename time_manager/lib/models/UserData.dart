@@ -20,6 +20,7 @@
 // ignore_for_file: public_member_api_docs, file_names, unnecessary_new, prefer_if_null_operators, prefer_const_constructors, slash_for_doc_comments, annotate_overrides, non_constant_identifier_names, unnecessary_string_interpolations, prefer_adjacent_string_concatenation, unnecessary_const, dead_code
 
 import 'package:amplify_core/amplify_core.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 
@@ -34,6 +35,7 @@ class UserData extends Model {
   final TemporalTime? _maxSessionDuration;
   final TemporalDateTime? _sessionStart;
   final String? _username;
+  final List<String>? _presentUsers;
   final TemporalDateTime? _createdAt;
   final TemporalDateTime? _updatedAt;
 
@@ -78,6 +80,10 @@ class UserData extends Model {
     return _username;
   }
   
+  List<String>? get presentUsers {
+    return _presentUsers;
+  }
+  
   TemporalDateTime? get createdAt {
     return _createdAt;
   }
@@ -86,9 +92,9 @@ class UserData extends Model {
     return _updatedAt;
   }
   
-  const UserData._internal({required this.id, required user, selectedTaskId, selectedTaskOngoing, maxSessionDuration, sessionStart, username, createdAt, updatedAt}): _user = user, _selectedTaskId = selectedTaskId, _selectedTaskOngoing = selectedTaskOngoing, _maxSessionDuration = maxSessionDuration, _sessionStart = sessionStart, _username = username, _createdAt = createdAt, _updatedAt = updatedAt;
+  const UserData._internal({required this.id, required user, selectedTaskId, selectedTaskOngoing, maxSessionDuration, sessionStart, username, presentUsers, createdAt, updatedAt}): _user = user, _selectedTaskId = selectedTaskId, _selectedTaskOngoing = selectedTaskOngoing, _maxSessionDuration = maxSessionDuration, _sessionStart = sessionStart, _username = username, _presentUsers = presentUsers, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory UserData({String? id, required String user, String? selectedTaskId, bool? selectedTaskOngoing, TemporalTime? maxSessionDuration, TemporalDateTime? sessionStart, String? username}) {
+  factory UserData({String? id, required String user, String? selectedTaskId, bool? selectedTaskOngoing, TemporalTime? maxSessionDuration, TemporalDateTime? sessionStart, String? username, List<String>? presentUsers}) {
     return UserData._internal(
       id: id == null ? UUID.getUUID() : id,
       user: user,
@@ -96,7 +102,8 @@ class UserData extends Model {
       selectedTaskOngoing: selectedTaskOngoing,
       maxSessionDuration: maxSessionDuration,
       sessionStart: sessionStart,
-      username: username);
+      username: username,
+      presentUsers: presentUsers != null ? List<String>.unmodifiable(presentUsers) : presentUsers);
   }
   
   bool equals(Object other) {
@@ -113,7 +120,8 @@ class UserData extends Model {
       _selectedTaskOngoing == other._selectedTaskOngoing &&
       _maxSessionDuration == other._maxSessionDuration &&
       _sessionStart == other._sessionStart &&
-      _username == other._username;
+      _username == other._username &&
+      DeepCollectionEquality().equals(_presentUsers, other._presentUsers);
   }
   
   @override
@@ -131,6 +139,7 @@ class UserData extends Model {
     buffer.write("maxSessionDuration=" + (_maxSessionDuration != null ? _maxSessionDuration!.format() : "null") + ", ");
     buffer.write("sessionStart=" + (_sessionStart != null ? _sessionStart!.format() : "null") + ", ");
     buffer.write("username=" + "$_username" + ", ");
+    buffer.write("presentUsers=" + (_presentUsers != null ? _presentUsers!.toString() : "null") + ", ");
     buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
     buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
     buffer.write("}");
@@ -138,7 +147,7 @@ class UserData extends Model {
     return buffer.toString();
   }
   
-  UserData copyWith({String? id, String? user, String? selectedTaskId, bool? selectedTaskOngoing, TemporalTime? maxSessionDuration, TemporalDateTime? sessionStart, String? username}) {
+  UserData copyWith({String? id, String? user, String? selectedTaskId, bool? selectedTaskOngoing, TemporalTime? maxSessionDuration, TemporalDateTime? sessionStart, String? username, List<String>? presentUsers}) {
     return UserData._internal(
       id: id ?? this.id,
       user: user ?? this.user,
@@ -146,7 +155,8 @@ class UserData extends Model {
       selectedTaskOngoing: selectedTaskOngoing ?? this.selectedTaskOngoing,
       maxSessionDuration: maxSessionDuration ?? this.maxSessionDuration,
       sessionStart: sessionStart ?? this.sessionStart,
-      username: username ?? this.username);
+      username: username ?? this.username,
+      presentUsers: presentUsers ?? this.presentUsers);
   }
   
   UserData.fromJson(Map<String, dynamic> json)  
@@ -157,11 +167,12 @@ class UserData extends Model {
       _maxSessionDuration = json['maxSessionDuration'] != null ? TemporalTime.fromString(json['maxSessionDuration']) : null,
       _sessionStart = json['sessionStart'] != null ? TemporalDateTime.fromString(json['sessionStart']) : null,
       _username = json['username'],
+      _presentUsers = json['presentUsers']?.cast<String>(),
       _createdAt = json['createdAt'] != null ? TemporalDateTime.fromString(json['createdAt']) : null,
       _updatedAt = json['updatedAt'] != null ? TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'user': _user, 'selectedTaskId': _selectedTaskId, 'selectedTaskOngoing': _selectedTaskOngoing, 'maxSessionDuration': _maxSessionDuration?.format(), 'sessionStart': _sessionStart?.format(), 'username': _username, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'user': _user, 'selectedTaskId': _selectedTaskId, 'selectedTaskOngoing': _selectedTaskOngoing, 'maxSessionDuration': _maxSessionDuration?.format(), 'sessionStart': _sessionStart?.format(), 'username': _username, 'presentUsers': _presentUsers, 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
 
   static final QueryField ID = QueryField(fieldName: "userData.id");
@@ -171,6 +182,7 @@ class UserData extends Model {
   static final QueryField MAXSESSIONDURATION = QueryField(fieldName: "maxSessionDuration");
   static final QueryField SESSIONSTART = QueryField(fieldName: "sessionStart");
   static final QueryField USERNAME = QueryField(fieldName: "username");
+  static final QueryField PRESENTUSERS = QueryField(fieldName: "presentUsers");
   static var schema = Model.defineSchema(define: (ModelSchemaDefinition modelSchemaDefinition) {
     modelSchemaDefinition.name = "UserData";
     modelSchemaDefinition.pluralName = "UserData";
@@ -222,6 +234,13 @@ class UserData extends Model {
       key: UserData.USERNAME,
       isRequired: false,
       ofType: ModelFieldType(ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(ModelFieldDefinition.field(
+      key: UserData.PRESENTUSERS,
+      isRequired: false,
+      isArray: true,
+      ofType: ModelFieldType(ModelFieldTypeEnum.collection, ofModelName: describeEnum(ModelFieldTypeEnum.string))
     ));
     
     modelSchemaDefinition.addField(ModelFieldDefinition.nonQueryField(
