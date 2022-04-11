@@ -193,7 +193,7 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
         Navigator.of(context).push(
           FullScreenGlassMorphismDialog(
             child: TaskPriorityRejection(
-              initialPriority: widget.task.priority ?? 1,
+              initialPriority: widget.task.priority ?? taskDefaults.priority,
               onSave: (newPriority) {
                 Utils.getUserData().then((userData) async {
                   await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));

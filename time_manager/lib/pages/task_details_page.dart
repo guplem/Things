@@ -9,6 +9,7 @@ import 'package:time_manager/widgets/tasks/configuration/task_priority_configura
 import 'package:time_manager/widgets/user_input/text_form_field_custom.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
+import 'package:time_manager/utils.dart';
 
 class TaskDetailsPage extends StatefulWidget {
   Task task;
@@ -36,10 +37,10 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
 
     _nameController.text = widget.task.name;
     _nameController.addListener(() => setState(() {}));
-    _descriptionController.text = widget.task.description ?? "";
-    priority = widget.task.priority ?? 1;
-    durationMin = widget.task.durationMin != null ? Duration(milliseconds: widget.task.durationMin!.getDateTime().millisecondsSinceEpoch) : null;
-    durationMax = widget.task.durationMax != null ? Duration(milliseconds: widget.task.durationMax!.getDateTime().millisecondsSinceEpoch) : null;
+    _descriptionController.text = widget.task.description ?? taskDefaults.description;
+    priority = widget.task.priority ?? taskDefaults.priority;
+    durationMin = widget.task.durationMin != null ? Duration(milliseconds: widget.task.durationMin!.getDateTime().millisecondsSinceEpoch) : taskDefaults.durationMin;
+    durationMax = widget.task.durationMax != null ? Duration(milliseconds: widget.task.durationMax!.getDateTime().millisecondsSinceEpoch) : taskDefaults.durationMin;
 
     super.initState();
   }
@@ -55,7 +56,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: SectionTitle((widget.task.name != null) ? "Task Details" : "Create a new Task"),
+        title: SectionTitle((!widget.isTaskCreation) ? "Task Details" : "Create a new Task"),
       ),
       floatingActionButton: Visibility(
         visible: _nameController.text.isNotEmpty,
@@ -108,10 +109,10 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     // `isComplete` is also required, but should start false in a new Task
     late Task newTask = widget.task.copyWith(
       name: _nameController.text,
-      description: _descriptionController.text.isNotEmpty ? _descriptionController.text : null,
+      description: _descriptionController.text.isNotEmpty ? _descriptionController.text : taskDefaults.description_DB,
       priority: priority,
-      durationMin: durationMin == null ? null : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMin!.inMilliseconds)),
-      durationMax: durationMax == null ? null : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMax!.inMilliseconds)),
+      durationMin: durationMin == null ? taskDefaults.durationMin_DB : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMin!.inMilliseconds)),
+      durationMax: durationMax == null ? taskDefaults.durationMax_DB : TemporalTime(DateTime.fromMillisecondsSinceEpoch(durationMax!.inMilliseconds)),
     );
 
     Debug.log("SAVING WITH ${widget.participants.length} COLLABORATORS");

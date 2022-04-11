@@ -30,7 +30,6 @@ class _TaskDurationRejectionState extends State<TaskDurationRejection> {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        //const SmallTitle("Set a new priority"),
         TaskDurationConfiguration(
           initialValueMax: durationMax,
           initialValueMin: durationMin,
