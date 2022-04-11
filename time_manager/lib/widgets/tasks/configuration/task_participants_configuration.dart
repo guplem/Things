@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/card_custom.dart';
-import 'package:time_manager/widgets/outlined_button_custom.dart';
-import 'package:time_manager/widgets/section_title.dart';
+import 'package:time_manager/widgets/cards/card_custom.dart';
+import 'package:time_manager/widgets/buttons/outlined_button_custom.dart';
+import 'package:time_manager/widgets/texts/section_title.dart';
 
-import '../../../models/ModelProvider.dart';
+import 'package:time_manager/models/ModelProvider.dart';
 
 class TaskParticipantsConfiguration extends StatefulWidget {
   Set<TaskParticipation> taskParticipants;

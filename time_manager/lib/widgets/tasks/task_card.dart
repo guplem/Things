@@ -6,10 +6,10 @@ import 'package:time_manager/poy/utils/debug.dart';
 import 'package:time_manager/poy/utils/flutter_shortcuts.dart';
 import 'package:time_manager/theme/custom_theme.dart';
 import 'package:time_manager/utils.dart';
-import 'package:time_manager/widgets/card_custom.dart';
-import 'package:time_manager/widgets/small_title.dart';
+import 'package:time_manager/widgets/cards/card_custom.dart';
+import 'package:time_manager/widgets/texts/small_title.dart';
 
-import '../../models/ModelProvider.dart';
+import 'package:time_manager/models/ModelProvider.dart';
 
 class TaskCard extends StatelessWidget {
   final double iconSize = 24.0;
