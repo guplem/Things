@@ -56,7 +56,7 @@ class _SessionInfoState extends State<SessionInfo> {
                     FullScreenGlassMorphismDialog(
                       child: DurationPickerCustom(
                         title: "Session duration",
-                        initialDuration: Duration.zero,
+                        initialDuration: Utils.getRemainingSessionTime(widget.userData),
                         onCancel: () => FlutterShortcuts.pop(context),
                         onSave: (newDur) {
                           Amplify.DataStore.save(widget.userData.copyWith(

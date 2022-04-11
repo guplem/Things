@@ -20,8 +20,9 @@ enum Reason { Location, Collaborator, TaskDependency, LackOfTime, Schedule, Prio
 
 class TaskRejectionPage extends StatefulWidget {
   Task task;
+  UserData userData;
 
-  TaskRejectionPage({Key? key, required this.task}) : super(key: key);
+  TaskRejectionPage({Key? key, required this.task, required this.userData}) : super(key: key);
 
   @override
   State<TaskRejectionPage> createState() => _TaskRejectionPageState();
@@ -126,33 +127,27 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
     );
   }
 
-  rejectWithReason(Reason reason) {
+  rejectWithReason(Reason reason) async {
     switch (reason) {
       case Reason.Location:
-        Utils.getUserData().then((userData) async {
-          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
-          // TODO: Handle this case:
-          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
-          await saveFeedbackMessage(reason);
-        });
+        Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
+        // TODO: Handle this case:
+        Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+        saveFeedbackMessage(reason);
         FlutterShortcuts.pop(context);
         break;
       case Reason.Collaborator:
-        Utils.getUserData().then((userData) async {
-          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
-          // TODO: Handle this case:
-          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
-          await saveFeedbackMessage(reason);
-        });
+        Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
+        // TODO: Handle this case:
+        Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+        saveFeedbackMessage(reason);
         FlutterShortcuts.pop(context);
         break;
       case Reason.TaskDependency:
-        Utils.getUserData().then((userData) async {
-          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
-          // TODO: Handle this case:
-          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
-          await saveFeedbackMessage(reason);
-        });
+        await Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
+        // TODO: Handle this case:
+        Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+        saveFeedbackMessage(reason);
         FlutterShortcuts.pop(context);
         break;
       case Reason.LackOfTime:
@@ -160,38 +155,36 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
           FullScreenGlassMorphismDialog(
             child: DurationPickerCustom(
               title: "How much time do you have?",
-              initialDuration: Duration.zero, // TODO: remaining time in session. Utils.getRemainingSessionTime // I do believe there is a bug with the time display
+              initialDuration: Utils.getRemainingSessionTime(widget.userData), // TODO: display the remaining time in session. I do believe there is a bug with the time display
               onCancel: () => FlutterShortcuts.pop(context),
-              onSave: (newDur) {
-                Utils.getUserData().then((userData) async {
-                  UserData newUserData = userData.copyWith(
-                    selectedTaskId: "",
-                    sessionStart: TemporalDateTime(DateTime.now()),
-                    maxSessionDuration: TemporalTime(DateTime.fromMillisecondsSinceEpoch(newDur.inMilliseconds)),
+              onSave: (newDur) async {
+                UserData newUserData = widget.userData.copyWith(
+                  selectedTaskId: "",
+                  sessionStart: TemporalDateTime(DateTime.now()),
+                  maxSessionDuration: TemporalTime(DateTime.fromMillisecondsSinceEpoch(newDur.inMilliseconds)),
+                );
+                Task newTask = widget.task.copyWith(
+                  lastRejection: TemporalDateTime(DateTime.now()),
+                );
+                if (newDur.inMinutes <= 5) {
+                  newTask = newTask.copyWith(
+                    durationMin: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 5).inMilliseconds)),
+                    durationMax: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 30).inMilliseconds)),
                   );
-                  Task newTask = widget.task.copyWith(
-                    lastRejection: TemporalDateTime(DateTime.now()),
+                } else if (newDur.inMinutes <= 30) {
+                  newTask = newTask.copyWith(
+                    durationMin: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 30).inMilliseconds)),
+                    durationMax: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 90).inMilliseconds)),
                   );
-                  if (newDur.inMinutes <= 5) {
-                    newTask = newTask.copyWith(
-                      durationMin: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 5).inMilliseconds)),
-                      durationMax: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 30).inMilliseconds)),
-                    );
-                  } else if (newDur.inMinutes <= 30) {
-                    newTask = newTask.copyWith(
-                      durationMin: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 30).inMilliseconds)),
-                      durationMax: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 90).inMilliseconds)),
-                    );
-                  } else /*if (newDur.inMinutes <= 90)*/ {
-                    newTask = newTask.copyWith(
-                      durationMin: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 90).inMilliseconds)),
-                      durationMax: TemporalTime(DateTime.fromMillisecondsSinceEpoch(Duration(minutes: TaskDurationConfiguration.minutesInADay).inMilliseconds)),
-                    );
-                  }
-                  await Amplify.DataStore.save(newTask);
-                  await Amplify.DataStore.save(newUserData);
-                  await saveFeedbackMessage(reason);
-                });
+                } else /*if (newDur.inMinutes <= 90)*/ {
+                  newTask = newTask.copyWith(
+                    durationMin: TemporalTime(DateTime.fromMillisecondsSinceEpoch(const Duration(minutes: 90).inMilliseconds)),
+                    durationMax: TemporalTime(DateTime.fromMillisecondsSinceEpoch(Duration(minutes: TaskDurationConfiguration.minutesInADay).inMilliseconds)),
+                  );
+                }
+                Amplify.DataStore.save(newTask);
+                Amplify.DataStore.save(newUserData);
+                saveFeedbackMessage(reason);
                 FlutterShortcuts.pop(context);
                 FlutterShortcuts.pop(context);
               },
@@ -200,12 +193,10 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
         );
         break;
       case Reason.Schedule:
-        Utils.getUserData().then((userData) async {
-          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
-          // TODO: Handle this case:
-          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
-          await saveFeedbackMessage(reason);
-        });
+        Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
+        // TODO: Handle this case:
+        Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+        saveFeedbackMessage(reason);
         FlutterShortcuts.pop(context);
         break;
       case Reason.Priority:
@@ -213,12 +204,10 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
           FullScreenGlassMorphismDialog(
             child: TaskPriorityRejection(
               initialPriority: widget.task.priority ?? taskDefaults.priority,
-              onSave: (newPriority) {
-                Utils.getUserData().then((userData) async {
-                  await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
-                  await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now()), priority: newPriority));
-                  await saveFeedbackMessage(reason);
-                });
+              onSave: (newPriority) async {
+                Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
+                Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now()), priority: newPriority));
+                saveFeedbackMessage(reason);
                 FlutterShortcuts.pop(context);
               },
             ),
@@ -229,31 +218,25 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
         FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the task "${widget.task.name}"?', actions: {
           "Cancel": null,
           "Ok": () async {
-            Utils.getUserData().then((userData) async {
-              await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
-              await Amplify.DataStore.delete(widget.task);
-              await saveFeedbackMessage(reason);
-            });
+            Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
+            Amplify.DataStore.delete(widget.task);
+            saveFeedbackMessage(reason);
             FlutterShortcuts.pop(context);
           }
         });
         break;
       case Reason.Other:
-        Utils.getUserData().then((userData) async {
-          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
-          // TODO: Handle this case:
-          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
-          await saveFeedbackMessage(reason);
-        });
+        await Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
+        // TODO: Handle this case:
+        Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+        saveFeedbackMessage(reason);
         FlutterShortcuts.pop(context);
         break;
       default:
         Debug.logError("Unknown reason to reject a task: " + reason.toString());
-        Utils.getUserData().then((userData) async {
-          await Amplify.DataStore.save(userData.copyWith(selectedTaskId: ""));
-          await Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
-          await saveFeedbackMessage(reason);
-        });
+        Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
+        Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
+        saveFeedbackMessage(reason);
         FlutterShortcuts.pop(context);
         break;
     }
