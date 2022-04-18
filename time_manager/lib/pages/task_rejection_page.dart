@@ -148,10 +148,11 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
                 List<UserData> newUsers = missingUsers.where((missingUser) => ! (taskParticipations.map((e) => e.user)).contains(missingUser.user)).toList();
                 for(UserData newUser in newUsers ) {
                   Amplify.DataStore.save(TaskParticipation(accepted: false, task: widget.task.id, user: newUser.user));
+                  // TODO: Search if it is possible to save them with one call instead of doing one call per user
                 }
               });
 
-              // TODO: Save the missingUsers in userData and avoid showing tasks linked to a user-participation of a missing user saved in the userData
+              // TODO: IMPORTANT --> Save the missingUsers in userData and avoid showing tasks linked to a user-participation of a missing user saved in the userData
 
               Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
               saveFeedbackMessage(reason);

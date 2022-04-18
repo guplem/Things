@@ -30,6 +30,7 @@ class _TaskMissingCollaboratorsRejectionState extends State<TaskMissingCollabora
   void initState() {
     Amplify.DataStore.query(TaskParticipation.classType, where: TaskParticipation.TASK.eq(widget.task.id)).then((taskParticipations) async {
       for (TaskParticipation participation in taskParticipations) {
+        // TODO: Search if it is possible to query them with one call instead of doing one call per participation
         Amplify.DataStore.query(UserData.classType, where: UserData.USER.eq(participation.user)).then((userData) {
           if (userData.isNotEmpty) {
             setState(() {
