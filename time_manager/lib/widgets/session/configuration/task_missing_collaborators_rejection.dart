@@ -13,7 +13,7 @@ class TaskMissingCollaboratorsRejection extends StatefulWidget {
   TaskMissingCollaboratorsRejection({Key? key, required this.onSave, required this.task}) : super(key: key);
 
   Task task;
-  Function(List<UserData> missingUsers, List<UserData> presentUsers) onSave;
+  Function(List<UserData> missingUsers) onSave;
 
   @override
   State<TaskMissingCollaboratorsRejection> createState() => _TaskMissingCollaboratorsRejectionState();
@@ -108,7 +108,7 @@ class _TaskMissingCollaboratorsRejectionState extends State<TaskMissingCollabora
           ElevatedButtonCustom(
               child: const Text("Save"),
               onPressed: () {
-                widget.onSave(missingUsers, participants);
+                widget.onSave(missingUsers);
               }),
         ],
       ),

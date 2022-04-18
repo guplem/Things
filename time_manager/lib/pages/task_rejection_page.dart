@@ -141,9 +141,18 @@ class _TaskRejectionPageState extends State<TaskRejectionPage> {
         Navigator.of(context).push(FullScreenGlassMorphismDialog(
           child: TaskMissingCollaboratorsRejection(
             task: widget.task,
-            onSave: (missingUsers, presentUsers) async {
+            onSave: (missingUsers) async {
               Amplify.DataStore.save(widget.userData.copyWith(selectedTaskId: ""));
-              // TODO: Handle this case:
+
+              Amplify.DataStore.query(TaskParticipation.classType, where: TaskParticipation.TASK.eq(widget.task.id)).then((taskParticipations) async {
+                List<UserData> newUsers = missingUsers.where((missingUser) => ! (taskParticipations.map((e) => e.user)).contains(missingUser.user)).toList();
+                for(UserData newUser in newUsers ) {
+                  Amplify.DataStore.save(TaskParticipation(accepted: false, task: widget.task.id, user: newUser.user));
+                }
+              });
+
+              // TODO: Save the missingUsers in userData and avoid showing tasks linked to a user-participation of a missing user saved in the userData
+
               Amplify.DataStore.save(widget.task.copyWith(lastRejection: TemporalDateTime(DateTime.now())));
               saveFeedbackMessage(reason);
               FlutterShortcuts.pop(context);
