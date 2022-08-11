@@ -34,15 +34,60 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
+        print("THERE");
         // User is not signed in
         if (!snapshot.hasData) {
-          return const SignInScreen(
-              providerConfigs: [
+          return SignInScreen(
+
+              subtitleBuilder: (context, action) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    action == AuthAction.signIn
+                        ? 'Welcome to Thing! Please sign in to continue.'
+                        : 'Welcome to Thing! Please create an account to continue',
+                  ),
+                );
+              },
+              footerBuilder: (context, _) {
+                return const Padding(
+                  padding: EdgeInsets.only(top: 16),
+                  child: Text(
+                    'By signing in, you agree to our terms and conditions.', // TODO: Change or remove
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                );
+              },
+
+              //TODO: Display only if vertical
+              headerBuilder: (context, constraints, _) {
+                return Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Image.network('https://triunitystudios.com/resources/images/Guillem-Poy.png'), // TODO: Fix error
+                  ),
+                );
+              },
+
+              //TODO: Display only horizontal vertical
+              sideBuilder: (context, constraints) {
+                return Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Image.network('https://triunitystudios.com/resources/images/Guillem-Poy.png'), // TODO: Fix error
+                  ),
+                );
+              },
+
+              providerConfigs: const [
                 GoogleProviderConfiguration(
                   clientId: '1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com',
                 ),
                 EmailProviderConfiguration(),
               ]
+
           );
         }
 
