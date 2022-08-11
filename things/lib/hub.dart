@@ -7,13 +7,7 @@ class Hub extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ProfileScreen(
-      providerConfigs: [
-        EmailProviderConfiguration(),
-        GoogleProviderConfiguration(
-          clientId: '1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com',
-        ),
-      ],
-      avatarSize: 24,
+      avatarSize: 175,
     );
   }
 }
