@@ -34,11 +34,15 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-
         // User is not signed in
         if (!snapshot.hasData) {
-          return SignInScreen(
-              providerConfigs: [EmailProviderConfiguration()]
+          return const SignInScreen(
+              providerConfigs: [
+                GoogleProviderConfiguration(
+                  clientId: '1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com',
+                ),
+                EmailProviderConfiguration(),
+              ]
           );
         }
 
