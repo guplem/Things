@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1090794595480",
+    "project_id": "things-7529c",
+    "storage_bucket": "things-7529c.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1090794595480:android:7d6491b07ae5eec317dced",
+        "android_client_info": {
+          "package_name": "com.TriunityStudios.things"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyATLoZnowNHXMeZr8PMYaEHz42kBo84w_Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
