@@ -29,6 +29,13 @@
             {
               "client_id": "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "1090794595480-b7fqh3l99b3batmqdlldnngk1ottgi2s.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.TriunityStudios.things"
+              }
             }
           ]
         }
