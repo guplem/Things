@@ -11,6 +11,10 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  FlutterFireUIAuth.configureProviders([
+    const EmailProviderConfiguration(),
+    const GoogleProviderConfiguration(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
+  ]);
 
   runApp(const MyApp());
 }
@@ -34,9 +38,10 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-        print("THERE");
         // User is not signed in
         if (!snapshot.hasData) {
+
+          // SignInScreen configuration - help page: https://github.com/firebase/flutterfire/blob/master/packages/flutterfire_ui/doc/auth/integrating-your-first-screen.md#next-steps
           return SignInScreen(
 
               subtitleBuilder: (context, action) {
@@ -80,13 +85,6 @@ class AuthGate extends StatelessWidget {
                   ),
                 );
               },
-
-              providerConfigs: const [
-                GoogleProviderConfiguration(
-                  clientId: '1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com',
-                ),
-                EmailProviderConfiguration(),
-              ]
 
           );
         }
