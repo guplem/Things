@@ -8,24 +8,31 @@ class CreateGroupPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     // Create a CollectionReference called groups that references the FireStore collection
     CollectionReference groups = FirebaseFirestore.instance.collection('groups');
+    CollectionReference users = FirebaseFirestore.instance.collection('users');
 
     return Scaffold(
       appBar: AppBar(),
       body: ElevatedButton(
         onPressed: () {
-          groups
-              .add({
-                'name': "Test. Group created from app",
-                'members': [FirebaseAuth.instance.currentUser!.uid /*, more users.... */]
-              })
-              .then((value) {
-                print("Group Added");
-                FlutterShortcuts.pop(context);
-              })
-              .catchError((error) => print("Failed to add group: $error"));
+          groups.add({
+            'name': "Test. Group created from app",
+            'members': [
+              FirebaseAuth.instance.currentUser!.uid /*, more users.... */
+            ]
+          }).then((value) {
+            print("Group Added");
+
+            String groupId = value.id;
+            users
+                .doc(FirebaseAuth.instance.currentUser!.uid)
+                .set({'selectedGroup': groupId})
+                .then((value) => print("User updated selecting group '${groupId}'"))
+                .catchError((error) => print("Failed to update user: $error"));
+
+            FlutterShortcuts.pop(context);
+          }).catchError((error) => print("Failed to add group: $error"));
         },
         child: const Text(
           "Create group",
