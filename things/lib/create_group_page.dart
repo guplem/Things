@@ -8,7 +8,7 @@ class CreateGroupPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    
+
     // Create a CollectionReference called groups that references the FireStore collection
     CollectionReference groups = FirebaseFirestore.instance.collection('groups');
 
