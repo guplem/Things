@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 
@@ -7,7 +8,7 @@ import 'create_group_page.dart';
 class Hub extends StatelessWidget {
   Hub({Key? key}) : super(key: key);
 
-  final Stream<QuerySnapshot> _groupsStream = FirebaseFirestore.instance.collection('groups').snapshots();
+  final Stream<QuerySnapshot> _groupsStream = FirebaseFirestore.instance.collection('groups').where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid).snapshots();
 
   @override
   Widget build(BuildContext context) {
