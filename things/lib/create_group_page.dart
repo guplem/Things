@@ -24,10 +24,11 @@ class CreateGroupPage extends StatelessWidget {
           }).then((value) {
             print("Group Added");
 
+            // TODO: Export the selection of the group into another class since it is going to be used elsewhere too
             String groupId = value.id;
             users
                 .doc(FirebaseAuth.instance.currentUser!.uid)
-                .set({'selectedGroup': groupId})
+                .set({'selectedGroup': groupId}) // TODO: Change from simply the ID to s "json" with the Id and, at least, the name (basic information)
                 .then((value) => print("User updated selecting group '${groupId}'"))
                 .catchError((error) => print("Failed to update user: $error"));
 

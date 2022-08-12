@@ -4,44 +4,50 @@ import 'package:flutter/material.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 
 import 'create_group_page.dart';
+import 'group_tasks.dart';
 
 class Hub extends StatelessWidget {
   Hub({Key? key}) : super(key: key);
 
-  final Stream<QuerySnapshot> _groupsStream = FirebaseFirestore.instance.collection('groups').where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid).snapshots();
-  final Stream<DocumentSnapshot> _userStream = FirebaseFirestore.instance.collection('users').doc("FirebaseAuth.instance.currentUser!.uid").snapshots();
+  final Stream<DocumentSnapshot> _userStream = FirebaseFirestore.instance.collection('users').doc(FirebaseAuth.instance.currentUser!.uid).snapshots();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: StreamBuilder<QuerySnapshot>(
-        stream: _groupsStream,
-        builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> groupsSnapshot) {
-          if (groupsSnapshot.hasError) {
-            return Text('Something went wrong with groups stream: ${groupsSnapshot.error}');
+      body: StreamBuilder<DocumentSnapshot>(
+        stream: _userStream,
+        builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot> userSnapshot) {
+          if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
+            print("User did not exist. Creating a new one");
+
+            FirebaseFirestore.instance
+                .collection('users')
+                .doc(FirebaseAuth.instance.currentUser!.uid)
+                .set({'selectedGroup': null })
+                .then((value) => print("User '${FirebaseAuth.instance.currentUser!.uid}' created"))
+                .catchError((error) => print("Failed to create user: $error"));
+
+            return Text('User does not exist yet');
           }
 
-          if (groupsSnapshot.connectionState == ConnectionState.waiting) {
-            return const Text("Loading groups...");
+          if (userSnapshot.connectionState == ConnectionState.waiting) {
+            return const Text("Loading users...");
           }
 
-          if (groupsSnapshot.data!.docs.isNotEmpty) {
-            return ListView(
-              children: groupsSnapshot.data!.docs.map((DocumentSnapshot document) {
-                Map<String, dynamic> data = document.data()! as Map<String, dynamic>;
-                return ListTile(
-                  title: Text(data['name'] ?? ""),
-                );
-              }).toList(),
-            );
-          } else {
-            return ElevatedButton(
-              onPressed: () {
-                FlutterShortcuts.pushPage(context, CreateGroupPage());
-              },
-              child: const Text("Create group"),
-            );
+          if (userSnapshot.hasError) {
+            print('Something went wrong with user stream: ${userSnapshot.error}');
+            return Text('Something went wrong with user stream: ${userSnapshot.error}');
           }
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text("Selected group by user: '${(userSnapshot.data!['selectedGroup'] ?? "")}'"),
+              Expanded(
+                child: GroupTasks(),
+              ),
+            ],
+          );
         },
       ),
     );
