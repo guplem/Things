@@ -15,22 +15,21 @@ class Hub extends StatelessWidget {
     return Scaffold(
       body: StreamBuilder<QuerySnapshot>(
         stream: _groupsStream,
-        builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
-          if (snapshot.hasError) {
-            return Text('Something went wrong: ' + snapshot.error.toString());
+        builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> groupsSnapshot) {
+          if (groupsSnapshot.hasError) {
+            return Text('Something went wrong: ${groupsSnapshot.error}');
           }
 
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Text("Loading...");
+          if (groupsSnapshot.connectionState == ConnectionState.waiting) {
+            return const Text("Loading...");
           }
 
-          if (snapshot.data!.docs.isNotEmpty) {
+          if (groupsSnapshot.data!.docs.isNotEmpty) {
             return ListView(
-              children: snapshot.data!.docs.map((DocumentSnapshot document) {
+              children: groupsSnapshot.data!.docs.map((DocumentSnapshot document) {
                 Map<String, dynamic> data = document.data()! as Map<String, dynamic>;
                 return ListTile(
                   title: Text(data['name'] ?? ""),
-                  subtitle: Text("Group thing"),
                 );
               }).toList(),
             );
