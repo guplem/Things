@@ -15,13 +15,13 @@ class Hub extends StatelessWidget {
       .doc(FirebaseAuth.instance.currentUser!.uid)
       .withConverter<UserFS>(
         fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
-        toFirestore: (user, _) => user.toJson(),
+        toFirestore: (dataObj, _) => dataObj.toJson(),
       )
       .snapshots();
 
   CollectionReference usersCollection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
     fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
-    toFirestore: (user, _) => user.toJson(),
+    toFirestore: (dataObj, _) => dataObj.toJson(),
   );
 
   @override
