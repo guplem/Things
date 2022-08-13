@@ -1,4 +1,6 @@
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
+// https://stackoverflow.com/a/68079031/7927429
+// The use of https://pub.dev/packages/freezed might help
 
 class UserFS {
   UserFS({
