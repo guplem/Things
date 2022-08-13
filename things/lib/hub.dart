@@ -19,6 +19,11 @@ class Hub extends StatelessWidget {
       )
       .snapshots();
 
+  CollectionReference usersCollection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
+    fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
+    toFirestore: (user, _) => user.toJson(),
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -28,12 +33,7 @@ class Hub extends StatelessWidget {
           if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
             print("User did not exist. Creating a new one");
 
-            FirebaseFirestore.instance
-                .collection('users')
-                .doc(FirebaseAuth.instance.currentUser!.uid)
-                .set({'selectedGroup': null})
-                .then((value) => print("User '${FirebaseAuth.instance.currentUser!.uid}' created"))
-                .catchError((error) => print("Failed to create user: $error"));
+            usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(UserFS(selectedGroup: ""));
 
             return Text('User does not exist yet');
           }
