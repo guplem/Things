@@ -14,7 +14,7 @@ class GroupTasks extends StatelessWidget {
       .where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid)
       .withConverter<GroupFS>(
         fromFirestore: (snapshot, _) => GroupFS.fromJson(snapshot.data()!),
-        toFirestore: (group, _) => group.toJson(),
+        toFirestore: (dataObj, _) => dataObj.toJson(),
       )
       .snapshots();
 
