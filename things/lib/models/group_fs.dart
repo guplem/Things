@@ -12,7 +12,7 @@ class GroupFS {
   GroupFS.fromJson(Map<String, Object?> json)
       : this(
           name: (json['name'] ?? "") as String,
-          members: (json['members'] ?? []) as List<String>,
+          members: ((json['members'] ?? []) as List<dynamic>).cast<String>(),
         );
 
   Map<String, Object?> toJson() {
