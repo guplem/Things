@@ -1,3 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -18,5 +21,16 @@ class UserFS with _$UserFS {
   }) = _UserFS;
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
+
+  static Stream<DocumentSnapshot<UserFS>> getStreamLoggedUserDocument() {
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .withConverter<UserFS>(
+      fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
+      toFirestore: (dataObj, _) => dataObj.toJson(),
+    )
+        .snapshots();
+  }
 
 }

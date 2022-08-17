@@ -10,14 +10,6 @@ import '../models/user_fs.dart';
 class HubPage extends StatelessWidget {
   HubPage({Key? key}) : super(key: key);
 
-  final Stream<DocumentSnapshot<UserFS>> _userStream = FirebaseFirestore.instance
-      .collection('users')
-      .doc(FirebaseAuth.instance.currentUser!.uid)
-      .withConverter<UserFS>(
-        fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
-        toFirestore: (dataObj, _) => dataObj.toJson(),
-      )
-      .snapshots();
 
   CollectionReference usersCollection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
     fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
@@ -28,7 +20,7 @@ class HubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: StreamBuilder<DocumentSnapshot<UserFS>>(
-        stream: _userStream,
+        stream: UserFS.getStreamLoggedUserDocument(),
         builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> userSnapshot) {
           if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
             print("User did not exist. Creating a new one");
