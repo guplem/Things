@@ -18,26 +18,25 @@ part 'thing_fs.g.dart';
 @freezed
 class ThingFS with _$ThingFS {
   const factory ThingFS({
+    String? id,
     required String name,
     required String description,
   }) = _ThingFS;
 
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
 
-  static Stream<QuerySnapshot<ThingFS>> getStreamThingsOfGroup(String selectedGroup) {
-    return FirebaseFirestore.instance
-        .collection('groups')
-        .doc(selectedGroup)
-        .collection('things')
-        //.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid)
-        .withConverter<ThingFS>(
+  static CollectionReference<ThingFS> collectionOf(String groupId) {
+    return FirebaseFirestore.instance.collection('groups').doc(groupId).collection("things").withConverter<ThingFS>(
           fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
           toFirestore: (dataObj, _) {
             Map<String, dynamic> json = dataObj.toJson();
             json.remove("id");
             return json;
           },
-        )
-        .snapshots();
+        );
+  }
+
+  static Stream<QuerySnapshot<ThingFS>> getStreamThingsOfGroup(String selectedGroup) {
+    return collectionOf(selectedGroup).snapshots();
   }
 }
