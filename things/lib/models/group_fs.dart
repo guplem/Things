@@ -18,26 +18,23 @@ part 'group_fs.g.dart';
 @freezed
 class GroupFS with _$GroupFS {
   const factory GroupFS({
-    required String id,
+    String? id,
     required String name,
     required List<String> members,
   }) = _GroupFS;
 
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
 
-  static CollectionReference collection = FirebaseFirestore.instance.collection('groups');
+  static CollectionReference<GroupFS> collection = FirebaseFirestore.instance.collection('groups').withConverter<GroupFS>(
+        fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
+        toFirestore: (dataObj, _) {
+          Map<String, dynamic> json = dataObj.toJson();
+          json.remove("id");
+          return json;
+        },
+      );
 
   static Stream<QuerySnapshot<GroupFS>> getStreamGroupsOfLoggedUser() {
-    return collection
-        .where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid)
-        .withConverter<GroupFS>(
-          fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!,"id": snapshot.id}),
-          toFirestore: (dataObj, _) {
-            Map<String, dynamic> json = dataObj.toJson();
-            json.remove("id");
-            return json;
-          },
-        )
-        .snapshots();
+    return collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid).snapshots();
   }
 }
