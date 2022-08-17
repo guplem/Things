@@ -9,20 +9,11 @@ import '../poy/utils/flutter_shortcuts.dart';
 class GroupView extends StatelessWidget {
   GroupView({Key? key}) : super(key: key);
 
-  final Stream<QuerySnapshot<GroupFS>> _groupsStream = FirebaseFirestore.instance
-      .collection('groups')
-      .where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid)
-      .withConverter<GroupFS>(
-        fromFirestore: (snapshot, _) => GroupFS.fromJson(snapshot.data()!),
-        toFirestore: (dataObj, _) => dataObj.toJson(),
-      )
-      .snapshots();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: StreamBuilder<QuerySnapshot<GroupFS>>(
-        stream: _groupsStream,
+        stream: GroupFS.getStreamGroupsOfLoggedUser(),
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<GroupFS>> groupsSnapshot) {
           if (groupsSnapshot.hasError) {
             return Text('Something went wrong with groups stream: ${groupsSnapshot.error}');
