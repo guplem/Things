@@ -2,12 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import 'create_group_page.dart';
-import 'models/group_fs.dart';
-import 'poy/utils/flutter_shortcuts.dart';
+import '../pages/create_group_page.dart';
+import '../models/group_fs.dart';
+import '../poy/utils/flutter_shortcuts.dart';
 
-class GroupTasks extends StatelessWidget {
-  GroupTasks({Key? key}) : super(key: key);
+class GroupView extends StatelessWidget {
+  GroupView({Key? key}) : super(key: key);
 
   final Stream<QuerySnapshot<GroupFS>> _groupsStream = FirebaseFirestore.instance
       .collection('groups')
