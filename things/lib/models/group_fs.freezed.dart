@@ -20,7 +20,7 @@ GroupFS _$GroupFSFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$GroupFS {
-  String get id => throw _privateConstructorUsedError;
+  String? get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   List<String> get members => throw _privateConstructorUsedError;
 
@@ -33,7 +33,7 @@ mixin _$GroupFS {
 abstract class $GroupFSCopyWith<$Res> {
   factory $GroupFSCopyWith(GroupFS value, $Res Function(GroupFS) then) =
       _$GroupFSCopyWithImpl<$Res>;
-  $Res call({String id, String name, List<String> members});
+  $Res call({String? id, String name, List<String> members});
 }
 
 /// @nodoc
@@ -54,7 +54,7 @@ class _$GroupFSCopyWithImpl<$Res> implements $GroupFSCopyWith<$Res> {
       id: id == freezed
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       name: name == freezed
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -73,7 +73,7 @@ abstract class _$$_GroupFSCopyWith<$Res> implements $GroupFSCopyWith<$Res> {
           _$_GroupFS value, $Res Function(_$_GroupFS) then) =
       __$$_GroupFSCopyWithImpl<$Res>;
   @override
-  $Res call({String id, String name, List<String> members});
+  $Res call({String? id, String name, List<String> members});
 }
 
 /// @nodoc
@@ -95,7 +95,7 @@ class __$$_GroupFSCopyWithImpl<$Res> extends _$GroupFSCopyWithImpl<$Res>
       id: id == freezed
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       name: name == freezed
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -112,16 +112,14 @@ class __$$_GroupFSCopyWithImpl<$Res> extends _$GroupFSCopyWithImpl<$Res>
 @JsonSerializable()
 class _$_GroupFS with DiagnosticableTreeMixin implements _GroupFS {
   const _$_GroupFS(
-      {required this.id,
-      required this.name,
-      required final List<String> members})
+      {this.id, required this.name, required final List<String> members})
       : _members = members;
 
   factory _$_GroupFS.fromJson(Map<String, dynamic> json) =>
       _$$_GroupFSFromJson(json);
 
   @override
-  final String id;
+  final String? id;
   @override
   final String name;
   final List<String> _members;
@@ -179,14 +177,14 @@ class _$_GroupFS with DiagnosticableTreeMixin implements _GroupFS {
 
 abstract class _GroupFS implements GroupFS {
   const factory _GroupFS(
-      {required final String id,
+      {final String? id,
       required final String name,
       required final List<String> members}) = _$_GroupFS;
 
   factory _GroupFS.fromJson(Map<String, dynamic> json) = _$_GroupFS.fromJson;
 
   @override
-  String get id;
+  String? get id;
   @override
   String get name;
   @override

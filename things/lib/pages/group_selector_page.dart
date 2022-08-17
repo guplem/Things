@@ -24,30 +24,29 @@ class GroupSelectorPage extends StatelessWidget {
           if (groupsSnapshot.connectionState == ConnectionState.waiting) {
             return const Text("Loading groups...");
           }
-
+          List<GroupFS> groupsFS = [];
           if (groupsSnapshot.data!.docs.isNotEmpty) {
-            List<GroupFS> groupsFS = groupsSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as GroupFS).toList();
+            groupsFS = groupsSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as GroupFS).toList();
+          }
 
-            return ListView(
-              children: groupsFS.map((GroupFS group) {
+          return ListView(
+            children: [
+              ElevatedButton(
+                onPressed: () => FlutterShortcuts.pushPage(context, CreateGroupPage()),
+                child: const Text("Create group"),
+              ),
+              ...groupsFS.map((GroupFS group) {
                 return ListTile(
                   title: Text(group.name),
                   subtitle: Text("Members: ${group.members.join(", ")}"),
                   onTap: () {
-                    UserFS.updateLoggedUser({"selectedGroup": group.id});
+                    UserFS.updateLoggedUser(UserFS(selectedGroup: group.id ?? ""));
                     FlutterShortcuts.pop(context);
                   },
                 );
-              }).toList(),
-            );
-          } else {
-            return ElevatedButton(
-              onPressed: () {
-                FlutterShortcuts.pushPage(context, CreateGroupPage());
-              },
-              child: const Text("Create group"),
-            );
-          }
+              })
+            ].toList(),
+          );
         },
       ),
     );

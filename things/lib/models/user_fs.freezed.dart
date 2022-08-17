@@ -20,6 +20,7 @@ UserFS _$UserFSFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$UserFS {
+  String? get id => throw _privateConstructorUsedError;
   String get selectedGroup => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -31,7 +32,7 @@ mixin _$UserFS {
 abstract class $UserFSCopyWith<$Res> {
   factory $UserFSCopyWith(UserFS value, $Res Function(UserFS) then) =
       _$UserFSCopyWithImpl<$Res>;
-  $Res call({String selectedGroup});
+  $Res call({String? id, String selectedGroup});
 }
 
 /// @nodoc
@@ -44,9 +45,14 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
 
   @override
   $Res call({
+    Object? id = freezed,
     Object? selectedGroup = freezed,
   }) {
     return _then(_value.copyWith(
+      id: id == freezed
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
       selectedGroup: selectedGroup == freezed
           ? _value.selectedGroup
           : selectedGroup // ignore: cast_nullable_to_non_nullable
@@ -60,7 +66,7 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
   factory _$$_UserFSCopyWith(_$_UserFS value, $Res Function(_$_UserFS) then) =
       __$$_UserFSCopyWithImpl<$Res>;
   @override
-  $Res call({String selectedGroup});
+  $Res call({String? id, String selectedGroup});
 }
 
 /// @nodoc
@@ -74,9 +80,14 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
 
   @override
   $Res call({
+    Object? id = freezed,
     Object? selectedGroup = freezed,
   }) {
     return _then(_$_UserFS(
+      id: id == freezed
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
       selectedGroup: selectedGroup == freezed
           ? _value.selectedGroup
           : selectedGroup // ignore: cast_nullable_to_non_nullable
@@ -88,17 +99,19 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
-  const _$_UserFS({required this.selectedGroup});
+  const _$_UserFS({this.id, required this.selectedGroup});
 
   factory _$_UserFS.fromJson(Map<String, dynamic> json) =>
       _$$_UserFSFromJson(json);
 
   @override
+  final String? id;
+  @override
   final String selectedGroup;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'UserFS(selectedGroup: $selectedGroup)';
+    return 'UserFS(id: $id, selectedGroup: $selectedGroup)';
   }
 
   @override
@@ -106,6 +119,7 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('type', 'UserFS'))
+      ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('selectedGroup', selectedGroup));
   }
 
@@ -114,6 +128,7 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$_UserFS &&
+            const DeepCollectionEquality().equals(other.id, id) &&
             const DeepCollectionEquality()
                 .equals(other.selectedGroup, selectedGroup));
   }
@@ -121,7 +136,9 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
-      runtimeType, const DeepCollectionEquality().hash(selectedGroup));
+      runtimeType,
+      const DeepCollectionEquality().hash(id),
+      const DeepCollectionEquality().hash(selectedGroup));
 
   @JsonKey(ignore: true)
   @override
@@ -137,10 +154,13 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
 }
 
 abstract class _UserFS implements UserFS {
-  const factory _UserFS({required final String selectedGroup}) = _$_UserFS;
+  const factory _UserFS(
+      {final String? id, required final String selectedGroup}) = _$_UserFS;
 
   factory _UserFS.fromJson(Map<String, dynamic> json) = _$_UserFS.fromJson;
 
+  @override
+  String? get id;
   @override
   String get selectedGroup;
   @override

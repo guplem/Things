@@ -18,31 +18,29 @@ part 'user_fs.g.dart';
 @freezed
 class UserFS with _$UserFS {
   const factory UserFS({
+    String? id,
     required String selectedGroup,
   }) = _UserFS;
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
 
-  static CollectionReference collection = FirebaseFirestore.instance.collection('users');
+  static CollectionReference<UserFS> collection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
+        fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
+        toFirestore: (dataObj, _) {
+          Map<String, dynamic> json = dataObj.toJson();
+          json.remove("id");
+          return json;
+        },
+      );
 
   static Stream<DocumentSnapshot<UserFS>> getStreamLoggedUserDocument() {
-    return collection
-        .doc(FirebaseAuth.instance.currentUser!.uid)
-        .withConverter<UserFS>(
-          fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
-          toFirestore: (dataObj, _) {
-            Map<String, dynamic> json = dataObj.toJson();
-            json.remove("id");
-            return json;
-          },
-        )
-        .snapshots();
+    return collection.doc(FirebaseAuth.instance.currentUser!.uid).snapshots();
   }
 
-  static Future<void> updateLoggedUser(Map<String, dynamic> options) {
+  static Future<void> updateLoggedUser(UserFS userFS) {
     return collection
-        .doc(FirebaseAuth.instance.currentUser!.uid)
-        .set(options) // TODO: Change from simply the ID to s "json" with the Id and, at least, the name (basic information)
+        .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
+        .set(userFS)
         .then((value) => print("Logged user (${FirebaseAuth.instance.currentUser!.uid}) updated."))
         .catchError((error) => print("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
   }

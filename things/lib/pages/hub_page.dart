@@ -44,9 +44,9 @@ class HubPage extends StatelessWidget {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GestureDetector(
+              OutlinedButton(
                 child: Text("Selected group by user: '${userFS.selectedGroup}'"),
-                onTap: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
+                onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
               ),
               Expanded(
                 child: ThingsList(userFS.selectedGroup),

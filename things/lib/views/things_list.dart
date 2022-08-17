@@ -11,6 +11,10 @@ class ThingsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (selectedGroup.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return StreamBuilder<QuerySnapshot<ThingFS>>(
       stream: ThingFS.getStreamThingsOfGroup(selectedGroup),
       builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<ThingFS>> thingsSnapshot) {
