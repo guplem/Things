@@ -7,6 +7,7 @@ part of 'group_fs.dart';
 // **************************************************************************
 
 _$_GroupFS _$$_GroupFSFromJson(Map<String, dynamic> json) => _$_GroupFS(
+      id: json['id'] as String,
       name: json['name'] as String,
       members:
           (json['members'] as List<dynamic>).map((e) => e as String).toList(),
@@ -14,6 +15,7 @@ _$_GroupFS _$$_GroupFSFromJson(Map<String, dynamic> json) => _$_GroupFS(
 
 Map<String, dynamic> _$$_GroupFSToJson(_$_GroupFS instance) =>
     <String, dynamic>{
+      'id': instance.id,
       'name': instance.name,
       'members': instance.members,
     };

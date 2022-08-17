@@ -1,17 +1,19 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:things/models/user_fs.dart';
 
-import '../pages/create_group_page.dart';
+import 'create_group_page.dart';
 import '../models/group_fs.dart';
 import '../poy/utils/flutter_shortcuts.dart';
 
-class GroupView extends StatelessWidget {
-  GroupView({Key? key}) : super(key: key);
+class GroupSelectorPage extends StatelessWidget {
+  GroupSelectorPage({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(title: Text("Select a group")),
       body: StreamBuilder<QuerySnapshot<GroupFS>>(
         stream: GroupFS.getStreamGroupsOfLoggedUser(),
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<GroupFS>> groupsSnapshot) {
@@ -30,7 +32,11 @@ class GroupView extends StatelessWidget {
               children: groupsFS.map((GroupFS group) {
                 return ListTile(
                   title: Text(group.name),
-                  subtitle: Text("Members: ${ group.members.join(", ") }"),
+                  subtitle: Text("Members: ${group.members.join(", ")}"),
+                  onTap: () {
+                    UserFS.updateLoggedUser({"selectedGroup": group.id});
+                    //FlutterShortcuts.pop(context);
+                  },
                 );
               }).toList(),
             );
