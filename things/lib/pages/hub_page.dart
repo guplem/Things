@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 
 import 'create_group_page.dart';
-import 'group_tasks.dart';
-import 'models/user_fs.dart';
+import '../views/group_view.dart';
+import '../models/user_fs.dart';
 
-class Hub extends StatelessWidget {
-  Hub({Key? key}) : super(key: key);
+class HubPage extends StatelessWidget {
+  HubPage({Key? key}) : super(key: key);
 
   final Stream<DocumentSnapshot<UserFS>> _userStream = FirebaseFirestore.instance
       .collection('users')
@@ -54,7 +54,7 @@ class Hub extends StatelessWidget {
             children: [
               Text("Selected group by user: '${userFS.selectedGroup}'"),
               Expanded(
-                child: GroupTasks(),
+                child: GroupView(),
               ),
             ],
           );

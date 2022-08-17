@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:things/hub.dart';
+import 'package:things/pages/hub_page.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'firebase_options.dart';
 
@@ -91,7 +91,7 @@ class AuthGate extends StatelessWidget {
         }
 
         // Access the application if authenticated
-        return Hub();
+        return HubPage();
       },
     );
   }
