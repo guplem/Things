@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 
 import 'create_group_page.dart';
-import '../views/group_view.dart';
+import 'group_selector_page.dart';
 import '../models/user_fs.dart';
 
 class HubPage extends StatelessWidget {
@@ -22,16 +22,17 @@ class HubPage extends StatelessWidget {
       body: StreamBuilder<DocumentSnapshot<UserFS>>(
         stream: UserFS.getStreamLoggedUserDocument(),
         builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> userSnapshot) {
+
+          if (userSnapshot.connectionState == ConnectionState.waiting) {
+            return const Text("Loading users...");
+          }
+
           if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
             print("User did not exist. Creating a new one");
 
             usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(UserFS(selectedGroup: ""));
 
             return Text('User does not exist yet');
-          }
-
-          if (userSnapshot.connectionState == ConnectionState.waiting) {
-            return const Text("Loading users...");
           }
 
           if (userSnapshot.hasError) {
@@ -46,7 +47,7 @@ class HubPage extends StatelessWidget {
             children: [
               Text("Selected group by user: '${userFS.selectedGroup}'"),
               Expanded(
-                child: GroupView(),
+                child: GroupSelectorPage(),
               ),
             ],
           );
