@@ -10,11 +10,10 @@ import '../models/user_fs.dart';
 class HubPage extends StatelessWidget {
   HubPage({Key? key}) : super(key: key);
 
-
   CollectionReference usersCollection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
-    fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
-    toFirestore: (dataObj, _) => dataObj.toJson(),
-  );
+        fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
+        toFirestore: (dataObj, _) => dataObj.toJson(),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +21,6 @@ class HubPage extends StatelessWidget {
       body: StreamBuilder<DocumentSnapshot<UserFS>>(
         stream: UserFS.getStreamLoggedUserDocument(),
         builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> userSnapshot) {
-
           if (userSnapshot.connectionState == ConnectionState.waiting) {
             return const Text("Loading users...");
           }
@@ -45,10 +43,13 @@ class HubPage extends StatelessWidget {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text("Selected group by user: '${userFS.selectedGroup}'"),
-              Expanded(
-                child: GroupSelectorPage(),
+              GestureDetector(
+                child: Text("Selected group by user: '${userFS.selectedGroup}'"),
+                onTap: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
               ),
+              // Expanded(
+              //   child: GroupSelectorPage(),
+              // ),
             ],
           );
         },

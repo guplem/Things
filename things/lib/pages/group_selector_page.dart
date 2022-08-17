@@ -35,7 +35,7 @@ class GroupSelectorPage extends StatelessWidget {
                   subtitle: Text("Members: ${group.members.join(", ")}"),
                   onTap: () {
                     UserFS.updateLoggedUser({"selectedGroup": group.id});
-                    //FlutterShortcuts.pop(context);
+                    FlutterShortcuts.pop(context);
                   },
                 );
               }).toList(),
