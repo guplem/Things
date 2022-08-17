@@ -20,6 +20,7 @@ ThingFS _$ThingFSFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$ThingFS {
+  String? get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String get description => throw _privateConstructorUsedError;
 
@@ -32,7 +33,7 @@ mixin _$ThingFS {
 abstract class $ThingFSCopyWith<$Res> {
   factory $ThingFSCopyWith(ThingFS value, $Res Function(ThingFS) then) =
       _$ThingFSCopyWithImpl<$Res>;
-  $Res call({String name, String description});
+  $Res call({String? id, String name, String description});
 }
 
 /// @nodoc
@@ -45,10 +46,15 @@ class _$ThingFSCopyWithImpl<$Res> implements $ThingFSCopyWith<$Res> {
 
   @override
   $Res call({
+    Object? id = freezed,
     Object? name = freezed,
     Object? description = freezed,
   }) {
     return _then(_value.copyWith(
+      id: id == freezed
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
       name: name == freezed
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -67,7 +73,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
           _$_ThingFS value, $Res Function(_$_ThingFS) then) =
       __$$_ThingFSCopyWithImpl<$Res>;
   @override
-  $Res call({String name, String description});
+  $Res call({String? id, String name, String description});
 }
 
 /// @nodoc
@@ -81,10 +87,15 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
 
   @override
   $Res call({
+    Object? id = freezed,
     Object? name = freezed,
     Object? description = freezed,
   }) {
     return _then(_$_ThingFS(
+      id: id == freezed
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
       name: name == freezed
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -100,11 +111,13 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
-  const _$_ThingFS({required this.name, required this.description});
+  const _$_ThingFS({this.id, required this.name, required this.description});
 
   factory _$_ThingFS.fromJson(Map<String, dynamic> json) =>
       _$$_ThingFSFromJson(json);
 
+  @override
+  final String? id;
   @override
   final String name;
   @override
@@ -112,7 +125,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'ThingFS(name: $name, description: $description)';
+    return 'ThingFS(id: $id, name: $name, description: $description)';
   }
 
   @override
@@ -120,6 +133,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('type', 'ThingFS'))
+      ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('name', name))
       ..add(DiagnosticsProperty('description', description));
   }
@@ -129,6 +143,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$_ThingFS &&
+            const DeepCollectionEquality().equals(other.id, id) &&
             const DeepCollectionEquality().equals(other.name, name) &&
             const DeepCollectionEquality()
                 .equals(other.description, description));
@@ -138,6 +153,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
   @override
   int get hashCode => Object.hash(
       runtimeType,
+      const DeepCollectionEquality().hash(id),
       const DeepCollectionEquality().hash(name),
       const DeepCollectionEquality().hash(description));
 
@@ -156,11 +172,14 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
 
 abstract class _ThingFS implements ThingFS {
   const factory _ThingFS(
-      {required final String name,
+      {final String? id,
+      required final String name,
       required final String description}) = _$_ThingFS;
 
   factory _ThingFS.fromJson(Map<String, dynamic> json) = _$_ThingFS.fromJson;
 
+  @override
+  String? get id;
   @override
   String get name;
   @override

@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:things/models/thing_fs.dart';
+import 'package:things/pages/create_thing_page.dart';
+import 'package:things/poy/utils/flutter_shortcuts.dart';
 
 class ThingsList extends StatelessWidget {
   const ThingsList(this.selectedGroup, {Key? key}) : super(key: key);
@@ -27,7 +29,7 @@ class ThingsList extends StatelessWidget {
 
         return ListView(
           children: [
-            ElevatedButton(onPressed: () => {}, child: const Text("Create new thing")),
+            ElevatedButton(onPressed: () => FlutterShortcuts.pushPage(context, CreateThingPage(selectedGroup)), child: const Text("Create new thing")),
             ...thingsFS.map((ThingFS thing) => ListTile(title: Text(thing.name), subtitle: Text(thing.description))).toList()
           ],
         );
