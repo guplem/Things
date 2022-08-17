@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/views/things_list.dart';
 
 import 'create_group_page.dart';
 import 'group_selector_page.dart';
@@ -47,9 +48,9 @@ class HubPage extends StatelessWidget {
                 child: Text("Selected group by user: '${userFS.selectedGroup}'"),
                 onTap: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
               ),
-              // Expanded(
-              //   child: GroupSelectorPage(),
-              // ),
+              Expanded(
+                child: ThingsList(userFS.selectedGroup),
+              ),
             ],
           );
         },
