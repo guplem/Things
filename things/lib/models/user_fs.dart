@@ -1,22 +1,22 @@
+// https://pub.dev/packages/freezed
+// MANDATORY IMPORTS
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:flutter/foundation.dart';
+// REQUIRED PARTS (rename each line)
+part 'user_fs.freezed.dart';
+part 'user_fs.g.dart';
+// TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build
+
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
-// The use of https://pub.dev/packages/freezed might help
 
-class UserFS {
-  UserFS({
-    required this.selectedGroup,
-  });
+@freezed
+class UserFS with _$UserFS {
 
-  final String selectedGroup;
+  const factory UserFS({
+    required String selectedGroup,
+  }) = _UserFS;
 
-  UserFS.fromJson(Map<String, Object?> json)
-      : this(
-          selectedGroup: (json['selectedGroup'] ?? "") as String,
-        );
+  factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
 
-  Map<String, Object?> toJson() {
-    return {
-      'selectedGroup': selectedGroup,
-    };
-  }
 }

@@ -1,26 +1,23 @@
+// https://pub.dev/packages/freezed
+// MANDATORY IMPORTS
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:flutter/foundation.dart';
+// REQUIRED PARTS (rename each line)
+part 'group_fs.freezed.dart';
+part 'group_fs.g.dart';
+// TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build
+
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
-// The use of https://pub.dev/packages/freezed might help
 
-class GroupFS {
-  GroupFS({
-    required this.name,
-    required this.members,
-  });
+@freezed
+class GroupFS with _$GroupFS {
 
-  final String name;
-  final List<String> members;
+  const factory GroupFS({
+    required String name,
+    required List<String> members,
+  }) = _GroupFS;
 
-  GroupFS.fromJson(Map<String, Object?> json)
-      : this(
-          name: (json['name'] ?? "") as String,
-          members: ((json['members'] ?? []) as List<dynamic>).cast<String>(),
-        );
+  factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
 
-  Map<String, Object?> toJson() {
-    return {
-      'name': name,
-      'members': members,
-    };
-  }
 }
