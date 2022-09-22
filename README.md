@@ -1,2 +1,2 @@
-# Time Manager
-Let's manage your time so you don't have to
+# Things (Time Manager)
+Let's manage your things so you don't have to.
