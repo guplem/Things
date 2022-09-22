@@ -5,6 +5,7 @@ import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/views/things_list.dart';
 
 import 'create_group_page.dart';
+import 'create_thing_page.dart';
 import 'group_selector_page.dart';
 import '../models/user_fs.dart';
 
@@ -18,43 +19,58 @@ class HubPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<UserFS>>(
+      stream: UserFS.getStreamLoggedUserDocument(),
+      builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> userSnapshot) {
+        if (userSnapshot.connectionState == ConnectionState.waiting) {
+          return getHubScaffold(context, null, const Text("Loading users..."));
+        }
+
+        if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
+          print("User did not exist. Creating a new one");
+
+          usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(UserFS(selectedGroup: ""));
+
+          return getHubScaffold(context, null, const Text('User does not exist yet'));
+        }
+
+        if (userSnapshot.hasError) {
+          print('Something went wrong with user stream: ${userSnapshot.error}');
+          return getHubScaffold(context, null, Text('Something went wrong with user stream: ${userSnapshot.error}'));
+        }
+
+        UserFS userFS = userSnapshot.data!.data()!;
+
+        return getHubScaffold(
+            context,
+            userFS.selectedGroup,
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                OutlinedButton(
+                  child: Text("Selected group by user: '${userFS.selectedGroup}'"),
+                  onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
+                ),
+                Expanded(
+                  child: ThingsList(userFS.selectedGroup),
+                ),
+              ],
+            ));
+      },
+    );
+  }
+
+  getHubScaffold(context, selectedGroup, body) {
     return Scaffold(
-      body: StreamBuilder<DocumentSnapshot<UserFS>>(
-        stream: UserFS.getStreamLoggedUserDocument(),
-        builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> userSnapshot) {
-          if (userSnapshot.connectionState == ConnectionState.waiting) {
-            return const Text("Loading users...");
-          }
-
-          if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
-            print("User did not exist. Creating a new one");
-
-            usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(UserFS(selectedGroup: ""));
-
-            return Text('User does not exist yet');
-          }
-
-          if (userSnapshot.hasError) {
-            print('Something went wrong with user stream: ${userSnapshot.error}');
-            return Text('Something went wrong with user stream: ${userSnapshot.error}');
-          }
-
-          UserFS userFS = userSnapshot.data!.data()!;
-
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              OutlinedButton(
-                child: Text("Selected group by user: '${userFS.selectedGroup}'"),
-                onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
-              ),
-              Expanded(
-                child: ThingsList(userFS.selectedGroup),
-              ),
-            ],
-          );
-        },
-      ),
+      floatingActionButton: selectedGroup == null
+          ? const SizedBox.shrink()
+          : FloatingActionButton.extended(
+              onPressed: () => FlutterShortcuts.pushPage(context, CreateThingPage(selectedGroup)),
+              tooltip: "New thing",
+              label: const Text("New thing"),
+              icon: const Icon(Icons.add),
+            ),
+      body: body,
     );
   }
 }
