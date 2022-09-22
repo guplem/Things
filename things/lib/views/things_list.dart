@@ -34,7 +34,10 @@ class ThingsList extends StatelessWidget {
         return ListView(
           children: [
             ElevatedButton(onPressed: () => FlutterShortcuts.pushPage(context, CreateThingPage(selectedGroup)), child: const Text("Create new thing")),
-            ...thingsFS.map((ThingFS thing) => ListTile(title: Text(thing.name), subtitle: Text(thing.description))).toList()
+            ...ListTile.divideTiles(
+              context: context,
+              tiles: thingsFS.map((ThingFS thing) => ListTile(title: Text(thing.name), subtitle: Text(thing.description))).toList(),
+            ).toList(),
           ],
         );
       },
