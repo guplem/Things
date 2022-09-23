@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/views/things_list.dart';
 
@@ -53,7 +54,9 @@ class HubPage extends StatelessWidget {
                   onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
                 ),
                 Expanded(
-                  child: ThingsList(userFS.selectedGroup),
+                  child: CenterColumnDynamicPadding(
+                    child: ThingsList(userFS.selectedGroup),
+                  ),
                 ),
               ],
             ));
