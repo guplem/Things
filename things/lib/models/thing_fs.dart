@@ -58,6 +58,15 @@ class thingDefaults {
   static const Duration durationMin = Duration(minutes: 0);
   static const Duration durationMax = Duration(minutes: 5);
 
+  static getIdOrDefault(thing) => thing.id ?? null;
+  static getNameOrDefault(thing) => thing.name ?? thingDefaults.name;
+  static getDescriptionOrDefault(thing) => thing.description ?? thingDefaults.description;
+  static getCompletedOrDefault(thing) => thing.completed ?? thingDefaults.completed;
+  static getPriorityOrDefault(thing) => thing.priority ?? thingDefaults.priority;
+  static getLastRejectionOrDefault(thing) => thing.lastRejection ?? thingDefaults.lastRejection;
+  static getDurationMinOrDefault(thing) => thing.durationMin ?? thingDefaults.durationMin;
+  static getDurationMaxOrDefault(thing) => thing.durationMax ?? thingDefaults.durationMax;
+
   static getDefaultThing() {
     return const ThingFS(
       name: thingDefaults.name,
