@@ -6,12 +6,16 @@ import 'package:things/models/user_fs.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 
 class CreateThingPage extends StatelessWidget {
-  const CreateThingPage(this.selectedGroup, {Key? key}) : super(key: key);
+  const CreateThingPage({required this.selectedGroup, this.thingOriginal, Key? key}) : super(key: key);
 
   final String selectedGroup;
+  final ThingFS? thingOriginal;
 
   @override
   Widget build(BuildContext context) {
+
+    ThingFS thingEdited = thingOriginal ?? ThingFS(name: "", description: "");
+
     return Scaffold(
       appBar: AppBar(),
       body: ElevatedButton(
