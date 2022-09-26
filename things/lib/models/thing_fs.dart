@@ -50,8 +50,8 @@ class thingDefaults {
   // Whenever a "..._DB" exists at the end of the name, indicates that that is the value to store, by default, in the database, not to use in flutter
   // But the flutter default value can be stored in the database if no field ended in _DB exists for it
 
-  static const String name = 'Default name'; // TODO: set to empty string
-  static const String description = 'Default description'; //TODO: set to empty string
+  static const String name = '';
+  static const String description = '';
   static const bool completed = false;
   static const double priority = 1;
   static const DateTime? lastRejection = null;
