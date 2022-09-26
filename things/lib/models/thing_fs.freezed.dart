@@ -21,8 +21,13 @@ ThingFS _$ThingFSFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$ThingFS {
   String? get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  String get description => throw _privateConstructorUsedError;
+  String? get name => throw _privateConstructorUsedError;
+  String? get description => throw _privateConstructorUsedError;
+  bool? get completed => throw _privateConstructorUsedError;
+  double? get priority => throw _privateConstructorUsedError;
+  DateTime? get lastRejection => throw _privateConstructorUsedError;
+  Duration? get durationMin => throw _privateConstructorUsedError;
+  Duration? get durationMax => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -33,7 +38,15 @@ mixin _$ThingFS {
 abstract class $ThingFSCopyWith<$Res> {
   factory $ThingFSCopyWith(ThingFS value, $Res Function(ThingFS) then) =
       _$ThingFSCopyWithImpl<$Res>;
-  $Res call({String? id, String name, String description});
+  $Res call(
+      {String? id,
+      String? name,
+      String? description,
+      bool? completed,
+      double? priority,
+      DateTime? lastRejection,
+      Duration? durationMin,
+      Duration? durationMax});
 }
 
 /// @nodoc
@@ -49,6 +62,11 @@ class _$ThingFSCopyWithImpl<$Res> implements $ThingFSCopyWith<$Res> {
     Object? id = freezed,
     Object? name = freezed,
     Object? description = freezed,
+    Object? completed = freezed,
+    Object? priority = freezed,
+    Object? lastRejection = freezed,
+    Object? durationMin = freezed,
+    Object? durationMax = freezed,
   }) {
     return _then(_value.copyWith(
       id: id == freezed
@@ -58,11 +76,31 @@ class _$ThingFSCopyWithImpl<$Res> implements $ThingFSCopyWith<$Res> {
       name: name == freezed
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       description: description == freezed
           ? _value.description
           : description // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
+      completed: completed == freezed
+          ? _value.completed
+          : completed // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      priority: priority == freezed
+          ? _value.priority
+          : priority // ignore: cast_nullable_to_non_nullable
+              as double?,
+      lastRejection: lastRejection == freezed
+          ? _value.lastRejection
+          : lastRejection // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      durationMin: durationMin == freezed
+          ? _value.durationMin
+          : durationMin // ignore: cast_nullable_to_non_nullable
+              as Duration?,
+      durationMax: durationMax == freezed
+          ? _value.durationMax
+          : durationMax // ignore: cast_nullable_to_non_nullable
+              as Duration?,
     ));
   }
 }
@@ -73,7 +111,15 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
           _$_ThingFS value, $Res Function(_$_ThingFS) then) =
       __$$_ThingFSCopyWithImpl<$Res>;
   @override
-  $Res call({String? id, String name, String description});
+  $Res call(
+      {String? id,
+      String? name,
+      String? description,
+      bool? completed,
+      double? priority,
+      DateTime? lastRejection,
+      Duration? durationMin,
+      Duration? durationMax});
 }
 
 /// @nodoc
@@ -90,6 +136,11 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
     Object? id = freezed,
     Object? name = freezed,
     Object? description = freezed,
+    Object? completed = freezed,
+    Object? priority = freezed,
+    Object? lastRejection = freezed,
+    Object? durationMin = freezed,
+    Object? durationMax = freezed,
   }) {
     return _then(_$_ThingFS(
       id: id == freezed
@@ -99,11 +150,31 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
       name: name == freezed
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       description: description == freezed
           ? _value.description
           : description // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
+      completed: completed == freezed
+          ? _value.completed
+          : completed // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      priority: priority == freezed
+          ? _value.priority
+          : priority // ignore: cast_nullable_to_non_nullable
+              as double?,
+      lastRejection: lastRejection == freezed
+          ? _value.lastRejection
+          : lastRejection // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      durationMin: durationMin == freezed
+          ? _value.durationMin
+          : durationMin // ignore: cast_nullable_to_non_nullable
+              as Duration?,
+      durationMax: durationMax == freezed
+          ? _value.durationMax
+          : durationMax // ignore: cast_nullable_to_non_nullable
+              as Duration?,
     ));
   }
 }
@@ -111,7 +182,15 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
-  const _$_ThingFS({this.id, required this.name, required this.description});
+  const _$_ThingFS(
+      {this.id,
+      this.name,
+      this.description,
+      this.completed,
+      this.priority,
+      this.lastRejection,
+      this.durationMin,
+      this.durationMax});
 
   factory _$_ThingFS.fromJson(Map<String, dynamic> json) =>
       _$$_ThingFSFromJson(json);
@@ -119,13 +198,23 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
   @override
   final String? id;
   @override
-  final String name;
+  final String? name;
   @override
-  final String description;
+  final String? description;
+  @override
+  final bool? completed;
+  @override
+  final double? priority;
+  @override
+  final DateTime? lastRejection;
+  @override
+  final Duration? durationMin;
+  @override
+  final Duration? durationMax;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'ThingFS(id: $id, name: $name, description: $description)';
+    return 'ThingFS(id: $id, name: $name, description: $description, completed: $completed, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax)';
   }
 
   @override
@@ -135,7 +224,12 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
       ..add(DiagnosticsProperty('type', 'ThingFS'))
       ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('name', name))
-      ..add(DiagnosticsProperty('description', description));
+      ..add(DiagnosticsProperty('description', description))
+      ..add(DiagnosticsProperty('completed', completed))
+      ..add(DiagnosticsProperty('priority', priority))
+      ..add(DiagnosticsProperty('lastRejection', lastRejection))
+      ..add(DiagnosticsProperty('durationMin', durationMin))
+      ..add(DiagnosticsProperty('durationMax', durationMax));
   }
 
   @override
@@ -146,7 +240,15 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
             const DeepCollectionEquality().equals(other.id, id) &&
             const DeepCollectionEquality().equals(other.name, name) &&
             const DeepCollectionEquality()
-                .equals(other.description, description));
+                .equals(other.description, description) &&
+            const DeepCollectionEquality().equals(other.completed, completed) &&
+            const DeepCollectionEquality().equals(other.priority, priority) &&
+            const DeepCollectionEquality()
+                .equals(other.lastRejection, lastRejection) &&
+            const DeepCollectionEquality()
+                .equals(other.durationMin, durationMin) &&
+            const DeepCollectionEquality()
+                .equals(other.durationMax, durationMax));
   }
 
   @JsonKey(ignore: true)
@@ -155,7 +257,12 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
       runtimeType,
       const DeepCollectionEquality().hash(id),
       const DeepCollectionEquality().hash(name),
-      const DeepCollectionEquality().hash(description));
+      const DeepCollectionEquality().hash(description),
+      const DeepCollectionEquality().hash(completed),
+      const DeepCollectionEquality().hash(priority),
+      const DeepCollectionEquality().hash(lastRejection),
+      const DeepCollectionEquality().hash(durationMin),
+      const DeepCollectionEquality().hash(durationMax));
 
   @JsonKey(ignore: true)
   @override
@@ -173,17 +280,32 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
 abstract class _ThingFS implements ThingFS {
   const factory _ThingFS(
       {final String? id,
-      required final String name,
-      required final String description}) = _$_ThingFS;
+      final String? name,
+      final String? description,
+      final bool? completed,
+      final double? priority,
+      final DateTime? lastRejection,
+      final Duration? durationMin,
+      final Duration? durationMax}) = _$_ThingFS;
 
   factory _ThingFS.fromJson(Map<String, dynamic> json) = _$_ThingFS.fromJson;
 
   @override
   String? get id;
   @override
-  String get name;
+  String? get name;
   @override
-  String get description;
+  String? get description;
+  @override
+  bool? get completed;
+  @override
+  double? get priority;
+  @override
+  DateTime? get lastRejection;
+  @override
+  Duration? get durationMin;
+  @override
+  Duration? get durationMax;
   @override
   @JsonKey(ignore: true)
   _$$_ThingFSCopyWith<_$_ThingFS> get copyWith =>
