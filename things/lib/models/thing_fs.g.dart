@@ -8,8 +8,19 @@ part of 'thing_fs.dart';
 
 _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
       id: json['id'] as String?,
-      name: json['name'] as String,
-      description: json['description'] as String,
+      name: json['name'] as String?,
+      description: json['description'] as String?,
+      completed: json['completed'] as bool?,
+      priority: (json['priority'] as num?)?.toDouble(),
+      lastRejection: json['lastRejection'] == null
+          ? null
+          : DateTime.parse(json['lastRejection'] as String),
+      durationMin: json['durationMin'] == null
+          ? null
+          : Duration(microseconds: json['durationMin'] as int),
+      durationMax: json['durationMax'] == null
+          ? null
+          : Duration(microseconds: json['durationMax'] as int),
     );
 
 Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
@@ -17,4 +28,9 @@ Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
       'id': instance.id,
       'name': instance.name,
       'description': instance.description,
+      'completed': instance.completed,
+      'priority': instance.priority,
+      'lastRejection': instance.lastRejection?.toIso8601String(),
+      'durationMin': instance.durationMin?.inMicroseconds,
+      'durationMax': instance.durationMax?.inMicroseconds,
     };

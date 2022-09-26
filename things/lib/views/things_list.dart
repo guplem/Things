@@ -34,7 +34,7 @@ class ThingsList extends StatelessWidget {
         return ListView(
           children: ListTile.divideTiles(
             context: context,
-            tiles: thingsFS.map((ThingFS thing) => ListTile(title: Text(thing.name), subtitle: Text(thing.description))).toList(),
+            tiles: thingsFS.map((ThingFS thing) => ListTile(title: Text(thing.name?? ""), subtitle: Text(thing.description?? ""))).toList(),
           ).toList(),
         );
       },

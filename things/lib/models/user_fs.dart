@@ -11,7 +11,7 @@ part 'user_fs.freezed.dart';
 
 part 'user_fs.g.dart';
 
-// TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build
+// TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
 
