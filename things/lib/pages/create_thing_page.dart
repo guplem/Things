@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/TextFormFieldCustom.dart';
 
 class CreateThingPage extends StatefulWidget {
@@ -27,9 +28,10 @@ class _CreateThingPageState extends State<CreateThingPage> {
   void initState() {
     isTaskCreation = widget.thingOriginal == null;
     originalThing = isTaskCreation ? thingDefaults.getDefaultThing() : widget.thingOriginal!;
-    _nameController.addListener(() => setState(() {}));
+    _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = thingDefaults.getNameOrDefault(originalThing);
     _descriptionController.text = thingDefaults.getDescriptionOrDefault(originalThing);
+    _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     priority = thingDefaults.getPriorityOrDefault(originalThing);
     durationMin = thingDefaults.getDurationMinOrDefault(originalThing);
     durationMax = thingDefaults.getDurationMaxOrDefault(originalThing);
@@ -44,7 +46,7 @@ class _CreateThingPageState extends State<CreateThingPage> {
         title: Text((!isTaskCreation) ? "Thing Details" : "Create a new Thing"),
       ),
       floatingActionButton: Visibility(
-        visible: _nameController.text.isNotEmpty,
+        visible: _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty,
         child: FloatingActionButton.extended(
           onPressed: () => _saveTask(),
           tooltip: 'Save the task',
@@ -56,13 +58,13 @@ class _CreateThingPageState extends State<CreateThingPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            // const SizedBox(height: CustomTheme.standardSeparation * 2),
+            const SizedBox(height: CustomTheme.cardPaddingBetweenCards * 2),
             // Padding(
             //   padding: CustomTheme.standardHorizontalPadding,
             //   child: BigTitle(widget.task?.name ?? "Create a new task"),
             // ),
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
-            // const SizedBox(height: CustomTheme.standardSeparation / 2),
+             const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             // const SizedBox(height: CustomTheme.standardSeparation / 2),
             // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),

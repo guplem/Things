@@ -7,10 +7,12 @@ class CustomTheme {
 
   //static BorderRadius borderRadius = BorderRadius.circular(12);
 
-  // Especially used for padding a whole page or elements inside elements (like cards in a scaffold)
+  // Especially used for padding a whole page or elements inside elements (like cards in a full-page scaffold)
   static const EdgeInsets standardHorizontalPadding = EdgeInsets.symmetric(horizontal: 15);
+  //static const double standardSeparation = 15; // Vertical (usually) and horizontal (some times)
+  static const EdgeInsets cardInnerPadding = const EdgeInsets.symmetric(horizontal: 16, vertical: 20);
+  static const double cardPaddingBetweenCards = 8;
 
-  static const double standardSeparation = 15; // Vertical (usually) and horizontal (some times)
 
   static ThemeData get theme => ThemeData(useMaterial3: true);
 
