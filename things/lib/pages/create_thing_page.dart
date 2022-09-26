@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/models/thing_fs.dart';
+import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/widgets/TextFormFieldCustom.dart';
 
@@ -52,37 +53,39 @@ class _CreateThingPageState extends State<CreateThingPage> {
           ),
         ),
       ),
-      body: ListView(
-        children: [
-          // const SizedBox(height: CustomTheme.standardSeparation * 2),
-          // Padding(
-          //   padding: CustomTheme.standardHorizontalPadding,
-          //   child: BigTitle(widget.task?.name ?? "Create a new task"),
-          // ),
-          TextFormFieldCustom(controller: _nameController, label: 'Name'),
-          // const SizedBox(height: CustomTheme.standardSeparation / 2),
-          TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-          // const SizedBox(height: CustomTheme.standardSeparation / 2),
-          // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
-          // const SizedBox(height: CustomTheme.standardSeparation / 2),
-          // TaskDurationConfiguration(
-          //     initialValueMin: durationMin,
-          //     initialValueMax: durationMax,
-          //     onSave: (min, max) => setState(() {
-          //       durationMin = min;
-          //       durationMax = max;
-          //       print("Setting state of page details with $min and $max");
-          //     })),
-          // const SizedBox(height: CustomTheme.standardSeparation / 2),
-          // TaskParticipantsConfiguration(
-          //     taskParticipants: widget.participants, // participations.map((e) => e.userData).toSet(),
-          //     onSave: (newParticipants) => setState(() {
-          //       widget.participants = newParticipants
-          //           .map((e) => TaskParticipation(accepted: false, task: widget.task.id, user: e.user))
-          //           .toSet(); //newParticipants.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
-          //     })),
-          // const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
-        ],
+      body: CenterColumnDynamicPadding(
+        child: ListView(
+          children: [
+            // const SizedBox(height: CustomTheme.standardSeparation * 2),
+            // Padding(
+            //   padding: CustomTheme.standardHorizontalPadding,
+            //   child: BigTitle(widget.task?.name ?? "Create a new task"),
+            // ),
+            TextFormFieldCustom(controller: _nameController, label: 'Name'),
+            // const SizedBox(height: CustomTheme.standardSeparation / 2),
+            TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
+            // const SizedBox(height: CustomTheme.standardSeparation / 2),
+            // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+            // const SizedBox(height: CustomTheme.standardSeparation / 2),
+            // TaskDurationConfiguration(
+            //     initialValueMin: durationMin,
+            //     initialValueMax: durationMax,
+            //     onSave: (min, max) => setState(() {
+            //       durationMin = min;
+            //       durationMax = max;
+            //       print("Setting state of page details with $min and $max");
+            //     })),
+            // const SizedBox(height: CustomTheme.standardSeparation / 2),
+            // TaskParticipantsConfiguration(
+            //     taskParticipants: widget.participants, // participations.map((e) => e.userData).toSet(),
+            //     onSave: (newParticipants) => setState(() {
+            //       widget.participants = newParticipants
+            //           .map((e) => TaskParticipation(accepted: false, task: widget.task.id, user: e.user))
+            //           .toSet(); //newParticipants.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
+            //     })),
+            // const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
+          ],
+        ),
       ),
     );
   }
