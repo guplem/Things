@@ -48,16 +48,16 @@ class ThingFS with _$ThingFS {
   static Future<ThingFS?> save({required ThingFS thing, required String groupId}) async {
     if (thing.id == null) {
       // If it is a new thing
-      ThingFS.collectionOf(groupId: groupId).add(thing).then((value) {
+      ThingFS.collectionOf(groupId: groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) {
         print("Thing Added. ID: ${thing.id}");
         return value;
-      }).catchError((error) => print("Failed to add thing: $error"));
+      });
     } else {
       // If it is an already existing thing
-      ThingFS.collectionOf(groupId: groupId).doc(thing.id).set(thing).then((value) {
+      ThingFS.collectionOf(groupId: groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((value) {
         print("Thing Set. ID: ${thing.id}");
         return value;
-      }).catchError((error) => print("Failed to set thing: $error"));
+      });
     }
     return null;
   }
@@ -73,12 +73,19 @@ class thingDefaults {
   static const Duration durationMax = Duration(minutes: 5);
 
   static getIdOrDefault(thing) => thing.id ?? null;
+
   static getNameOrDefault(thing) => thing.name ?? thingDefaults.name;
+
   static getDescriptionOrDefault(thing) => thing.description ?? thingDefaults.description;
+
   static getCompletedOrDefault(thing) => thing.completed ?? thingDefaults.completed;
+
   static getPriorityOrDefault(thing) => thing.priority ?? thingDefaults.priority;
+
   static getLastRejectionOrDefault(thing) => thing.lastRejection ?? thingDefaults.lastRejection;
+
   static getDurationMinOrDefault(thing) => thing.durationMin ?? thingDefaults.durationMin;
+
   static getDurationMaxOrDefault(thing) => thing.durationMax ?? thingDefaults.durationMax;
 
   static getDefaultThing() {

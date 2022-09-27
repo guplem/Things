@@ -30,8 +30,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     originalThing = isTaskCreation ? thingDefaults.getDefaultThing() : widget.thingOriginal!;
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = thingDefaults.getNameOrDefault(originalThing);
-    _descriptionController.text = thingDefaults.getDescriptionOrDefault(originalThing);
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
+    _descriptionController.text = thingDefaults.getDescriptionOrDefault(originalThing);
     priority = thingDefaults.getPriorityOrDefault(originalThing);
     durationMin = thingDefaults.getDurationMinOrDefault(originalThing);
     durationMax = thingDefaults.getDurationMaxOrDefault(originalThing);
