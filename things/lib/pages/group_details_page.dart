@@ -72,6 +72,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       appBar: AppBar(
         title: Text((!isGroupCreation) ? "Group Details" : "Create a new Group"),
         actions: [
+          //TODO: You should not be able to delete the currently selected group. You should switch first
           if (!isGroupCreation) IconButton(icon: Icon(Icons.delete), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => FlutterShortcuts.pop(context))),
         ],
       ),
