@@ -1,22 +1,23 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:things/models/thing_fs.dart';
+import 'package:things/models/user_fs.dart';
 import 'package:things/pages/thing_details_page.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 
 class ThingsList extends StatelessWidget {
-  const ThingsList(this.selectedGroup, {Key? key}) : super(key: key);
+  const ThingsList(this.user, {Key? key}) : super(key: key);
 
-  final String selectedGroup;
+  final UserFS user;
 
   @override
   Widget build(BuildContext context) {
-    if (selectedGroup.isEmpty) {
+    if (user.selectedGroup.isEmpty) {
       return const SizedBox.shrink();
     }
 
     return StreamBuilder<QuerySnapshot<ThingFS>>(
-      stream: ThingFS.getStreamThingsOfGroup(selectedGroup),
+      stream: ThingFS.getStreamThingsOfGroup(user.selectedGroup),
       builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<ThingFS>> thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Text('Something went wrong with things stream: ${thingsSnapshot.error}');
@@ -38,14 +39,16 @@ class ThingsList extends StatelessWidget {
                 .map((ThingFS thing) => ListTile(
                       title: Text(thing.name ?? ""),
                       subtitle: Text(thing.description ?? ""),
-                      onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: selectedGroup, thingOriginal: thing)),
+                      onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: user.selectedGroup, thingOriginal: thing)),
                       leading: Tooltip(
                         message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
-                        child: IconButton(icon: thing.completionDate == null ? Icon(Icons.check_box_outline_blank) : Icon(Icons.check_box_outlined), onPressed: () {
-                          ThingFS.save(thing: thing.copyWith(completionDate: thing.completionDate == null ? DateTime.now().toUtc() : null), groupId: selectedGroup);
-                        }),
+                        child: IconButton(
+                            icon: thing.completionDate == null ? Icon(Icons.check_box_outline_blank) : Icon(Icons.check_box_outlined),
+                            onPressed: () {
+                              ThingFS.save(thing: thing.copyWith(completionDate: thing.completionDate == null ? DateTime.now().toUtc() : null), groupId: user.selectedGroup);
+                            }),
                       ),
-                      trailing: IconButton(icon: Icon(Icons.play_arrow), onPressed: () {}),
+                      trailing: IconButton(icon: user.activeThing == thing.id ? Icon(Icons.pause) : Icon(Icons.play_arrow), onPressed: () => UserFS.trySetOrSwitchSelectedThingOnLoggedUser(originalUser: user, thing: thing)),
                     ))
                 .toList(),
           ).toList(),

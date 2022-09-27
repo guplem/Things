@@ -21,6 +21,8 @@ UserFS _$UserFSFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$UserFS {
   String? get id => throw _privateConstructorUsedError;
+  String? get name => throw _privateConstructorUsedError;
+  String? get activeThing => throw _privateConstructorUsedError;
   String get selectedGroup => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -32,7 +34,8 @@ mixin _$UserFS {
 abstract class $UserFSCopyWith<$Res> {
   factory $UserFSCopyWith(UserFS value, $Res Function(UserFS) then) =
       _$UserFSCopyWithImpl<$Res>;
-  $Res call({String? id, String selectedGroup});
+  $Res call(
+      {String? id, String? name, String? activeThing, String selectedGroup});
 }
 
 /// @nodoc
@@ -46,12 +49,22 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
   @override
   $Res call({
     Object? id = freezed,
+    Object? name = freezed,
+    Object? activeThing = freezed,
     Object? selectedGroup = freezed,
   }) {
     return _then(_value.copyWith(
       id: id == freezed
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
+              as String?,
+      name: name == freezed
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String?,
+      activeThing: activeThing == freezed
+          ? _value.activeThing
+          : activeThing // ignore: cast_nullable_to_non_nullable
               as String?,
       selectedGroup: selectedGroup == freezed
           ? _value.selectedGroup
@@ -66,7 +79,8 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
   factory _$$_UserFSCopyWith(_$_UserFS value, $Res Function(_$_UserFS) then) =
       __$$_UserFSCopyWithImpl<$Res>;
   @override
-  $Res call({String? id, String selectedGroup});
+  $Res call(
+      {String? id, String? name, String? activeThing, String selectedGroup});
 }
 
 /// @nodoc
@@ -81,12 +95,22 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
   @override
   $Res call({
     Object? id = freezed,
+    Object? name = freezed,
+    Object? activeThing = freezed,
     Object? selectedGroup = freezed,
   }) {
     return _then(_$_UserFS(
       id: id == freezed
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
+              as String?,
+      name: name == freezed
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String?,
+      activeThing: activeThing == freezed
+          ? _value.activeThing
+          : activeThing // ignore: cast_nullable_to_non_nullable
               as String?,
       selectedGroup: selectedGroup == freezed
           ? _value.selectedGroup
@@ -99,7 +123,8 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
-  const _$_UserFS({this.id, required this.selectedGroup});
+  const _$_UserFS(
+      {this.id, this.name, this.activeThing, required this.selectedGroup});
 
   factory _$_UserFS.fromJson(Map<String, dynamic> json) =>
       _$$_UserFSFromJson(json);
@@ -107,11 +132,15 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
   @override
   final String? id;
   @override
+  final String? name;
+  @override
+  final String? activeThing;
+  @override
   final String selectedGroup;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'UserFS(id: $id, selectedGroup: $selectedGroup)';
+    return 'UserFS(id: $id, name: $name, activeThing: $activeThing, selectedGroup: $selectedGroup)';
   }
 
   @override
@@ -120,6 +149,8 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
     properties
       ..add(DiagnosticsProperty('type', 'UserFS'))
       ..add(DiagnosticsProperty('id', id))
+      ..add(DiagnosticsProperty('name', name))
+      ..add(DiagnosticsProperty('activeThing', activeThing))
       ..add(DiagnosticsProperty('selectedGroup', selectedGroup));
   }
 
@@ -129,6 +160,9 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
         (other.runtimeType == runtimeType &&
             other is _$_UserFS &&
             const DeepCollectionEquality().equals(other.id, id) &&
+            const DeepCollectionEquality().equals(other.name, name) &&
+            const DeepCollectionEquality()
+                .equals(other.activeThing, activeThing) &&
             const DeepCollectionEquality()
                 .equals(other.selectedGroup, selectedGroup));
   }
@@ -138,6 +172,8 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
   int get hashCode => Object.hash(
       runtimeType,
       const DeepCollectionEquality().hash(id),
+      const DeepCollectionEquality().hash(name),
+      const DeepCollectionEquality().hash(activeThing),
       const DeepCollectionEquality().hash(selectedGroup));
 
   @JsonKey(ignore: true)
@@ -155,12 +191,19 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
 
 abstract class _UserFS implements UserFS {
   const factory _UserFS(
-      {final String? id, required final String selectedGroup}) = _$_UserFS;
+      {final String? id,
+      final String? name,
+      final String? activeThing,
+      required final String selectedGroup}) = _$_UserFS;
 
   factory _UserFS.fromJson(Map<String, dynamic> json) = _$_UserFS.fromJson;
 
   @override
   String? get id;
+  @override
+  String? get name;
+  @override
+  String? get activeThing;
   @override
   String get selectedGroup;
   @override

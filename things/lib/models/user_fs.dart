@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:things/models/thing_fs.dart';
 
 // REQUIRED PARTS (rename each line)
 part 'user_fs.freezed.dart';
@@ -19,6 +20,8 @@ part 'user_fs.g.dart';
 class UserFS with _$UserFS {
   const factory UserFS({
     String? id,
+    String? name,
+    String? activeThing,
     required String selectedGroup,
   }) = _UserFS;
 
@@ -44,4 +47,17 @@ class UserFS with _$UserFS {
         .then((value) => print("Logged user (${FirebaseAuth.instance.currentUser!.uid}) updated."))
         .catchError((error) => print("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
   }
+
+  static trySetOrSwitchSelectedThingOnLoggedUser({required originalUser, required ThingFS thing}) {
+    UserFS newUser;
+    if (originalUser.activeThing == thing.id) {
+      newUser = originalUser.copyWith(activeThing: null);
+    } else {
+      newUser = originalUser.copyWith(activeThing: thing.id);
+    }
+    updateLoggedUser(newUser);
+  }
+
+// TODO: Default values of user's fields
+
 }
