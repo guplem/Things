@@ -65,6 +65,11 @@ class ThingFS with _$ThingFS {
     }
     return retVal!;
   }
+
+  static delete({required ThingFS thing, required String groupId}) async {
+    await ThingFS.collectionOf(groupId: groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
+    print("Thing deleted. ID: ${thing.id}");
+  }
 }
 
 class thingDefaults {
