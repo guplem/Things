@@ -59,6 +59,12 @@ class GroupFS with _$GroupFS {
     }
     return retVal!;
   }
+
+  static delete({required GroupFS group}) async {
+    await collection.doc(group.id).delete().catchError((error) => print("Failed to delete group: $error"));
+    print("Group deleted. ID: ${group.id}");
+  }
+
 }
 
 class groupDefaults {
