@@ -98,6 +98,8 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
             Text("  Members: ${originalGroup.members}", style: Theme.of(context).textTheme.bodySmall), //TODO: Members edit
 
             const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+
+            // TODO: Only should be visible if it is not the selected group
             ElevatedButton(
                 onPressed: () {
                   _saveGroup().then((value) {
