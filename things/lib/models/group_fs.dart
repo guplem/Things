@@ -39,18 +39,25 @@ class GroupFS with _$GroupFS {
     return collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid).snapshots();
   }
 
-  static Future<GroupFS?> save({required GroupFS group}) async {
+  static Future<GroupFS> save({required GroupFS group}) async {
+    GroupFS? retVal;
     if (group.id == null) {
-      await collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) {
+      // If it is a new group
+      await collection.add(group).catchError((error) => print("Failed to add group: $error")).then( (value) async {
         print("Group Added. ID: ${value.id}");
-        return value;
+        await value.get().then((value) => retVal = value.data());
       });
     } else {
-      await collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((_) {
+      // If it is an already existing group
+      await collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then( (_) {
         print("Group Set. ID: ${group.id}");
-        return group;
+        retVal = group;
       });
     }
+    if (retVal == null) {
+      throw Exception("Failed to save group");
+    }
+    return retVal!;
   }
 }
 
@@ -59,7 +66,9 @@ class groupDefaults {
   static const String description = '';
 
   static getIdOrDefault(group) => group.id ?? null;
+
   static getNameOrDefault(group) => group.name ?? groupDefaults.name;
+
   static getDescriptionOrDefault(group) => group.description ?? groupDefaults.description;
 
   static getDefaultGroup({members}) {
