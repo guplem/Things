@@ -41,17 +41,16 @@ class GroupFS with _$GroupFS {
 
   static Future<GroupFS?> save({required GroupFS group}) async {
     if (group.id == null) {
-      collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) {
-        print("Group Added. ID: ${group.id}");
+      await collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) {
+        print("Group Added. ID: ${value.id}");
         return value;
       });
     } else {
-      collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((value) async {
+      await collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((_) {
         print("Group Set. ID: ${group.id}");
-        return value;
+        return group;
       });
     }
-    return null;
   }
 }
 
