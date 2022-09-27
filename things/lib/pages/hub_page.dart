@@ -50,7 +50,7 @@ class HubPage extends StatelessWidget {
               //crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextButton(
-                  child: Text("Selected group by user: '${userFS.selectedGroup}'"),
+                  child: Text("Selected group id: '${userFS.selectedGroup}'"),
                   onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
                 ),
                 Expanded(
