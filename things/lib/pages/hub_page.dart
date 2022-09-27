@@ -55,7 +55,7 @@ class HubPage extends StatelessWidget {
                 ),
                 Expanded(
                   child: CenterColumnDynamicPadding(
-                    child: ThingsList(userFS.selectedGroup),
+                    child: ThingsList(userFS),
                   ),
                 ),
               ],
