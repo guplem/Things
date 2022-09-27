@@ -33,7 +33,7 @@ import 'package:things/widgets/TextFormFieldCustom.dart';
 // }
 
 class GroupDetailsPage extends StatefulWidget {
-  const GroupDetailsPage({this.groupOriginal, Key? key}) : super(key: key);
+  const GroupDetailsPage({required this.groupOriginal, Key? key}) : super(key: key);
 
   final GroupFS? groupOriginal;
 
@@ -42,7 +42,7 @@ class GroupDetailsPage extends StatefulWidget {
 }
 
 class _GroupDetailsPageState extends State<GroupDetailsPage> {
-  late final isTaskCreation;
+  late final isGroupCreation;
   late final GroupFS originalGroup;
 
   final _nameController = TextEditingController();
@@ -52,8 +52,12 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
 
   @override
   void initState() {
-    isTaskCreation = widget.groupOriginal == null;
-    originalGroup = isTaskCreation ? groupDefaults.getDefaultGroup(members: [FirebaseAuth.instance.currentUser!.uid /*, more users.... */]) : widget.groupOriginal!;
+    isGroupCreation = widget.groupOriginal == null;
+    originalGroup = isGroupCreation
+        ? groupDefaults.getDefaultGroup(members: [
+            FirebaseAuth.instance.currentUser!.uid /*, more users.... */
+          ])
+        : widget.groupOriginal!;
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = groupDefaults.getNameOrDefault(originalGroup);
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
@@ -66,12 +70,12 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text((!isTaskCreation) ? "Group Details" : "Create a new Group"),
+        title: Text((!isGroupCreation) ? "Group Details" : "Create a new Group"),
       ),
       floatingActionButton: Visibility(
         visible: _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty,
         child: FloatingActionButton.extended(
-          onPressed: () => _saveTask(),
+          onPressed: () => _saveGroup().then((value) => FlutterShortcuts.pop(context)),
           tooltip: 'Save the group',
           label: Row(
             children: const [Icon(Icons.save), Text('  Save ')], // Spaces for proper positioning of icon-text inside the button
@@ -85,20 +89,37 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
             const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-            //TODO: Members
+            const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+
+            Text("  Members: ${originalGroup.members}", style: Theme.of(context).textTheme.bodySmall), //TODO: Members edit
+
+            const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+            ElevatedButton(
+                onPressed: () {
+                  _saveGroup().then((value) {
+                    print("Group gona be selected: ${value}");
+                    return UserFS.updateLoggedUser(UserFS(selectedGroup: value!.id ?? "")).then((value) => FlutterShortcuts.pop(context));
+                  });
+                },
+                child: Text("Select group")),
           ],
         ),
       ),
     );
   }
 
-  _saveTask() {
+  Future<GroupFS?> _saveGroup() async {
     GroupFS newGroup = originalGroup.copyWith(
       name: _nameController.text.trim().isNotEmpty ? _nameController.text : "",
       description: _descriptionController.text.trim().isNotEmpty ? _descriptionController.text : "",
       //TODO: Members
     );
-    GroupFS.save(group: newGroup).then((value) => FlutterShortcuts.pop(context));
+    GroupFS? savedGroup = await GroupFS.save(group: newGroup);
+    if(savedGroup != null) {
+      print("!Group saved: ${savedGroup.toJson()}");
+    } else {
+      print("!NULL Group saved");
+    }
+    return savedGroup;
   }
 }
-

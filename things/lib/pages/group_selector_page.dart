@@ -36,16 +36,15 @@ class GroupSelectorPage extends StatelessWidget {
                 ...groupsFS.map((GroupFS group) {
                   return ListTile(
                     title: Text(group.name?? ""),
-                    subtitle: Text("Members: ${group.members.join(", ")}"),
+                    subtitle: Text(group.description?? ""),
                     onTap: () {
-                      UserFS.updateLoggedUser(UserFS(selectedGroup: group.id ?? ""));
-                      FlutterShortcuts.pop(context);
+                      FlutterShortcuts.pushPage(context, GroupDetailsPage(groupOriginal: group));
                     },
                   );
                 }),
                 ElevatedButton(
-                  onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage()),
-                  child: const Text("Create group"),
+                  onPressed: () => FlutterShortcuts.pushPage(context, const GroupDetailsPage(groupOriginal: null)),
+                  child: const Text("Create new group"),
                 ),
               ].toList(),
             );

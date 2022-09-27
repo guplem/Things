@@ -16,7 +16,7 @@ class ThingDetailsPage extends StatefulWidget {
 }
 
 class _ThingDetailsPageState extends State<ThingDetailsPage> {
-  late final isTaskCreation;
+  late final isThingCreation;
   late final ThingFS originalThing;
 
   final _nameController = TextEditingController();
@@ -26,8 +26,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
 
   @override
   void initState() {
-    isTaskCreation = widget.thingOriginal == null;
-    originalThing = isTaskCreation ? thingDefaults.getDefaultThing() : widget.thingOriginal!;
+    isThingCreation = widget.thingOriginal == null;
+    originalThing = isThingCreation ? thingDefaults.getDefaultThing() : widget.thingOriginal!;
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = thingDefaults.getNameOrDefault(originalThing);
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
@@ -43,13 +43,13 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text((!isTaskCreation) ? "Thing Details" : "Create a new Thing"),
+        title: Text((!isThingCreation) ? "Thing Details" : "Create a new Thing"),
       ),
       floatingActionButton: Visibility(
         visible: _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty,
         child: FloatingActionButton.extended(
-          onPressed: () => _saveTask(),
-          tooltip: 'Save the task',
+          onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)),
+          tooltip: 'Save the thing',
           label: Row(
             children: const [Icon(Icons.save), Text('  Save ')], // Spaces for proper positioning of icon-text inside the button
           ),
@@ -59,10 +59,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
         child: ListView(
           children: [
             const SizedBox(height: CustomTheme.cardPaddingBetweenCards * 2),
-            // Padding(
-            //   padding: CustomTheme.standardHorizontalPadding,
-            //   child: BigTitle(widget.task?.name ?? "Create a new task"),
-            // ),
+
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
             const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
@@ -92,7 +89,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     );
   }
 
-  _saveTask() {
+  Future<ThingFS?> _saveThing() async {
     ThingFS newThing = originalThing.copyWith(
       name: _nameController.text.trim().isNotEmpty ? _nameController.text : "",
       description: _descriptionController.text.trim().isNotEmpty ? _descriptionController.text : "",
@@ -100,6 +97,6 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       durationMin: durationMin,
       durationMax: durationMax,
     );
-    ThingFS.save(thing: newThing, groupId: widget.selectedGroup).then((value) => FlutterShortcuts.pop(context));
+    return await ThingFS.save(thing: newThing, groupId: widget.selectedGroup);
   }
 }
