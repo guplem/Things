@@ -35,7 +35,7 @@ class GroupSelectorPage extends StatelessWidget {
               children: [
                 ...groupsFS.map((GroupFS group) {
                   return ListTile(
-                    title: Text(group.name),
+                    title: Text(group.name?? ""),
                     subtitle: Text("Members: ${group.members.join(", ")}"),
                     onTap: () {
                       UserFS.updateLoggedUser(UserFS(selectedGroup: group.id ?? ""));

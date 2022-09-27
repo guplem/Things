@@ -19,7 +19,8 @@ part 'group_fs.g.dart';
 class GroupFS with _$GroupFS {
   const factory GroupFS({
     String? id,
-    required String name,
+    String? name,
+    String? description,
     required List<String> members,
   }) = _GroupFS;
 
@@ -36,5 +37,37 @@ class GroupFS with _$GroupFS {
 
   static Stream<QuerySnapshot<GroupFS>> getStreamGroupsOfLoggedUser() {
     return collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid).snapshots();
+  }
+
+  static Future<GroupFS?> save({required GroupFS group}) async {
+    if (group.id == null) {
+      collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) {
+        print("Group Added. ID: ${group.id}");
+        return value;
+      });
+    } else {
+      collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((value) async {
+        print("Group Set. ID: ${group.id}");
+        return value;
+      });
+    }
+    return null;
+  }
+}
+
+class groupDefaults {
+  static const String name = '';
+  static const String description = '';
+
+  static getIdOrDefault(group) => group.id ?? null;
+  static getNameOrDefault(group) => group.name ?? groupDefaults.name;
+  static getDescriptionOrDefault(group) => group.description ?? groupDefaults.description;
+
+  static getDefaultGroup({members}) {
+    return GroupFS(
+      name: groupDefaults.name,
+      description: groupDefaults.description,
+      members: members,
+    );
   }
 }
