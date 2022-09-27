@@ -44,6 +44,9 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text((!isThingCreation) ? "Thing Details" : "Create a new Thing"),
+        actions: [
+          if (!isThingCreation) IconButton(icon: Icon(Icons.delete), onPressed: () => ThingFS.delete(thing: widget.thingOriginal!, groupId: widget.selectedGroup).then((_) => FlutterShortcuts.pop(context))),
+        ],
       ),
       floatingActionButton: Visibility(
         visible: _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty,
