@@ -5,17 +5,17 @@ import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/TextFormFieldCustom.dart';
 
-class CreateThingPage extends StatefulWidget {
-  const CreateThingPage({required this.selectedGroup, this.thingOriginal, Key? key}) : super(key: key);
+class ThingDetailsPage extends StatefulWidget {
+  const ThingDetailsPage({required this.selectedGroup, this.thingOriginal, Key? key}) : super(key: key);
 
   final String selectedGroup;
   final ThingFS? thingOriginal;
 
   @override
-  State<CreateThingPage> createState() => _CreateThingPageState();
+  State<ThingDetailsPage> createState() => _ThingDetailsPageState();
 }
 
-class _CreateThingPageState extends State<CreateThingPage> {
+class _ThingDetailsPageState extends State<ThingDetailsPage> {
   late final isTaskCreation;
   late final ThingFS originalThing;
 
