@@ -64,7 +64,7 @@ class _CreateThingPageState extends State<CreateThingPage> {
             //   child: BigTitle(widget.task?.name ?? "Create a new task"),
             // ),
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
-             const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+            const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             // const SizedBox(height: CustomTheme.standardSeparation / 2),
             // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
@@ -92,37 +92,14 @@ class _CreateThingPageState extends State<CreateThingPage> {
     );
   }
 
-  // @override
-  // Widget build(BuildContext context) {
-  //
-  //   return Scaffold(
-  //     appBar: AppBar(),
-  //     body: ElevatedButton(
-  //       onPressed: () {
-  //         ThingFS.collectionOf(widget.selectedGroup).add(thingEdited).then((value) {
-  //           print("thing Added");
-  //           FlutterShortcuts.pop(context);
-  //         }).catchError((error) => print("Failed to add thing: $error"));
-  //       },
-  //       child: const Text(
-  //         "Create thing",
-  //       ),
-  //     ),
-  //   );
-  // }
-
   _saveTask() {
-    ThingFS.collectionOf(widget.selectedGroup)
-        .add(originalThing.copyWith(
+    ThingFS newThing = originalThing.copyWith(
       name: _nameController.text.trim().isNotEmpty ? _nameController.text : "",
       description: _descriptionController.text.trim().isNotEmpty ? _descriptionController.text : "",
       priority: priority,
       durationMin: durationMin,
       durationMax: durationMax,
-    ))
-        .then((value) {
-      print("thing Added");
-      FlutterShortcuts.pop(context);
-    }).catchError((error) => print("Failed to add thing: $error"));
+    );
+    ThingFS.save(thing: newThing, groupId: widget.selectedGroup).then((value) => FlutterShortcuts.pop(context));
   }
 }

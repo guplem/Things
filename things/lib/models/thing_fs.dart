@@ -30,7 +30,7 @@ class ThingFS with _$ThingFS {
 
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
 
-  static CollectionReference<ThingFS> collectionOf(String groupId) {
+  static CollectionReference<ThingFS> collectionOf({required String groupId}) {
     return FirebaseFirestore.instance.collection('groups').doc(groupId).collection("things").withConverter<ThingFS>(
           fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
           toFirestore: (dataObj, _) {
@@ -42,7 +42,24 @@ class ThingFS with _$ThingFS {
   }
 
   static Stream<QuerySnapshot<ThingFS>> getStreamThingsOfGroup(String selectedGroup) {
-    return collectionOf(selectedGroup).snapshots();
+    return collectionOf(groupId: selectedGroup).snapshots();
+  }
+
+  static Future<ThingFS?> save({required ThingFS thing, required String groupId}) async {
+    if (thing.id == null) {
+      // If it is a new thing
+      ThingFS.collectionOf(groupId: groupId).add(thing).then((value) {
+        print("Thing Added. ID: ${thing.id}");
+        return value;
+      }).catchError((error) => print("Failed to add thing: $error"));
+    } else {
+      // If it is an already existing thing
+      ThingFS.collectionOf(groupId: groupId).doc(thing.id).set(thing).then((value) {
+        print("Thing Set. ID: ${thing.id}");
+        return value;
+      }).catchError((error) => print("Failed to set thing: $error"));
+    }
+    return null;
   }
 }
 
