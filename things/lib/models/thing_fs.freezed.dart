@@ -23,7 +23,7 @@ mixin _$ThingFS {
   String? get id => throw _privateConstructorUsedError;
   String? get name => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
-  bool? get completed => throw _privateConstructorUsedError;
+  DateTime? get completionDate => throw _privateConstructorUsedError;
   double? get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
   Duration? get durationMin => throw _privateConstructorUsedError;
@@ -42,7 +42,7 @@ abstract class $ThingFSCopyWith<$Res> {
       {String? id,
       String? name,
       String? description,
-      bool? completed,
+      DateTime? completionDate,
       double? priority,
       DateTime? lastRejection,
       Duration? durationMin,
@@ -62,7 +62,7 @@ class _$ThingFSCopyWithImpl<$Res> implements $ThingFSCopyWith<$Res> {
     Object? id = freezed,
     Object? name = freezed,
     Object? description = freezed,
-    Object? completed = freezed,
+    Object? completionDate = freezed,
     Object? priority = freezed,
     Object? lastRejection = freezed,
     Object? durationMin = freezed,
@@ -81,10 +81,10 @@ class _$ThingFSCopyWithImpl<$Res> implements $ThingFSCopyWith<$Res> {
           ? _value.description
           : description // ignore: cast_nullable_to_non_nullable
               as String?,
-      completed: completed == freezed
-          ? _value.completed
-          : completed // ignore: cast_nullable_to_non_nullable
-              as bool?,
+      completionDate: completionDate == freezed
+          ? _value.completionDate
+          : completionDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       priority: priority == freezed
           ? _value.priority
           : priority // ignore: cast_nullable_to_non_nullable
@@ -115,7 +115,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       {String? id,
       String? name,
       String? description,
-      bool? completed,
+      DateTime? completionDate,
       double? priority,
       DateTime? lastRejection,
       Duration? durationMin,
@@ -136,7 +136,7 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
     Object? id = freezed,
     Object? name = freezed,
     Object? description = freezed,
-    Object? completed = freezed,
+    Object? completionDate = freezed,
     Object? priority = freezed,
     Object? lastRejection = freezed,
     Object? durationMin = freezed,
@@ -155,10 +155,10 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
           ? _value.description
           : description // ignore: cast_nullable_to_non_nullable
               as String?,
-      completed: completed == freezed
-          ? _value.completed
-          : completed // ignore: cast_nullable_to_non_nullable
-              as bool?,
+      completionDate: completionDate == freezed
+          ? _value.completionDate
+          : completionDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       priority: priority == freezed
           ? _value.priority
           : priority // ignore: cast_nullable_to_non_nullable
@@ -186,7 +186,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
       {this.id,
       this.name,
       this.description,
-      this.completed,
+      this.completionDate,
       this.priority,
       this.lastRejection,
       this.durationMin,
@@ -202,7 +202,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
   @override
   final String? description;
   @override
-  final bool? completed;
+  final DateTime? completionDate;
   @override
   final double? priority;
   @override
@@ -214,7 +214,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'ThingFS(id: $id, name: $name, description: $description, completed: $completed, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax)';
+    return 'ThingFS(id: $id, name: $name, description: $description, completionDate: $completionDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax)';
   }
 
   @override
@@ -225,7 +225,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
       ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('name', name))
       ..add(DiagnosticsProperty('description', description))
-      ..add(DiagnosticsProperty('completed', completed))
+      ..add(DiagnosticsProperty('completionDate', completionDate))
       ..add(DiagnosticsProperty('priority', priority))
       ..add(DiagnosticsProperty('lastRejection', lastRejection))
       ..add(DiagnosticsProperty('durationMin', durationMin))
@@ -241,7 +241,8 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
             const DeepCollectionEquality().equals(other.name, name) &&
             const DeepCollectionEquality()
                 .equals(other.description, description) &&
-            const DeepCollectionEquality().equals(other.completed, completed) &&
+            const DeepCollectionEquality()
+                .equals(other.completionDate, completionDate) &&
             const DeepCollectionEquality().equals(other.priority, priority) &&
             const DeepCollectionEquality()
                 .equals(other.lastRejection, lastRejection) &&
@@ -258,7 +259,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
       const DeepCollectionEquality().hash(id),
       const DeepCollectionEquality().hash(name),
       const DeepCollectionEquality().hash(description),
-      const DeepCollectionEquality().hash(completed),
+      const DeepCollectionEquality().hash(completionDate),
       const DeepCollectionEquality().hash(priority),
       const DeepCollectionEquality().hash(lastRejection),
       const DeepCollectionEquality().hash(durationMin),
@@ -282,7 +283,7 @@ abstract class _ThingFS implements ThingFS {
       {final String? id,
       final String? name,
       final String? description,
-      final bool? completed,
+      final DateTime? completionDate,
       final double? priority,
       final DateTime? lastRejection,
       final Duration? durationMin,
@@ -297,7 +298,7 @@ abstract class _ThingFS implements ThingFS {
   @override
   String? get description;
   @override
-  bool? get completed;
+  DateTime? get completionDate;
   @override
   double? get priority;
   @override

@@ -21,7 +21,7 @@ class ThingFS with _$ThingFS {
     String? id,
     String? name,
     String? description,
-    bool? completed,
+    DateTime? completionDate,
     double? priority,
     DateTime? lastRejection,
     Duration? durationMin,
@@ -75,7 +75,7 @@ class ThingFS with _$ThingFS {
 class thingDefaults {
   static const String name = '';
   static const String description = '';
-  static const bool completed = false;
+  static const DateTime? completionDate = null;
   static const double priority = 1;
   static const DateTime? lastRejection = null;
   static const Duration durationMin = Duration(minutes: 0);
@@ -87,7 +87,7 @@ class thingDefaults {
 
   static getDescriptionOrDefault(thing) => thing.description ?? thingDefaults.description;
 
-  static getCompletedOrDefault(thing) => thing.completed ?? thingDefaults.completed;
+  static getCompletedOrDefault(thing) => thing.completionDate ?? thingDefaults.completionDate;
 
   static getPriorityOrDefault(thing) => thing.priority ?? thingDefaults.priority;
 
@@ -101,7 +101,7 @@ class thingDefaults {
     return const ThingFS(
       name: thingDefaults.name,
       description: thingDefaults.description,
-      completed: thingDefaults.completed,
+      completionDate: thingDefaults.completionDate,
       priority: thingDefaults.priority,
       lastRejection: thingDefaults.lastRejection,
       durationMin: thingDefaults.durationMin,

@@ -34,7 +34,20 @@ class ThingsList extends StatelessWidget {
         return ListView(
           children: ListTile.divideTiles(
             context: context,
-            tiles: thingsFS.map((ThingFS thing) => ListTile(title: Text(thing.name ?? ""), subtitle: Text(thing.description ?? ""), onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: selectedGroup, thingOriginal: thing)),)).toList(),
+            tiles: thingsFS
+                .map((ThingFS thing) => ListTile(
+                      title: Text(thing.name ?? ""),
+                      subtitle: Text(thing.description ?? ""),
+                      onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: selectedGroup, thingOriginal: thing)),
+                      leading: Tooltip(
+                        message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
+                        child: IconButton(icon: thing.completionDate == null ? Icon(Icons.check_box_outline_blank) : Icon(Icons.check_box_outlined), onPressed: () {
+                          ThingFS.save(thing: thing.copyWith(completionDate: thing.completionDate == null ? DateTime.now().toUtc() : null), groupId: selectedGroup);
+                        }),
+                      ),
+                      trailing: IconButton(icon: Icon(Icons.play_arrow), onPressed: () {}),
+                    ))
+                .toList(),
           ).toList(),
         );
       },
