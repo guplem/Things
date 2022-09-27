@@ -45,20 +45,25 @@ class ThingFS with _$ThingFS {
     return collectionOf(groupId: selectedGroup).snapshots();
   }
 
-  static Future<ThingFS?> save({required ThingFS thing, required String groupId}) async {
+  static Future<ThingFS> save({required ThingFS thing, required String groupId}) async {
+    ThingFS? retVal;
     if (thing.id == null) {
       // If it is a new thing
-      await ThingFS.collectionOf(groupId: groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) {
+      await ThingFS.collectionOf(groupId: groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
         print("Thing Added. ID: ${value.id}");
-        return value;
+        await value.get().then((value) => retVal = value.data());
       });
     } else {
       // If it is an already existing thing
       await ThingFS.collectionOf(groupId: groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
         print("Thing Set. ID: ${thing.id}");
-        return thing;
+        retVal = thing;
       });
     }
+    if (retVal == null) {
+      throw Exception("Failed to save thing");
+    }
+    return retVal!;
   }
 }
 

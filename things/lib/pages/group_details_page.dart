@@ -115,11 +115,6 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       //TODO: Members
     );
     GroupFS? savedGroup = await GroupFS.save(group: newGroup);
-    if(savedGroup != null) {
-      print("!Group saved: ${savedGroup.toJson()}");
-    } else {
-      print("!NULL Group saved");
-    }
     return savedGroup;
   }
 }
