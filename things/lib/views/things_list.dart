@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:things/models/thing_fs.dart';
-import 'package:things/pages/create_thing_page.dart';
+import 'package:things/pages/thing_details_page.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 
 class ThingsList extends StatelessWidget {
@@ -34,7 +34,7 @@ class ThingsList extends StatelessWidget {
         return ListView(
           children: ListTile.divideTiles(
             context: context,
-            tiles: thingsFS.map((ThingFS thing) => ListTile(title: Text(thing.name ?? ""), subtitle: Text(thing.description ?? ""), onTap: () => FlutterShortcuts.pushPage(context, CreateThingPage(selectedGroup: selectedGroup, thingOriginal: thing)),)).toList(),
+            tiles: thingsFS.map((ThingFS thing) => ListTile(title: Text(thing.name ?? ""), subtitle: Text(thing.description ?? ""), onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: selectedGroup, thingOriginal: thing)),)).toList(),
           ).toList(),
         );
       },

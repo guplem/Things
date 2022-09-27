@@ -5,8 +5,8 @@ import 'package:things/models/group_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 
-class CreateGroupPage extends StatelessWidget {
-  const CreateGroupPage({Key? key}) : super(key: key);
+class GroupDetailsPage extends StatelessWidget {
+  const GroupDetailsPage({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

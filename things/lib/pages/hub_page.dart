@@ -5,8 +5,8 @@ import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/views/things_list.dart';
 
-import 'create_group_page.dart';
-import 'create_thing_page.dart';
+import 'group_details_page.dart';
+import 'thing_details_page.dart';
 import 'group_selector_page.dart';
 import '../models/user_fs.dart';
 
@@ -69,7 +69,7 @@ class HubPage extends StatelessWidget {
       floatingActionButton: selectedGroup == null
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-              onPressed: () => FlutterShortcuts.pushPage(context, CreateThingPage(selectedGroup: selectedGroup, thingOriginal: null)),
+              onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: selectedGroup, thingOriginal: null)),
               tooltip: "New thing",
               label: const Text("New thing"),
               icon: const Icon(Icons.add),
