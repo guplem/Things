@@ -2,7 +2,22 @@
 flutter pub run build_runner build --delete-conflicting-outputs
 
 // To build
-flutter build web --release
+flutter build web --release --verbose
 
 // To manually deploy
 firebase deploy
+
+-------- TO DEPLOY IN THE SITE thingsapp.web.app (instead of the default one) --------
+
+// https://firebase.google.com/docs/cli/targets#set-up-deploy-target-hosting
+firebase target:apply hosting default things-7529c
+firebase target:apply hosting thingsapp thingsapp
+firebase target:apply hosting whatisnext whatisnext
+
+// Deploy only in desired hosting
+firebase deploy --only hosting:thingsapp
+firebase deploy --only hosting:whatisnext
+firebase deploy --only hosting:default
+
+// Deploy to all hostings
+firebase deploy --only hosting ????????????????????? Sure?
