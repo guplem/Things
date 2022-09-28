@@ -11,12 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
-      - run: |
-        if [ -e package-lock.json ]; then
-          npm ci && npm run build
-          else
-          npm i && npm run build
-          fi
+      - run: npm install && npm ci && npm run build
 #        working-directory: ./things                            # Didn't work...
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
