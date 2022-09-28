@@ -48,16 +48,6 @@ class ThingFS with _$ThingFS {
 
   static Stream<DocumentSnapshot<ThingFS>> getStreamActiveThingOfUser(UserFS user) {
      return collectionOf(groupId: user.selectedGroup).doc(user.activeThing??"").snapshots();
-
-
-    return FirebaseFirestore.instance.collection('groups').doc(user.selectedGroup).collection("things").doc(user.activeThing??"").withConverter<ThingFS>(
-      fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
-      toFirestore: (dataObj, _) {
-        Map<String, dynamic> json = dataObj.toJson();
-        json.remove("id");
-        return json;
-      },
-    ).snapshots();
   }
 
   static Future<ThingFS> save({required ThingFS thing, required String groupId}) async {
