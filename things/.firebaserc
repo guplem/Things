@@ -1,5 +1,21 @@
 {
   "projects": {
     "default": "things-7529c"
-  }
+  },
+  "targets": {
+    "things-7529c": {
+      "hosting": {
+        "thingsapp": [
+          "thingsapp"
+        ],
+        "default": [
+          "things-7529c"
+        ],
+        "whatisnext": [
+          "whatisnext"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }
