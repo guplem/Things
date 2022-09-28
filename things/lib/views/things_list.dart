@@ -45,7 +45,11 @@ class ThingsList extends StatelessWidget {
                         child: IconButton(
                             icon: thing.completionDate == null ? Icon(Icons.check_box_outline_blank) : Icon(Icons.check_box_outlined),
                             onPressed: () {
-                              ThingFS.save(thing: thing.copyWith(completionDate: thing.completionDate == null ? DateTime.now().toUtc() : null), groupId: user.selectedGroup);
+                              bool isBeingCompleted = thing.completionDate == null;
+                              if (isBeingCompleted && user.activeThing == thing.id) {
+                                UserFS.updateLoggedUser(user.copyWith(activeThing: null));
+                              }
+                              ThingFS.save(thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: user.selectedGroup);
                             }),
                       ),
                       trailing: IconButton(icon: user.activeThing == thing.id ? Icon(Icons.pause) : Icon(Icons.play_arrow), onPressed: () => UserFS.trySetOrSwitchSelectedThingOnLoggedUser(originalUser: user, thing: thing)),
