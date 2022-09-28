@@ -1,0 +1,8 @@
+//To create models
+flutter pub run build_runner build --delete-conflicting-outputs
+
+// To build
+flutter build web --release
+
+// To manually deploy
+firebase deploy
