@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:things/models/thing_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
@@ -31,7 +32,7 @@ class HubPage extends StatelessWidget {
         if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
           print("User did not exist. Creating a new one");
 
-          usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(UserFS(selectedGroup: ""));
+          usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(const UserFS(selectedGroup: ""));
 
           return getHubScaffold(context, null, const Text('User does not exist yet'));
         }
@@ -99,14 +100,32 @@ class ActiveThing extends StatelessWidget {
       // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
       color: Theme.of(context).colorScheme.surfaceVariant,
       child: Padding(
+          padding: CustomTheme.cardInnerPadding,
           child: user.activeThing == null
-              ? Center(
+              ? const Center(
                   child: Text("No active thing"),
                 )
-              : Center(
-                  child: Text("Active thing: ${user.activeThing}"),
-                ),
-          padding: CustomTheme.cardInnerPadding),
+              : StreamBuilder<DocumentSnapshot<ThingFS>>(
+                  stream: ThingFS.getStreamActiveThingOfUser(user),
+                  builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<ThingFS>> thingSnapshot) {
+                    if (thingSnapshot.hasError) {
+                      return Center(child: Text('Something went wrong with active thing stream: ${thingSnapshot.error}'));
+                    }
+
+                    if (thingSnapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: Text("Loading active thing..."));
+                    }
+
+                    ThingFS? thingsFS = thingSnapshot.data!.data();
+
+                    if (thingsFS == null) {
+                      return const Center(child: Text("Error with active thing"));
+                    }
+
+                    return Center(
+                      child: Text("Active thing: ${thingsFS.name ?? ""}"),
+                    );
+                  })),
     );
   }
 }

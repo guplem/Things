@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:things/models/user_fs.dart';
 
 // REQUIRED PARTS (rename each line)
 part 'thing_fs.freezed.dart';
@@ -43,6 +44,20 @@ class ThingFS with _$ThingFS {
 
   static Stream<QuerySnapshot<ThingFS>> getStreamThingsOfGroup(String selectedGroup) {
     return collectionOf(groupId: selectedGroup).snapshots();
+  }
+
+  static Stream<DocumentSnapshot<ThingFS>> getStreamActiveThingOfUser(UserFS user) {
+     return collectionOf(groupId: user.selectedGroup).doc(user.activeThing??"").snapshots();
+
+
+    return FirebaseFirestore.instance.collection('groups').doc(user.selectedGroup).collection("things").doc(user.activeThing??"").withConverter<ThingFS>(
+      fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
+      toFirestore: (dataObj, _) {
+        Map<String, dynamic> json = dataObj.toJson();
+        json.remove("id");
+        return json;
+      },
+    ).snapshots();
   }
 
   static Future<ThingFS> save({required ThingFS thing, required String groupId}) async {
