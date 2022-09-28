@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/theme/custom_theme.dart';
 import 'package:things/views/things_list.dart';
 
 import 'group_details_page.dart';
@@ -53,6 +54,10 @@ class HubPage extends StatelessWidget {
                   child: Text("Selected group id: '${userFS.selectedGroup}'"),
                   onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
                 ),
+                CenterColumnDynamicPadding(
+                  child: ActiveThing(user: userFS),
+                ),
+                const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
                 Expanded(
                   child: CenterColumnDynamicPadding(
                     child: ThingsList(userFS),
@@ -75,6 +80,33 @@ class HubPage extends StatelessWidget {
               icon: const Icon(Icons.add),
             ),
       body: body,
+    );
+  }
+}
+
+class ActiveThing extends StatelessWidget {
+  UserFS user;
+
+  ActiveThing({
+    Key? key,
+    required this.user,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 0,
+      // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
+      color: Theme.of(context).colorScheme.surfaceVariant,
+      child: Padding(
+          child: user.activeThing == null
+              ? Center(
+                  child: Text("No active thing"),
+                )
+              : Center(
+                  child: Text("Active thing: ${user.activeThing}"),
+                ),
+          padding: CustomTheme.cardInnerPadding),
     );
   }
 }
