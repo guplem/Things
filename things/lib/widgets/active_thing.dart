@@ -21,8 +21,8 @@ class ActiveThing extends StatelessWidget {
       child: Padding(
           padding: CustomTheme.cardInnerPadding,
           child: user.activeThing == null
-              ? const Center(
-            child: Text("No active thing"),
+              ? Column(
+            children: [Text("No active thing"), ElevatedButton(onPressed: () async => UserFS.updateLoggedUser(user.copyWith(activeThing: (await ThingFS.getNewActiveThingProposalForUser(user)).id) ), child: Text("Get a random thing"))],
           )
               : StreamBuilder<DocumentSnapshot<ThingFS>>(
               stream: ThingFS.getStreamActiveThingOfUser(user),
