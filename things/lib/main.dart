@@ -74,7 +74,7 @@ class AuthGate extends StatelessWidget {
                   padding: const EdgeInsets.all(20),
                   child: AspectRatio(
                     aspectRatio: 1,
-                    child: Image.network('https://triunitystudios.com/resources/images/Guillem-Poy.png'), // TODO: Fix error
+                    child: Image.network('assets/images/GuillemPoyPersonalLogo.png'),
                   ),
                 );
               },
@@ -85,7 +85,10 @@ class AuthGate extends StatelessWidget {
                   padding: const EdgeInsets.all(20),
                   child: AspectRatio(
                     aspectRatio: 1,
-                    child: Image.network('https://triunitystudios.com/resources/images/Guillem-Poy.png'), // TODO: Fix error
+                    child: Padding(
+                      padding: EdgeInsets.all((MediaQuery.of(context).size.width-MediaQuery.of(context).size.height)/7),
+                      child: Image.asset('assets/images/GuillemPoyPersonalLogo.png'),
+                    ),
                   ),
                 );
               },
