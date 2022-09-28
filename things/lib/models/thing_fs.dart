@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -47,7 +49,16 @@ class ThingFS with _$ThingFS {
   }
 
   static Stream<DocumentSnapshot<ThingFS>> getStreamActiveThingOfUser(UserFS user) {
-     return collectionOf(groupId: user.selectedGroup).doc(user.activeThing??"").snapshots();
+    return collectionOf(groupId: user.selectedGroup).doc(user.activeThing ?? "").snapshots();
+  }
+
+  // TODO: take into acount the current session's limitations
+  // TODO: Get a random thing from any of the groups
+
+  static Future<ThingFS> getNewActiveThingProposalForUser(UserFS user) async {
+    QuerySnapshot querySnapshot = await collectionOf(groupId: user.selectedGroup).where("completionDate", isNull: true).get();
+    final allData = querySnapshot.docs.map((doc) => doc.data()).toList();
+    return allData[Random().nextInt(allData.length)] as ThingFS;
   }
 
   static Future<ThingFS> save({required ThingFS thing, required String groupId}) async {
