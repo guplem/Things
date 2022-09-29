@@ -14,7 +14,7 @@ class CustomTheme {
   static const double cardPaddingBetweenCards = 8;
 
 
-  static ThemeData get theme => ThemeData(useMaterial3: true);
+  static ThemeData get theme => ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue);
 
 // static ThemeData get theme => ThemeData(
 //   colorScheme: ColorScheme.fromSwatch(
