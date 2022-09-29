@@ -13,18 +13,22 @@ class ThingsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (user.selectedGroup.isEmpty) {
-      return const SizedBox.shrink();
+      return const Center(child: Text("Select a group first"));
     }
 
     return StreamBuilder<QuerySnapshot<ThingFS>>(
       stream: ThingFS.getStreamThingsOfGroup(user.selectedGroup),
       builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<ThingFS>> thingsSnapshot) {
         if (thingsSnapshot.hasError) {
-          return Text('Something went wrong with things stream: ${thingsSnapshot.error}');
+          return Center(child: Text('Something went wrong with things stream: ${thingsSnapshot.error}'));
         }
 
         if (thingsSnapshot.connectionState == ConnectionState.waiting) {
           return const Text("Loading things...");
+        }
+
+        if (thingsSnapshot.data!.docs.isEmpty) {
+          return const Center(child: Text("No things yet"));
         }
 
         List<ThingFS> thingsFS = [];

@@ -73,7 +73,7 @@ class HubPage extends StatelessWidget {
 
   getHubScaffold(context, selectedGroup, body) {
     return Scaffold(
-      floatingActionButton: selectedGroup == null
+      floatingActionButton: (selectedGroup == null || selectedGroup == "")
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
               onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: selectedGroup, thingOriginal: null)),
