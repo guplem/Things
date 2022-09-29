@@ -20,4 +20,12 @@ firebase deploy --only hosting:whatisnext
 firebase deploy --only hosting:default
 
 // Deploy to all hostings
-firebase deploy --only hosting ????????????????????? Sure?
+firebase deploy --only hosting
+
+
+
+
+
+-------- Test user --------
+test@test.com
+123456
