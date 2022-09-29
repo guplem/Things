@@ -23,11 +23,15 @@ class ActiveThing extends StatelessWidget {
           child: user.activeThing == null
               ? Column(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "No active thing"),
+                    Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "No active thing")),
                     const SizedBox(height: 8),
-                    ElevatedButton(
-                        onPressed: () async => UserFS.updateLoggedUser(user.copyWith(activeThing: (await ThingFS.getNewActiveThingProposalForUser(user)).id)), child: Text("Get a random thing")),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
+                      child: ElevatedButton(
+                          onPressed: () async => UserFS.updateLoggedUser(user.copyWith(activeThing: (await ThingFS.getNewActiveThingProposalForUser(user)).id)), child: Text("Get a random thing")),
+                    ),
                   ],
                 )
               : StreamBuilder<DocumentSnapshot<ThingFS>>(
