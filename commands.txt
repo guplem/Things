@@ -1,13 +1,21 @@
 //To create models
 flutter pub run build_runner build --delete-conflicting-outputs
 
+//Clean
+flutter clean
+
+//Import packages
+flutter pub get
+
+-------- TO BUILD & MANUAL DEPLOY --------
+
 // To build
 flutter build web --release --verbose
 
-// To manually deploy
+// To manually deploy (to default site)
 firebase deploy
 
--------- TO DEPLOY IN THE SITE thingsapp.web.app (instead of the default one) --------
+**** TO DEPLOY IN THE SITE thingsapp.web.app (instead of the default one) ****
 
 // https://firebase.google.com/docs/cli/targets#set-up-deploy-target-hosting
 firebase target:apply hosting default things-7529c
@@ -29,3 +37,14 @@ firebase deploy --only hosting
 -------- Test user --------
 test@test.com
 123456
+
+
+
+
+
+
+-------- All deployment commands together: --------
+flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting
+flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting:thingsapp
+flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting:whatisnext
+flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting:default
