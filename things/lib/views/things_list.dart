@@ -37,6 +37,7 @@ class ThingsList extends StatelessWidget {
         if (thingsSnapshot.data!.docs.isNotEmpty) {
           // setState(() {
           thingsFS = thingsSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as ThingFS).toList();
+          thingsFS.sort((b, a) => (a.completionDate ?? DateTime.now()).compareTo(b.completionDate ?? DateTime.now()));
           // });
         }
 
@@ -52,13 +53,14 @@ class ThingsList extends StatelessWidget {
                             margin: const EdgeInsets.all(CustomTheme.cardPaddingBetweenCards / 2), // Because it will have the margin of the next card next to it
                             child: ListTile(
                               contentPadding: CustomTheme.cardInnerPadding,
+                              isThreeLine: true,
                               title: Text(thing.name ?? ""),
                               subtitle: Text(thing.description ?? ""),
                               onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: user.selectedGroup, thingOriginal: thing)),
                               leading: Tooltip(
                                 message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
                                 child: IconButton(
-                                    icon: thing.completionDate == null ? Icon(Icons.check_box_outline_blank) : Icon(Icons.check_box_outlined),
+                                    icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank) : const Icon(Icons.check_box_outlined),
                                     onPressed: () {
                                       bool isBeingCompleted = thing.completionDate == null;
                                       if (isBeingCompleted && user.activeThing == thing.id) {
@@ -67,9 +69,11 @@ class ThingsList extends StatelessWidget {
                                       ThingFS.save(thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: user.selectedGroup);
                                     }),
                               ),
-                              trailing: IconButton(
-                                  icon: user.activeThing == thing.id ? Icon(Icons.pause) : Icon(Icons.play_arrow),
-                                  onPressed: () => UserFS.trySetOrSwitchSelectedThingOnLoggedUser(originalUser: user, thing: thing)),
+                              trailing: thing.completionDate == null
+                                  ? IconButton(
+                                      icon: user.activeThing == thing.id ? const Icon(Icons.pause) : const Icon(Icons.play_arrow),
+                                      onPressed: () => UserFS.trySetOrSwitchSelectedThingOnLoggedUser(originalUser: user, thing: thing))
+                                  : const SizedBox.shrink(),
                             ),
                           ))
                       .toList(),
