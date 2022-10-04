@@ -6,6 +6,7 @@ import 'package:things/models/user_fs.dart';
 import 'package:things/pages/thing_details_page.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
+import 'package:things/widgets/thing_card.dart';
 
 class ThingsList extends StatelessWidget {
   ThingsList(this.user, {Key? key}) : super(key: key);
@@ -47,36 +48,7 @@ class ThingsList extends StatelessWidget {
             if (thingsFS.isNotEmpty)
               Positioned.fill(
                 child: ListView(
-                  children: thingsFS
-                      .map((ThingFS thing) => Card(
-                            clipBehavior: Clip.antiAlias,
-                            margin: const EdgeInsets.all(CustomTheme.cardPaddingBetweenCards / 2), // Because it will have the margin of the next card next to it
-                            child: ListTile(
-                              contentPadding: CustomTheme.cardInnerPadding,
-                              isThreeLine: true,
-                              title: Text(thing.name ?? ""),
-                              subtitle: Text(thing.description ?? ""),
-                              onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: user.selectedGroup, thingOriginal: thing)),
-                              leading: Tooltip(
-                                message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
-                                child: IconButton(
-                                    icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank) : const Icon(Icons.check_box_outlined),
-                                    onPressed: () {
-                                      bool isBeingCompleted = thing.completionDate == null;
-                                      if (isBeingCompleted && user.activeThing == thing.id) {
-                                        UserFS.updateLoggedUser(user.copyWith(activeThing: null));
-                                      }
-                                      ThingFS.save(thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: user.selectedGroup);
-                                    }),
-                              ),
-                              trailing: thing.completionDate == null
-                                  ? IconButton(
-                                      icon: user.activeThing == thing.id ? const Icon(Icons.pause) : const Icon(Icons.play_arrow),
-                                      onPressed: () => UserFS.trySetOrSwitchSelectedThingOnLoggedUser(originalUser: user, thing: thing))
-                                  : const SizedBox.shrink(),
-                            ),
-                          ))
-                      .toList(),
+                  children: thingsFS.map((ThingFS thing) => ThingCard(user: user, thing: thing)).toList(),
                 ),
               ),
 
