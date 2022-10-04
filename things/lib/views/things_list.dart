@@ -46,10 +46,12 @@ class ThingsList extends StatelessWidget {
             if (thingsFS.isNotEmpty)
               Positioned.fill(
                 child: ListView(
-                  children: ListTile.divideTiles(
-                    context: context,
-                    tiles: thingsFS
-                        .map((ThingFS thing) => ListTile(
+                  children: thingsFS
+                      .map((ThingFS thing) => Card(
+                            clipBehavior: Clip.antiAlias,
+                            margin: const EdgeInsets.all(CustomTheme.cardPaddingBetweenCards / 2), // Because it will have the margin of the next card next to it
+                            child: ListTile(
+                              contentPadding: CustomTheme.cardInnerPadding,
                               title: Text(thing.name ?? ""),
                               subtitle: Text(thing.description ?? ""),
                               onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: user.selectedGroup, thingOriginal: thing)),
@@ -68,9 +70,9 @@ class ThingsList extends StatelessWidget {
                               trailing: IconButton(
                                   icon: user.activeThing == thing.id ? Icon(Icons.pause) : Icon(Icons.play_arrow),
                                   onPressed: () => UserFS.trySetOrSwitchSelectedThingOnLoggedUser(originalUser: user, thing: thing)),
-                            ))
-                        .toList(),
-                  ).toList(),
+                            ),
+                          ))
+                      .toList(),
                 ),
               ),
 
