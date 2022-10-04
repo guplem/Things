@@ -5,17 +5,22 @@ import 'package:flutter/material.dart';
 class CustomTheme {
   CustomTheme._();
 
-  //static BorderRadius borderRadius = BorderRadius.circular(12);
+  //static BorderRadius borderRadius = BorderRadius.circular(12);  //INFO: https://m3.material.io/styles/shape/shape-scale-tokens
 
   // Especially used for padding a whole page or elements inside elements (like cards in a full-page scaffold)
   static const EdgeInsets standardHorizontalPadding = EdgeInsets.symmetric(horizontal: 15);
+
   //static const double standardSeparation = 15; // Vertical (usually) and horizontal (some times)
-  static const EdgeInsets cardInnerPadding = const EdgeInsets.symmetric(horizontal: 16, vertical: 20);
+  static const EdgeInsets cardInnerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 20);
   static const double cardPaddingBetweenCards = 8;
 
+  static ThemeData get theme => ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: Colors.blue,
+        typography: Typography.material2021(),
+      );
 
-  static ThemeData get theme => ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue);
-
+// *********** THEME FROM OLD APP ***********
 // static ThemeData get theme => ThemeData(
 //   colorScheme: ColorScheme.fromSwatch(
 //     primarySwatch: generateMaterialColor(const Color(0xff00B267)), // Ma molao: 0xffa76dee
