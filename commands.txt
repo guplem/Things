@@ -1,11 +1,19 @@
 //To create models
 flutter pub run build_runner build --delete-conflicting-outputs
 
+
+
+
 //Clean
 flutter clean
 
 //Import packages
 flutter pub get
+
+
+
+
+
 
 -------- TO BUILD & MANUAL DEPLOY --------
 
@@ -42,9 +50,15 @@ test@test.com
 
 
 
-
 -------- All deployment commands together: --------
 flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting
 flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting:thingsapp
 flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting:whatisnext
 flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting:default
+
+
+
+
+
+-------- FIX: running scripts is disabled on this system -------- https://stackoverflow.com/a/49112322/7927429
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Unrestricted
