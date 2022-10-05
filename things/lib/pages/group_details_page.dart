@@ -6,7 +6,7 @@ import 'package:things/models/user_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
-import 'package:things/widgets/TextFormFieldCustom.dart';
+import 'package:things/widgets/text_form_field_custom.dart';
 
 // class GroupDetailsPage extends StatelessWidget {
 //   const GroupDetailsPage({Key? key}) : super(key: key);
