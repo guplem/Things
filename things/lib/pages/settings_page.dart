@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/dynamic_theme.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({required this.user, Key? key}) : super(key: key);
