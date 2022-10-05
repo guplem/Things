@@ -61,10 +61,10 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            const SizedBox(height: CustomTheme.cardPaddingBetweenCards * 2),
+            const SizedBox(height: CustomTheme.paddingBetweenCards * 2),
 
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
-            const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+            const SizedBox(height: CustomTheme.paddingBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             // const SizedBox(height: CustomTheme.standardSeparation / 2),
             // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),

@@ -48,9 +48,9 @@ class ThingsList extends StatelessWidget {
                 child: ListView(
                   children: [
                     ActiveThing(user: user),
-                    const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+                    const SizedBox(height: CustomTheme.paddingBetweenCards),
                     SelectedGroup(user: user),
-                    const SizedBox(height: CustomTheme.cardPaddingBetweenCards/2),
+                    const SizedBox(height: CustomTheme.paddingBetweenCards/2),
                     if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingCard(user: user, thing: thing)).toList(),
                     if (thingsFS.isEmpty) const Center(child: Text("No things yet")),
                   ],
