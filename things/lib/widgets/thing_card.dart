@@ -32,6 +32,8 @@ class _ThingCardState extends State<ThingCard> {
   @override
   Widget build(BuildContext context) {
     return Card(
+      elevation: 0, // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
+      color: Theme.of(context).colorScheme.surfaceVariant,
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.all(CustomTheme.cardPaddingBetweenCards / 2), // Because it will have the margin of the next card next to it
       child: ListTile(
