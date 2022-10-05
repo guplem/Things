@@ -25,7 +25,7 @@ mixin _$UserFS {
   String? get activeThing => throw _privateConstructorUsedError;
   bool get useMaterial3 => throw _privateConstructorUsedError;
   bool get useLightMode => throw _privateConstructorUsedError;
-  String get colorSelected => throw _privateConstructorUsedError;
+  int get colorSelected => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -42,7 +42,7 @@ abstract class $UserFSCopyWith<$Res> {
       String? activeThing,
       bool useMaterial3,
       bool useLightMode,
-      String colorSelected});
+      int colorSelected});
 }
 
 /// @nodoc
@@ -86,7 +86,7 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
       colorSelected: colorSelected == freezed
           ? _value.colorSelected
           : colorSelected // ignore: cast_nullable_to_non_nullable
-              as String,
+              as int,
     ));
   }
 }
@@ -102,7 +102,7 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
       String? activeThing,
       bool useMaterial3,
       bool useLightMode,
-      String colorSelected});
+      int colorSelected});
 }
 
 /// @nodoc
@@ -147,7 +147,7 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
       colorSelected: colorSelected == freezed
           ? _value.colorSelected
           : colorSelected // ignore: cast_nullable_to_non_nullable
-              as String,
+              as int,
     ));
   }
 }
@@ -161,7 +161,7 @@ class _$_UserFS implements _UserFS {
       this.activeThing,
       this.useMaterial3 = true,
       this.useLightMode = true,
-      this.colorSelected = "0xFF009688"});
+      this.colorSelected = 0xFF009688});
 
   factory _$_UserFS.fromJson(Map<String, dynamic> json) =>
       _$$_UserFSFromJson(json);
@@ -180,7 +180,7 @@ class _$_UserFS implements _UserFS {
   final bool useLightMode;
   @override
   @JsonKey()
-  final String colorSelected;
+  final int colorSelected;
 
   @override
   String toString() {
@@ -236,7 +236,7 @@ abstract class _UserFS implements UserFS {
       final String? activeThing,
       final bool useMaterial3,
       final bool useLightMode,
-      final String colorSelected}) = _$_UserFS;
+      final int colorSelected}) = _$_UserFS;
 
   factory _UserFS.fromJson(Map<String, dynamic> json) = _$_UserFS.fromJson;
 
@@ -251,7 +251,7 @@ abstract class _UserFS implements UserFS {
   @override
   bool get useLightMode;
   @override
-  String get colorSelected;
+  int get colorSelected;
   @override
   @JsonKey(ignore: true)
   _$$_UserFSCopyWith<_$_UserFS> get copyWith =>

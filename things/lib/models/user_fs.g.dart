@@ -12,7 +12,7 @@ _$_UserFS _$$_UserFSFromJson(Map<String, dynamic> json) => _$_UserFS(
       activeThing: json['activeThing'] as String?,
       useMaterial3: json['useMaterial3'] as bool? ?? true,
       useLightMode: json['useLightMode'] as bool? ?? true,
-      colorSelected: json['colorSelected'] as String? ?? "0xFF009688",
+      colorSelected: json['colorSelected'] as int? ?? 0xFF009688,
     );
 
 Map<String, dynamic> _$$_UserFSToJson(_$_UserFS instance) => <String, dynamic>{
