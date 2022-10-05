@@ -14,11 +14,16 @@ class CustomTheme {
   static const EdgeInsets cardInnerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 20);
   static const double cardPaddingBetweenCards = 8;
 
-  static ThemeData get theme => ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.blue,
-        typography: Typography.material2021(),
-      );
+  static ThemeData get defaultTheme => getTheme(color: Colors.blue, useLightMode: true, useMaterial3: true);
+
+  static ThemeData getTheme({required Color color, bool useMaterial3 = true, required bool useLightMode}) {
+    return ThemeData(
+      typography: Typography.material2021(),
+      colorSchemeSeed: color,
+      useMaterial3: useMaterial3,
+      brightness: useLightMode ? Brightness.light : Brightness.dark,
+    );
+  }
 
 // *********** THEME FROM OLD APP ***********
 // static ThemeData get theme => ThemeData(
@@ -186,4 +191,16 @@ class CustomTheme {
 //     shadeValue(color.blue, factor),
 //     1);
 
+}
+
+class DynamicTheme extends ChangeNotifier {
+  static final instance = DynamicTheme(); // Singleton pattern
+
+  ThemeData lastTheme = CustomTheme.defaultTheme;
+
+  ThemeData updateTheme({required Color color, bool useMaterial3 = true, required bool useLightMode}) {
+    lastTheme = CustomTheme.getTheme(color: color, useMaterial3: useMaterial3, useLightMode: useLightMode);
+    notifyListeners();
+    return lastTheme;
+  }
 }

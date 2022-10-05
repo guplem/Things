@@ -22,13 +22,32 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({Key? key}) : super(key: key);
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+
+  ThemeData themeData = CustomTheme.defaultTheme;
+
+  @override
+  void initState() {
+    DynamicTheme.instance.addListener(() {
+      setState(() {
+        themeData = DynamicTheme.instance.lastTheme;
+      });
+    });
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: CustomTheme.theme,
+      theme: themeData,
+      themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
       home: AuthGate(),
     );
   }
