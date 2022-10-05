@@ -68,8 +68,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 onPressed: () {
                   showMenu(
                       context: context,
-                      position: const RelativeRect.fromLTRB(100, 100, 100, 100),
+                      position: RelativeRect.fromLTRB(MediaQuery.of(context).size.width/1.9, 0, double.infinity, 0),//getColorPickerMenuPosition(context), //const RelativeRect.fromLTRB(100, 100, 100, 100),
                       initialValue: colorSelected,
+                      color: Theme.of(context).colorScheme.surfaceVariant,
                       items: List.generate(DynamicTheme.colorOptions.length, (index) {
                         return PopupMenuItem(
                             value: DynamicTheme.colorOptions[index],
@@ -79,11 +80,11 @@ class _SettingsPageState extends State<SettingsPage> {
                                 Padding(
                                   padding: const EdgeInsets.only(left: 10),
                                   child: Icon(
-                                    DynamicTheme.colorOptions[index] == colorSelected ? Icons.color_lens : Icons.color_lens_outlined,
+                                    DynamicTheme.colorOptions[index] != colorSelected ? Icons.color_lens : Icons.color_lens_outlined,
                                     color: DynamicTheme.colorOptions[index],
                                   ),
                                 ),
-                                Padding(padding: const EdgeInsets.only(left: 20), child: Text(DynamicTheme.colorText[index]))
+                                Padding(padding: const EdgeInsets.only(left: 20), child: Text(DynamicTheme.colorText[index], style: Theme.of(context).textTheme.bodyText1!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
                               ],
                             ));
                       }));
@@ -126,4 +127,18 @@ class _SettingsPageState extends State<SettingsPage> {
       materialVersion: materialVersion,
     ));
   }
+
+  getColorPickerMenuPosition(context) {
+    final RenderBox button = context.findRenderObject()! as RenderBox;
+    Offset offset = Offset.zero;
+    final RenderBox overlay = Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    return RelativeRect.fromRect(
+      Rect.fromPoints(
+        button.localToGlobal(offset, ancestor: overlay),
+        button.localToGlobal(button.size.bottomRight(Offset.zero) + offset, ancestor: overlay),
+      ),
+      Offset.zero & overlay.size,
+    );
+  }
+
 }
