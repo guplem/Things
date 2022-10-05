@@ -44,19 +44,29 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Text("Aesthetics"),
         ),
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            IconButton(
-              icon: useLightMode ? const Icon(Icons.wb_sunny_outlined) : const Icon(Icons.wb_sunny),
-              onPressed: handleBrightnessChange,
-              tooltip: "Toggle brightness",
+            Tooltip(
+              message: "Toggle brightness",
+              child: TextButton.icon(
+                icon: useLightMode ? const Icon(Icons.wb_sunny_outlined) : const Icon(Icons.wb_sunny),
+                onPressed: handleBrightnessChange,
+                label: Text("Brightness"),
+              ),
             ),
-            IconButton(
-              icon: materialVersion == 3 ? const Icon(Icons.filter_3) : const Icon(Icons.filter_2),
-              onPressed: handleMaterialVersionChange,
-              tooltip: "Switch to Material ${materialVersion == 3 ? 2 : 3}",
+            Tooltip(
+              message: "Switch to Material ${materialVersion == 3 ? 2 : 3}",
+              child: TextButton.icon(
+                icon: materialVersion == 3 ? const Icon(Icons.filter_3) : const Icon(Icons.filter_2),
+                onPressed: handleMaterialVersionChange,
+                label: Text("Material"),
+              ),
             ),
             PopupMenuButton(
-              icon: Icon(Icons.color_lens, color: colorSelected),
+              tooltip: "Change the main color",
+              icon: Icon(Icons.color_lens, color: /*colorSelected*/ Theme.of(context).colorScheme.primary),
+              //child: TextButton.icon(icon: Icon(Icons.color_lens, color: colorSelected), label: Text("Color"), onPressed: null),
+              //child: Row(children: [const Icon(Icons.color_lens), const SizedBox(width: 10), Text("Color")]),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               itemBuilder: (context) {
                 return List.generate(DynamicTheme.colorOptions.length, (index) {
