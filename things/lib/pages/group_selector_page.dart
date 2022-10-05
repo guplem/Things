@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
@@ -10,8 +9,23 @@ import 'group_details_page.dart';
 import '../models/group_fs.dart';
 import '../poy/utils/flutter_shortcuts.dart';
 
-class GroupSelectorPage extends StatelessWidget {
-  GroupSelectorPage({Key? key}) : super(key: key);
+class GroupSelectorPage extends StatefulWidget {
+  UserFS user;
+
+  GroupSelectorPage({required this.user, Key? key}) : super(key: key);
+
+  @override
+  State<GroupSelectorPage> createState() => _GroupSelectorPageState();
+}
+
+class _GroupSelectorPageState extends State<GroupSelectorPage> {
+
+  late String _selectedGroup;
+  @override
+  void initState() {
+    _selectedGroup = widget.user.selectedGroup;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +39,7 @@ class GroupSelectorPage extends StatelessWidget {
               return Text('Something went wrong with groups stream: ${groupsSnapshot.error}');
             }
 
-            if (groupsSnapshot.connectionState == ConnectionState.waiting) {
+            if (groupsSnapshot.connectionState == ConnectionState.waiting && !groupsSnapshot.hasData) {
               return const Text("Loading groups...");
             }
             List<GroupFS> groupsFS = [];
@@ -46,6 +60,19 @@ class GroupSelectorPage extends StatelessWidget {
                       title: group.name != null ? Text(group.name!) : null,
                       subtitle: !group.description.isNullOrEmpty() ? Text(group.description!) : null,
                       onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(groupOriginal: group)),
+                      trailing:
+                      Radio<String>(
+                        value: group.id!,
+                        groupValue: _selectedGroup,
+                        onChanged: (String? value) {
+                          setState(() {
+                            _selectedGroup = value!;
+                          });
+                          UserFS.updateLoggedUser(UserFS(selectedGroup: group.id ?? "")).then((value) {
+                            // FlutterShortcuts.pop(context);
+                          });
+                        },
+                      ),
                     ),
                   );
                 }),
