@@ -25,7 +25,7 @@ class UserFS with _$UserFS {
     String? id,
     String? selectedGroup,
     String? activeThing,
-    @Default(true) bool useMaterial3,
+    @Default(3) int materialVersion,
     @Default(true) bool useLightMode,
     @Default(0xFF009688) int colorSelected,
   }) = _UserFS;
@@ -45,7 +45,7 @@ class UserFS with _$UserFS {
     return collection.doc(FirebaseAuth.instance.currentUser!.uid).snapshots();
   }
 
-  static Future<void> updateLoggedUser(UserFS userFS) {
+  static Future<void> saveLoggedUser(UserFS userFS) {
     return collection
         .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
         .set(userFS)
@@ -60,7 +60,7 @@ class UserFS with _$UserFS {
     } else {
       newUser = originalUser.copyWith(activeThing: thing.id);
     }
-    updateLoggedUser(newUser);
+    saveLoggedUser(newUser);
   }
 
 }

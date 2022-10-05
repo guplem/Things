@@ -106,7 +106,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                   onPressed: () {
                     _saveGroup().then((value) {
                       print("Group gona be selected: ${value}");
-                      return UserFS.updateLoggedUser(UserFS(selectedGroup: value!.id)).then((value) {
+                      return UserFS.saveLoggedUser(UserFS(selectedGroup: value!.id)).then((value) {
                         FlutterShortcuts.pop(context);
                         FlutterShortcuts.pop(context);
                       });

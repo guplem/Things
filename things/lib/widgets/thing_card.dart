@@ -36,7 +36,7 @@ class ThingCard extends StatelessWidget {
               onPressed: () {
                 bool isBeingCompleted = thing.completionDate == null;
                 if (isBeingCompleted && user.activeThing == thing.id) {
-                  UserFS.updateLoggedUser(user.copyWith(activeThing: null));
+                  UserFS.saveLoggedUser(user.copyWith(activeThing: null));
                 }
                 ThingFS.save(thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: user.selectedGroup!);
               }),

@@ -6,10 +6,19 @@ class DynamicTheme extends ChangeNotifier {
 
   ThemeData lastTheme = CustomTheme.defaultTheme;
 
-  ThemeData updateTheme({required Color color, bool useMaterial3 = true, required bool useLightMode}) {
-    lastTheme = CustomTheme.getTheme(color: color, useMaterial3: useMaterial3, useLightMode: useLightMode);
-    notifyListeners();
-    return lastTheme;
+  Color lastColor = CustomTheme.defaultSeedColor;
+  bool lastUseLightMode = CustomTheme.defaultUseLightMode;
+  int lastMaterialVersion = CustomTheme.defaultMaterialVersion;
+
+  updateTheme({required Color color, int materialVersion = 3, required bool useLightMode}) {
+
+    if (lastColor != color || lastUseLightMode != useLightMode || lastMaterialVersion != materialVersion) {
+      lastTheme = CustomTheme.getTheme(color: color, materialVersion: materialVersion, useLightMode: useLightMode);
+      lastColor = color;
+      lastUseLightMode = useLightMode;
+      lastMaterialVersion = materialVersion;
+      notifyListeners();
+    }
   }
 
   static const List<Color> colorOptions = [

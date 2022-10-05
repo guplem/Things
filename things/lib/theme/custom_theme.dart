@@ -15,13 +15,16 @@ class CustomTheme {
   static const EdgeInsets cardInnerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 20);
   static const double paddingBetweenCards = 8;
 
-  static ThemeData get defaultTheme => getTheme(color: DynamicTheme.colorOptions[2], useLightMode: true, useMaterial3: true);
+  static ThemeData get defaultTheme => getTheme(color: defaultSeedColor, useLightMode: defaultUseLightMode, materialVersion: defaultMaterialVersion);
+  static Color get defaultSeedColor => DynamicTheme.colorOptions[2];
+  static bool get defaultUseLightMode => true;
+  static int get defaultMaterialVersion => 3;
 
-  static ThemeData getTheme({required Color color, bool useMaterial3 = true, required bool useLightMode}) {
+  static ThemeData getTheme({required Color color, int materialVersion = 3, required bool useLightMode}) {
     return ThemeData(
       typography: Typography.material2021(),
       colorSchemeSeed: color,
-      useMaterial3: useMaterial3,
+      useMaterial3: materialVersion == 3,
       brightness: useLightMode ? Brightness.light : Brightness.dark,
     );
   }
