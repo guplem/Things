@@ -8,6 +8,7 @@ import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/active_thing.dart';
+import 'package:things/widgets/selected_group.dart';
 import 'package:things/widgets/thing_card.dart';
 
 class ThingsList extends StatelessWidget {
@@ -23,7 +24,7 @@ class ThingsList extends StatelessWidget {
 
     return StreamBuilder<QuerySnapshot<ThingFS>>(
       stream: ThingFS.getStreamThingsOfGroup(user.selectedGroup),
-      builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<ThingFS>> thingsSnapshot) {
+      builder: (context, thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Center(child: Text('Something went wrong with things stream: ${thingsSnapshot.error}'));
         }
@@ -32,14 +33,10 @@ class ThingsList extends StatelessWidget {
           return const Text("Loading things...");
         }
 
-        if (thingsSnapshot.data!.docs.isEmpty) {
-          return const Center(child: Text("No things yet"));
-        }
-
         List<ThingFS> thingsFS = [];
-        if (thingsSnapshot.data!.docs.isNotEmpty) {
+        if (thingsSnapshot.data?.docs.isNotEmpty ?? false) {
           // setState(() {
-          thingsFS = thingsSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as ThingFS).toList();
+          thingsFS = thingsSnapshot.data?.docs.map((DocumentSnapshot document) => document.data()! as ThingFS).toList() ?? [];
           thingsFS.sort((b, a) => (a.completionDate ?? DateTime.now()).compareTo(b.completionDate ?? DateTime.now()));
           // });
         }
@@ -47,13 +44,15 @@ class ThingsList extends StatelessWidget {
         return Stack(
           children: [
             // Data has been loaded
-            if (thingsFS.isNotEmpty)
               Positioned.fill(
                 child: ListView(
                   children: [
                     ActiveThing(user: user),
                     const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
-                    ...thingsFS.map((ThingFS thing) => ThingCard(user: user, thing: thing)).toList()
+                    SelectedGroup(user: user),
+                    const SizedBox(height: CustomTheme.cardPaddingBetweenCards/2),
+                    if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingCard(user: user, thing: thing)).toList(),
+                    if (thingsFS.isEmpty) const Center(child: Text("No things yet")),
                   ],
                 ),
               ),
