@@ -14,47 +14,50 @@ class ActiveThing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
-      color: Theme.of(context).colorScheme.tertiaryContainer,
-      child: Padding(
-          padding: CustomTheme.cardInnerPadding,
-          child: user.activeThing == null
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "No active thing")),
-                    const SizedBox(height: 8),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
-                      child: ElevatedButton(
-                          onPressed: () async => UserFS.updateLoggedUser(user.copyWith(activeThing: (await ThingFS.getNewActiveThingProposalForUser(user)).id)), child: Text("Get a random thing")),
-                    ),
-                  ],
-                )
-              : StreamBuilder<DocumentSnapshot<ThingFS>>(
-                  stream: ThingFS.getStreamActiveThingOfUser(user),
-                  builder: (context, thingSnapshot) {
-                    if (thingSnapshot.hasError) {
-                      return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), 'Something went wrong with active thing stream: ${thingSnapshot.error}'));
-                    }
+    return AnimatedSize(
+      duration: kThemeChangeDuration,
+      child: Card(
+        elevation: 0,
+        // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
+        color: Theme.of(context).colorScheme.tertiaryContainer,
+        child: Padding(
+            padding: CustomTheme.cardInnerPadding,
+            child: user.activeThing == null
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "No active thing")),
+                      const SizedBox(height: 8),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
+                        child: ElevatedButton(
+                            onPressed: () async => UserFS.updateLoggedUser(user.copyWith(activeThing: (await ThingFS.getNewActiveThingProposalForUser(user)).id)), child: Text("Get a random thing")),
+                      ),
+                    ],
+                  )
+                : StreamBuilder<DocumentSnapshot<ThingFS>>(
+                    stream: ThingFS.getStreamActiveThingOfUser(user),
+                    builder: (context, thingSnapshot) {
+                      if (thingSnapshot.hasError) {
+                        return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), 'Something went wrong with active thing stream: ${thingSnapshot.error}'));
+                      }
 
-                    if (thingSnapshot.connectionState == ConnectionState.waiting) {
-                      return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Loading active thing..."));
-                    }
+                      if (thingSnapshot.connectionState == ConnectionState.waiting) {
+                        return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Loading active thing..."));
+                      }
 
-                    ThingFS? thingsFS = thingSnapshot.data?.data();
+                      ThingFS? thingsFS = thingSnapshot.data?.data();
 
-                    if (thingsFS == null) {
-                      return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Error with active thing"));
-                    }
+                      if (thingsFS == null) {
+                        return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Error with active thing"));
+                      }
 
-                    return Center(
-                      child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Active thing: ${thingsFS.name ?? ""}"),
-                    );
-                  })),
+                      return Center(
+                        child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Active thing: ${thingsFS.name ?? ""}"),
+                      );
+                    })),
+      ),
     );
   }
 }
