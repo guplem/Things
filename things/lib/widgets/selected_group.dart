@@ -28,7 +28,7 @@ class SelectedGroup extends StatelessWidget {
         GroupFS? group = snapshot.data?.data();
         return Row(
           mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(group?.name?.capitalize() ?? (group?.description?? (group == null ? "Null group" : "Group with no name or description") ), style: Theme.of(context).textTheme.headline6),
             IconButton(onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()), icon: const Icon(Icons.compare_arrows)),
