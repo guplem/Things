@@ -56,10 +56,6 @@ class HubPage extends StatelessWidget {
                   child: Text("Selected group id: '${userFS.selectedGroup}'"),
                   onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
                 ),
-                CenterColumnDynamicPadding(
-                  child: ActiveThing(user: userFS),
-                ),
-                const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
                 Expanded(
                   child: CenterColumnDynamicPadding(
                     child: ThingsList(userFS),

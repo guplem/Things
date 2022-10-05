@@ -4,8 +4,10 @@ import 'package:flutterfire_ui/auth.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/thing_details_page.dart';
+import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
+import 'package:things/widgets/active_thing.dart';
 import 'package:things/widgets/thing_card.dart';
 
 class ThingsList extends StatelessWidget {
@@ -48,7 +50,11 @@ class ThingsList extends StatelessWidget {
             if (thingsFS.isNotEmpty)
               Positioned.fill(
                 child: ListView(
-                  children: thingsFS.map((ThingFS thing) => ThingCard(user: user, thing: thing)).toList(),
+                  children: [
+                    ActiveThing(user: user),
+                    const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+                    ...thingsFS.map((ThingFS thing) => ThingCard(user: user, thing: thing)).toList()
+                  ],
                 ),
               ),
 
