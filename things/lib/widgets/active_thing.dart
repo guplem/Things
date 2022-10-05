@@ -36,7 +36,7 @@ class ActiveThing extends StatelessWidget {
                 )
               : StreamBuilder<DocumentSnapshot<ThingFS>>(
                   stream: ThingFS.getStreamActiveThingOfUser(user),
-                  builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<ThingFS>> thingSnapshot) {
+                  builder: (context, thingSnapshot) {
                     if (thingSnapshot.hasError) {
                       return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), 'Something went wrong with active thing stream: ${thingSnapshot.error}'));
                     }
@@ -45,7 +45,7 @@ class ActiveThing extends StatelessWidget {
                       return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Loading active thing..."));
                     }
 
-                    ThingFS? thingsFS = thingSnapshot.data!.data();
+                    ThingFS? thingsFS = thingSnapshot.data?.data();
 
                     if (thingsFS == null) {
                       return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Error with active thing"));
