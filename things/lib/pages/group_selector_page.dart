@@ -16,7 +16,7 @@ class GroupSelectorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Select a group")),
+      appBar: AppBar(title: const Text("Select a group")),
       body: CenterColumnDynamicPadding(
         child: StreamBuilder<QuerySnapshot<GroupFS>>(
           stream: GroupFS.getStreamGroupsOfLoggedUser(),
@@ -49,7 +49,7 @@ class GroupSelectorPage extends StatelessWidget {
                     ),
                   );
                 }),
-                SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+                const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
                 ElevatedButton(
                   onPressed: () => FlutterShortcuts.pushPage(context, const GroupDetailsPage(groupOriginal: null)),
                   child: const Text("Create new group"),
