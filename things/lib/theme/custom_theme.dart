@@ -203,4 +203,23 @@ class DynamicTheme extends ChangeNotifier {
     notifyListeners();
     return lastTheme;
   }
+
+  static const List<Color> colorOptions = [
+    Color(0xff6750a4), // m3BaseColor
+    Colors.blue,
+    Colors.teal,
+    Colors.green,
+    Colors.yellow,
+    Colors.orange,
+    Colors.pink
+  ];
+  static const List<String> colorText = <String>[
+    "M3 Baseline",
+    "Blue",
+    "Teal",
+    "Green",
+    "Yellow",
+    "Orange",
+    "Pink",
+  ];
 }

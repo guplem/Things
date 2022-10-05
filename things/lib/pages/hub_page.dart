@@ -6,6 +6,7 @@ import 'package:things/pages/settings_page.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/views/things_list.dart';
+import 'package:things/poy/extensions/string_extensions.dart';
 
 import 'thing_details_page.dart';
 
@@ -21,12 +22,12 @@ class HubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamBuilder<DocumentSnapshot<UserFS>>(
       stream: UserFS.getStreamLoggedUserDocument(),
-      builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> userSnapshot) {
-        if (userSnapshot.connectionState == ConnectionState.waiting) {
+      builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> loggedUserSnapshot) {
+        if (loggedUserSnapshot.connectionState == ConnectionState.waiting) {
           return getHubScaffold(context, null, const Text("Loading users..."));
         }
 
-        if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
+        if (!loggedUserSnapshot.hasData || !loggedUserSnapshot.data!.exists) {
           print("User did not exist. Creating a new one");
 
           usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(const UserFS(selectedGroup: ""));
@@ -34,33 +35,33 @@ class HubPage extends StatelessWidget {
           return getHubScaffold(context, null, const Text('User does not exist yet'));
         }
 
-        if (userSnapshot.hasError) {
-          print('Something went wrong with user stream: ${userSnapshot.error}');
-          return getHubScaffold(context, null, Text('Something went wrong with user stream: ${userSnapshot.error}'));
+        if (loggedUserSnapshot.hasError) {
+          print('Something went wrong with user stream: ${loggedUserSnapshot.error}');
+          return getHubScaffold(context, null, Text('Something went wrong with user stream: ${loggedUserSnapshot.error}'));
         }
 
-        UserFS userFS = userSnapshot.data!.data()!;
+        UserFS loggedUser = loggedUserSnapshot.data!.data()!;
 
         return getHubScaffold(
             context,
-            userFS.selectedGroup,
+            loggedUser,
             CenterColumnDynamicPadding(
-              child: ThingsList(userFS),
+              child: ThingsList(loggedUser),
             ));
       },
     );
   }
 
-  getHubScaffold(context, selectedGroup, body) {
+  getHubScaffold(context, UserFS? loggedUser, body) {
     return Scaffold(
       appBar: AppBar(
         title: const Text("What is next?"),
-        actions: [IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage()), icon: const Icon(Icons.settings))],
+        actions: [if (loggedUser != null) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage(user: loggedUser)), icon: const Icon(Icons.settings))],
       ),
-      floatingActionButton: (selectedGroup == null || selectedGroup == "")
+      floatingActionButton: (loggedUser == null ||loggedUser.selectedGroup.isNullOrEmpty() )
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-              onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: selectedGroup, thingOriginal: null)),
+              onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: loggedUser.selectedGroup!, thingOriginal: null)),
               tooltip: "New thing",
               label: const Text("New thing"),
               icon: const Icon(Icons.add),

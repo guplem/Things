@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
@@ -20,9 +23,11 @@ part 'user_fs.g.dart';
 class UserFS with _$UserFS {
   const factory UserFS({
     String? id,
-    String? name,
+    String? selectedGroup,
     String? activeThing,
-    required String selectedGroup,
+    @Default(true) bool useMaterial3,
+    @Default(true) bool useLightMode,
+    @Default("0xFF009688") String colorSelected,
   }) = _UserFS;
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
@@ -58,6 +63,21 @@ class UserFS with _$UserFS {
     updateLoggedUser(newUser);
   }
 
-// TODO: Default values of user's fields
-
 }
+
+// class userDefaults {
+//
+//   static const String? selectedGroup = null;
+//   static const String? activeThing = null;
+//   static const bool useMaterial3 = true;
+//   static const bool useLightMode = true;
+//   static const String colorSelected = "0xFF009688";
+//
+//   static getIdOrDefault(user) => user.id ?? null;
+//   static getSelectedGroupOrDefault(user) => user.activeThing ?? userDefaults.selectedGroup;
+//   static getActiveThingOrDefault(user) => user.activeThing ?? userDefaults.activeThing;
+//   static getUserMaterial3OrDefault(user) => user.useMaterial3 ?? userDefaults.useMaterial3;
+//   static getUseLightModeOrDefault(user) => user.useLightMode ?? userDefaults.useLightMode;
+//   static getColorSelectedOrDefault(user) => user.colorSelected ?? userDefaults.colorSelected;
+//
+// }
