@@ -77,7 +77,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
         ],
       ),
       floatingActionButton: Visibility(
-        visible: _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty,
+        visible: isGroupValidated(),
         child: FloatingActionButton.extended(
           onPressed: () => _saveGroup().then((value) => FlutterShortcuts.pop(context)),
           tooltip: 'Save the group',
@@ -100,17 +100,20 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
             const SizedBox(height: CustomTheme.paddingBetweenCards),
 
             // TODO: Only should be visible if it is not the selected group
-            ElevatedButton(
-                onPressed: () {
-                  _saveGroup().then((value) {
-                    print("Group gona be selected: ${value}");
-                    return UserFS.updateLoggedUser(UserFS(selectedGroup: value!.id ?? "")).then((value) {
-                      FlutterShortcuts.pop(context);
-                      FlutterShortcuts.pop(context);
+            Visibility(
+              visible: isGroupValidated(),
+              child: ElevatedButton(
+                  onPressed: () {
+                    _saveGroup().then((value) {
+                      print("Group gona be selected: ${value}");
+                      return UserFS.updateLoggedUser(UserFS(selectedGroup: value!.id ?? "")).then((value) {
+                        FlutterShortcuts.pop(context);
+                        FlutterShortcuts.pop(context);
+                      });
                     });
-                  });
-                },
-                child: Text("Select group")),
+                  },
+                  child: Text("Select group")),
+            ),
           ],
         ),
       ),
@@ -125,5 +128,9 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
     );
     GroupFS? savedGroup = await GroupFS.save(group: newGroup);
     return savedGroup;
+  }
+
+  isGroupValidated() {
+    return _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty;
   }
 }
