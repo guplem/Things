@@ -40,56 +40,56 @@ class _SettingsPageState extends State<SettingsPage> {
 
       children: [
         const Padding(
-          padding: EdgeInsets.symmetric(vertical: 10),
+          padding: EdgeInsets.symmetric(vertical: 20),
           child: Text("Aesthetics"),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            Tooltip(
-              message: "Toggle brightness",
-              child: TextButton.icon(
-                icon: useLightMode ? const Icon(Icons.wb_sunny_outlined) : const Icon(Icons.wb_sunny),
-                onPressed: handleBrightnessChange,
-                label: Text("Brightness"),
-              ),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          Tooltip(
+            message: "Toggle brightness",
+            child: TextButton.icon(
+              icon: useLightMode ? const Icon(Icons.wb_sunny_outlined) : const Icon(Icons.wb_sunny),
+              onPressed: handleBrightnessChange,
+              label: const Text("Brightness"),
             ),
-            Tooltip(
-              message: "Switch to Material ${materialVersion == 3 ? 2 : 3}",
-              child: TextButton.icon(
-                icon: materialVersion == 3 ? const Icon(Icons.filter_3) : const Icon(Icons.filter_2),
-                onPressed: handleMaterialVersionChange,
-                label: Text("Material"),
-              ),
+          ),
+          Tooltip(
+            message: "Switch to Material ${materialVersion == 3 ? 2 : 3}",
+            child: TextButton.icon(
+              icon: materialVersion == 3 ? const Icon(Icons.filter_3) : const Icon(Icons.filter_2),
+              onPressed: handleMaterialVersionChange,
+              label: const Text("Material"),
             ),
-            PopupMenuButton(
-              tooltip: "Change the main color",
-              icon: Icon(Icons.color_lens, color: /*colorSelected*/ Theme.of(context).colorScheme.primary),
-              //child: TextButton.icon(icon: Icon(Icons.color_lens, color: colorSelected), label: Text("Color"), onPressed: null),
-              //child: Row(children: [const Icon(Icons.color_lens), const SizedBox(width: 10), Text("Color")]),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              itemBuilder: (context) {
-                return List.generate(DynamicTheme.colorOptions.length, (index) {
-                  return PopupMenuItem(
-                      value: index,
-                      child: Wrap(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(left: 10),
-                            child: Icon(
-                              DynamicTheme.colorOptions[index] == colorSelected ? Icons.color_lens : Icons.color_lens_outlined,
-                              color: DynamicTheme.colorOptions[index],
-                            ),
-                          ),
-                          Padding(padding: const EdgeInsets.only(left: 20), child: Text(DynamicTheme.colorText[index]))
-                        ],
-                      ));
-                });
-              },
-              onSelected: handleColorSelect,
-            ),
-          ],
-        ),
+          ),
+          Tooltip(
+            message: "Change main color",
+            child: TextButton.icon(
+                icon: const Icon(Icons.color_lens),
+                label: const Text("Color"),
+                onPressed: () {
+                  showMenu(
+                      context: context,
+                      position: const RelativeRect.fromLTRB(100, 100, 100, 100),
+                      initialValue: colorSelected,
+                      items: List.generate(DynamicTheme.colorOptions.length, (index) {
+                        return PopupMenuItem(
+                            value: DynamicTheme.colorOptions[index],
+                            onTap: () => handleColorSelect(DynamicTheme.colorOptions[index]),
+                            child: Wrap(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 10),
+                                  child: Icon(
+                                    DynamicTheme.colorOptions[index] == colorSelected ? Icons.color_lens : Icons.color_lens_outlined,
+                                    color: DynamicTheme.colorOptions[index],
+                                  ),
+                                ),
+                                Padding(padding: const EdgeInsets.only(left: 20), child: Text(DynamicTheme.colorText[index]))
+                              ],
+                            ));
+                      }));
+                }),
+          ),
+        ]),
         const SizedBox(height: 20),
       ],
     );
@@ -111,9 +111,9 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
-  void handleColorSelect(int value) {
+  void handleColorSelect(Color color) {
     setState(() {
-      colorSelected = DynamicTheme.colorOptions[value];
+      colorSelected = color;
       saveUserSettings();
       DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
     });
