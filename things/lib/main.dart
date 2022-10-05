@@ -42,11 +42,13 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
+
         // User is not signed in
         if (!snapshot.hasData) {
 
           // SignInScreen configuration - help page: https://github.com/firebase/flutterfire/blob/master/packages/flutterfire_ui/doc/auth/integrating-your-first-screen.md#next-steps
           return SignInScreen(
+              // no providerConfigs property - global configuration will be used instead
 
               subtitleBuilder: (context, action) {
                 return Padding(

@@ -1,17 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:things/models/thing_fs.dart';
+import 'package:things/models/user_fs.dart';
+import 'package:things/pages/settings_page.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/theme/custom_theme.dart';
 import 'package:things/views/things_list.dart';
-import 'package:things/widgets/active_thing.dart';
 
-import 'group_details_page.dart';
 import 'thing_details_page.dart';
-import 'group_selector_page.dart';
-import '../models/user_fs.dart';
 
 class HubPage extends StatelessWidget {
   HubPage({Key? key}) : super(key: key);
@@ -57,6 +53,10 @@ class HubPage extends StatelessWidget {
 
   getHubScaffold(context, selectedGroup, body) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text("What is next?"),
+        actions: [IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage()), icon: const Icon(Icons.settings))],
+      ),
       floatingActionButton: (selectedGroup == null || selectedGroup == "")
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
