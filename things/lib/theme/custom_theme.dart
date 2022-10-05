@@ -16,7 +16,7 @@ class CustomTheme {
   static const double paddingBetweenCards = 8;
 
   static ThemeData get defaultTheme => getTheme(color: defaultSeedColor, useLightMode: defaultUseLightMode, materialVersion: defaultMaterialVersion);
-  static Color get defaultSeedColor => DynamicTheme.colorOptions[9];
+  static Color get defaultSeedColor => DynamicTheme.colorOptions[9]; // Teal
   static bool get defaultUseLightMode => true;
   static int get defaultMaterialVersion => 3;
 
