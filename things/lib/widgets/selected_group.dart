@@ -2,7 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/models/user_fs.dart';
+import 'package:things/pages/group_selector_page.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
+import 'package:things/poy/utils/flutter_shortcuts.dart';
 
 class SelectedGroup extends StatelessWidget {
   UserFS user;
@@ -24,7 +26,14 @@ class SelectedGroup extends StatelessWidget {
           return const Center(child: Text("No group yet"));
         }
         GroupFS? group = snapshot.data?.data();
-        return Text(group?.name?.capitalize() ?? (group?.description?? (group == null ? "Null group" : "Group with no name or description") ), style: Theme.of(context).textTheme.headline6);
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(group?.name?.capitalize() ?? (group?.description?? (group == null ? "Null group" : "Group with no name or description") ), style: Theme.of(context).textTheme.headline6),
+            IconButton(onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()), icon: const Icon(Icons.compare_arrows)),
+          ],
+        );
       }
     );
   }

@@ -48,20 +48,8 @@ class HubPage extends StatelessWidget {
         return getHubScaffold(
             context,
             userFS.selectedGroup,
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              //crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextButton(
-                  child: Text("Selected group id: '${userFS.selectedGroup}'"),
-                  onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
-                ),
-                Expanded(
-                  child: CenterColumnDynamicPadding(
-                    child: ThingsList(userFS),
-                  ),
-                ),
-              ],
+            CenterColumnDynamicPadding(
+              child: ThingsList(userFS),
             ));
       },
     );
