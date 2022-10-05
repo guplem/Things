@@ -20,7 +20,7 @@ class GroupSelectorPage extends StatefulWidget {
 
 class _GroupSelectorPageState extends State<GroupSelectorPage> {
 
-  late String _selectedGroup;
+  late String? _selectedGroup;
   @override
   void initState() {
     _selectedGroup = widget.user.selectedGroup;
@@ -68,7 +68,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                           setState(() {
                             _selectedGroup = value!;
                           });
-                          UserFS.updateLoggedUser(UserFS(selectedGroup: group.id ?? "")).then((value) {
+                          UserFS.updateLoggedUser(UserFS(selectedGroup: group.id)).then((value) {
                             // FlutterShortcuts.pop(context);
                           });
                         },

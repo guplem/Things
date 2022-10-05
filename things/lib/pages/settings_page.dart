@@ -1,15 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
+import 'package:things/models/user_fs.dart';
 import 'package:things/theme/custom_theme.dart';
 
-class SettingsPage extends StatelessWidget {
-  const SettingsPage({Key? key}) : super(key: key);
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({required this.user, Key? key}) : super(key: key);
+
+  final UserFS user;
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+
+  late bool useMaterial3;
+  late bool useLightMode;
+  late Color colorSelected;
+
+  @override
+  void initState() {
+    useMaterial3  = widget.user.useMaterial3;
+    useLightMode = widget.user.useLightMode;
+    colorSelected = Color(widget.user.colorSelected);
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     return ProfileScreen(
       appBar: AppBar(
-        title: Text('Settings'),
+        title: const Text('Settings'),
       ),
       // no providerConfigs property - global configuration will be used instead
       actions: [
@@ -17,13 +38,84 @@ class SettingsPage extends StatelessWidget {
           Navigator.pushReplacementNamed(context, '/');
         }),
       ],
+
+
+
       children: [
-        // Text("Settings here!"), // TODO: Custom settings
-        ElevatedButton(onPressed: () => DynamicTheme.instance.updateTheme(color: Colors.red, useLightMode: true), child: Text("Color 1l")),
-        ElevatedButton(onPressed: () => DynamicTheme.instance.updateTheme(color: Colors.green, useLightMode: true), child: Text("Color 2l")),
-        ElevatedButton(onPressed: () => DynamicTheme.instance.updateTheme(color: Colors.red, useLightMode: false), child: Text("Color 1d")),
-        ElevatedButton(onPressed: () => DynamicTheme.instance.updateTheme(color: Colors.green, useLightMode: false), child: Text("Color 2d")),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 10),
+          child: Text("Aesthetics"),
+        ),
+        Row(children: [
+          IconButton(
+            icon: useLightMode
+                ? const Icon(Icons.wb_sunny_outlined)
+                : const Icon(Icons.wb_sunny),
+            onPressed: handleBrightnessChange,
+            tooltip: "Toggle brightness",
+          ),
+          IconButton(
+            icon: useMaterial3
+                ? const Icon(Icons.filter_3)
+                : const Icon(Icons.filter_2),
+            onPressed: handleMaterialVersionChange,
+            tooltip: "Switch to Material ${useMaterial3 ? 2 : 3}",
+          ),
+          PopupMenuButton(
+            icon: const Icon(Icons.color_lens),
+            shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            itemBuilder: (context) {
+              return List.generate(DynamicTheme.colorOptions.length, (index) {
+                return PopupMenuItem(
+                    value: index,
+                    child: Wrap(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(left: 10),
+                          child: Icon(
+                            index == colorSelected
+                                ? Icons.color_lens
+                                : Icons.color_lens_outlined,
+                            color: DynamicTheme.colorOptions[index],
+                          ),
+                        ),
+                        Padding(
+                            padding: const EdgeInsets.only(left: 20),
+                            child: Text(DynamicTheme.colorText[index]))
+                      ],
+                    ));
+              });
+            },
+            onSelected: handleColorSelect,
+          ),
+        ],),
+        const SizedBox(height: 20),
       ],
     );
+  }
+
+  void handleBrightnessChange() {
+    setState(() {
+      useLightMode = !useLightMode;
+      //TODO: Update user in firestore
+      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, useMaterial3: useMaterial3);
+    });
+  }
+
+  void handleMaterialVersionChange() {
+    setState(() {
+      useMaterial3 = !useMaterial3;
+      //TODO: Update user in firestore
+      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, useMaterial3: useMaterial3);
+    });
+  }
+
+  void handleColorSelect(int value) {
+    setState(() {
+      colorSelected = DynamicTheme.colorOptions[value];
+      //TODO: Update user in firestore
+      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, useMaterial3: useMaterial3);
+    });
   }
 }

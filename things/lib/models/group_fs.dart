@@ -24,6 +24,7 @@ class GroupFS with _$GroupFS {
     String? description,
     required List<String> members,
   }) = _GroupFS;
+  //TODO: Defaults should be done using @Default, not a separated class
 
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
 

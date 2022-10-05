@@ -28,7 +28,7 @@ class ThingCard extends StatelessWidget {
         //isThreeLine: true, // Won't work without "subtitle"
         title: Text(thing.name ?? ""),
         subtitle: !thing.description.isNullOrEmpty() ? Text(thing.description!) : null,
-        onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: user.selectedGroup, thingOriginal: thing)),
+        onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: user.selectedGroup!, thingOriginal: thing)),
         leading: Tooltip(
           message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
           child: IconButton(
@@ -38,7 +38,7 @@ class ThingCard extends StatelessWidget {
                 if (isBeingCompleted && user.activeThing == thing.id) {
                   UserFS.updateLoggedUser(user.copyWith(activeThing: null));
                 }
-                ThingFS.save(thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: user.selectedGroup);
+                ThingFS.save(thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: user.selectedGroup!);
               }),
         ),
         trailing: thing.completionDate == null
