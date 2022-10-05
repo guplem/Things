@@ -6,7 +6,7 @@ import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 
-class ThingCard extends StatefulWidget {
+class ThingCard extends StatelessWidget {
   const ThingCard({
     Key? key,
     required this.user,
@@ -15,14 +15,6 @@ class ThingCard extends StatefulWidget {
 
   final UserFS user;
   final ThingFS thing;
-
-  @override
-  State<ThingCard> createState() => _ThingCardState();
-}
-
-class _ThingCardState extends State<ThingCard> {
-
-  late bool hasDescription;
 
   @override
   Widget build(BuildContext context) {
@@ -34,25 +26,25 @@ class _ThingCardState extends State<ThingCard> {
       child: ListTile(
         contentPadding: CustomTheme.cardInnerPadding,
         //isThreeLine: true, // Won't work without "subtitle"
-        title: Text(widget.thing.name ?? ""),
-        subtitle: !widget.thing.description.isNullOrEmpty() ? Text(widget.thing.description!) : null,
-        onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: widget.user.selectedGroup, thingOriginal: widget.thing)),
+        title: Text(thing.name ?? ""),
+        subtitle: !thing.description.isNullOrEmpty() ? Text(thing.description!) : null,
+        onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: user.selectedGroup, thingOriginal: thing)),
         leading: Tooltip(
-          message: widget.thing.completionDate == null ? "Mark as completed" : 'Completed on "${widget.thing.completionDate!.toLocal().toString().split(".")[0]}"',
+          message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
           child: IconButton(
-              icon: widget.thing.completionDate == null ? const Icon(Icons.check_box_outline_blank) : const Icon(Icons.check_box_outlined),
+              icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank) : const Icon(Icons.check_box_outlined),
               onPressed: () {
-                bool isBeingCompleted = widget.thing.completionDate == null;
-                if (isBeingCompleted && widget.user.activeThing == widget.thing.id) {
-                  UserFS.updateLoggedUser(widget.user.copyWith(activeThing: null));
+                bool isBeingCompleted = thing.completionDate == null;
+                if (isBeingCompleted && user.activeThing == thing.id) {
+                  UserFS.updateLoggedUser(user.copyWith(activeThing: null));
                 }
-                ThingFS.save(thing: widget.thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: widget.user.selectedGroup);
+                ThingFS.save(thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: user.selectedGroup);
               }),
         ),
-        trailing: widget.thing.completionDate == null
+        trailing: thing.completionDate == null
             ? IconButton(
-            icon: widget.user.activeThing == widget.thing.id ? const Icon(Icons.pause) : const Icon(Icons.play_arrow),
-            onPressed: () => UserFS.trySetOrSwitchSelectedThingOnLoggedUser(originalUser: widget.user, thing: widget.thing))
+            icon: user.activeThing == thing.id ? const Icon(Icons.pause) : const Icon(Icons.play_arrow),
+            onPressed: () => UserFS.trySetOrSwitchSelectedThingOnLoggedUser(originalUser: user, thing: thing))
             : const SizedBox.shrink(),
       ),
     );
