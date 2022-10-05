@@ -6,6 +6,7 @@ import 'package:things/pages/hub_page.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'firebase_options.dart';
 import 'theme/custom_theme.dart';
+import 'theme/dynamic_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

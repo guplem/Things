@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:things/theme/dynamic_theme.dart';
 
 class CustomTheme {
   CustomTheme._();
@@ -14,7 +15,7 @@ class CustomTheme {
   static const EdgeInsets cardInnerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 20);
   static const double paddingBetweenCards = 8;
 
-  static ThemeData get defaultTheme => getTheme(color: Colors.blue, useLightMode: true, useMaterial3: true);
+  static ThemeData get defaultTheme => getTheme(color: DynamicTheme.colorOptions[2], useLightMode: true, useMaterial3: true);
 
   static ThemeData getTheme({required Color color, bool useMaterial3 = true, required bool useLightMode}) {
     return ThemeData(
@@ -191,35 +192,4 @@ class CustomTheme {
 //     shadeValue(color.blue, factor),
 //     1);
 
-}
-
-class DynamicTheme extends ChangeNotifier {
-  static final instance = DynamicTheme(); // Singleton pattern
-
-  ThemeData lastTheme = CustomTheme.defaultTheme;
-
-  ThemeData updateTheme({required Color color, bool useMaterial3 = true, required bool useLightMode}) {
-    lastTheme = CustomTheme.getTheme(color: color, useMaterial3: useMaterial3, useLightMode: useLightMode);
-    notifyListeners();
-    return lastTheme;
-  }
-
-  static const List<Color> colorOptions = [
-    Color(0xff6750a4), // m3BaseColor
-    Colors.blue,
-    Colors.teal,
-    Colors.green,
-    Colors.yellow,
-    Colors.orange,
-    Colors.pink
-  ];
-  static const List<String> colorText = <String>[
-    "M3 Baseline",
-    "Blue",
-    "Teal",
-    "Green",
-    "Yellow",
-    "Orange",
-    "Pink",
-  ];
 }
