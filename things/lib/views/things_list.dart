@@ -1,10 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutterfire_ui/auth.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
-import 'package:things/pages/thing_details_page.dart';
-import 'package:things/poy/center_column_dynamic_padding.dart';
+import 'package:things/pages/group_selector_page.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/active_thing.dart';
@@ -19,7 +17,8 @@ class ThingsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (user.selectedGroup.isEmpty) {
-      return const Center(child: Text("Select a group first"));
+      return Center(child: ElevatedButton(onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage(user: user)),
+      child: const Text("Select a group"),));
     }
 
     return StreamBuilder<QuerySnapshot<ThingFS>>(
@@ -30,7 +29,7 @@ class ThingsList extends StatelessWidget {
         }
 
         if (thingsSnapshot.connectionState == ConnectionState.waiting && !thingsSnapshot.hasData) {
-          return const Text("Loading things...");
+          return const Center(child: Text("Loading things..."));
         }
 
         List<ThingFS> thingsFS = [];
