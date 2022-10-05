@@ -54,7 +54,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                     elevation: 0, // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
                     color: Theme.of(context).colorScheme.surfaceVariant,
                     clipBehavior: Clip.antiAlias,
-                    margin: const EdgeInsets.all(CustomTheme.cardPaddingBetweenCards / 2), // Because it will have the margin of the next card next to it
+                    margin: const EdgeInsets.all(CustomTheme.paddingBetweenCards / 2), // Because it will have the margin of the next card next to it
                     child: ListTile(
                       contentPadding: CustomTheme.cardInnerPadding,
                       title: group.name != null ? Text(group.name!) : null,
@@ -76,7 +76,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                     ),
                   );
                 }),
-                const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+                const SizedBox(height: CustomTheme.paddingBetweenCards),
                 ElevatedButton(
                   onPressed: () => FlutterShortcuts.pushPage(context, const GroupDetailsPage(groupOriginal: null)),
                   child: const Text("Create new group"),

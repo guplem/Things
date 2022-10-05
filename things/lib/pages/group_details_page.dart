@@ -89,15 +89,15 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            const SizedBox(height: CustomTheme.cardPaddingBetweenCards * 2),
+            const SizedBox(height: CustomTheme.paddingBetweenCards * 2),
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
-            const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+            const SizedBox(height: CustomTheme.paddingBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-            const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+            const SizedBox(height: CustomTheme.paddingBetweenCards),
 
             Text("  Members: ${originalGroup.members}", style: Theme.of(context).textTheme.bodySmall), //TODO: Members edit
 
-            const SizedBox(height: CustomTheme.cardPaddingBetweenCards),
+            const SizedBox(height: CustomTheme.paddingBetweenCards),
 
             // TODO: Only should be visible if it is not the selected group
             ElevatedButton(
