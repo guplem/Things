@@ -27,7 +27,7 @@ class UserFS with _$UserFS {
     String? activeThing,
     @Default(true) bool useMaterial3,
     @Default(true) bool useLightMode,
-    @Default("0xFF009688") String colorSelected,
+    @Default(0xFF009688) int colorSelected,
   }) = _UserFS;
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
