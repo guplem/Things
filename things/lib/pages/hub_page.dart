@@ -5,6 +5,7 @@ import 'package:things/models/user_fs.dart';
 import 'package:things/pages/settings_page.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/theme/dynamic_theme.dart';
 import 'package:things/views/things_list.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 
@@ -24,7 +25,7 @@ class HubPage extends StatelessWidget {
       stream: UserFS.getStreamLoggedUserDocument(),
       builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> loggedUserSnapshot) {
         if (loggedUserSnapshot.connectionState == ConnectionState.waiting) {
-          return getHubScaffold(context, null, const Text("Loading users..."));
+          return getHubScaffold(context, null, const Center(child: Text("Loading users...")));
         }
 
         if (!loggedUserSnapshot.hasData || !loggedUserSnapshot.data!.exists) {
@@ -32,15 +33,19 @@ class HubPage extends StatelessWidget {
 
           usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(const UserFS(selectedGroup: ""));
 
-          return getHubScaffold(context, null, const Text('User does not exist yet'));
+          return getHubScaffold(context, null, const Center(child: Text('User does not exist yet')));
         }
 
         if (loggedUserSnapshot.hasError) {
           print('Something went wrong with user stream: ${loggedUserSnapshot.error}');
-          return getHubScaffold(context, null, Text('Something went wrong with user stream: ${loggedUserSnapshot.error}'));
+          return getHubScaffold(context, null, Center(child: Text('Something went wrong with user stream: ${loggedUserSnapshot.error}')));
         }
 
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
+
+        WidgetsBinding.instance.addPostFrameCallback((_) { // https://stackoverflow.com/a/59478165/7927429
+          DynamicTheme.instance.updateTheme(color: Color(loggedUser.colorSelected), useLightMode: loggedUser.useLightMode, materialVersion: loggedUser.materialVersion);
+        });
 
         return getHubScaffold(
             context,
@@ -58,7 +63,7 @@ class HubPage extends StatelessWidget {
         title: const Text("What is next?"),
         actions: [if (loggedUser != null) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage(user: loggedUser)), icon: const Icon(Icons.settings))],
       ),
-      floatingActionButton: (loggedUser == null ||loggedUser.selectedGroup.isNullOrEmpty() )
+      floatingActionButton: (loggedUser == null || loggedUser.selectedGroup.isNullOrEmpty())
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
               onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: loggedUser.selectedGroup!, thingOriginal: null)),

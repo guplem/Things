@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:things/models/user_fs.dart';
-import 'package:things/theme/custom_theme.dart';
 import 'package:things/theme/dynamic_theme.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -14,14 +13,13 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-
-  late bool useMaterial3;
+  late int materialVersion;
   late bool useLightMode;
   late Color colorSelected;
 
   @override
   void initState() {
-    useMaterial3  = widget.user.useMaterial3;
+    materialVersion = widget.user.materialVersion;
     useLightMode = widget.user.useLightMode;
     colorSelected = Color(widget.user.colorSelected);
     super.initState();
@@ -40,57 +38,48 @@ class _SettingsPageState extends State<SettingsPage> {
         }),
       ],
 
-
-
       children: [
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 10),
           child: Text("Aesthetics"),
         ),
-        Row(children: [
-          IconButton(
-            icon: useLightMode
-                ? const Icon(Icons.wb_sunny_outlined)
-                : const Icon(Icons.wb_sunny),
-            onPressed: handleBrightnessChange,
-            tooltip: "Toggle brightness",
-          ),
-          IconButton(
-            icon: useMaterial3
-                ? const Icon(Icons.filter_3)
-                : const Icon(Icons.filter_2),
-            onPressed: handleMaterialVersionChange,
-            tooltip: "Switch to Material ${useMaterial3 ? 2 : 3}",
-          ),
-          PopupMenuButton(
-            icon: const Icon(Icons.color_lens),
-            shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            itemBuilder: (context) {
-              return List.generate(DynamicTheme.colorOptions.length, (index) {
-                return PopupMenuItem(
-                    value: index,
-                    child: Wrap(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 10),
-                          child: Icon(
-                            index == colorSelected
-                                ? Icons.color_lens
-                                : Icons.color_lens_outlined,
-                            color: DynamicTheme.colorOptions[index],
+        Row(
+          children: [
+            IconButton(
+              icon: useLightMode ? const Icon(Icons.wb_sunny_outlined) : const Icon(Icons.wb_sunny),
+              onPressed: handleBrightnessChange,
+              tooltip: "Toggle brightness",
+            ),
+            IconButton(
+              icon: materialVersion == 3 ? const Icon(Icons.filter_3) : const Icon(Icons.filter_2),
+              onPressed: handleMaterialVersionChange,
+              tooltip: "Switch to Material ${materialVersion == 3 ? 2 : 3}",
+            ),
+            PopupMenuButton(
+              icon: Icon(Icons.color_lens, color: colorSelected),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              itemBuilder: (context) {
+                return List.generate(DynamicTheme.colorOptions.length, (index) {
+                  return PopupMenuItem(
+                      value: index,
+                      child: Wrap(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 10),
+                            child: Icon(
+                              DynamicTheme.colorOptions[index] == colorSelected ? Icons.color_lens : Icons.color_lens_outlined,
+                              color: DynamicTheme.colorOptions[index],
+                            ),
                           ),
-                        ),
-                        Padding(
-                            padding: const EdgeInsets.only(left: 20),
-                            child: Text(DynamicTheme.colorText[index]))
-                      ],
-                    ));
-              });
-            },
-            onSelected: handleColorSelect,
-          ),
-        ],),
+                          Padding(padding: const EdgeInsets.only(left: 20), child: Text(DynamicTheme.colorText[index]))
+                        ],
+                      ));
+                });
+              },
+              onSelected: handleColorSelect,
+            ),
+          ],
+        ),
         const SizedBox(height: 20),
       ],
     );
@@ -99,24 +88,32 @@ class _SettingsPageState extends State<SettingsPage> {
   void handleBrightnessChange() {
     setState(() {
       useLightMode = !useLightMode;
-      //TODO: Update user in firestore
-      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, useMaterial3: useMaterial3);
+      saveUserSettings();
+      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
     });
   }
 
   void handleMaterialVersionChange() {
     setState(() {
-      useMaterial3 = !useMaterial3;
-      //TODO: Update user in firestore
-      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, useMaterial3: useMaterial3);
+      materialVersion = materialVersion == 3 ? 2 : 3;
+      saveUserSettings();
+      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
     });
   }
 
   void handleColorSelect(int value) {
     setState(() {
       colorSelected = DynamicTheme.colorOptions[value];
-      //TODO: Update user in firestore
-      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, useMaterial3: useMaterial3);
+      saveUserSettings();
+      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
     });
+  }
+
+  void saveUserSettings() {
+    UserFS.saveLoggedUser(widget.user.copyWith(
+      colorSelected: colorSelected.value,
+      useLightMode: useLightMode,
+      materialVersion: materialVersion,
+    ));
   }
 }

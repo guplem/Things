@@ -23,7 +23,7 @@ mixin _$UserFS {
   String? get id => throw _privateConstructorUsedError;
   String? get selectedGroup => throw _privateConstructorUsedError;
   String? get activeThing => throw _privateConstructorUsedError;
-  bool get useMaterial3 => throw _privateConstructorUsedError;
+  int get materialVersion => throw _privateConstructorUsedError;
   bool get useLightMode => throw _privateConstructorUsedError;
   int get colorSelected => throw _privateConstructorUsedError;
 
@@ -40,7 +40,7 @@ abstract class $UserFSCopyWith<$Res> {
       {String? id,
       String? selectedGroup,
       String? activeThing,
-      bool useMaterial3,
+      int materialVersion,
       bool useLightMode,
       int colorSelected});
 }
@@ -58,7 +58,7 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
     Object? id = freezed,
     Object? selectedGroup = freezed,
     Object? activeThing = freezed,
-    Object? useMaterial3 = freezed,
+    Object? materialVersion = freezed,
     Object? useLightMode = freezed,
     Object? colorSelected = freezed,
   }) {
@@ -75,10 +75,10 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
           ? _value.activeThing
           : activeThing // ignore: cast_nullable_to_non_nullable
               as String?,
-      useMaterial3: useMaterial3 == freezed
-          ? _value.useMaterial3
-          : useMaterial3 // ignore: cast_nullable_to_non_nullable
-              as bool,
+      materialVersion: materialVersion == freezed
+          ? _value.materialVersion
+          : materialVersion // ignore: cast_nullable_to_non_nullable
+              as int,
       useLightMode: useLightMode == freezed
           ? _value.useLightMode
           : useLightMode // ignore: cast_nullable_to_non_nullable
@@ -100,7 +100,7 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
       {String? id,
       String? selectedGroup,
       String? activeThing,
-      bool useMaterial3,
+      int materialVersion,
       bool useLightMode,
       int colorSelected});
 }
@@ -119,7 +119,7 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
     Object? id = freezed,
     Object? selectedGroup = freezed,
     Object? activeThing = freezed,
-    Object? useMaterial3 = freezed,
+    Object? materialVersion = freezed,
     Object? useLightMode = freezed,
     Object? colorSelected = freezed,
   }) {
@@ -136,10 +136,10 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
           ? _value.activeThing
           : activeThing // ignore: cast_nullable_to_non_nullable
               as String?,
-      useMaterial3: useMaterial3 == freezed
-          ? _value.useMaterial3
-          : useMaterial3 // ignore: cast_nullable_to_non_nullable
-              as bool,
+      materialVersion: materialVersion == freezed
+          ? _value.materialVersion
+          : materialVersion // ignore: cast_nullable_to_non_nullable
+              as int,
       useLightMode: useLightMode == freezed
           ? _value.useLightMode
           : useLightMode // ignore: cast_nullable_to_non_nullable
@@ -159,7 +159,7 @@ class _$_UserFS implements _UserFS {
       {this.id,
       this.selectedGroup,
       this.activeThing,
-      this.useMaterial3 = true,
+      this.materialVersion = 3,
       this.useLightMode = true,
       this.colorSelected = 0xFF009688});
 
@@ -174,7 +174,7 @@ class _$_UserFS implements _UserFS {
   final String? activeThing;
   @override
   @JsonKey()
-  final bool useMaterial3;
+  final int materialVersion;
   @override
   @JsonKey()
   final bool useLightMode;
@@ -184,7 +184,7 @@ class _$_UserFS implements _UserFS {
 
   @override
   String toString() {
-    return 'UserFS(id: $id, selectedGroup: $selectedGroup, activeThing: $activeThing, useMaterial3: $useMaterial3, useLightMode: $useLightMode, colorSelected: $colorSelected)';
+    return 'UserFS(id: $id, selectedGroup: $selectedGroup, activeThing: $activeThing, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected)';
   }
 
   @override
@@ -198,7 +198,7 @@ class _$_UserFS implements _UserFS {
             const DeepCollectionEquality()
                 .equals(other.activeThing, activeThing) &&
             const DeepCollectionEquality()
-                .equals(other.useMaterial3, useMaterial3) &&
+                .equals(other.materialVersion, materialVersion) &&
             const DeepCollectionEquality()
                 .equals(other.useLightMode, useLightMode) &&
             const DeepCollectionEquality()
@@ -212,7 +212,7 @@ class _$_UserFS implements _UserFS {
       const DeepCollectionEquality().hash(id),
       const DeepCollectionEquality().hash(selectedGroup),
       const DeepCollectionEquality().hash(activeThing),
-      const DeepCollectionEquality().hash(useMaterial3),
+      const DeepCollectionEquality().hash(materialVersion),
       const DeepCollectionEquality().hash(useLightMode),
       const DeepCollectionEquality().hash(colorSelected));
 
@@ -234,7 +234,7 @@ abstract class _UserFS implements UserFS {
       {final String? id,
       final String? selectedGroup,
       final String? activeThing,
-      final bool useMaterial3,
+      final int materialVersion,
       final bool useLightMode,
       final int colorSelected}) = _$_UserFS;
 
@@ -247,7 +247,7 @@ abstract class _UserFS implements UserFS {
   @override
   String? get activeThing;
   @override
-  bool get useMaterial3;
+  int get materialVersion;
   @override
   bool get useLightMode;
   @override
