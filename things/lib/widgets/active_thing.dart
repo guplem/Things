@@ -32,7 +32,9 @@ class ActiveThing extends StatelessWidget {
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
                         child: ElevatedButton(
-                            onPressed: () async => UserFS.saveLoggedUser(user.copyWith(activeThing: (await ThingFS.getNewActiveThingProposalForUser(user)).id)), child: Text("Get a random thing")),
+                          onPressed: () async => UserFS.saveLoggedUser(user.copyWith(activeThing: (await ThingFS.getNewActiveThingProposalForUser(user)).id)),
+                          child: const Text("Get a random thing"),
+                        ),
                       ),
                     ],
                   )
