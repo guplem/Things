@@ -28,7 +28,7 @@ class ThingCard extends StatelessWidget {
         //isThreeLine: true, // Won't work without "subtitle"
         title: Text(thing.name ?? ""),
         subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!) : null,
-        onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: user.selectedGroup!, thingOriginal: thing)),
+        onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(user: user, thingOriginal: thing)),
         leading: Tooltip(
           message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
           child: IconButton(

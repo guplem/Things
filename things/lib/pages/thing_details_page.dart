@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/models/thing_fs.dart';
+import 'package:things/models/user_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
@@ -7,9 +8,9 @@ import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 
 class ThingDetailsPage extends StatefulWidget {
-  const ThingDetailsPage({required this.selectedGroup, this.thingOriginal, Key? key}) : super(key: key);
+  const ThingDetailsPage({required this.user, this.thingOriginal, Key? key}) : super(key: key);
 
-  final String selectedGroup;
+  final UserFS user;
   final ThingFS? thingOriginal;
 
   @override
@@ -28,7 +29,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   @override
   void initState() {
     isThingCreation = widget.thingOriginal == null;
-    originalThing = isThingCreation ? ThingFS() : widget.thingOriginal!;
+    originalThing = isThingCreation ? const ThingFS() : widget.thingOriginal!;
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = originalThing.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
@@ -42,11 +43,16 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+
+    if (widget.user.selectedGroup.isNullOrEmpty) {
+      return const Center(child: Text("No group is not selected"));
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Text((!isThingCreation) ? "Thing Details" : "Create a new Thing"),
         actions: [
-          if (!isThingCreation) IconButton(icon: Icon(Icons.delete), onPressed: () => ThingFS.delete(thing: widget.thingOriginal!, groupId: widget.selectedGroup).then((_) => FlutterShortcuts.pop(context))),
+          if (!isThingCreation && widget.user.activeThing != originalThing.id) IconButton(icon: const Icon(Icons.delete), onPressed: () => ThingFS.delete(thing: widget.thingOriginal!, groupId: widget.user.selectedGroup!).then((_) => FlutterShortcuts.pop(context))),
         ],
       ),
       floatingActionButton: Visibility(
@@ -101,6 +107,6 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       durationMin: durationMin,
       durationMax: durationMax,
     );
-    return await ThingFS.save(thing: newThing, groupId: widget.selectedGroup);
+    return await ThingFS.save(thing: newThing, groupId: widget.user.selectedGroup!);
   }
 }
