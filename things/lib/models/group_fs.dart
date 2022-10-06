@@ -24,7 +24,6 @@ class GroupFS with _$GroupFS {
     String? description,
     required List<String> members,
   }) = _GroupFS;
-  //TODO: Defaults should be done using @Default, not a separated class
 
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
 
@@ -71,23 +70,4 @@ class GroupFS with _$GroupFS {
     print("Group deleted. ID: ${group.id}");
   }
 
-}
-
-class groupDefaults {
-  static const String name = '';
-  static const String description = '';
-
-  static getIdOrDefault(group) => group.id ?? null;
-
-  static getNameOrDefault(group) => group.name ?? groupDefaults.name;
-
-  static getDescriptionOrDefault(group) => group.description ?? groupDefaults.description;
-
-  static getDefaultGroup({members}) {
-    return GroupFS(
-      name: groupDefaults.name,
-      description: groupDefaults.description,
-      members: members,
-    );
-  }
 }

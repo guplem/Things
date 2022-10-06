@@ -11,14 +11,20 @@
 // }
 
 extension StringNullableExtensions on String? {
-
-  String? capitalize() {
-    if (this == null) { return null; }
+  String? capitalizeFirstLetter() {
+    if (this == null) {
+      return null;
+    }
     return "${this![0].toUpperCase()}${this!.substring(1).toLowerCase()}";
   }
 
-  bool isNullOrEmpty() {
-    return this == null || this!.isEmpty || this == "";
+  String? trimAndSetNullIfEmpty() {
+    String? result = this?.trim();
+    if (result.isNullOrEmpty) return null;
+    return result;
   }
 
+  bool get isNullOrEmpty {
+    return this == null || this!.isEmpty || this == "";
+  }
 }

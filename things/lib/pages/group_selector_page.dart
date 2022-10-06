@@ -58,7 +58,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                     child: ListTile(
                       contentPadding: CustomTheme.cardInnerPadding,
                       title: group.name != null ? Text(group.name!) : null,
-                      subtitle: !group.description.isNullOrEmpty() ? Text(group.description!) : null,
+                      subtitle: !group.description.isNullOrEmpty ? Text(group.description!) : null,
                       onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(groupOriginal: group)),
                       trailing:
                       Radio<String>(

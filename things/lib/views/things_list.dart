@@ -17,7 +17,7 @@ class ThingsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (user.selectedGroup.isNullOrEmpty()) {
+    if (user.selectedGroup.isNullOrEmpty) {
       return Center(child: ElevatedButton(onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage(user: user)),
       child: const Text("Select a group"),));
     }
