@@ -25,10 +25,10 @@ class ThingFS with _$ThingFS {
     String? name,
     String? description,
     DateTime? completionDate,
-    double? priority,
+    @Default(1) double priority,
     DateTime? lastRejection,
-    Duration? durationMin,
-    Duration? durationMax,
+    @Default(Duration(minutes: 0)) Duration durationMin,
+    @Default(Duration(minutes: 5)) Duration durationMax,
   }) = _ThingFS;
   //TODO: Defaults should be done using @Default, not a separated class
 
@@ -53,10 +53,10 @@ class ThingFS with _$ThingFS {
     return collectionOf(groupId: user.selectedGroup!).doc(user.activeThing ?? "").snapshots();
   }
 
-  // TODO: take into acount the current session's limitations
-  // TODO: Get a random thing from any of the groups
-
   static Future<ThingFS> getNewActiveThingProposalForUser(UserFS user) async {
+    // TODO: take into account the current session's limitations
+    // TODO: Get a random thing from any of the groups
+
     QuerySnapshot querySnapshot = await collectionOf(groupId: user.selectedGroup!).where("completionDate", isNull: true).get();
     final allData = querySnapshot.docs.map((doc) => doc.data()).toList();
     return allData[Random().nextInt(allData.length)] as ThingFS;
@@ -86,43 +86,5 @@ class ThingFS with _$ThingFS {
   static delete({required ThingFS thing, required String groupId}) async {
     await ThingFS.collectionOf(groupId: groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
     print("Thing deleted. ID: ${thing.id}");
-  }
-}
-
-class thingDefaults {
-  static const String name = '';
-  static const String description = '';
-  static const DateTime? completionDate = null;
-  static const double priority = 1;
-  static const DateTime? lastRejection = null;
-  static const Duration durationMin = Duration(minutes: 0);
-  static const Duration durationMax = Duration(minutes: 5);
-
-  static getIdOrDefault(thing) => thing.id ?? null;
-
-  static getNameOrDefault(thing) => thing.name ?? thingDefaults.name;
-
-  static getDescriptionOrDefault(thing) => thing.description ?? thingDefaults.description;
-
-  static getCompletedOrDefault(thing) => thing.completionDate ?? thingDefaults.completionDate;
-
-  static getPriorityOrDefault(thing) => thing.priority ?? thingDefaults.priority;
-
-  static getLastRejectionOrDefault(thing) => thing.lastRejection ?? thingDefaults.lastRejection;
-
-  static getDurationMinOrDefault(thing) => thing.durationMin ?? thingDefaults.durationMin;
-
-  static getDurationMaxOrDefault(thing) => thing.durationMax ?? thingDefaults.durationMax;
-
-  static getDefaultThing() {
-    return const ThingFS(
-      name: thingDefaults.name,
-      description: thingDefaults.description,
-      completionDate: thingDefaults.completionDate,
-      priority: thingDefaults.priority,
-      lastRejection: thingDefaults.lastRejection,
-      durationMin: thingDefaults.durationMin,
-      durationMax: thingDefaults.durationMax,
-    );
   }
 }

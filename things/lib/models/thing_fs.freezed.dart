@@ -24,10 +24,10 @@ mixin _$ThingFS {
   String? get name => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
   DateTime? get completionDate => throw _privateConstructorUsedError;
-  double? get priority => throw _privateConstructorUsedError;
+  double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
-  Duration? get durationMin => throw _privateConstructorUsedError;
-  Duration? get durationMax => throw _privateConstructorUsedError;
+  Duration get durationMin => throw _privateConstructorUsedError;
+  Duration get durationMax => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -43,10 +43,10 @@ abstract class $ThingFSCopyWith<$Res> {
       String? name,
       String? description,
       DateTime? completionDate,
-      double? priority,
+      double priority,
       DateTime? lastRejection,
-      Duration? durationMin,
-      Duration? durationMax});
+      Duration durationMin,
+      Duration durationMax});
 }
 
 /// @nodoc
@@ -88,7 +88,7 @@ class _$ThingFSCopyWithImpl<$Res> implements $ThingFSCopyWith<$Res> {
       priority: priority == freezed
           ? _value.priority
           : priority // ignore: cast_nullable_to_non_nullable
-              as double?,
+              as double,
       lastRejection: lastRejection == freezed
           ? _value.lastRejection
           : lastRejection // ignore: cast_nullable_to_non_nullable
@@ -96,11 +96,11 @@ class _$ThingFSCopyWithImpl<$Res> implements $ThingFSCopyWith<$Res> {
       durationMin: durationMin == freezed
           ? _value.durationMin
           : durationMin // ignore: cast_nullable_to_non_nullable
-              as Duration?,
+              as Duration,
       durationMax: durationMax == freezed
           ? _value.durationMax
           : durationMax // ignore: cast_nullable_to_non_nullable
-              as Duration?,
+              as Duration,
     ));
   }
 }
@@ -116,10 +116,10 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       String? name,
       String? description,
       DateTime? completionDate,
-      double? priority,
+      double priority,
       DateTime? lastRejection,
-      Duration? durationMin,
-      Duration? durationMax});
+      Duration durationMin,
+      Duration durationMax});
 }
 
 /// @nodoc
@@ -162,7 +162,7 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
       priority: priority == freezed
           ? _value.priority
           : priority // ignore: cast_nullable_to_non_nullable
-              as double?,
+              as double,
       lastRejection: lastRejection == freezed
           ? _value.lastRejection
           : lastRejection // ignore: cast_nullable_to_non_nullable
@@ -170,11 +170,11 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
       durationMin: durationMin == freezed
           ? _value.durationMin
           : durationMin // ignore: cast_nullable_to_non_nullable
-              as Duration?,
+              as Duration,
       durationMax: durationMax == freezed
           ? _value.durationMax
           : durationMax // ignore: cast_nullable_to_non_nullable
-              as Duration?,
+              as Duration,
     ));
   }
 }
@@ -187,10 +187,10 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
       this.name,
       this.description,
       this.completionDate,
-      this.priority,
+      this.priority = 1,
       this.lastRejection,
-      this.durationMin,
-      this.durationMax});
+      this.durationMin = const Duration(minutes: 0),
+      this.durationMax = const Duration(minutes: 5)});
 
   factory _$_ThingFS.fromJson(Map<String, dynamic> json) =>
       _$$_ThingFSFromJson(json);
@@ -204,13 +204,16 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
   @override
   final DateTime? completionDate;
   @override
-  final double? priority;
+  @JsonKey()
+  final double priority;
   @override
   final DateTime? lastRejection;
   @override
-  final Duration? durationMin;
+  @JsonKey()
+  final Duration durationMin;
   @override
-  final Duration? durationMax;
+  @JsonKey()
+  final Duration durationMax;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
@@ -284,10 +287,10 @@ abstract class _ThingFS implements ThingFS {
       final String? name,
       final String? description,
       final DateTime? completionDate,
-      final double? priority,
+      final double priority,
       final DateTime? lastRejection,
-      final Duration? durationMin,
-      final Duration? durationMax}) = _$_ThingFS;
+      final Duration durationMin,
+      final Duration durationMax}) = _$_ThingFS;
 
   factory _ThingFS.fromJson(Map<String, dynamic> json) = _$_ThingFS.fromJson;
 
@@ -300,13 +303,13 @@ abstract class _ThingFS implements ThingFS {
   @override
   DateTime? get completionDate;
   @override
-  double? get priority;
+  double get priority;
   @override
   DateTime? get lastRejection;
   @override
-  Duration? get durationMin;
+  Duration get durationMin;
   @override
-  Duration? get durationMax;
+  Duration get durationMax;
   @override
   @JsonKey(ignore: true)
   _$$_ThingFSCopyWith<_$_ThingFS> get copyWith =>
