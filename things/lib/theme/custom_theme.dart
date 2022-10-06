@@ -17,7 +17,7 @@ class CustomTheme {
 
   static ThemeData get defaultTheme => getTheme(color: defaultSeedColor, useLightMode: defaultUseLightMode, materialVersion: defaultMaterialVersion);
   static Color get defaultSeedColor => DynamicTheme.colorOptions[9]; // Teal
-  static bool get defaultUseLightMode => true;
+  static bool get defaultUseLightMode => false;
   static int get defaultMaterialVersion => 3;
 
   static ThemeData getTheme({required Color color, int materialVersion = 3, required bool useLightMode}) {

@@ -52,7 +52,7 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       theme: themeData,
       themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
-      home: AuthGate(),
+      home: const AuthGate(),
     );
   }
 }
@@ -65,16 +65,15 @@ class AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<AuthGate> {
-
   late TapGestureRecognizer _tapTaCRecognizer;
 
   @override
   void initState() {
     super.initState();
     _tapTaCRecognizer = TapGestureRecognizer()
-      ..onTap =  () {
-      launchUrl(Uri.parse("https://triunitystudios.com/WhatIsNextTerms.html"));
-    };
+      ..onTap = () {
+        launchUrl(Uri.parse("https://triunitystudios.com/WhatIsNextTerms.html"));
+      };
   }
 
   @override
@@ -104,13 +103,14 @@ class _AuthGateState extends State<AuthGate> {
             },
             footerBuilder: (context, _) {
               return Padding(
-                padding: EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.only(top: 16),
                 child: RichText(
-                  text: TextSpan(text: 'By signing in, you agree to our ', children: [
+                  text: TextSpan(text: 'By signing in, you agree to our ', style: Theme.of(context).textTheme.bodyMedium, children: [
                     TextSpan(
-                        text: 'terms and conditions',
-                        style: TextStyle(color: Theme.of(context).colorScheme.tertiary),
-                        recognizer: _tapTaCRecognizer,)
+                      text: 'terms and conditions',
+                      style: TextStyle(color: Theme.of(context).colorScheme.tertiary),
+                      recognizer: _tapTaCRecognizer,
+                    )
                   ]),
                 ),
               );
@@ -118,11 +118,14 @@ class _AuthGateState extends State<AuthGate> {
 
             //Displayed only on vertical screens
             headerBuilder: (context, constraints, _) {
-              return Padding(
-                padding: const EdgeInsets.all(20),
+              return const Padding(
+                padding: EdgeInsets.all(20),
                 child: AspectRatio(
                   aspectRatio: 1,
-                  child: Image.network('assets/images/GuillemPoyPersonalLogo.png'),
+                  // child: ClipRRect(
+                    // borderRadius: BorderRadius.circular(100),
+                    child: Image(image: AssetImage('assets/images/GuillemPoyPersonalLogo.png')),
+                  // ),
                 ),
               );
             },
@@ -135,7 +138,10 @@ class _AuthGateState extends State<AuthGate> {
                   aspectRatio: 1,
                   child: Padding(
                     padding: EdgeInsets.all((MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 7),
-                    child: Image.asset('assets/images/GuillemPoyPersonalLogo.png'),
+                    // child: ClipRRect(
+                      // borderRadius: BorderRadius.circular(100),
+                      child: Image.asset('assets/images/GuillemPoyPersonalLogo.png'),
+                    // ),
                   ),
                 ),
               );
