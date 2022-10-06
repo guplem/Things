@@ -22,7 +22,7 @@ class GroupFS with _$GroupFS {
     String? id,
     String? name,
     String? description,
-    required List<String> members, // TODO: Change from simply the ID to s "json" with the Id and, at least, the name (basic information)
+    required List<String> members, // TODO: Change from simply the ID to s "json" (or class/struct) with the Id and, at least, the name (basic information)
   }) = _GroupFS;
 
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);

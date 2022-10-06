@@ -116,7 +116,7 @@ class _AuthGateState extends State<AuthGate> {
               );
             },
 
-            //TODO: Display only if vertical
+            //Displayed only on vertical screens
             headerBuilder: (context, constraints, _) {
               return Padding(
                 padding: const EdgeInsets.all(20),
@@ -127,7 +127,7 @@ class _AuthGateState extends State<AuthGate> {
               );
             },
 
-            //TODO: Display only horizontal vertical
+            //Displayed only on horizontal screens
             sideBuilder: (context, constraints) {
               return Padding(
                 padding: const EdgeInsets.all(20),

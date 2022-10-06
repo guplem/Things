@@ -54,7 +54,7 @@ class ThingFS with _$ThingFS {
 
   static Future<ThingFS> getNewActiveThingProposalForUser(UserFS user) async {
     // TODO: take into account the current session's limitations
-    // TODO: Get a random thing from any of the groups (? or just the selected one as it is now)
+    // TODO: Get a random thing from any of the groups (? or just the selected one as it is now... TBD)
 
     QuerySnapshot querySnapshot = await collectionOf(groupId: user.selectedGroup!).where("completionDate", isNull: true).get();
     final allData = querySnapshot.docs.map((doc) => doc.data()).toList();

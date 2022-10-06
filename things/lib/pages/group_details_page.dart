@@ -10,9 +10,11 @@ import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 
 class GroupDetailsPage extends StatefulWidget {
-  const GroupDetailsPage({required this.groupOriginal, Key? key}) : super(key: key);
+
+  const GroupDetailsPage({required this.user, required this.groupOriginal, Key? key}) : super(key: key);
 
   final GroupFS? groupOriginal;
+  final UserFS user;
 
   @override
   State<GroupDetailsPage> createState() => _GroupDetailsPageState();
@@ -45,8 +47,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       appBar: AppBar(
         title: Text((!isGroupCreation) ? "Group Details" : "Create a new Group"),
         actions: [
-          //TODO: You should not be able to delete the currently selected group. You should switch first
-          if (!isGroupCreation) IconButton(icon: Icon(Icons.delete), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => FlutterShortcuts.pop(context))),
+          if (!isGroupCreation && widget.user.selectedGroup != originalGroup.id) IconButton(icon: const Icon(Icons.delete), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => FlutterShortcuts.pop(context))),
         ],
       ),
       floatingActionButton: Visibility(
@@ -67,25 +68,20 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
             const SizedBox(height: CustomTheme.paddingBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             const SizedBox(height: CustomTheme.paddingBetweenCards),
-
-            Text("  Members: ${originalGroup.members}", style: Theme.of(context).textTheme.bodySmall), //TODO: Members edit
-
+            Text("  Members: ${originalGroup.members}", style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: CustomTheme.paddingBetweenCards),
-
-            // TODO: Only should be visible if it is not the selected group
             Visibility(
-              visible: isGroupValidated(),
+              visible: isGroupValidated() && widget.user.selectedGroup != originalGroup.id,
               child: ElevatedButton(
                   onPressed: () {
                     _saveGroup().then((value) {
-                      print("Group gona be selected: ${value}");
                       return UserFS.saveLoggedUser(UserFS(selectedGroup: value!.id)).then((value) {
                         FlutterShortcuts.pop(context);
                         FlutterShortcuts.pop(context);
                       });
                     });
                   },
-                  child: Text("Select group")),
+                  child: isGroupCreation? const Text("Save and select group") : const Text("Select group")),
             ),
           ],
         ),
@@ -97,7 +93,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
     GroupFS newGroup = originalGroup.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
-      //TODO: Members
+      //TODO: Members edit and save
     );
     GroupFS? savedGroup = await GroupFS.save(group: newGroup);
     return savedGroup;
