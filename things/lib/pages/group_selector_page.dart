@@ -59,7 +59,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                       contentPadding: CustomTheme.cardInnerPadding,
                       title: group.name != null ? Text(group.name!) : null,
                       subtitle: !group.description.isNullOrEmpty ? Text(group.description!) : null,
-                      onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(groupOriginal: group)),
+                      onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: widget.user, groupOriginal: group)),
                       trailing:
                       Radio<String>(
                         value: group.id!,
@@ -78,7 +78,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                 }),
                 const SizedBox(height: CustomTheme.paddingBetweenCards),
                 ElevatedButton(
-                  onPressed: () => FlutterShortcuts.pushPage(context, const GroupDetailsPage(groupOriginal: null)),
+                  onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: widget.user, groupOriginal: null)),
                   child: const Text("Create new group"),
                 ),
               ].toList(),
