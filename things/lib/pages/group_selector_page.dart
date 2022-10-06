@@ -68,7 +68,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                           setState(() {
                             _selectedGroup = value!;
                           });
-                          UserFS.saveLoggedUser(UserFS(selectedGroup: group.id)).then((value) {
+                          UserFS.saveLoggedUser(widget.user.copyWith(selectedGroup: group.id)).then((value) {
                             // FlutterShortcuts.pop(context);
                           });
                         },

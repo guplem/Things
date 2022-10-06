@@ -66,14 +66,14 @@ class ThingFS with _$ThingFS {
     if (thing.id == null) {
       // If it is a new thing
       await ThingFS.collectionOf(groupId: groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
-        print("Thing Added. ID: ${value.id}");
         await value.get().then((value) => retVal = value.data());
+        print("Thing Added: ${retVal?.toJson()}");
       });
     } else {
       // If it is an already existing thing
       await ThingFS.collectionOf(groupId: groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
-        print("Thing Set. ID: ${thing.id}");
         retVal = thing;
+        print("Thing Set: ${retVal?.toJson()}");
       });
     }
     if (retVal == null) {
@@ -84,6 +84,6 @@ class ThingFS with _$ThingFS {
 
   static delete({required ThingFS thing, required String groupId}) async {
     await ThingFS.collectionOf(groupId: groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
-    print("Thing deleted. ID: ${thing.id}");
+    print("Thing deleted: ${thing.toJson()}");
   }
 }

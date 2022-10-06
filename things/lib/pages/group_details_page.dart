@@ -75,7 +75,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
               child: ElevatedButton(
                   onPressed: () {
                     _saveGroup().then((value) {
-                      return UserFS.saveLoggedUser(UserFS(selectedGroup: value!.id)).then((value) {
+                      return UserFS.saveLoggedUser(widget.user.copyWith(selectedGroup: value!.id)).then((value) {
                         FlutterShortcuts.pop(context);
                         FlutterShortcuts.pop(context);
                       });

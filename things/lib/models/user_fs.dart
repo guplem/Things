@@ -27,7 +27,7 @@ class UserFS with _$UserFS {
     String? activeThing,
     @Default(3) int materialVersion,
     @Default(true) bool useLightMode,
-    @Default(0xFF009688)/*teal*/ int colorSelected,
+    @Default(0xFF009688) /*teal*/ int colorSelected,
   }) = _UserFS;
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
@@ -49,7 +49,7 @@ class UserFS with _$UserFS {
     return collection
         .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
         .set(userFS)
-        .then((value) => print("Logged user (${FirebaseAuth.instance.currentUser!.uid}) updated."))
+        .then((value) => print("Logged user updated: ${userFS.toJson()}"))
         .catchError((error) => print("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
   }
 
@@ -62,7 +62,6 @@ class UserFS with _$UserFS {
     }
     saveLoggedUser(newUser);
   }
-
 }
 
 // class userDefaults {

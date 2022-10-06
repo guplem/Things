@@ -48,15 +48,15 @@ class GroupFS with _$GroupFS {
     GroupFS? retVal;
     if (group.id == null) {
       // If it is a new group
-      await collection.add(group).catchError((error) => print("Failed to add group: $error")).then( (value) async {
-        print("Group Added. ID: ${value.id}");
+      await collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) async {
         await value.get().then((value) => retVal = value.data());
+        print("Group Added: ${retVal?.toJson()}");
       });
     } else {
       // If it is an already existing group
-      await collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then( (_) {
-        print("Group Set. ID: ${group.id}");
+      await collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((_) {
         retVal = group;
+        print("Group Set: ${retVal?.toJson()}");
       });
     }
     if (retVal == null) {
@@ -67,7 +67,6 @@ class GroupFS with _$GroupFS {
 
   static delete({required GroupFS group}) async {
     await collection.doc(group.id).delete().catchError((error) => print("Failed to delete group: $error"));
-    print("Group deleted. ID: ${group.id}");
+    print("Group deleted: ${group.toJson()}");
   }
-
 }
