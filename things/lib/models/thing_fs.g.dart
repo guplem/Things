@@ -13,15 +13,15 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
       completionDate: json['completionDate'] == null
           ? null
           : DateTime.parse(json['completionDate'] as String),
-      priority: (json['priority'] as num?)?.toDouble(),
+      priority: (json['priority'] as num?)?.toDouble() ?? 1,
       lastRejection: json['lastRejection'] == null
           ? null
           : DateTime.parse(json['lastRejection'] as String),
       durationMin: json['durationMin'] == null
-          ? null
+          ? const Duration(minutes: 0)
           : Duration(microseconds: json['durationMin'] as int),
       durationMax: json['durationMax'] == null
-          ? null
+          ? const Duration(minutes: 5)
           : Duration(microseconds: json['durationMax'] as int),
     );
 
@@ -33,6 +33,6 @@ Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
       'completionDate': instance.completionDate?.toIso8601String(),
       'priority': instance.priority,
       'lastRejection': instance.lastRejection?.toIso8601String(),
-      'durationMin': instance.durationMin?.inMicroseconds,
-      'durationMax': instance.durationMax?.inMicroseconds,
+      'durationMin': instance.durationMin.inMicroseconds,
+      'durationMax': instance.durationMax.inMicroseconds,
     };

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
+import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
@@ -27,14 +28,14 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   @override
   void initState() {
     isThingCreation = widget.thingOriginal == null;
-    originalThing = isThingCreation ? thingDefaults.getDefaultThing() : widget.thingOriginal!;
+    originalThing = isThingCreation ? ThingFS() : widget.thingOriginal!;
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    _nameController.text = thingDefaults.getNameOrDefault(originalThing);
+    _nameController.text = originalThing.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    _descriptionController.text = thingDefaults.getDescriptionOrDefault(originalThing);
-    priority = thingDefaults.getPriorityOrDefault(originalThing);
-    durationMin = thingDefaults.getDurationMinOrDefault(originalThing);
-    durationMax = thingDefaults.getDurationMaxOrDefault(originalThing);
+    _descriptionController.text = originalThing.description ?? "";
+    priority = originalThing.priority;
+    durationMin = originalThing.durationMin;
+    durationMax = originalThing.durationMax;
 
     super.initState();
   }
@@ -94,8 +95,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
 
   Future<ThingFS?> _saveThing() async {
     ThingFS newThing = originalThing.copyWith(
-      name: _nameController.text.trim().isNotEmpty ? _nameController.text : "",
-      description: _descriptionController.text.trim().isNotEmpty ? _descriptionController.text : "",
+      name: _nameController.text.trimAndSetNullIfEmpty(),
+      description: _descriptionController.text.trimAndSetNullIfEmpty(),
       priority: priority,
       durationMin: durationMin,
       durationMax: durationMax,
