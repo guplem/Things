@@ -1,9 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:things/pages/hub_page.dart';
 import 'package:flutterfire_ui/auth.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'firebase_options.dart';
 import 'theme/custom_theme.dart';
 import 'theme/dynamic_theme.dart';
@@ -14,7 +16,9 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  FirebaseFirestore.instance.settings = const Settings(cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED); // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
+  FirebaseFirestore.instance.settings = const Settings(
+      cacheSizeBytes:
+          Settings.CACHE_SIZE_UNLIMITED); // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
   FlutterFireUIAuth.configureProviders([
     const EmailProviderConfiguration(),
     const GoogleProviderConfiguration(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
@@ -31,7 +35,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-
   ThemeData themeData = CustomTheme.defaultTheme;
 
   @override
@@ -54,67 +57,89 @@ class _MyAppState extends State<MyApp> {
   }
 }
 
-class AuthGate extends StatelessWidget {
+class AuthGate extends StatefulWidget {
   const AuthGate({Key? key}) : super(key: key);
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+
+  late TapGestureRecognizer _tapTaCRecognizer;
+
+  @override
+  void initState() {
+    super.initState();
+    _tapTaCRecognizer = TapGestureRecognizer()
+      ..onTap =  () {
+      launchUrl(Uri.parse("https://triunitystudios.com/WhatIsNextTerms.html"));
+    };
+  }
+
+  @override
+  void dispose() {
+    _tapTaCRecognizer.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-
         // User is not signed in
         if (!snapshot.hasData) {
-
           // SignInScreen configuration - help page: https://github.com/firebase/flutterfire/blob/master/packages/flutterfire_ui/doc/auth/integrating-your-first-screen.md#next-steps
           return SignInScreen(
-              // no providerConfigs property - global configuration will be used instead
+            // no providerConfigs property - global configuration will be used instead
 
-              subtitleBuilder: (context, action) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    action == AuthAction.signIn
-                        ? 'Welcome to Thing! Please sign in to continue.'
-                        : 'Welcome to Thing! Please create an account to continue',
-                  ),
-                );
-              },
-              footerBuilder: (context, _) {
-                return const Padding(
-                  padding: EdgeInsets.only(top: 16),
-                  child: Text(
-                    'By signing in, you agree to our terms and conditions.', // TODO: Change or remove
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                );
-              },
+            subtitleBuilder: (context, action) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  action == AuthAction.signIn ? 'Welcome to Thing! Please sign in to continue.' : 'Welcome to Thing! Please create an account to continue',
+                ),
+              );
+            },
+            footerBuilder: (context, _) {
+              return Padding(
+                padding: EdgeInsets.only(top: 16),
+                child: RichText(
+                  text: TextSpan(text: 'By signing in, you agree to our ', children: [
+                    TextSpan(
+                        text: 'terms and conditions',
+                        style: TextStyle(color: Theme.of(context).colorScheme.tertiary),
+                        recognizer: _tapTaCRecognizer,)
+                  ]),
+                ),
+              );
+            },
 
-              //TODO: Display only if vertical
-              headerBuilder: (context, constraints, _) {
-                return Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: Image.network('assets/images/GuillemPoyPersonalLogo.png'),
-                  ),
-                );
-              },
+            //TODO: Display only if vertical
+            headerBuilder: (context, constraints, _) {
+              return Padding(
+                padding: const EdgeInsets.all(20),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Image.network('assets/images/GuillemPoyPersonalLogo.png'),
+                ),
+              );
+            },
 
-              //TODO: Display only horizontal vertical
-              sideBuilder: (context, constraints) {
-                return Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: Padding(
-                      padding: EdgeInsets.all((MediaQuery.of(context).size.width-MediaQuery.of(context).size.height)/7),
-                      child: Image.asset('assets/images/GuillemPoyPersonalLogo.png'),
-                    ),
+            //TODO: Display only horizontal vertical
+            sideBuilder: (context, constraints) {
+              return Padding(
+                padding: const EdgeInsets.all(20),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Padding(
+                    padding: EdgeInsets.all((MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 7),
+                    child: Image.asset('assets/images/GuillemPoyPersonalLogo.png'),
                   ),
-                );
-              },
-
+                ),
+              );
+            },
           );
         }
 
