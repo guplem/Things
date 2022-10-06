@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
+import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
@@ -53,15 +54,11 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
   @override
   void initState() {
     isGroupCreation = widget.groupOriginal == null;
-    originalGroup = isGroupCreation
-        ? groupDefaults.getDefaultGroup(members: [
-            FirebaseAuth.instance.currentUser!.uid /*, more users.... */
-          ])
-        : widget.groupOriginal!;
+    originalGroup = isGroupCreation ? GroupFS(members: [FirebaseAuth.instance.currentUser!.uid]) : widget.groupOriginal!;
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    _nameController.text = groupDefaults.getNameOrDefault(originalGroup);
+    _nameController.text = originalGroup.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    _descriptionController.text = groupDefaults.getDescriptionOrDefault(originalGroup);
+    _descriptionController.text = originalGroup.description ?? "";
 
     super.initState();
   }
@@ -122,8 +119,8 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
 
   Future<GroupFS?> _saveGroup() async {
     GroupFS newGroup = originalGroup.copyWith(
-      name: _nameController.text.trim().isNotEmpty ? _nameController.text : "",
-      description: _descriptionController.text.trim().isNotEmpty ? _descriptionController.text : "",
+      name: _nameController.text.trimAndSetNullIfEmpty(),
+      description: _descriptionController.text.trimAndSetNullIfEmpty(),
       //TODO: Members
     );
     GroupFS? savedGroup = await GroupFS.save(group: newGroup);

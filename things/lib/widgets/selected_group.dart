@@ -30,7 +30,7 @@ class SelectedGroup extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(group?.name?.capitalize() ?? (group?.description?? (group == null ? "Null group" : "Group with no name or description") ), style: Theme.of(context).textTheme.headline6),
+            Text(group?.name?.capitalizeFirstLetter() ?? (group?.description?? (group == null ? "Null group" : "Group with no name or description") ), style: Theme.of(context).textTheme.headline6),
             IconButton(onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage(user: user)), icon: const Icon(Icons.compare_arrows)),
           ],
         );

@@ -63,7 +63,7 @@ class HubPage extends StatelessWidget {
         title: const Text("What is next?"),
         actions: [if (loggedUser != null) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage(user: loggedUser)), icon: const Icon(Icons.settings))],
       ),
-      floatingActionButton: (loggedUser == null || loggedUser.selectedGroup.isNullOrEmpty())
+      floatingActionButton: (loggedUser == null || loggedUser.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
               onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: loggedUser.selectedGroup!, thingOriginal: null)),
