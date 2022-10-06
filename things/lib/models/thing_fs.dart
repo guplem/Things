@@ -30,7 +30,6 @@ class ThingFS with _$ThingFS {
     @Default(Duration(minutes: 0)) Duration durationMin,
     @Default(Duration(minutes: 5)) Duration durationMax,
   }) = _ThingFS;
-  //TODO: Defaults should be done using @Default, not a separated class
 
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
 
@@ -55,7 +54,7 @@ class ThingFS with _$ThingFS {
 
   static Future<ThingFS> getNewActiveThingProposalForUser(UserFS user) async {
     // TODO: take into account the current session's limitations
-    // TODO: Get a random thing from any of the groups
+    // TODO: Get a random thing from any of the groups (? or just the selected one as it is now)
 
     QuerySnapshot querySnapshot = await collectionOf(groupId: user.selectedGroup!).where("completionDate", isNull: true).get();
     final allData = querySnapshot.docs.map((doc) => doc.data()).toList();
