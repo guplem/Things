@@ -39,9 +39,9 @@ class _SettingsPageState extends State<SettingsPage> {
       ],
 
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
-          child: Text("Aesthetics"),
+        Padding(
+          padding: const EdgeInsets.only(top: 30, bottom: 20),
+          child: Text("Aesthetics", style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),),
         ),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           Tooltip(
