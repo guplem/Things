@@ -52,7 +52,8 @@ class ActiveThing extends StatelessWidget {
                       ThingFS? thingsFS = thingSnapshot.data?.data();
 
                       if (thingsFS == null) {
-                        return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Error with active thing"));
+                        // TODO: handle this case. It happens when the user has an active thing but it is from another group (or it has been deleted)
+                        return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Error with active thing. Probably because the active thing is from another group"));
                       }
 
                       return Center(

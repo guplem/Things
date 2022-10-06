@@ -66,7 +66,7 @@ class HubPage extends StatelessWidget {
       floatingActionButton: (loggedUser == null || loggedUser.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-              onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(selectedGroup: loggedUser.selectedGroup!, thingOriginal: null)),
+              onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(user: loggedUser, thingOriginal: null)),
               tooltip: "New thing",
               label: const Text("New thing"),
               icon: const Icon(Icons.add),
