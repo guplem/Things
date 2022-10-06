@@ -47,7 +47,7 @@ class ThingsList extends StatelessWidget {
               Positioned.fill(
                 child: ListView(
                   children: [
-                    ActiveThing(user: user),
+                    if (thingsFS.isNotEmpty) ActiveThing(user: user),
                     const SizedBox(height: CustomTheme.paddingBetweenCards),
                     SelectedGroup(user: user),
                     const SizedBox(height: CustomTheme.paddingBetweenCards/2),
