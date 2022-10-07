@@ -11,7 +11,6 @@ class DynamicTheme extends ChangeNotifier {
   int lastMaterialVersion = CustomTheme.defaultMaterialVersion;
 
   updateTheme({required Color color, int materialVersion = 3, required bool useLightMode}) {
-
     if (lastColor != color || lastUseLightMode != useLightMode || lastMaterialVersion != materialVersion) {
       lastTheme = CustomTheme.getTheme(color: color, materialVersion: materialVersion, useLightMode: useLightMode);
       lastColor = color;

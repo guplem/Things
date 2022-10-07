@@ -41,7 +41,10 @@ class _SettingsPageState extends State<SettingsPage> {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 30, bottom: 20),
-          child: Text("Aesthetics", style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),),
+          child: Text(
+            "Aesthetics",
+            style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),
+          ),
         ),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           Tooltip(
@@ -68,7 +71,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 onPressed: () {
                   showMenu(
                       context: context,
-                      position: RelativeRect.fromLTRB(MediaQuery.of(context).size.width/1.9, 0, double.infinity, 0),//getColorPickerMenuPosition(context), //const RelativeRect.fromLTRB(100, 100, 100, 100),
+                      position: RelativeRect.fromLTRB(MediaQuery.of(context).size.width / 1.9, 0, double.infinity, 0),
+                      //getColorPickerMenuPosition(context), //const RelativeRect.fromLTRB(100, 100, 100, 100),
                       initialValue: colorSelected,
                       color: Theme.of(context).colorScheme.surfaceVariant,
                       items: List.generate(DynamicTheme.colorOptions.length, (index) {
@@ -84,7 +88,9 @@ class _SettingsPageState extends State<SettingsPage> {
                                     color: DynamicTheme.colorOptions[index],
                                   ),
                                 ),
-                                Padding(padding: const EdgeInsets.only(left: 20), child: Text(DynamicTheme.colorText[index], style: Theme.of(context).textTheme.bodyText1!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
+                                Padding(
+                                    padding: const EdgeInsets.only(left: 20),
+                                    child: Text(DynamicTheme.colorText[index], style: Theme.of(context).textTheme.bodyText1!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
                               ],
                             ));
                       }));
@@ -99,33 +105,35 @@ class _SettingsPageState extends State<SettingsPage> {
   void handleBrightnessChange() {
     setState(() {
       useLightMode = !useLightMode;
-      saveUserSettings();
       DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
+      saveUserSettingsInFS();
     });
   }
 
   void handleMaterialVersionChange() {
     setState(() {
       materialVersion = materialVersion == 3 ? 2 : 3;
-      saveUserSettings();
       DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
+      saveUserSettingsInFS();
     });
   }
 
   void handleColorSelect(Color color) {
-    setState(() {
-      colorSelected = color;
-      saveUserSettings();
-      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
-    });
+    if (color != colorSelected) {
+      setState(() {
+        colorSelected = color;
+        DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
+        saveUserSettingsInFS();
+      });
+    }
   }
 
-  void saveUserSettings() {
+  void saveUserSettingsInFS() {
     UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
-      colorSelected: colorSelected.value,
-      useLightMode: useLightMode,
-      materialVersion: materialVersion,
-    ));
+          colorSelected: colorSelected.value,
+          useLightMode: useLightMode,
+          materialVersion: materialVersion,
+        ));
   }
 
   getColorPickerMenuPosition(context) {
@@ -140,5 +148,4 @@ class _SettingsPageState extends State<SettingsPage> {
       Offset.zero & overlay.size,
     );
   }
-
 }
