@@ -32,7 +32,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
   @override
   void initState() {
     isGroupCreation = widget.groupOriginal == null;
-    originalGroup = isGroupCreation ? GroupFS(members: [FirebaseAuth.instance.currentUser!.uid]) : widget.groupOriginal!;
+    originalGroup = isGroupCreation ? GroupFS(members: [ /* UserProfileBasicData(id: */FirebaseAuth.instance.currentUser!.uid /* ) */]) : widget.groupOriginal!;
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = originalGroup.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador

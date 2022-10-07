@@ -22,7 +22,8 @@ GroupFS _$GroupFSFromJson(Map<String, dynamic> json) {
 mixin _$GroupFS {
   String? get id => throw _privateConstructorUsedError;
   String? get name => throw _privateConstructorUsedError;
-  String? get description => throw _privateConstructorUsedError;
+  String? get description =>
+      throw _privateConstructorUsedError; // required List<UserProfileBasicData> members,
   List<String> get members => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -140,7 +141,9 @@ class _$_GroupFS with DiagnosticableTreeMixin implements _GroupFS {
   final String? name;
   @override
   final String? description;
+// required List<UserProfileBasicData> members,
   final List<String> _members;
+// required List<UserProfileBasicData> members,
   @override
   List<String> get members {
     // ignore: implicit_dynamic_type
@@ -212,7 +215,7 @@ abstract class _GroupFS implements GroupFS {
   String? get name;
   @override
   String? get description;
-  @override
+  @override // required List<UserProfileBasicData> members,
   List<String> get members;
   @override
   @JsonKey(ignore: true)

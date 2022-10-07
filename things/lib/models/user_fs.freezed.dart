@@ -154,7 +154,7 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_UserFS implements _UserFS {
+class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
   const _$_UserFS(
       {this.id,
       this.selectedGroup,
@@ -183,8 +183,21 @@ class _$_UserFS implements _UserFS {
   final int colorSelected;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'UserFS(id: $id, selectedGroup: $selectedGroup, activeThing: $activeThing, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'UserFS'))
+      ..add(DiagnosticsProperty('id', id))
+      ..add(DiagnosticsProperty('selectedGroup', selectedGroup))
+      ..add(DiagnosticsProperty('activeThing', activeThing))
+      ..add(DiagnosticsProperty('materialVersion', materialVersion))
+      ..add(DiagnosticsProperty('useLightMode', useLightMode))
+      ..add(DiagnosticsProperty('colorSelected', colorSelected));
   }
 
   @override
