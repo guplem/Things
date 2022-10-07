@@ -22,6 +22,8 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
 
   @override
   Widget build(BuildContext context) {
+    print("Building group selector page");
+
     return Scaffold(
       appBar: AppBar(title: const Text("Select a group")),
       body: CenterColumnDynamicPadding(
@@ -42,6 +44,10 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
 
             return ListView(
               children: [
+
+                //TODO: DELETE
+                Text(widget.user.selectedGroup ?? "No group selected"),
+
                 ...groupsFS.map((GroupFS group) {
                   return GroupCard(group: group, user: widget.user);
                 }),
