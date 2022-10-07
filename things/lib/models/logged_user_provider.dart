@@ -13,11 +13,13 @@ class LoggedUserProvider extends ChangeNotifier{
     return _user!; // Should never be asked if null
   }
 
-  void set(UserFS user) {
+  void setAndNotifyIfUpdated(UserFS user) {
     if (_user != user) {
       print("Verified update of logged user.");
       _user = user;
       notifyListeners(); // This call tells the widgets that are listening to this model to rebuild.
+    } else {
+      print("No update of logged user.");
     }
   }
 

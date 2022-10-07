@@ -56,7 +56,7 @@ class UserFS with _$UserFS {
     return collection
         .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
         .set(userFS)
-        .then((value) => print("Logged user updated: ${userFS.toJson()}"))
+        .then((value) => print("User set: ${userFS.toJson()}"))
         .catchError((error) => print("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
   }
 

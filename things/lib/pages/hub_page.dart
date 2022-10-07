@@ -48,7 +48,7 @@ class HubPage extends StatelessWidget {
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           // Reason for delaying with provider:  https://stackoverflow.com/a/73181982/7927429
-          Provider.of<LoggedUserProvider>(context, listen: false).set(loggedUser);
+          Provider.of<LoggedUserProvider>(context, listen: false).setAndNotifyIfUpdated(loggedUser);
           // Reason for delaying without provider: https://stackoverflow.com/a/59478165/7927429
           DynamicTheme.instance.updateTheme(color: Color(loggedUser.colorSelected), useLightMode: loggedUser.useLightMode, materialVersion: loggedUser.materialVersion);
         });

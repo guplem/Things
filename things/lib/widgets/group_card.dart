@@ -19,17 +19,9 @@ class GroupCard extends StatefulWidget {
 }
 
 class _GroupCardState extends State<GroupCard> {
-  // late String? _selectedGroup;
-
-  // void initState() {
-  //   _selectedGroup = widget.user.selectedGroup;
-  //   super.initState();
-  // }
 
   @override
   Widget build(BuildContext context) {
-    print("Building group card of group ${widget.group.name} (${widget.group.id})");
-
     return Card(
       elevation: 0,
       // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
