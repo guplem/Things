@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/group_selector_page.dart';
@@ -11,20 +13,18 @@ import 'package:things/widgets/selected_group.dart';
 import 'package:things/widgets/thing_card.dart';
 
 class ThingsList extends StatelessWidget {
-  ThingsList(this.user, {Key? key}) : super(key: key);
-
-  final UserFS user;
+  ThingsList({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
 
-    if (user.selectedGroup.isNullOrEmpty) {
-      return Center(child: ElevatedButton(onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage(user: user)),
+    if (Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty) {
+      return Center(child: ElevatedButton(onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
       child: const Text("Select a group"),));
     }
 
     return StreamBuilder<QuerySnapshot<ThingFS>>(
-      stream: ThingFS.getStreamOfTasksInGroup(user.selectedGroup!),
+      stream: ThingFS.getStreamOfTasksInGroup(Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
       builder: (context, thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Center(child: Text('Something went wrong with things stream: ${thingsSnapshot.error}'));
@@ -48,11 +48,11 @@ class ThingsList extends StatelessWidget {
               Positioned.fill(
                 child: ListView(
                   children: [
-                    if (thingsFS.isNotEmpty) ActiveThing(user: user),
+                    if (thingsFS.isNotEmpty) ActiveThing(),
                     const SizedBox(height: CustomTheme.paddingBetweenCards),
-                    SelectedGroup(user: user),
+                    SelectedGroup(),
                     const SizedBox(height: CustomTheme.paddingBetweenCards/2),
-                    if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingCard(user: user, thing: thing)).toList(),
+                    if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingCard(thing: thing)).toList(),
                     if (thingsFS.isEmpty) const Center(child: Text("No things yet")),
                   ],
                 ),

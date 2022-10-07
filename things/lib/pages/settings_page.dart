@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
+import 'package:provider/provider.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/theme/dynamic_theme.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({required this.user, Key? key}) : super(key: key);
-
-  final UserFS user;
+  const SettingsPage({Key? key}) : super(key: key);
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -19,9 +19,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   void initState() {
-    materialVersion = widget.user.materialVersion;
-    useLightMode = widget.user.useLightMode;
-    colorSelected = Color(widget.user.colorSelected);
+    materialVersion = Provider.of<LoggedUserProvider>(context, listen: false).user.materialVersion;
+    useLightMode = Provider.of<LoggedUserProvider>(context, listen: false).user.useLightMode;
+    colorSelected = Color(Provider.of<LoggedUserProvider>(context, listen: false).user.colorSelected);
     super.initState();
   }
 
@@ -121,7 +121,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void saveUserSettings() {
-    UserFS.saveLoggedUser(widget.user.copyWith(
+    UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
       colorSelected: colorSelected.value,
       useLightMode: useLightMode,
       materialVersion: materialVersion,

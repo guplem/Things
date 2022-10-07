@@ -13,6 +13,8 @@ class LoggedUserProvider extends ChangeNotifier{
     return _user!; // Should never be asked if null
   }
 
+  bool get userIsLogged => _user != null;
+
   void setAndNotifyIfUpdated(UserFS user) {
     if (_user != user) {
       print("Verified update of logged user.");

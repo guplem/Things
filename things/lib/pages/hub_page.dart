@@ -27,7 +27,7 @@ class HubPage extends StatelessWidget {
       stream: UserFS.getStreamLoggedUserDocument(),
       builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> loggedUserSnapshot) {
         if (loggedUserSnapshot.connectionState == ConnectionState.waiting) {
-          return getHubScaffold(context, null, const Center(child: Text("Loading users...")));
+          return getHubScaffold(context, const Center(child: Text("Loading users...")));
         }
 
         if (!loggedUserSnapshot.hasData || !loggedUserSnapshot.data!.exists) {
@@ -35,12 +35,12 @@ class HubPage extends StatelessWidget {
 
           usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(const UserFS(selectedGroup: ""));
 
-          return getHubScaffold(context, null, const Center(child: Text('User does not exist yet')));
+          return getHubScaffold(context, const Center(child: Text('User does not exist yet')));
         }
 
         if (loggedUserSnapshot.hasError) {
           print('Something went wrong with user stream: ${loggedUserSnapshot.error}');
-          return getHubScaffold(context, null, Center(child: Text('Something went wrong with user stream: ${loggedUserSnapshot.error}')));
+          return getHubScaffold(context, Center(child: Text('Something went wrong with user stream: ${loggedUserSnapshot.error}')));
         }
 
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
@@ -55,25 +55,24 @@ class HubPage extends StatelessWidget {
 
         return getHubScaffold(
           context,
-          loggedUser,
           CenterColumnDynamicPadding(
-            child: ThingsList(loggedUser),
+            child: Provider.of<LoggedUserProvider>(context).userIsLogged ? ThingsList() : const SizedBox.shrink(), // Because the "setAndNotifyIfUpdated" of the logged user occurs at PostFrameCallback, the user is not stored in the provider yet when the build method (of ThingsList) is called
           ),
         );
       },
     );
   }
 
-  getHubScaffold(context, UserFS? loggedUser, body) {
+  getHubScaffold(context, body) {
     return Scaffold(
       appBar: AppBar(
         title: const Text("What is next?"),
-        actions: [if (loggedUser != null) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage(user: loggedUser)), icon: const Icon(Icons.settings))],
+        actions: [if (Provider.of<LoggedUserProvider>(context).userIsLogged) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage()), icon: const Icon(Icons.settings))],
       ),
-      floatingActionButton: (loggedUser == null || loggedUser.selectedGroup.isNullOrEmpty)
+      floatingActionButton: (!Provider.of<LoggedUserProvider>(context).userIsLogged || Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-              onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(user: loggedUser, thingOriginal: null)),
+              onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: null)),
               tooltip: "New thing",
               label: const Text("New thing"),
               icon: const Icon(Icons.add),

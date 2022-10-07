@@ -1,16 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/theme/custom_theme.dart';
 
 class ActiveThing extends StatelessWidget {
-  UserFS user;
-
-  ActiveThing({
-    Key? key,
-    required this.user,
-  }) : super(key: key);
+  ActiveThing({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +19,7 @@ class ActiveThing extends StatelessWidget {
         color: Theme.of(context).colorScheme.tertiaryContainer,
         child: Padding(
             padding: CustomTheme.cardInnerPadding,
-            child: user.activeThing == null
+            child: Provider.of<LoggedUserProvider>(context).user.activeThing == null
                 ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -32,14 +29,18 @@ class ActiveThing extends StatelessWidget {
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
                         child: ElevatedButton(
-                          onPressed: () async => UserFS.saveLoggedUser(user.copyWith(activeThing: (await ThingFS.getNewActiveThingProposalForUser(user)).id)),
+                          onPressed: () async {
+                            return UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
+                                  activeThing: (await ThingFS.getNewActiveThingProposalForUser(Provider.of<LoggedUserProvider>(context, listen: false).user))?.id,
+                                ));
+                          },
                           child: const Text("Get a random thing"),
                         ),
                       ),
                     ],
                   )
                 : StreamBuilder<DocumentSnapshot<ThingFS>>(
-                    stream: ThingFS.getStreamActiveThingOfUser(user),
+                    stream: ThingFS.getStreamActiveThingOfUser(Provider.of<LoggedUserProvider>(context).user),
                     builder: (context, thingSnapshot) {
                       if (thingSnapshot.hasError) {
                         return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), 'Something went wrong with active thing stream: ${thingSnapshot.error}'));

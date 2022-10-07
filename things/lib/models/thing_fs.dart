@@ -47,12 +47,13 @@ class ThingFS with _$ThingFS {
     return collection(groupId: user.selectedGroup!).doc(user.activeThing ?? "").snapshots();
   }
 
-  static Future<ThingFS> getNewActiveThingProposalForUser(UserFS user) async {
+  static Future<ThingFS?> getNewActiveThingProposalForUser(UserFS user) async {
     // TODO: take into account the current session's limitations
     // TODO: Get a random thing from any of the groups (? or just the selected one as it is now... TBD)
 
     QuerySnapshot querySnapshot = await collection(groupId: user.selectedGroup!).where("completionDate", isNull: true).get();
     List<ThingFS> allData = querySnapshot.docs.map((doc) => doc.data() as ThingFS).toList();
+    if (allData.isEmpty) return null;
     return allData[Random().nextInt(allData.length)];
   }
 
