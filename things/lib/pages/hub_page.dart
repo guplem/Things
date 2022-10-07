@@ -42,6 +42,7 @@ class HubPage extends StatelessWidget {
         }
 
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
+        print("Detected update of logged user: ${loggedUser.toJson()}");
 
         WidgetsBinding.instance.addPostFrameCallback((_) { // https://stackoverflow.com/a/59478165/7927429
           DynamicTheme.instance.updateTheme(color: Color(loggedUser.colorSelected), useLightMode: loggedUser.useLightMode, materialVersion: loggedUser.materialVersion);

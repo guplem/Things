@@ -17,15 +17,17 @@ class GroupCard extends StatefulWidget {
 }
 
 class _GroupCardState extends State<GroupCard> {
-  late String? _selectedGroup;
+  // late String? _selectedGroup;
 
-  void initState() {
-    _selectedGroup = widget.user.selectedGroup;
-    super.initState();
-  }
+  // void initState() {
+  //   _selectedGroup = widget.user.selectedGroup;
+  //   super.initState();
+  // }
 
   @override
   Widget build(BuildContext context) {
+    print("Building group card of group ${widget.group.name} (${widget.group.id})");
+
     return Card(
       elevation: 0,
       // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
@@ -36,16 +38,21 @@ class _GroupCardState extends State<GroupCard> {
       child: ListTile(
         contentPadding: CustomTheme.cardInnerPadding,
         title: widget.group.name != null ? Text(widget.group.name!) : null,
-        subtitle: getUsersWidget(),
-        //!widget.group.description.isNullOrEmpty ? Text(widget.group.description!) : null,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!widget.group.description.isNullOrEmpty) Text(widget.group.description!),
+            getUsersWidget(),
+          ],
+        ),
         onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: widget.user, groupOriginal: widget.group)),
         trailing: Radio<String>(
           value: widget.group.id!,
-          groupValue: _selectedGroup,
+          groupValue: widget.user.selectedGroup,
           onChanged: (String? value) {
-            setState(() {
-              _selectedGroup = value!;
-            });
+            // setState(() {
+            //   _selectedGroup = value!;
+            // });
             UserFS.saveLoggedUser(widget.user.copyWith(selectedGroup: widget.group.id)).then((value) {
               // FlutterShortcuts.pop(context);
             });
@@ -59,9 +66,14 @@ class _GroupCardState extends State<GroupCard> {
     return FutureBuilder<List<UserFS>>(
       future: UserFS.getUsersInGroup(widget.group),
       builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
-        print("BUILDING USERS WIDGET IN GROUP CARD");
         if (snapshot.hasData) {
           return Text(snapshot.data!.map((e) => e.id).join(", "));
+        }
+        if (snapshot.hasError) {
+          Text("ERROR:" + snapshot.error.toString());
+        }
+        if (ConnectionState.waiting == snapshot.connectionState) {
+          const Text("Loading...");
         }
         return Text(snapshot.connectionState.toString());
       }),
