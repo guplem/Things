@@ -1,14 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:things/models/group_fs.dart';
 import 'package:things/models/thing_fs.dart';
 
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+
 // MANDATORY PARTS (rename each line for each model)
 part 'user_fs.freezed.dart';
+
 part 'user_fs.g.dart';
+
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
@@ -27,16 +31,23 @@ class UserFS with _$UserFS {
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
 
   static CollectionReference<UserFS> collection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
-        fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
+        fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
-          json.remove("id");
+          json.remove("id"); // Because ID is not stored as a property in the database
           return json;
         },
       );
 
   static Stream<DocumentSnapshot<UserFS>> getStreamLoggedUserDocument() {
     return collection.doc(FirebaseAuth.instance.currentUser!.uid).snapshots();
+  }
+
+  static Future<List<UserFS>> getUsersInGroup(GroupFS group) async {
+    //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429
+    var querySnapshot = await collection.where(FieldPath.documentId, whereIn: group.members.sublist(0,10)).get();
+    List<UserFS> allData = querySnapshot.docs.map((doc) => doc.data() as UserFS).toList();
+    return allData;
   }
 
   static Future<void> saveLoggedUser(UserFS userFS) {
@@ -47,7 +58,7 @@ class UserFS with _$UserFS {
         .catchError((error) => print("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
   }
 
-  static trySetOrSwitchSelectedThingOnLoggedUser({required originalUser, required ThingFS thing}) {
+  static void trySetOrSwitchSelectedThingOnLoggedUser({required originalUser, required ThingFS thing}) {
     UserFS newUser;
     if (originalUser.activeThing == thing.id) {
       newUser = originalUser.copyWith(activeThing: null);

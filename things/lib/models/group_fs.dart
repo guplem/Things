@@ -28,11 +28,11 @@ class GroupFS with _$GroupFS {
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
 
   static CollectionReference<GroupFS> collection = FirebaseFirestore.instance.collection('groups').withConverter<GroupFS>(
-        fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
+        fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
           // json.remove("members"); json.addAll({"members": dataObj.members.map((e) => e.toJson()).toList()}); // Removed because in method "getStreamGroupsOfLoggedUser" I couldn't figure out how to search within a property in an json inside an array
-          json.remove("id");
+          json.remove("id"); // Because ID is not stored as a property in the database
           return json;
         },
       );

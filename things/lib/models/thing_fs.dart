@@ -28,45 +28,45 @@ class ThingFS with _$ThingFS {
 
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
 
-  static CollectionReference<ThingFS> collectionOf({required String groupId}) {
+  static CollectionReference<ThingFS> collection({required String groupId}) {
     return FirebaseFirestore.instance.collection('groups').doc(groupId).collection("things").withConverter<ThingFS>(
-          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
+          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
           toFirestore: (dataObj, _) {
             Map<String, dynamic> json = dataObj.toJson();
-            json.remove("id");
+            json.remove("id"); // Because ID is not stored as a property in the database
             return json;
           },
         );
   }
 
-  static Stream<QuerySnapshot<ThingFS>> getStreamThingsOfGroup(String selectedGroup) {
-    return collectionOf(groupId: selectedGroup).snapshots();
+  static Stream<QuerySnapshot<ThingFS>> getStreamOfTasksInGroup(String selectedGroup) {
+    return collection(groupId: selectedGroup).snapshots();
   }
 
   static Stream<DocumentSnapshot<ThingFS>> getStreamActiveThingOfUser(UserFS user) {
-    return collectionOf(groupId: user.selectedGroup!).doc(user.activeThing ?? "").snapshots();
+    return collection(groupId: user.selectedGroup!).doc(user.activeThing ?? "").snapshots();
   }
 
   static Future<ThingFS> getNewActiveThingProposalForUser(UserFS user) async {
     // TODO: take into account the current session's limitations
     // TODO: Get a random thing from any of the groups (? or just the selected one as it is now... TBD)
 
-    QuerySnapshot querySnapshot = await collectionOf(groupId: user.selectedGroup!).where("completionDate", isNull: true).get();
-    final allData = querySnapshot.docs.map((doc) => doc.data()).toList();
-    return allData[Random().nextInt(allData.length)] as ThingFS;
+    QuerySnapshot querySnapshot = await collection(groupId: user.selectedGroup!).where("completionDate", isNull: true).get();
+    List<ThingFS> allData = querySnapshot.docs.map((doc) => doc.data() as ThingFS).toList();
+    return allData[Random().nextInt(allData.length)];
   }
 
   static Future<ThingFS> save({required ThingFS thing, required String groupId}) async {
     ThingFS? retVal;
     if (thing.id == null) {
       // If it is a new thing
-      await ThingFS.collectionOf(groupId: groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
+      await ThingFS.collection(groupId: groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
         await value.get().then((value) => retVal = value.data());
         print("Thing Added: ${retVal?.toJson()}");
       });
     } else {
       // If it is an already existing thing
-      await ThingFS.collectionOf(groupId: groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
+      await ThingFS.collection(groupId: groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
         retVal = thing;
         print("Thing Set: ${retVal?.toJson()}");
       });
@@ -78,7 +78,7 @@ class ThingFS with _$ThingFS {
   }
 
   static delete({required ThingFS thing, required String groupId}) async {
-    await ThingFS.collectionOf(groupId: groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
+    await ThingFS.collection(groupId: groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
     print("Thing deleted: ${thing.toJson()}");
   }
 }
