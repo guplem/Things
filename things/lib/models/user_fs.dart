@@ -45,7 +45,9 @@ class UserFS with _$UserFS {
 
   static Future<List<UserFS>> getUsersInGroup(GroupFS group) async {
     //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429
-    var querySnapshot = await collection.where(FieldPath.documentId, whereIn: group.members.sublist(0,10)).get();
+    List<String> sublist = group.members.sublist(0,10);
+    print("Gona look for ${sublist.map((e) => e).join(", ")}");
+    var querySnapshot = await collection.where(FieldPath.documentId, whereIn: sublist).get();
     List<UserFS> allData = querySnapshot.docs.map((doc) => doc.data() as UserFS).toList();
     return allData;
   }
