@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/settings_page.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
@@ -42,23 +44,21 @@ class HubPage extends StatelessWidget {
         }
 
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
-        print("Detected update of logged user: ${loggedUser.toJson()}");
+        print("Streamed update of logged user: ${loggedUser.toJson()}");
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          // https://stackoverflow.com/a/59478165/7927429
+          // Reason for delaying with provider:  https://stackoverflow.com/a/73181982/7927429
+          Provider.of<LoggedUserProvider>(context, listen: false).set(loggedUser);
+          // Reason for delaying without provider: https://stackoverflow.com/a/59478165/7927429
           DynamicTheme.instance.updateTheme(color: Color(loggedUser.colorSelected), useLightMode: loggedUser.useLightMode, materialVersion: loggedUser.materialVersion);
         });
 
         return getHubScaffold(
           context,
           loggedUser,
-          // LoggedUser(
-          //   user: loggedUser,
-          //   child:
           CenterColumnDynamicPadding(
             child: ThingsList(loggedUser),
           ),
-          // ),
         );
       },
     );
@@ -82,22 +82,3 @@ class HubPage extends StatelessWidget {
     );
   }
 }
-
-// class LoggedUser extends InheritedWidget{
-//   final UserFS user;
-//
-//   const LoggedUser({super.key, required this.user, required super.child});
-//
-//   static LoggedUser? of(BuildContext context) {
-//     // return context.dependOnInheritedWidgetOfExactType<LoggedUser>();
-//     final LoggedUser? result = context.dependOnInheritedWidgetOfExactType<LoggedUser>();
-//     assert(result != null, 'No LoggedUser InheritedWidget found in context');
-//     return result!;
-//   }
-//
-//   @override
-//   bool updateShouldNotify(covariant LoggedUser oldWidget) {
-//     // return oldWidget.user.compareTo(user) != 0;
-//     return oldWidget.user != user;
-//   }
-// }
