@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:provider/provider.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/pages/hub_page.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -49,10 +51,16 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: themeData,
-      themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
-      home: const AuthGate(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => LoggedUserProvider()),
+        // Provider(create: (context) => SomeOtherClass()),
+      ],
+      child: MaterialApp(
+        theme: themeData,
+        themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
+        home: const AuthGate(),
+      ),
     );
   }
 }

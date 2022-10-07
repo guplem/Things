@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/group_details_page.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
@@ -45,17 +47,12 @@ class _GroupCardState extends State<GroupCard> {
             getUsersWidget(),
           ],
         ),
-        onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: widget.user, groupOriginal: widget.group)),
+        onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: widget.group)),
         trailing: Radio<String>(
           value: widget.group.id!,
-          groupValue: widget.user.selectedGroup,
+          groupValue: Provider.of<LoggedUserProvider>(context).user.selectedGroup,
           onChanged: (String? value) {
-            // setState(() {
-            //   _selectedGroup = value!;
-            // });
-            UserFS.saveLoggedUser(widget.user.copyWith(selectedGroup: widget.group.id)).then((value) {
-              // FlutterShortcuts.pop(context);
-            });
+            UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(selectedGroup: widget.group.id)).then((value) {});
           },
         ),
       ),
