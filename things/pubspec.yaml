@@ -40,7 +40,7 @@ dependencies:
   google_sign_in: ^5.4.1
   cloud_firestore: ^3.4.4
   freezed: ^2.1.0+1
-  json_annotation: ^4.6.0
+  json_annotation: ^4.7.0
   url_launcher: ^6.1.6
 
 dev_dependencies:
@@ -74,6 +74,7 @@ flutter:
   assets: # How to import them all --> https://stackoverflow.com/a/62549978/7927429
     - assets/images/
 
+  # An image asset can refer to one or more resolution-specific "variants", see
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

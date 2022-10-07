@@ -1,20 +1,14 @@
-import 'dart:ui';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:things/models/thing_fs.dart';
 
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
-import 'package:things/models/thing_fs.dart';
-
-// REQUIRED PARTS (rename each line)
+// MANDATORY PARTS (rename each line for each model)
 part 'user_fs.freezed.dart';
-
 part 'user_fs.g.dart';
-
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
@@ -63,20 +57,3 @@ class UserFS with _$UserFS {
     saveLoggedUser(newUser);
   }
 }
-
-// class userDefaults {
-//
-//   static const String? selectedGroup = null;
-//   static const String? activeThing = null;
-//   static const bool useMaterial3 = true;
-//   static const bool useLightMode = true;
-//   static const String colorSelected = "0xFF009688";
-//
-//   static getIdOrDefault(user) => user.id ?? null;
-//   static getSelectedGroupOrDefault(user) => user.activeThing ?? userDefaults.selectedGroup;
-//   static getActiveThingOrDefault(user) => user.activeThing ?? userDefaults.activeThing;
-//   static getUserMaterial3OrDefault(user) => user.useMaterial3 ?? userDefaults.useMaterial3;
-//   static getUseLightModeOrDefault(user) => user.useLightMode ?? userDefaults.useLightMode;
-//   static getColorSelectedOrDefault(user) => user.colorSelected ?? userDefaults.colorSelected;
-//
-// }

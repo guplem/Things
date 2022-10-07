@@ -1,17 +1,16 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:things/models/user_profile_basic_data.dart';
 
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
-import 'package:things/models/user_fs.dart';
-
-// REQUIRED PARTS (rename each line)
+// MANDATORY PARTS (rename each line for each model)
 part 'group_fs.freezed.dart';
-
 part 'group_fs.g.dart';
-
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
@@ -22,7 +21,8 @@ class GroupFS with _$GroupFS {
     String? id,
     String? name,
     String? description,
-    required List<String> members, // TODO: Change from simply the ID to s "json" (or class/struct) with the Id and, at least, the name (basic information)
+    // required List<UserProfileBasicData> members,
+    required List<String> members,
   }) = _GroupFS;
 
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
@@ -31,6 +31,7 @@ class GroupFS with _$GroupFS {
         fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}),
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
+          // json.remove("members"); json.addAll({"members": dataObj.members.map((e) => e.toJson()).toList()}); // Removed because in method "getStreamGroupsOfLoggedUser" I couldn't figure out how to search within a property in an json inside an array
           json.remove("id");
           return json;
         },
