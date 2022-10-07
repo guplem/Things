@@ -44,16 +44,22 @@ class HubPage extends StatelessWidget {
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
         print("Detected update of logged user: ${loggedUser.toJson()}");
 
-        WidgetsBinding.instance.addPostFrameCallback((_) { // https://stackoverflow.com/a/59478165/7927429
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          // https://stackoverflow.com/a/59478165/7927429
           DynamicTheme.instance.updateTheme(color: Color(loggedUser.colorSelected), useLightMode: loggedUser.useLightMode, materialVersion: loggedUser.materialVersion);
         });
 
         return getHubScaffold(
-            context,
-            loggedUser,
-            CenterColumnDynamicPadding(
-              child: ThingsList(loggedUser),
-            ));
+          context,
+          loggedUser,
+          // LoggedUser(
+          //   user: loggedUser,
+          //   child:
+          CenterColumnDynamicPadding(
+            child: ThingsList(loggedUser),
+          ),
+          // ),
+        );
       },
     );
   }
@@ -76,3 +82,22 @@ class HubPage extends StatelessWidget {
     );
   }
 }
+
+// class LoggedUser extends InheritedWidget{
+//   final UserFS user;
+//
+//   const LoggedUser({super.key, required this.user, required super.child});
+//
+//   static LoggedUser? of(BuildContext context) {
+//     // return context.dependOnInheritedWidgetOfExactType<LoggedUser>();
+//     final LoggedUser? result = context.dependOnInheritedWidgetOfExactType<LoggedUser>();
+//     assert(result != null, 'No LoggedUser InheritedWidget found in context');
+//     return result!;
+//   }
+//
+//   @override
+//   bool updateShouldNotify(covariant LoggedUser oldWidget) {
+//     // return oldWidget.user.compareTo(user) != 0;
+//     return oldWidget.user != user;
+//   }
+// }
