@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 
 // https://pub.dev/packages/freezed
@@ -60,12 +62,13 @@ class UserFS with _$UserFS {
         .catchError((error) => print("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
   }
 
-  static void trySetOrSwitchSelectedThingOnLoggedUser({required originalUser, required ThingFS thing}) {
-    UserFS newUser;
-    if (originalUser.activeThing == thing.id) {
-      newUser = originalUser.copyWith(activeThing: null);
+  //newThing = null || newThing = loggedUser.activeThing --> activeThing = null. Otherwise: activeThing = newThing
+  static void trySetRemoveOrSwitchSelectedThingOnLoggedUser({required context, required ThingFS? newThing}) {
+    UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
+    if (newThing == null || newUser.activeThing == newThing.id) {
+      newUser = newUser.copyWith(activeThing: null);
     } else {
-      newUser = originalUser.copyWith(activeThing: thing.id);
+      newUser = newUser.copyWith(activeThing: newThing.id);
     }
     saveLoggedUser(newUser);
   }

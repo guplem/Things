@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/thing_details_page.dart';
@@ -7,44 +9,41 @@ import 'package:things/theme/custom_theme.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 
 class ThingCard extends StatelessWidget {
-  const ThingCard({
-    Key? key,
-    required this.user,
-    required this.thing,
-  }) : super(key: key);
+  const ThingCard({ required this.thing, Key? key}) : super(key: key);
 
-  final UserFS user;
   final ThingFS thing;
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 0, // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
+      elevation: 0,
+      // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
       color: Theme.of(context).colorScheme.surfaceVariant,
       clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.all(CustomTheme.paddingBetweenCards / 2), // Because it will have the margin of the next card next to it
+      margin: const EdgeInsets.all(CustomTheme.paddingBetweenCards / 2),
+      // Because it will have the margin of the next card next to it
       child: ListTile(
         contentPadding: CustomTheme.cardInnerPadding,
         //isThreeLine: true, // Won't work without "subtitle"
-        title: Text(thing.name ?? ""),
+        title: !thing.name.isNullOrEmpty ? Text(thing.name!) : null,
         subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!) : null,
-        onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(user: user, thingOriginal: thing)),
+        onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: thing)),
         leading: Tooltip(
           message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
           child: IconButton(
               icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank) : const Icon(Icons.check_box_outlined),
               onPressed: () {
                 bool isBeingCompleted = thing.completionDate == null;
-                if (isBeingCompleted && user.activeThing == thing.id) {
-                  UserFS.saveLoggedUser(user.copyWith(activeThing: null));
+                if (isBeingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
+                  UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null));
                 }
-                ThingFS.save(thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: user.selectedGroup!);
+                ThingFS.save(thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
               }),
         ),
         trailing: thing.completionDate == null
             ? IconButton(
-            icon: user.activeThing == thing.id ? const Icon(Icons.pause) : const Icon(Icons.play_arrow),
-            onPressed: () => UserFS.trySetOrSwitchSelectedThingOnLoggedUser(originalUser: user, thing: thing))
+                icon: Provider.of<LoggedUserProvider>(context).user.activeThing == thing.id ? const Icon(Icons.pause) : const Icon(Icons.play_arrow),
+                onPressed: () => UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: thing))
             : const SizedBox.shrink(),
       ),
     );

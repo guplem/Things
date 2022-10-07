@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/theme/custom_theme.dart';
@@ -10,19 +12,15 @@ import '../models/group_fs.dart';
 import '../poy/utils/flutter_shortcuts.dart';
 
 class GroupSelectorPage extends StatefulWidget {
-  UserFS user;
-
-  GroupSelectorPage({required this.user, Key? key}) : super(key: key);
+  GroupSelectorPage({Key? key}) : super(key: key);
 
   @override
   State<GroupSelectorPage> createState() => _GroupSelectorPageState();
 }
 
 class _GroupSelectorPageState extends State<GroupSelectorPage> {
-
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(title: const Text("Select a group")),
       body: CenterColumnDynamicPadding(
@@ -44,11 +42,11 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
             return ListView(
               children: [
                 ...groupsFS.map((GroupFS group) {
-                  return GroupCard(group: group, user: widget.user);
+                  return GroupCard(group: group, user: Provider.of<LoggedUserProvider>(context).user);
                 }),
                 const SizedBox(height: CustomTheme.paddingBetweenCards),
                 ElevatedButton(
-                  onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: widget.user, groupOriginal: null)),
+                  onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: null)),
                   child: const Text("Create new group"),
                 ),
               ].toList(),

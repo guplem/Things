@@ -1,20 +1,20 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/group_selector_page.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 
 class SelectedGroup extends StatelessWidget {
-  UserFS user;
-
-  SelectedGroup({required this.user, Key? key}) : super(key: key);
+  SelectedGroup({ Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<DocumentSnapshot<GroupFS>>(
-      stream: GroupFS.getStreamOfGroup(groupId: user.selectedGroup!),
+      stream: GroupFS.getStreamOfGroup(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Center(child: Text('Something went wrong with group stream: ${snapshot.error}'));
@@ -31,7 +31,7 @@ class SelectedGroup extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(group?.name?.capitalizeFirstLetter() ?? (group?.description?? (group == null ? "Null group" : "Group with no name or description") ), style: Theme.of(context).textTheme.headline6),
-            IconButton(onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage(user: user)), icon: const Icon(Icons.compare_arrows)),
+            IconButton(onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()), icon: const Icon(Icons.compare_arrows)),
           ],
         );
       }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:things/models/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
@@ -8,9 +10,8 @@ import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 
 class ThingDetailsPage extends StatefulWidget {
-  const ThingDetailsPage({required this.user, this.thingOriginal, Key? key}) : super(key: key);
+  const ThingDetailsPage({this.thingOriginal, Key? key}) : super(key: key);
 
-  final UserFS user;
   final ThingFS? thingOriginal;
 
   @override
@@ -43,8 +44,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
-
-    if (widget.user.selectedGroup.isNullOrEmpty) {
+    if (Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty) {
       return const Center(child: Text("No group is not selected"));
     }
 
@@ -52,7 +52,16 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       appBar: AppBar(
         title: Text((!isThingCreation) ? "Thing Details" : "Create a new Thing"),
         actions: [
-          if (!isThingCreation && widget.user.activeThing != originalThing.id) IconButton(icon: const Icon(Icons.delete), onPressed: () => ThingFS.delete(thing: widget.thingOriginal!, groupId: widget.user.selectedGroup!).then((_) => FlutterShortcuts.pop(context))),
+          if (!isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != originalThing.id)
+            IconButton(
+              icon: const Icon(Icons.delete),
+              onPressed: () => ThingFS.delete(
+                thing: widget.thingOriginal!,
+                groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!,
+              ).then(
+                (_) => FlutterShortcuts.pop(context),
+              ),
+            ),
         ],
       ),
       floatingActionButton: Visibility(
@@ -107,6 +116,6 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       durationMin: durationMin,
       durationMax: durationMax,
     );
-    return await ThingFS.save(thing: newThing, groupId: widget.user.selectedGroup!);
+    return await ThingFS.save(thing: newThing, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
   }
 }
