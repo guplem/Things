@@ -23,6 +23,9 @@ mixin _$UserFS {
   String? get id => throw _privateConstructorUsedError;
   String? get selectedGroup => throw _privateConstructorUsedError;
   String? get activeThing => throw _privateConstructorUsedError;
+  String? get displayName => throw _privateConstructorUsedError;
+  String? get email => throw _privateConstructorUsedError;
+  String? get photoURL => throw _privateConstructorUsedError;
   int get materialVersion => throw _privateConstructorUsedError;
   bool get useLightMode => throw _privateConstructorUsedError;
   int get colorSelected => throw _privateConstructorUsedError;
@@ -40,6 +43,9 @@ abstract class $UserFSCopyWith<$Res> {
       {String? id,
       String? selectedGroup,
       String? activeThing,
+      String? displayName,
+      String? email,
+      String? photoURL,
       int materialVersion,
       bool useLightMode,
       int colorSelected});
@@ -58,6 +64,9 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
     Object? id = freezed,
     Object? selectedGroup = freezed,
     Object? activeThing = freezed,
+    Object? displayName = freezed,
+    Object? email = freezed,
+    Object? photoURL = freezed,
     Object? materialVersion = freezed,
     Object? useLightMode = freezed,
     Object? colorSelected = freezed,
@@ -74,6 +83,18 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
       activeThing: activeThing == freezed
           ? _value.activeThing
           : activeThing // ignore: cast_nullable_to_non_nullable
+              as String?,
+      displayName: displayName == freezed
+          ? _value.displayName
+          : displayName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      email: email == freezed
+          ? _value.email
+          : email // ignore: cast_nullable_to_non_nullable
+              as String?,
+      photoURL: photoURL == freezed
+          ? _value.photoURL
+          : photoURL // ignore: cast_nullable_to_non_nullable
               as String?,
       materialVersion: materialVersion == freezed
           ? _value.materialVersion
@@ -100,6 +121,9 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
       {String? id,
       String? selectedGroup,
       String? activeThing,
+      String? displayName,
+      String? email,
+      String? photoURL,
       int materialVersion,
       bool useLightMode,
       int colorSelected});
@@ -119,6 +143,9 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
     Object? id = freezed,
     Object? selectedGroup = freezed,
     Object? activeThing = freezed,
+    Object? displayName = freezed,
+    Object? email = freezed,
+    Object? photoURL = freezed,
     Object? materialVersion = freezed,
     Object? useLightMode = freezed,
     Object? colorSelected = freezed,
@@ -135,6 +162,18 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
       activeThing: activeThing == freezed
           ? _value.activeThing
           : activeThing // ignore: cast_nullable_to_non_nullable
+              as String?,
+      displayName: displayName == freezed
+          ? _value.displayName
+          : displayName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      email: email == freezed
+          ? _value.email
+          : email // ignore: cast_nullable_to_non_nullable
+              as String?,
+      photoURL: photoURL == freezed
+          ? _value.photoURL
+          : photoURL // ignore: cast_nullable_to_non_nullable
               as String?,
       materialVersion: materialVersion == freezed
           ? _value.materialVersion
@@ -159,6 +198,9 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
       {this.id,
       this.selectedGroup,
       this.activeThing,
+      this.displayName,
+      this.email,
+      this.photoURL,
       this.materialVersion = 3,
       this.useLightMode = true,
       this.colorSelected = 0xFF009688});
@@ -173,6 +215,12 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
   @override
   final String? activeThing;
   @override
+  final String? displayName;
+  @override
+  final String? email;
+  @override
+  final String? photoURL;
+  @override
   @JsonKey()
   final int materialVersion;
   @override
@@ -184,7 +232,7 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'UserFS(id: $id, selectedGroup: $selectedGroup, activeThing: $activeThing, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected)';
+    return 'UserFS(id: $id, selectedGroup: $selectedGroup, activeThing: $activeThing, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected)';
   }
 
   @override
@@ -195,6 +243,9 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
       ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('selectedGroup', selectedGroup))
       ..add(DiagnosticsProperty('activeThing', activeThing))
+      ..add(DiagnosticsProperty('displayName', displayName))
+      ..add(DiagnosticsProperty('email', email))
+      ..add(DiagnosticsProperty('photoURL', photoURL))
       ..add(DiagnosticsProperty('materialVersion', materialVersion))
       ..add(DiagnosticsProperty('useLightMode', useLightMode))
       ..add(DiagnosticsProperty('colorSelected', colorSelected));
@@ -211,6 +262,10 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
             const DeepCollectionEquality()
                 .equals(other.activeThing, activeThing) &&
             const DeepCollectionEquality()
+                .equals(other.displayName, displayName) &&
+            const DeepCollectionEquality().equals(other.email, email) &&
+            const DeepCollectionEquality().equals(other.photoURL, photoURL) &&
+            const DeepCollectionEquality()
                 .equals(other.materialVersion, materialVersion) &&
             const DeepCollectionEquality()
                 .equals(other.useLightMode, useLightMode) &&
@@ -225,6 +280,9 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
       const DeepCollectionEquality().hash(id),
       const DeepCollectionEquality().hash(selectedGroup),
       const DeepCollectionEquality().hash(activeThing),
+      const DeepCollectionEquality().hash(displayName),
+      const DeepCollectionEquality().hash(email),
+      const DeepCollectionEquality().hash(photoURL),
       const DeepCollectionEquality().hash(materialVersion),
       const DeepCollectionEquality().hash(useLightMode),
       const DeepCollectionEquality().hash(colorSelected));
@@ -247,6 +305,9 @@ abstract class _UserFS implements UserFS {
       {final String? id,
       final String? selectedGroup,
       final String? activeThing,
+      final String? displayName,
+      final String? email,
+      final String? photoURL,
       final int materialVersion,
       final bool useLightMode,
       final int colorSelected}) = _$_UserFS;
@@ -259,6 +320,12 @@ abstract class _UserFS implements UserFS {
   String? get selectedGroup;
   @override
   String? get activeThing;
+  @override
+  String? get displayName;
+  @override
+  String? get email;
+  @override
+  String? get photoURL;
   @override
   int get materialVersion;
   @override

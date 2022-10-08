@@ -46,6 +46,9 @@ class HubPage extends StatelessWidget {
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
         print("Streamed update of logged user: ${loggedUser.toJson()}");
 
+        // Every time an update from the user is heart, the data in the FS is checked and updated if necessary using the method UserFS.saveUpdatedLoggedUserAuthDataToFS(context)
+        UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
+
         WidgetsBinding.instance.addPostFrameCallback((_) {
           // Reason for delaying with provider:  https://stackoverflow.com/a/73181982/7927429
           Provider.of<LoggedUserProvider>(context, listen: false).setAndNotifyIfUpdated(loggedUser);
@@ -56,7 +59,10 @@ class HubPage extends StatelessWidget {
         return getHubScaffold(
           context,
           CenterColumnDynamicPadding(
-            child: Provider.of<LoggedUserProvider>(context).userIsLogged ? ThingsList() : const SizedBox.shrink(), // Because the "setAndNotifyIfUpdated" of the logged user occurs at PostFrameCallback, the user is not stored in the provider yet when the build method (of ThingsList) is called
+            child: Provider.of<LoggedUserProvider>(context).userIsLogged
+                ? ThingsList()
+                : const SizedBox
+                    .shrink(), // Because the "setAndNotifyIfUpdated" of the logged user occurs at PostFrameCallback, the user is not stored in the provider yet when the build method (of ThingsList) is called
           ),
         );
       },

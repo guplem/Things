@@ -25,6 +25,9 @@ class UserFS with _$UserFS {
     String? id,
     String? selectedGroup,
     String? activeThing,
+    String? displayName,
+    String? email,
+    String? photoURL,
     @Default(3) int materialVersion,
     @Default(true) bool useLightMode,
     @Default(0xFF009688) /*teal*/ int colorSelected,
@@ -46,9 +49,8 @@ class UserFS with _$UserFS {
   }
 
   static Future<List<UserFS>> getUsersInGroup(GroupFS group) async {
-
     //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429
-    List<String> sublist = group.members.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? group.members.sublist(0,10) : group.members;
+    List<String> sublist = group.members.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? group.members.sublist(0, 10) : group.members;
     var querySnapshot = await collection.where(FieldPath.documentId, whereIn: sublist).get();
     List<UserFS> allData = querySnapshot.docs.map((doc) => doc.data() as UserFS).toList();
     return allData;
@@ -72,5 +74,21 @@ class UserFS with _$UserFS {
       newUser = newUser.copyWith(activeThing: newThing.id);
     }
     saveLoggedUser(newUser);
+  }
+
+  static Future<UserFS> saveUpdatedLoggedUserAuthDataToFS(context) async {
+    UserFS loggedUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
+    // if anything has changed, update the logged user
+    if (loggedUser.displayName != FirebaseAuth.instance.currentUser!.displayName ||
+        loggedUser.email != FirebaseAuth.instance.currentUser!.email ||
+        loggedUser.photoURL != FirebaseAuth.instance.currentUser!.photoURL) {
+      loggedUser = loggedUser.copyWith(
+        displayName: FirebaseAuth.instance.currentUser!.displayName,
+        email: FirebaseAuth.instance.currentUser!.email,
+        photoURL: FirebaseAuth.instance.currentUser!.photoURL,
+      );
+      return await saveLoggedUser(loggedUser);
+    }
+    return loggedUser;
   }
 }

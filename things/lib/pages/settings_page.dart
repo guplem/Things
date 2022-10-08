@@ -30,9 +30,18 @@ class _SettingsPageState extends State<SettingsPage> {
     return ProfileScreen(
       appBar: AppBar(
         title: const Text('Settings'),
+        leading: BackButton(onPressed: () {
+          UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
+          Navigator.of(context).pop();
+        }),
       ),
       // no providerConfigs property - global configuration will be used instead
       actions: [
+        AuthStateChangeAction((context, user) {
+          if (user != null) {
+            UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
+          }
+        }),
         SignedOutAction((context) {
           Navigator.pushReplacementNamed(context, '/');
         }),
