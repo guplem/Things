@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:provider/provider.dart';
-import 'package:things/models/logged_user_provider.dart';
+import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/theme/dynamic_theme.dart';
 

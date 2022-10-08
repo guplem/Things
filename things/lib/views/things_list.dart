@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:things/models/logged_user_provider.dart';
+import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/group_selector_page.dart';
@@ -24,7 +24,7 @@ class ThingsList extends StatelessWidget {
     }
 
     return StreamBuilder<QuerySnapshot<ThingFS>>(
-      stream: ThingFS.getStreamOfTasksInGroup(Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
+      stream: ThingFS.getStreamThingsInGroup(Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
       builder: (context, thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Center(child: Text('Something went wrong with things stream: ${thingsSnapshot.error}'));

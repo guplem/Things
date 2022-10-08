@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:things/models/logged_user_provider.dart';
+import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/theme/custom_theme.dart';
@@ -30,7 +30,7 @@ class ActiveThing extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
                         child: ElevatedButton(
                           onPressed: () async {
-                            return UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
+                            UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
                                   activeThing: (await ThingFS.getNewActiveThingProposalForUser(Provider.of<LoggedUserProvider>(context, listen: false).user))?.id,
                                 ));
                           },

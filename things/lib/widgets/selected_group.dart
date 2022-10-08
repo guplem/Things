@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
-import 'package:things/models/logged_user_provider.dart';
+import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/group_selector_page.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
