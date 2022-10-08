@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
@@ -56,7 +57,7 @@ class _GroupCardState extends State<GroupCard> {
       future: UserFS.getUsersInGroup(widget.group),
       builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
         if (snapshot.hasData) {
-          return Text(snapshot.data!.map((e) => e.id).join(", "));
+          return Text(snapshot.data!.map((e) => e.displayName).join(", "));
         }
         if (snapshot.hasError) {
           Text("ERROR:" + snapshot.error.toString());
