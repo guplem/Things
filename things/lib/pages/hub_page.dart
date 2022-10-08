@@ -46,12 +46,11 @@ class HubPage extends StatelessWidget {
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
         print("Streamed update of logged user: ${loggedUser.toJson()}");
 
-        // Every time an update from the user is heart, the data in the FS is checked and updated if necessary using the method UserFS.saveUpdatedLoggedUserAuthDataToFS(context)
-        UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
-
         WidgetsBinding.instance.addPostFrameCallback((_) {
           // Reason for delaying with provider:  https://stackoverflow.com/a/73181982/7927429
           Provider.of<LoggedUserProvider>(context, listen: false).setAndNotifyIfUpdated(loggedUser);
+          // Every time an update from the user is heart, the data in the FS is checked and updated if necessary using the method UserFS.saveUpdatedLoggedUserAuthDataToFS(context)
+          UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
           // Reason for delaying without provider: https://stackoverflow.com/a/59478165/7927429
           DynamicTheme.instance.updateTheme(color: Color(loggedUser.colorSelected), useLightMode: loggedUser.useLightMode, materialVersion: loggedUser.materialVersion);
         });

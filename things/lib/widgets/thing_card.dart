@@ -25,8 +25,8 @@ class ThingCard extends StatelessWidget {
       child: ListTile(
         contentPadding: CustomTheme.cardInnerPadding,
         //isThreeLine: true, // Won't work without "subtitle"
-        title: !thing.name.isNullOrEmpty ? Text(thing.name!) : null,
-        subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!) : null,
+        title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
+        subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
         onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: thing)),
         leading: Tooltip(
           message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
