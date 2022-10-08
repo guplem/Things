@@ -1,5 +1,7 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:image_stack/image_stack.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/providers/logged_user_provider.dart';
@@ -20,7 +22,6 @@ class GroupCard extends StatefulWidget {
 }
 
 class _GroupCardState extends State<GroupCard> {
-
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -32,21 +33,28 @@ class _GroupCardState extends State<GroupCard> {
       // Because it will have the margin of the next card next to it
       child: ListTile(
         contentPadding: CustomTheme.cardInnerPadding,
-        title: widget.group.name != null ? Text(widget.group.name!) : null,
+        title: widget.group.name != null ? Text(widget.group.name!.capitalizeFirstLetter()!) : null,
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (!widget.group.description.isNullOrEmpty) Text(widget.group.description!),
+            if (!widget.group.description.isNullOrEmpty) Text(widget.group.description!.capitalizeFirstLetter()!),
+            const SizedBox(height: 12),
             getUsersWidget(),
           ],
         ),
         onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: widget.group)),
-        trailing: Radio<String>(
-          value: widget.group.id!,
-          groupValue: Provider.of<LoggedUserProvider>(context).user.selectedGroup,
-          onChanged: (String? value) {
-            UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(selectedGroup: widget.group.id)).then((value) {});
-          },
+        leading: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Radio<String>(
+              // activeColor: Theme.of(context).colorScheme.primary, //TODO: Check if necessary, is the color not properly set???
+              value: widget.group.id!,
+              groupValue: Provider.of<LoggedUserProvider>(context).user.selectedGroup,
+              onChanged: (String? value) {
+                UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(selectedGroup: widget.group.id)).then((value) {});
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -57,10 +65,20 @@ class _GroupCardState extends State<GroupCard> {
       future: UserFS.getUsersInGroup(widget.group),
       builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
         if (snapshot.hasData) {
-          return Text(snapshot.data!.map((e) => e.displayName).join(", "));
+          // PACKAGE: https://pub.dev/packages/image_stack
+          return ImageStack.widgets(
+            widgetRadius: 40,
+            extraCountBorderColor: Theme.of(context).colorScheme.secondary,
+            widgetCount: min(5, snapshot.data!.length),
+            totalCount: snapshot.data!.length,
+            backgroundColor: Colors.transparent,
+            widgetBorderWidth: 0,
+            widgetBorderColor: Colors.transparent,
+            children: getImagesOfUsers(snapshot.data!),
+          );
         }
         if (snapshot.hasError) {
-          Text("ERROR:" + snapshot.error.toString());
+          Text("ERROR:${snapshot.error}");
         }
         if (ConnectionState.waiting == snapshot.connectionState) {
           const Text("Loading...");
@@ -68,5 +86,28 @@ class _GroupCardState extends State<GroupCard> {
         return Text(snapshot.connectionState.toString());
       }),
     );
+  }
+
+  List<Widget> getImagesOfUsers(List<UserFS> users) {
+    List<Widget> toReturn = users.map((user) {
+      return Tooltip(
+        message: user.displayName,
+        child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: Color(user.colorSelected),
+              width: 2.5,
+            ),
+          ),
+          child: user.photoURL != null
+              ? CircleAvatar(
+                  backgroundImage: Image.network(user.photoURL!, fit: BoxFit.fill).image,
+                )
+              : Icon(Icons.person, color: Color(user.colorSelected)),
+        ),
+      );
+    }).toList();
+    return toReturn;
   }
 }
