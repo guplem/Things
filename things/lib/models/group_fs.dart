@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:things/models/user_profile_basic_data.dart';
 
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
@@ -66,7 +65,7 @@ class GroupFS with _$GroupFS {
     return retVal!;
   }
 
-  static delete({required GroupFS group}) async {
+  static Future<void> delete({required GroupFS group}) async {
     await collection.doc(group.id).delete().catchError((error) => print("Failed to delete group: $error"));
     print("Group deleted: ${group.toJson()}");
   }

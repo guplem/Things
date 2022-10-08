@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:things/models/logged_user_provider.dart';
+import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/settings_page.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
@@ -24,7 +24,7 @@ class HubPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<DocumentSnapshot<UserFS>>(
-      stream: UserFS.getStreamLoggedUserDocument(),
+      stream: UserFS.getStreamLoggedUser(),
       builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> loggedUserSnapshot) {
         if (loggedUserSnapshot.connectionState == ConnectionState.waiting) {
           return getHubScaffold(context, const Center(child: Text("Loading users...")));

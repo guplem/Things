@@ -39,8 +39,8 @@ class ThingFS with _$ThingFS {
         );
   }
 
-  static Stream<QuerySnapshot<ThingFS>> getStreamOfTasksInGroup(String selectedGroup) {
-    return collection(groupId: selectedGroup).snapshots();
+  static Stream<QuerySnapshot<ThingFS>> getStreamThingsInGroup(String groupId) {
+    return collection(groupId: groupId).snapshots();
   }
 
   static Stream<DocumentSnapshot<ThingFS>> getStreamActiveThingOfUser(UserFS user) {
@@ -78,7 +78,7 @@ class ThingFS with _$ThingFS {
     return retVal!;
   }
 
-  static delete({required ThingFS thing, required String groupId}) async {
+  static Future<void> delete({required ThingFS thing, required String groupId}) async {
     await ThingFS.collection(groupId: groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
     print("Thing deleted: ${thing.toJson()}");
   }

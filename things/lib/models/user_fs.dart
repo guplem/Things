@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
-import 'package:things/models/logged_user_provider.dart';
+import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 
 // https://pub.dev/packages/freezed
@@ -41,7 +41,7 @@ class UserFS with _$UserFS {
         },
       );
 
-  static Stream<DocumentSnapshot<UserFS>> getStreamLoggedUserDocument() {
+  static Stream<DocumentSnapshot<UserFS>> getStreamLoggedUser() {
     return collection.doc(FirebaseAuth.instance.currentUser!.uid).snapshots();
   }
 
@@ -54,12 +54,13 @@ class UserFS with _$UserFS {
     return allData;
   }
 
-  static Future<void> saveLoggedUser(UserFS userFS) {
-    return collection
+  static Future<UserFS> saveLoggedUser(UserFS userFS) async {
+    await collection
         .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
         .set(userFS)
         .then((value) => print("User set: ${userFS.toJson()}"))
         .catchError((error) => print("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
+    return userFS.copyWith(id: FirebaseAuth.instance.currentUser!.uid);
   }
 
   //newThing = null || newThing = loggedUser.activeThing --> activeThing = null. Otherwise: activeThing = newThing
