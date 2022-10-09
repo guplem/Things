@@ -45,9 +45,11 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                   return GroupCard(group: group);
                 }),
                 const SizedBox(height: CustomTheme.paddingBetweenCards),
-                ElevatedButton(
-                  onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: null)),
-                  child: const Text("Create new group"),
+                Align(
+                  child: ElevatedButton(
+                    onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: null)),
+                    child: const Text("Create new group"),
+                  ),
                 ),
               ].toList(),
             );

@@ -5,6 +5,7 @@ import 'package:things/models/group_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
+import 'package:things/poy/utils/debug.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
@@ -15,23 +16,25 @@ class GroupDetailsPage extends StatefulWidget {
   const GroupDetailsPage({required this.user, required this.groupOriginal, Key? key}) : super(key: key);
 
   final GroupFS? groupOriginal;
-  final UserFS user;
+  final UserFS user; // TODO: Remove, use provider instead
 
   @override
   State<GroupDetailsPage> createState() => _GroupDetailsPageState();
 }
 
 class _GroupDetailsPageState extends State<GroupDetailsPage> {
-  late final isGroupCreation;
-  late final GroupFS originalGroup;
+  late bool isGroupCreation;
+  late GroupFS originalGroup;
 
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   late double priority;
   late Duration durationMin, durationMax;
+  late UserFS user;
 
   @override
   void initState() {
+    user = widget.user;
     isGroupCreation = widget.groupOriginal == null;
     originalGroup = isGroupCreation
         ? GroupFS(members: [
@@ -50,9 +53,9 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text((!isGroupCreation) ? "Group Details" : "Create a new Group"),
+        title: Text((!isGroupCreation) ? "Group Details" : "Create a New Group"),
         actions: [
-          if (!isGroupCreation && widget.user.selectedGroup != originalGroup.id)
+          if (!isGroupCreation && user.selectedGroup != originalGroup.id)
             IconButton(icon: const Icon(Icons.delete), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => FlutterShortcuts.pop(context))),
         ],
       ),
@@ -77,17 +80,47 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
             UsersOfGroupManager(originalGroup: originalGroup),
             const SizedBox(height: CustomTheme.paddingBetweenCards),
             Visibility(
-              visible: isGroupValidated() && widget.user.selectedGroup != originalGroup.id,
-              child: ElevatedButton(
-                  onPressed: () {
-                    _saveGroup().then((value) {
-                      return UserFS.saveLoggedUser(widget.user.copyWith(selectedGroup: value!.id)).then((value) {
-                        FlutterShortcuts.pop(context);
-                        FlutterShortcuts.pop(context);
-                      });
-                    });
-                  },
-                  child: isGroupCreation ? const Text("Save and select group") : const Text("Select group")),
+              visible: isGroupValidated(),
+              child: Align(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ElevatedButton(
+                        onPressed: () {
+                          _saveGroup().then((value) {
+                            if (value != null) {
+                              if (user.selectedGroup == value.id){
+                                FlutterShortcuts.pop(context);
+                                return;
+                              }
+                              setState(() {
+                                print("SAVE OF NEW THING COMPLETED. ID: '${value.id}'");
+                                originalGroup = value;
+                                isGroupCreation = false;
+                              });
+                            } else {
+                              Debug.logError("SAVE OF NEW THING FAILED? Returned 'value' is null");
+                              FlutterShortcuts.pop(context);
+                            }
+                          });
+                        },
+                        child: const Text("Save group")),
+                    Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const SizedBox(width: CustomTheme.paddingBetweenCards)),
+                    Visibility(
+                      visible: !originalGroup.id.isNullOrEmpty,
+                      child: OutlinedButton(
+                          onPressed: user.selectedGroup == originalGroup.id
+                              ? null
+                              : () {
+                                  UserFS.saveLoggedUser(user.copyWith(selectedGroup: originalGroup.id)).then((value) {
+                                    setState(() => user = value);
+                                  });
+                                },
+                          child: const Text("Select group")),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
