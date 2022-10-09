@@ -5,8 +5,11 @@ import 'package:image_stack/image_stack.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/models/user_fs.dart';
+import 'package:things/poy/center_column_dynamic_padding.dart';
+import 'package:things/poy/full_screen_glass_morphism_dialog.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/providers/logged_user_provider.dart';
+import 'package:things/widgets/users_selector.dart';
 
 class UsersOfGroup extends StatelessWidget {
   UsersOfGroup({required this.group, Key? key}) : super(key: key);
@@ -20,15 +23,34 @@ class UsersOfGroup extends StatelessWidget {
       builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
         if (snapshot.hasData) {
           // PACKAGE: https://pub.dev/packages/image_stack
-          return ImageStack.widgets(
-            widgetRadius: 40,
-            extraCountBorderColor: Theme.of(context).colorScheme.secondary,
-            widgetCount: min(5, snapshot.data!.length),
-            totalCount: snapshot.data!.length,
-            backgroundColor: Colors.transparent,
-            widgetBorderWidth: 0,
-            widgetBorderColor: Colors.transparent,
-            children: getImagesOfUsers(snapshot.data!, context),
+          return Row(
+            //mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              ImageStack.widgets(
+                widgetRadius: 40,
+                extraCountBorderColor: Theme.of(context).colorScheme.secondary,
+                widgetCount: min(5, snapshot.data!.length),
+                totalCount: snapshot.data!.length,
+                backgroundColor: Colors.transparent,
+                widgetBorderWidth: 0,
+                widgetBorderColor: Colors.transparent,
+                children: getImagesOfUsers(snapshot.data!, context),
+              ),
+              IconButton(tooltip: "Add a new user to the group", onPressed: (){
+                Navigator.of(context).push(FullScreenGlassMorphismDialog(
+                  child: CenterColumnDynamicPadding(
+                    child: UsersSelector(
+                      alreadySelectedUsers: snapshot.data!,
+                      onSave: (finalSelectedUsers) async {
+                        print("Selected new users: " + finalSelectedUsers.toString());
+                        // TODO: Save the final selected users to the group
+                        FlutterShortcuts.pop(context);
+                      },
+                    ),
+                  ),
+                ));
+              }, icon: const Icon(Icons.add)),
+            ],
           );
         }
         if (snapshot.hasError) {

@@ -10,7 +10,6 @@ import 'package:things/pages/group_details_page.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
-import 'package:things/widgets/thing_members_configuration.dart';
 import 'package:things/widgets/users_of_group.dart';
 
 class GroupCard extends StatefulWidget {
