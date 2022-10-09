@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
+import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 
@@ -48,9 +49,9 @@ class UserFS with _$UserFS {
     return collection.doc(FirebaseAuth.instance.currentUser!.uid).snapshots();
   }
 
-  static Future<List<UserFS>> getUsersInGroup(GroupFS group) async {
+  static Future<List<UserFS>> getUsers(List<String> userIDs) async {
     //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429
-    List<String> sublist = group.members.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? group.members.sublist(0, 10) : group.members;
+    List<String> sublist = userIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? userIDs.sublist(0, 10) : userIDs;
     var querySnapshot = await collection.where(FieldPath.documentId, whereIn: sublist).get();
     List<UserFS> allData = querySnapshot.docs.map((doc) => doc.data() as UserFS).toList();
     return allData;
@@ -90,5 +91,14 @@ class UserFS with _$UserFS {
       return await saveLoggedUser(loggedUser);
     }
     return loggedUser;
+  }
+
+  static Future<List<UserFS>> searchUsersWith(String searchText) async {
+    String filteredSearchText = searchText.trim();
+    if (filteredSearchText.isNullOrEmpty) return [];
+    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
+    var querySnapshot = await collection.where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").get();
+    List<UserFS> allData = querySnapshot.docs.map((doc) => doc.data() as UserFS).toList();
+    return allData;
   }
 }

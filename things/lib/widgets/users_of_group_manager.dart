@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/theme/custom_theme.dart';
+import 'package:things/widgets/title_of_card.dart';
 import 'package:things/widgets/users_of_group.dart';
 
 class UsersOfGroupManager extends StatelessWidget {
@@ -22,8 +23,7 @@ class UsersOfGroupManager extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Members", style: Theme.of(context).textTheme.headlineSmall,),
-            const SizedBox(height: CustomTheme.paddingBetweenCards),
+            TitleOfCard(title: "Members"),
             UsersOfGroup(group: originalGroup),
           ],
         ),

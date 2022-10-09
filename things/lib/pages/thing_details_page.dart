@@ -77,12 +77,12 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            const SizedBox(height: CustomTheme.paddingBetweenCards * 2),
+            const SizedBox(height: CustomTheme.spaceBetweenCards * 2),
 
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
-            const SizedBox(height: CustomTheme.paddingBetweenCards),
+            const SizedBox(height: CustomTheme.spaceBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-            const SizedBox(height: CustomTheme.paddingBetweenCards),
+            const SizedBox(height: CustomTheme.spaceBetweenCards),
             Visibility(
               visible: isThingValidated(),
               child: Align(

@@ -13,7 +13,7 @@ class CustomTheme {
 
   //static const double standardSeparation = 15; // Vertical (usually) and horizontal (some times)
   static const EdgeInsets cardInnerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 20);
-  static const double paddingBetweenCards = 8;
+  static const double spaceBetweenCards = 8;
 
   static ThemeData get defaultTheme => getTheme(color: defaultSeedColor, useLightMode: defaultUseLightMode, materialVersion: defaultMaterialVersion);
   static Color get defaultSeedColor => DynamicTheme.colorOptions[9]; // Teal

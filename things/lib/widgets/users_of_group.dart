@@ -16,7 +16,7 @@ class UsersOfGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<UserFS>>(
-      future: UserFS.getUsersInGroup(group),
+      future: UserFS.getUsers(group.members),
       builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
         if (snapshot.hasData) {
           // PACKAGE: https://pub.dev/packages/image_stack
