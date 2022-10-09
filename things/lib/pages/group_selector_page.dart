@@ -44,7 +44,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                 ...groupsFS.map((GroupFS group) {
                   return GroupCard(group: group);
                 }),
-                const SizedBox(height: CustomTheme.paddingBetweenCards),
+                const SizedBox(height: CustomTheme.spaceBetweenCards),
                 Align(
                   child: ElevatedButton(
                     onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: null)),

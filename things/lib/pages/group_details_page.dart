@@ -72,13 +72,13 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            const SizedBox(height: CustomTheme.paddingBetweenCards * 2),
+            const SizedBox(height: CustomTheme.spaceBetweenCards * 2),
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
-            const SizedBox(height: CustomTheme.paddingBetweenCards),
+            const SizedBox(height: CustomTheme.spaceBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-            const SizedBox(height: CustomTheme.paddingBetweenCards),
+            const SizedBox(height: CustomTheme.spaceBetweenCards),
             UsersOfGroupManager(originalGroup: originalGroup),
-            const SizedBox(height: CustomTheme.paddingBetweenCards),
+            const SizedBox(height: CustomTheme.spaceBetweenCards),
             Visibility(
               visible: isGroupValidated(),
               child: Align(
@@ -105,7 +105,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                           });
                         },
                         child: const Text("Save group")),
-                    Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const SizedBox(width: CustomTheme.paddingBetweenCards)),
+                    Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const SizedBox(width: CustomTheme.spaceBetweenCards)),
                     Visibility(
                       visible: !originalGroup.id.isNullOrEmpty,
                       child: OutlinedButton(
