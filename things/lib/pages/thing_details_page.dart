@@ -65,7 +65,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
         ],
       ),
       floatingActionButton: Visibility(
-        visible: _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty,
+        visible: isThingValidated(),
         child: FloatingActionButton.extended(
           onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)),
           tooltip: 'Save the thing',
@@ -82,6 +82,15 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
             const SizedBox(height: CustomTheme.paddingBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
+            const SizedBox(height: CustomTheme.paddingBetweenCards),
+            Visibility(
+              visible: isThingValidated(),
+              child: Align(
+                child: ElevatedButton(
+                    onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)),
+                    child: const Text("Save thing")),
+              ),
+            )
             // const SizedBox(height: CustomTheme.standardSeparation / 2),
             // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
             // const SizedBox(height: CustomTheme.standardSeparation / 2),
@@ -117,5 +126,9 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       durationMax: durationMax,
     );
     return await ThingFS.save(thing: newThing, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
+  }
+
+  isThingValidated() {
+    return _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty;
   }
 }
