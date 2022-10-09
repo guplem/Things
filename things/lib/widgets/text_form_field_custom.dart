@@ -29,9 +29,10 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
         children: [
           Card(
             elevation: 0, // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
+            clipBehavior: Clip.antiAlias,
             color: Theme.of(context).colorScheme.surfaceVariant,
             child: Padding(
-              padding: CustomTheme.cardInnerPadding,
+              padding: CustomTheme.cardInnerPadding.copyWith(left: 0, right: 0),
               child: AnimatedPadding(
                 curve: Curves.easeInOut,
                 duration: kThemeAnimationDuration,
