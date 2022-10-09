@@ -36,33 +36,34 @@ class FlutterShortcuts {
     }
   }
 
-  // static void showAlertDialog(BuildContext context, String message, {BorderRadius? borderRadius, String title = "", required Map<String, VoidCallback?> actions}) {
-  //   showDialog(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return AlertDialog(
-  //         title: title == "" ? const SizedBox.shrink() : Text(title),
-  //         content: Text(message),
-  //         actions: [
-  //           ...actions.entries.map((e) {
-  //             return TextButton(
-  //               child: Text(e.key),
-  //               onPressed: () {
-  //                 Navigator.of(context).pop();
-  //                 if (e.value != null) {
-  //                   e.value!();
-  //                 }
-  //               },
-  //             );
-  //           })
-  //         ],
-  //         shape: RoundedRectangleBorder(borderRadius: borderRadius ?? CustomTheme.borderRadius /*BorderRadius.circular(20)*/ ),
-  //       );
-  //     },
-  //   );
-  // }
-  //
-  //
+  static void showAlertDialog(BuildContext context, String message, {/*BorderRadius? borderRadius, */String title = "", required Map<String, VoidCallback?> actions}) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: title == "" ? const SizedBox.shrink() : Text(title),
+          content: Text(message),
+          actions: [
+            ...actions.entries.map((e) {
+              return TextButton(
+                child: Text(e.key),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  if (e.value != null) {
+                    e.value!();
+                  }
+                },
+              );
+            })
+          ],
+          // shape: RoundedRectangleBorder(borderRadius: borderRadius ?? CustomTheme.borderRadius /*BorderRadius.circular(20)*/ ),
+        );
+      },
+    );
+  }
+
+
+
   // static showInBottomSheet({required BuildContext context, required Widget child}) {
   //   showModalBottomSheet(
   //     context: context,
