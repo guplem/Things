@@ -8,9 +8,10 @@ import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
+import 'package:things/widgets/users_of_group.dart';
+import 'package:things/widgets/users_of_group_manager.dart';
 
 class GroupDetailsPage extends StatefulWidget {
-
   const GroupDetailsPage({required this.user, required this.groupOriginal, Key? key}) : super(key: key);
 
   final GroupFS? groupOriginal;
@@ -32,7 +33,11 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
   @override
   void initState() {
     isGroupCreation = widget.groupOriginal == null;
-    originalGroup = isGroupCreation ? GroupFS(members: [ /* UserProfileBasicData(id: */FirebaseAuth.instance.currentUser!.uid /* ) */]) : widget.groupOriginal!;
+    originalGroup = isGroupCreation
+        ? GroupFS(members: [
+            /* UserProfileBasicData(id: */ FirebaseAuth.instance.currentUser!.uid /* ) */
+          ])
+        : widget.groupOriginal!;
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = originalGroup.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
@@ -47,7 +52,8 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       appBar: AppBar(
         title: Text((!isGroupCreation) ? "Group Details" : "Create a new Group"),
         actions: [
-          if (!isGroupCreation && widget.user.selectedGroup != originalGroup.id) IconButton(icon: const Icon(Icons.delete), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => FlutterShortcuts.pop(context))),
+          if (!isGroupCreation && widget.user.selectedGroup != originalGroup.id)
+            IconButton(icon: const Icon(Icons.delete), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => FlutterShortcuts.pop(context))),
         ],
       ),
       floatingActionButton: Visibility(
@@ -68,7 +74,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
             const SizedBox(height: CustomTheme.paddingBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             const SizedBox(height: CustomTheme.paddingBetweenCards),
-            Text("  Members: ${originalGroup.members}", style: Theme.of(context).textTheme.bodySmall),
+            UsersOfGroupManager(originalGroup: originalGroup),
             const SizedBox(height: CustomTheme.paddingBetweenCards),
             Visibility(
               visible: isGroupValidated() && widget.user.selectedGroup != originalGroup.id,
@@ -81,7 +87,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                       });
                     });
                   },
-                  child: isGroupCreation? const Text("Save and select group") : const Text("Select group")),
+                  child: isGroupCreation ? const Text("Save and select group") : const Text("Select group")),
             ),
           ],
         ),
