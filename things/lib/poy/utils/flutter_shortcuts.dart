@@ -37,6 +37,7 @@ class FlutterShortcuts {
   }
 
   static void showAlertDialog(BuildContext context, String message, {/*BorderRadius? borderRadius, */String title = "", required Map<String, VoidCallback?> actions}) {
+    // TODO: Make this work directly with FullScreenGlassMorphismDialog (or imitating it to the maximum)
     showDialog(
       context: context,
       builder: (BuildContext context) {

@@ -38,6 +38,7 @@ class _UsersSelectorState extends State<UsersSelector> {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Theme.of(context).colorScheme.secondaryContainer,
       child: Padding(
         padding: CustomTheme.paddingInnerCard,
         child: Column(
@@ -46,22 +47,22 @@ class _UsersSelectorState extends State<UsersSelector> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const TitleOfCard(title: "Who are you missing?"),
-            const SizedBox(height: CustomTheme.spaceVertical*2),
+            const SizedBox(height: CustomTheme.spaceVertical * 2),
             ...initialSelectedUsers.map((user) => UserInList(
-              user: user,
-              isMissing: finalSelectedUsers.contains(user),
-              onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
-            )),
+                  user: user,
+                  isMissing: finalSelectedUsers.contains(user),
+                  onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
+                )),
             ...finalSelectedUsers.where((element) => !initialSelectedUsers.contains(element) && !resultOfSearch.contains(element)).map((user) => UserInList(
-              user: user,
-              isMissing: finalSelectedUsers.contains(user),
-              onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
-            )),
+                  user: user,
+                  isMissing: finalSelectedUsers.contains(user),
+                  onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
+                )),
             ...resultOfSearch.where((element) => !finalSelectedUsers.contains(element)).map((user) => UserInList(
-              user: user,
-              isMissing: finalSelectedUsers.contains(user),
-              onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
-            )),
+                  user: user,
+                  isMissing: finalSelectedUsers.contains(user),
+                  onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
+                )),
             TextField(
               controller: searchUserController,
               decoration: const InputDecoration(
@@ -86,7 +87,7 @@ class _UsersSelectorState extends State<UsersSelector> {
                 FocusManager.instance.primaryFocus?.unfocus();
               },
             ),
-            const SizedBox(height: CustomTheme.spaceVertical*2),
+            const SizedBox(height: CustomTheme.spaceVertical * 2),
             ElevatedButton(
                 child: const Text("Save"),
                 onPressed: () {
@@ -109,17 +110,15 @@ class UserInList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
-          left: CustomTheme.spaceHorizontal,
-          right:CustomTheme.spaceHorizontal * 0.2,
-          top: CustomTheme.spaceVertical,
-          bottom: 0),
+      padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal, right: CustomTheme.spaceHorizontal * 0.2, top: CustomTheme.spaceVertical, bottom: 0),
       child: Row(
         children: [
           //TODO: Add user profile image leading it. Also, Instead of row with padding this could be a ListTile (with leading, trail, padding, ...)
           Text(user.displayName ?? "No username"),
           const Spacer(),
-          IconButton(onPressed: user.id! == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? null : () => onButtonPressed(), icon: isMissing ? const Icon(Icons.check_box_rounded) : const Icon(Icons.check_box_outline_blank_rounded)),
+          IconButton(
+              onPressed: user.id! == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? null : () => onButtonPressed(),
+              icon: isMissing ? const Icon(Icons.check_box_rounded) : const Icon(Icons.check_box_outline_blank_rounded)),
         ],
       ),
     );

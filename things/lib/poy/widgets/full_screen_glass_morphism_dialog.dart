@@ -39,6 +39,10 @@ class FullScreenGlassMorphismDialog extends ModalRoute<void> {
         children: [
           Expanded(
             child: BlurEffectWithDecorations(
+              opacity: 0.3,
+              color: Theme.of(context).colorScheme.surfaceVariant,
+              borderOpacity: 0,
+              borderRadius: 0,
               child: SafeArea(
                 child: _buildOverlayContent(context),
               ),
