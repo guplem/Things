@@ -10,6 +10,7 @@ import 'package:things/pages/group_details_page.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
+import 'package:things/widgets/users_of_group.dart';
 
 class GroupCard extends StatefulWidget {
   GroupCard({required this.group, Key? key}) : super(key: key);
@@ -38,7 +39,7 @@ class _GroupCardState extends State<GroupCard> {
           children: [
             if (!widget.group.description.isNullOrEmpty) Text(widget.group.description!.capitalizeFirstLetter()!),
             const SizedBox(height: 12),
-            getUsersWidget(),
+            UsersOfGroup(group: widget.group),
           ],
         ),
         onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: widget.group)),
@@ -59,56 +60,6 @@ class _GroupCardState extends State<GroupCard> {
     );
   }
 
-  getUsersWidget() {
-    return FutureBuilder<List<UserFS>>(
-      future: UserFS.getUsersInGroup(widget.group),
-      builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
-        if (snapshot.hasData) {
-          // PACKAGE: https://pub.dev/packages/image_stack
-          return ImageStack.widgets(
-            widgetRadius: 40,
-            extraCountBorderColor: Theme.of(context).colorScheme.secondary,
-            widgetCount: min(5, snapshot.data!.length),
-            totalCount: snapshot.data!.length,
-            backgroundColor: Colors.transparent,
-            widgetBorderWidth: 0,
-            widgetBorderColor: Colors.transparent,
-            children: getImagesOfUsers(snapshot.data!),
-          );
-        }
-        if (snapshot.hasError) {
-          Text("ERROR:${snapshot.error}");
-        }
-        if (ConnectionState.waiting == snapshot.connectionState) {
-          const Text("Loading...");
-        }
-        return Text(snapshot.connectionState.toString());
-      }),
-    );
-  }
 
-  List<Widget> getImagesOfUsers(List<UserFS> users) {
-    users.sort((a, b) => a.id == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? -1 : 1);
-    List<Widget> toReturn = users.map((user) {
-      return Tooltip(
-        message: user.displayName,
-        child: Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Theme.of(context).colorScheme.surfaceVariant,
-            border: Border.all(
-              color: Color(user.colorSelected),
-              width: 2.5,
-            ),
-          ),
-          child: user.photoURL != null
-              ? CircleAvatar(
-                  backgroundImage: Image.network(user.photoURL!, fit: BoxFit.fill).image,
-                )
-              : Icon(Icons.person, color: Color(user.colorSelected)),
-        ),
-      );
-    }).toList();
-    return toReturn;
-  }
+
 }
