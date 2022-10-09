@@ -85,13 +85,14 @@ class _UserImageState extends State<UserImage> {
       onExit: (_) => setState(() => hovering = false),
       child: GestureDetector(
         onTap: () {
-          if (hovering)
+          if (hovering) {
             FlutterShortcuts.showAlertDialog(
               context,
               "Are you sure you want to remove ${widget.user.displayName} from the group",
               // TODO: "YES" Action should do something
               actions: {"Yes": () => null /* GroupFS.removeUserFromGroup(widget.user, widget.group) */, "No": null},
             );
+          }
         },
         child: Stack(
           children: [

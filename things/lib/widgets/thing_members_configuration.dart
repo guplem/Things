@@ -5,17 +5,17 @@ import 'package:things/poy/utils/debug.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/title_of_card.dart';
 
-class TaskParticipantsConfiguration extends StatefulWidget {
+class ThingMembersConfiguration extends StatefulWidget {
   Set<UserFS> members;
   Function(Set<UserFS> newParticipants) onSave;
 
-  TaskParticipantsConfiguration({Key? key, required this.members, required this.onSave}) : super(key: key);
+  ThingMembersConfiguration({Key? key, required this.members, required this.onSave}) : super(key: key);
 
   @override
-  State<TaskParticipantsConfiguration> createState() => _TaskParticipantsConfigurationState();
+  State<ThingMembersConfiguration> createState() => _ThingMembersConfigurationState();
 }
 
-class _TaskParticipantsConfigurationState extends State<TaskParticipantsConfiguration> {
+class _ThingMembersConfigurationState extends State<ThingMembersConfiguration> {
   final TextEditingController searchUserController = TextEditingController();
   late Set<UserFS> userParticipants = {};
   Set<UserFS> searchedUsers = {};
