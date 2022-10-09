@@ -11,15 +11,21 @@ import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/widgets/users_selector.dart';
 
-class StackImagesUsersOfGroup extends StatelessWidget {
-  StackImagesUsersOfGroup({required this.group, Key? key}) : super(key: key);
+class StackImagesUsersOfGroup extends StatefulWidget {
+  StackImagesUsersOfGroup({required this.group, required this.onUpdateUsers, Key? key}) : super(key: key);
 
   GroupFS group;
+  Function(List<String> finalSelectedUsers) onUpdateUsers;
 
+  @override
+  State<StackImagesUsersOfGroup> createState() => _StackImagesUsersOfGroupState();
+}
+
+class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<UserFS>>(
-      future: UserFS.getUsers(group.members),
+      future: UserFS.getUsers(widget.group.members),
       builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
         if (snapshot.hasData) {
           // PACKAGE: https://pub.dev/packages/image_stack
@@ -41,9 +47,10 @@ class StackImagesUsersOfGroup extends StatelessWidget {
                   child: CenterColumnDynamicPadding(
                     child: UsersSelector(
                       alreadySelectedUsers: snapshot.data!,
-                      onSave: (finalSelectedUsers) async {
-                        print("Selected new users: " + finalSelectedUsers.toString());
-                        GroupFS.save(group: group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toList()));
+                      onSave: (finalSelectedUsers) {
+                        // In case the "UserSelector" is reopened, the widget.group would have the same data as the 1st time, so we need to update it
+                        setState(() => widget.group = widget.group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toList()));
+                        widget.onUpdateUsers(widget.group.members);
                         FlutterShortcuts.pop(context);
                       },
                     ),
