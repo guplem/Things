@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/title_of_card.dart';
-import 'package:things/widgets/users_of_group.dart';
+import 'package:things/widgets/stack_images_users_of_group.dart';
 
-class UsersOfGroupManager extends StatelessWidget {
-  const UsersOfGroupManager({
+class UsersOfGroupField extends StatelessWidget {
+  const UsersOfGroupField({
     Key? key,
     required this.originalGroup,
   }) : super(key: key);
@@ -23,8 +23,8 @@ class UsersOfGroupManager extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TitleOfCard(title: "Members"),
-            UsersOfGroup(group: originalGroup),
+            const TitleOfCard(title: "Members"),
+            StackImagesUsersOfGroup(group: originalGroup),
           ],
         ),
       ),

@@ -9,8 +9,7 @@ import 'package:things/poy/utils/debug.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
-import 'package:things/widgets/users_of_group.dart';
-import 'package:things/widgets/users_of_group_manager.dart';
+import 'package:things/widgets/users_of_group_field.dart';
 
 class GroupDetailsPage extends StatefulWidget {
   const GroupDetailsPage({required this.user, required this.groupOriginal, Key? key}) : super(key: key);
@@ -77,7 +76,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
             const SizedBox(height: CustomTheme.spaceBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             const SizedBox(height: CustomTheme.spaceBetweenCards),
-            UsersOfGroupManager(originalGroup: originalGroup),
+            UsersOfGroupField(originalGroup: originalGroup),
             const SizedBox(height: CustomTheme.spaceBetweenCards),
             Visibility(
               visible: isGroupValidated(),

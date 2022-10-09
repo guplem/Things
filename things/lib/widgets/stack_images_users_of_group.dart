@@ -11,8 +11,8 @@ import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/widgets/users_selector.dart';
 
-class UsersOfGroup extends StatelessWidget {
-  UsersOfGroup({required this.group, Key? key}) : super(key: key);
+class StackImagesUsersOfGroup extends StatelessWidget {
+  StackImagesUsersOfGroup({required this.group, Key? key}) : super(key: key);
 
   GroupFS group;
 
@@ -43,7 +43,7 @@ class UsersOfGroup extends StatelessWidget {
                       alreadySelectedUsers: snapshot.data!,
                       onSave: (finalSelectedUsers) async {
                         print("Selected new users: " + finalSelectedUsers.toString());
-                        // TODO: Save the final selected users to the group
+                        GroupFS.save(group: group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toList()));
                         FlutterShortcuts.pop(context);
                       },
                     ),
