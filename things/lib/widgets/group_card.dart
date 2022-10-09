@@ -12,10 +12,9 @@ import 'package:things/theme/custom_theme.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 
 class GroupCard extends StatefulWidget {
-  GroupCard({required this.group, required this.user, Key? key}) : super(key: key);
+  GroupCard({required this.group, Key? key}) : super(key: key);
 
   GroupFS group;
-  UserFS user;
 
   @override
   State<GroupCard> createState() => _GroupCardState();
@@ -89,12 +88,14 @@ class _GroupCardState extends State<GroupCard> {
   }
 
   List<Widget> getImagesOfUsers(List<UserFS> users) {
+    users.sort((a, b) => a.id == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? -1 : 1);
     List<Widget> toReturn = users.map((user) {
       return Tooltip(
         message: user.displayName,
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
+            color: Theme.of(context).colorScheme.surfaceVariant,
             border: Border.all(
               color: Color(user.colorSelected),
               width: 2.5,
