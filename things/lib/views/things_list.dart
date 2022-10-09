@@ -17,10 +17,12 @@ class ThingsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     if (Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty) {
-      return Center(child: ElevatedButton(onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
-      child: const Text("Select a group"),));
+      return Center(
+          child: ElevatedButton(
+        onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
+        child: const Text("Select a group"),
+      ));
     }
 
     return StreamBuilder<QuerySnapshot<ThingFS>>(
@@ -45,18 +47,18 @@ class ThingsList extends StatelessWidget {
         return Stack(
           children: [
             // Data has been loaded
-              Positioned.fill(
-                child: ListView(
-                  children: [
-                    if (thingsFS.isNotEmpty) ActiveThing(),
-                    const SizedBox(height: CustomTheme.paddingBetweenCards),
-                    SelectedGroup(),
-                    const SizedBox(height: CustomTheme.paddingBetweenCards/2),
-                    if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingCard(thing: thing)).toList(),
-                    if (thingsFS.isEmpty) const Center(child: Text("No things yet")),
-                  ],
-                ),
+            Positioned.fill(
+              child: ListView(
+                children: [
+                  if (thingsFS.isNotEmpty) ActiveThing(),
+                  const SizedBox(height: CustomTheme.paddingBetweenCards),
+                  SelectedGroup(),
+                  const SizedBox(height: CustomTheme.paddingBetweenCards / 2),
+                  if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingCard(thing: thing)).toList(),
+                  if (thingsFS.isEmpty) Column(children: const [SizedBox(height: 100), Center(child: Text("No Things have been created yet"))],)
+                ],
               ),
+            ),
 
             // Waiting for some data to be loaded
             if (thingsSnapshot.hasData && thingsSnapshot.connectionState == ConnectionState.waiting)
