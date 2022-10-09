@@ -46,6 +46,16 @@ class ThingsList extends StatelessWidget {
 
         return Stack(
           children: [
+            Positioned.fill(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (thingsSnapshot.hasData && thingsSnapshot.connectionState == ConnectionState.waiting) const CircularProgressIndicator.adaptive(), // Waiting for some data to be loaded
+                  if (thingsFS.isEmpty) const Text("No Things have been created yet"),
+                ],
+              ),
+            ),
+
             // Data has been loaded
             Positioned.fill(
               child: ListView(
@@ -55,24 +65,10 @@ class ThingsList extends StatelessWidget {
                   SelectedGroup(),
                   const SizedBox(height: CustomTheme.paddingBetweenCards / 2),
                   if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingCard(thing: thing)).toList(),
-                  if (thingsFS.isEmpty) Column(children: const [SizedBox(height: 100), Center(child: Text("No Things have been created yet"))],)
                 ],
               ),
             ),
 
-            // Waiting for some data to be loaded
-            if (thingsSnapshot.hasData && thingsSnapshot.connectionState == ConnectionState.waiting)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: const [
-                    CircularProgressIndicator.adaptive(),
-                  ],
-                ),
-              ),
           ],
         );
       },
