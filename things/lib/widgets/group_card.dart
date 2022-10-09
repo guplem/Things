@@ -10,7 +10,7 @@ import 'package:things/pages/group_details_page.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
-import 'package:things/widgets/users_of_group.dart';
+import 'package:things/widgets/stack_images_users_of_group.dart';
 
 class GroupCard extends StatefulWidget {
   GroupCard({required this.group, Key? key}) : super(key: key);
@@ -39,7 +39,7 @@ class _GroupCardState extends State<GroupCard> {
           children: [
             if (!widget.group.description.isNullOrEmpty) Text(widget.group.description!.capitalizeFirstLetter()!),
             const SizedBox(height: 12),
-            UsersOfGroup(group: widget.group),
+            StackImagesUsersOfGroup(group: widget.group),
           ],
         ),
         onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: widget.group)),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/user_fs.dart';
-import 'package:things/poy/utils/debug.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/title_of_card.dart';
