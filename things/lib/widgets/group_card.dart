@@ -8,7 +8,7 @@ import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/group_details_page.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/widgets/stack_images_users_of_group.dart';
 
@@ -30,10 +30,10 @@ class _GroupCardState extends State<GroupCard> {
       // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
       color: Theme.of(context).colorScheme.surfaceVariant,
       clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.all(CustomTheme.spaceBetweenCards / 2),
+      margin: const EdgeInsets.all(CustomTheme.spaceVertical / 2),
       // Because it will have the margin of the next card next to it
       child: ListTile(
-        contentPadding: CustomTheme.cardInnerPadding,
+        contentPadding: CustomTheme.paddingInnerCard,
         title: widget.group.name != null ? Text(widget.group.name!.capitalizeFirstLetter()!) : null,
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

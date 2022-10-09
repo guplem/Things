@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 
 class TitleOfCard extends StatelessWidget {
   final String title;
@@ -12,7 +12,7 @@ class TitleOfCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: CustomTheme.spaceBetweenCards),
+        const SizedBox(height: CustomTheme.spaceVertical),
       ],
     );
   }

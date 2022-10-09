@@ -94,7 +94,7 @@ class TestPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('Test')),
       body: Padding(
-        padding: EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(CustomTheme.spaceSquared*1.35),
         child: Center(
           child: RaisedButton(
             onPressed: () => _showOverlay(context),

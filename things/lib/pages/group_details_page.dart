@@ -7,7 +7,7 @@ import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/debug.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 import 'package:things/widgets/members_of_group_field.dart';
 
@@ -71,13 +71,13 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            const SizedBox(height: CustomTheme.spaceBetweenCards * 2),
+            const SizedBox(height: CustomTheme.spaceVertical * 2),
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
-            const SizedBox(height: CustomTheme.spaceBetweenCards),
+            const SizedBox(height: CustomTheme.spaceVertical),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-            const SizedBox(height: CustomTheme.spaceBetweenCards),
+            const SizedBox(height: CustomTheme.spaceVertical),
             MembersOfGroupField(originalGroup: originalGroup, onMembersUpdated: (newMembers) => membersUpdated = newMembers),
-            const SizedBox(height: CustomTheme.spaceBetweenCards),
+            const SizedBox(height: CustomTheme.spaceVertical),
             Visibility(
               visible: isGroupValidated(),
               child: Align(
@@ -104,7 +104,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                           });
                         },
                         child: const Text("Save group")),
-                    Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const SizedBox(width: CustomTheme.spaceBetweenCards)),
+                    Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const SizedBox(width: CustomTheme.spaceVertical)),
                     Visibility(
                       visible: !originalGroup.id.isNullOrEmpty,
                       child: OutlinedButton(

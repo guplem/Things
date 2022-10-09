@@ -3,7 +3,8 @@ import 'package:flutterfire_ui/auth.dart';
 import 'package:provider/provider.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
-import 'package:things/theme/dynamic_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/poy/theme/dynamic_theme.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({Key? key}) : super(key: key);
@@ -49,7 +50,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 30, bottom: 20),
+          padding: const EdgeInsets.only(top: CustomTheme.spaceVertical*3.75, bottom: CustomTheme.spaceVertical*2.5),
           child: Text(
             "Aesthetics",
             style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),
@@ -91,14 +92,14 @@ class _SettingsPageState extends State<SettingsPage> {
                             child: Wrap(
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.only(left: 10),
+                                  padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal*0.625),
                                   child: Icon(
                                     DynamicTheme.colorOptions[index] != colorSelected ? Icons.color_lens : Icons.color_lens_outlined,
                                     color: DynamicTheme.colorOptions[index],
                                   ),
                                 ),
                                 Padding(
-                                    padding: const EdgeInsets.only(left: 20),
+                                    padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal*1.25),
                                     child: Text(DynamicTheme.colorText[index], style: Theme.of(context).textTheme.bodyText1!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
                               ],
                             ));

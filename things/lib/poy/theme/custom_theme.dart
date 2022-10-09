@@ -1,20 +1,30 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:things/theme/dynamic_theme.dart';
+import 'package:things/poy/theme/dynamic_theme.dart';
 
 class CustomTheme {
   CustomTheme._();
 
-  //static BorderRadius borderRadius = BorderRadius.circular(12);  //INFO: https://m3.material.io/styles/shape/shape-scale-tokens
+  // ROOT VALUES
+  // Reference: Previously used as "spaceBetweenCards = 8", since it is the space that must (vertically?) exist between cards (from M3 specs)
+  static const double spaceVertical = 8; //8
+  // Reference: Previously used for padding a whole page or elements inside elements (like cards in a full-page scaffold)
+  static const double spaceHorizontal = spaceVertical*2; //16
+  // An in-between space intended to be used when an equal (horizontally and vertically) padding is needed
+  static const double spaceSquared = spaceVertical*1.5; //12
 
-  // Especially used for padding a whole page or elements inside elements (like cards in a full-page scaffold)
-  static const EdgeInsets standardHorizontalPadding = EdgeInsets.symmetric(horizontal: 15);
+  // COMMON PADDINGS
+  static const EdgeInsets paddingVertical = EdgeInsets.symmetric(vertical: spaceVertical);
+  static const EdgeInsets paddingHorizontal = EdgeInsets.symmetric(horizontal: spaceHorizontal);
+  static const EdgeInsets paddingSquaredStandard = EdgeInsets.all(spaceSquared);
+  static const EdgeInsets paddingStandard = EdgeInsets.symmetric(horizontal: spaceHorizontal, vertical: spaceVertical);
+  static const EdgeInsets paddingInnerCard = EdgeInsets.symmetric(horizontal: spaceVertical*2, vertical: spaceVertical*2.5);
 
-  //static const double standardSeparation = 15; // Vertical (usually) and horizontal (some times)
-  static const EdgeInsets cardInnerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 20);
-  static const double spaceBetweenCards = 8;
+  // STANDARD BORDER RADIUS
+  static BorderRadius borderRadiusStandard = BorderRadius.circular(12);  //INFO: https://m3.material.io/styles/shape/shape-scale-tokens
 
+  // THEME SETTINGS
   static ThemeData get defaultTheme => getTheme(color: defaultSeedColor, useLightMode: defaultUseLightMode, materialVersion: defaultMaterialVersion);
   static Color get defaultSeedColor => DynamicTheme.colorOptions[9]; // Teal
   static bool get defaultUseLightMode => false;
