@@ -5,6 +5,7 @@ import 'package:image_stack/image_stack.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/models/user_fs.dart';
+import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/providers/logged_user_provider.dart';
 
 class UsersOfGroup extends StatelessWidget {
@@ -55,15 +56,55 @@ class UsersOfGroup extends StatelessWidget {
               width: 2.5,
             ),
           ),
-          child: user.photoURL != null
-              ? CircleAvatar(
-            backgroundImage: Image.network(user.photoURL!, fit: BoxFit.fill).image,
-          )
-              : Icon(Icons.person, color: Color(user.colorSelected)),
+          child: UserImage(user: user),
         ),
       );
     }).toList();
     return toReturn;
   }
+}
 
+class UserImage extends StatefulWidget {
+  UserImage({required this.user, Key? key}) : super(key: key);
+  UserFS user;
+
+  @override
+  State<UserImage> createState() => _UserImageState();
+}
+
+class _UserImageState extends State<UserImage> {
+  bool hovering = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: hovering ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      onEnter: (_) => setState(() {
+        if (widget.user.id != Provider.of<LoggedUserProvider>(context, listen: false).user.id) hovering = true;
+      }),
+      onExit: (_) => setState(() => hovering = false),
+      child: GestureDetector(
+        onTap: () {
+          if (hovering)
+            FlutterShortcuts.showAlertDialog(
+              context,
+              "Are you sure you want to remove ${widget.user.displayName} from the group",
+              // TODO: "YES" Action should do something
+              actions: {"Yes": () => null /* GroupFS.removeUserFromGroup(widget.user, widget.group) */, "No": null},
+            );
+        },
+        child: Stack(
+          children: [
+            widget.user.photoURL != null
+                ? Positioned.fill(
+                    child: CircleAvatar(
+                    backgroundImage: Image.network(widget.user.photoURL!, fit: BoxFit.fill).image,
+                  ))
+                : Positioned.fill(child: Icon(Icons.person, color: Color(widget.user.colorSelected))),
+            if (hovering) Positioned.fill(child: Icon(Icons.remove_circle_rounded/*Icons.close_rounded*/, color: Theme.of(context).colorScheme.error)),
+          ],
+        ),
+      ),
+    );
+  }
 }
