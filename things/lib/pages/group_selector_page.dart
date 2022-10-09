@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/widgets/group_card.dart';
 
 import 'group_details_page.dart';
@@ -44,7 +44,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                 ...groupsFS.map((GroupFS group) {
                   return GroupCard(group: group);
                 }),
-                const SizedBox(height: CustomTheme.spaceBetweenCards),
+                const SizedBox(height: CustomTheme.spaceVertical),
                 Align(
                   child: ElevatedButton(
                     onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: null)),

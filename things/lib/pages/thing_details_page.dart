@@ -6,7 +6,7 @@ import 'package:things/models/user_fs.dart';
 import 'package:things/poy/center_column_dynamic_padding.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 
 class ThingDetailsPage extends StatefulWidget {
@@ -77,12 +77,12 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            const SizedBox(height: CustomTheme.spaceBetweenCards * 2),
+            const SizedBox(height: CustomTheme.spaceVertical * 2),
 
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
-            const SizedBox(height: CustomTheme.spaceBetweenCards),
+            const SizedBox(height: CustomTheme.spaceVertical),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-            const SizedBox(height: CustomTheme.spaceBetweenCards),
+            const SizedBox(height: CustomTheme.spaceVertical),
             Visibility(
               visible: isThingValidated(),
               child: Align(

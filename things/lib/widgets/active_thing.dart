@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 
 class ActiveThing extends StatelessWidget {
   ActiveThing({Key? key}) : super(key: key);
@@ -18,7 +18,7 @@ class ActiveThing extends StatelessWidget {
         // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
         color: Theme.of(context).colorScheme.tertiaryContainer,
         child: Padding(
-            padding: CustomTheme.cardInnerPadding,
+            padding: CustomTheme.paddingInnerCard,
             child: Provider.of<LoggedUserProvider>(context).user.activeThing == null
                 ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,

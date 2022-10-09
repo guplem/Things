@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/providers/logged_user_provider.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class UsersSelector extends StatefulWidget {
@@ -39,14 +39,14 @@ class _UsersSelectorState extends State<UsersSelector> {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: CustomTheme.cardInnerPadding,
+        padding: CustomTheme.paddingInnerCard,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const TitleOfCard(title: "Who are you missing?"),
-            const SizedBox(height: CustomTheme.spaceBetweenCards*2),
+            const SizedBox(height: CustomTheme.spaceVertical*2),
             ...initialSelectedUsers.map((user) => UserInList(
               user: user,
               isMissing: finalSelectedUsers.contains(user),
@@ -86,7 +86,7 @@ class _UsersSelectorState extends State<UsersSelector> {
                 FocusManager.instance.primaryFocus?.unfocus();
               },
             ),
-            const SizedBox(height: CustomTheme.spaceBetweenCards*2),
+            const SizedBox(height: CustomTheme.spaceVertical*2),
             ElevatedButton(
                 child: const Text("Save"),
                 onPressed: () {
@@ -109,10 +109,10 @@ class UserInList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(
-          left: CustomTheme.standardHorizontalPadding.left,
-          right: CustomTheme.standardHorizontalPadding.right * 0.2,
-          top: CustomTheme.spaceBetweenCards,
+      padding: const EdgeInsets.only(
+          left: CustomTheme.spaceHorizontal,
+          right:CustomTheme.spaceHorizontal * 0.2,
+          top: CustomTheme.spaceVertical,
           bottom: 0),
       child: Row(
         children: [

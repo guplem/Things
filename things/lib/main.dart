@@ -9,8 +9,8 @@ import 'package:things/pages/hub_page.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'firebase_options.dart';
-import 'theme/custom_theme.dart';
-import 'theme/dynamic_theme.dart';
+import 'poy/theme/custom_theme.dart';
+import 'poy/theme/dynamic_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -112,7 +112,7 @@ class _AuthGateState extends State<AuthGate> {
 
             subtitleBuilder: (context, action) {
               return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: CustomTheme.spaceVertical),
                 child: Text(
                   action == AuthAction.signIn ? 'Welcome to Thing! Please sign in to continue.' : 'Welcome to Thing! Please create an account to continue',
                 ),
@@ -120,7 +120,7 @@ class _AuthGateState extends State<AuthGate> {
             },
             footerBuilder: (context, _) {
               return Padding(
-                padding: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.only(top: CustomTheme.spaceVertical*2),
                 child: RichText(
                   text: TextSpan(text: 'By signing in, you agree to our ', style: Theme.of(context).textTheme.bodyMedium, children: [
                     TextSpan(
@@ -136,7 +136,7 @@ class _AuthGateState extends State<AuthGate> {
             //Displayed only on vertical screens
             headerBuilder: (context, constraints, _) {
               return const Padding(
-                padding: EdgeInsets.all(20),
+                padding: EdgeInsets.all(CustomTheme.spaceSquared*1.65),
                 child: AspectRatio(
                   aspectRatio: 1,
                   // child: ClipRRect(
@@ -150,7 +150,7 @@ class _AuthGateState extends State<AuthGate> {
             //Displayed only on horizontal screens
             sideBuilder: (context, constraints) {
               return Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(CustomTheme.spaceSquared*1.65),
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: Padding(

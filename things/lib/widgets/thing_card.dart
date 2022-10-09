@@ -5,7 +5,7 @@ import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/thing_details_page.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 
 class ThingCard extends StatelessWidget {
@@ -20,10 +20,10 @@ class ThingCard extends StatelessWidget {
       // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
       color: Theme.of(context).colorScheme.surfaceVariant,
       clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.all(CustomTheme.spaceBetweenCards / 2),
+      margin: const EdgeInsets.all(CustomTheme.spaceVertical / 2),
       // Because it will have the margin of the next card next to it
       child: ListTile(
-        contentPadding: CustomTheme.cardInnerPadding,
+        contentPadding: CustomTheme.paddingInnerCard,
         //isThreeLine: true, // Won't work without "subtitle"
         title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
         subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,

@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 
 class BlurEffectWithDecorations extends StatelessWidget {
   double blur;
@@ -75,7 +76,7 @@ class GlassMorphismCapsule extends StatelessWidget {
     return BlurEffectWithDecorations(
         //color: Color.fromRGBO(255, 215, 0, 1.0),
         child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.5),
+      padding: const EdgeInsets.symmetric(horizontal: CustomTheme.spaceHorizontal*0.75, vertical: CustomTheme.spaceVertical*0.85), //12
       child: child,
     ));
   }

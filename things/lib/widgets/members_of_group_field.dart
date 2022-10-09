@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/models/group_fs.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/widgets/title_of_card.dart';
 import 'package:things/widgets/stack_images_users_of_group.dart';
 
@@ -17,7 +17,7 @@ class MembersOfGroupField extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       color: Theme.of(context).colorScheme.surfaceVariant,
       child: Padding(
-        padding: CustomTheme.cardInnerPadding,
+        padding: CustomTheme.paddingInnerCard,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

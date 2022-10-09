@@ -7,7 +7,7 @@ import 'package:things/models/user_fs.dart';
 import 'package:things/pages/group_selector_page.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/widgets/active_thing.dart';
 import 'package:things/widgets/selected_group.dart';
 import 'package:things/widgets/thing_card.dart';
@@ -61,9 +61,9 @@ class ThingsList extends StatelessWidget {
               child: ListView(
                 children: [
                   if (thingsFS.isNotEmpty) ActiveThing(),
-                  const SizedBox(height: CustomTheme.spaceBetweenCards),
+                  const SizedBox(height: CustomTheme.spaceVertical),
                   SelectedGroup(),
-                  const SizedBox(height: CustomTheme.spaceBetweenCards / 2),
+                  const SizedBox(height: CustomTheme.spaceVertical / 2),
                   if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingCard(thing: thing)).toList(),
                 ],
               ),
