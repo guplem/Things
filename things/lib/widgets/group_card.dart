@@ -12,6 +12,7 @@ import 'package:things/theme/custom_theme.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/widgets/stack_images_users_of_group.dart';
 
+//WARNING: GroupCard should only be used directly under streams (Check other warning in file)
 class GroupCard extends StatefulWidget {
   GroupCard({required this.group, Key? key}) : super(key: key);
 
@@ -39,7 +40,10 @@ class _GroupCardState extends State<GroupCard> {
           children: [
             if (!widget.group.description.isNullOrEmpty) Text(widget.group.description!.capitalizeFirstLetter()!),
             const SizedBox(height: 12),
-            StackImagesUsersOfGroup(group: widget.group),
+            StackImagesUsersOfGroup(group: widget.group, onUpdateUsers: (newMembers) {
+              //WARNING: possibilidad de sobreescribir cambios si "widget.group" está desactualizado. Idealmente GroupCard sólo se debería usar dentro de streams (Check other warning in file)
+              GroupFS.save(group: widget.group.copyWith(members: newMembers)).then((savedGroup) => setState(() => widget.group = savedGroup));
+            }),
           ],
         ),
         onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: widget.group)),

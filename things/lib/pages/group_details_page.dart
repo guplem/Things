@@ -9,7 +9,7 @@ import 'package:things/poy/utils/debug.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
-import 'package:things/widgets/users_of_group_field.dart';
+import 'package:things/widgets/members_of_group_field.dart';
 
 class GroupDetailsPage extends StatefulWidget {
   const GroupDetailsPage({required this.user, required this.groupOriginal, Key? key}) : super(key: key);
@@ -27,9 +27,8 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
 
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
-  late double priority;
-  late Duration durationMin, durationMax;
   late UserFS user;
+  late List<String> membersUpdated;
 
   @override
   void initState() {
@@ -44,6 +43,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
     _nameController.text = originalGroup.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _descriptionController.text = originalGroup.description ?? "";
+    membersUpdated = originalGroup.members;
 
     super.initState();
   }
@@ -76,7 +76,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
             const SizedBox(height: CustomTheme.spaceBetweenCards),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             const SizedBox(height: CustomTheme.spaceBetweenCards),
-            UsersOfGroupField(originalGroup: originalGroup),
+            MembersOfGroupField(originalGroup: originalGroup, onMembersUpdated: (newMembers) => membersUpdated = newMembers),
             const SizedBox(height: CustomTheme.spaceBetweenCards),
             Visibility(
               visible: isGroupValidated(),
@@ -131,7 +131,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
     GroupFS newGroup = originalGroup.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
-      //TODO: Members edit and save
+      members: membersUpdated,
     );
     GroupFS? savedGroup = await GroupFS.save(group: newGroup);
     return savedGroup;

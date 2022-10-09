@@ -4,12 +4,10 @@ import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/title_of_card.dart';
 import 'package:things/widgets/stack_images_users_of_group.dart';
 
-class UsersOfGroupField extends StatelessWidget {
-  const UsersOfGroupField({
-    Key? key,
-    required this.originalGroup,
-  }) : super(key: key);
+class MembersOfGroupField extends StatelessWidget {
+  MembersOfGroupField({required this.originalGroup, required this.onMembersUpdated, Key? key}) : super(key: key);
 
+  Function(List<String> finalSelectedUsers) onMembersUpdated;
   final GroupFS originalGroup;
 
   @override
@@ -24,7 +22,7 @@ class UsersOfGroupField extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const TitleOfCard(title: "Members"),
-            StackImagesUsersOfGroup(group: originalGroup),
+            StackImagesUsersOfGroup(group: originalGroup, onUpdateUsers: (val) => onMembersUpdated(val)),
           ],
         ),
       ),
