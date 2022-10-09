@@ -42,7 +42,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
             return ListView(
               children: [
                 ...groupsFS.map((GroupFS group) {
-                  return GroupCard(group: group, user: Provider.of<LoggedUserProvider>(context).user);
+                  return GroupCard(group: group);
                 }),
                 const SizedBox(height: CustomTheme.paddingBetweenCards),
                 ElevatedButton(
