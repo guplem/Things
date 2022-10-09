@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
-import 'package:things/poy/center_column_dynamic_padding.dart';
+import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/theme/custom_theme.dart';

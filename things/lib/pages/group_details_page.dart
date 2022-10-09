@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/models/user_fs.dart';
-import 'package:things/poy/center_column_dynamic_padding.dart';
+import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/debug.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';

@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/pages/settings_page.dart';
-import 'package:things/poy/center_column_dynamic_padding.dart';
+import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/theme/dynamic_theme.dart';
 import 'package:things/views/things_list.dart';
