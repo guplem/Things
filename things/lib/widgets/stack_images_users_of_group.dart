@@ -131,7 +131,7 @@ class _UserImageState extends State<UserImage> {
                     backgroundImage: Image.network(widget.user.photoURL!, fit: BoxFit.fill).image,
                   ))
                 : Positioned.fill(child: Icon(Icons.person, color: Color(widget.user.colorSelected))),
-            if (hovering) Positioned.fill(child: Icon(Icons.remove_circle_rounded/*Icons.close_rounded*/, color: Theme.of(context).colorScheme.error)),
+            if (hovering) Positioned.fill(child: Icon(Icons.remove_circle_rounded, color: Theme.of(context).colorScheme.error)),
           ],
         ),
       ),
