@@ -107,6 +107,17 @@ class _SettingsPageState extends State<SettingsPage> {
                 }),
           ),
         ]),
+        Padding(
+          padding: const EdgeInsets.only(top: CustomTheme.spaceVertical*3.75, bottom: CustomTheme.spaceVertical*2.5),
+          child: Text(
+            "Version",
+            style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(left: CustomTheme.spaceHorizontal*0.4),
+          child: Text("0.1.5a"),
+        ), // VERSION
         const SizedBox(height: 20),
       ],
     );
