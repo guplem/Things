@@ -45,6 +45,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
               IconButton(tooltip: "Add a new user to the group", onPressed: (){
                 Navigator.of(context).push(FullScreenGlassMorphismDialog(
                   child: CenterColumnDynamicPadding(
+                    elevation: 1,
                     child: UsersSelector(
                       alreadySelectedUsers: snapshot.data!,
                       onSave: (finalSelectedUsers) {
