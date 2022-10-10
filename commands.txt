@@ -18,7 +18,7 @@ flutter pub get
 -------- TO BUILD & MANUAL DEPLOY --------
 
 // To build
-flutter build web --release --verbose
+flutter build web --release --verbose --web-renderer canvaskit
 
 // To manually deploy (to default site)
 firebase deploy
@@ -51,10 +51,10 @@ test@test.com
 
 
 -------- All deployment commands together: --------
-flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting
-flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting:thingsapp
-flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting:whatisnext
-flutter clean ; flutter pub get ; flutter build web --release --verbose ; firebase deploy --only hosting:default
+flutter clean ; flutter pub get ; flutter build web --release --verbose --web-renderer canvaskit ; firebase deploy --only hosting
+flutter clean ; flutter pub get ; flutter build web --release --verbose --web-renderer canvaskit ; firebase deploy --only hosting:thingsapp
+flutter clean ; flutter pub get ; flutter build web --release --verbose --web-renderer canvaskit ; firebase deploy --only hosting:whatisnext
+flutter clean ; flutter pub get ; flutter build web --release --verbose --web-renderer canvaskit ; firebase deploy --only hosting:default
 
 
 
