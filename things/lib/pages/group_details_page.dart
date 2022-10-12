@@ -8,8 +8,8 @@ import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/debug.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/theme/custom_theme.dart';
-import 'package:things/widgets/text_form_field_custom.dart';
-import 'package:things/widgets/members_of_group_field.dart';
+import 'package:things/widgets/fields/text_form_field_custom.dart';
+import 'package:things/widgets/fields/members_of_group_field.dart';
 
 class GroupDetailsPage extends StatefulWidget {
   const GroupDetailsPage({required this.user, required this.groupOriginal, Key? key}) : super(key: key);
