@@ -1,0 +1,61 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+// https://pub.dev/packages/freezed
+// MANDATORY IMPORTS
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:flutter/foundation.dart';
+// MANDATORY PARTS (rename each line for each model)
+part 'dependency_fs.freezed.dart';
+part 'dependency_fs.g.dart';
+// TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
+// https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
+// https://stackoverflow.com/a/68079031/7927429
+
+@freezed
+class DependencyFS with _$DependencyFS {
+  const factory DependencyFS({
+    String? id,
+    required String dependentId, // ThingFS Id
+    required String dependentGroupId, // GroupFS Id
+    required String requiredId, // ThingFS Id
+    required String requiredGroupId, // GroupFS Id
+  }) = _DependencyFS;
+
+  factory DependencyFS.fromJson(Map<String, Object?> json) => _$DependencyFSFromJson(json);
+
+  static CollectionReference<DependencyFS> collection = FirebaseFirestore.instance.collection('dependencies').withConverter<DependencyFS>(
+    fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
+    toFirestore: (dataObj, _) {
+      Map<String, dynamic> json = dataObj.toJson();
+      json.remove("id"); // Because ID is not stored as a property in the database
+      return json;
+    },
+  );
+
+  static Future<DependencyFS> save({required DependencyFS dependency}) async {
+    DependencyFS? retVal;
+    if (dependency.id == null) {
+      // If it is a new dependency
+      await collection.add(dependency).catchError((error) => print("Failed to add dependency: $error")).then((value) async {
+        await value.get().then((value) => retVal = value.data());
+        print("Dependency Added: ${retVal?.toJson()}");
+      });
+    } else {
+      // If it is an already existing dependency
+      await collection.doc(dependency.id).set(dependency).catchError((error) => print("Failed to set dependency: $error")).then((_) {
+        retVal = dependency;
+        print("Dependency Set: ${retVal?.toJson()}");
+      });
+    }
+    if (retVal == null) {
+      throw Exception("Failed to save dependency");
+    }
+    return retVal!;
+  }
+
+  static Future<void> delete({required DependencyFS dependency}) async {
+    await collection.doc(dependency.id).delete().catchError((error) => print("Failed to delete dependency: $error"));
+    print("Dependency deleted: ${dependency.toJson()}");
+  }
+
+}
