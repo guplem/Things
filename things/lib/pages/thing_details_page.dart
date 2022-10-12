@@ -7,7 +7,7 @@ import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/theme/custom_theme.dart';
-import 'package:things/widgets/text_form_field_custom.dart';
+import 'package:things/widgets/fields/text_form_field_custom.dart';
 
 class ThingDetailsPage extends StatefulWidget {
   const ThingDetailsPage({this.thingOriginal, Key? key}) : super(key: key);
