@@ -9,7 +9,7 @@ import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/widgets/full_screen_glass_morphism_dialog.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/providers/logged_user_provider.dart';
-import 'package:things/widgets/users_selector.dart';
+import 'package:things/widgets/selectors/users_selector.dart';
 
 class StackImagesUsersOfGroup extends StatefulWidget {
   StackImagesUsersOfGroup({required this.group, required this.onUpdateUsers, Key? key}) : super(key: key);

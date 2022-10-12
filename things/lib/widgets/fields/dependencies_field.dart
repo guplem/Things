@@ -6,7 +6,7 @@ import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/widgets/full_screen_glass_morphism_dialog.dart';
-import 'package:things/widgets/things_selector.dart';
+import 'package:things/widgets/selectors/things_selector.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 enum DependencyManagement {
