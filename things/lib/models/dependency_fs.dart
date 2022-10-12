@@ -109,10 +109,12 @@ class DependencyFS with _$DependencyFS {
     return StreamZip<QuerySnapshot<DependencyFS>>([dependent, required]); // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
   }
 
+  // Get the things that *depend* upon the given thing to be able to be completed (in other words, the things that require the given thing)
   static List<DependencyFS> getDependentDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
     return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.requiredId == thing.id).toList();
   }
 
+  // Get the things this the given thing *requires* (depends) upon to be able to be completed (in other words, the things that are required)
   static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
     return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
   }

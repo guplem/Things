@@ -51,7 +51,7 @@ class DependenciesField extends StatelessWidget {
                   if (snapshot.connectionState != ConnectionState.done) Text("Loading..."),
                   TitleOfCard(title: title),
                   Row(children: [
-                    Text(fieldManages == DependencyManagement.dependents ? "Add a new requirement" : "Set this as a requirement for"),
+                    Text(fieldManages == DependencyManagement.dependents ? "Add a new requirement" : ""),
                     IconButton(
                       onPressed: () => {
                         Navigator.of(context).push(FullScreenGlassMorphismDialog(
