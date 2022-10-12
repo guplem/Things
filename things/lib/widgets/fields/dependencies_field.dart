@@ -58,7 +58,7 @@ class DependenciesField extends StatelessWidget {
                           child: CenterColumnDynamicPadding(
                             elevation: 1,
                             child: ThingsSelector(
-                              excluded: [originalThing.id ?? ""],
+                              excludedFromSearch: [originalThing.id ?? ""],
                               alreadySelectedThings: snapshot.data ?? [],
                               onSave: (finalSelectedThings) {
                                 onUpdate(finalSelectedThings.map((e) {

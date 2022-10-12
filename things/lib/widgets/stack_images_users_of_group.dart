@@ -47,6 +47,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
                   child: CenterColumnDynamicPadding(
                     elevation: 1,
                     child: UsersSelector(
+                      excludedFromSearch: [Provider.of<LoggedUserProvider>(context, listen: false).user.id ?? ""],
                       alreadySelectedUsers: snapshot.data!,
                       onSave: (finalSelectedUsers) {
                         // In case the "UserSelector" is reopened, the widget.group would have the same data as the 1st time, so we need to update it

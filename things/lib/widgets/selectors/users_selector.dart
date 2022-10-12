@@ -6,10 +6,11 @@ import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class UsersSelector extends StatefulWidget {
-  UsersSelector({Key? key, required this.onSave, required this.alreadySelectedUsers}) : super(key: key);
+  UsersSelector({Key? key, required this.onSave,  this.excludedFromSearch, required this.alreadySelectedUsers}) : super(key: key);
 
   List<UserFS> alreadySelectedUsers;
   Function(List<UserFS> finalSelectedUsers) onSave;
+  List<String>? excludedFromSearch;
 
   @override
   State<UsersSelector> createState() => _UsersSelectorState();
@@ -24,6 +25,7 @@ class _UsersSelectorState extends State<UsersSelector> {
 
   @override
   void initState() {
+    widget.excludedFromSearch ??= [];
     initialSelectedUsers = widget.alreadySelectedUsers;
     finalSelectedUsers = widget.alreadySelectedUsers;
     super.initState();
@@ -75,7 +77,7 @@ class _UsersSelectorState extends State<UsersSelector> {
                   List<UserFS> users = await UserFS.searchUsersWith(newSearchText);
                   users.removeWhere((element) => finalSelectedUsers.contains(element));
                   setState(() {
-                    resultOfSearch = users.toSet();
+                    resultOfSearch = users.where((element) => !widget.excludedFromSearch!.contains(element.id)).toSet();
                   });
                 } else {
                   setState(() {

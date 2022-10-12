@@ -6,11 +6,11 @@ import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class ThingsSelector extends StatefulWidget {
-  ThingsSelector({Key? key, required this.onSave, this.excluded = null, required this.alreadySelectedThings}) : super(key: key);
+  ThingsSelector({Key? key, required this.onSave, this.excludedFromSearch, required this.alreadySelectedThings}) : super(key: key);
 
   List<ThingFS> alreadySelectedThings;
   Function(List<ThingFS> finalSelectedThings) onSave;
-  List<String>? excluded;
+  List<String>? excludedFromSearch;
 
   @override
   State<ThingsSelector> createState() => _ThingsSelectorState();
@@ -25,7 +25,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
   @override
   void initState() {
-    widget.excluded ??= [];
+    widget.excludedFromSearch ??= [];
     initialSelectedThings = widget.alreadySelectedThings;
     finalSelectedThings = widget.alreadySelectedThings;
     super.initState();
@@ -78,7 +78,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                   List<ThingFS> things = await ThingFS.searchThingsWith(searchText: newSearchText, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
                   things.removeWhere((element) => finalSelectedThings.contains(element));
                   setState(() {
-                    resultOfSearch = things.where((element) => !widget.excluded!.contains(element.id)).toSet();
+                    resultOfSearch = things.where((element) => !widget.excludedFromSearch!.contains(element.id)).toSet();
                   });
                 } else {
                   setState(() {
