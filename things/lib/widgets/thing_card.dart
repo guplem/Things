@@ -36,14 +36,13 @@ class ThingCard extends StatelessWidget {
             }
 
             List<DependencyFS> dependenciesFS = [];
-            if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
+            if (snapshot.connectionState != ConnectionState.done && snapshot.hasData) {
               List<QuerySnapshot<DependencyFS>> querySnapshotData = snapshot.data!.toList();
-
-              if (querySnapshotData[0].docs.isNotEmpty ?? false) {
-                dependenciesFS = querySnapshotData[0].docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList();
+              if (querySnapshotData[0].docs.isNotEmpty) {
+                dependenciesFS.addAll(querySnapshotData[0].docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList());
               }
-              if (querySnapshotData[1].docs.isNotEmpty ?? false) {
-                dependenciesFS = querySnapshotData[1].docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList();
+              if (querySnapshotData[1].docs.isNotEmpty) {
+                dependenciesFS.addAll(querySnapshotData[1].docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList());
               }
             }
 
