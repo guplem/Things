@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:things/models/thing_fs.dart';
 
 // MANDATORY PARTS (rename each line for each model)
 part 'dependency_fs.freezed.dart';
@@ -84,5 +85,13 @@ class DependencyFS with _$DependencyFS {
     var dependent = collection.where('dependentId', isEqualTo: thingId).snapshots();
     var required = collection.where('requiredId', isEqualTo: thingId).snapshots();
     return StreamZip<QuerySnapshot<DependencyFS>>([dependent, required]); // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
+  }
+
+  static List<DependencyFS> getDependentDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
+    return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.requiredId == thing.id).toList();
+  }
+
+  static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
+    return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
   }
 }
