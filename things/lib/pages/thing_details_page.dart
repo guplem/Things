@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
-import 'package:things/models/user_fs.dart';
 import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/widgets/fields/dependencies_field.dart';
 import 'package:things/widgets/fields/text_form_field_custom.dart';
 
 class ThingDetailsPage extends StatefulWidget {
@@ -24,27 +24,31 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
 
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
-  late double priority;
-  late Duration durationMin, durationMax;
+  // late double priority;
+  // late Duration durationMin, durationMax;
 
   @override
   void initState() {
     isThingCreation = widget.thingOriginal == null;
-    originalThing = isThingCreation ? const ThingFS() : widget.thingOriginal!;
+    originalThing = isThingCreation ? ThingFS(group: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!) : widget.thingOriginal!;
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = originalThing.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _descriptionController.text = originalThing.description ?? "";
-    priority = originalThing.priority;
-    durationMin = originalThing.durationMin;
-    durationMax = originalThing.durationMax;
+    // priority = originalThing.priority;
+    // durationMin = originalThing.durationMin;
+    // durationMax = originalThing.durationMax;
 
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty) {
+    if (Provider
+        .of<LoggedUserProvider>(context)
+        .user
+        .selectedGroup
+        .isNullOrEmpty) {
       return const Center(child: Text("No group is not selected"));
     }
 
@@ -52,15 +56,22 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       appBar: AppBar(
         title: Text((!isThingCreation) ? "Thing Details" : "Create a new Thing"),
         actions: [
-          if (!isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != originalThing.id)
+          if (!isThingCreation && Provider
+              .of<LoggedUserProvider>(context)
+              .user
+              .activeThing != originalThing.id)
             IconButton(
               icon: const Icon(Icons.delete_rounded),
-              onPressed: () => ThingFS.delete(
-                thing: widget.thingOriginal!,
-                groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!,
-              ).then(
-                (_) => FlutterShortcuts.pop(context),
-              ),
+              onPressed: () =>
+                  ThingFS.delete(
+                    thing: widget.thingOriginal!,
+                    groupId: Provider
+                        .of<LoggedUserProvider>(context)
+                        .user
+                        .selectedGroup!,
+                  ).then(
+                        (_) => FlutterShortcuts.pop(context),
+                  ),
             ),
         ],
       ),
@@ -82,6 +93,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
             const SizedBox(height: CustomTheme.spaceVertical),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
+            const SizedBox(height: CustomTheme.spaceVertical),
+            // DependenciesField(title: "Requirements", originalThing: originalThing, originalDependencies: , onUpdate: (newValue) => setState(() => requirements = newValue)),
             const SizedBox(height: CustomTheme.spaceVertical),
             Visibility(
               visible: isThingValidated(),
@@ -121,11 +134,11 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     ThingFS newThing = originalThing.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
-      priority: priority,
-      durationMin: durationMin,
-      durationMax: durationMax,
+      // priority: priority,
+      // durationMin: durationMin,
+      // durationMax: durationMax,
     );
-    return await ThingFS.save(thing: newThing, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
+    return await ThingFS.save(thing: newThing, /*groupId: newThing.group ?? Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!*/);
   }
 
   isThingValidated() {

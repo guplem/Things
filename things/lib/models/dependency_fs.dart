@@ -58,4 +58,8 @@ class DependencyFS with _$DependencyFS {
     print("Dependency deleted: ${dependency.toJson()}");
   }
 
+  static Stream<QuerySnapshot<DependencyFS>> getStreamOfDependenciesOfThing({required String thingId}) {
+    return collection.where('dependentId', isEqualTo: thingId).snapshots();
+  }
+
 }

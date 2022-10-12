@@ -17,6 +17,7 @@ part 'thing_fs.g.dart';
 class ThingFS with _$ThingFS {
   const factory ThingFS({
     String? id,
+    String? group, // Not stored in database, only for use in the front-end
     String? name,
     String? description,
     DateTime? completionDate,
@@ -30,10 +31,11 @@ class ThingFS with _$ThingFS {
 
   static CollectionReference<ThingFS> collection({required String groupId}) {
     return FirebaseFirestore.instance.collection('groups').doc(groupId).collection("things").withConverter<ThingFS>(
-          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
+          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "group": groupId}), // Because they are not stored as a property in the database
           toFirestore: (dataObj, _) {
             Map<String, dynamic> json = dataObj.toJson();
-            json.remove("id"); // Because ID is not stored as a property in the database
+            json.remove("id"); // Because 'id' is not stored as a property in the database
+            json.remove("group"); // Because 'group' is not stored as a property in the database
             return json;
           },
         );
@@ -57,17 +59,20 @@ class ThingFS with _$ThingFS {
     return allData[Random().nextInt(allData.length)];
   }
 
-  static Future<ThingFS> save({required ThingFS thing, required String groupId}) async {
+  static Future<ThingFS> save({required ThingFS thing, String? groupId}) async {
+    if (groupId == null && thing.group == null) {
+      throw Exception("groupId is null and thing.group is null. One of them must be not null.");
+    }
     ThingFS? retVal;
     if (thing.id == null) {
       // If it is a new thing
-      await ThingFS.collection(groupId: groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
+      await ThingFS.collection(groupId: groupId ?? thing.group!).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
         await value.get().then((value) => retVal = value.data());
         print("Thing Added: ${retVal?.toJson()}");
       });
     } else {
       // If it is an already existing thing
-      await ThingFS.collection(groupId: groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
+      await ThingFS.collection(groupId: groupId ?? thing.group!).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
         retVal = thing;
         print("Thing Set: ${retVal?.toJson()}");
       });
