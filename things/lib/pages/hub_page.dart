@@ -72,7 +72,7 @@ class HubPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("What is next?"),
-        actions: [if (Provider.of<LoggedUserProvider>(context).userIsLogged) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage()), icon: const Icon(Icons.settings))],
+        actions: [if (Provider.of<LoggedUserProvider>(context).userIsLogged) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage()), icon: const Icon(Icons.settings_rounded))],
       ),
       floatingActionButton: (!Provider.of<LoggedUserProvider>(context).userIsLogged || Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
@@ -80,7 +80,7 @@ class HubPage extends StatelessWidget {
               onPressed: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: null)),
               tooltip: "New thing",
               label: const Text("New thing"),
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add_rounded),
             ),
       body: body,
     );

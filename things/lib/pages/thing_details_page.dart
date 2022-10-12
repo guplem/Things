@@ -54,7 +54,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
         actions: [
           if (!isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != originalThing.id)
             IconButton(
-              icon: const Icon(Icons.delete),
+              icon: const Icon(Icons.delete_rounded),
               onPressed: () => ThingFS.delete(
                 thing: widget.thingOriginal!,
                 groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!,
@@ -70,7 +70,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
           onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)),
           tooltip: 'Save the thing',
           label: Row(
-            children: const [Icon(Icons.save), Text('  Save ')], // Spaces for proper positioning of icon-text inside the button
+            children: const [Icon(Icons.save_rounded), Text('  Save ')], // Spaces for proper positioning of icon-text inside the button
           ),
         ),
       ),
