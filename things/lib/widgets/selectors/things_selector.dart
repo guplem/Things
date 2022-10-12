@@ -67,7 +67,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
               controller: searchThingsController,
               decoration: const InputDecoration(
                 // border: OutlineInputBorder(),
-                hintText: 'Add a participant',
+                hintText: 'Select a Thing',
               ),
               onChanged: (newSearchText) async {
                 // Debug.log("Search text changed. New text: '$newSearchText'");

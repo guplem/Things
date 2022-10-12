@@ -67,7 +67,7 @@ class _UsersSelectorState extends State<UsersSelector> {
               controller: searchUserController,
               decoration: const InputDecoration(
                 // border: OutlineInputBorder(),
-                hintText: 'Add a participant',
+                hintText: 'Select a user',
               ),
               onChanged: (newSearchText) async {
                 // Debug.log("Search text changed. New text: '$newSearchText'");
