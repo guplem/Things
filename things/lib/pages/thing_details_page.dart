@@ -11,10 +11,10 @@ import 'package:things/widgets/fields/dependencies_field.dart';
 import 'package:things/widgets/fields/text_form_field_custom.dart';
 
 class ThingDetailsPage extends StatefulWidget {
-  const ThingDetailsPage({this.thingOriginal, this.dependencies, Key? key}) : super(key: key); // TODO: Pass the dependencies from a stream
+  const ThingDetailsPage({this.thingOriginal, required this.dependencies, Key? key}) : super(key: key); // TODO: Pass the dependencies from a stream
 
   final ThingFS? thingOriginal;
-  final List<DependencyFS>? dependencies;
+  final List<DependencyFS> dependencies;
 
   @override
   State<ThingDetailsPage> createState() => _ThingDetailsPageState();
@@ -33,7 +33,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   @override
   void initState() {
     isThingCreation = widget.thingOriginal == null;
-    originalThing = isThingCreation ? ThingFS(group: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!) : widget.thingOriginal!;
+    originalThing = isThingCreation ? ThingFS(groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!) : widget.thingOriginal!;
     requiredDependencies = widget.dependencies == null ? [] : widget.dependencies!.where((element) => element.dependentId == originalThing.id).toList();
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = originalThing.name ?? "";
@@ -87,7 +87,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
             const SizedBox(height: CustomTheme.spaceVertical),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             const SizedBox(height: CustomTheme.spaceVertical),
-            DependenciesField(title: "Requirements", originalThing: originalThing, originalDependencies: requiredDependencies, onUpdate: (newValue) => setState(() => requiredDependencies = newValue)),
+            DependenciesField(title: "Requirements", fieldManages: DependencyManagement.required, originalThing: originalThing, originalDependencies: requiredDependencies, onUpdate: (newValue) => setState(() => requiredDependencies = newValue)),
             const SizedBox(height: CustomTheme.spaceVertical),
             Visibility(
               visible: isThingValidated(),
@@ -130,11 +130,43 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       // durationMax: durationMax,
     );
     ThingFS savedThing = await ThingFS.save(thing: newThing);
+
+    updateDependenciesLocal(savedThing);
+
     DependencyFS.saveMany(dependencies: requiredDependencies);
+    // DependencyFS.saveMany(dependencies: dependentDependencies);
+
+    // TODO: remove those dependencies that are not in the "requiredDependencies" or "dependentDependencies" list
+
     return savedThing;
   }
 
   isThingValidated() {
     return _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty;
+  }
+
+  void updateDependenciesLocal(ThingFS savedThing) {
+    List<DependencyFS> toRemove = [];
+    List<DependencyFS> toAdd = [];
+    for (var element in requiredDependencies) {
+      if (element.dependentId.isNullOrEmpty) {
+        toAdd.add(element.copyWith(dependentId: savedThing.id!));
+        toRemove.add(element);
+      }
+    }
+    requiredDependencies.removeWhere((element) => toRemove.contains(element));
+    requiredDependencies.addAll(toAdd);
+
+    // TODO: Activate with the Dependent dependencies field
+    // toRemove = [];
+    // toAdd = [];
+    // for (var element in dependentDependencies) {
+    //   if (element.requiredId.isNullOrEmpty) {
+    //     toAdd.add(element.copyWith(requiredId: savedThing.id!));
+    //     toRemove.add(element);
+    //   }
+    // }
+    // dependentDependencies.removeWhere((element) => toRemove.contains(element));
+    // dependentDependencies.addAll(toAdd);
   }
 }

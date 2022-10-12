@@ -50,7 +50,7 @@ class UserFS with _$UserFS {
   }
 
   static Future<List<UserFS>> getUsers(List<String> userIDs) async {
-    //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429
+    //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE: getStreamThings
     List<String> sublist = userIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? userIDs.sublist(0, 10) : userIDs;
     var querySnapshot = await collection.where(FieldPath.documentId, whereIn: sublist).get();
     List<UserFS> allData = querySnapshot.docs.map((doc) => doc.data() as UserFS).toList();

@@ -1,11 +1,12 @@
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:things/models/user_fs.dart';
 
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:things/models/user_fs.dart';
+import 'package:things/poy/extensions/string_extensions.dart';
 // MANDATORY PARTS (rename each line for each model)
 part 'thing_fs.freezed.dart';
 part 'thing_fs.g.dart';
@@ -17,7 +18,7 @@ part 'thing_fs.g.dart';
 class ThingFS with _$ThingFS {
   const factory ThingFS({
     String? id,
-    String? group, // Not stored in database, only for use in the front-end
+    String? groupId, // Not stored in database, only for use in the front-end // TODO: Make it required, not nullable
     String? name,
     String? description,
     DateTime? completionDate,
@@ -60,19 +61,19 @@ class ThingFS with _$ThingFS {
   }
 
   static Future<ThingFS> save({required ThingFS thing, String? groupId}) async {
-    if (groupId == null && thing.group == null) {
+    if (groupId == null && thing.groupId == null) {
       throw Exception("groupId is null and thing.group is null. One of them must be not null.");
     }
     ThingFS? retVal;
     if (thing.id == null) {
       // If it is a new thing
-      await ThingFS.collection(groupId: groupId ?? thing.group!).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
+      await ThingFS.collection(groupId: groupId ?? thing.groupId!).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
         await value.get().then((value) => retVal = value.data());
         print("Thing Added: ${retVal?.toJson()}");
       });
     } else {
       // If it is an already existing thing
-      await ThingFS.collection(groupId: groupId ?? thing.group!).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
+      await ThingFS.collection(groupId: groupId ?? thing.groupId!).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
         retVal = thing;
         print("Thing Set: ${retVal?.toJson()}");
       });
@@ -87,4 +88,22 @@ class ThingFS with _$ThingFS {
     await ThingFS.collection(groupId: groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
     print("Thing deleted: ${thing.toJson()}");
   }
+
+  static Future<List<ThingFS>> searchThingsWith({required String searchText, required String groupId}) async {
+    String filteredSearchText = searchText.trim();
+    if (filteredSearchText.isNullOrEmpty) return [];
+    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
+    var querySnapshot = await collection(groupId: groupId).where("name", isGreaterThanOrEqualTo: filteredSearchText).where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").get();
+    List<ThingFS> allData = querySnapshot.docs.map((doc) => doc.data() as ThingFS).toList();
+    return allData;
+  }
+
+  static Future<List<ThingFS>> getStreamThings(List<String> thingsIDs, {required String groupId}) async {
+    //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE getUsers
+    List<String> sublist = thingsIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? thingsIDs.sublist(0, 10) : thingsIDs;
+    var querySnapshot = await collection(groupId: groupId).where(FieldPath.documentId, whereIn: sublist).get();
+    List<ThingFS> allData = querySnapshot.docs.map((doc) => doc.data() as ThingFS).toList();
+    return allData;
+  }
+
 }

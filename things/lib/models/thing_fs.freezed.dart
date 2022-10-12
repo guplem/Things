@@ -21,7 +21,7 @@ ThingFS _$ThingFSFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$ThingFS {
   String? get id => throw _privateConstructorUsedError;
-  String? get group =>
+  String? get groupId =>
       throw _privateConstructorUsedError; // Not stored in database, only for use in the front-end
   String? get name => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
@@ -42,7 +42,7 @@ abstract class $ThingFSCopyWith<$Res> {
       _$ThingFSCopyWithImpl<$Res>;
   $Res call(
       {String? id,
-      String? group,
+      String? groupId,
       String? name,
       String? description,
       DateTime? completionDate,
@@ -63,7 +63,7 @@ class _$ThingFSCopyWithImpl<$Res> implements $ThingFSCopyWith<$Res> {
   @override
   $Res call({
     Object? id = freezed,
-    Object? group = freezed,
+    Object? groupId = freezed,
     Object? name = freezed,
     Object? description = freezed,
     Object? completionDate = freezed,
@@ -77,9 +77,9 @@ class _$ThingFSCopyWithImpl<$Res> implements $ThingFSCopyWith<$Res> {
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
               as String?,
-      group: group == freezed
-          ? _value.group
-          : group // ignore: cast_nullable_to_non_nullable
+      groupId: groupId == freezed
+          ? _value.groupId
+          : groupId // ignore: cast_nullable_to_non_nullable
               as String?,
       name: name == freezed
           ? _value.name
@@ -121,7 +121,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
   @override
   $Res call(
       {String? id,
-      String? group,
+      String? groupId,
       String? name,
       String? description,
       DateTime? completionDate,
@@ -143,7 +143,7 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
   @override
   $Res call({
     Object? id = freezed,
-    Object? group = freezed,
+    Object? groupId = freezed,
     Object? name = freezed,
     Object? description = freezed,
     Object? completionDate = freezed,
@@ -157,9 +157,9 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
               as String?,
-      group: group == freezed
-          ? _value.group
-          : group // ignore: cast_nullable_to_non_nullable
+      groupId: groupId == freezed
+          ? _value.groupId
+          : groupId // ignore: cast_nullable_to_non_nullable
               as String?,
       name: name == freezed
           ? _value.name
@@ -198,7 +198,7 @@ class __$$_ThingFSCopyWithImpl<$Res> extends _$ThingFSCopyWithImpl<$Res>
 class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
   const _$_ThingFS(
       {this.id,
-      this.group,
+      this.groupId,
       this.name,
       this.description,
       this.completionDate,
@@ -213,7 +213,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
   @override
   final String? id;
   @override
-  final String? group;
+  final String? groupId;
 // Not stored in database, only for use in the front-end
   @override
   final String? name;
@@ -235,7 +235,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'ThingFS(id: $id, group: $group, name: $name, description: $description, completionDate: $completionDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax)';
+    return 'ThingFS(id: $id, groupId: $groupId, name: $name, description: $description, completionDate: $completionDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax)';
   }
 
   @override
@@ -244,7 +244,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
     properties
       ..add(DiagnosticsProperty('type', 'ThingFS'))
       ..add(DiagnosticsProperty('id', id))
-      ..add(DiagnosticsProperty('group', group))
+      ..add(DiagnosticsProperty('groupId', groupId))
       ..add(DiagnosticsProperty('name', name))
       ..add(DiagnosticsProperty('description', description))
       ..add(DiagnosticsProperty('completionDate', completionDate))
@@ -260,7 +260,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
         (other.runtimeType == runtimeType &&
             other is _$_ThingFS &&
             const DeepCollectionEquality().equals(other.id, id) &&
-            const DeepCollectionEquality().equals(other.group, group) &&
+            const DeepCollectionEquality().equals(other.groupId, groupId) &&
             const DeepCollectionEquality().equals(other.name, name) &&
             const DeepCollectionEquality()
                 .equals(other.description, description) &&
@@ -280,7 +280,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
   int get hashCode => Object.hash(
       runtimeType,
       const DeepCollectionEquality().hash(id),
-      const DeepCollectionEquality().hash(group),
+      const DeepCollectionEquality().hash(groupId),
       const DeepCollectionEquality().hash(name),
       const DeepCollectionEquality().hash(description),
       const DeepCollectionEquality().hash(completionDate),
@@ -305,7 +305,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
 abstract class _ThingFS implements ThingFS {
   const factory _ThingFS(
       {final String? id,
-      final String? group,
+      final String? groupId,
       final String? name,
       final String? description,
       final DateTime? completionDate,
@@ -319,7 +319,7 @@ abstract class _ThingFS implements ThingFS {
   @override
   String? get id;
   @override
-  String? get group;
+  String? get groupId;
   @override // Not stored in database, only for use in the front-end
   String? get name;
   @override
