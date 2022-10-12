@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:things/models/thing_fs.dart';
+import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/providers/logged_user_provider.dart';
+import 'package:things/widgets/title_of_card.dart';
+
+class ThingsSelector extends StatefulWidget {
+  ThingsSelector({Key? key, required this.onSave, required this.alreadySelectedThings}) : super(key: key);
+
+  List<ThingFS> alreadySelectedThings;
+  Function(List<ThingFS> finalSelectedThings) onSave;
+
+  @override
+  State<ThingsSelector> createState() => _ThingsSelectorState();
+}
+
+class _ThingsSelectorState extends State<ThingsSelector> {
+  final TextEditingController searchThingsController = TextEditingController();
+  Set<ThingFS> resultOfSearch = {};
+
+  List<ThingFS> initialSelectedThings = [];
+  List<ThingFS> finalSelectedThings = [];
+
+  @override
+  void initState() {
+    initialSelectedThings = widget.alreadySelectedThings;
+    finalSelectedThings = widget.alreadySelectedThings;
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    searchThingsController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: Padding(
+        padding: CustomTheme.paddingInnerCard,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const TitleOfCard(title: "What things must be completed before this one?"), //TODO: Use a widget property instead, same widget can be used to select the tasks that are blocked by this one
+            const SizedBox(height: CustomTheme.spaceVertical * 2),
+            ...initialSelectedThings.map((thing) => ThingInList(
+                  thing: thing,
+                  isMissing: finalSelectedThings.contains(thing),
+                  onButtonPressed: () => setState(() => finalSelectedThings.contains(thing) ? finalSelectedThings.remove(thing) : finalSelectedThings.add(thing)),
+                )),
+            ...finalSelectedThings.where((element) => !initialSelectedThings.contains(element) && !resultOfSearch.contains(element)).map((thing) => ThingInList(
+                  thing: thing,
+                  isMissing: finalSelectedThings.contains(thing),
+                  onButtonPressed: () => setState(() => finalSelectedThings.contains(thing) ? finalSelectedThings.remove(thing) : finalSelectedThings.add(thing)),
+                )),
+            ...resultOfSearch.where((element) => !finalSelectedThings.contains(element)).map((thing) => ThingInList(
+                  thing: thing,
+                  isMissing: finalSelectedThings.contains(thing),
+                  onButtonPressed: () => setState(() => finalSelectedThings.contains(thing) ? finalSelectedThings.remove(thing) : finalSelectedThings.add(thing)),
+                )),
+            TextField(
+              controller: searchThingsController,
+              decoration: const InputDecoration(
+                // border: OutlineInputBorder(),
+                hintText: 'Add a participant',
+              ),
+              onChanged: (newSearchText) async {
+                // Debug.log("Search text changed. New text: '$newSearchText'");
+                if (newSearchText.isNotEmpty) {
+                  // TODO: be bale to swich groups in the "search thing" popup. So... avoid using "Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup"
+                  List<ThingFS> users = await ThingFS.searchThingsWith(searchText: newSearchText, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
+                  users.removeWhere((element) => finalSelectedThings.contains(element));
+                  setState(() {
+                    resultOfSearch = users.toSet();
+                  });
+                } else {
+                  setState(() {
+                    resultOfSearch = {};
+                  });
+                }
+              },
+              onEditingComplete: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+              },
+            ),
+            const SizedBox(height: CustomTheme.spaceVertical * 2),
+            ElevatedButton(
+                child: const Text("Save"),
+                onPressed: () {
+                  widget.onSave(finalSelectedThings);
+                }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ThingInList extends StatelessWidget {
+  ThingFS thing;
+  bool isMissing;
+  Function onButtonPressed;
+
+  ThingInList({required this.thing, Key? key, required this.isMissing, required this.onButtonPressed}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal, right: CustomTheme.spaceHorizontal * 0.2, top: CustomTheme.spaceVertical, bottom: 0),
+      child: Row(
+        children: [
+          Text(thing.name ?? thing.description ?? "No valid thing: ${thing.id}"),
+          const Spacer(),
+          IconButton(
+              onPressed: thing.id! == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? null : () => onButtonPressed(),
+              icon: isMissing ? const Icon(Icons.check_box_rounded) : const Icon(Icons.check_box_outline_blank_rounded)),
+        ],
+      ),
+    );
+  }
+}

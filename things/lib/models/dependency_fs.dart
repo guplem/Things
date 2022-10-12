@@ -1,3 +1,4 @@
+import 'package:async/async.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 // https://pub.dev/packages/freezed
@@ -79,9 +80,11 @@ class DependencyFS with _$DependencyFS {
     print("Dependency deleted: ${dependency.toJson()}");
   }
 
-  static Stream<QuerySnapshot<DependencyFS>> getStreamOfDependenciesOfThing({required String? thingId}) {
-    if (thingId == null) return Stream<QuerySnapshot<DependencyFS>>.empty();
-    return collection.where('dependentId', isEqualTo: thingId).snapshots();
+  static Stream<List<QuerySnapshot<DependencyFS>>> getStreamOfDependenciesOfThing({required String? thingId}) {
+    if (thingId == null) return StreamZip([const Stream<QuerySnapshot<DependencyFS>>.empty()]);
+    var dependent = collection.where('dependentId', isEqualTo: thingId).snapshots();
+    var required = collection.where('requiredId', isEqualTo: thingId).snapshots();
+    return StreamZip<QuerySnapshot<DependencyFS>>([dependent, required]); // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
   }
 
 }
