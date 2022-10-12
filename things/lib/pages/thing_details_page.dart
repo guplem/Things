@@ -27,8 +27,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
-  late List<DependencyFS> requiredDependencies; // Things this thing requires (depends) upon to be able to be completed (other thing is required)
-  late List<DependencyFS> dependentDependencies; // Things that depend upon this thing to be able to be completed (this thing is required)
+  late List<DependencyFS> requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
+  late List<DependencyFS> dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
   // late double priority;
   // late Duration durationMin, durationMax;
 
@@ -36,8 +36,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   void initState() {
     isThingCreation = widget.thingOriginal == null;
     thing = isThingCreation ? ThingFS(groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!) : widget.thingOriginal!;
-    requiredDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal, thing: thing);
-    dependentDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal, thing: thing);
+    dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal, thing: thing);
+    requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal, thing: thing);
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = thing.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
