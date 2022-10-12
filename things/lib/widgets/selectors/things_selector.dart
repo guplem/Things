@@ -6,10 +6,11 @@ import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class ThingsSelector extends StatefulWidget {
-  ThingsSelector({Key? key, required this.onSave, required this.alreadySelectedThings}) : super(key: key);
+  ThingsSelector({Key? key, required this.onSave, this.excluded = null, required this.alreadySelectedThings}) : super(key: key);
 
   List<ThingFS> alreadySelectedThings;
   Function(List<ThingFS> finalSelectedThings) onSave;
+  List<String>? excluded;
 
   @override
   State<ThingsSelector> createState() => _ThingsSelectorState();
@@ -24,6 +25,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
   @override
   void initState() {
+    widget.excluded ??= [];
     initialSelectedThings = widget.alreadySelectedThings;
     finalSelectedThings = widget.alreadySelectedThings;
     super.initState();
@@ -72,11 +74,11 @@ class _ThingsSelectorState extends State<ThingsSelector> {
               onChanged: (newSearchText) async {
                 // Debug.log("Search text changed. New text: '$newSearchText'");
                 if (newSearchText.isNotEmpty) {
-                  // TODO: be bale to swich groups in the "search thing" popup. So... avoid using "Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup"
-                  List<ThingFS> users = await ThingFS.searchThingsWith(searchText: newSearchText, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
-                  users.removeWhere((element) => finalSelectedThings.contains(element));
+                  // TODO: be bale to switch groups in the "search thing" popup. So... avoid using "Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup"
+                  List<ThingFS> things = await ThingFS.searchThingsWith(searchText: newSearchText, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
+                  things.removeWhere((element) => finalSelectedThings.contains(element));
                   setState(() {
-                    resultOfSearch = users.toSet();
+                    resultOfSearch = things.where((element) => !widget.excluded!.contains(element.id)).toSet();
                   });
                 } else {
                   setState(() {
