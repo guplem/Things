@@ -33,7 +33,10 @@ class _GroupCardState extends State<GroupCard> {
       margin: const EdgeInsets.all(CustomTheme.spaceVertical / 2),
       // Because it will have the margin of the next card next to it
       child: ListTile(
-        contentPadding: CustomTheme.paddingInnerCard,
+        horizontalTitleGap: CustomTheme.spaceHorizontal, // Space between leading and title/subtitle
+        minVerticalPadding: 0, // Space between title/subtitle and top/bottom edges
+        minLeadingWidth: 0, // Minimum size of the leading widget
+        contentPadding: CustomTheme.paddingInnerCard, // Padding around the card ListTile
         title: widget.group.name != null ? Text(widget.group.name!.capitalizeFirstLetter()!) : null,
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

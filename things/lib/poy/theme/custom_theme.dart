@@ -14,12 +14,16 @@ class CustomTheme {
   // An in-between space intended to be used when an equal (horizontally and vertically) padding is needed
   static const double spaceSquared = spaceVertical*1.5; //12
 
+  //COMMON SPACES
+  // https://m3.material.io/components/cards/specs#:~:text=16dp-,Padding%20between%20cards,-8dp%20max (M3 specs)
+  static const double spaceBetweenCards = spaceVertical; //8
+
   // COMMON PADDINGS
-  static const EdgeInsets paddingVertical = EdgeInsets.symmetric(vertical: spaceVertical);
-  static const EdgeInsets paddingHorizontal = EdgeInsets.symmetric(horizontal: spaceHorizontal);
-  static const EdgeInsets paddingSquaredStandard = EdgeInsets.all(spaceSquared);
-  static const EdgeInsets paddingStandard = EdgeInsets.symmetric(horizontal: spaceHorizontal, vertical: spaceVertical);
-  static const EdgeInsets paddingInnerCard = EdgeInsets.symmetric(horizontal: spaceVertical*2, vertical: spaceVertical*2.5);
+  static const EdgeInsets paddingVertical = EdgeInsets.symmetric(vertical: spaceVertical); //8
+  static const EdgeInsets paddingHorizontal = EdgeInsets.symmetric(horizontal: spaceHorizontal); //16
+  static const EdgeInsets paddingSquaredStandard = EdgeInsets.all(spaceSquared); //12
+  static const EdgeInsets paddingStandard = EdgeInsets.symmetric(horizontal: spaceHorizontal, vertical: spaceVertical); //16, 8
+  static const EdgeInsets paddingInnerCard = EdgeInsets.symmetric(horizontal: spaceVertical*2, vertical: spaceVertical*2.25); //12, 20
 
   // STANDARD BORDER RADIUS
   static BorderRadius borderRadiusStandard = BorderRadius.circular(12);  //INFO: https://m3.material.io/styles/shape/shape-scale-tokens
