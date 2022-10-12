@@ -22,7 +22,7 @@ ThingFS _$ThingFSFromJson(Map<String, dynamic> json) {
 mixin _$ThingFS {
   String? get id => throw _privateConstructorUsedError;
   String? get groupId =>
-      throw _privateConstructorUsedError; // Not stored in database, only for use in the front-end
+      throw _privateConstructorUsedError; // Not stored in database, only for use in the front-end // TODO: Make it required, not nullable
   String? get name => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
   DateTime? get completionDate => throw _privateConstructorUsedError;
@@ -214,7 +214,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
   final String? id;
   @override
   final String? groupId;
-// Not stored in database, only for use in the front-end
+// Not stored in database, only for use in the front-end // TODO: Make it required, not nullable
   @override
   final String? name;
   @override
@@ -320,7 +320,7 @@ abstract class _ThingFS implements ThingFS {
   String? get id;
   @override
   String? get groupId;
-  @override // Not stored in database, only for use in the front-end
+  @override // Not stored in database, only for use in the front-end // TODO: Make it required, not nullable
   String? get name;
   @override
   String? get description;

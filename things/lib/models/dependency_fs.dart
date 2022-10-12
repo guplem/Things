@@ -37,8 +37,7 @@ class DependencyFS with _$DependencyFS {
         },
       );
 
-  static Future<void> saveMany({required List<DependencyFS> dependencies}) async {
-    // List<DependencyFS>? retVal;
+  static Future<void> batchEdit(EditMode editMode, {required List<DependencyFS> dependencies}) async {
     WriteBatch batch = FirebaseFirestore.instance.batch();
 
     for (DependencyFS dependency in dependencies) {
@@ -48,10 +47,33 @@ class DependencyFS with _$DependencyFS {
       } else {
         docRef = collection.doc(dependency.id);
       }
-      batch.set(docRef, dependency);
+      switch (editMode) {
+        case EditMode.update:
+          // Throw not implemented
+          throw UnimplementedError();
+          // batch.update(docRef, dependency.toJson()); ??
+          break;
+        case EditMode.set:
+          batch.set(docRef, dependency);
+          break;
+        case EditMode.delete:
+          batch.delete(docRef);
+          break;
+      }
     }
 
-    await batch.commit().onError((error, stackTrace) => print("Failed to commit batch of dependencies: $error")).then((value) => print("Batch save of dependency done"));
+    await batch
+        .commit()
+        .onError((error, stackTrace) => print("Failed to commit batch edit (type: ${editMode}) of dependencies: $error"))
+        .then((value) => print("Batch edit (type: ${editMode}) of dependencies done"));
+  }
+
+  static Future<void> saveMany({required List<DependencyFS> dependencies}) async {
+    await batchEdit(EditMode.set, dependencies: dependencies);
+  }
+
+  static Future<void> deleteMany({required List<DependencyFS> dependencies}) async {
+    await batchEdit(EditMode.delete, dependencies: dependencies);
   }
 
   static Future<DependencyFS> save({required DependencyFS dependency}) async {
@@ -94,4 +116,10 @@ class DependencyFS with _$DependencyFS {
   static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
     return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
   }
+}
+
+enum EditMode {
+  update,
+  set,
+  delete,
 }

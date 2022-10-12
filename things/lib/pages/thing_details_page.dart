@@ -137,10 +137,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     updateDependenciesLocal(savedThing);
 
     DependencyFS.saveMany(dependencies: requiredDependencies);
-    // DependencyFS.saveMany(dependencies: dependentDependencies);
-
-    // TODO: remove those dependencies that are not in the "requiredDependencies" or "dependentDependencies" list
-    // DependencyFS.deleteMany(dependenciesOriginal: requiredDependencies.);
+    DependencyFS.deleteMany(dependencies:  widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList());
 
     return savedThing;
   }
