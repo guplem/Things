@@ -46,7 +46,7 @@ class ThingCard extends StatelessWidget {
                   UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null));
                 }
                 ThingFS.save(
-                    thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
+                    thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), /*groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!*/);
               }),
         ),
         trailing: thing.completionDate == null
