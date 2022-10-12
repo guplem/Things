@@ -57,7 +57,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
                     ),
                   ),
                 ));
-              }, icon: const Icon(Icons.add)),
+              }, icon: const Icon(Icons.add_rounded)),
             ],
           );
         }
@@ -131,7 +131,7 @@ class _UserImageState extends State<UserImage> {
                     child: CircleAvatar(
                     backgroundImage: Image.network(widget.user.photoURL!, fit: BoxFit.fill).image,
                   ))
-                : Positioned.fill(child: Icon(Icons.person, color: Color(widget.user.colorSelected))),
+                : Positioned.fill(child: Icon(Icons.person_rounded, color: Color(widget.user.colorSelected))),
             if (hovering) Positioned.fill(child: Icon(Icons.remove_circle_rounded, color: Theme.of(context).colorScheme.error)),
           ],
         ),

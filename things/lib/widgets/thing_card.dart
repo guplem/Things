@@ -31,7 +31,7 @@ class ThingCard extends StatelessWidget {
         leading: Tooltip(
           message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
           child: IconButton(
-              icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank) : const Icon(Icons.check_box_outlined),
+              icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank_rounded) : const Icon(Icons.check_box_rounded),
               onPressed: () {
                 bool isBeingCompleted = thing.completionDate == null;
                 if (isBeingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
@@ -42,7 +42,7 @@ class ThingCard extends StatelessWidget {
         ),
         trailing: thing.completionDate == null
             ? IconButton(
-                icon: Provider.of<LoggedUserProvider>(context).user.activeThing == thing.id ? const Icon(Icons.pause) : const Icon(Icons.play_arrow),
+                icon: Provider.of<LoggedUserProvider>(context).user.activeThing == thing.id ? const Icon(Icons.pause_rounded) : const Icon(Icons.play_arrow_rounded),
                 onPressed: () => UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: thing))
             : const SizedBox.shrink(),
       ),

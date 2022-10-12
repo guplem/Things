@@ -60,7 +60,7 @@ class _SettingsPageState extends State<SettingsPage> {
           Tooltip(
             message: "Toggle brightness",
             child: TextButton.icon(
-              icon: useLightMode ? const Icon(Icons.wb_sunny_outlined) : const Icon(Icons.wb_sunny),
+              icon: useLightMode ? const Icon(Icons.wb_sunny_outlined) : const Icon(Icons.wb_sunny_rounded), // There is no rounded variation of outlined icon
               onPressed: handleBrightnessChange,
               label: const Text("Brightness"),
             ),
@@ -68,7 +68,7 @@ class _SettingsPageState extends State<SettingsPage> {
           Tooltip(
             message: "Switch to Material ${materialVersion == 3 ? 2 : 3}",
             child: TextButton.icon(
-              icon: materialVersion == 3 ? const Icon(Icons.filter_3) : const Icon(Icons.filter_2),
+              icon: materialVersion == 3 ? const Icon(Icons.filter_3_rounded) : const Icon(Icons.filter_2_rounded),
               onPressed: handleMaterialVersionChange,
               label: const Text("Material"),
             ),
@@ -76,7 +76,7 @@ class _SettingsPageState extends State<SettingsPage> {
           Tooltip(
             message: "Change main color",
             child: TextButton.icon(
-                icon: const Icon(Icons.color_lens),
+                icon: const Icon(Icons.color_lens_rounded),
                 label: const Text("Color"),
                 onPressed: () {
                   showMenu(
@@ -94,7 +94,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 Padding(
                                   padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal*0.625),
                                   child: Icon(
-                                    DynamicTheme.colorOptions[index] != colorSelected ? Icons.color_lens : Icons.color_lens_outlined,
+                                    DynamicTheme.colorOptions[index] != colorSelected ? Icons.color_lens_rounded : Icons.color_lens_outlined, // There is no rounded variation of outlined icon
                                     color: DynamicTheme.colorOptions[index],
                                   ),
                                 ),

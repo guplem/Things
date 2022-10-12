@@ -55,7 +55,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
         title: Text((!isGroupCreation) ? "Group Details" : "Create a New Group"),
         actions: [
           if (!isGroupCreation && user.selectedGroup != originalGroup.id)
-            IconButton(icon: const Icon(Icons.delete), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => FlutterShortcuts.pop(context))),
+            IconButton(icon: const Icon(Icons.delete_rounded), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => FlutterShortcuts.pop(context))),
         ],
       ),
       floatingActionButton: Visibility(
@@ -64,7 +64,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
           onPressed: () => _saveGroup().then((value) => FlutterShortcuts.pop(context)),
           tooltip: 'Save the group',
           label: Row(
-            children: const [Icon(Icons.save), Text('  Save ')], // Spaces for proper positioning of icon-text inside the button
+            children: const [Icon(Icons.save_rounded), Text('  Save ')], // Spaces for proper positioning of icon-text inside the button
           ),
         ),
       ),
