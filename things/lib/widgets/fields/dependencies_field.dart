@@ -9,7 +9,7 @@ class DependenciesField extends StatelessWidget {
   DependenciesField({required this.title, required this.originalDependencies, required this.originalThing, required this.onUpdate, Key? key}) : super(key: key);
 
   Function(List<DependencyFS> finalSelectedUsers) onUpdate;
-  final DependencyFS originalDependencies;
+  final List<DependencyFS> originalDependencies;
   final ThingFS originalThing;
   final String title;
 

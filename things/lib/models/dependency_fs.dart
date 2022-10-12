@@ -32,6 +32,27 @@ class DependencyFS with _$DependencyFS {
     },
   );
 
+  static Future<void> saveMany({required List<DependencyFS> dependencies}) async {
+    // List<DependencyFS>? retVal;
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+
+    for (DependencyFS dependency in dependencies) {
+      late DocumentReference<DependencyFS> docRef;
+      if (dependency.id == null) {
+        docRef = collection.doc();
+      } else {
+        docRef = collection.doc(dependency.id);
+      }
+      batch.set(docRef, dependency);
+    }
+
+    await batch.commit();
+    // await batch.commit().then((value) async {
+    //   await value.get().then((value) => retVal = value.data());
+    // });
+    // return retVal!;
+  }
+
   static Future<DependencyFS> save({required DependencyFS dependency}) async {
     DependencyFS? retVal;
     if (dependency.id == null) {
