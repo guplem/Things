@@ -5,9 +5,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+
 // MANDATORY PARTS (rename each line for each model)
 part 'dependency_fs.freezed.dart';
+
 part 'dependency_fs.g.dart';
+
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
@@ -25,13 +28,13 @@ class DependencyFS with _$DependencyFS {
   factory DependencyFS.fromJson(Map<String, Object?> json) => _$DependencyFSFromJson(json);
 
   static CollectionReference<DependencyFS> collection = FirebaseFirestore.instance.collection('dependencies').withConverter<DependencyFS>(
-    fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
-    toFirestore: (dataObj, _) {
-      Map<String, dynamic> json = dataObj.toJson();
-      json.remove("id"); // Because ID is not stored as a property in the database
-      return json;
-    },
-  );
+        fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
+        toFirestore: (dataObj, _) {
+          Map<String, dynamic> json = dataObj.toJson();
+          json.remove("id"); // Because ID is not stored as a property in the database
+          return json;
+        },
+      );
 
   static Future<void> saveMany({required List<DependencyFS> dependencies}) async {
     // List<DependencyFS>? retVal;
@@ -47,11 +50,7 @@ class DependencyFS with _$DependencyFS {
       batch.set(docRef, dependency);
     }
 
-    await batch.commit();
-    // await batch.commit().then((value) async {
-    //   await value.get().then((value) => retVal = value.data());
-    // });
-    // return retVal!;
+    await batch.commit().onError((error, stackTrace) => print("Failed to commit batch of dependencies: $error")).then((value) => print("Batch save of dependency done"));
   }
 
   static Future<DependencyFS> save({required DependencyFS dependency}) async {
@@ -86,5 +85,4 @@ class DependencyFS with _$DependencyFS {
     var required = collection.where('requiredId', isEqualTo: thingId).snapshots();
     return StreamZip<QuerySnapshot<DependencyFS>>([dependent, required]); // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
   }
-
 }
