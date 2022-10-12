@@ -90,7 +90,19 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
             const SizedBox(height: CustomTheme.spaceVertical),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             const SizedBox(height: CustomTheme.spaceVertical),
-            DependenciesField(title: "Requirements", fieldManages: DependencyManagement.required, originalThing: thing, originalDependencies: requiredDependencies, onUpdate: (newValue) => setState(() => requiredDependencies = newValue)),
+            DependenciesField(
+              fieldManages: DependencyManagement.required,
+              originalThing: thing,
+              originalDependencies: requiredDependencies,
+              onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+            ),
+            const SizedBox(height: CustomTheme.spaceVertical),
+            DependenciesField(
+              fieldManages: DependencyManagement.dependents,
+              originalThing: thing,
+              originalDependencies: dependentDependencies,
+              onUpdate: (newValue) => setState(() => dependentDependencies = newValue),
+            ),
             const SizedBox(height: CustomTheme.spaceVertical),
             Visibility(
               visible: isThingValidated(),
@@ -137,7 +149,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     updateDependenciesLocal(savedThing);
 
     DependencyFS.saveMany(dependencies: requiredDependencies);
-    DependencyFS.deleteMany(dependencies:  widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList());
+    DependencyFS.deleteMany(dependencies: widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList());
 
     return savedThing;
   }
