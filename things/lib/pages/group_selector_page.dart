@@ -35,7 +35,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
               return const Text("Loading groups...");
             }
             List<GroupFS> groupsFS = [];
-            if (groupsSnapshot.data!.docs.isNotEmpty) {
+            if (groupsSnapshot.data?.docs.isNotEmpty ?? false) {
               groupsFS = groupsSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as GroupFS).toList();
             }
 

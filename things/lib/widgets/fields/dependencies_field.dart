@@ -26,7 +26,7 @@ class DependenciesField extends StatelessWidget {
           children: [
             TitleOfCard(title: title),
             StreamBuilder(
-              stream: DependencyFS.getStreamOfDependenciesOfThing(thingId: originalThing.id!),
+              stream: DependencyFS.getStreamOfDependenciesOfThing(thingId: originalThing.id),
               builder: (context, AsyncSnapshot<QuerySnapshot<DependencyFS>> dependenciesSnapshot) {
                 if (dependenciesSnapshot.hasError) {
                   return Text('Something went wrong with dependenciesOfThing stream: ${dependenciesSnapshot.error}');
@@ -36,15 +36,26 @@ class DependenciesField extends StatelessWidget {
                   return const Text("Loading dependencies...");
                 }
                 List<DependencyFS> dependenciesFS = [];
-                if (dependenciesSnapshot.data!.docs.isNotEmpty) {
-                  dependenciesFS = dependenciesSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList();
+                if (dependenciesSnapshot.data?.docs.isNotEmpty ?? false) {
+                  dependenciesFS = originalDependencies + dependenciesSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList();
                 }
-                return Column(children: [...dependenciesFS.map((dependency) {
-                  return Card(elevation: 0, child: Padding(
-                    padding: CustomTheme.paddingInnerCard,
-                    child: Text(dependency.requiredId),
-                  ));
-                }).toList()]);
+                return Column(children: [
+                  Row(children: [
+                    Text("Add a new requirement"),
+                    IconButton(
+                      onPressed: () => {},
+                      icon: const Icon(Icons.add_rounded),
+                    )
+                  ]),
+                  ...dependenciesFS.map((dependency) {
+                    return Card(
+                        elevation: 0,
+                        child: Padding(
+                          padding: CustomTheme.paddingInnerCard,
+                          child: Text(dependency.requiredId),
+                        ));
+                  }).toList()
+                ]);
               },
             )
           ],
