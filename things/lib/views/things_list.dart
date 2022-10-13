@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:things/models/dependency_fs.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
@@ -57,18 +58,46 @@ class ThingsList extends StatelessWidget {
             ),
 
             // Data has been loaded
-            Positioned.fill(
-              child: ListView(
-                children: [
-                  if (thingsFS.isNotEmpty) ActiveThing(),
-                  const SizedBox(height: CustomTheme.spaceVertical),
-                  SelectedGroup(),
-                  const SizedBox(height: CustomTheme.spaceVertical / 2),
-                  if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingCard(thing: thing)).toList(),
-                ],
-              ),
-            ),
+            StreamBuilder(
+                stream: DependencyFS.getStreamOfDependenciesOfGroup(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup), // "Weird" stream with 2 integrated streams inside
+                builder: (context, AsyncSnapshot<List<QuerySnapshot<DependencyFS>>> snapshot) {
+                  if (snapshot.hasError) {
+                    return Text('Something went wrong with dependenciesOfThing stream: ${snapshot.error}');
+                  }
 
+                  if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                    return const Text("Loading dependencies...");
+                  }
+
+                  List<DependencyFS> groupBidirectionalDependencies = [];
+                  if (snapshot.connectionState != ConnectionState.done && snapshot.hasData) {
+                    List<QuerySnapshot<DependencyFS>> querySnapshotData = snapshot.data!.toList();
+                    if (querySnapshotData[0].docs.isNotEmpty) {
+                      groupBidirectionalDependencies.addAll(querySnapshotData[0].docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList());
+                    }
+                    if (querySnapshotData[1].docs.isNotEmpty) {
+                      groupBidirectionalDependencies.addAll(querySnapshotData[1].docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList());
+                    }
+                  }
+
+                  return Positioned.fill(
+                    child: ListView(
+                      children: [
+                        if (thingsFS.isNotEmpty) ActiveThing(),
+                        const SizedBox(height: CustomTheme.spaceVertical),
+                        SelectedGroup(),
+                        const SizedBox(height: CustomTheme.spaceVertical / 2),
+                        if (thingsFS.isNotEmpty)
+                          ...thingsFS
+                              .map((ThingFS thing) => ThingCard(
+                                    thing: thing,
+                                    bidirectionalDependencies: groupBidirectionalDependencies.where((element) => element.dependentId == thing.id || element.requiredId == thing.id).toList(),
+                                  ))
+                              .toList(),
+                      ],
+                    ),
+                  );
+                }),
           ],
         );
       },
