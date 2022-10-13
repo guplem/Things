@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/dependency_fs.dart';
@@ -14,7 +13,7 @@ class ThingCard extends StatelessWidget {
   const ThingCard({required this.thing, required this.bidirectionalDependencies, Key? key}) : super(key: key);
 
   final ThingFS thing;
-  final List<DependencyFS> bidirectionalDependencies;
+  final Set<DependencyFS> bidirectionalDependencies;
 
   @override
   Widget build(BuildContext context) {

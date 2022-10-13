@@ -14,7 +14,7 @@ class ThingDetailsPage extends StatefulWidget {
   const ThingDetailsPage({this.thingOriginal, required this.dependenciesBidirectionalOriginal, Key? key}) : super(key: key); // TODO: Pass the dependencies from a stream
 
   final ThingFS? thingOriginal;
-  final List<DependencyFS> dependenciesBidirectionalOriginal;
+  final Set<DependencyFS> dependenciesBidirectionalOriginal;
 
   @override
   State<ThingDetailsPage> createState() => _ThingDetailsPageState();
@@ -36,8 +36,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   void initState() {
     isThingCreation = widget.thingOriginal == null;
     thing = isThingCreation ? ThingFS(groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!) : widget.thingOriginal!;
-    dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal, thing: thing);
-    requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal, thing: thing);
+    dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal.toList(), thing: thing);
+    requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal.toList(), thing: thing);
     print("From ${widget.dependenciesBidirectionalOriginal.length} dependencies, ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = thing.name ?? "";
