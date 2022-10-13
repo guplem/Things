@@ -23,7 +23,7 @@ class CustomTheme {
   static const EdgeInsets paddingHorizontal = EdgeInsets.symmetric(horizontal: spaceHorizontal); //16
   static const EdgeInsets paddingSquaredStandard = EdgeInsets.all(spaceSquared); //12
   static const EdgeInsets paddingStandard = EdgeInsets.symmetric(horizontal: spaceHorizontal, vertical: spaceVertical); //16, 8
-  static const EdgeInsets paddingInnerCard = EdgeInsets.symmetric(horizontal: spaceVertical*2, vertical: spaceVertical*2.25); //12, 20
+  static const EdgeInsets paddingInnerCard = EdgeInsets.symmetric(horizontal: spaceVertical*2, vertical: spaceVertical*2.15); //12, 17.2
 
   // STANDARD BORDER RADIUS
   static BorderRadius borderRadiusStandard = BorderRadius.circular(12);  //INFO: https://m3.material.io/styles/shape/shape-scale-tokens

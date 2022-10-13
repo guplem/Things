@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:things/models/dependency_fs.dart';
 import 'package:things/models/thing_fs.dart';
+import 'package:things/pages/thing_details_page.dart';
+import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
@@ -43,8 +45,8 @@ class DependenciesField extends StatelessWidget {
       child: Padding(
         padding: CustomTheme.paddingInnerCard,
         child: FutureBuilder<List<ThingFS>>(
-            future: ThingFS.getThings(finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(),
-                groupId: originalThing.groupId!),
+            future:
+                ThingFS.getThings(finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(), groupId: originalThing.groupId!),
             builder: (context, snapshot) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,36 +82,71 @@ class DependenciesField extends StatelessWidget {
                     )
                   ]),
                   ...finalSelectedDependencies.map((dependency) {
-                    return Card(
-                        elevation: 0,
-                        child: Padding(
-                          padding: CustomTheme.paddingInnerCard,
-                          child: Text(dependency.toString()), ///////////////// TODO: Proper visualization of the dependency
-                        ));
+                    return DependencyThingCard(
+                      dependency: dependency,
+                      thingDisplayingDependency: originalThing,
+                      onDelete: () => onUpdate(finalSelectedDependencies.where((element) => element != dependency).toList()),
+                    );
                   }).toList(),
-                  // StreamBuilder(
-                  //   stream: DependencyFS.getStreamOfDependenciesOfThing(thingId: originalThing.id),
-                  //   builder: (context, AsyncSnapshot<QuerySnapshot<DependencyFS>> dependenciesSnapshot) {
-                  //     if (dependenciesSnapshot.hasError) {
-                  //       return Text('Something went wrong with dependenciesOfThing stream: ${dependenciesSnapshot.error}');
-                  //     }
-                  //
-                  //     if (dependenciesSnapshot.connectionState == ConnectionState.waiting && !dependenciesSnapshot.hasData) {
-                  //       return const Text("Loading dependencies...");
-                  //     }
-                  //     List<DependencyFS> dependenciesFS = [];
-                  //     if (dependenciesSnapshot.data?.docs.isNotEmpty ?? false) {
-                  //       dependenciesFS = originalDependencies + dependenciesSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList();
-                  //     }
-                  //     return Column(children: [
-                  //
-                  //     ]);
-                  //   },
-                  // )
                 ],
               );
             }),
       ),
     );
+  }
+}
+
+class DependencyThingCard extends StatelessWidget {
+  const DependencyThingCard({required this.onDelete, required this.thingDisplayingDependency, required this.dependency, Key? key}) : super(key: key);
+  final Function onDelete;
+  final ThingFS thingDisplayingDependency;
+  final DependencyFS dependency;
+
+  @override
+  Widget build(BuildContext context) {
+    bool lookingForRequired = thingDisplayingDependency.id == dependency.dependentId;
+    String thingId = lookingForRequired ? dependency.requiredId : dependency.dependentId;
+
+    return Card(
+        elevation: 0,
+        child: Padding(
+          padding: CustomTheme.paddingInnerCard,
+          child: FutureBuilder<ThingFS?>(
+              future: ThingFS.getThing(thingId, groupId: dependency.requiredGroupId),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) return Text("Loading...");
+                if (snapshot.data == null) return Text("Thing '${thingId}' not found");
+                ThingFS thing = snapshot.data!;
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: Theme.of(context).textTheme.titleMedium),
+                        if (!thing.description.isNullOrEmpty) Text(thing.description!.capitalizeFirstLetter()!, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Theme.of(context).textTheme.bodySmall!.color)),
+                      ],
+                    ),
+                    const Spacer(),
+                    IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded))
+                  ],
+                );
+                // return ListTile(
+                //   // Space between leading and title/subtitle
+                //   horizontalTitleGap: 0,
+                //   // Space between title/subtitle and top/bottom edges
+                //   minVerticalPadding: 0,
+                //   // Minimum size of the leading widget
+                //   minLeadingWidth: 0,
+                //   contentPadding: const EdgeInsets.all(0),
+                //   title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
+                //   subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
+                //   // onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: thing, dependenciesBidirectionalOriginal: bidirectionalDependencies)),
+                //   trailing: IconButton(onPressed: () => onDelete(), icon: Icon(Icons.remove_circle_rounded)),
+                // );
+              }), ///////////////// TODO: Proper visualization of the dependency
+        ));
   }
 }

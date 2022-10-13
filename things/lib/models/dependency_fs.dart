@@ -119,7 +119,7 @@ class DependencyFS with _$DependencyFS {
     return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
   }
 
-  static getStreamOfDependenciesOfGroup({String? groupId}) {
+  static Stream<List<QuerySnapshot<DependencyFS>>> getStreamOfDependenciesOfGroup({String? groupId}) {
     if (groupId == null) return StreamZip([const Stream<QuerySnapshot<DependencyFS>>.empty()]);
     var dependent = collection.where('dependentGroupId', isEqualTo: groupId).snapshots();
     var required = collection.where('requiredGroupId', isEqualTo: groupId).snapshots();
