@@ -17,6 +17,7 @@ class ThingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies.toList(), thing: thing);
     return Card(
       elevation: 0,
       // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
@@ -55,9 +56,10 @@ class ThingCard extends StatelessWidget {
         ),
         trailing: thing.completionDate == null
             ? IconButton(
+                tooltip: requiredDependencies.isEmpty ? "Set as active Thing" : "${requiredDependencies.length} required dependencies",
                 padding: EdgeInsets.zero,
                 icon: Provider.of<LoggedUserProvider>(context).user.activeThing == thing.id ? const Icon(Icons.pause_rounded) : const Icon(Icons.play_arrow_rounded),
-                onPressed: () => UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: thing))
+                onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: thing))
             : const SizedBox.shrink(),
       ),
     );
