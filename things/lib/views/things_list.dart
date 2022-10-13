@@ -69,7 +69,7 @@ class ThingsList extends StatelessWidget {
                     return const Text("Loading dependencies...");
                   }
 
-                  List<DependencyFS> groupBidirectionalDependencies = [];
+                  Set<DependencyFS> groupBidirectionalDependencies = {};
                   if (snapshot.connectionState != ConnectionState.done && snapshot.hasData) {
                     List<QuerySnapshot<DependencyFS>> querySnapshotData = snapshot.data!.toList();
                     if (querySnapshotData[0].docs.isNotEmpty) {
@@ -91,7 +91,7 @@ class ThingsList extends StatelessWidget {
                           ...thingsFS
                               .map((ThingFS thing) => ThingCard(
                                     thing: thing,
-                                    bidirectionalDependencies: groupBidirectionalDependencies.where((element) => element.dependentId == thing.id || element.requiredId == thing.id).toList(),
+                                    bidirectionalDependencies: groupBidirectionalDependencies.where((element) => element.dependentId == thing.id || element.requiredId == thing.id).toSet(),
                                   ))
                               .toList(),
                       ],
