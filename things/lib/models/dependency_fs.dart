@@ -118,6 +118,13 @@ class DependencyFS with _$DependencyFS {
   static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
     return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
   }
+
+  static getStreamOfDependenciesOfGroup({String? groupId}) {
+    if (groupId == null) return StreamZip([const Stream<QuerySnapshot<DependencyFS>>.empty()]);
+    var dependent = collection.where('dependentGroupId', isEqualTo: groupId).snapshots();
+    var required = collection.where('requiredGroupId', isEqualTo: groupId).snapshots();
+    return StreamZip<QuerySnapshot<DependencyFS>>([dependent, required]); // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
+  }
 }
 
 enum EditMode {
