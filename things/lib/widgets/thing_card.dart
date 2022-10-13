@@ -36,7 +36,7 @@ class ThingCard extends StatelessWidget {
         //.copyWith(left: 0, right: 0),
         // Padding around the card ListTile
         //isThreeLine: true, // Won't work without "subtitle"
-        title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()! + " (${bidirectionalDependencies.length.toString()})") : null,
+        title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()! ) : null,
         subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
         onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: thing, dependenciesBidirectionalOriginal: bidirectionalDependencies)),
         leading: Tooltip(

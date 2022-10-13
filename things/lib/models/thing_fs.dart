@@ -106,4 +106,12 @@ class ThingFS with _$ThingFS {
     return allData;
   }
 
+  static Future<ThingFS?> getThing(String thingId, {required String groupId}) async {
+    QuerySnapshot querySnapshot = await collection(groupId: groupId).where(FieldPath.documentId, isEqualTo: thingId).get();
+    List<ThingFS> allData = querySnapshot.docs.map((doc) => doc.data() as ThingFS).toList();
+    if (allData.isEmpty) return null;
+    if (allData.length > 1) throw Exception("More than one thing with the same ID retrieved from FS");
+    return allData[0];
+  }
+
 }
