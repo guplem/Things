@@ -38,6 +38,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     thing = isThingCreation ? ThingFS(groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!) : widget.thingOriginal!;
     dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal, thing: thing);
     requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal, thing: thing);
+    print("From ${widget.dependenciesBidirectionalOriginal.length} dependencies, ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = thing.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
@@ -147,8 +148,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     ThingFS savedThing = await ThingFS.save(thing: newThing);
 
     updateDependenciesLocal(savedThing);
-
-    DependencyFS.saveMany(dependencies: requiredDependencies);
+    List<DependencyFS> allDependencies = [...dependentDependencies, ...requiredDependencies];
+    DependencyFS.saveMany(dependencies: allDependencies);
     DependencyFS.deleteMany(dependencies: widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList());
 
     return savedThing;
@@ -169,17 +170,15 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     }
     requiredDependencies.removeWhere((element) => toRemove.contains(element));
     requiredDependencies.addAll(toAdd);
-
-    // TODO: Activate with the Dependent dependencies field
-    // toRemove = [];
-    // toAdd = [];
-    // for (var element in dependentDependencies) {
-    //   if (element.requiredId.isNullOrEmpty) {
-    //     toAdd.add(element.copyWith(requiredId: savedThing.id!));
-    //     toRemove.add(element);
-    //   }
-    // }
-    // dependentDependencies.removeWhere((element) => toRemove.contains(element));
-    // dependentDependencies.addAll(toAdd);
+    toRemove = [];
+    toAdd = [];
+    for (var element in dependentDependencies) {
+      if (element.requiredId.isNullOrEmpty) {
+        toAdd.add(element.copyWith(requiredId: savedThing.id!));
+        toRemove.add(element);
+      }
+    }
+    dependentDependencies.removeWhere((element) => toRemove.contains(element));
+    dependentDependencies.addAll(toAdd);
   }
 }

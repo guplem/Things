@@ -27,12 +27,12 @@ class DependenciesField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<DependencyFS> finalSelectedDependencies = originalDependencies.where((element) {
-      // If the Widget is set up to manage things that require this thing, then we only need those dependencies where the thing is the required thing
+      // If the Widget is set up to manage things that require this thing, then we only need those dependencies where the thing is the dependent thing
       if (fieldManages == DependencyManagement.required) {
-        return element.requiredId == originalThing.id;
-        // If the Widget is set up to manage things that are required by this thing, then we only need those dependencies where the thing is the dependent thing
-      } else {
         return element.dependentId == originalThing.id;
+        // If the Widget is set up to manage things that depend upon this thing, then we only need those dependencies where the thing is the required thing
+      } else {
+        return element.requiredId == originalThing.id;
       }
     }).toList();
 
@@ -43,7 +43,7 @@ class DependenciesField extends StatelessWidget {
       child: Padding(
         padding: CustomTheme.paddingInnerCard,
         child: FutureBuilder<List<ThingFS>>(
-            future: ThingFS.getStreamThings(finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.dependentId : dep.requiredId).toList(),
+            future: ThingFS.getThings(finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(),
                 groupId: originalThing.groupId!),
             builder: (context, snapshot) {
               return Column(
@@ -64,9 +64,9 @@ class DependenciesField extends StatelessWidget {
                               onSave: (finalSelectedThings) {
                                 onUpdate(finalSelectedThings.map((e) {
                                   return DependencyFS(
-                                    dependentId: fieldManages == DependencyManagement.required ? e.id! : originalThing.id ?? "",
+                                    dependentId: fieldManages == DependencyManagement.dependents ? e.id! : originalThing.id ?? "",
                                     dependentGroupId: e.groupId!,
-                                    requiredId: fieldManages == DependencyManagement.required ? originalThing.id ?? "" : e.id!,
+                                    requiredId: fieldManages == DependencyManagement.dependents ? originalThing.id ?? "" : e.id!,
                                     requiredGroupId: originalThing.groupId!,
                                   );
                                 }).toList());
@@ -84,7 +84,7 @@ class DependenciesField extends StatelessWidget {
                         elevation: 0,
                         child: Padding(
                           padding: CustomTheme.paddingInnerCard,
-                          child: Text(dependency.requiredId), ///////////////// TODO: Proper visualization of the dependency
+                          child: Text(dependency.toString()), ///////////////// TODO: Proper visualization of the dependency
                         ));
                   }).toList(),
                   // StreamBuilder(

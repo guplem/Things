@@ -98,7 +98,7 @@ class ThingFS with _$ThingFS {
     return allData;
   }
 
-  static Future<List<ThingFS>> getStreamThings(List<String> thingsIDs, {required String groupId}) async {
+  static Future<List<ThingFS>> getThings(List<String> thingsIDs, {required String groupId}) async {
     //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE getUsers
     List<String> sublist = thingsIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? thingsIDs.sublist(0, 10) : thingsIDs;
     var querySnapshot = await collection(groupId: groupId).where(FieldPath.documentId, whereIn: sublist).get();
