@@ -1,0 +1,17 @@
+import 'package:things/models/dependency_fs.dart';
+import 'package:things/models/thing_fs.dart';
+
+class RFPS {
+  static Future<List<ThingFS>> getSortedThings() async {
+    List<ThingFS> things = await ThingFS.getAllThingsOfUserGroups();
+    List<DependencyFS> dependencies = []; // TODO: DependencyFS.getAllDependenciesOfUserGroups();
+    List<String> dependentThings = dependencies.map((e) => e.dependentId).toList(); // Things that are dependent on other things
+    List<ThingFS> filteredThings = things;
+    filteredThings = filteredThings.where((thing) => thing.completionDate == null).toList();
+    filteredThings = filteredThings.where((thing) => !dependentThings.contains(thing.id)).toList();
+    // TODO: Use score system (each thing does have a score that is set depending on its priority, its dependencies, etc.)
+    // TODO: take into account the current session's limitations
+    filteredThings.sort((a, b) => a.priority.compareTo(b.priority));
+    return filteredThings;
+  }
+}

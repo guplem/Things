@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:things/RFPS.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
@@ -30,9 +31,7 @@ class ActiveThing extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
                         child: ElevatedButton(
                           onPressed: () async {
-                            UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
-                                  activeThing: (await ThingFS.getNewActiveThingProposalForUser(Provider.of<LoggedUserProvider>(context, listen: false).user))?.id,
-                                ));
+                            UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: (await RFPS.getSortedThings()).first);
                           },
                           child: const Text("Get a random thing"),
                         ),
@@ -54,7 +53,7 @@ class ActiveThing extends StatelessWidget {
 
                       if (thingsFS == null) {
                         // TODO: handle this case. It happens when the user has an active thing but it is from another group (or it has been deleted)
-                        return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Error with active thing. Probably because the active thing is from another group"));
+                        return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Active thing is null"));
                       }
 
                       return Center(

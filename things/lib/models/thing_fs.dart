@@ -5,11 +5,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:things/models/group_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
+
 // MANDATORY PARTS (rename each line for each model)
 part 'thing_fs.freezed.dart';
+
 part 'thing_fs.g.dart';
+
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
@@ -31,6 +35,7 @@ class ThingFS with _$ThingFS {
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
 
   static CollectionReference<ThingFS> collection({required String groupId}) {
+    if (groupId.isEmpty) throw Exception("groupId is empty");
     return FirebaseFirestore.instance.collection('groups').doc(groupId).collection("things").withConverter<ThingFS>(
           fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}), // Because they are not stored as a property in the database
           toFirestore: (dataObj, _) {
@@ -47,17 +52,8 @@ class ThingFS with _$ThingFS {
   }
 
   static Stream<DocumentSnapshot<ThingFS>> getStreamActiveThingOfUser(UserFS user) {
-    return collection(groupId: user.selectedGroup!).doc(user.activeThing ?? "").snapshots();
-  }
-
-  static Future<ThingFS?> getNewActiveThingProposalForUser(UserFS user) async {
-    // TODO: take into account the current session's limitations
-    // TODO: Get a random thing from any of the groups (? or just the selected one as it is now... TBD)
-
-    QuerySnapshot querySnapshot = await collection(groupId: user.selectedGroup!).where("completionDate", isNull: true).get();
-    List<ThingFS> allData = querySnapshot.docs.map((doc) => doc.data() as ThingFS).toList();
-    if (allData.isEmpty) return null;
-    return allData[Random().nextInt(allData.length)];
+    if (user.activeThingGroup.isNullOrEmpty) return const Stream.empty();
+    return collection(groupId: user.activeThingGroup!).doc(user.activeThing ?? "").snapshots();
   }
 
   static Future<ThingFS> save({required ThingFS thing, String? groupId}) async {
@@ -67,13 +63,13 @@ class ThingFS with _$ThingFS {
     ThingFS? retVal;
     if (thing.id == null) {
       // If it is a new thing
-      await ThingFS.collection(groupId: groupId ?? thing.groupId!).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
+      await ThingFS.collection(groupId: groupId ?? thing.groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
         await value.get().then((value) => retVal = value.data());
         print("Thing Added: ${retVal?.toJson()}");
       });
     } else {
       // If it is an already existing thing
-      await ThingFS.collection(groupId: groupId ?? thing.groupId!).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
+      await ThingFS.collection(groupId: groupId ?? thing.groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
         retVal = thing;
         print("Thing Set: ${retVal?.toJson()}");
       });
@@ -114,4 +110,16 @@ class ThingFS with _$ThingFS {
     return allData[0];
   }
 
+  // TODO: Copy this structure (a query used by getStream and get(Future) methods) to all the other models (and other methods of this model)
+  static Query<ThingFS> _queryGetThingsOfGroup(groupId) => collection(groupId: groupId);
+
+  static Future<List<ThingFS>> getAllThingsOfUserGroups() async {
+    List<GroupFS> allUserGroups = await GroupFS.getGroupsOfLoggedUser();
+    List<ThingFS> things = [];
+    for (GroupFS group in allUserGroups) {
+      // TODO: Think of a way to avoid waiting for the first group to finish downloading its tasks to start loading the next groups tasks
+      things.addAll((await _queryGetThingsOfGroup(group.id).get()).docs.map((doc) => doc.data()).toList());
+    }
+    return things;
+  }
 }
