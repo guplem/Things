@@ -25,7 +25,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
       appBar: AppBar(title: const Text("Select a group")),
       body: CenterColumnDynamicPadding(
         child: StreamBuilder<QuerySnapshot<GroupFS>>(
-          stream: GroupFS.getStreamGroupsOfLoggedUser(),
+          stream: GroupFS.groupsOfLoggedUserStream(),
           builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<GroupFS>> groupsSnapshot) {
             if (groupsSnapshot.hasError) {
               return Text('Something went wrong with groups stream: ${groupsSnapshot.error}');

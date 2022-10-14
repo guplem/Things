@@ -5,7 +5,7 @@ extension QueryExtensions on Query {
     return snapshots() as Stream<QuerySnapshot<T>>;
   }
 
-  Future<List<QueryDocumentSnapshot>> future() async {
-    return (await this.get()).docs;
+  Future<List<T>> future<T>() async {
+    return (await get()).docs.map((doc) => doc.data()).toList() as List<T>;
   }
 }
