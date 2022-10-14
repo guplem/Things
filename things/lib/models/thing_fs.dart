@@ -18,7 +18,7 @@ part 'thing_fs.g.dart';
 class ThingFS with _$ThingFS {
   const factory ThingFS({
     String? id,
-    String? groupId, // Not stored in database, only for use in the front-end // TODO: Make it required, not nullable
+    required String groupId, // Not stored in database, only for use in the front-end
     String? name,
     String? description,
     DateTime? completionDate,
@@ -32,11 +32,11 @@ class ThingFS with _$ThingFS {
 
   static CollectionReference<ThingFS> collection({required String groupId}) {
     return FirebaseFirestore.instance.collection('groups').doc(groupId).collection("things").withConverter<ThingFS>(
-          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "group": groupId}), // Because they are not stored as a property in the database
+          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}), // Because they are not stored as a property in the database
           toFirestore: (dataObj, _) {
             Map<String, dynamic> json = dataObj.toJson();
             json.remove("id"); // Because 'id' is not stored as a property in the database
-            json.remove("group"); // Because 'group' is not stored as a property in the database
+            json.remove("groupId"); // Because 'group' is not stored as a property in the database
             return json;
           },
         );
