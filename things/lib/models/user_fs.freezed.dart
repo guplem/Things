@@ -22,7 +22,10 @@ UserFS _$UserFSFromJson(Map<String, dynamic> json) {
 mixin _$UserFS {
   String? get id => throw _privateConstructorUsedError;
   String? get selectedGroup => throw _privateConstructorUsedError;
-  String? get activeThing => throw _privateConstructorUsedError;
+  String? get activeThing =>
+      throw _privateConstructorUsedError; // ID of the active thing
+  String? get activeThingGroup =>
+      throw _privateConstructorUsedError; // ID of the group of the active thing
   String? get displayName => throw _privateConstructorUsedError;
   String? get email => throw _privateConstructorUsedError;
   String? get photoURL => throw _privateConstructorUsedError;
@@ -43,6 +46,7 @@ abstract class $UserFSCopyWith<$Res> {
       {String? id,
       String? selectedGroup,
       String? activeThing,
+      String? activeThingGroup,
       String? displayName,
       String? email,
       String? photoURL,
@@ -64,6 +68,7 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
     Object? id = freezed,
     Object? selectedGroup = freezed,
     Object? activeThing = freezed,
+    Object? activeThingGroup = freezed,
     Object? displayName = freezed,
     Object? email = freezed,
     Object? photoURL = freezed,
@@ -83,6 +88,10 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
       activeThing: activeThing == freezed
           ? _value.activeThing
           : activeThing // ignore: cast_nullable_to_non_nullable
+              as String?,
+      activeThingGroup: activeThingGroup == freezed
+          ? _value.activeThingGroup
+          : activeThingGroup // ignore: cast_nullable_to_non_nullable
               as String?,
       displayName: displayName == freezed
           ? _value.displayName
@@ -121,6 +130,7 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
       {String? id,
       String? selectedGroup,
       String? activeThing,
+      String? activeThingGroup,
       String? displayName,
       String? email,
       String? photoURL,
@@ -143,6 +153,7 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
     Object? id = freezed,
     Object? selectedGroup = freezed,
     Object? activeThing = freezed,
+    Object? activeThingGroup = freezed,
     Object? displayName = freezed,
     Object? email = freezed,
     Object? photoURL = freezed,
@@ -162,6 +173,10 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
       activeThing: activeThing == freezed
           ? _value.activeThing
           : activeThing // ignore: cast_nullable_to_non_nullable
+              as String?,
+      activeThingGroup: activeThingGroup == freezed
+          ? _value.activeThingGroup
+          : activeThingGroup // ignore: cast_nullable_to_non_nullable
               as String?,
       displayName: displayName == freezed
           ? _value.displayName
@@ -198,6 +213,7 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
       {this.id,
       this.selectedGroup,
       this.activeThing,
+      this.activeThingGroup,
       this.displayName,
       this.email,
       this.photoURL,
@@ -214,6 +230,10 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
   final String? selectedGroup;
   @override
   final String? activeThing;
+// ID of the active thing
+  @override
+  final String? activeThingGroup;
+// ID of the group of the active thing
   @override
   final String? displayName;
   @override
@@ -232,7 +252,7 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'UserFS(id: $id, selectedGroup: $selectedGroup, activeThing: $activeThing, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected)';
+    return 'UserFS(id: $id, selectedGroup: $selectedGroup, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected)';
   }
 
   @override
@@ -243,6 +263,7 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
       ..add(DiagnosticsProperty('id', id))
       ..add(DiagnosticsProperty('selectedGroup', selectedGroup))
       ..add(DiagnosticsProperty('activeThing', activeThing))
+      ..add(DiagnosticsProperty('activeThingGroup', activeThingGroup))
       ..add(DiagnosticsProperty('displayName', displayName))
       ..add(DiagnosticsProperty('email', email))
       ..add(DiagnosticsProperty('photoURL', photoURL))
@@ -262,6 +283,8 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
             const DeepCollectionEquality()
                 .equals(other.activeThing, activeThing) &&
             const DeepCollectionEquality()
+                .equals(other.activeThingGroup, activeThingGroup) &&
+            const DeepCollectionEquality()
                 .equals(other.displayName, displayName) &&
             const DeepCollectionEquality().equals(other.email, email) &&
             const DeepCollectionEquality().equals(other.photoURL, photoURL) &&
@@ -280,6 +303,7 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
       const DeepCollectionEquality().hash(id),
       const DeepCollectionEquality().hash(selectedGroup),
       const DeepCollectionEquality().hash(activeThing),
+      const DeepCollectionEquality().hash(activeThingGroup),
       const DeepCollectionEquality().hash(displayName),
       const DeepCollectionEquality().hash(email),
       const DeepCollectionEquality().hash(photoURL),
@@ -305,6 +329,7 @@ abstract class _UserFS implements UserFS {
       {final String? id,
       final String? selectedGroup,
       final String? activeThing,
+      final String? activeThingGroup,
       final String? displayName,
       final String? email,
       final String? photoURL,
@@ -320,7 +345,9 @@ abstract class _UserFS implements UserFS {
   String? get selectedGroup;
   @override
   String? get activeThing;
-  @override
+  @override // ID of the active thing
+  String? get activeThingGroup;
+  @override // ID of the group of the active thing
   String? get displayName;
   @override
   String? get email;

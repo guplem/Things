@@ -25,7 +25,8 @@ class UserFS with _$UserFS {
   const factory UserFS({
     String? id,
     String? selectedGroup,
-    String? activeThing,
+    String? activeThing, // ID of the active thing
+    String? activeThingGroup, // ID of the group of the active thing
     String? displayName,
     String? email,
     String? photoURL,
@@ -70,9 +71,9 @@ class UserFS with _$UserFS {
   static void trySetRemoveOrSwitchSelectedThingOnLoggedUser({required context, required ThingFS? newThing}) {
     UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
     if (newThing == null || newUser.activeThing == newThing.id) {
-      newUser = newUser.copyWith(activeThing: null);
+      newUser = newUser.copyWith(activeThing: null, activeThingGroup: null);
     } else {
-      newUser = newUser.copyWith(activeThing: newThing.id);
+      newUser = newUser.copyWith(activeThing: newThing.id, activeThingGroup: newThing.groupId);
     }
     saveLoggedUser(newUser);
   }

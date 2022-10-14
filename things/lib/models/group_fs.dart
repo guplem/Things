@@ -36,8 +36,13 @@ class GroupFS with _$GroupFS {
         },
       );
 
+  // TODO: Copy this structure (a query used by getStream and get(Future) methods) to all the other models (and other methods of this model)
+  static Query<GroupFS> _queryGroupsOfLoggedUser() => collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);
   static Stream<QuerySnapshot<GroupFS>> getStreamGroupsOfLoggedUser() {
-    return collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid).snapshots();
+    return _queryGroupsOfLoggedUser().snapshots();
+  }
+  static Future<List<GroupFS>> getGroupsOfLoggedUser() async {
+    return (await _queryGroupsOfLoggedUser().get()).docs.map((doc) => doc.data()).toList();
   }
 
   static Stream<DocumentSnapshot<GroupFS>> getStreamOfGroup({required String groupId}) {
