@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:things/poy/extensions/query_extensions.dart';
 // MANDATORY PARTS (rename each line for each model)
 part 'group_fs.freezed.dart';
 part 'group_fs.g.dart';
@@ -38,9 +39,7 @@ class GroupFS with _$GroupFS {
 
   // TODO: Copy this structure (a query used by getStream and get(Future) methods) to all the other models (and other methods of this model)
   static Query<GroupFS> _queryGroupsOfLoggedUser() => collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);
-  static Stream<QuerySnapshot<GroupFS>> getStreamGroupsOfLoggedUser() {
-    return _queryGroupsOfLoggedUser().snapshots();
-  }
+  static Stream<QuerySnapshot<GroupFS>> getStreamGroupsOfLoggedUser() => _queryGroupsOfLoggedUser().stream<GroupFS>();
   static Future<List<GroupFS>> getGroupsOfLoggedUser() async {
     return (await _queryGroupsOfLoggedUser().get()).docs.map((doc) => doc.data()).toList();
   }
