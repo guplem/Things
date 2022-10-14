@@ -114,7 +114,7 @@ class ThingFS with _$ThingFS {
   static Query<ThingFS> _queryGetThingsOfGroup(groupId) => collection(groupId: groupId);
 
   static Future<List<ThingFS>> getAllThingsOfUserGroups() async {
-    List<GroupFS> allUserGroups = await GroupFS.getGroupsOfLoggedUser();
+    List<GroupFS> allUserGroups = await GroupFS.groupsOfLoggedUserFuture();
     List<ThingFS> things = [];
     for (GroupFS group in allUserGroups) {
       // TODO: Think of a way to avoid waiting for the first group to finish downloading its tasks to start loading the next groups tasks
