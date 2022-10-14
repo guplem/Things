@@ -46,7 +46,7 @@ class DependenciesField extends StatelessWidget {
         padding: CustomTheme.paddingInnerCard,
         child: FutureBuilder<List<ThingFS>>(
             future:
-                ThingFS.getThings(finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(), groupId: originalThing.groupId!),
+                ThingFS.getThings(finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(), groupId: originalThing.groupId),
             builder: (context, snapshot) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

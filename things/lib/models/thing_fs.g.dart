@@ -8,7 +8,7 @@ part of 'thing_fs.dart';
 
 _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
       id: json['id'] as String?,
-      groupId: json['groupId'] as String?,
+      groupId: json['groupId'] as String,
       name: json['name'] as String?,
       description: json['description'] as String?,
       completionDate: json['completionDate'] == null
