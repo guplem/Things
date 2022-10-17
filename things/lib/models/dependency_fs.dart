@@ -103,13 +103,14 @@ class DependencyFS with _$DependencyFS {
     print("Dependency deleted: ${dependency.toJson()}");
   }
 
-  // Get the dependencies where the given thing is requires other things
+  // Get the DependencyFSs where the given thing depends on other things
   static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required String? thingId}) => collection.where('dependentId', isEqualTo: thingId);
 
-  // Get the dependencies where the given thing is the required for another one
+  // Get the DependencyFSs where the given thing is the required for another one
   static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required String? thingId}) => collection.where('requiredId', isEqualTo: thingId);
 
   static Stream<List<QuerySnapshot<DependencyFS>>> dependenciesOfThingStream({required String? thingId}) {
+    if (thingId == null) return StreamZip([const Stream<QuerySnapshot<DependencyFS>>.empty()]);
     // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
     return StreamZip<QuerySnapshot<DependencyFS>>([_dependenciesWhereThingIsDependentQuery(thingId: thingId).stream(), _dependenciesWhereThingIsRequiredQuery(thingId: thingId).stream()]);
   }
@@ -118,11 +119,16 @@ class DependencyFS with _$DependencyFS {
     return [...(await _dependenciesWhereThingIsDependentQuery(thingId: thingId).future()), ...(await _dependenciesWhereThingIsRequiredQuery(thingId: thingId).future())];
   }
 
-  static Stream<List<QuerySnapshot<DependencyFS>>> getStreamOfDependenciesOfGroup({String? groupId}) {
+  // Get the DependencyFSs where things of the given group depend on other things
+  static Query<DependencyFS> _dependenciesWhereGroupIsDependentQuery({required String? groupId}) => collection.where('dependentGroupId', isEqualTo: groupId);
+
+  // Get the DependencyFSs where things of the the given group are required by another things
+  static Query<DependencyFS> _dependenciesWhereGroupIsRequiredQuery({required String? groupId}) => collection.where('requiredGroupId', isEqualTo: groupId);
+
+  static Stream<List<QuerySnapshot<DependencyFS>>> dependenciesOfGroupStream({required String? groupId}) {
     if (groupId == null) return StreamZip([const Stream<QuerySnapshot<DependencyFS>>.empty()]);
-    var dependent = collection.where('dependentGroupId', isEqualTo: groupId).snapshots();
-    var required = collection.where('requiredGroupId', isEqualTo: groupId).snapshots();
-    return StreamZip<QuerySnapshot<DependencyFS>>([dependent, required]); // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
+    // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
+    return StreamZip<QuerySnapshot<DependencyFS>>([_dependenciesWhereGroupIsDependentQuery(groupId: groupId).stream(), _dependenciesWhereGroupIsRequiredQuery(groupId: groupId).stream()]);
   }
 
   // Returns the DependencyFSs that mean that another things *depend* upon the given thing to be able to be completed (in other words, the things that require the given thing)
