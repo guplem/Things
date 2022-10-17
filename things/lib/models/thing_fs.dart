@@ -7,6 +7,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/models/user_fs.dart';
+import 'package:things/poy/extensions/document_reference_extensions.dart';
+import 'package:things/poy/extensions/query_extensions.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 
 // MANDATORY PARTS (rename each line for each model)
@@ -35,7 +37,7 @@ class ThingFS with _$ThingFS {
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
 
   static CollectionReference<ThingFS> _collection({required String groupId}) {
-    if (groupId.isEmpty) throw Exception("groupId is empty");
+    if (groupId.isEmpty) throw Exception("groupId is empty while trying to access the collection");
     return FirebaseFirestore.instance.collection('groups').doc(groupId).collection("things").withConverter<ThingFS>(
           fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}), // Because they are not stored as a property in the database
           toFirestore: (dataObj, _) {
@@ -76,49 +78,42 @@ class ThingFS with _$ThingFS {
     print("Thing deleted: ${thing.toJson()}");
   }
 
-  static Stream<QuerySnapshot<ThingFS>> getStreamThingsInGroup(String groupId) {
-    return _collection(groupId: groupId).snapshots();
+  static Query<ThingFS> _thingsInGroupQuery({required String groupId}) => _collection(groupId: groupId);
+
+  static Stream<QuerySnapshot<ThingFS>> thingsInGroupStream({required String groupId}) => _thingsInGroupQuery(groupId: groupId).stream();
+
+  static Stream<DocumentSnapshot<ThingFS>> activeThingOfUserStream({required UserFS user}) {
+    if (user.activeThingGroup.isNullOrEmpty || user.activeThing.isNullOrEmpty) return const Stream.empty();
+    return _collection(groupId: user.activeThingGroup!).doc(user.activeThing!).stream();
   }
 
-  static Stream<DocumentSnapshot<ThingFS>> getStreamActiveThingOfUser(UserFS user) {
-    if (user.activeThingGroup.isNullOrEmpty) return const Stream.empty();
-    return _collection(groupId: user.activeThingGroup!).doc(user.activeThing ?? "").snapshots();
-  }
-
-  static Future<List<ThingFS>> searchThingsWith({required String searchText, required String groupId}) async {
+  static Future<List<ThingFS>> thingsSearchFuture({required String searchText, required String groupId}) async {
+    if (groupId.isNullOrEmpty) throw Exception("groupId is empty while trying to search things");
     String filteredSearchText = searchText.trim();
     if (filteredSearchText.isNullOrEmpty) return [];
-    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    var querySnapshot = await _collection(groupId: groupId).where("name", isGreaterThanOrEqualTo: filteredSearchText).where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").get();
-    List<ThingFS> allData = querySnapshot.docs.map((doc) => doc.data() as ThingFS).toList();
-    return allData;
+    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429 // TODO: Use proper full text search
+    return await _thingsInGroupQuery(groupId: groupId).where("name", isGreaterThanOrEqualTo: filteredSearchText).where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();
   }
 
-  static Future<List<ThingFS>> getThings(List<String> thingsIDs, {required String groupId}) async {
+  static Future<List<ThingFS>> thingsFuture({required List<String> thingsIDs, required String groupId}) async {
     //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE getUsers
     List<String> sublist = thingsIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? thingsIDs.sublist(0, 10) : thingsIDs;
-    var querySnapshot = await _collection(groupId: groupId).where(FieldPath.documentId, whereIn: sublist).get();
-    List<ThingFS> allData = querySnapshot.docs.map((doc) => doc.data() as ThingFS).toList();
-    return allData;
+    return await _thingsInGroupQuery(groupId: groupId).where(FieldPath.documentId, whereIn: sublist).future();
   }
 
-  static Future<ThingFS?> getThing(String thingId, {required String groupId}) async {
-    QuerySnapshot querySnapshot = await _collection(groupId: groupId).where(FieldPath.documentId, isEqualTo: thingId).get();
-    List<ThingFS> allData = querySnapshot.docs.map((doc) => doc.data() as ThingFS).toList();
+  static Future<ThingFS?> thingFuture({required String thingId, required String groupId}) async {
+    List<ThingFS> allData = await _thingsInGroupQuery(groupId: groupId).where(FieldPath.documentId, isEqualTo: thingId).future();
     if (allData.isEmpty) return null;
     if (allData.length > 1) throw Exception("More than one thing with the same ID retrieved from FS");
     return allData[0];
   }
 
-  // TODO: Copy this structure (a query used by getStream and get(Future) methods) to all the other models (and other methods of this model)
-  static Query<ThingFS> _queryGetThingsOfGroup(groupId) => _collection(groupId: groupId);
-
-  static Future<List<ThingFS>> getAllThingsOfUserGroups() async {
+  static Future<List<ThingFS>> thingsOfAllGroupsOfLoggedUserFuture() async {
     List<GroupFS> allUserGroups = await GroupFS.groupsOfLoggedUserFuture();
     List<ThingFS> things = [];
     for (GroupFS group in allUserGroups) {
       // TODO: Think of a way to avoid waiting for the first group to finish downloading its tasks to start loading the next groups tasks
-      things.addAll((await _queryGetThingsOfGroup(group.id).get()).docs.map((doc) => doc.data()).toList());
+      things.addAll(await _thingsInGroupQuery(groupId: group.id!).future());
     }
     return things;
   }

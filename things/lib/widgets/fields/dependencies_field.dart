@@ -45,8 +45,10 @@ class DependenciesField extends StatelessWidget {
       child: Padding(
         padding: CustomTheme.paddingInnerCard,
         child: FutureBuilder<List<ThingFS>>(
-            future:
-                ThingFS.getThings(finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(), groupId: originalThing.groupId),
+            future: ThingFS.thingsFuture(
+              thingsIDs: finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(),
+              groupId: originalThing.groupId,
+            ),
             builder: (context, snapshot) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +114,7 @@ class DependencyThingCard extends StatelessWidget {
         child: Padding(
           padding: CustomTheme.paddingInnerCard,
           child: FutureBuilder<ThingFS?>(
-              future: ThingFS.getThing(thingId, groupId: dependency.requiredGroupId),
+              future: ThingFS.thingFuture(thingId: thingId, groupId: dependency.requiredGroupId),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) return Text("Loading...");
                 if (snapshot.data == null) return Text("Thing '${thingId}' not found");
@@ -126,7 +128,8 @@ class DependencyThingCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: Theme.of(context).textTheme.titleMedium),
-                        if (!thing.description.isNullOrEmpty) Text(thing.description!.capitalizeFirstLetter()!, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Theme.of(context).textTheme.bodySmall!.color)),
+                        if (!thing.description.isNullOrEmpty)
+                          Text(thing.description!.capitalizeFirstLetter()!, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Theme.of(context).textTheme.bodySmall!.color)),
                       ],
                     ),
                     const Spacer(),

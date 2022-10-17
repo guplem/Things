@@ -39,7 +39,7 @@ class ActiveThing extends StatelessWidget {
                     ],
                   )
                 : StreamBuilder<DocumentSnapshot<ThingFS>>(
-                    stream: ThingFS.getStreamActiveThingOfUser(Provider.of<LoggedUserProvider>(context).user),
+                    stream: ThingFS.activeThingOfUserStream(user: Provider.of<LoggedUserProvider>(context).user),
                     builder: (context, thingSnapshot) {
                       if (thingSnapshot.hasError) {
                         return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), 'Something went wrong with active thing stream: ${thingSnapshot.error}'));

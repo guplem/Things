@@ -75,7 +75,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                 // Debug.log("Search text changed. New text: '$newSearchText'");
                 if (newSearchText.isNotEmpty) {
                   // TODO: be bale to switch groups in the "search thing" popup. So... avoid using "Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup"
-                  List<ThingFS> things = await ThingFS.searchThingsWith(searchText: newSearchText, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
+                  List<ThingFS> things = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
                   things.removeWhere((element) => finalSelectedThings.contains(element));
                   setState(() {
                     resultOfSearch = things.where((element) => !widget.excludedFromSearch!.contains(element.id)).toSet();
