@@ -82,6 +82,8 @@ class ThingFS with _$ThingFS {
 
   static Stream<QuerySnapshot<ThingFS>> thingsInGroupStream({required String groupId}) => _thingsInGroupQuery(groupId: groupId).stream();
 
+  static Future<List<ThingFS>> thingsInGroupFuture({required String groupId}) async => await _thingsInGroupQuery(groupId: groupId).future();
+
   static Stream<DocumentSnapshot<ThingFS>> activeThingOfUserStream({required UserFS user}) {
     if (user.activeThingGroup.isNullOrEmpty || user.activeThing.isNullOrEmpty) return const Stream.empty();
     return _collection(groupId: user.activeThingGroup!).doc(user.activeThing!).stream();
