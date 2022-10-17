@@ -59,7 +59,7 @@ class ThingsList extends StatelessWidget {
 
             // Data has been loaded
             StreamBuilder(
-                stream: DependencyFS.getStreamOfDependenciesOfGroup(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup), // "Weird" stream with 2 integrated streams inside
+                stream: DependencyFS.dependenciesOfGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup), // "Weird" stream with 2 integrated streams inside
                 builder: (context, AsyncSnapshot<List<QuerySnapshot<DependencyFS>>> snapshot) {
                   if (snapshot.hasError) {
                     return Text('Something went wrong with dependenciesOfThing stream: ${snapshot.error}');
