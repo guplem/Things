@@ -3,7 +3,7 @@ import 'package:things/models/thing_fs.dart';
 
 class RFPS {
   static Future<List<ThingFS>> getSortedThings() async {
-    List<ThingFS> things = await ThingFS.thingsOfAllGroupsOfLoggedUserFuture();
+    List<ThingFS> things = await ThingFS.thingsOfAllGroupsOfLoggedUserFuture(); // TODO: Cache this data (?)
     List<DependencyFS> dependencies = []; // TODO: DependencyFS.getAllDependenciesOfUserGroups();
     List<String> dependentThings = dependencies.map((e) => e.dependentId).toList(); // Things that are dependent on other things
     List<ThingFS> filteredThings = things;
