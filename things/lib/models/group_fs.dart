@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:things/poy/extensions/document_reference_extensions.dart';
 import 'package:things/poy/extensions/query_extensions.dart';
 // MANDATORY PARTS (rename each line for each model)
 part 'group_fs.freezed.dart';
@@ -42,9 +43,10 @@ class GroupFS with _$GroupFS {
   static Stream<QuerySnapshot<GroupFS>> groupsOfLoggedUserStream() => _groupsOfLoggedUserQuery().stream();
   static Future<List<GroupFS>> groupsOfLoggedUserFuture() async => await _groupsOfLoggedUserQuery().future();
 
-  static Stream<DocumentSnapshot<GroupFS>> getStreamOfGroup({required String groupId}) {
-    return collection.doc(groupId).snapshots();
-  }
+
+  static DocumentReference<GroupFS> _groupQuery({required String groupId}) => collection.doc(groupId);
+  static Stream<DocumentSnapshot<GroupFS>> groupStream({required String groupId}) => _groupQuery(groupId: groupId).stream();
+  static Future<DocumentSnapshot<GroupFS>> groupFuture({required String groupId}) => _groupQuery(groupId: groupId).future();
 
   static Future<GroupFS> save({required GroupFS group}) async {
     GroupFS? retVal;

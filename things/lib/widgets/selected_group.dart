@@ -14,7 +14,7 @@ class SelectedGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<DocumentSnapshot<GroupFS>>(
-      stream: GroupFS.getStreamOfGroup(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
+      stream: GroupFS.groupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Center(child: Text('Something went wrong with group stream: ${snapshot.error}'));
