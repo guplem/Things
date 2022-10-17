@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:things/models/thing_fs.dart';
+import 'package:things/poy/extensions/query_extensions.dart';
 
 // MANDATORY PARTS (rename each line for each model)
 part 'dependency_fs.freezed.dart';
@@ -37,7 +38,7 @@ class DependencyFS with _$DependencyFS {
         },
       );
 
-  static Future<void> batchEdit(EditMode editMode, {required List<DependencyFS> dependencies}) async {
+  static Future<void> _batchEdit(EditMode editMode, {required List<DependencyFS> dependencies}) async {
     WriteBatch batch = FirebaseFirestore.instance.batch();
 
     for (DependencyFS dependency in dependencies) {
@@ -69,11 +70,11 @@ class DependencyFS with _$DependencyFS {
   }
 
   static Future<void> saveMany({required List<DependencyFS> dependencies}) async {
-    await batchEdit(EditMode.set, dependencies: dependencies);
+    await _batchEdit(EditMode.set, dependencies: dependencies);
   }
 
   static Future<void> deleteMany({required List<DependencyFS> dependencies}) async {
-    await batchEdit(EditMode.delete, dependencies: dependencies);
+    await _batchEdit(EditMode.delete, dependencies: dependencies);
   }
 
   static Future<DependencyFS> save({required DependencyFS dependency}) async {
@@ -102,21 +103,19 @@ class DependencyFS with _$DependencyFS {
     print("Dependency deleted: ${dependency.toJson()}");
   }
 
-  static Stream<List<QuerySnapshot<DependencyFS>>> getStreamOfDependenciesOfThing({required String? thingId}) {
-    if (thingId == null) return StreamZip([const Stream<QuerySnapshot<DependencyFS>>.empty()]);
-    var dependent = collection.where('dependentId', isEqualTo: thingId).snapshots();
-    var required = collection.where('requiredId', isEqualTo: thingId).snapshots();
-    return StreamZip<QuerySnapshot<DependencyFS>>([dependent, required]); // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
+  // Get the dependencies where the given thing is requires other things
+  static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required String? thingId}) => collection.where('dependentId', isEqualTo: thingId);
+
+  // Get the dependencies where the given thing is the required for another one
+  static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required String? thingId}) => collection.where('requiredId', isEqualTo: thingId);
+
+  static Stream<List<QuerySnapshot<DependencyFS>>> dependenciesOfThingStream({required String? thingId}) {
+    // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
+    return StreamZip<QuerySnapshot<DependencyFS>>([_dependenciesWhereThingIsDependentQuery(thingId: thingId).stream(), _dependenciesWhereThingIsRequiredQuery(thingId: thingId).stream()]);
   }
 
-  // Get the things that *depend* upon the given thing to be able to be completed (in other words, the things that require the given thing)
-  static List<DependencyFS> getDependentDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
-    return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.requiredId == thing.id).toList();
-  }
-
-  // Get the things this the given thing *requires* (depends) upon to be able to be completed (in other words, the things that are required)
-  static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
-    return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
+  static Future<List<DependencyFS>> dependenciesOfThingFuture({required String? thingId}) async {
+    return [...(await _dependenciesWhereThingIsDependentQuery(thingId: thingId).future()), ...(await _dependenciesWhereThingIsRequiredQuery(thingId: thingId).future())];
   }
 
   static Stream<List<QuerySnapshot<DependencyFS>>> getStreamOfDependenciesOfGroup({String? groupId}) {
@@ -125,6 +124,17 @@ class DependencyFS with _$DependencyFS {
     var required = collection.where('requiredGroupId', isEqualTo: groupId).snapshots();
     return StreamZip<QuerySnapshot<DependencyFS>>([dependent, required]); // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
   }
+
+  // Returns the DependencyFSs that mean that another things *depend* upon the given thing to be able to be completed (in other words, the things that require the given thing)
+  static List<DependencyFS> getDependentDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
+    return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.requiredId == thing.id).toList();
+  }
+
+  // Returns the DependencyFSs that mean that the given thing *requires* (depends) upon to be able to be completed (in other words, the things that are required)
+  static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
+    return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
+  }
+
 }
 
 enum EditMode {

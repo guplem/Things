@@ -9,9 +9,12 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:things/poy/extensions/document_reference_extensions.dart';
 import 'package:things/poy/extensions/query_extensions.dart';
+
 // MANDATORY PARTS (rename each line for each model)
 part 'group_fs.freezed.dart';
+
 part 'group_fs.g.dart';
+
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
@@ -65,10 +68,14 @@ class GroupFS with _$GroupFS {
   }
 
   static Query<GroupFS> _groupsOfLoggedUserQuery() => collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);
+
   static Stream<QuerySnapshot<GroupFS>> groupsOfLoggedUserStream() => _groupsOfLoggedUserQuery().stream();
+
   static Future<List<GroupFS>> groupsOfLoggedUserFuture() async => await _groupsOfLoggedUserQuery().future();
 
   static DocumentReference<GroupFS> _groupDocReference({required String groupId}) => collection.doc(groupId);
+
   static Stream<DocumentSnapshot<GroupFS>> groupStream({required String groupId}) => _groupDocReference(groupId: groupId).stream();
+
   static Future<DocumentSnapshot<GroupFS>> groupFuture({required String groupId}) => _groupDocReference(groupId: groupId).future();
 }
