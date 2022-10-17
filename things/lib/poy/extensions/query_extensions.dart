@@ -6,6 +6,6 @@ extension QueryExtensions on Query {
   }
 
   Future<List<T>> future<T>() async {
-    return (await get()).docs.map((doc) => doc.data()).toList() as List<T>;
+    return (await get()).docs.map((doc) => doc.data() as T).toList();
   }
 }
