@@ -38,16 +38,6 @@ class GroupFS with _$GroupFS {
         },
       );
 
-  // TODO: Copy this structure (a query used by getStream and get(Future) methods) to all the other models (and other methods of this model)
-  static Query<GroupFS> _groupsOfLoggedUserQuery() => collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);
-  static Stream<QuerySnapshot<GroupFS>> groupsOfLoggedUserStream() => _groupsOfLoggedUserQuery().stream();
-  static Future<List<GroupFS>> groupsOfLoggedUserFuture() async => await _groupsOfLoggedUserQuery().future();
-
-
-  static DocumentReference<GroupFS> _groupQuery({required String groupId}) => collection.doc(groupId);
-  static Stream<DocumentSnapshot<GroupFS>> groupStream({required String groupId}) => _groupQuery(groupId: groupId).stream();
-  static Future<DocumentSnapshot<GroupFS>> groupFuture({required String groupId}) => _groupQuery(groupId: groupId).future();
-
   static Future<GroupFS> save({required GroupFS group}) async {
     GroupFS? retVal;
     if (group.id == null) {
@@ -73,4 +63,12 @@ class GroupFS with _$GroupFS {
     await collection.doc(group.id).delete().catchError((error) => print("Failed to delete group: $error"));
     print("Group deleted: ${group.toJson()}");
   }
+
+  static Query<GroupFS> _groupsOfLoggedUserQuery() => collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);
+  static Stream<QuerySnapshot<GroupFS>> groupsOfLoggedUserStream() => _groupsOfLoggedUserQuery().stream();
+  static Future<List<GroupFS>> groupsOfLoggedUserFuture() async => await _groupsOfLoggedUserQuery().future();
+
+  static DocumentReference<GroupFS> _groupDocReference({required String groupId}) => collection.doc(groupId);
+  static Stream<DocumentSnapshot<GroupFS>> groupStream({required String groupId}) => _groupDocReference(groupId: groupId).stream();
+  static Future<DocumentSnapshot<GroupFS>> groupFuture({required String groupId}) => _groupDocReference(groupId: groupId).future();
 }
