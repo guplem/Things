@@ -37,7 +37,7 @@ class UserFS with _$UserFS {
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
 
-  static CollectionReference<UserFS> collection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
+  static final CollectionReference<UserFS> _collection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
         fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
@@ -47,19 +47,19 @@ class UserFS with _$UserFS {
       );
 
   static Stream<DocumentSnapshot<UserFS>> getStreamLoggedUser() {
-    return collection.doc(FirebaseAuth.instance.currentUser!.uid).snapshots();
+    return _collection.doc(FirebaseAuth.instance.currentUser!.uid).snapshots();
   }
 
   static Future<List<UserFS>> getUsers(List<String> userIDs) async {
     //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE: getStreamThings
     List<String> sublist = userIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? userIDs.sublist(0, 10) : userIDs;
-    var querySnapshot = await collection.where(FieldPath.documentId, whereIn: sublist).get();
+    var querySnapshot = await _collection.where(FieldPath.documentId, whereIn: sublist).get();
     List<UserFS> allData = querySnapshot.docs.map((doc) => doc.data() as UserFS).toList();
     return allData;
   }
 
   static Future<UserFS> saveLoggedUser(UserFS userFS) async {
-    await collection
+    await _collection
         .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
         .set(userFS)
         .then((value) => print("User set: ${userFS.toJson()}"))
@@ -98,7 +98,7 @@ class UserFS with _$UserFS {
     String filteredSearchText = searchText.trim();
     if (filteredSearchText.isNullOrEmpty) return [];
     // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    var querySnapshot = await collection.where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").get();
+    var querySnapshot = await _collection.where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").get();
     List<UserFS> allData = querySnapshot.docs.map((doc) => doc.data() as UserFS).toList();
     return allData;
   }

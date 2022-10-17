@@ -31,7 +31,7 @@ class GroupFS with _$GroupFS {
 
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
 
-  static CollectionReference<GroupFS> collection = FirebaseFirestore.instance.collection('groups').withConverter<GroupFS>(
+  static final CollectionReference<GroupFS> _collection = FirebaseFirestore.instance.collection('groups').withConverter<GroupFS>(
         fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
@@ -45,13 +45,13 @@ class GroupFS with _$GroupFS {
     GroupFS? retVal;
     if (group.id == null) {
       // If it is a new group
-      await collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) async {
+      await _collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) async {
         await value.get().then((value) => retVal = value.data());
         print("Group Added: ${retVal?.toJson()}");
       });
     } else {
       // If it is an already existing group
-      await collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((_) {
+      await _collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((_) {
         retVal = group;
         print("Group Set: ${retVal?.toJson()}");
       });
@@ -63,17 +63,17 @@ class GroupFS with _$GroupFS {
   }
 
   static Future<void> delete({required GroupFS group}) async {
-    await collection.doc(group.id).delete().catchError((error) => print("Failed to delete group: $error"));
+    await _collection.doc(group.id).delete().catchError((error) => print("Failed to delete group: $error"));
     print("Group deleted: ${group.toJson()}");
   }
 
-  static Query<GroupFS> _groupsOfLoggedUserQuery() => collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);
+  static Query<GroupFS> _groupsOfLoggedUserQuery() => _collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);
 
   static Stream<QuerySnapshot<GroupFS>> groupsOfLoggedUserStream() => _groupsOfLoggedUserQuery().stream();
 
   static Future<List<GroupFS>> groupsOfLoggedUserFuture() async => await _groupsOfLoggedUserQuery().future();
 
-  static DocumentReference<GroupFS> _groupDocReference({required String groupId}) => collection.doc(groupId);
+  static DocumentReference<GroupFS> _groupDocReference({required String groupId}) => _collection.doc(groupId);
 
   static Stream<DocumentSnapshot<GroupFS>> groupStream({required String groupId}) => _groupDocReference(groupId: groupId).stream();
 
