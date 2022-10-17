@@ -27,7 +27,7 @@ class ThingsList extends StatelessWidget {
     }
 
     return StreamBuilder<QuerySnapshot<ThingFS>>(
-      stream: ThingFS.getStreamThingsInGroup(Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
+      stream: ThingFS.thingsInGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
       builder: (context, thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Center(child: Text('Something went wrong with things stream: ${thingsSnapshot.error}'));
