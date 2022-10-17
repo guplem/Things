@@ -140,7 +140,6 @@ class DependencyFS with _$DependencyFS {
   static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
     return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
   }
-
 }
 
 enum EditMode {

@@ -25,7 +25,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<UserFS>>(
-      future: UserFS.getUsers(widget.group.members),
+      future: UserFS.usersFuture(userIDs: widget.group.members),
       builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
         if (snapshot.hasData) {
           // PACKAGE: https://pub.dev/packages/image_stack
