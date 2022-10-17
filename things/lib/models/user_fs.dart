@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
+import 'package:things/poy/extensions/document_reference_extensions.dart';
+import 'package:things/poy/extensions/query_extensions.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
@@ -46,18 +48,6 @@ class UserFS with _$UserFS {
         },
       );
 
-  static Stream<DocumentSnapshot<UserFS>> getStreamLoggedUser() {
-    return _collection.doc(FirebaseAuth.instance.currentUser!.uid).snapshots();
-  }
-
-  static Future<List<UserFS>> getUsers(List<String> userIDs) async {
-    //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE: getStreamThings
-    List<String> sublist = userIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? userIDs.sublist(0, 10) : userIDs;
-    var querySnapshot = await _collection.where(FieldPath.documentId, whereIn: sublist).get();
-    List<UserFS> allData = querySnapshot.docs.map((doc) => doc.data() as UserFS).toList();
-    return allData;
-  }
-
   static Future<UserFS> saveLoggedUser(UserFS userFS) async {
     await _collection
         .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
@@ -67,20 +57,9 @@ class UserFS with _$UserFS {
     return userFS.copyWith(id: FirebaseAuth.instance.currentUser!.uid);
   }
 
-  //newThing = null || newThing = loggedUser.activeThing --> activeThing = null. Otherwise: activeThing = newThing
-  static void trySetRemoveOrSwitchSelectedThingOnLoggedUser({required context, required ThingFS? newThing}) {
-    UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
-    if (newThing == null || newUser.activeThing == newThing.id) {
-      newUser = newUser.copyWith(activeThing: null, activeThingGroup: null);
-    } else {
-      newUser = newUser.copyWith(activeThing: newThing.id, activeThingGroup: newThing.groupId);
-    }
-    saveLoggedUser(newUser);
-  }
-
   static Future<UserFS> saveUpdatedLoggedUserAuthDataToFS(context) async {
     UserFS loggedUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
-    // if anything has changed, update the logged user
+    // if anything has changed, update the logged user //TODO: check if this is necessary, maybe loggedUser != FirebaseAuth.instance.currentUser might be enough
     if (loggedUser.displayName != FirebaseAuth.instance.currentUser!.displayName ||
         loggedUser.email != FirebaseAuth.instance.currentUser!.email ||
         loggedUser.photoURL != FirebaseAuth.instance.currentUser!.photoURL) {
@@ -94,12 +73,35 @@ class UserFS with _$UserFS {
     return loggedUser;
   }
 
-  static Future<List<UserFS>> searchUsersWith(String searchText) async {
+  //TODO: Add method "deleteLoggedUser" to delete the logged user from the database. Do it when the user deletes the account using the "ProfileScreen" in the "SettingsPage" widget.
+
+  static DocumentReference<UserFS> _loggedUserDocReference() => _collection.doc(FirebaseAuth.instance.currentUser!.uid);
+
+  static Stream<DocumentSnapshot<UserFS>> loggedUserStream() => _loggedUserDocReference().stream();
+
+  static Future<DocumentSnapshot> loggedUserFuture() async => await _loggedUserDocReference().future();
+
+  static Future<List<UserFS>> usersFuture({required List<String> userIDs}) async {
+    //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE: getStreamThings
+    List<String> sublist = userIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? userIDs.sublist(0, 10) : userIDs;
+    return await _collection.where(FieldPath.documentId, whereIn: sublist).future();
+  }
+
+  static Future<List<UserFS>> usersSearchFuture(String searchText) async {
     String filteredSearchText = searchText.trim();
     if (filteredSearchText.isNullOrEmpty) return [];
-    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    var querySnapshot = await _collection.where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").get();
-    List<UserFS> allData = querySnapshot.docs.map((doc) => doc.data() as UserFS).toList();
-    return allData;
+    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429 // TODO: Use proper full text search
+    return await _collection.where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();;
+  }
+
+  //newThing = null || newThing = loggedUser.activeThing --> activeThing = null. Otherwise: activeThing = newThing
+  static void trySetRemoveOrSwitchSelectedThingOnLoggedUser({required context, required ThingFS? newThing}) {
+    UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
+    if (newThing == null || newUser.activeThing == newThing.id) {
+      newUser = newUser.copyWith(activeThing: null, activeThingGroup: null);
+    } else {
+      newUser = newUser.copyWith(activeThing: newThing.id, activeThingGroup: newThing.groupId);
+    }
+    saveLoggedUser(newUser);
   }
 }

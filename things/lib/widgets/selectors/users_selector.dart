@@ -74,7 +74,7 @@ class _UsersSelectorState extends State<UsersSelector> {
               onChanged: (newSearchText) async {
                 // Debug.log("Search text changed. New text: '$newSearchText'");
                 if (newSearchText.isNotEmpty) {
-                  List<UserFS> users = await UserFS.searchUsersWith(newSearchText);
+                  List<UserFS> users = await UserFS.usersSearchFuture(newSearchText);
                   users.removeWhere((element) => finalSelectedUsers.contains(element));
                   setState(() {
                     resultOfSearch = users.where((element) => !widget.excludedFromSearch!.contains(element.id)).toSet();

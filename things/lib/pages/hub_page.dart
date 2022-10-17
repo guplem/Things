@@ -24,7 +24,7 @@ class HubPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<DocumentSnapshot<UserFS>>(
-      stream: UserFS.getStreamLoggedUser(),
+      stream: UserFS.loggedUserStream(),
       builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> loggedUserSnapshot) {
         if (loggedUserSnapshot.connectionState == ConnectionState.waiting) {
           return getHubScaffold(context, const Center(child: Text("Loading users...")));
