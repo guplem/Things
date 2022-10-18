@@ -73,8 +73,8 @@ class ThingFS with _$ThingFS {
     return retVal!;
   }
 
-  static Future<void> delete({required ThingFS thing, required String groupId}) async {
-    await ThingFS._collection(groupId: groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
+  static Future<void> delete({required ThingFS thing}) async {
+    await ThingFS._collection(groupId: thing.groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
     print("Thing deleted: ${thing.toJson()}");
   }
 
@@ -119,4 +119,9 @@ class ThingFS with _$ThingFS {
     }
     return things;
   }
+
+  static void rejectThing({required ThingFS thing}) async {
+    await _collection(groupId: thing.groupId).doc(thing.id).update({"lastRejection": DateTime.now()});
+  }
+
 }

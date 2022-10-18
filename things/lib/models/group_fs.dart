@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:things/models/user_fs.dart';
 import 'package:things/poy/extensions/document_reference_extensions.dart';
 import 'package:things/poy/extensions/query_extensions.dart';
 
@@ -78,4 +79,8 @@ class GroupFS with _$GroupFS {
   static Stream<DocumentSnapshot<GroupFS>> groupStream({required String groupId}) => _groupDocReference(groupId: groupId).stream();
 
   static Future<DocumentSnapshot<GroupFS>> groupFuture({required String groupId}) => _groupDocReference(groupId: groupId).future();
+
+  static void updateMembers({required String groupId, required List<UserFS> newMembers}) async {
+    await _groupDocReference(groupId: groupId).update({"members": newMembers.map((e) => e.id).toList()});
+  }
 }

@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/RFPS.dart';
+import 'package:things/pages/rejection_page.dart';
+import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
@@ -56,11 +58,24 @@ class ActiveThing extends StatelessWidget {
                         return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Active thing is null"));
                       }
 
-                      return Center(
-                        child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Active thing: ${thingsFS.name ?? ""}"),
+                      return Column(
+                        children: [
+                          Center(
+                            child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Active thing: ${thingsFS.name ?? ""}"),
+                          ),
+                          const SizedBox(height: CustomTheme.spaceVertical),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              const ElevatedButton(onPressed: null, child: Text("Start")), // TODO: implement
+                              TextButton(onPressed: () => FlutterShortcuts.pushPage(context, RejectionPage(thing: thingsFS)) , child: const Text("Reject"))
+                            ],
+                          )
+                        ],
                       );
                     })),
       ),
     );
   }
+
 }
