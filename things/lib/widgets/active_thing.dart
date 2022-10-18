@@ -23,23 +23,7 @@ class ActiveThing extends StatelessWidget {
         child: Padding(
             padding: CustomTheme.paddingInnerCard,
             child: Provider.of<LoggedUserProvider>(context).user.activeThing == null
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "No active thing")),
-                      const SizedBox(height: 8),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: (await RFPS.getSortedThings()).first);
-                          },
-                          child: const Text("Get a random thing"),
-                        ),
-                      ),
-                    ],
-                  )
+                ? nullActiveThingWidget(context)
                 : StreamBuilder<DocumentSnapshot<ThingFS>>(
                     stream: ThingFS.activeThingOfUserStream(user: Provider.of<LoggedUserProvider>(context).user),
                     builder: (context, thingSnapshot) {
@@ -54,8 +38,7 @@ class ActiveThing extends StatelessWidget {
                       ThingFS? thingsFS = thingSnapshot.data?.data();
 
                       if (thingsFS == null) {
-                        // TODO: handle this case. It happens when the user has an active thing but it is from another group (or it has been deleted)
-                        return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Active thing is null"));
+                        return nullActiveThingWidget(context);
                       }
 
                       return Column(
@@ -68,7 +51,7 @@ class ActiveThing extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
                               const ElevatedButton(onPressed: null, child: Text("Start")), // TODO: implement
-                              TextButton(onPressed: () => FlutterShortcuts.pushPage(context, RejectionPage(thing: thingsFS)) , child: const Text("Reject"))
+                              TextButton(onPressed: () => FlutterShortcuts.pushPage(context, RejectionPage(thing: thingsFS)), child: const Text("Reject"))
                             ],
                           )
                         ],
@@ -78,4 +61,23 @@ class ActiveThing extends StatelessWidget {
     );
   }
 
+  nullActiveThingWidget(context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "No active thing")),
+        const SizedBox(height: 8),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
+          child: ElevatedButton(
+            onPressed: () async {
+              UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: (await RFPS.getSortedThings()).first);
+            },
+            child: const Text("Get a random thing"),
+          ),
+        ),
+      ],
+    );
+  }
 }
