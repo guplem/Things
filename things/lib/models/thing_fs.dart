@@ -121,7 +121,8 @@ class ThingFS with _$ThingFS {
   }
 
   static void rejectThing({required ThingFS thing}) async {
-    await _collection(groupId: thing.groupId).doc(thing.id).update({"lastRejection": DateTime.now()});
+    await ThingFS.save(thing: thing.copyWith(lastRejection: DateTime.now()));
+    // await _collection(groupId: thing.groupId).doc(thing.id).update({"lastRejection": DateTime.now()});
   }
 
 }
