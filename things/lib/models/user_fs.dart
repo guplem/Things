@@ -104,4 +104,14 @@ class UserFS with _$UserFS {
     }
     saveLoggedUser(newUser);
   }
+
+  static void removeActiveThingLoggedUser({required context}) {
+    UserFS user = Provider.of<LoggedUserProvider>(context, listen: false).user;
+    saveLoggedUser(user.copyWith(activeThing: null, activeThingGroup: null));
+  }
+
+  static Future<List<UserFS>> membersOfGroupFuture({required String groupId}) async {
+    return await usersFuture(userIDs: (await GroupFS.groupFuture(groupId: groupId)).data()!.members);
+  }
+
 }

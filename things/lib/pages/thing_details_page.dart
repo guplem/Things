@@ -63,10 +63,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
           if (!isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != thing.id)
             IconButton(
               icon: const Icon(Icons.delete_rounded),
-              onPressed: () => ThingFS.delete(
-                thing: widget.thingOriginal!,
-                groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!,
-              ).then(
+              onPressed: () => ThingFS.delete(thing: widget.thingOriginal!).then(
                 (_) => FlutterShortcuts.pop(context),
               ),
             ),
