@@ -44,10 +44,7 @@ class _RejectionPageState extends State<RejectionPage> {
               Column(children: [
                 const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
                 RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.Location),
-                    explanation: "Set a location for this Thing",
-                    title: "Wrong location",
-                    image: Image.asset("assets/images/location.png")),
+                    onButtonPressed: () => rejectWithReason(Reason.Location), explanation: "Set a location for this Thing", title: "Wrong location", image: Image.asset("assets/images/location.png")),
                 RejectionReasonCard(
                     onButtonPressed: () => rejectWithReason(Reason.Collaborator),
                     explanation: "Add a member to this Thing's group",
@@ -213,7 +210,9 @@ class _RejectionPageState extends State<RejectionPage> {
     //       logs: "{Task Name: ${newThing.name}} \n{Task Description: ${newThing.description}}"),
     // );
 
-    ThingFS.rejectThing(thing: newThing);
+    if (reason != Reason.Delete) { // If not, the thing will be saved after deleting it. The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime)
+      ThingFS.rejectThing(thing: newThing);
+    }
     UserFS.removeActiveThingLoggedUser(context: context);
     FlutterShortcuts.pop(context);
   }
