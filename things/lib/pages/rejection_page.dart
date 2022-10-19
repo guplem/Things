@@ -136,7 +136,6 @@ class _RejectionPageState extends State<RejectionPage> {
         ));
         break;
       case Reason.Dependency:
-        // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         Navigator.of(context).push(FullScreenGlassMorphismDialog(
           child: CenterColumnDynamicPadding(
             elevation: 1,
