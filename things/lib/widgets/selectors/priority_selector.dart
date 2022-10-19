@@ -25,19 +25,22 @@ class _PrioritySelectorState extends State<PrioritySelector> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const TitleOfCard(title: "Set a priority for the Thing"),
-          PrioritySlider(initialValue: widget.initialValue, onUpdate: (newValue) => setState(() => selectedPriority = newValue)),
-          const SizedBox(height: CustomTheme.spaceVertical * 2),
-          ElevatedButton(
-              child: const Text("Save"),
-              onPressed: () {
-                widget.onSave(selectedPriority);
-              }),
-        ],
+      child: Padding(
+        padding: CustomTheme.paddingInnerCard,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const TitleOfCard(title: "Set a priority for the Thing"),
+            PrioritySlider(initialValue: widget.initialValue, onUpdate: (newValue) => setState(() => selectedPriority = newValue)),
+            const SizedBox(height: CustomTheme.spaceVertical * 2),
+            ElevatedButton(
+                child: const Text("Save"),
+                onPressed: () {
+                  widget.onSave(selectedPriority);
+                }),
+          ],
+        ),
       ),
     );
   }
