@@ -4,9 +4,9 @@ class SwitchButton extends StatefulWidget {
 
   bool startSelected;
   Widget child;
-  Function(bool)? onUpdate;
+  Function(bool) onUpdate;
 
-  SwitchButton({Key? key, required this.startSelected, required this.child, this.onUpdate}) : super(key: key);
+  SwitchButton({Key? key, required this.startSelected, required this.child, required this.onUpdate}) : super(key: key);
 
   @override
   State<SwitchButton> createState() => _SwitchButtonState();

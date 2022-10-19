@@ -31,27 +31,18 @@ class _PrioritySliderState extends State<PrioritySlider> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // const SectionTitle("Priority"),
-          Slider(
-            value: priority,
-            onChanged: (double value) {
-              setState(() {
-                priority = value;
-                widget.onUpdate(value);
-              });
-            },
-            label: labelOfCurrentPriority,
-            min: 0.0,
-            max: 1.0,
-            divisions: 2,
-          ),
-        ],
-      ),
+    return Slider(
+      value: priority,
+      onChanged: (double value) {
+        setState(() {
+          priority = value;
+          widget.onUpdate(value);
+        });
+      },
+      label: labelOfCurrentPriority,
+      min: 0.0,
+      max: 1.0,
+      divisions: 2,
     );
   }
-
 }

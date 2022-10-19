@@ -8,6 +8,7 @@ import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/widgets/fields/dependencies_field.dart';
+import 'package:things/widgets/fields/duration_field.dart';
 import 'package:things/widgets/fields/priority_field.dart';
 import 'package:things/widgets/fields/text_form_field_custom.dart';
 
@@ -31,6 +32,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   late List<DependencyFS> requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   late List<DependencyFS> dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
   late double priority;
+  late Duration durationMin, durationMax;
 
   // late Duration durationMin, durationMax;
 
@@ -46,8 +48,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _descriptionController.text = thing.description ?? "";
     priority = thing.priority;
-    // durationMin = thing.durationMin;
-    // durationMax = thing.durationMax;
+    durationMin = thing.durationMin;
+    durationMax = thing.durationMax;
 
     super.initState();
   }
@@ -91,6 +93,9 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             const SizedBox(height: CustomTheme.spaceVertical),
             PriorityField(initialValue: thing.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+            const SizedBox(height: CustomTheme.spaceVertical),
+            DurationField(
+                initialValueMin: thing.durationMin, initialValueMax: thing.durationMax, onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax})),
             const SizedBox(height: CustomTheme.spaceVertical),
             DependenciesField(
                 fieldManages: DependencyManagement.required, originalThing: thing, originalDependencies: requiredDependencies, onUpdate: (newValue) => setState(() => requiredDependencies = newValue)),
@@ -137,8 +142,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
       priority: priority,
-      // durationMin: durationMin,
-      // durationMax: durationMax,
+      durationMin: durationMin,
+      durationMax: durationMax,
     );
     ThingFS savedThing = await ThingFS.save(thing: newThing);
 
