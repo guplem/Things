@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:provider/provider.dart';
+import 'package:things/poy/theme/component_screen.dart';
+import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/theme/custom_theme.dart';
@@ -108,6 +110,13 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ]),
         Padding(
+          padding: const EdgeInsets.only(top: CustomTheme.spaceVertical),
+          child: ElevatedButton(
+            child: Text("Visual demo"),
+            onPressed: () => FlutterShortcuts.pushPage(context, const ComponentScreen(showNavBottomBar: true)),
+          ),
+        ),
+        Padding(
           padding: const EdgeInsets.only(top: CustomTheme.spaceVertical*3.75, bottom: CustomTheme.spaceVertical*2.5),
           child: Text(
             "Version",
@@ -116,7 +125,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const Padding(
           padding: EdgeInsets.only(left: CustomTheme.spaceHorizontal*0.4),
-          child: Text("0.2.5d"),
+          child: Text("0.2.6"),
         ), // VERSION
         const SizedBox(height: 20),
       ],
