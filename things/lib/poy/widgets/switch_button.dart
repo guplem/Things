@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:things/providers/logged_user_provider.dart';
 
 class SwitchButton extends StatefulWidget {
   bool startSelected;
@@ -36,7 +38,7 @@ class _SwitchButtonState extends State<SwitchButton> {
         child: widget.child,
       );
     }
-    return ElevatedButton(onPressed: switchState, child: widget.child);
+    return Provider.of<LoggedUserProvider>(context, listen: true).user.materialVersion < 3 ? OutlinedButton(onPressed: switchState, child: widget.child) : ElevatedButton(onPressed: switchState, child: widget.child);
   }
 
   switchState() {
