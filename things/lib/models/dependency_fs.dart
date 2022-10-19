@@ -17,6 +17,13 @@ part 'dependency_fs.g.dart';
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
 
+enum DependencyManagement {
+  // To add/remove things that this thing *depends* upon (this thing needs other things to be completed before)
+  required,
+  // To add/remove things that *require* this thing (need this thing to be completed before)
+  dependents,
+}
+
 @freezed
 class DependencyFS with _$DependencyFS {
   const factory DependencyFS({

@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:things/models/dependency_fs.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/models/user_fs.dart';
+import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/poy/utils/debug.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/widgets/full_screen_glass_morphism_dialog.dart';
 import 'package:things/providers/logged_user_provider.dart';
+import 'package:things/widgets/fields/dependencies_field.dart';
 import 'package:things/widgets/rejection_reason_card.dart';
 import 'package:things/widgets/selectors/users_selector.dart';
 import 'package:things/widgets/title_section.dart';
+
+import '../widgets/selectors/things_selector.dart';
 
 enum Reason { Location, Collaborator, Dependency, LackOfTime, Schedule, Priority, Delete, Other }
 
@@ -116,20 +121,68 @@ class _RejectionPageState extends State<RejectionPage> {
         break;
       case Reason.Collaborator:
         Navigator.of(context).push(FullScreenGlassMorphismDialog(
-          child: UsersSelector(
-            excludedFromSearch: [Provider.of<LoggedUserProvider>(context, listen: false).user.id ?? ""],
-            alreadySelectedUsers: await UserFS.membersOfGroupFuture(groupId: widget.thing.groupId),
-            onSave: (finalSelectedUsers) {
-              GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
-              FlutterShortcuts.pop(context);
-              confirmRejection(reason, newThing: widget.thing);
-            },
+          child: CenterColumnDynamicPadding(
+            elevation: 1,
+            child: UsersSelector(
+              excludedFromSearch: [Provider.of<LoggedUserProvider>(context, listen: false).user.id ?? ""],
+              alreadySelectedUsers: await UserFS.membersOfGroupFuture(groupId: widget.thing.groupId),
+              onSave: (finalSelectedUsers) {
+                GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
+                FlutterShortcuts.pop(context);
+                confirmRejection(reason, newThing: widget.thing);
+              },
+            ),
           ),
         ));
         break;
       case Reason.Dependency:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        confirmRejection(reason, newThing: widget.thing);
+        Navigator.of(context).push(FullScreenGlassMorphismDialog(
+          child: CenterColumnDynamicPadding(
+            elevation: 1,
+            child: FutureBuilder<List<DependencyFS>>(
+              future: DependencyFS.dependenciesOfThingFuture(thingId: widget.thing.id),
+              builder: (context, snapshotDependencies) {
+                List<DependencyFS> allDependencies = snapshotDependencies.data ?? [] ;
+                if (snapshotDependencies.data == null && snapshotDependencies.connectionState != ConnectionState.done) {
+                  return const Text("Loading dependencies by rejection system...");
+                }
+                List<DependencyFS> requiredDependencies = (allDependencies).where((element) => element.requiredId != widget.thing.id).toList();
+                print("requiredDependencies = ${requiredDependencies.toString()}");
+                return FutureBuilder<List<ThingFS>>(
+                  future: ThingFS.thingsFuture(
+                    thingsIDs: requiredDependencies.map((dep) => dep.requiredId).toList(),
+                    groupId: widget.thing.groupId,
+                  ),
+                  builder: (context, snapshotThings) {
+                    if (snapshotThings.connectionState != ConnectionState.done && !snapshotThings.hasData) {
+                      return const Text("Loading things in dependencies... ");
+                    }
+                    return ThingsSelector(
+                      excludedFromSearch: [widget.thing.id!],
+                      alreadySelectedThings: snapshotThings.data ?? [],
+                      onSave: (finalSelectedThings) {
+                        // GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
+                        List<DependencyFS> finalSelectedDependencies = finalSelectedThings.map((e) {
+                          return DependencyFS(
+                            dependentId: widget.thing.id!,
+                            dependentGroupId: widget.thing.groupId,
+                            requiredId: e.id!,
+                            requiredGroupId: e.groupId,
+                          );
+                        }).toList();
+                        DependencyFS.deleteMany(dependencies: requiredDependencies);
+                        DependencyFS.saveMany(dependencies: finalSelectedDependencies);
+                        FlutterShortcuts.pop(context);
+                        confirmRejection(reason, newThing: widget.thing);
+                      },
+                    );
+                  }
+                );
+              }
+            ),
+          ),
+        ));
         break;
       case Reason.LackOfTime:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case. THE COMMENTED CODE SHOULD WORK with minimum modifications
@@ -210,7 +263,8 @@ class _RejectionPageState extends State<RejectionPage> {
     //       logs: "{Task Name: ${newThing.name}} \n{Task Description: ${newThing.description}}"),
     // );
 
-    if (reason != Reason.Delete) { // If not, the thing will be saved after deleting it. The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime)
+    if (reason != Reason.Delete) {
+      // If not, the thing will be saved after deleting it. The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime)
       ThingFS.rejectThing(thing: newThing);
     }
     UserFS.removeActiveThingLoggedUser(context: context);
