@@ -157,6 +157,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   }
 
   void updateDependenciesLocal(ThingFS savedThing) {
+    // Required
     List<DependencyFS> toRemove = [];
     List<DependencyFS> toAdd = [];
     for (var element in requiredDependencies) {
@@ -167,6 +168,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     }
     requiredDependencies.removeWhere((element) => toRemove.contains(element));
     requiredDependencies.addAll(toAdd);
+    // Dependent
     toRemove = [];
     toAdd = [];
     for (var element in dependentDependencies) {

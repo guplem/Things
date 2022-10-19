@@ -11,13 +11,6 @@ import 'package:things/poy/widgets/full_screen_glass_morphism_dialog.dart';
 import 'package:things/widgets/selectors/things_selector.dart';
 import 'package:things/widgets/title_of_card.dart';
 
-enum DependencyManagement {
-  // To add/remove things that *require* this thing (need this thing to be completed before)
-  required,
-  // To add/remove things that this thing *depends* upon (this thing needs other things to be completed before)
-  dependents,
-}
-
 class DependenciesField extends StatelessWidget {
   DependenciesField({required this.originalDependencies, required this.fieldManages, required this.originalThing, required this.onUpdate, Key? key}) : super(key: key);
 
@@ -53,7 +46,7 @@ class DependenciesField extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (snapshot.connectionState != ConnectionState.done) const Text("Loading..."),
+                  if (snapshot.connectionState != ConnectionState.done) const Text("Loading..."), // TODO: remove flickering in ThingDetailsPage, probably adding && !snapshot.hasData
                   TitleOfCard(title: fieldManages == DependencyManagement.required ? "Required Things" : "Dependant Things"),
                   Row(children: [
                     Text(fieldManages == DependencyManagement.required ? "Add a requirement for this Thing" : "Set this Things as  a dependency for another Thing"),
@@ -69,9 +62,9 @@ class DependenciesField extends StatelessWidget {
                                 onUpdate(finalSelectedThings.map((e) {
                                   return DependencyFS(
                                     dependentId: fieldManages == DependencyManagement.dependents ? e.id! : originalThing.id ?? "",
-                                    dependentGroupId: e.groupId!,
+                                    dependentGroupId: fieldManages == DependencyManagement.dependents ? e.groupId : originalThing.groupId,
                                     requiredId: fieldManages == DependencyManagement.dependents ? originalThing.id ?? "" : e.id!,
-                                    requiredGroupId: originalThing.groupId!,
+                                    requiredGroupId: fieldManages == DependencyManagement.dependents ? originalThing.groupId : e.groupId,
                                   );
                                 }).toList());
                                 FlutterShortcuts.pop(context);
