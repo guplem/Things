@@ -11,7 +11,6 @@ import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/widgets/full_screen_glass_morphism_dialog.dart';
 import 'package:things/providers/logged_user_provider.dart';
-import 'package:things/widgets/fields/dependencies_field.dart';
 import 'package:things/widgets/rejection_reason_card.dart';
 import 'package:things/widgets/selectors/priority_selector.dart';
 import 'package:things/widgets/selectors/users_selector.dart';
@@ -46,6 +45,7 @@ class _RejectionPageState extends State<RejectionPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SizedBox(height: CustomTheme.spaceVertical),
               const TitleSection("Dependency", padded: true),
               Column(children: [
                 const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
@@ -105,7 +105,7 @@ class _RejectionPageState extends State<RejectionPage> {
                 ),
               ),
               const SizedBox(
-                height: CustomTheme.spaceVertical * 2,
+                height: CustomTheme.spaceVertical,
               ),
             ],
           ),

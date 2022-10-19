@@ -86,7 +86,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            const SizedBox(height: CustomTheme.spaceVertical * 2),
+            const SizedBox(height: CustomTheme.spaceVertical),
 
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
             const SizedBox(height: CustomTheme.spaceVertical),
@@ -110,7 +110,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
                 visible: isThingValidated(),
                 child: Align(
                   child: ElevatedButton(onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)), child: const Text("Save thing")),
-                ))
+                )),
+            const SizedBox(height: CustomTheme.spaceVertical),
             // const SizedBox(height: CustomTheme.standardSeparation / 2),
             // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
             // const SizedBox(height: CustomTheme.standardSeparation / 2),
