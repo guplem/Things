@@ -71,7 +71,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            const SizedBox(height: CustomTheme.spaceVertical * 2),
+            const SizedBox(height: CustomTheme.spaceVertical),
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
             const SizedBox(height: CustomTheme.spaceVertical),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
@@ -121,6 +121,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                 ),
               ),
             ),
+            const SizedBox(height: CustomTheme.spaceVertical),
           ],
         ),
       ),

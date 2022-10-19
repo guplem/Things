@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 class SwitchButton extends StatefulWidget {
-
   bool startSelected;
   Widget child;
   Function(bool) onUpdate;
@@ -13,8 +12,6 @@ class SwitchButton extends StatefulWidget {
 }
 
 class _SwitchButtonState extends State<SwitchButton> {
-
-
   @override
   void initState() {
     widget.startSelected;
@@ -25,9 +22,21 @@ class _SwitchButtonState extends State<SwitchButton> {
   @override
   Widget build(BuildContext context) {
     if (widget.startSelected) {
-      return ElevatedButton(onPressed: switchState, child: widget.child);
+      // TODO: This style of button should be kept and standaried in the "poy" widgets. The widget must be named "FilledButton"
+      return ElevatedButton(
+        onPressed: switchState,
+        style: ElevatedButton.styleFrom(
+          // Foreground color
+          // ignore: deprecated_member_use
+          onPrimary: Theme.of(context).colorScheme.onPrimary,
+          // Background color
+          // ignore: deprecated_member_use
+          primary: Theme.of(context).colorScheme.primary,
+        ).copyWith(elevation: ButtonStyleButton.allOrNull(0.0)),
+        child: widget.child,
+      );
     }
-    return OutlinedButton(onPressed: switchState, child: widget.child);
+    return ElevatedButton(onPressed: switchState, child: widget.child);
   }
 
   switchState() {
@@ -39,12 +48,10 @@ class _SwitchButtonState extends State<SwitchButton> {
       widget.startSelected = bool;
       if (widget.onUpdate != null) {
         // print ("Updating switch button!");
-        widget.onUpdate!(bool);
+        widget.onUpdate(bool);
       } else {
-        print ("WARNING: On update is null");
+        print("WARNING: On update is null");
       }
     });
   }
-
-
 }

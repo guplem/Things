@@ -41,6 +41,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
 
             return ListView(
               children: [
+                const SizedBox(height: CustomTheme.spaceVertical),
                 ...groupsFS.map((GroupFS group) {
                   return GroupCard(group: group);
                 }),
@@ -51,6 +52,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
                     child: const Text("Create new group"),
                   ),
                 ),
+                const SizedBox(height: CustomTheme.spaceVertical),
               ].toList(),
             );
           },
