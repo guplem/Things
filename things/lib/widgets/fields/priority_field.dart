@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/widgets/priority_slider.dart';
 import 'package:things/widgets/selectors/priority_selector.dart';
 import 'package:things/widgets/title_of_card.dart';
 
@@ -19,7 +20,7 @@ class PriorityField extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const TitleOfCard(title: "Priority"),
-            PrioritySelector(initialValue: initialValue, onUpdate: (val) => onUpdate(val)),
+            PrioritySlider(initialValue: initialValue, onUpdate: (val) => onUpdate(val)),
           ],
         ),
       ),

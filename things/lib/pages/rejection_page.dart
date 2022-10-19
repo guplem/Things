@@ -13,6 +13,7 @@ import 'package:things/poy/widgets/full_screen_glass_morphism_dialog.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/widgets/fields/dependencies_field.dart';
 import 'package:things/widgets/rejection_reason_card.dart';
+import 'package:things/widgets/selectors/priority_selector.dart';
 import 'package:things/widgets/selectors/users_selector.dart';
 import 'package:things/widgets/title_section.dart';
 
@@ -186,7 +187,6 @@ class _RejectionPageState extends State<RejectionPage> {
       case Reason.LackOfTime:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case. THE COMMENTED CODE SHOULD WORK with minimum modifications
         // todo: Move most of the (originally commented) code to the ThingFS and/or UserFS classes
-        confirmRejection(reason, newThing: widget.thing);
         // Navigator.of(context).push(
         //   FullScreenGlassMorphismDialog(
         //     child: DurationPickerCustom(
@@ -229,8 +229,19 @@ class _RejectionPageState extends State<RejectionPage> {
         confirmRejection(reason, newThing: widget.thing);
         break;
       case Reason.Priority:
-        // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        confirmRejection(reason, newThing: widget.thing);
+        Navigator.of(context).push(FullScreenGlassMorphismDialog(
+          child: CenterColumnDynamicPadding(
+            elevation: 1,
+            child: PrioritySelector(
+              initialValue: widget.thing.priority,
+              onSave: (value) async {
+                ThingFS newThing = await ThingFS.save(thing: widget.thing.copyWith(priority: value));
+                confirmRejection(reason, newThing: newThing);
+                if (mounted) FlutterShortcuts.pop(context);
+              },
+            ),
+          ),
+        ));
         break;
       case Reason.Delete:
         FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the Thing "${widget.thing.name}"?', actions: {
@@ -264,9 +275,9 @@ class _RejectionPageState extends State<RejectionPage> {
 
     if (reason != Reason.Delete) {
       // If not, the thing will be saved after deleting it. The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime)
-      ThingFS.rejectThing(thing: newThing);
+      ThingFS.rejectThingFuture(thing: newThing);
     }
     UserFS.removeActiveThingLoggedUser(context: context);
-    FlutterShortcuts.pop(context);
+    if (mounted) FlutterShortcuts.pop(context);
   }
 }
