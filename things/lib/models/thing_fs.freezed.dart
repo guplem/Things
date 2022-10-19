@@ -202,7 +202,7 @@ class _$_ThingFS with DiagnosticableTreeMixin implements _ThingFS {
       this.name,
       this.description,
       this.completionDate,
-      this.priority = 1,
+      this.priority = 0.5,
       this.lastRejection,
       this.durationMin = const Duration(minutes: 0),
       this.durationMax = const Duration(minutes: 5)});

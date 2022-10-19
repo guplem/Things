@@ -14,7 +14,7 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
       completionDate: json['completionDate'] == null
           ? null
           : DateTime.parse(json['completionDate'] as String),
-      priority: (json['priority'] as num?)?.toDouble() ?? 1,
+      priority: (json['priority'] as num?)?.toDouble() ?? 0.5,
       lastRejection: json['lastRejection'] == null
           ? null
           : DateTime.parse(json['lastRejection'] as String),
