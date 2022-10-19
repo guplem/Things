@@ -49,20 +49,17 @@ class ThingFS with _$ThingFS {
         );
   }
 
-  static Future<ThingFS> save({required ThingFS thing, String? groupId}) async {
-    if (groupId == null && thing.groupId == null) {
-      throw Exception("groupId is null and thing.group is null. One of them must be not null.");
-    }
+  static Future<ThingFS> save({required ThingFS thing}) async {
     ThingFS? retVal;
     if (thing.id == null) {
       // If it is a new thing
-      await ThingFS._collection(groupId: groupId ?? thing.groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
+      await ThingFS._collection(groupId: thing.groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
         await value.get().then((value) => retVal = value.data());
         print("Thing Added: ${retVal?.toJson()}");
       });
     } else {
       // If it is an already existing thing
-      await ThingFS._collection(groupId: groupId ?? thing.groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
+      await ThingFS._collection(groupId: thing.groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
         retVal = thing;
         print("Thing Set: ${retVal?.toJson()}");
       });
@@ -120,8 +117,8 @@ class ThingFS with _$ThingFS {
     return things;
   }
 
-  static void rejectThing({required ThingFS thing}) async {
-    await ThingFS.save(thing: thing.copyWith(lastRejection: DateTime.now()));
+  static Future<ThingFS> rejectThingFuture({required ThingFS thing}) async {
+    return await ThingFS.save(thing: thing.copyWith(lastRejection: DateTime.now()));
     // await _collection(groupId: thing.groupId).doc(thing.id).update({"lastRejection": DateTime.now()});
   }
 

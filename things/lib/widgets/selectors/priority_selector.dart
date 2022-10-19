@@ -1,31 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/widgets/priority_slider.dart';
+import 'package:things/widgets/title_of_card.dart';
 
 class PrioritySelector extends StatefulWidget {
   double initialValue;
-  Function(double newValue) onUpdate;
+  Function(double newValue) onSave;
 
-  PrioritySelector({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
+  PrioritySelector({Key? key, required this.initialValue, required this.onSave}) : super(key: key);
 
   @override
   State<PrioritySelector> createState() => _PrioritySelectorState();
 }
 
 class _PrioritySelectorState extends State<PrioritySelector> {
-  late double priority;
-
-  get labelOfCurrentPriority {
-    if (priority < 1 / 3) {
-      return "If possible";
-    } else if (priority <= 1 - 1 / 3) {
-      return "It must be done";
-    } else {
-      return "As soon as possible";
-    }
-  }
+  late double selectedPriority;
 
   @override
   void initState() {
-    priority = widget.initialValue;
+    selectedPriority = widget.initialValue;
     super.initState();
   }
 
@@ -33,22 +26,17 @@ class _PrioritySelectorState extends State<PrioritySelector> {
   Widget build(BuildContext context) {
     return Card(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // const SectionTitle("Priority"),
-          Slider(
-            value: priority,
-            onChanged: (double value) {
-              setState(() {
-                priority = value;
-                widget.onUpdate(value);
-              });
-            },
-            label: labelOfCurrentPriority,
-            min: 0.0,
-            max: 1.0,
-            divisions: 2,
-          ),
+          const TitleOfCard(title: "Set a priority for the Thing"),
+          PrioritySlider(initialValue: widget.initialValue, onUpdate: (newValue) => setState(() => selectedPriority = newValue)),
+          const SizedBox(height: CustomTheme.spaceVertical * 2),
+          ElevatedButton(
+              child: const Text("Save"),
+              onPressed: () {
+                widget.onSave(selectedPriority);
+              }),
         ],
       ),
     );
