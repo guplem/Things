@@ -8,6 +8,7 @@ import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/widgets/fields/dependencies_field.dart';
+import 'package:things/widgets/fields/priority_field.dart';
 import 'package:things/widgets/fields/text_form_field_custom.dart';
 
 class ThingDetailsPage extends StatefulWidget {
@@ -29,7 +30,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   final _descriptionController = TextEditingController();
   late List<DependencyFS> requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   late List<DependencyFS> dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
-  // late double priority;
+  late double priority;
+
   // late Duration durationMin, durationMax;
 
   @override
@@ -43,9 +45,9 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     _nameController.text = thing.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _descriptionController.text = thing.description ?? "";
-    // priority = originalThing.priority;
-    // durationMin = originalThing.durationMin;
-    // durationMax = originalThing.durationMax;
+    priority = thing.priority;
+    // durationMin = thing.durationMin;
+    // durationMax = thing.durationMax;
 
     super.initState();
   }
@@ -88,26 +90,22 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
             const SizedBox(height: CustomTheme.spaceVertical),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
             const SizedBox(height: CustomTheme.spaceVertical),
-            DependenciesField(
-              fieldManages: DependencyManagement.required,
-              originalThing: thing,
-              originalDependencies: requiredDependencies,
-              onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
-            ),
+            PriorityField(initialValue: thing.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
             const SizedBox(height: CustomTheme.spaceVertical),
             DependenciesField(
-              fieldManages: DependencyManagement.dependents,
-              originalThing: thing,
-              originalDependencies: dependentDependencies,
-              onUpdate: (newValue) => setState(() => dependentDependencies = newValue),
-            ),
+                fieldManages: DependencyManagement.required, originalThing: thing, originalDependencies: requiredDependencies, onUpdate: (newValue) => setState(() => requiredDependencies = newValue)),
+            const SizedBox(height: CustomTheme.spaceVertical),
+            DependenciesField(
+                fieldManages: DependencyManagement.dependents,
+                originalThing: thing,
+                originalDependencies: dependentDependencies,
+                onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
             const SizedBox(height: CustomTheme.spaceVertical),
             Visibility(
-              visible: isThingValidated(),
-              child: Align(
-                child: ElevatedButton(onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)), child: const Text("Save thing")),
-              ),
-            )
+                visible: isThingValidated(),
+                child: Align(
+                  child: ElevatedButton(onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)), child: const Text("Save thing")),
+                ))
             // const SizedBox(height: CustomTheme.standardSeparation / 2),
             // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
             // const SizedBox(height: CustomTheme.standardSeparation / 2),
@@ -138,7 +136,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     ThingFS newThing = thing.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
-      // priority: priority,
+      priority: priority,
       // durationMin: durationMin,
       // durationMax: durationMax,
     );
