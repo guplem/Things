@@ -28,7 +28,7 @@ class ThingFS with _$ThingFS {
     String? name,
     String? description,
     DateTime? completionDate,
-    @Default(1) double priority,
+    @Default(0.5) double priority,
     DateTime? lastRejection,
     @Default(Duration(minutes: 0)) Duration durationMin,
     @Default(Duration(minutes: 5)) Duration durationMax,
