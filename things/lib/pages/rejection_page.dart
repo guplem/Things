@@ -72,13 +72,13 @@ class _RejectionPageState extends State<RejectionPage> {
                 const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
                 RejectionReasonCard(
                     onButtonPressed: () => rejectWithReason(Reason.LackOfTime),
-                    explanation: "Set a minimum free time requirement for this Thing and set the time for the current session below it",
-                    title: "There is not enough time right now",
+                    explanation: "Select the available time that you have right now and set a minimum free time requirement for this Thing above it",
+                    title: "Not enough time",
                     image: Image.asset("assets/images/hourglass.png")),
                 RejectionReasonCard(
                     onButtonPressed: () => rejectWithReason(Reason.Schedule),
-                    explanation: "Set a schedule for this Thing",
-                    title: "Right now is not the proper time",
+                    explanation: "Set a schedule for this Thing (start date, repetitions, etc.)",
+                    title: "Can't be done right now",
                     image: Image.asset("assets/images/schedule.png")),
                 const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
               ]),
@@ -88,7 +88,7 @@ class _RejectionPageState extends State<RejectionPage> {
                 RejectionReasonCard(
                     onButtonPressed: () => rejectWithReason(Reason.Priority),
                     explanation: "Set the priority level for this Thing",
-                    title: "The Thing is not as high a priority",
+                    title: "Not a priority",
                     image: Image.asset("assets/images/bring.png")),
                 RejectionReasonCard(
                     onButtonPressed: () => rejectWithReason(Reason.Delete),
@@ -199,8 +199,8 @@ class _RejectionPageState extends State<RejectionPage> {
             child: CenterColumnDynamicPadding(
               elevation: 1,
               child: DurationSelector(
-                // title: "How much time do you have?",
-                initialMinDuration: const Duration(minutes: 0),
+                title: "How much time do you have?",
+                initialMinDuration: null,
                 initialMaxDuration:
                 userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationPicker.maxDurations[DurationPicker.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
                 // onCancel: () => FlutterShortcuts.pop(context),
