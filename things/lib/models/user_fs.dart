@@ -35,6 +35,8 @@ class UserFS with _$UserFS {
     @Default(3) int materialVersion,
     @Default(true) bool useLightMode,
     @Default(0xFF009688) /*teal*/ int colorSelected,
+    DateTime? sessionStart, // UTC
+    Duration? sessionDuration
   }) = _UserFS;
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
@@ -112,6 +114,21 @@ class UserFS with _$UserFS {
 
   static Future<List<UserFS>> membersOfGroupFuture({required String groupId}) async {
     return await usersFuture(userIDs: (await GroupFS.groupFuture(groupId: groupId)).data()!.members);
+  }
+
+  static void setLoggedUserDuration({required Duration newSessionDuration, context}) {
+    UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
+    newUser = newUser.copyWith(
+      sessionDuration: newSessionDuration,
+      sessionStart: DateTime.now().toUtc(),
+    );
+    saveLoggedUser(newUser);
+  }
+
+  static Duration getRemainingSessionTime({required UserFS user}) {
+    if (user.sessionDuration == null) return Duration.zero;
+    Duration remainingSessionTime = user.sessionDuration! - DateTime.now().difference(user.sessionStart!);
+    return remainingSessionTime.isNegative ? Duration.zero : remainingSessionTime;
   }
 
 }

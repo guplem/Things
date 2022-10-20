@@ -27,7 +27,7 @@ class ThingFS with _$ThingFS {
     required String groupId, // Not stored in database, only for use in the front-end
     String? name,
     String? description,
-    DateTime? completionDate,
+    DateTime? completionDate, // UTC
     @Default(0.5) double priority,
     DateTime? lastRejection,
     @Default(Duration(minutes: 0)) Duration durationMin,

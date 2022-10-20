@@ -3,11 +3,11 @@ import 'package:provider/provider.dart';
 import 'package:things/providers/logged_user_provider.dart';
 
 class SwitchButton extends StatefulWidget {
-  bool startSelected;
+  bool selected;
   Widget child;
   Function(bool) onUpdate;
 
-  SwitchButton({Key? key, required this.startSelected, required this.child, required this.onUpdate}) : super(key: key);
+  SwitchButton({Key? key, required this.selected, required this.child, required this.onUpdate}) : super(key: key);
 
   @override
   State<SwitchButton> createState() => _SwitchButtonState();
@@ -16,14 +16,14 @@ class SwitchButton extends StatefulWidget {
 class _SwitchButtonState extends State<SwitchButton> {
   @override
   void initState() {
-    widget.startSelected;
+    widget.selected;
     // print ("Start selected? $widget.startSelected");
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.startSelected) {
+    if (widget.selected) {
       // TODO: This style of button should be kept and standaried in the "poy" widgets. The widget must be named "FilledButton"
       return ElevatedButton(
         onPressed: switchState,
@@ -42,12 +42,12 @@ class _SwitchButtonState extends State<SwitchButton> {
   }
 
   switchState() {
-    setButtonState(!widget.startSelected);
+    setButtonState(!widget.selected);
   }
 
   setButtonState(bool bool) {
     setState(() {
-      widget.startSelected = bool;
+      widget.selected = bool;
       if (widget.onUpdate != null) {
         // print ("Updating switch button!");
         widget.onUpdate(bool);

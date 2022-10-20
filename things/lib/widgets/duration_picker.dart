@@ -6,6 +6,9 @@ import 'package:things/widgets/title_of_card.dart';
 class DurationPicker extends StatefulWidget {
   static int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
 
+  static List<int> minDurations = [0, 5, 30, 90];
+  static List<int> maxDurations = [5, 30, 90, minutesInADay];
+
   Duration initialValueMin, initialValueMax;
   Function(Duration minDuration, Duration maxDuration) onUpdate;
 
@@ -38,17 +41,17 @@ class _DurationPickerState extends State<DurationPicker> {
             SwitchButton(
                 child: const Text("< 5 min."),
                 onUpdate: (value) => setNewDuration(
-                      min: 0,
-                      max: 5,
+                      min: DurationPicker.minDurations[0], // 0
+                      max: DurationPicker.maxDurations[0], // 5
                     ),
-                startSelected: isInBetween(0, 5)),
+                selected: isInBetween(DurationPicker.minDurations[0], DurationPicker.maxDurations[0])),
             SwitchButton(
                 child: const Text("< 30 min."),
                 onUpdate: (value) => setNewDuration(
-                      min: 5,
-                      max: 30,
+                      min: DurationPicker.minDurations[1], // 5
+                      max: DurationPicker.maxDurations[1], // 30
                     ),
-                startSelected: isInBetween(5, 30)),
+                selected: isInBetween(DurationPicker.minDurations[1], DurationPicker.maxDurations[1])),
           ],
         ),
         const SizedBox(height: CustomTheme.spaceVertical),
@@ -58,17 +61,17 @@ class _DurationPickerState extends State<DurationPicker> {
             SwitchButton(
                 child: const Text("< 1:30 hrs."),
                 onUpdate: (value) => setNewDuration(
-                      min: 30,
-                      max: 90,
+                      min: DurationPicker.minDurations[2], // 30
+                      max: DurationPicker.maxDurations[2], // 90
                     ),
-                startSelected: isInBetween(30, 90)),
+                selected: isInBetween(DurationPicker.minDurations[2], DurationPicker.maxDurations[2])),
             SwitchButton(
                 child: const Text("> 1:30hrs."),
                 onUpdate: (value) => setNewDuration(
-                      min: 90,
-                      max: DurationPicker.minutesInADay,
+                      min: DurationPicker.minDurations[3], // 90
+                      max: DurationPicker.maxDurations[3], // MAX
                     ),
-                startSelected: isInBetween(90, DurationPicker.minutesInADay)),
+                selected: isInBetween(DurationPicker.minDurations[3], DurationPicker.maxDurations[3])),
           ],
         )
       ],

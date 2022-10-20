@@ -32,6 +32,8 @@ mixin _$UserFS {
   int get materialVersion => throw _privateConstructorUsedError;
   bool get useLightMode => throw _privateConstructorUsedError;
   int get colorSelected => throw _privateConstructorUsedError;
+  DateTime? get sessionStart => throw _privateConstructorUsedError;
+  Duration? get sessionDuration => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -52,7 +54,9 @@ abstract class $UserFSCopyWith<$Res> {
       String? photoURL,
       int materialVersion,
       bool useLightMode,
-      int colorSelected});
+      int colorSelected,
+      DateTime? sessionStart,
+      Duration? sessionDuration});
 }
 
 /// @nodoc
@@ -75,6 +79,8 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
     Object? materialVersion = freezed,
     Object? useLightMode = freezed,
     Object? colorSelected = freezed,
+    Object? sessionStart = freezed,
+    Object? sessionDuration = freezed,
   }) {
     return _then(_value.copyWith(
       id: id == freezed
@@ -117,6 +123,14 @@ class _$UserFSCopyWithImpl<$Res> implements $UserFSCopyWith<$Res> {
           ? _value.colorSelected
           : colorSelected // ignore: cast_nullable_to_non_nullable
               as int,
+      sessionStart: sessionStart == freezed
+          ? _value.sessionStart
+          : sessionStart // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      sessionDuration: sessionDuration == freezed
+          ? _value.sessionDuration
+          : sessionDuration // ignore: cast_nullable_to_non_nullable
+              as Duration?,
     ));
   }
 }
@@ -136,7 +150,9 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
       String? photoURL,
       int materialVersion,
       bool useLightMode,
-      int colorSelected});
+      int colorSelected,
+      DateTime? sessionStart,
+      Duration? sessionDuration});
 }
 
 /// @nodoc
@@ -160,6 +176,8 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
     Object? materialVersion = freezed,
     Object? useLightMode = freezed,
     Object? colorSelected = freezed,
+    Object? sessionStart = freezed,
+    Object? sessionDuration = freezed,
   }) {
     return _then(_$_UserFS(
       id: id == freezed
@@ -202,6 +220,14 @@ class __$$_UserFSCopyWithImpl<$Res> extends _$UserFSCopyWithImpl<$Res>
           ? _value.colorSelected
           : colorSelected // ignore: cast_nullable_to_non_nullable
               as int,
+      sessionStart: sessionStart == freezed
+          ? _value.sessionStart
+          : sessionStart // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      sessionDuration: sessionDuration == freezed
+          ? _value.sessionDuration
+          : sessionDuration // ignore: cast_nullable_to_non_nullable
+              as Duration?,
     ));
   }
 }
@@ -219,7 +245,9 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
       this.photoURL,
       this.materialVersion = 3,
       this.useLightMode = true,
-      this.colorSelected = 0xFF009688});
+      this.colorSelected = 0xFF009688,
+      this.sessionStart,
+      this.sessionDuration});
 
   factory _$_UserFS.fromJson(Map<String, dynamic> json) =>
       _$$_UserFSFromJson(json);
@@ -249,10 +277,14 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
   @override
   @JsonKey()
   final int colorSelected;
+  @override
+  final DateTime? sessionStart;
+  @override
+  final Duration? sessionDuration;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'UserFS(id: $id, selectedGroup: $selectedGroup, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected)';
+    return 'UserFS(id: $id, selectedGroup: $selectedGroup, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, sessionDuration: $sessionDuration)';
   }
 
   @override
@@ -269,7 +301,9 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
       ..add(DiagnosticsProperty('photoURL', photoURL))
       ..add(DiagnosticsProperty('materialVersion', materialVersion))
       ..add(DiagnosticsProperty('useLightMode', useLightMode))
-      ..add(DiagnosticsProperty('colorSelected', colorSelected));
+      ..add(DiagnosticsProperty('colorSelected', colorSelected))
+      ..add(DiagnosticsProperty('sessionStart', sessionStart))
+      ..add(DiagnosticsProperty('sessionDuration', sessionDuration));
   }
 
   @override
@@ -293,7 +327,11 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
             const DeepCollectionEquality()
                 .equals(other.useLightMode, useLightMode) &&
             const DeepCollectionEquality()
-                .equals(other.colorSelected, colorSelected));
+                .equals(other.colorSelected, colorSelected) &&
+            const DeepCollectionEquality()
+                .equals(other.sessionStart, sessionStart) &&
+            const DeepCollectionEquality()
+                .equals(other.sessionDuration, sessionDuration));
   }
 
   @JsonKey(ignore: true)
@@ -309,7 +347,9 @@ class _$_UserFS with DiagnosticableTreeMixin implements _UserFS {
       const DeepCollectionEquality().hash(photoURL),
       const DeepCollectionEquality().hash(materialVersion),
       const DeepCollectionEquality().hash(useLightMode),
-      const DeepCollectionEquality().hash(colorSelected));
+      const DeepCollectionEquality().hash(colorSelected),
+      const DeepCollectionEquality().hash(sessionStart),
+      const DeepCollectionEquality().hash(sessionDuration));
 
   @JsonKey(ignore: true)
   @override
@@ -335,7 +375,9 @@ abstract class _UserFS implements UserFS {
       final String? photoURL,
       final int materialVersion,
       final bool useLightMode,
-      final int colorSelected}) = _$_UserFS;
+      final int colorSelected,
+      final DateTime? sessionStart,
+      final Duration? sessionDuration}) = _$_UserFS;
 
   factory _UserFS.fromJson(Map<String, dynamic> json) = _$_UserFS.fromJson;
 
@@ -359,6 +401,10 @@ abstract class _UserFS implements UserFS {
   bool get useLightMode;
   @override
   int get colorSelected;
+  @override
+  DateTime? get sessionStart;
+  @override
+  Duration? get sessionDuration;
   @override
   @JsonKey(ignore: true)
   _$$_UserFSCopyWith<_$_UserFS> get copyWith =>
