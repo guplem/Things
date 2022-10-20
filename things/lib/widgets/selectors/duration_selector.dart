@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/theme/custom_theme.dart';
 import 'package:things/widgets/duration_picker.dart';
+import 'package:things/widgets/title_of_card.dart';
 
 class DurationSelector extends StatefulWidget {
-  Duration initialMinDuration, initialMaxDuration;
+  Duration? initialMinDuration;
+  Duration initialMaxDuration;
   Function(Duration newMin, Duration newMax) onSave;
+  String title;
 
   // TODO: Not in use(?) Delete(?)
-  DurationSelector({Key? key, required this.initialMinDuration, required this.initialMaxDuration, required this.onSave}) : super(key: key);
+  DurationSelector({Key? key, required this.initialMinDuration, required this.initialMaxDuration, required this.onSave, required this.title}) : super(key: key);
 
   @override
   State<DurationSelector> createState() => _DurationSelectorState();
@@ -19,7 +22,7 @@ class _DurationSelectorState extends State<DurationSelector> {
 
   @override
   void initState() {
-    durationMin = widget.initialMinDuration;
+    durationMin = widget.initialMinDuration ?? widget.initialMaxDuration - const Duration(minutes: 1);
     durationMax = widget.initialMaxDuration;
     super.initState();
   }
@@ -34,6 +37,7 @@ class _DurationSelectorState extends State<DurationSelector> {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
+            Row(children: [TitleOfCard(title: widget.title), const Spacer()]),
             DurationPicker(
               initialValueMax: durationMax,
               initialValueMin: durationMin,
