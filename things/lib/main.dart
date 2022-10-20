@@ -18,9 +18,11 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await FirebaseFirestore.instance.enablePersistence(); //https://firebase.flutter.dev/docs/firestore/usage/#access-data-offline
   FirebaseFirestore.instance.settings = const Settings(
-      cacheSizeBytes:
-          Settings.CACHE_SIZE_UNLIMITED); // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
+    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+    persistenceEnabled: true,
+  ); // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
   FlutterFireUIAuth.configureProviders([
     const EmailProviderConfiguration(),
     const GoogleProviderConfiguration(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
@@ -95,7 +97,6 @@ class _AuthGateState extends State<AuthGate> {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(
@@ -120,7 +121,7 @@ class _AuthGateState extends State<AuthGate> {
             },
             footerBuilder: (context, _) {
               return Padding(
-                padding: const EdgeInsets.only(top: CustomTheme.spaceVertical*2),
+                padding: const EdgeInsets.only(top: CustomTheme.spaceVertical * 2),
                 child: RichText(
                   text: TextSpan(text: 'By signing in, you agree to our ', style: Theme.of(context).textTheme.bodyMedium, children: [
                     TextSpan(
@@ -136,12 +137,12 @@ class _AuthGateState extends State<AuthGate> {
             //Displayed only on vertical screens
             headerBuilder: (context, constraints, _) {
               return const Padding(
-                padding: EdgeInsets.all(CustomTheme.spaceSquared*1.65),
+                padding: EdgeInsets.all(CustomTheme.spaceSquared * 1.65),
                 child: AspectRatio(
                   aspectRatio: 1,
                   // child: ClipRRect(
-                    // borderRadius: BorderRadius.circular(100),
-                    child: Image(image: AssetImage('assets/images/GuillemPoyPersonalLogo.png')),
+                  // borderRadius: BorderRadius.circular(100),
+                  child: Image(image: AssetImage('assets/images/GuillemPoyPersonalLogo.png')),
                   // ),
                 ),
               );
@@ -150,14 +151,14 @@ class _AuthGateState extends State<AuthGate> {
             //Displayed only on horizontal screens
             sideBuilder: (context, constraints) {
               return Padding(
-                padding: const EdgeInsets.all(CustomTheme.spaceSquared*1.65),
+                padding: const EdgeInsets.all(CustomTheme.spaceSquared * 1.65),
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: Padding(
                     padding: EdgeInsets.all((MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 7),
                     // child: ClipRRect(
-                      // borderRadius: BorderRadius.circular(100),
-                      child: Image.asset('assets/images/GuillemPoyPersonalLogo.png'),
+                    // borderRadius: BorderRadius.circular(100),
+                    child: Image.asset('assets/images/GuillemPoyPersonalLogo.png'),
                     // ),
                   ),
                 ),
