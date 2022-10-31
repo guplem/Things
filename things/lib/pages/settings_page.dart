@@ -58,7 +58,7 @@ class _SettingsPageState extends State<SettingsPage> {
             style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),
           ),
         ),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [ // spaceBetween would follow better the aesthetics of the page but I didn't like it as much
           Tooltip(
             message: "Toggle brightness",
             child: TextButton.icon(
@@ -125,7 +125,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const Padding(
           padding: EdgeInsets.only(left: CustomTheme.spaceHorizontal*0.4),
-          child: Text("0.2.8b"),
+          child: Text("0.2.8c"),
         ), // VERSION
         const SizedBox(height: 20),
       ],
