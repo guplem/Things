@@ -58,7 +58,7 @@ class _SettingsPageState extends State<SettingsPage> {
             style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),
           ),
         ),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Tooltip(
             message: "Toggle brightness",
             child: TextButton.icon(
