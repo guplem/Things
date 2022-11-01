@@ -125,7 +125,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const Padding(
           padding: EdgeInsets.only(left: CustomTheme.spaceHorizontal*0.4),
-          child: Text("0.3.0"),
+          child: Text("0.3.0"), // TODO: https://stackoverflow.com/a/73882989/7927429
         ), // VERSION
         const SizedBox(height: 20),
       ],
