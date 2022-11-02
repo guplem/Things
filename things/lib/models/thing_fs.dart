@@ -53,7 +53,6 @@ class ThingFS with _$ThingFS {
         );
   }
 
-  // TODO: In offline mode, the given "thing" in the parameters should be returned instead of the saved one (only if the thing.id is not null, otherwise null should be returned)
   static Future<ThingFS?> save({required ThingFS thing, required BuildContext context}) async {
     print("save");
     final bool isConnected = Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected;
@@ -91,9 +90,9 @@ class ThingFS with _$ThingFS {
     return retVal;
   }
 
-  static Future<void> delete({required ThingFS thing}) async {
-    await ThingFS._collection(groupId: thing.groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
-    print("Thing deleted: ${thing.toJson()}");
+  static void delete({required ThingFS thing, required BuildContext context}) {
+    ThingFS._collection(groupId: thing.groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
+    print("Sent command to delete thing: ${thing.toJson()}");
   }
 
   static Query<ThingFS> _thingsInGroupQuery({required String groupId}) => _collection(groupId: groupId);
