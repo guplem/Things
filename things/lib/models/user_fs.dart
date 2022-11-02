@@ -1,10 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/poy/extensions/document_reference_extensions.dart';
 import 'package:things/poy/extensions/query_extensions.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
+import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/providers/internet_connectivity_provider.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/models/thing_fs.dart';
 
@@ -24,20 +27,19 @@ part 'user_fs.g.dart';
 
 @freezed
 class UserFS with _$UserFS {
-  const factory UserFS({
-    String? id,
-    String? selectedGroup,
-    String? activeThing, // ID of the active thing
-    String? activeThingGroup, // ID of the group of the active thing
-    String? displayName,
-    String? email,
-    String? photoURL,
-    @Default(3) int materialVersion,
-    @Default(true) bool useLightMode,
-    @Default(0xFF009688) /*teal*/ int colorSelected,
-    DateTime? sessionStart, // UTC
-    Duration? sessionDuration
-  }) = _UserFS;
+  const factory UserFS(
+      {String? id,
+      String? selectedGroup,
+      String? activeThing, // ID of the active thing
+      String? activeThingGroup, // ID of the group of the active thing
+      String? displayName,
+      String? email,
+      String? photoURL,
+      @Default(3) int materialVersion,
+      @Default(true) bool useLightMode,
+      @Default(0xFF009688) /*teal*/ int colorSelected,
+      DateTime? sessionStart, // UTC
+      Duration? sessionDuration}) = _UserFS;
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
 
@@ -50,13 +52,14 @@ class UserFS with _$UserFS {
         },
       );
 
-  ////////////////////////////// TODO
-  static Future<UserFS> saveLoggedUser(UserFS userFS) async {
-    await _collection
-        .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
-        .set(userFS)
-        .then((value) => print("User set: ${userFS.toJson()}"))
-        .catchError((error) => print("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
+  static Future<UserFS> saveLoggedUser(UserFS userFS, {required BuildContext context}) async {
+    FlutterShortcuts.awaitIf(Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected, () {
+      _collection
+          .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
+          .set(userFS)
+          .then((value) => print("User set: ${userFS.toJson()}"))
+          .catchError((error) => print("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
+    });
     return userFS.copyWith(id: FirebaseAuth.instance.currentUser!.uid);
   }
 
@@ -131,5 +134,4 @@ class UserFS with _$UserFS {
     Duration remainingSessionTime = user.sessionDuration! - DateTime.now().difference(user.sessionStart!);
     return remainingSessionTime.isNegative ? Duration.zero : remainingSessionTime;
   }
-
 }
