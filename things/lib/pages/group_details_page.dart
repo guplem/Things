@@ -134,7 +134,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
       members: membersUpdated,
     );
-    GroupFS? savedGroup = await GroupFS.save(group: newGroup);
+    GroupFS? savedGroup = await GroupFS.save(group: newGroup, context: context);
     return savedGroup;
   }
 
