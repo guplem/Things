@@ -241,7 +241,7 @@ class _RejectionPageState extends State<RejectionPage> {
       case Reason.Delete:
         FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the Thing "${widget.thing.name}"?', actions: {
           "Cancel": null,
-          "Ok": () async {
+          "Ok": () {
             ThingFS.delete(thing: widget.thing);
             confirmRejection(reason, newThing: widget.thing);
           }

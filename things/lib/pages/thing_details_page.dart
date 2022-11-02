@@ -67,10 +67,10 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
           if (!isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != thing.id)
             IconButton(
               icon: const Icon(Icons.delete_rounded),
-              onPressed: () => ThingFS.delete(thing: widget.thingOriginal!).then(
-                // TODO: This and many other actions shouldn't have to wait for the database response to pop de page or continuing with the flow
-                (_) => FlutterShortcuts.pop(context),
-              ),
+              onPressed: () {
+                ThingFS.delete(thing: widget.thingOriginal!);
+                FlutterShortcuts.pop(context);
+              },
             ),
         ],
       ),

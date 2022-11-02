@@ -90,7 +90,7 @@ class ThingFS with _$ThingFS {
     return retVal;
   }
 
-  static void delete({required ThingFS thing, required BuildContext context}) {
+  static void delete({required ThingFS thing}) {
     ThingFS._collection(groupId: thing.groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
     print("Sent command to delete thing: ${thing.toJson()}");
   }

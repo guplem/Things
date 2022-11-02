@@ -50,6 +50,7 @@ class UserFS with _$UserFS {
         },
       );
 
+  ////////////////////////////// TODO
   static Future<UserFS> saveLoggedUser(UserFS userFS) async {
     await _collection
         .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
