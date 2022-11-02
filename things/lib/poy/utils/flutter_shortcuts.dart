@@ -127,7 +127,7 @@ class FlutterShortcuts {
   //   // }
   // }
 
-    static awaitIf(bool condition, Function() function) async {
+  static awaitIf(bool condition, Function() function) async {
     if (condition) {
       return await function();
     }

@@ -111,7 +111,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                           onPressed: user.selectedGroup == originalGroup.id
                               ? null
                               : () {
-                                  UserFS.saveLoggedUser(user.copyWith(selectedGroup: originalGroup.id)).then((value) {
+                                  UserFS.saveLoggedUser(user.copyWith(selectedGroup: originalGroup.id), context: context).then((value) {
                                     setState(() => user = value);
                                   });
                                 },

@@ -58,7 +58,7 @@ class _GroupCardState extends State<GroupCard> {
               value: widget.group.id!,
               groupValue: Provider.of<LoggedUserProvider>(context).user.selectedGroup,
               onChanged: (String? value) {
-                UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(selectedGroup: widget.group.id)).then((value) {});
+                UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(selectedGroup: widget.group.id), context: context).then((value) {});
               },
             ),
           ],
