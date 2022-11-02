@@ -1,15 +1,19 @@
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/widgets.dart';
 
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:provider/provider.dart';
 import 'package:things/models/group_fs.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/extensions/document_reference_extensions.dart';
 import 'package:things/poy/extensions/query_extensions.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
+import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/providers/internet_connectivity_provider.dart';
 
 // MANDATORY PARTS (rename each line for each model)
 part 'thing_fs.freezed.dart';
@@ -49,25 +53,42 @@ class ThingFS with _$ThingFS {
         );
   }
 
-  static Future<ThingFS> save({required ThingFS thing}) async {
-    ThingFS? retVal;
+  // TODO: In offline mode, the given "thing" in the parameters should be returned instead of the saved one (only if the thing.id is not null, otherwise null should be returned)
+  static Future<ThingFS?> save({required ThingFS thing, required BuildContext context}) async {
+    print("save");
+    final bool isConnected = Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected;
+    print("isConnected? $isConnected");
+    ThingFS? retVal = thing.id == null ? null : thing;
     if (thing.id == null) {
+      print("New thing");
+
       // If it is a new thing
-      await ThingFS._collection(groupId: thing.groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
-        await value.get().then((value) => retVal = value.data());
-        print("Thing Added: ${retVal?.toJson()}");
-      });
+      await FlutterShortcuts.awaitIf(
+          isConnected,
+          () => {
+                ThingFS._collection(groupId: thing.groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
+                  await value.get().then((value) => retVal = value.data());
+                  print("Thing Added: ${retVal?.toJson()}");
+                })
+              });
     } else {
+      print("Already existing thing");
+
       // If it is an already existing thing
-      await ThingFS._collection(groupId: thing.groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
-        retVal = thing;
-        print("Thing Set: ${retVal?.toJson()}");
-      });
+      await FlutterShortcuts.awaitIf(
+          isConnected,
+          () => {
+                ThingFS._collection(groupId: thing.groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
+                  retVal = thing;
+                  print("Thing Set: ${retVal?.toJson()}");
+                })
+              });
     }
-    if (retVal == null) {
-      throw Exception("Failed to save thing");
-    }
-    return retVal!;
+    // if (retVal == null) {
+    //   throw Exception("Failed to save thing");
+    // }
+    print("save end");
+    return retVal;
   }
 
   static Future<void> delete({required ThingFS thing}) async {
@@ -117,9 +138,11 @@ class ThingFS with _$ThingFS {
     return things;
   }
 
-  static Future<ThingFS> rejectThingFuture({required ThingFS thing}) async {
-    return await ThingFS.save(thing: thing.copyWith(lastRejection: DateTime.now()));
+  static Future<ThingFS> rejectThingFuture({required ThingFS thing, required BuildContext context}) async {
+    if (thing.id == null) {
+      print("ERROR: Trying to reject a thing with a null id");
+    }
+    return (await ThingFS.save(thing: thing.copyWith(lastRejection: DateTime.now()), context: context))!;
     // await _collection(groupId: thing.groupId).doc(thing.id).update({"lastRejection": DateTime.now()});
   }
-
 }

@@ -68,6 +68,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
             IconButton(
               icon: const Icon(Icons.delete_rounded),
               onPressed: () => ThingFS.delete(thing: widget.thingOriginal!).then(
+                // TODO: This and many other actions shouldn't have to wait for the database response to pop de page or continuing with the flow
                 (_) => FlutterShortcuts.pop(context),
               ),
             ),
@@ -139,6 +140,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   }
 
   Future<ThingFS?> _saveThing() async {
+    print("_saveThing");
     ThingFS newThing = thing.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
@@ -146,13 +148,17 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       durationMin: durationMin,
       durationMax: durationMax,
     );
-    ThingFS savedThing = await ThingFS.save(thing: newThing);
+    ThingFS? savedThing = await ThingFS.save(thing: newThing, context: context);
 
-    updateDependenciesLocal(savedThing);
+    if (savedThing != null) {
+      // This is "scary" but I think it should work
+      updateDependenciesLocal(savedThing);
+    }
     List<DependencyFS> allDependencies = [...dependentDependencies, ...requiredDependencies];
     DependencyFS.saveMany(dependencies: allDependencies);
     DependencyFS.deleteMany(dependencies: widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList());
 
+    print("_saveThing end");
     return savedThing;
   }
 

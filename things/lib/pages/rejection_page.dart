@@ -10,6 +10,7 @@ import 'package:things/poy/utils/debug.dart';
 import 'package:things/poy/utils/flutter_shortcuts.dart';
 import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/widgets/full_screen_glass_morphism_dialog.dart';
+import 'package:things/providers/internet_connectivity_provider.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/widgets/duration_picker.dart';
 import 'package:things/widgets/rejection_reason_card.dart';
@@ -34,9 +35,7 @@ class RejectionPage extends StatefulWidget {
 class _RejectionPageState extends State<RejectionPage> {
   @override
   Widget build(BuildContext context) {
-    UserFS userData = Provider
-        .of<LoggedUserProvider>(context, listen: false)
-        .user;
+    UserFS userData = Provider.of<LoggedUserProvider>(context, listen: false).user;
 
     return Scaffold(
       appBar: AppBar(
@@ -121,7 +120,7 @@ class _RejectionPageState extends State<RejectionPage> {
   rejectWithReason(Reason reason) async {
     switch (reason) {
       case Reason.Location:
-      // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
+        // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         confirmRejection(reason, newThing: widget.thing);
         break;
       case Reason.Collaborator:
@@ -129,11 +128,7 @@ class _RejectionPageState extends State<RejectionPage> {
           child: CenterColumnDynamicPadding(
             elevation: 1,
             child: UsersSelector(
-              excludedFromSearch: [Provider
-                  .of<LoggedUserProvider>(context, listen: false)
-                  .user
-                  .id ?? ""
-              ],
+              excludedFromSearch: [Provider.of<LoggedUserProvider>(context, listen: false).user.id ?? ""],
               alreadySelectedUsers: await UserFS.membersOfGroupFuture(groupId: widget.thing.groupId),
               onSave: (finalSelectedUsers) {
                 GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
@@ -191,9 +186,7 @@ class _RejectionPageState extends State<RejectionPage> {
         ));
         break;
       case Reason.LackOfTime:
-        Duration userOriginalSessionRemainingTime = UserFS.getRemainingSessionTime(user: Provider
-            .of<LoggedUserProvider>(context, listen: false)
-            .user);
+        Duration userOriginalSessionRemainingTime = UserFS.getRemainingSessionTime(user: Provider.of<LoggedUserProvider>(context, listen: false).user);
         Navigator.of(context).push(
           FullScreenGlassMorphismDialog(
             child: CenterColumnDynamicPadding(
@@ -202,7 +195,7 @@ class _RejectionPageState extends State<RejectionPage> {
                 title: "How much time do you have?",
                 initialMinDuration: null,
                 initialMaxDuration:
-                userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationPicker.maxDurations[DurationPicker.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
+                    userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationPicker.maxDurations[DurationPicker.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
                 // onCancel: () => FlutterShortcuts.pop(context),
                 onSave: (newMin, newMax) async {
                   int thingDuration = 0; // convulated to DurationPicker.maxDuration[thingDuration] and DurationPicker.minDuration[thingDuration]
@@ -215,9 +208,10 @@ class _RejectionPageState extends State<RejectionPage> {
                   }
                   thingDuration = (thingDuration + 1).clamp(0, DurationPicker.maxDurations.length - 1);
                   UserFS.setLoggedUserDuration(newSessionDuration: newMax, context: context);
-                  ThingFS newThing = await ThingFS.save(
-                      thing: widget.thing
-                          .copyWith(durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]), durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration])));
+                  ThingFS newThing = (await ThingFS.save(
+                      thing:
+                          widget.thing.copyWith(durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]), durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration])),
+                      context: context))!;
                   confirmRejection(reason, newThing: newThing);
                 },
               ),
@@ -226,7 +220,7 @@ class _RejectionPageState extends State<RejectionPage> {
         );
         break;
       case Reason.Schedule:
-      // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
+        // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         confirmRejection(reason, newThing: widget.thing);
         break;
       case Reason.Priority:
@@ -236,7 +230,7 @@ class _RejectionPageState extends State<RejectionPage> {
             child: PrioritySelector(
               initialValue: widget.thing.priority,
               onSave: (value) async {
-                ThingFS newThing = await ThingFS.save(thing: widget.thing.copyWith(priority: value));
+                ThingFS newThing = (await ThingFS.save(thing: widget.thing.copyWith(priority: value), context: context))!;
                 confirmRejection(reason, newThing: newThing);
                 if (mounted) FlutterShortcuts.pop(context);
               },
@@ -254,7 +248,7 @@ class _RejectionPageState extends State<RejectionPage> {
         });
         break;
       case Reason.Other:
-      // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
+        // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         confirmRejection(reason, newThing: widget.thing);
         break;
       default:
@@ -276,7 +270,7 @@ class _RejectionPageState extends State<RejectionPage> {
 
     if (reason != Reason.Delete) {
       // If not, the thing will be saved after deleting it. The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime)
-      ThingFS.rejectThingFuture(thing: newThing);
+      ThingFS.rejectThingFuture(thing: newThing, context: context);
     }
     UserFS.removeActiveThingLoggedUser(context: context);
     if (mounted) FlutterShortcuts.pop(context);
