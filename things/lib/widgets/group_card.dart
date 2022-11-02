@@ -45,7 +45,7 @@ class _GroupCardState extends State<GroupCard> {
             const SizedBox(height: 12),
             StackImagesUsersOfGroup(group: widget.group, onUpdateUsers: (newMembers) {
               //WARNING: possibilidad de sobreescribir cambios si "widget.group" está desactualizado. Idealmente GroupCard sólo se debería usar dentro de streams (Check other warning in file)
-              GroupFS.save(group: widget.group.copyWith(members: newMembers)).then((savedGroup) => setState(() => widget.group = savedGroup));
+              GroupFS.save(group: widget.group.copyWith(members: newMembers), context: context).then((savedGroup) => setState(() => widget.group = savedGroup! /*TODO: Ensure that this "not null value enforcement (!)" is real and won't break teh app*/));
             }),
           ],
         ),

@@ -54,39 +54,28 @@ class ThingFS with _$ThingFS {
   }
 
   static Future<ThingFS?> save({required ThingFS thing, required BuildContext context}) async {
-    print("save");
     final bool isConnected = Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected;
-    print("isConnected? $isConnected");
     ThingFS? retVal = thing.id == null ? null : thing;
     if (thing.id == null) {
-      print("New thing");
-
       // If it is a new thing
-      await FlutterShortcuts.awaitIf(
-          isConnected,
-          () => {
-                ThingFS._collection(groupId: thing.groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
-                  await value.get().then((value) => retVal = value.data());
-                  print("Thing Added: ${retVal?.toJson()}");
-                })
-              });
+      await FlutterShortcuts.awaitIf(isConnected, () {
+        ThingFS._collection(groupId: thing.groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
+          await value.get().then((value) => retVal = value.data());
+          print("Thing Added: ${retVal?.toJson()}");
+        });
+      });
     } else {
-      print("Already existing thing");
-
       // If it is an already existing thing
-      await FlutterShortcuts.awaitIf(
-          isConnected,
-          () => {
-                ThingFS._collection(groupId: thing.groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
-                  retVal = thing;
-                  print("Thing Set: ${retVal?.toJson()}");
-                })
-              });
+      await FlutterShortcuts.awaitIf(isConnected, () {
+        ThingFS._collection(groupId: thing.groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
+          retVal = thing;
+          print("Thing Set: ${retVal?.toJson()}");
+        });
+      });
     }
     // if (retVal == null) {
     //   throw Exception("Failed to save thing");
     // }
-    print("save end");
     return retVal;
   }
 

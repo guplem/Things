@@ -2,14 +2,18 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart';
 
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:provider/provider.dart';
 import 'package:things/models/user_fs.dart';
 import 'package:things/poy/extensions/document_reference_extensions.dart';
 import 'package:things/poy/extensions/query_extensions.dart';
+import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/providers/internet_connectivity_provider.dart';
 
 // MANDATORY PARTS (rename each line for each model)
 part 'group_fs.freezed.dart';
@@ -42,30 +46,35 @@ class GroupFS with _$GroupFS {
         },
       );
 
-  static Future<GroupFS> save({required GroupFS group}) async {
-    GroupFS? retVal;
+  static Future<GroupFS?> save({required GroupFS group, required BuildContext context}) async {
+    final bool isConnected = Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected;
+    GroupFS? retVal = group.id == null ? null : group;
     if (group.id == null) {
       // If it is a new group
-      await _collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) async {
-        await value.get().then((value) => retVal = value.data());
-        print("Group Added: ${retVal?.toJson()}");
+      FlutterShortcuts.awaitIf(isConnected, () {
+        _collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) async {
+          await value.get().then((value) => retVal = value.data());
+          print("Group Added: ${retVal?.toJson()}");
+        });
       });
     } else {
       // If it is an already existing group
-      await _collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((_) {
-        retVal = group;
-        print("Group Set: ${retVal?.toJson()}");
+      FlutterShortcuts.awaitIf(isConnected, () {
+        _collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((_) {
+          retVal = group;
+          print("Group Set: ${retVal?.toJson()}");
+        });
       });
     }
-    if (retVal == null) {
-      throw Exception("Failed to save group");
-    }
-    return retVal!;
+    // if (retVal == null) {
+    //   throw Exception("Failed to save group");
+    // }
+    return retVal;
   }
 
-  static Future<void> delete({required GroupFS group}) async {
-    await _collection.doc(group.id).delete().catchError((error) => print("Failed to delete group: $error"));
-    print("Group deleted: ${group.toJson()}");
+  static delete({required GroupFS group}) {
+    _collection.doc(group.id).delete().catchError((error) => print("Failed to delete group: $error"));
+    print("Sent command to delete group: ${group.toJson()}");
   }
 
   static Query<GroupFS> _groupsOfLoggedUserQuery() => _collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);
@@ -80,7 +89,7 @@ class GroupFS with _$GroupFS {
 
   static Future<DocumentSnapshot<GroupFS>> groupFuture({required String groupId}) => _groupDocReference(groupId: groupId).future();
 
-  static void updateMembers({required String groupId, required List<UserFS> newMembers}) async {
-    await _groupDocReference(groupId: groupId).update({"members": newMembers.map((e) => e.id).toList()});
+  static void updateMembers({required String groupId, required List<UserFS> newMembers}) {
+    _groupDocReference(groupId: groupId).update({"members": newMembers.map((e) => e.id).toList()});
   }
 }
