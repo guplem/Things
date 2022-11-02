@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
+import 'package:things/providers/internet_connectivity_provider.dart';
 import 'package:things/providers/logged_user_provider.dart';
 import 'package:things/pages/hub_page.dart';
 import 'package:flutterfire_ui/auth.dart';
@@ -18,7 +19,11 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  await FirebaseFirestore.instance.enablePersistence(); //https://firebase.flutter.dev/docs/firestore/usage/#access-data-offline
+  try {
+    await FirebaseFirestore.instance.enablePersistence(); //https://firebase.flutter.dev/docs/firestore/usage/#access-data-offline
+  } catch (e) {
+    print("Expected Error: ${e.toString()}");
+  }
   FirebaseFirestore.instance.settings = const Settings(
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
     persistenceEnabled: true,
@@ -55,8 +60,9 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => LoggedUserProvider()),
         // Provider(create: (context) => SomeOtherClass()),
+        ChangeNotifierProvider(create: (context) => LoggedUserProvider()),
+        ChangeNotifierProvider(create: (context) => InternetConnectivityProvider()),
       ],
       child: MaterialApp(
         theme: themeData,
