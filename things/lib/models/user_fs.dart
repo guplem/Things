@@ -74,7 +74,7 @@ class UserFS with _$UserFS {
         email: FirebaseAuth.instance.currentUser!.email,
         photoURL: FirebaseAuth.instance.currentUser!.photoURL,
       );
-      return await saveLoggedUser(loggedUser);
+      return await saveLoggedUser(loggedUser, context: context);
     }
     return loggedUser;
   }
@@ -108,12 +108,12 @@ class UserFS with _$UserFS {
     } else {
       newUser = newUser.copyWith(activeThing: newThing.id, activeThingGroup: newThing.groupId);
     }
-    saveLoggedUser(newUser);
+    saveLoggedUser(newUser, context: context);
   }
 
   static void removeActiveThingLoggedUser({required context}) {
     UserFS user = Provider.of<LoggedUserProvider>(context, listen: false).user;
-    saveLoggedUser(user.copyWith(activeThing: null, activeThingGroup: null));
+    saveLoggedUser(user.copyWith(activeThing: null, activeThingGroup: null), context: context);
   }
 
   static Future<List<UserFS>> membersOfGroupFuture({required String groupId}) async {
@@ -126,7 +126,7 @@ class UserFS with _$UserFS {
       sessionDuration: newSessionDuration,
       sessionStart: DateTime.now().toUtc(),
     );
-    saveLoggedUser(newUser);
+    saveLoggedUser(newUser, context: context);
   }
 
   static Duration getRemainingSessionTime({required UserFS user}) {

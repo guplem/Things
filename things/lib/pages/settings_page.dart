@@ -52,13 +52,14 @@ class _SettingsPageState extends State<SettingsPage> {
 
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: CustomTheme.spaceVertical*3.75, bottom: CustomTheme.spaceVertical*2.5),
+          padding: const EdgeInsets.only(top: CustomTheme.spaceVertical * 3.75, bottom: CustomTheme.spaceVertical * 2.5),
           child: Text(
             "Aesthetics",
             style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),
           ),
         ),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [ // spaceBetween would follow better the aesthetics of the page but I didn't like it as much
+        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          // spaceBetween would follow better the aesthetics of the page but I didn't like it as much
           Tooltip(
             message: "Toggle brightness",
             child: TextButton.icon(
@@ -94,14 +95,14 @@ class _SettingsPageState extends State<SettingsPage> {
                             child: Wrap(
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal*0.625),
+                                  padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal * 0.625),
                                   child: Icon(
                                     DynamicTheme.colorOptions[index] != colorSelected ? Icons.color_lens_rounded : Icons.color_lens_outlined, // There is no rounded variation of outlined icon
                                     color: DynamicTheme.colorOptions[index],
                                   ),
                                 ),
                                 Padding(
-                                    padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal*1.25),
+                                    padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal * 1.25),
                                     child: Text(DynamicTheme.colorText[index], style: Theme.of(context).textTheme.bodyText1!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
                               ],
                             ));
@@ -117,14 +118,14 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: CustomTheme.spaceVertical*3.75, bottom: CustomTheme.spaceVertical*2.5),
+          padding: const EdgeInsets.only(top: CustomTheme.spaceVertical * 3.75, bottom: CustomTheme.spaceVertical * 2.5),
           child: Text(
             "Version",
             style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),
           ),
         ),
         const Padding(
-          padding: EdgeInsets.only(left: CustomTheme.spaceHorizontal*0.4),
+          padding: EdgeInsets.only(left: CustomTheme.spaceHorizontal * 0.4),
           child: Text("0.4.1"), // TODO: https://stackoverflow.com/a/73882989/7927429
         ), // VERSION
         const SizedBox(height: 20),
@@ -159,11 +160,13 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void saveUserSettingsInFS() {
-    UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
-          colorSelected: colorSelected.value,
-          useLightMode: useLightMode,
-          materialVersion: materialVersion,
-        ));
+    UserFS.saveLoggedUser(
+        Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
+              colorSelected: colorSelected.value,
+              useLightMode: useLightMode,
+              materialVersion: materialVersion,
+            ),
+        context: context);
   }
 
   getColorPickerMenuPosition(context) {
