@@ -1,8 +1,6 @@
-import 'dart:convert';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
@@ -51,7 +49,7 @@ class GroupFS with _$GroupFS {
     GroupFS? retVal = group.id == null ? null : group;
     if (group.id == null) {
       // If it is a new group
-      FlutterShortcuts.awaitIf(isConnected, () {
+      await FlutterShortcuts.awaitIf(isConnected, () {
         _collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) async {
           await value.get().then((value) => retVal = value.data());
           print("Group Added: ${retVal?.toJson()}");
@@ -59,7 +57,7 @@ class GroupFS with _$GroupFS {
       });
     } else {
       // If it is an already existing group
-      FlutterShortcuts.awaitIf(isConnected, () {
+      await FlutterShortcuts.awaitIf(isConnected, () {
         _collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((_) {
           retVal = group;
           print("Group Set: ${retVal?.toJson()}");

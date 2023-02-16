@@ -150,13 +150,15 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     );
     ThingFS? savedThing = await ThingFS.save(thing: newThing, context: context);
 
-    if (savedThing != null) {
-      // This is "scary" but I think it should work
-      updateDependenciesLocal(savedThing);
+    if (savedThing != null && savedThing.id != null) {
+      updateDependenciesLocal(savedThing.id!);
     }
     List<DependencyFS> allDependencies = [...dependentDependencies, ...requiredDependencies];
-    DependencyFS.saveMany(dependencies: allDependencies);
-    DependencyFS.deleteMany(dependencies: widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList());
+
+    // TODO: To avoid this issue, the popping of the page should be locked while executing this method
+    if (!context.mounted) ("Context is not mounted! Issues with accessing the connection provider to know how to save the dependencies might arise.");
+    DependencyFS.saveMany(dependencies: allDependencies, context: context);
+    DependencyFS.deleteMany(dependencies: widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList(), context: context);
 
     print("_saveThing end");
     return savedThing;
@@ -166,13 +168,13 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     return _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty;
   }
 
-  void updateDependenciesLocal(ThingFS savedThing) {
+  void updateDependenciesLocal(String savedThingId) {
     // Required
     List<DependencyFS> toRemove = [];
     List<DependencyFS> toAdd = [];
     for (var element in requiredDependencies) {
       if (element.dependentId.isNullOrEmpty) {
-        toAdd.add(element.copyWith(dependentId: savedThing.id!));
+        toAdd.add(element.copyWith(dependentId: savedThingId));
         toRemove.add(element);
       }
     }
@@ -183,7 +185,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     toAdd = [];
     for (var element in dependentDependencies) {
       if (element.requiredId.isNullOrEmpty) {
-        toAdd.add(element.copyWith(requiredId: savedThing.id!));
+        toAdd.add(element.copyWith(requiredId: savedThingId));
         toRemove.add(element);
       }
     }

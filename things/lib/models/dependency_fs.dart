@@ -1,12 +1,16 @@
 import 'package:async/async.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 
 // https://pub.dev/packages/freezed
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:provider/provider.dart';
 import 'package:things/models/thing_fs.dart';
 import 'package:things/poy/extensions/query_extensions.dart';
+import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/providers/internet_connectivity_provider.dart';
 
 // MANDATORY PARTS (rename each line for each model)
 part 'dependency_fs.freezed.dart';
@@ -45,7 +49,7 @@ class DependencyFS with _$DependencyFS {
         },
       );
 
-  static Future<void> _batchEdit(EditMode editMode, {required List<DependencyFS> dependencies}) async {
+  static Future<void> _batchEdit(EditMode editMode, {required List<DependencyFS> dependencies, required BuildContext context}) async {
     WriteBatch batch = FirebaseFirestore.instance.batch();
 
     for (DependencyFS dependency in dependencies) {
@@ -70,50 +74,55 @@ class DependencyFS with _$DependencyFS {
       }
     }
 
-    await batch
+    await FlutterShortcuts.awaitIf(Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected, () => batch
         .commit()
         .onError((error, stackTrace) => print("Failed to commit batch edit (type: ${editMode}) of dependencies: $error"))
-        .then((value) => print("Batch edit (type: ${editMode}) of dependencies done"));
+        .then((value) => print("Batch edit (type: ${editMode}) of dependencies done")) );
   }
 
-  static Future<void> saveMany({required List<DependencyFS> dependencies}) async {
-    await _batchEdit(EditMode.set, dependencies: dependencies);
+  static Future<void> saveMany({required List<DependencyFS> dependencies, required BuildContext context}) async {
+    await _batchEdit(EditMode.set, dependencies: dependencies, context: context);
   }
 
-  static Future<void> deleteMany({required List<DependencyFS> dependencies}) async {
-    await _batchEdit(EditMode.delete, dependencies: dependencies);
+  static Future<void> deleteMany({required List<DependencyFS> dependencies, required BuildContext context}) async {
+    await _batchEdit(EditMode.delete, dependencies: dependencies, context: context);
   }
 
-  static Future<DependencyFS> save({required DependencyFS dependency}) async {
+  static Future<DependencyFS?> save({required DependencyFS dependency, required BuildContext context}) async {
+    final bool isConnected = Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected;
     DependencyFS? retVal;
     if (dependency.id == null) {
       // If it is a new dependency
-      await _collection.add(dependency).catchError((error) => print("Failed to add dependency: $error")).then((value) async {
-        await value.get().then((value) => retVal = value.data());
-        print("Dependency Added: ${retVal?.toJson()}");
+      await FlutterShortcuts.awaitIf(isConnected, () {
+        _collection.add(dependency).catchError((error) => print("Failed to add dependency: $error")).then((value) async {
+          await value.get().then((value) => retVal = value.data());
+          print("Dependency Added: ${retVal?.toJson()}");
+        });
       });
     } else {
       // If it is an already existing dependency
-      await _collection.doc(dependency.id).set(dependency).catchError((error) => print("Failed to set dependency: $error")).then((_) {
-        retVal = dependency;
-        print("Dependency Set: ${retVal?.toJson()}");
+      await FlutterShortcuts.awaitIf(isConnected, () {
+        _collection.doc(dependency.id).set(dependency).catchError((error) => print("Failed to set dependency: $error")).then((_) {
+          retVal = dependency;
+          print("Dependency Set: ${retVal?.toJson()}");
+        });
       });
     }
-    if (retVal == null) {
-      throw Exception("Failed to save dependency");
-    }
+    // if (retVal == null) {
+    //   throw Exception("Failed to save dependency");
+    // }
     return retVal!;
   }
 
-  static Future<void> delete({required DependencyFS dependency}) async {
-    await _collection.doc(dependency.id).delete().catchError((error) => print("Failed to delete dependency: $error"));
-    print("Dependency deleted: ${dependency.toJson()}");
+  static delete({required String dependencyId}) {
+    _collection.doc(dependencyId).delete().catchError((error) => print("Failed to delete dependency: $error"));
+    print("Sent command to delete dependency: $dependencyId");
   }
 
-  // Get the DependencyFSs where the given thing depends on other things
+  /// Get the DependencyFSs where the given thing depends on other things
   static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required String? thingId}) => _collection.where('dependentId', isEqualTo: thingId);
 
-  // Get the DependencyFSs where the given thing is the required for another one
+  /// Get the DependencyFSs where the given thing is the required for another one
   static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required String? thingId}) => _collection.where('requiredId', isEqualTo: thingId);
 
   static Stream<List<QuerySnapshot<DependencyFS>>> dependenciesOfThingStream({required String? thingId}) {
@@ -126,10 +135,10 @@ class DependencyFS with _$DependencyFS {
     return [...(await _dependenciesWhereThingIsDependentQuery(thingId: thingId).future()), ...(await _dependenciesWhereThingIsRequiredQuery(thingId: thingId).future())];
   }
 
-  // Get the DependencyFSs where things of the given group depend on other things
+  /// Get the DependencyFSs where things of the given group depend on other things
   static Query<DependencyFS> _dependenciesWhereGroupIsDependentQuery({required String? groupId}) => _collection.where('dependentGroupId', isEqualTo: groupId);
 
-  // Get the DependencyFSs where things of the the given group are required by another things
+  /// Get the DependencyFSs where things of the the given group are required by another things
   static Query<DependencyFS> _dependenciesWhereGroupIsRequiredQuery({required String? groupId}) => _collection.where('requiredGroupId', isEqualTo: groupId);
 
   static Stream<List<QuerySnapshot<DependencyFS>>> dependenciesOfGroupStream({required String? groupId}) {
@@ -138,12 +147,12 @@ class DependencyFS with _$DependencyFS {
     return StreamZip<QuerySnapshot<DependencyFS>>([_dependenciesWhereGroupIsDependentQuery(groupId: groupId).stream(), _dependenciesWhereGroupIsRequiredQuery(groupId: groupId).stream()]);
   }
 
-  // Returns the DependencyFSs that mean that another things *depend* upon the given thing to be able to be completed (in other words, the things that require the given thing)
+  /// Returns the DependencyFSs that mean that another things *depend* upon the given thing to be able to be completed (in other words, the things that require the given thing)
   static List<DependencyFS> getDependentDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
     return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.requiredId == thing.id).toList();
   }
 
-  // Returns the DependencyFSs that mean that the given thing *requires* (depends) upon to be able to be completed (in other words, the things that are required)
+  /// Returns the DependencyFSs that mean that the given thing *requires* (depends) upon to be able to be completed (in other words, the things that are required)
   static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
     return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
   }

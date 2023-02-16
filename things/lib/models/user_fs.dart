@@ -53,7 +53,7 @@ class UserFS with _$UserFS {
       );
 
   static Future<UserFS> saveLoggedUser(UserFS userFS, {required BuildContext context}) async {
-    FlutterShortcuts.awaitIf(Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected, () {
+    await FlutterShortcuts.awaitIf(Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected, () {
       _collection
           .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
           .set(userFS)
