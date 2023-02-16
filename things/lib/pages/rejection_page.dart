@@ -174,8 +174,8 @@ class _RejectionPageState extends State<RejectionPage> {
                                 requiredGroupId: e.groupId,
                               );
                             }).toList();
-                            DependencyFS.deleteMany(dependencies: requiredDependencies);
-                            DependencyFS.saveMany(dependencies: finalSelectedDependencies);
+                            DependencyFS.deleteMany(dependencies: requiredDependencies, context: context);
+                            DependencyFS.saveMany(dependencies: finalSelectedDependencies, context: context);
                             FlutterShortcuts.pop(context);
                             confirmRejection(reason, newThing: widget.thing);
                           },
