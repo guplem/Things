@@ -1,13 +1,10 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/feature/thing/thing_details_page.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
-import 'package:things/poy/theme/custom_theme.dart';
-import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
-import 'package:things/poy/widgets/full_screen_glass_morphism_dialog.dart';
+import 'package:things/theme/custom_theme.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/feature/thing/things_selector.dart';
 import 'package:things/widgets/title_of_card.dart';
 
@@ -52,26 +49,28 @@ class DependenciesField extends StatelessWidget {
                     Text(fieldManages == DependencyManagement.required ? "Add a requirement for this Thing" : "Set this Things as  a dependency for another Thing"),
                     IconButton(
                       onPressed: () => {
-                        Navigator.of(context).push(FullScreenGlassMorphismDialog(
-                          child: CenterColumnDynamicPadding(
-                            elevation: 1,
-                            child: ThingsSelector(
-                              excludedFromSearch: [originalThing.id ?? ""],
-                              alreadySelectedThings: snapshot.data ?? [],
-                              onSave: (finalSelectedThings) {
-                                onUpdate(finalSelectedThings.map((e) {
-                                  return DependencyFS(
-                                    dependentId: fieldManages == DependencyManagement.dependents ? e.id! : originalThing.id ?? "",
-                                    dependentGroupId: fieldManages == DependencyManagement.dependents ? e.groupId : originalThing.groupId,
-                                    requiredId: fieldManages == DependencyManagement.dependents ? originalThing.id ?? "" : e.id!,
-                                    requiredGroupId: fieldManages == DependencyManagement.dependents ? originalThing.groupId : e.groupId,
-                                  );
-                                }).toList());
-                                FlutterShortcuts.pop(context);
-                              },
-                            ),
-                          ),
-                        ))
+                        showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return AlertDialog(
+                                elevation: 1,
+                                content: ThingsSelector(
+                                  excludedFromSearch: [originalThing.id ?? ""],
+                                  alreadySelectedThings: snapshot.data ?? [],
+                                  onSave: (finalSelectedThings) {
+                                    onUpdate(finalSelectedThings.map((e) {
+                                      return DependencyFS(
+                                        dependentId: fieldManages == DependencyManagement.dependents ? e.id! : originalThing.id ?? "",
+                                        dependentGroupId: fieldManages == DependencyManagement.dependents ? e.groupId : originalThing.groupId,
+                                        requiredId: fieldManages == DependencyManagement.dependents ? originalThing.id ?? "" : e.id!,
+                                        requiredGroupId: fieldManages == DependencyManagement.dependents ? originalThing.groupId : e.groupId,
+                                      );
+                                    }).toList());
+                                    FlutterShortcuts.pop(context);
+                                  },
+                                ),
+                              );
+                            })
                       },
                       icon: const Icon(Icons.add_rounded),
                     )

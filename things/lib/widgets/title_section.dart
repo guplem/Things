@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/theme/custom_theme.dart';
 
 class TitleSection extends StatelessWidget {
   final String text;

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class UsersSelector extends StatefulWidget {

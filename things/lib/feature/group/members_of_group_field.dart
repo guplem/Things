@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/feature/group/model/group_fs.dart';
-import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/title_of_card.dart';
 import 'package:things/feature/group/stack_images_users_of_group.dart';
 

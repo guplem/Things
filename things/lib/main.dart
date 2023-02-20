@@ -8,10 +8,10 @@ import 'package:things/internet_connectivity_provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/home/hub_page.dart';
 import 'package:flutterfire_ui/auth.dart';
+import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/dynamic_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'firebase_options.dart';
-import 'poy/theme/custom_theme.dart';
-import 'poy/theme/dynamic_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

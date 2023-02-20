@@ -2,14 +2,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
-import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/widgets/center_column_dynamic_padding.dart';
+import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/group/group_card.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
 
 import 'group_details_page.dart';
 import 'model/group_fs.dart';
-import '../../poy/utils/flutter_shortcuts.dart';
 
 class GroupSelectorPage extends StatefulWidget {
   GroupSelectorPage({Key? key}) : super(key: key);

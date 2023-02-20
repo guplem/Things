@@ -8,7 +8,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/poy/extensions/query_extensions.dart';
-import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/internet_connectivity_provider.dart';
 
 // MANDATORY PARTS (rename each line for each model)

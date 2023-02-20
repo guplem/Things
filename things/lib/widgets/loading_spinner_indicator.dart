@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:things/widgets/gap.dart';
+
+class LoadingSpinnerIndicator extends StatelessWidget {
+
+  /// Use Small for buttons, inline loading indicators, ...
+  const LoadingSpinnerIndicator({Key? key, this.text, this.small = false}) : super(key: key);
+
+  final String? text;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    // https://stackoverflow.com/a/66711802/7927429
+    if (small) {
+      return SizedBox(
+        height: 15,
+        width: 15,
+        child: getInner(),
+      );
+    }
+    return getInner();
+  }
+
+  static Widget getSpinner() {
+    return const CircularProgressIndicator.adaptive();
+  }
+
+  Widget getInner() {
+    if (text == null) {
+      return getSpinner();
+    }
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [getSpinner(), if (text != null) const Gap.vertical(), if (text != null) Text(text!)],
+    );
+  }
+}
+
+class LoadingSpinnerIndicatorFullscreen extends StatelessWidget {
+  const LoadingSpinnerIndicatorFullscreen({Key? key, this.text}) : super(key: key);
+
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(color: Colors.black.withOpacity(0.3), child: Center(child: getInner()));
+  }
+
+  Widget getInner() {
+    if (text == null) {
+      return LoadingSpinnerIndicator.getSpinner();
+    }
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [LoadingSpinnerIndicator.getSpinner(), if (text != null) const Gap.vertical(), if (text != null) Text(text!)],
+    );
+  }
+}

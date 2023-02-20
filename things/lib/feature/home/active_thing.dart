@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/RFPS.dart';
 import 'package:things/feature/rejection/rejection_page.dart';
-import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/theme/custom_theme.dart';
 
 class ActiveThing extends StatelessWidget {
   ActiveThing({Key? key}) : super(key: key);
