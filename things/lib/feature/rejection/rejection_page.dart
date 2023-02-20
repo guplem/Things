@@ -4,19 +4,17 @@ import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/poy/extensions/string_extensions.dart';
-import 'package:things/poy/theme/custom_theme.dart';
-import 'package:things/poy/utils/debug.dart';
-import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
-import 'package:things/poy/widgets/full_screen_glass_morphism_dialog.dart';
-import 'package:things/internet_connectivity_provider.dart';
+import 'package:things/theme/custom_theme.dart';
+import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/duration/duration_picker.dart';
 import 'package:things/feature/rejection/rejection_reason_card.dart';
 import 'package:things/feature/duration/duration_selector.dart';
 import 'package:things/feature/priority/priority_selector.dart';
 import 'package:things/feature/user/users_selector.dart';
+import 'package:things/utils/debug.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/widgets/loading_spinner_indicator.dart';
 import 'package:things/widgets/title_section.dart';
 
 import '../thing/things_selector.dart';
@@ -124,122 +122,131 @@ class _RejectionPageState extends State<RejectionPage> {
         confirmRejection(reason, newThing: widget.thing);
         break;
       case Reason.Collaborator:
-        Navigator.of(context).push(FullScreenGlassMorphismDialog(
-          child: CenterColumnDynamicPadding(
-            elevation: 1,
-            child: UsersSelector(
-              excludedFromSearch: [Provider.of<LoggedUserProvider>(context, listen: false).user.id ?? ""],
-              alreadySelectedUsers: await UserFS.membersOfGroupFuture(groupId: widget.thing.groupId),
-              onSave: (finalSelectedUsers) {
-                GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
-                FlutterShortcuts.pop(context);
-                confirmRejection(reason, newThing: widget.thing);
-              },
-            ),
-          ),
-        ));
+        showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                content: FutureBuilder<List<UserFS>>(
+                    future: UserFS.membersOfGroupFuture(groupId: widget.thing.groupId),
+                    builder: (context, snapshotUsers) {
+                      if (snapshotUsers.data == null && snapshotUsers.connectionState != ConnectionState.done) {
+                        return const Center(child: LoadingSpinnerIndicator(text: "Loading group members"));
+                      }
+                      return UsersSelector(
+                        excludedFromSearch: [Provider.of<LoggedUserProvider>(context, listen: false).user.id ?? ""],
+                        alreadySelectedUsers: snapshotUsers.data ?? [],
+                        onSave: (finalSelectedUsers) {
+                          GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
+                          FlutterShortcuts.pop(context);
+                          confirmRejection(reason, newThing: widget.thing);
+                        },
+                      );
+                    }),
+              );
+            });
         break;
       case Reason.Dependency:
-        Navigator.of(context).push(FullScreenGlassMorphismDialog(
-          child: CenterColumnDynamicPadding(
-            elevation: 1,
-            child: FutureBuilder<List<DependencyFS>>(
-                future: DependencyFS.dependenciesOfThingFuture(thingId: widget.thing.id),
-                builder: (context, snapshotDependencies) {
-                  List<DependencyFS> allDependencies = snapshotDependencies.data ?? [];
-                  if (snapshotDependencies.data == null && snapshotDependencies.connectionState != ConnectionState.done) {
-                    return const Text("Loading dependencies by rejection system...");
-                  }
-                  List<DependencyFS> requiredDependencies = (allDependencies).where((element) => element.requiredId != widget.thing.id).toList();
-                  print("requiredDependencies = ${requiredDependencies.toString()}");
-                  return FutureBuilder<List<ThingFS>>(
-                      future: ThingFS.thingsFuture(
-                        thingsIDs: requiredDependencies.map((dep) => dep.requiredId).toList(),
-                        groupId: widget.thing.groupId,
-                      ),
-                      builder: (context, snapshotThings) {
-                        if (snapshotThings.connectionState != ConnectionState.done && !snapshotThings.hasData) {
-                          return const Text("Loading things in dependencies... ");
-                        }
-                        return ThingsSelector(
-                          excludedFromSearch: [widget.thing.id!],
-                          alreadySelectedThings: snapshotThings.data ?? [],
-                          onSave: (finalSelectedThings) {
-                            // GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
-                            List<DependencyFS> finalSelectedDependencies = finalSelectedThings.map((e) {
-                              return DependencyFS(
-                                dependentId: widget.thing.id!,
-                                dependentGroupId: widget.thing.groupId,
-                                requiredId: e.id!,
-                                requiredGroupId: e.groupId,
-                              );
-                            }).toList();
-                            DependencyFS.deleteMany(dependencies: requiredDependencies, context: context);
-                            DependencyFS.saveMany(dependencies: finalSelectedDependencies, context: context);
-                            FlutterShortcuts.pop(context);
-                            confirmRejection(reason, newThing: widget.thing);
-                          },
-                        );
-                      });
-                }),
-          ),
-        ));
+        showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                content: FutureBuilder<List<DependencyFS>>(
+                    future: DependencyFS.dependenciesOfThingFuture(thingId: widget.thing.id),
+                    builder: (context, snapshotDependencies) {
+                      List<DependencyFS> allDependencies = snapshotDependencies.data ?? [];
+                      if (snapshotDependencies.data == null && snapshotDependencies.connectionState != ConnectionState.done) {
+                        return const Text("Loading dependencies by rejection system...");
+                      }
+                      List<DependencyFS> requiredDependencies = (allDependencies).where((element) => element.requiredId != widget.thing.id).toList();
+                      print("requiredDependencies = ${requiredDependencies.toString()}");
+                      return FutureBuilder<List<ThingFS>>(
+                          future: ThingFS.thingsFuture(
+                            thingsIDs: requiredDependencies.map((dep) => dep.requiredId).toList(),
+                            groupId: widget.thing.groupId,
+                          ),
+                          builder: (context, snapshotThings) {
+                            if (snapshotThings.connectionState != ConnectionState.done && !snapshotThings.hasData) {
+                              return const Text("Loading things in dependencies... ");
+                            }
+                            return ThingsSelector(
+                              excludedFromSearch: [widget.thing.id!],
+                              alreadySelectedThings: snapshotThings.data ?? [],
+                              onSave: (finalSelectedThings) {
+                                // GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
+                                List<DependencyFS> finalSelectedDependencies = finalSelectedThings.map((e) {
+                                  return DependencyFS(
+                                    dependentId: widget.thing.id!,
+                                    dependentGroupId: widget.thing.groupId,
+                                    requiredId: e.id!,
+                                    requiredGroupId: e.groupId,
+                                  );
+                                }).toList();
+                                DependencyFS.deleteMany(dependencies: requiredDependencies, context: context);
+                                DependencyFS.saveMany(dependencies: finalSelectedDependencies, context: context);
+                                FlutterShortcuts.pop(context);
+                                confirmRejection(reason, newThing: widget.thing);
+                              },
+                            );
+                          });
+                    }),
+              );
+            });
         break;
       case Reason.LackOfTime:
         Duration userOriginalSessionRemainingTime = UserFS.getRemainingSessionTime(user: Provider.of<LoggedUserProvider>(context, listen: false).user);
-        Navigator.of(context).push(
-          FullScreenGlassMorphismDialog(
-            child: CenterColumnDynamicPadding(
-              elevation: 1,
-              child: DurationSelector(
-                title: "How much time do you have?",
-                initialMinDuration: null,
-                initialMaxDuration:
-                    userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationPicker.maxDurations[DurationPicker.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
-                // onCancel: () => FlutterShortcuts.pop(context),
-                onSave: (newMin, newMax) async {
-                  int thingDuration = 0; // convulated to DurationPicker.maxDuration[thingDuration] and DurationPicker.minDuration[thingDuration]
-                  for (int i = 0; i < DurationPicker.maxDurations.length; i++) {
-                    if (newMax.inMinutes >= DurationPicker.maxDurations[i]) {
-                      thingDuration = i;
-                    } else {
-                      break;
+        showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                content: DurationSelector(
+                  title: "How much time do you have?",
+                  initialMinDuration: null,
+                  initialMaxDuration:
+                      userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationPicker.maxDurations[DurationPicker.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
+                  // onCancel: () => FlutterShortcuts.pop(context),
+                  onSave: (newMin, newMax) async {
+                    int thingDuration = 0; // convulated to DurationPicker.maxDuration[thingDuration] and DurationPicker.minDuration[thingDuration]
+                    for (int i = 0; i < DurationPicker.maxDurations.length; i++) {
+                      if (newMax.inMinutes >= DurationPicker.maxDurations[i]) {
+                        thingDuration = i;
+                      } else {
+                        break;
+                      }
                     }
-                  }
-                  thingDuration = (thingDuration + 1).clamp(0, DurationPicker.maxDurations.length - 1);
-                  UserFS.setLoggedUserDuration(newSessionDuration: newMax, context: context);
-                  ThingFS newThing = (await ThingFS.save(
-                      thing:
-                          widget.thing.copyWith(durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]), durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration])),
-                      context: context))!;
-                  confirmRejection(reason, newThing: newThing);
-                },
-              ),
-            ),
-          ),
-        );
+                    thingDuration = (thingDuration + 1).clamp(0, DurationPicker.maxDurations.length - 1);
+                    UserFS.setLoggedUserDuration(newSessionDuration: newMax, context: context);
+                    ThingFS newThing = (await ThingFS.save(
+                        thing: widget.thing
+                            .copyWith(durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]), durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration])),
+                        context: context))!;
+                    confirmRejection(reason, newThing: newThing);
+                  },
+                ),
+              );
+            });
         break;
       case Reason.Schedule:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         confirmRejection(reason, newThing: widget.thing);
         break;
       case Reason.Priority:
-        Navigator.of(context).push(FullScreenGlassMorphismDialog(
-          child: CenterColumnDynamicPadding(
-            elevation: 1,
-            child: PrioritySelector(
-              initialValue: widget.thing.priority,
-              onSave: (value) async {
-                ThingFS newThing = (await ThingFS.save(thing: widget.thing.copyWith(priority: value), context: context))!;
-                confirmRejection(reason, newThing: newThing);
-                if (mounted) FlutterShortcuts.pop(context);
-              },
-            ),
-          ),
-        ));
+        showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                content: PrioritySelector(
+                  initialValue: widget.thing.priority,
+                  onSave: (value) async {
+                    ThingFS newThing = (await ThingFS.save(thing: widget.thing.copyWith(priority: value), context: context))!;
+                    confirmRejection(reason, newThing: newThing);
+                    if (mounted) FlutterShortcuts.pop(context);
+                  },
+                ),
+              );
+            });
         break;
       case Reason.Delete:
-        FlutterShortcuts.showAlertDialog(context, 'Do you want to delete the Thing "${widget.thing.name}"?', actions: {
+        FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${widget.thing.name}"?', actions: {
           "Cancel": null,
           "Ok": () {
             ThingFS.delete(thing: widget.thing);

@@ -7,7 +7,7 @@ import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/group/group_selector_page.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
-import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
 
 class SelectedGroup extends StatelessWidget {
   SelectedGroup({ Key? key}) : super(key: key);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:things/poy/theme/custom_theme.dart';
-import 'package:things/poy/widgets/switch_button.dart';
+import 'package:things/theme/custom_theme.dart';
+import 'package:things/custom_widgets/buttons/switch_button.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class DurationPicker extends StatefulWidget {

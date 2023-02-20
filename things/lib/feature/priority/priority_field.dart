@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/priority/priority_slider.dart';
 import 'package:things/feature/priority/priority_selector.dart';
 import 'package:things/widgets/title_of_card.dart';

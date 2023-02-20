@@ -5,12 +5,12 @@ import 'package:provider/provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/settings/settings_page.dart';
-import 'package:things/poy/widgets/center_column_dynamic_padding.dart';
-import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/poy/theme/dynamic_theme.dart';
+import 'package:things/widgets/center_column_dynamic_padding.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/home/things_list.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 
+import '../../theme/dynamic_theme.dart';
 import '../thing/thing_details_page.dart';
 
 class HubPage extends StatelessWidget {

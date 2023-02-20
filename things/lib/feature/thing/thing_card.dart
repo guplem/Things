@@ -5,8 +5,8 @@ import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/thing/thing_details_page.dart';
-import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/theme/custom_theme.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 
 class ThingCard extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:things/poy/utils/flutter_shortcuts.dart';
-import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/duration/duration_picker.dart';
 import 'package:things/widgets/title_of_card.dart';
 

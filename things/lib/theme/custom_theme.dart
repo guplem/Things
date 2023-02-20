@@ -1,32 +1,37 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:things/poy/theme/dynamic_theme.dart';
+import 'package:things/theme/dynamic_theme.dart';
 
 class CustomTheme {
   CustomTheme._();
 
   // ROOT VALUES
-  // Reference: Previously used as "spaceBetweenCards = 8", since it is the space that must (vertically?) exist between cards (from M3 specs)
-  static const double spaceVertical = 8; //8
-  // Reference: Previously used for padding a whole page or elements inside elements (like cards in a full-page scaffold)
-  static const double spaceHorizontal = spaceVertical*2; //16
-  // An in-between space intended to be used when an equal (horizontally and vertically) padding is needed
-  static const double spaceSquared = spaceVertical*1.5; //12
+  /// Space that must exist between cards (from M3 specs)
+  static const double spaceVertical = 8; //Should be 8
+  /// An in-between space intended to be used when an equal (horizontally and vertically) padding is needed
+  static const double spaceSquared = spaceVertical * 1.5; //Should be 12
+  /// Used for padding a whole page or elements inside elements (like cards in a full-page scaffold)
+  static const double spaceHorizontal = spaceVertical * 1.6; //Originally, it was intended to be 16, but it felt like too much
+  /// Used to separate element that are in the same horizontal row one next to the other
+  static const double spaceInlineHorizontal = spaceVertical; //Should be 16
 
   //COMMON SPACES
-  // https://m3.material.io/components/cards/specs#:~:text=16dp-,Padding%20between%20cards,-8dp%20max (M3 specs)
-  static const double spaceBetweenCards = spaceVertical; //8
+  /// https://m3.material.io/components/cards/specs#:~:text=16dp-,Padding%20between%20cards,-8dp%20max (M3 specs)
+  static const double spaceBetweenCards = spaceVertical; //Should be 8
 
   // COMMON PADDINGS
-  static const EdgeInsets paddingVertical = EdgeInsets.symmetric(vertical: spaceVertical); //8
-  static const EdgeInsets paddingHorizontal = EdgeInsets.symmetric(horizontal: spaceHorizontal); //16
-  static const EdgeInsets paddingSquaredStandard = EdgeInsets.all(spaceSquared); //12
-  static const EdgeInsets paddingStandard = EdgeInsets.symmetric(horizontal: spaceHorizontal, vertical: spaceVertical); //16, 8
-  static const EdgeInsets paddingInnerCard = EdgeInsets.symmetric(horizontal: spaceVertical*2, vertical: spaceVertical*2.15); //12, 17.2
+  static const EdgeInsets paddingVertical = EdgeInsets.symmetric(vertical: spaceVertical);
+  static const EdgeInsets paddingHorizontal = EdgeInsets.symmetric(horizontal: spaceHorizontal);
+  static const EdgeInsets paddingFullPage = EdgeInsets.symmetric(vertical: spaceVertical, horizontal: spaceHorizontal);
+  static const EdgeInsets paddingSquaredStandard = EdgeInsets.all(spaceSquared);
+  static const EdgeInsets paddingStandard = EdgeInsets.symmetric(horizontal: spaceHorizontal, vertical: spaceVertical);
+  static const EdgeInsets paddingInnerCard = EdgeInsets.symmetric(horizontal: spaceVertical * 1.25, vertical: spaceVertical * 1.25);
 
   // STANDARD BORDER RADIUS
-  static BorderRadius borderRadiusStandard = BorderRadius.circular(12);  //INFO: https://m3.material.io/styles/shape/shape-scale-tokens
+  static BorderRadius borderRadiusStandard = BorderRadius.circular(borderRadiusStandardValue);
+  static BorderRadius borderRadiusFullyRounded = BorderRadius.circular(999999);
+  static double borderRadiusStandardValue = 12; //INFO: https://m3.material.io/styles/shape/shape-scale-tokens
 
   // THEME SETTINGS
   static ThemeData get defaultTheme => getTheme(color: defaultSeedColor, useLightMode: defaultUseLightMode, materialVersion: defaultMaterialVersion);
@@ -42,6 +47,15 @@ class CustomTheme {
       brightness: useLightMode ? Brightness.light : Brightness.dark,
     );
   }
+
+  // THEME SHORTCUTS
+  static of(BuildContext context) => Theme.of(context);
+
+  static ColorScheme colorScheme(BuildContext context) => CustomTheme.of(context).colorScheme;
+
+  static TextTheme textTheme(BuildContext context) => CustomTheme.of(context).textTheme;
+
+  static SliderThemeData sliderTheme(BuildContext context) => SliderTheme.of(context);
 
 // *********** THEME FROM OLD APP ***********
 // static ThemeData get theme => ThemeData(

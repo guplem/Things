@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
-import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/theme/custom_theme.dart';
 
 class RejectionReasonCard extends StatelessWidget {
   Image image;

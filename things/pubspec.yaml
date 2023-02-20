@@ -48,6 +48,9 @@ dependencies:
   http: ^0.13.5
   universal_io: ^2.0.4
   internet_connection_checker_plus: ^1.0.1
+  visibility_detector: ^0.3.3
+  animate_do: ^3.0.2
+  shimmer: ^2.0.0
 
 dev_dependencies:
   flutter_test:

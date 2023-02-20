@@ -10,7 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/poy/extensions/document_reference_extensions.dart';
 import 'package:things/poy/extensions/query_extensions.dart';
-import 'package:things/poy/utils/flutter_shortcuts.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/internet_connectivity_provider.dart';
 
 // MANDATORY PARTS (rename each line for each model)
