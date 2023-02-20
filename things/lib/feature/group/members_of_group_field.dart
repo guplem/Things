@@ -1,0 +1,31 @@
+import 'package:flutter/material.dart';
+import 'package:things/feature/group/model/group_fs.dart';
+import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/widgets/title_of_card.dart';
+import 'package:things/feature/group/stack_images_users_of_group.dart';
+
+class MembersOfGroupField extends StatelessWidget {
+  MembersOfGroupField({required this.originalGroup, required this.onMembersUpdated, Key? key}) : super(key: key);
+
+  Function(List<String> finalSelectedUsers) onMembersUpdated;
+  final GroupFS originalGroup;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      color: Theme.of(context).colorScheme.surfaceVariant,
+      child: Padding(
+        padding: CustomTheme.paddingInnerCard,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const TitleOfCard(title: "Members"),
+            StackImagesUsersOfGroup(group: originalGroup, onUpdateUsers: (val) => onMembersUpdated(val)),
+          ],
+        ),
+      ),
+    );
+  }
+}
