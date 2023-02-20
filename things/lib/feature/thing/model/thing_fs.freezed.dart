@@ -1,0 +1,323 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'thing_fs.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+T _$identity<T>(T value) => value;
+
+final _privateConstructorUsedError = UnsupportedError(
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
+
+ThingFS _$ThingFSFromJson(Map<String, dynamic> json) {
+  return _ThingFS.fromJson(json);
+}
+
+/// @nodoc
+mixin _$ThingFS {
+  String? get id => throw _privateConstructorUsedError;
+  String get groupId =>
+      throw _privateConstructorUsedError; // Not stored in database, only for use in the front-end
+  String? get name => throw _privateConstructorUsedError;
+  String? get description => throw _privateConstructorUsedError;
+  DateTime? get completionDate => throw _privateConstructorUsedError; // UTC
+  double get priority => throw _privateConstructorUsedError;
+  DateTime? get lastRejection => throw _privateConstructorUsedError;
+  Duration get durationMin => throw _privateConstructorUsedError;
+  Duration get durationMax => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $ThingFSCopyWith<ThingFS> get copyWith => throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $ThingFSCopyWith<$Res> {
+  factory $ThingFSCopyWith(ThingFS value, $Res Function(ThingFS) then) =
+      _$ThingFSCopyWithImpl<$Res, ThingFS>;
+  @useResult
+  $Res call(
+      {String? id,
+      String groupId,
+      String? name,
+      String? description,
+      DateTime? completionDate,
+      double priority,
+      DateTime? lastRejection,
+      Duration durationMin,
+      Duration durationMax});
+}
+
+/// @nodoc
+class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
+    implements $ThingFSCopyWith<$Res> {
+  _$ThingFSCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = freezed,
+    Object? groupId = null,
+    Object? name = freezed,
+    Object? description = freezed,
+    Object? completionDate = freezed,
+    Object? priority = null,
+    Object? lastRejection = freezed,
+    Object? durationMin = null,
+    Object? durationMax = null,
+  }) {
+    return _then(_value.copyWith(
+      id: freezed == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
+      groupId: null == groupId
+          ? _value.groupId
+          : groupId // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: freezed == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String?,
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      completionDate: freezed == completionDate
+          ? _value.completionDate
+          : completionDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      priority: null == priority
+          ? _value.priority
+          : priority // ignore: cast_nullable_to_non_nullable
+              as double,
+      lastRejection: freezed == lastRejection
+          ? _value.lastRejection
+          : lastRejection // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      durationMin: null == durationMin
+          ? _value.durationMin
+          : durationMin // ignore: cast_nullable_to_non_nullable
+              as Duration,
+      durationMax: null == durationMax
+          ? _value.durationMax
+          : durationMax // ignore: cast_nullable_to_non_nullable
+              as Duration,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
+  factory _$$_ThingFSCopyWith(
+          _$_ThingFS value, $Res Function(_$_ThingFS) then) =
+      __$$_ThingFSCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {String? id,
+      String groupId,
+      String? name,
+      String? description,
+      DateTime? completionDate,
+      double priority,
+      DateTime? lastRejection,
+      Duration durationMin,
+      Duration durationMax});
+}
+
+/// @nodoc
+class __$$_ThingFSCopyWithImpl<$Res>
+    extends _$ThingFSCopyWithImpl<$Res, _$_ThingFS>
+    implements _$$_ThingFSCopyWith<$Res> {
+  __$$_ThingFSCopyWithImpl(_$_ThingFS _value, $Res Function(_$_ThingFS) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = freezed,
+    Object? groupId = null,
+    Object? name = freezed,
+    Object? description = freezed,
+    Object? completionDate = freezed,
+    Object? priority = null,
+    Object? lastRejection = freezed,
+    Object? durationMin = null,
+    Object? durationMax = null,
+  }) {
+    return _then(_$_ThingFS(
+      id: freezed == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
+      groupId: null == groupId
+          ? _value.groupId
+          : groupId // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: freezed == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String?,
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      completionDate: freezed == completionDate
+          ? _value.completionDate
+          : completionDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      priority: null == priority
+          ? _value.priority
+          : priority // ignore: cast_nullable_to_non_nullable
+              as double,
+      lastRejection: freezed == lastRejection
+          ? _value.lastRejection
+          : lastRejection // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      durationMin: null == durationMin
+          ? _value.durationMin
+          : durationMin // ignore: cast_nullable_to_non_nullable
+              as Duration,
+      durationMax: null == durationMax
+          ? _value.durationMax
+          : durationMax // ignore: cast_nullable_to_non_nullable
+              as Duration,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$_ThingFS implements _ThingFS {
+  const _$_ThingFS(
+      {this.id,
+      required this.groupId,
+      this.name,
+      this.description,
+      this.completionDate,
+      this.priority = 0.5,
+      this.lastRejection,
+      this.durationMin = const Duration(minutes: 0),
+      this.durationMax = const Duration(minutes: 5)});
+
+  factory _$_ThingFS.fromJson(Map<String, dynamic> json) =>
+      _$$_ThingFSFromJson(json);
+
+  @override
+  final String? id;
+  @override
+  final String groupId;
+// Not stored in database, only for use in the front-end
+  @override
+  final String? name;
+  @override
+  final String? description;
+  @override
+  final DateTime? completionDate;
+// UTC
+  @override
+  @JsonKey()
+  final double priority;
+  @override
+  final DateTime? lastRejection;
+  @override
+  @JsonKey()
+  final Duration durationMin;
+  @override
+  @JsonKey()
+  final Duration durationMax;
+
+  @override
+  String toString() {
+    return 'ThingFS(id: $id, groupId: $groupId, name: $name, description: $description, completionDate: $completionDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax)';
+  }
+
+  @override
+  bool operator ==(dynamic other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$_ThingFS &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.groupId, groupId) || other.groupId == groupId) &&
+            (identical(other.name, name) || other.name == name) &&
+            (identical(other.description, description) ||
+                other.description == description) &&
+            (identical(other.completionDate, completionDate) ||
+                other.completionDate == completionDate) &&
+            (identical(other.priority, priority) ||
+                other.priority == priority) &&
+            (identical(other.lastRejection, lastRejection) ||
+                other.lastRejection == lastRejection) &&
+            (identical(other.durationMin, durationMin) ||
+                other.durationMin == durationMin) &&
+            (identical(other.durationMax, durationMax) ||
+                other.durationMax == durationMax));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, id, groupId, name, description,
+      completionDate, priority, lastRejection, durationMin, durationMax);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$_ThingFSCopyWith<_$_ThingFS> get copyWith =>
+      __$$_ThingFSCopyWithImpl<_$_ThingFS>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$_ThingFSToJson(
+      this,
+    );
+  }
+}
+
+abstract class _ThingFS implements ThingFS {
+  const factory _ThingFS(
+      {final String? id,
+      required final String groupId,
+      final String? name,
+      final String? description,
+      final DateTime? completionDate,
+      final double priority,
+      final DateTime? lastRejection,
+      final Duration durationMin,
+      final Duration durationMax}) = _$_ThingFS;
+
+  factory _ThingFS.fromJson(Map<String, dynamic> json) = _$_ThingFS.fromJson;
+
+  @override
+  String? get id;
+  @override
+  String get groupId;
+  @override // Not stored in database, only for use in the front-end
+  String? get name;
+  @override
+  String? get description;
+  @override
+  DateTime? get completionDate;
+  @override // UTC
+  double get priority;
+  @override
+  DateTime? get lastRejection;
+  @override
+  Duration get durationMin;
+  @override
+  Duration get durationMax;
+  @override
+  @JsonKey(ignore: true)
+  _$$_ThingFSCopyWith<_$_ThingFS> get copyWith =>
+      throw _privateConstructorUsedError;
+}

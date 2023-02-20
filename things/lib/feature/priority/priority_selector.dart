@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+import 'package:things/poy/theme/custom_theme.dart';
+import 'package:things/feature/priority/priority_slider.dart';
+import 'package:things/widgets/title_of_card.dart';
+
+class PrioritySelector extends StatefulWidget {
+  double initialValue;
+  Function(double newValue) onSave;
+
+  PrioritySelector({Key? key, required this.initialValue, required this.onSave}) : super(key: key);
+
+  @override
+  State<PrioritySelector> createState() => _PrioritySelectorState();
+}
+
+class _PrioritySelectorState extends State<PrioritySelector> {
+  late double selectedPriority;
+
+  @override
+  void initState() {
+    selectedPriority = widget.initialValue;
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: CustomTheme.paddingInnerCard,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const TitleOfCard(title: "Set a priority for the Thing"),
+            PrioritySlider(initialValue: widget.initialValue, onUpdate: (newValue) => setState(() => selectedPriority = newValue)),
+            const SizedBox(height: CustomTheme.spaceVertical * 2),
+            ElevatedButton(
+                child: const Text("Save"),
+                onPressed: () {
+                  widget.onSave(selectedPriority);
+                }),
+          ],
+        ),
+      ),
+    );
+  }
+
+}

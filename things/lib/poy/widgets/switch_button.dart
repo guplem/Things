@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:things/providers/logged_user_provider.dart';
+import 'package:things/feature/user/logged_user_provider.dart';
 
 class SwitchButton extends StatefulWidget {
   bool selected;

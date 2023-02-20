@@ -1,5 +1,5 @@
-import 'package:things/models/dependency_fs.dart';
-import 'package:things/models/thing_fs.dart';
+import 'package:things/feature/dependency/model/dependency_fs.dart';
+import 'package:things/feature/thing/model/thing_fs.dart';
 
 class RFPS {
   static Future<List<ThingFS>> getSortedThings() async {
