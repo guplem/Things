@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 import 'package:things/feature/priority/priority_slider.dart';
 import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/title_of_card.dart';
@@ -27,7 +27,7 @@ class _PrioritySelectorState extends State<PrioritySelector> {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: CustomTheme.paddingInnerCard,
+        padding: ThemeCustom.paddingInnerCard,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,

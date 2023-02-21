@@ -5,7 +5,7 @@ import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/thing/things_selector.dart';
 import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/duration/duration_picker.dart';
@@ -47,7 +47,7 @@ class _RejectionPageState extends State<RejectionPage> {
               const Gap.vertical(),
               const TitleSection("Dependency", padded: true),
               Column(children: [
-                const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
+                const Gap.horizontal(),
                 RejectionReasonCard(
                     onButtonPressed: () => rejectWithReason(Reason.location), explanation: "Set a location for this Thing", title: "Wrong location", image: Image.asset("assets/images/location.png")),
                 RejectionReasonCard(
@@ -60,11 +60,11 @@ class _RejectionPageState extends State<RejectionPage> {
                     explanation: "Add a requirement for this Thing",
                     title: "Another Thing must be completed before",
                     image: Image.asset("assets/images/list.png")),
-                const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
+                const Gap.horizontal(),
               ]),
               const TitleSection("Time", padded: true),
               Column(children: [
-                const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
+                const Gap.horizontal(),
                 RejectionReasonCard(
                     onButtonPressed: () => rejectWithReason(Reason.lackOfTime),
                     explanation: "Select the available time that you have right now and set a minimum free time requirement for this Thing above it",
@@ -75,11 +75,11 @@ class _RejectionPageState extends State<RejectionPage> {
                     explanation: "Set a schedule for this Thing (start date, repetitions, etc.)",
                     title: "Can't be done right now",
                     image: Image.asset("assets/images/schedule.png")),
-                const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
+                const Gap.horizontal(),
               ]),
               const TitleSection("Thing Properties", padded: true),
               Column(children: [
-                const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
+                const Gap.horizontal(),
                 RejectionReasonCard(
                     onButtonPressed: () => rejectWithReason(Reason.priority),
                     explanation: "Set the priority level for this Thing",
@@ -90,10 +90,10 @@ class _RejectionPageState extends State<RejectionPage> {
                     explanation: "Delete this Thing",
                     title: "This Thing is no longer required",
                     image: Image.asset("assets/images/delete.png")),
-                const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
+                const Gap.horizontal(),
               ]),
               const SizedBox(
-                height: CustomTheme.spaceVertical,
+                height: ThemeCustom.spaceVertical,
               ),
               Align(
                 alignment: Alignment.center,
@@ -104,7 +104,7 @@ class _RejectionPageState extends State<RejectionPage> {
                 ),
               ),
               const SizedBox(
-                height: CustomTheme.spaceVertical,
+                height: ThemeCustom.spaceVertical,
               ),
             ],
           ),

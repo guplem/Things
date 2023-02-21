@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 
 class TextFormFieldCustom extends StatefulWidget {
   const TextFormFieldCustom({Key? key, required this.controller, required this.label}) : super(key: key);
@@ -30,9 +30,9 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
             elevation: 0,
             // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
             clipBehavior: Clip.antiAlias,
-            color: Theme.of(context).colorScheme.surfaceVariant,
+            color: ThemeCustom.colorScheme(context).surfaceVariant,
             child: Padding(
-              padding: CustomTheme.paddingInnerCard.copyWith(left: 4, right: 4),
+              padding: ThemeCustom.paddingInnerCard.copyWith(left: 4, right: 4),
               child: AnimatedPadding(
                 curve: Curves.easeInOut,
                 duration: kThemeAnimationDuration,
@@ -44,13 +44,13 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
                   child: TextFormField(
                     // focusNode: _focus,
                     controller: widget.controller,
-                    style: Theme.of(context).textTheme.bodyLarge,
+                    style: ThemeCustom.textTheme(context).bodyLarge,
                     decoration: InputDecoration(
                       filled: true,
                       labelText: widget.label,
                       fillColor: Colors.transparent,
-                      floatingLabelStyle: Theme.of(context).textTheme.headlineSmall!.copyWith(fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! * 1.35),
-                      labelStyle: Theme.of(context).textTheme.headlineSmall,
+                      floatingLabelStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(fontSize: ThemeCustom.textTheme(context).headlineSmall!.fontSize! * 1.35),
+                      labelStyle: ThemeCustom.textTheme(context).headlineSmall,
                       border: const OutlineInputBorder(borderSide: BorderSide.none /*transparent border*/, borderRadius: BorderRadius.all(Radius.circular(999999))),
                     ),
                     maxLines: null,

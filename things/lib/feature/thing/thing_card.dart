@@ -6,7 +6,7 @@ import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/thing/thing_details_page.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 import 'package:things/utils/extensions/string.dart';
 
 class ThingCard extends StatelessWidget {
@@ -21,18 +21,18 @@ class ThingCard extends StatelessWidget {
     return Card(
       elevation: 0,
       // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
-      color: Theme.of(context).colorScheme.surfaceVariant,
+      color: ThemeCustom.colorScheme(context).surfaceVariant,
       clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.all(CustomTheme.spaceBetweenCards / 2),
+      margin: const EdgeInsets.all(ThemeCustom.spaceBetweenCards / 2),
       // Because it will have the margin of the next card next to it
       child: ListTile(
-        horizontalTitleGap: CustomTheme.spaceHorizontal,
+        horizontalTitleGap: ThemeCustom.spaceHorizontal,
         // Space between leading and title/subtitle
         minVerticalPadding: 0,
         // Space between title/subtitle and top/bottom edges
         minLeadingWidth: 0,
         // Minimum size of the leading widget
-        contentPadding: CustomTheme.paddingInnerCard,
+        contentPadding: ThemeCustom.paddingInnerCard,
         //.copyWith(left: 0, right: 0),
         // Padding around the card ListTile
         //isThreeLine: true, // Won't work without "subtitle"

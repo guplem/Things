@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 import 'package:things/widgets/gap.dart';
 
 class ShimmerEffect extends StatelessWidget {
@@ -13,7 +13,7 @@ class ShimmerEffect extends StatelessWidget {
   final bool animateTransitionToChild;
   final AlignmentGeometry? alignment;
 
-  BorderRadius get shimmerRadius => fullyRounded ? CustomTheme.borderRadiusFullyRounded : CustomTheme.borderRadiusStandard;
+  BorderRadius get shimmerRadius => fullyRounded ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard;
 
   const ShimmerEffect(
       {Key? key,
@@ -31,7 +31,7 @@ class ShimmerEffect extends StatelessWidget {
       required bool enabled,
       required int lines,
       required Widget child,
-      double linesHeight = CustomTheme.spaceVertical * 1.5,
+      double linesHeight = ThemeCustom.spaceVertical * 1.5,
       bool animateTransitionToChild = true,
       Alignment? shimmerAlignment = Alignment.topLeft}) {
     final random = Random();
@@ -48,8 +48,8 @@ class ShimmerEffect extends StatelessWidget {
               Flexible(
                   flex: 1 + random.nextInt(10),
                   child: ClipRRect(
-                    borderRadius: CustomTheme.borderRadiusFullyRounded,
-                    child: Container(decoration: BoxDecoration(borderRadius: CustomTheme.borderRadiusFullyRounded, color: Colors.black), height: linesHeight, width: double.infinity),
+                    borderRadius: ThemeCustom.borderRadiusFullyRounded,
+                    child: Container(decoration: BoxDecoration(borderRadius: ThemeCustom.borderRadiusFullyRounded, color: Colors.black), height: linesHeight, width: double.infinity),
                   )),
               Flexible(flex: 2 + random.nextInt(9), child: Container()),
             ],
@@ -88,8 +88,8 @@ class ShimmerEffect extends StatelessWidget {
         child: !enabled
             ? child
             : Shimmer.fromColors(
-                baseColor: CustomTheme.colorScheme(context).surfaceVariant,
-                highlightColor: CustomTheme.colorScheme(context).surfaceVariant.withOpacity(0.35),
+                baseColor: ThemeCustom.colorScheme(context).surfaceVariant,
+                highlightColor: ThemeCustom.colorScheme(context).surfaceVariant.withOpacity(0.35),
                 child: Container(
                   child: shimmerWidget ??
                       ClipRRect(

@@ -12,7 +12,7 @@ class TitleOfCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(title, style: Theme.of(context).textTheme.headlineSmall),
+        Text(title, style: ThemeCustom.textTheme(context).headlineSmall),
         const Gap.vertical(),
       ],
     );

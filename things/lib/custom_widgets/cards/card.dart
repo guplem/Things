@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 
 class CardCustom extends StatelessWidget {
   const CardCustom({Key? key, required this.child, this.onTap, this.padding, this.color, this.elevation, this.borderSide}) : super(key: key);
@@ -16,12 +16,12 @@ class CardCustom extends StatelessWidget {
     return Card(
       color: color,
       elevation: elevation,
-      shape: RoundedRectangleBorder(borderRadius: CustomTheme.borderRadiusStandard, side: borderSide ?? BorderSide.none),
+      shape: RoundedRectangleBorder(borderRadius: ThemeCustom.borderRadiusStandard, side: borderSide ?? BorderSide.none),
       child: InkWell(
         onTap: onTap,
-        borderRadius: CustomTheme.borderRadiusStandard,
+        borderRadius: ThemeCustom.borderRadiusStandard,
         child: Padding(
-          padding: padding ?? CustomTheme.paddingInnerCard,
+          padding: padding ?? ThemeCustom.paddingInnerCard,
           child: child,
         ),
       ),

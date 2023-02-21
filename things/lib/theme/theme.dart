@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:things/theme/dynamic_theme.dart';
 
-class CustomTheme {
-  CustomTheme._();
+class ThemeCustom {
+  ThemeCustom._();
 
   // ROOT VALUES
   /// Space that must exist between cards (from M3 specs)
@@ -49,9 +49,9 @@ class CustomTheme {
   // THEME SHORTCUTS
   static of(BuildContext context) => Theme.of(context);
 
-  static ColorScheme colorScheme(BuildContext context) => CustomTheme.of(context).colorScheme;
+  static ColorScheme colorScheme(BuildContext context) => ThemeCustom.of(context).colorScheme;
 
-  static TextTheme textTheme(BuildContext context) => CustomTheme.of(context).textTheme;
+  static TextTheme textTheme(BuildContext context) => ThemeCustom.of(context).textTheme;
 
   static SliderThemeData sliderTheme(BuildContext context) => SliderTheme.of(context);
 

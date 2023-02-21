@@ -7,7 +7,7 @@ import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 import 'package:things/widgets/gap.dart';
 
 class ActiveThing extends StatelessWidget {
@@ -20,20 +20,20 @@ class ActiveThing extends StatelessWidget {
       child: Card(
         elevation: 0,
         // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
-        color: Theme.of(context).colorScheme.tertiaryContainer,
+        color: ThemeCustom.colorScheme(context).tertiaryContainer,
         child: Padding(
-            padding: CustomTheme.paddingInnerCard,
+            padding: ThemeCustom.paddingInnerCard,
             child: Provider.of<LoggedUserProvider>(context).user.activeThing == null
                 ? nullActiveThingWidget(context)
                 : StreamBuilder<DocumentSnapshot<ThingFS>>(
                     stream: ThingFS.activeThingOfUserStream(user: Provider.of<LoggedUserProvider>(context).user),
                     builder: (context, thingSnapshot) {
                       if (thingSnapshot.hasError) {
-                        return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), 'Something went wrong with active thing stream: ${thingSnapshot.error}'));
+                        return Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), 'Something went wrong with active thing stream: ${thingSnapshot.error}'));
                       }
 
                       if (thingSnapshot.connectionState == ConnectionState.waiting) {
-                        return Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Loading active thing..."));
+                        return Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "Loading active thing..."));
                       }
 
                       ThingFS? thingsFS = thingSnapshot.data?.data();
@@ -45,7 +45,7 @@ class ActiveThing extends StatelessWidget {
                       return Column(
                         children: [
                           Center(
-                            child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Active thing: ${thingsFS.name ?? ""}"),
+                            child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "Active thing: ${thingsFS.name ?? ""}"),
                           ),
                           const Gap.vertical(),
                           Row(
@@ -67,7 +67,7 @@ class ActiveThing extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "No active thing")),
+        Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "No active thing")),
         const SizedBox(height: 8),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),

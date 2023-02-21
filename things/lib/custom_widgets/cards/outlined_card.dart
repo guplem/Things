@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/custom_widgets/cards/card.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 
 // WaitingForUpdate: Once this issue is completed, delete this class. https://github.com/flutter/flutter/issues/119401
 class OutlinedCard extends StatelessWidget {
@@ -17,7 +17,7 @@ class OutlinedCard extends StatelessWidget {
       onTap: onTap,
       padding: padding,
       elevation: 0,
-      borderSide: BorderSide(color: borderColor ?? CustomTheme.colorScheme(context).outline),
+      borderSide: BorderSide(color: borderColor ?? ThemeCustom.colorScheme(context).outline),
       child: child,
     );
   }

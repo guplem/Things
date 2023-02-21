@@ -64,10 +64,10 @@ void Function()? handlePressed(
           final snackBar = SnackBar(
             content: Text(
               'Yay! $buttonName is clicked!',
-              style: TextStyle(color: Theme.of(context).colorScheme.surface),
+              style: TextStyle(color: ThemeCustom.colorScheme(context).surface),
             ),
             action: SnackBarAction(
-              textColor: Theme.of(context).colorScheme.surface,
+              textColor: ThemeCustom.colorScheme(context).surface,
               label: 'Close',
               onPressed: () {},
             ),
@@ -120,10 +120,10 @@ class ButtonsWithoutIcon extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               // Foreground color
               // ignore: deprecated_member_use
-              onPrimary: Theme.of(context).colorScheme.onPrimary,
+              onPrimary: ThemeCustom.colorScheme(context).onPrimary,
               // Background color
               // ignore: deprecated_member_use
-              primary: Theme.of(context).colorScheme.primary,
+              primary: ThemeCustom.colorScheme(context).primary,
             ).copyWith(elevation: ButtonStyleButton.allOrNull(0.0)),
             onPressed: handlePressed(context, isDisabled, "FilledButton"),
             child: const Text('Filled'),
@@ -133,10 +133,10 @@ class ButtonsWithoutIcon extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               // Foreground color
               // ignore: deprecated_member_use
-              onPrimary: Theme.of(context).colorScheme.onSecondaryContainer,
+              onPrimary: ThemeCustom.colorScheme(context).onSecondaryContainer,
               // Background color
               // ignore: deprecated_member_use
-              primary: Theme.of(context).colorScheme.secondaryContainer,
+              primary: ThemeCustom.colorScheme(context).secondaryContainer,
             ).copyWith(elevation: ButtonStyleButton.allOrNull(0.0)),
             onPressed: handlePressed(context, isDisabled, "FilledTonalButton"),
             child: const Text('Filled Tonal'),
@@ -176,10 +176,10 @@ class ButtonsWithIcon extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               // Foreground color
               // ignore: deprecated_member_use
-              onPrimary: Theme.of(context).colorScheme.onPrimary,
+              onPrimary: ThemeCustom.colorScheme(context).onPrimary,
               // Background color
               // ignore: deprecated_member_use
-              primary: Theme.of(context).colorScheme.primary,
+              primary: ThemeCustom.colorScheme(context).primary,
             ).copyWith(elevation: ButtonStyleButton.allOrNull(0.0)),
             onPressed: handlePressed(context, false, "FilledButton with Icon"),
             label: const Text('Icon'),
@@ -190,10 +190,10 @@ class ButtonsWithIcon extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               // Foreground color
               // ignore: deprecated_member_use
-              onPrimary: Theme.of(context).colorScheme.onSecondaryContainer,
+              onPrimary: ThemeCustom.colorScheme(context).onSecondaryContainer,
               // Background color
               // ignore: deprecated_member_use
-              primary: Theme.of(context).colorScheme.secondaryContainer,
+              primary: ThemeCustom.colorScheme(context).secondaryContainer,
             ).copyWith(elevation: ButtonStyleButton.allOrNull(0.0)),
             onPressed:
                 handlePressed(context, false, "FilledTonalButton with Icon"),
@@ -290,7 +290,7 @@ class Cards extends StatelessWidget {
           SizedBox(
             width: _cardWidth,
             child: Card(
-              color: Theme.of(context).colorScheme.surfaceVariant,
+              color: ThemeCustom.colorScheme(context).surfaceVariant,
               elevation: 0,
               child: Container(
                 padding: const EdgeInsets.all(10),
@@ -316,7 +316,7 @@ class Cards extends StatelessWidget {
               elevation: 0,
               shape: RoundedRectangleBorder(
                 side: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
+                  color: ThemeCustom.colorScheme(context).outline,
                 ),
                 borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),

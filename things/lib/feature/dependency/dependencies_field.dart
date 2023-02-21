@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/utils/extensions/string.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/thing/things_selector.dart';
 import 'package:things/widgets/title_of_card.dart';
@@ -30,9 +30,9 @@ class DependenciesField extends StatelessWidget {
     return Card(
       elevation: 0,
       clipBehavior: Clip.antiAlias,
-      color: Theme.of(context).colorScheme.surfaceVariant,
+      color: ThemeCustom.colorScheme(context).surfaceVariant,
       child: Padding(
-        padding: CustomTheme.paddingInnerCard,
+        padding: ThemeCustom.paddingInnerCard,
         child: FutureBuilder<List<ThingFS>>(
             future: ThingFS.thingsFuture(
               thingsIDs: finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(),
@@ -103,7 +103,7 @@ class DependencyThingCard extends StatelessWidget {
     return Card(
         elevation: 0,
         child: Padding(
-          padding: CustomTheme.paddingInnerCard,
+          padding: ThemeCustom.paddingInnerCard,
           child: FutureBuilder<ThingFS?>(
               future: ThingFS.thingFuture(thingId: thingId, groupId: dependency.requiredGroupId),
               builder: (context, snapshot) {
@@ -118,9 +118,9 @@ class DependencyThingCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: Theme.of(context).textTheme.titleMedium),
+                        if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).titleMedium),
                         if (!thing.description.isNullOrEmpty)
-                          Text(thing.description!.capitalizeFirstLetter()!, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Theme.of(context).textTheme.bodySmall!.color)),
+                          Text(thing.description!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.textTheme(context).bodySmall!.color)),
                       ],
                     ),
                     const Spacer(),

@@ -8,7 +8,7 @@ import 'package:things/internet_connectivity_provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/home/hub_page.dart';
 import 'package:flutterfire_ui/auth.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 import 'package:things/theme/dynamic_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'firebase_options.dart';
@@ -45,7 +45,7 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  ThemeData themeData = CustomTheme.defaultTheme;
+  ThemeData themeData = ThemeCustom.defaultTheme;
 
   @override
   void initState() {
@@ -120,7 +120,7 @@ class _AuthGateState extends State<AuthGate> {
 
             subtitleBuilder: (context, action) {
               return Padding(
-                padding: const EdgeInsets.only(bottom: CustomTheme.spaceVertical),
+                padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
                 child: Text(
                   action == AuthAction.signIn ? 'Welcome to Thing! Please sign in to continue.' : 'Welcome to Thing! Please create an account to continue',
                 ),
@@ -128,12 +128,12 @@ class _AuthGateState extends State<AuthGate> {
             },
             footerBuilder: (context, _) {
               return Padding(
-                padding: const EdgeInsets.only(top: CustomTheme.spaceVertical * 2),
+                padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 2),
                 child: RichText(
-                  text: TextSpan(text: 'By signing in, you agree to our ', style: Theme.of(context).textTheme.bodyMedium, children: [
+                  text: TextSpan(text: 'By signing in, you agree to our ', style: ThemeCustom.textTheme(context).bodyMedium, children: [
                     TextSpan(
                       text: 'terms and conditions',
-                      style: TextStyle(color: Theme.of(context).colorScheme.tertiary),
+                      style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
                       recognizer: _tapTaCRecognizer,
                     )
                   ]),
@@ -144,7 +144,7 @@ class _AuthGateState extends State<AuthGate> {
             //Displayed only on vertical screens
             headerBuilder: (context, constraints, _) {
               return const Padding(
-                padding: EdgeInsets.all(CustomTheme.spaceSquared * 1.65),
+                padding: EdgeInsets.all(ThemeCustom.spaceSquared * 1.65),
                 child: AspectRatio(
                   aspectRatio: 1,
                   // child: ClipRRect(
@@ -158,7 +158,7 @@ class _AuthGateState extends State<AuthGate> {
             //Displayed only on horizontal screens
             sideBuilder: (context, constraints) {
               return Padding(
-                padding: const EdgeInsets.all(CustomTheme.spaceSquared * 1.65),
+                padding: const EdgeInsets.all(ThemeCustom.spaceSquared * 1.65),
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: Padding(

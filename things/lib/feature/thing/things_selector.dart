@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/title_of_card.dart';
@@ -41,9 +41,9 @@ class _ThingsSelectorState extends State<ThingsSelector> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Theme.of(context).colorScheme.secondaryContainer,
+      color: ThemeCustom.colorScheme(context).secondaryContainer,
       child: Padding(
-        padding: CustomTheme.paddingInnerCard,
+        padding: ThemeCustom.paddingInnerCard,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -114,7 +114,7 @@ class ThingInList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal, right: CustomTheme.spaceHorizontal * 0.2, top: CustomTheme.spaceVertical, bottom: 0),
+      padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal, right: ThemeCustom.spaceHorizontal * 0.2, top: ThemeCustom.spaceVertical, bottom: 0),
       child: Row(
         children: [
           Text(thing.name ?? thing.description ?? "No valid thing: ${thing.id}"),

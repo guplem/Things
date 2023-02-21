@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 import 'package:things/feature/duration/duration_picker.dart';
 import 'package:things/widgets/title_of_card.dart';
 
@@ -32,7 +32,7 @@ class _DurationSelectorState extends State<DurationSelector> {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: CustomTheme.paddingInnerCard,
+        padding: ThemeCustom.paddingInnerCard,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -52,7 +52,7 @@ class _DurationSelectorState extends State<DurationSelector> {
               children: [
                 const Spacer(),
                 Padding(
-                  padding: CustomTheme.paddingHorizontal,
+                  padding: ThemeCustom.paddingHorizontal,
                   child: ElevatedButton(
                       child: const Text("Save"),
                       onPressed: () {
