@@ -7,11 +7,11 @@ import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class ThingsSelector extends StatefulWidget {
-  ThingsSelector({Key? key, required this.onSave, this.excludedFromSearch, required this.alreadySelectedThings}) : super(key: key);
+  const ThingsSelector({Key? key, required this.onSave, this.excludedFromSearch = const [], required this.alreadySelectedThings}) : super(key: key);
 
-  List<ThingFS> alreadySelectedThings;
-  Function(List<ThingFS> finalSelectedThings) onSave;
-  List<String>? excludedFromSearch;
+  final List<ThingFS> alreadySelectedThings;
+  final Function(List<ThingFS> finalSelectedThings) onSave;
+  final List<String> excludedFromSearch;
 
   @override
   State<ThingsSelector> createState() => _ThingsSelectorState();
@@ -26,7 +26,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
   @override
   void initState() {
-    widget.excludedFromSearch ??= [];
+    // widget.excludedFromSearch ??= [];
     initialSelectedThings = widget.alreadySelectedThings;
     finalSelectedThings = widget.alreadySelectedThings;
     super.initState();
@@ -79,7 +79,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                   List<ThingFS> things = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
                   things.removeWhere((element) => finalSelectedThings.contains(element));
                   setState(() {
-                    resultOfSearch = things.where((element) => !widget.excludedFromSearch!.contains(element.id)).toSet();
+                    resultOfSearch = things.where((element) => !widget.excludedFromSearch.contains(element.id)).toSet();
                   });
                 } else {
                   setState(() {
@@ -105,11 +105,11 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 }
 
 class ThingInList extends StatelessWidget {
-  ThingFS thing;
-  bool isMissing;
-  Function onButtonPressed;
+  final ThingFS thing;
+  final bool isMissing;
+  final Function onButtonPressed;
 
-  ThingInList({required this.thing, Key? key, required this.isMissing, required this.onButtonPressed}) : super(key: key);
+  const ThingInList({required this.thing, Key? key, required this.isMissing, required this.onButtonPressed}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

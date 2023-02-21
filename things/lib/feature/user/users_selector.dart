@@ -7,11 +7,11 @@ import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class UsersSelector extends StatefulWidget {
-  UsersSelector({Key? key, required this.onSave,  this.excludedFromSearch, required this.alreadySelectedUsers}) : super(key: key);
+  const UsersSelector({Key? key, required this.onSave,  this.excludedFromSearch = const [], required this.alreadySelectedUsers}) : super(key: key);
 
-  List<UserFS> alreadySelectedUsers;
-  Function(List<UserFS> finalSelectedUsers) onSave;
-  List<String>? excludedFromSearch;
+  final List<UserFS> alreadySelectedUsers;
+  final Function(List<UserFS> finalSelectedUsers) onSave;
+  final List<String> excludedFromSearch;
 
   @override
   State<UsersSelector> createState() => _UsersSelectorState();
@@ -26,7 +26,6 @@ class _UsersSelectorState extends State<UsersSelector> {
 
   @override
   void initState() {
-    widget.excludedFromSearch ??= [];
     initialSelectedUsers = widget.alreadySelectedUsers;
     finalSelectedUsers = widget.alreadySelectedUsers;
     super.initState();
@@ -78,7 +77,7 @@ class _UsersSelectorState extends State<UsersSelector> {
                   List<UserFS> users = await UserFS.usersSearchFuture(newSearchText);
                   users.removeWhere((element) => finalSelectedUsers.contains(element));
                   setState(() {
-                    resultOfSearch = users.where((element) => !widget.excludedFromSearch!.contains(element.id)).toSet();
+                    resultOfSearch = users.where((element) => !widget.excludedFromSearch.contains(element.id)).toSet();
                   });
                 } else {
                   setState(() {
@@ -104,11 +103,11 @@ class _UsersSelectorState extends State<UsersSelector> {
 }
 
 class UserInList extends StatelessWidget {
-  UserFS user;
-  bool isMissing;
-  Function onButtonPressed;
+  final UserFS user;
+  final bool isMissing;
+  final Function onButtonPressed;
 
-  UserInList({required this.user, Key? key, required this.isMissing, required this.onButtonPressed}) : super(key: key);
+  const UserInList({required this.user, Key? key, required this.isMissing, required this.onButtonPressed}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

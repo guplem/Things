@@ -5,10 +5,10 @@ import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class PrioritySelector extends StatefulWidget {
-  double initialValue;
-  Function(double newValue) onSave;
+  final double initialValue;
+  final Function(double newValue) onSave;
 
-  PrioritySelector({Key? key, required this.initialValue, required this.onSave}) : super(key: key);
+  const PrioritySelector({Key? key, required this.initialValue, required this.onSave}) : super(key: key);
 
   @override
   State<PrioritySelector> createState() => _PrioritySelectorState();

@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:things/theme/custom_theme.dart';
-import 'package:things/feature/priority/priority_slider.dart';
-import 'package:things/feature/priority/priority_selector.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 import 'duration_picker.dart';
 
 class DurationField extends StatelessWidget {
-  DurationField({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);
-  Function(Duration min, Duration max) onUpdate;
+  const DurationField({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);
+  final Function(Duration min, Duration max) onUpdate;
   final Duration initialValueMin, initialValueMax;
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:things/feature/user/model/user_fs.dart';
+import 'package:things/utils/debug.dart';
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
 // Provider.of<X> vs. Consumer<X> https://stackoverflow.com/a/58774889/7927429
@@ -17,11 +18,11 @@ class LoggedUserProvider extends ChangeNotifier{
 
   void setAndNotifyIfUpdated(UserFS user) {
     if (_user != user) {
-      print("Verified update of logged user.");
+      Debug.logDev("Verified update of logged user.");
       _user = user;
       notifyListeners(); // This call tells the widgets that are listening to this model to rebuild.
     } else {
-      print("No update of logged user.");
+      Debug.logDev("No update of logged user.");
     }
   }
 

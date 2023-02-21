@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
-import 'package:things/feature/user/model/user_fs.dart';
+import 'package:things/utils/debug.dart';
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
 // Provider.of<X> vs. Consumer<X> https://stackoverflow.com/a/58774889/7927429
@@ -36,11 +36,11 @@ class InternetConnectivityProvider extends ChangeNotifier {
 
   void setAndNotifyIfUpdated(bool isConnected) {
     if (_isConnected != isConnected) {
-      print("Verified update of the connexion state.");
+      Debug.logDev("Verified update of the connexion state.");
       _isConnected = isConnected;
       notifyListeners(); // This call tells the widgets that are listening to this model to rebuild.
     } else {
-      print("No update of the connexion state.");
+      Debug.logDev("No update of the connexion state.");
     }
   }
 

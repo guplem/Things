@@ -11,7 +11,7 @@ import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/gap.dart';
 
 class ActiveThing extends StatelessWidget {
-  ActiveThing({Key? key}) : super(key: key);
+  const ActiveThing({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/settings/settings_page.dart';
+import 'package:things/utils/debug.dart';
 import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/home/things_list.dart';
@@ -16,7 +17,7 @@ import '../thing/thing_details_page.dart';
 class HubPage extends StatelessWidget {
   HubPage({Key? key}) : super(key: key);
 
-  CollectionReference usersCollection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
+  final CollectionReference usersCollection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
         fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
         toFirestore: (dataObj, _) => dataObj.toJson(),
       );
@@ -31,7 +32,7 @@ class HubPage extends StatelessWidget {
         }
 
         if (!loggedUserSnapshot.hasData || !loggedUserSnapshot.data!.exists) {
-          print("User did not exist. Creating a new one");
+          Debug.log("User did not exist. Creating a new one");
 
           usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(const UserFS(selectedGroup: ""));
 
@@ -39,12 +40,12 @@ class HubPage extends StatelessWidget {
         }
 
         if (loggedUserSnapshot.hasError) {
-          print('Something went wrong with user stream: ${loggedUserSnapshot.error}');
+          Debug.log('Something went wrong with user stream: ${loggedUserSnapshot.error}');
           return getHubScaffold(context, Center(child: Text('Something went wrong with user stream: ${loggedUserSnapshot.error}')));
         }
 
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
-        print("Streamed update of logged user: ${loggedUser.toJson()}");
+        Debug.log("Streamed update of logged user: ${loggedUser.toJson()}");
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           // Reason for delaying with provider:  https://stackoverflow.com/a/73181982/7927429
@@ -59,7 +60,7 @@ class HubPage extends StatelessWidget {
           context,
           CenterColumnDynamicPadding(
             child: Provider.of<LoggedUserProvider>(context).userIsLogged
-                ? ThingsList()
+                ? const ThingsList()
                 : const SizedBox
                     .shrink(), // Because the "setAndNotifyIfUpdated" of the logged user occurs at PostFrameCallback, the user is not stored in the provider yet when the build method (of ThingsList) is called
           ),
@@ -72,7 +73,7 @@ class HubPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("What is next?"),
-        actions: [if (Provider.of<LoggedUserProvider>(context).userIsLogged) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, SettingsPage()), icon: const Icon(Icons.settings_rounded))],
+        actions: [if (Provider.of<LoggedUserProvider>(context).userIsLogged) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, const SettingsPage()), icon: const Icon(Icons.settings_rounded))],
       ),
       floatingActionButton: (!Provider.of<LoggedUserProvider>(context).userIsLogged || Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()

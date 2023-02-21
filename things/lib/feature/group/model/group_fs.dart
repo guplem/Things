@@ -1,21 +1,21 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
-// https://pub.dev/packages/freezed
-// MANDATORY IMPORTS
-import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
+import 'package:things/utils/debug.dart';
 import 'package:things/utils/extensions/document_reference.dart';
 import 'package:things/utils/extensions/query.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/internet_connectivity_provider.dart';
 
+// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// MANDATORY IMPORTS
+import 'package:freezed_annotation/freezed_annotation.dart';
 // MANDATORY PARTS (rename each line for each model)
 part 'group_fs.freezed.dart';
 part 'group_fs.g.dart';
+
 
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
@@ -49,17 +49,17 @@ class GroupFS with _$GroupFS {
     if (group.id == null) {
       // If it is a new group
       await FlutterShortcuts.awaitIf(isConnected, () {
-        _collection.add(group).catchError((error) => print("Failed to add group: $error")).then((value) async {
+        _collection.add(group).catchError((error) => Debug.logError("Failed to add group: $error")).then((value) async {
           await value.get().then((value) => retVal = value.data());
-          print("Group Added: ${retVal?.toJson()}");
+          Debug.logSuccess("Group Added: ${retVal?.toJson()}");
         });
       });
     } else {
       // If it is an already existing group
       await FlutterShortcuts.awaitIf(isConnected, () {
-        _collection.doc(group.id).set(group).catchError((error) => print("Failed to set group: $error")).then((_) {
+        _collection.doc(group.id).set(group).catchError((error) => Debug.logError("Failed to set group: $error")).then((_) {
           retVal = group;
-          print("Group Set: ${retVal?.toJson()}");
+          Debug.logSuccess("Group Set: ${retVal?.toJson()}");
         });
       });
     }
@@ -70,8 +70,8 @@ class GroupFS with _$GroupFS {
   }
 
   static delete({required GroupFS group}) {
-    _collection.doc(group.id).delete().catchError((error) => print("Failed to delete group: $error"));
-    print("Sent command to delete group: ${group.toJson()}");
+    _collection.doc(group.id).delete().catchError((error) => Debug.logError("Failed to delete group: $error"));
+    Debug.logSuccess("Sent command to delete group: ${group.toJson()}");
   }
 
   static Query<GroupFS> _groupsOfLoggedUserQuery() => _collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);

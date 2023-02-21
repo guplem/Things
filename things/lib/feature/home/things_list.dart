@@ -14,14 +14,14 @@ import 'package:things/feature/thing/thing_card.dart';
 import 'package:things/widgets/gap.dart';
 
 class ThingsList extends StatelessWidget {
-  ThingsList({Key? key}) : super(key: key);
+  const ThingsList({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     if (Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty) {
       return Center(
           child: ElevatedButton(
-        onPressed: () => FlutterShortcuts.pushPage(context, GroupSelectorPage()),
+        onPressed: () => FlutterShortcuts.pushPage(context, const GroupSelectorPage()),
         child: const Text("Select a group"),
       ));
     }
@@ -83,9 +83,9 @@ class ThingsList extends StatelessWidget {
                   return Positioned.fill(
                     child: ListView(
                       children: [
-                        if (thingsFS.isNotEmpty) ActiveThing(),
+                        if (thingsFS.isNotEmpty) const ActiveThing(),
                         const Gap.vertical(),
-                        SelectedGroup(),
+                        const SelectedGroup(),
                         const SizedBox(height: CustomTheme.spaceVertical / 2),
                         if (thingsFS.isNotEmpty)
                           ...thingsFS
