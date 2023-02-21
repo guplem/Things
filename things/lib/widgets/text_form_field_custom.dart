@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:things/theme/custom_theme.dart';
 
 class TextFormFieldCustom extends StatefulWidget {
-  TextFormFieldCustom({Key? key, required this.controller, required this.label}) : super(key: key);
+  const TextFormFieldCustom({Key? key, required this.controller, required this.label}) : super(key: key);
 
   final TextEditingController controller;
   final String label;
@@ -44,7 +44,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
                   child: TextFormField(
                     // focusNode: _focus,
                     controller: widget.controller,
-                    style: Theme.of(context).textTheme.bodyText1,
+                    style: Theme.of(context).textTheme.bodyLarge,
                     decoration: InputDecoration(
                       filled: true,
                       labelText: widget.label,

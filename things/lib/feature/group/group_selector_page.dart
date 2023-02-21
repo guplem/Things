@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/widgets/center_column_dynamic_padding.dart';
-import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/group/group_card.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/widgets/gap.dart';
@@ -12,7 +11,7 @@ import 'group_details_page.dart';
 import 'model/group_fs.dart';
 
 class GroupSelectorPage extends StatefulWidget {
-  GroupSelectorPage({Key? key}) : super(key: key);
+  const GroupSelectorPage({Key? key}) : super(key: key);
 
   @override
   State<GroupSelectorPage> createState() => _GroupSelectorPageState();

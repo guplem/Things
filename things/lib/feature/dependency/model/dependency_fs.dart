@@ -1,10 +1,6 @@
 import 'package:async/async.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-
-// https://pub.dev/packages/freezed
-// MANDATORY IMPORTS
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/utils/extensions/query.dart';
@@ -12,6 +8,9 @@ import 'package:things/utils/debug.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/internet_connectivity_provider.dart';
 
+// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// MANDATORY IMPORTS
+import 'package:freezed_annotation/freezed_annotation.dart';
 // MANDATORY PARTS (rename each line for each model)
 part 'dependency_fs.freezed.dart';
 part 'dependency_fs.g.dart';
@@ -63,6 +62,7 @@ class DependencyFS with _$DependencyFS {
           // Throw not implemented
           throw UnimplementedError();
           // batch.update(docRef, dependency.toJson()); ??
+          // ignore: dead_code
           break;
         case EditMode.set:
           batch.set(docRef, dependency);
@@ -93,17 +93,17 @@ class DependencyFS with _$DependencyFS {
     if (dependency.id == null) {
       // If it is a new dependency
       await FlutterShortcuts.awaitIf(isConnected, () {
-        _collection.add(dependency).catchError((error) => print("Failed to add dependency: $error")).then((value) async {
+        _collection.add(dependency).catchError((error) => Debug.logError("Failed to add dependency: $error")).then((value) async {
           await value.get().then((value) => retVal = value.data());
-          print("Dependency Added: ${retVal?.toJson()}");
+          Debug.logSuccess("Dependency Added: ${retVal?.toJson()}");
         });
       });
     } else {
       // If it is an already existing dependency
       await FlutterShortcuts.awaitIf(isConnected, () {
-        _collection.doc(dependency.id).set(dependency).catchError((error) => print("Failed to set dependency: $error")).then((_) {
+        _collection.doc(dependency.id).set(dependency).catchError((error) => Debug.logError("Failed to set dependency: $error")).then((_) {
           retVal = dependency;
-          print("Dependency Set: ${retVal?.toJson()}");
+          Debug.logSuccess("Dependency Set: ${retVal?.toJson()}");
         });
       });
     }
@@ -114,8 +114,8 @@ class DependencyFS with _$DependencyFS {
   }
 
   static delete({required String dependencyId}) {
-    _collection.doc(dependencyId).delete().catchError((error) => print("Failed to delete dependency: $error"));
-    print("Sent command to delete dependency: $dependencyId");
+    _collection.doc(dependencyId).delete().catchError((error) => Debug.logError("Failed to delete dependency: $error"));
+    Debug.logSuccess("Sent command to delete dependency: $dependencyId");
   }
 
   /// Get the DependencyFSs where the given thing depends on other things

@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
+import 'package:things/utils/debug.dart';
 import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
-import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/dependency/dependencies_field.dart';
 import 'package:things/feature/duration/duration_field.dart';
 import 'package:things/feature/priority/priority_field.dart';
@@ -24,7 +24,7 @@ class ThingDetailsPage extends StatefulWidget {
 }
 
 class _ThingDetailsPageState extends State<ThingDetailsPage> {
-  late final isThingCreation;
+  late final bool isThingCreation;
   late final ThingFS thing;
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
@@ -43,7 +43,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     thing = isThingCreation ? ThingFS(groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!) : widget.thingOriginal!;
     dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal.toList(), thing: thing);
     requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal.toList(), thing: thing);
-    print("From ${widget.dependenciesBidirectionalOriginal.length} dependencies, ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
+    Debug.log("From ${widget.dependenciesBidirectionalOriginal.length} dependencies, ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = thing.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
@@ -141,7 +141,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   }
 
   Future<ThingFS?> _saveThing() async {
-    print("_saveThing");
+    Debug.logDev("_saveThing start");
     ThingFS newThing = thing.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
@@ -156,12 +156,13 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     }
     List<DependencyFS> allDependencies = [...dependentDependencies, ...requiredDependencies];
 
+    // ignore_for_file: use_build_context_synchronously
     // TODO: To avoid this issue, the popping of the page should be locked while executing this method
     if (!context.mounted) ("Context is not mounted! Issues with accessing the connection provider to know how to save the dependencies might arise.");
     DependencyFS.saveMany(dependencies: allDependencies, context: context);
     DependencyFS.deleteMany(dependencies: widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList(), context: context);
 
-    print("_saveThing end");
+    Debug.logDev("_saveThing end");
     return savedThing;
   }
 

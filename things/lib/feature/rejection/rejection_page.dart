@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
+import 'package:things/feature/thing/things_selector.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/center_column_dynamic_padding.dart';
@@ -18,14 +19,12 @@ import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/loading_spinner_indicator.dart';
 import 'package:things/widgets/title_section.dart';
 
-import '../thing/things_selector.dart';
-
-enum Reason { Location, Collaborator, Dependency, LackOfTime, Schedule, Priority, Delete, Other }
+enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority, delete, other }
 
 class RejectionPage extends StatefulWidget {
-  ThingFS thing;
+  final ThingFS thing;
 
-  RejectionPage({Key? key, required this.thing}) : super(key: key);
+  const RejectionPage({Key? key, required this.thing}) : super(key: key);
 
   @override
   State<RejectionPage> createState() => _RejectionPageState();
@@ -34,8 +33,6 @@ class RejectionPage extends StatefulWidget {
 class _RejectionPageState extends State<RejectionPage> {
   @override
   Widget build(BuildContext context) {
-    UserFS userData = Provider.of<LoggedUserProvider>(context, listen: false).user;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text("Reject Thing"),
@@ -52,14 +49,14 @@ class _RejectionPageState extends State<RejectionPage> {
               Column(children: [
                 const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
                 RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.Location), explanation: "Set a location for this Thing", title: "Wrong location", image: Image.asset("assets/images/location.png")),
+                    onButtonPressed: () => rejectWithReason(Reason.location), explanation: "Set a location for this Thing", title: "Wrong location", image: Image.asset("assets/images/location.png")),
                 RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.Collaborator),
+                    onButtonPressed: () => rejectWithReason(Reason.collaborator),
                     explanation: "Add a member to this Thing's group",
                     title: "Somebody else is required",
                     image: Image.asset("assets/images/friends.png")),
                 RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.Dependency),
+                    onButtonPressed: () => rejectWithReason(Reason.dependency),
                     explanation: "Add a requirement for this Thing",
                     title: "Another Thing must be completed before",
                     image: Image.asset("assets/images/list.png")),
@@ -69,12 +66,12 @@ class _RejectionPageState extends State<RejectionPage> {
               Column(children: [
                 const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
                 RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.LackOfTime),
+                    onButtonPressed: () => rejectWithReason(Reason.lackOfTime),
                     explanation: "Select the available time that you have right now and set a minimum free time requirement for this Thing above it",
                     title: "Not enough time",
                     image: Image.asset("assets/images/hourglass.png")),
                 RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.Schedule),
+                    onButtonPressed: () => rejectWithReason(Reason.schedule),
                     explanation: "Set a schedule for this Thing (start date, repetitions, etc.)",
                     title: "Can't be done right now",
                     image: Image.asset("assets/images/schedule.png")),
@@ -84,12 +81,12 @@ class _RejectionPageState extends State<RejectionPage> {
               Column(children: [
                 const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),
                 RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.Priority),
+                    onButtonPressed: () => rejectWithReason(Reason.priority),
                     explanation: "Set the priority level for this Thing",
                     title: "Not a priority",
                     image: Image.asset("assets/images/bring.png")),
                 RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.Delete),
+                    onButtonPressed: () => rejectWithReason(Reason.delete),
                     explanation: "Delete this Thing",
                     title: "This Thing is no longer required",
                     image: Image.asset("assets/images/delete.png")),
@@ -102,7 +99,7 @@ class _RejectionPageState extends State<RejectionPage> {
                 alignment: Alignment.center,
                 //padding: CustomTheme.spaceHorizontal,
                 child: TextButton(
-                  onPressed: () => rejectWithReason(Reason.Other),
+                  onPressed: () => rejectWithReason(Reason.other),
                   child: const Text("Other"),
                 ),
               ),
@@ -118,11 +115,11 @@ class _RejectionPageState extends State<RejectionPage> {
 
   rejectWithReason(Reason reason) async {
     switch (reason) {
-      case Reason.Location:
+      case Reason.location:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         confirmRejection(reason, newThing: widget.thing);
         break;
-      case Reason.Collaborator:
+      case Reason.collaborator:
         showDialog(
             context: context,
             builder: (BuildContext context) {
@@ -146,7 +143,7 @@ class _RejectionPageState extends State<RejectionPage> {
               );
             });
         break;
-      case Reason.Dependency:
+      case Reason.dependency:
         showDialog(
             context: context,
             builder: (BuildContext context) {
@@ -159,7 +156,7 @@ class _RejectionPageState extends State<RejectionPage> {
                         return const Text("Loading dependencies by rejection system...");
                       }
                       List<DependencyFS> requiredDependencies = (allDependencies).where((element) => element.requiredId != widget.thing.id).toList();
-                      print("requiredDependencies = ${requiredDependencies.toString()}");
+                      Debug.logDev("requiredDependencies = ${requiredDependencies.toString()}");
                       return FutureBuilder<List<ThingFS>>(
                           future: ThingFS.thingsFuture(
                             thingsIDs: requiredDependencies.map((dep) => dep.requiredId).toList(),
@@ -193,7 +190,7 @@ class _RejectionPageState extends State<RejectionPage> {
               );
             });
         break;
-      case Reason.LackOfTime:
+      case Reason.lackOfTime:
         Duration userOriginalSessionRemainingTime = UserFS.getRemainingSessionTime(user: Provider.of<LoggedUserProvider>(context, listen: false).user);
         showDialog(
             context: context,
@@ -226,11 +223,11 @@ class _RejectionPageState extends State<RejectionPage> {
               );
             });
         break;
-      case Reason.Schedule:
+      case Reason.schedule:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         confirmRejection(reason, newThing: widget.thing);
         break;
-      case Reason.Priority:
+      case Reason.priority:
         showDialog(
             context: context,
             builder: (BuildContext context) {
@@ -246,7 +243,7 @@ class _RejectionPageState extends State<RejectionPage> {
               );
             });
         break;
-      case Reason.Delete:
+      case Reason.delete:
         FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${widget.thing.name}"?', actions: {
           "Cancel": null,
           "Ok": () {
@@ -255,7 +252,7 @@ class _RejectionPageState extends State<RejectionPage> {
           }
         });
         break;
-      case Reason.Other:
+      case Reason.other:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         confirmRejection(reason, newThing: widget.thing);
         break;
@@ -276,7 +273,7 @@ class _RejectionPageState extends State<RejectionPage> {
     //       logs: "{Task Name: ${newThing.name}} \n{Task Description: ${newThing.description}}"),
     // );
 
-    if (reason != Reason.Delete) {
+    if (reason != Reason.delete) {
       // If not, the thing will be saved after deleting it. The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime)
       ThingFS.rejectThingFuture(thing: newThing, context: context);
     }

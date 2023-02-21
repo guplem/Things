@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/priority/priority_slider.dart';
-import 'package:things/feature/priority/priority_selector.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class PriorityField extends StatelessWidget {
-  PriorityField({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
-  Function(double newValue) onUpdate;
+  const PriorityField({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
+  final Function(double newValue) onUpdate;
   final double initialValue;
   @override
   Widget build(BuildContext context) {

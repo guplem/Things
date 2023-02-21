@@ -27,6 +27,6 @@ class TitleSection extends StatelessWidget {
   }
 
   getText(context) {
-    return Text(text, style: Theme.of(context).textTheme.headline5);
+    return Text(text, style: Theme.of(context).textTheme.headlineSmall);
   }
 }

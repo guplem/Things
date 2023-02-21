@@ -1,20 +1,18 @@
-import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
-
-// https://pub.dev/packages/freezed
-// MANDATORY IMPORTS
-import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
+import 'package:things/utils/debug.dart';
 import 'package:things/utils/extensions/document_reference.dart';
 import 'package:things/utils/extensions/query.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/internet_connectivity_provider.dart';
 
+// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// MANDATORY IMPORTS
+import 'package:freezed_annotation/freezed_annotation.dart';
 // MANDATORY PARTS (rename each line for each model)
 part 'thing_fs.freezed.dart';
 part 'thing_fs.g.dart';
@@ -58,17 +56,17 @@ class ThingFS with _$ThingFS {
     if (thing.id == null) {
       // If it is a new thing
       await FlutterShortcuts.awaitIf(isConnected, () {
-        ThingFS._collection(groupId: thing.groupId).add(thing).catchError((error) => print("Failed to add thing: $error")).then((value) async {
+        ThingFS._collection(groupId: thing.groupId).add(thing).catchError((error) => Debug.logError("Failed to add thing: $error")).then((value) async {
           await value.get().then((value) => retVal = value.data());
-          print("Thing Added: ${retVal?.toJson()}");
+          Debug.logSuccess("Thing Added: ${retVal?.toJson()}");
         });
       });
     } else {
       // If it is an already existing thing
       await FlutterShortcuts.awaitIf(isConnected, () {
-        ThingFS._collection(groupId: thing.groupId).doc(thing.id).set(thing).catchError((error) => print("Failed to set thing: $error")).then((_) {
+        ThingFS._collection(groupId: thing.groupId).doc(thing.id).set(thing).catchError((error) => Debug.logError("Failed to set thing: $error")).then((_) {
           retVal = thing;
-          print("Thing Set: ${retVal?.toJson()}");
+          Debug.logSuccess("Thing Set: ${retVal?.toJson()}");
         });
       });
     }
@@ -79,8 +77,8 @@ class ThingFS with _$ThingFS {
   }
 
   static void delete({required ThingFS thing}) {
-    ThingFS._collection(groupId: thing.groupId).doc(thing.id).delete().catchError((error) => print("Failed to delete thing: $error"));
-    print("Sent command to delete thing: ${thing.toJson()}");
+    ThingFS._collection(groupId: thing.groupId).doc(thing.id).delete().catchError((error) => Debug.logError("Failed to delete thing: $error"));
+    Debug.logSuccess("Sent command to delete thing: ${thing.toJson()}");
   }
 
   static Query<ThingFS> _thingsInGroupQuery({required String groupId}) => _collection(groupId: groupId);
@@ -127,7 +125,7 @@ class ThingFS with _$ThingFS {
 
   static Future<ThingFS> rejectThingFuture({required ThingFS thing, required BuildContext context}) async {
     if (thing.id == null) {
-      print("ERROR: Trying to reject a thing with a null id");
+      Debug.logError("ERROR: Trying to reject a thing with a null id");
     }
     return (await ThingFS.save(thing: thing.copyWith(lastRejection: DateTime.now()), context: context))!;
     // await _collection(groupId: thing.groupId).doc(thing.id).update({"lastRejection": DateTime.now()});

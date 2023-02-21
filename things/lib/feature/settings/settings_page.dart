@@ -104,7 +104,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                                 Padding(
                                     padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal * 1.25),
-                                    child: Text(DynamicTheme.colorText[index], style: Theme.of(context).textTheme.bodyText1!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
+                                    child: Text(DynamicTheme.colorText[index], style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
                               ],
                             ));
                       }));
@@ -114,7 +114,7 @@ class _SettingsPageState extends State<SettingsPage> {
         Padding(
           padding: const EdgeInsets.only(top: CustomTheme.spaceVertical),
           child: ElevatedButton(
-            child: Text("Visual demo"),
+            child: const Text("Visual demo"),
             onPressed: () => FlutterShortcuts.pushPage(context, const ComponentScreen(showNavBottomBar: true)),
           ),
         ),

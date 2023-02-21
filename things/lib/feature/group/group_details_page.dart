@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:things/feature/group/model/group_fs.dart';
@@ -6,7 +5,6 @@ import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
-import 'package:things/theme/custom_theme.dart';
 import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 import 'package:things/feature/group/members_of_group_field.dart';
@@ -95,7 +93,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                                 return;
                               }
                               setState(() {
-                                print("SAVE OF NEW THING COMPLETED. ID: '${value.id}'");
+                                Debug.logSuccess("Save of new thing completed. ID: '${value.id}'");
                                 originalGroup = value;
                                 isGroupCreation = false;
                               });

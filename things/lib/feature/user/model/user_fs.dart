@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/group/model/group_fs.dart';
+import 'package:things/utils/debug.dart';
 import 'package:things/utils/extensions/document_reference.dart';
 import 'package:things/utils/extensions/query.dart';
 import 'package:things/utils/extensions/string.dart';
@@ -11,11 +12,9 @@ import 'package:things/internet_connectivity_provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 
-// https://pub.dev/packages/freezed
+// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:flutter/foundation.dart';
-
 // MANDATORY PARTS (rename each line for each model)
 part 'user_fs.freezed.dart';
 part 'user_fs.g.dart';
@@ -56,8 +55,8 @@ class UserFS with _$UserFS {
       _collection
           .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
           .set(userFS)
-          .then((value) => print("User set: ${userFS.toJson()}"))
-          .catchError((error) => print("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
+          .then((value) => Debug.log("User set: ${userFS.toJson()}"))
+          .catchError((error) => Debug.logError("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
     });
     return userFS.copyWith(id: FirebaseAuth.instance.currentUser!.uid);
   }

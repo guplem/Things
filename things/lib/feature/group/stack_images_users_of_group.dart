@@ -9,20 +9,29 @@ import 'package:things/feature/user/users_selector.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 
 class StackImagesUsersOfGroup extends StatefulWidget {
-  StackImagesUsersOfGroup({required this.group, required this.onUpdateUsers, Key? key}) : super(key: key);
+  const StackImagesUsersOfGroup({required this.group, required this.onUpdateUsers, Key? key}) : super(key: key);
 
-  GroupFS group;
-  Function(List<String> finalSelectedUsers) onUpdateUsers;
+  final GroupFS group;
+  final Function(List<String> finalSelectedUsers) onUpdateUsers;
 
   @override
   State<StackImagesUsersOfGroup> createState() => _StackImagesUsersOfGroupState();
 }
 
 class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
+
+  late GroupFS group;
+
+  @override
+  void initState() {
+    super.initState();
+    group = widget.group;
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<UserFS>>(
-      future: UserFS.usersFuture(userIDs: widget.group.members),
+      future: UserFS.usersFuture(userIDs: group.members),
       builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
         if (snapshot.hasData) {
           // PACKAGE: https://pub.dev/packages/image_stack
@@ -53,9 +62,9 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
                     ],
                     alreadySelectedUsers: snapshot.data!,
                     onSave: (finalSelectedUsers) {
-                      // In case the "UserSelector" is reopened, the widget.group would have the same data as the 1st time, so we need to update it
-                      setState(() => widget.group = widget.group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toList()));
-                      widget.onUpdateUsers(widget.group.members);
+                      // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
+                      setState(() => group = group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toList()));
+                      widget.onUpdateUsers(group.members);
                       FlutterShortcuts.pop(context);
                     },
                   ),);
@@ -105,8 +114,8 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
 }
 
 class UserImage extends StatefulWidget {
-  UserImage({required this.user, Key? key}) : super(key: key);
-  UserFS user;
+  const UserImage({required this.user, Key? key}) : super(key: key);
+  final UserFS user;
 
   @override
   State<UserImage> createState() => _UserImageState();
@@ -134,7 +143,7 @@ class _UserImageState extends State<UserImage> {
               context,
               "Are you sure you want to remove ${widget.user.displayName} from the group",
               // TODO: "YES" Action should do something
-              actions: {"Yes": () => null /* GroupFS.removeUserFromGroup(widget.user, widget.group) */, "No": null},
+              actions: {"Yes": () => {} /* GroupFS.removeUserFromGroup(widget.user, group) */, "No": null},
             );
           }
         },
