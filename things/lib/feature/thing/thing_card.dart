@@ -7,7 +7,7 @@ import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/thing/thing_details_page.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
-import 'package:things/poy/extensions/string_extensions.dart';
+import 'package:things/utils/extensions/string.dart';
 
 class ThingCard extends StatelessWidget {
   const ThingCard({required this.thing, required this.bidirectionalDependencies, Key? key}) : super(key: key);

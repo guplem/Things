@@ -8,7 +8,7 @@ import 'package:things/feature/settings/settings_page.dart';
 import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/home/things_list.dart';
-import 'package:things/poy/extensions/string_extensions.dart';
+import 'package:things/utils/extensions/string.dart';
 
 import '../../theme/dynamic_theme.dart';
 import '../thing/thing_details_page.dart';

@@ -4,7 +4,7 @@ import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/widgets/center_column_dynamic_padding.dart';
-import 'package:things/poy/extensions/string_extensions.dart';
+import 'package:things/utils/extensions/string.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/dependency/dependencies_field.dart';

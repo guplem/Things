@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
+import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class ThingsSelector extends StatefulWidget {
