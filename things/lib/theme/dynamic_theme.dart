@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 
 class DynamicTheme extends ChangeNotifier {
   static final instance = DynamicTheme(); // Singleton pattern
 
-  ThemeData lastTheme = CustomTheme.defaultTheme;
+  ThemeData lastTheme = ThemeCustom.defaultTheme;
 
-  Color lastColor = CustomTheme.defaultSeedColor;
-  bool lastUseLightMode = CustomTheme.defaultUseLightMode;
-  int lastMaterialVersion = CustomTheme.defaultMaterialVersion;
+  Color lastColor = ThemeCustom.defaultSeedColor;
+  bool lastUseLightMode = ThemeCustom.defaultUseLightMode;
+  int lastMaterialVersion = ThemeCustom.defaultMaterialVersion;
 
   updateTheme({required Color color, int materialVersion = 3, required bool useLightMode}) {
     if (lastColor != color || lastUseLightMode != useLightMode || lastMaterialVersion != materialVersion) {
-      lastTheme = CustomTheme.getTheme(color: color, materialVersion: materialVersion, useLightMode: useLightMode);
+      lastTheme = ThemeCustom.getTheme(color: color, materialVersion: materialVersion, useLightMode: useLightMode);
       lastColor = color;
       lastUseLightMode = useLightMode;
       lastMaterialVersion = materialVersion;

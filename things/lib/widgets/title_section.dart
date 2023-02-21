@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 
 class TitleSection extends StatelessWidget {
   final String text;
@@ -18,15 +18,15 @@ class TitleSection extends StatelessWidget {
     }
 
     return Padding(
-      padding: CustomTheme.paddingHorizontal,
+      padding: ThemeCustom.paddingHorizontal,
       child: Padding(
-        padding: CustomTheme.paddingVertical,
+        padding: ThemeCustom.paddingVertical,
         child: getText(context),
       ),
     );
   }
 
   getText(context) {
-    return Text(text, style: Theme.of(context).textTheme.headlineSmall);
+    return Text(text, style: ThemeCustom.textTheme(context).headlineSmall);
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/utils/extensions/string.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 
 class RejectionReasonCard extends StatelessWidget {
   final Image image;
@@ -19,13 +19,13 @@ class RejectionReasonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        horizontalTitleGap: CustomTheme.spaceHorizontal,
+        horizontalTitleGap: ThemeCustom.spaceHorizontal,
         // Space between leading and title/subtitle
         minVerticalPadding: 0,
         // Space between title/subtitle and top/bottom edges
         minLeadingWidth: 0,
         // Minimum size of the leading widget
-        contentPadding: CustomTheme.paddingInnerCard,
+        contentPadding: ThemeCustom.paddingInnerCard,
         // Padding around the card ListTile
         title: Text(title),
         subtitle: explanation.isNullOrEmpty ? null : Text(explanation),

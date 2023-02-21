@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/widgets/gap.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 
 class FlutterShortcuts {
 
@@ -46,10 +46,10 @@ class FlutterShortcuts {
     return await showModalBottomSheet(
       context: context,
       isScrollControlled: isScrollControlled,
-      backgroundColor: CustomTheme.colorScheme(context).background,
+      backgroundColor: ThemeCustom.colorScheme(context).background,
       isDismissible: false,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(topLeft: CustomTheme.borderRadiusStandard.topLeft, topRight: CustomTheme.borderRadiusStandard.topRight),
+        borderRadius: BorderRadius.only(topLeft: ThemeCustom.borderRadiusStandard.topLeft, topRight: ThemeCustom.borderRadiusStandard.topRight),
       ),
       useSafeArea: true,
       builder: (BuildContext context) {
@@ -84,11 +84,11 @@ class FlutterShortcuts {
     return scaffold.showSnackBar(
       SnackBar(
         duration: duration,
-        backgroundColor: isError ? CustomTheme.colorScheme(context).errorContainer : CustomTheme.colorScheme(context).inverseSurface,
-        content: Text(text, style: TextStyle(color: isError ? Theme.of(context).colorScheme.onErrorContainer : Theme.of(context).colorScheme.onInverseSurface)),
+        backgroundColor: isError ? ThemeCustom.colorScheme(context).errorContainer : ThemeCustom.colorScheme(context).inverseSurface,
+        content: Text(text, style: TextStyle(color: isError ? ThemeCustom.colorScheme(context).onErrorContainer : ThemeCustom.colorScheme(context).onInverseSurface)),
         action: (action != null && action.isNotEmpty)
             ? SnackBarAction(
-                textColor: CustomTheme.colorScheme(context).inversePrimary,
+                textColor: ThemeCustom.colorScheme(context).inversePrimary,
                 label: action.keys.first,
                 onPressed: () {
                   action.values.first!();

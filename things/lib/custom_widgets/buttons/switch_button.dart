@@ -32,10 +32,10 @@ class _SwitchButtonState extends State<SwitchButton> {
         style: ElevatedButton.styleFrom(
           // Foreground color
           // ignore: deprecated_member_use
-          onPrimary: Theme.of(context).colorScheme.onPrimary,
+          onPrimary: ThemeCustom.colorScheme(context).onPrimary,
           // Background color
           // ignore: deprecated_member_use
-          primary: Theme.of(context).colorScheme.primary,
+          primary: ThemeCustom.colorScheme(context).primary,
         ).copyWith(elevation: ButtonStyleButton.allOrNull(0.0)),
         child: widget.child,
       );

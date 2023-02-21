@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 
 import '../../theme/component_screen.dart';
 import '../../theme/dynamic_theme.dart';
@@ -53,10 +53,10 @@ class _SettingsPageState extends State<SettingsPage> {
 
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: CustomTheme.spaceVertical * 3.75, bottom: CustomTheme.spaceVertical * 2.5),
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
             "Aesthetics",
-            style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),
+            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
           ),
         ),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
@@ -88,7 +88,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       position: RelativeRect.fromLTRB(MediaQuery.of(context).size.width / 1.9, 0, double.infinity, 0),
                       //getColorPickerMenuPosition(context), //const RelativeRect.fromLTRB(100, 100, 100, 100),
                       initialValue: colorSelected,
-                      color: Theme.of(context).colorScheme.surfaceVariant,
+                      color: ThemeCustom.colorScheme(context).surfaceVariant,
                       items: List.generate(DynamicTheme.colorOptions.length, (index) {
                         return PopupMenuItem(
                             value: DynamicTheme.colorOptions[index],
@@ -96,15 +96,15 @@ class _SettingsPageState extends State<SettingsPage> {
                             child: Wrap(
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal * 0.625),
+                                  padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.625),
                                   child: Icon(
                                     DynamicTheme.colorOptions[index] != colorSelected ? Icons.color_lens_rounded : Icons.color_lens_outlined, // There is no rounded variation of outlined icon
                                     color: DynamicTheme.colorOptions[index],
                                   ),
                                 ),
                                 Padding(
-                                    padding: const EdgeInsets.only(left: CustomTheme.spaceHorizontal * 1.25),
-                                    child: Text(DynamicTheme.colorText[index], style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
+                                    padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 1.25),
+                                    child: Text(DynamicTheme.colorText[index], style: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).onSurfaceVariant))),
                               ],
                             ));
                       }));
@@ -112,21 +112,21 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ]),
         Padding(
-          padding: const EdgeInsets.only(top: CustomTheme.spaceVertical),
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
           child: ElevatedButton(
             child: const Text("Visual demo"),
             onPressed: () => FlutterShortcuts.pushPage(context, const ComponentScreen(showNavBottomBar: true)),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: CustomTheme.spaceVertical * 3.75, bottom: CustomTheme.spaceVertical * 2.5),
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
             "Version",
-            style: TextStyle(fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),
+            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
           ),
         ),
         const Padding(
-          padding: EdgeInsets.only(left: CustomTheme.spaceHorizontal * 0.4),
+          padding: EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.4),
           child: Text("0.4.2"), // TODO: https://stackoverflow.com/a/73882989/7927429
         ), // VERSION
         const SizedBox(height: 20),

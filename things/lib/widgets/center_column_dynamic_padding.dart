@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 
 class CenterColumnDynamicPadding extends StatelessWidget {
   final Widget? child;
@@ -14,7 +14,7 @@ class CenterColumnDynamicPadding extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: isVertical ? (padding ? CustomTheme.spaceHorizontal : 0) : (MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 1.7 + CustomTheme.spaceHorizontal * elevation,
+        horizontal: isVertical ? (padding ? ThemeCustom.spaceHorizontal : 0) : (MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 1.7 + ThemeCustom.spaceHorizontal * elevation,
       ),
       child: child,
     );

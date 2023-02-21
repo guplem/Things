@@ -5,7 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/utils/debug.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 //A wrap of the AppBar widget that exposes all parameters
@@ -76,7 +76,7 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
           SystemChrome.setApplicationSwitcherDescription(
             ApplicationSwitcherDescription(
               label: widget.pageTitle,
-              primaryColor: CustomTheme.colorScheme(context).primary.value,
+              primaryColor: ThemeCustom.colorScheme(context).primary.value,
             ),
           );
         }
@@ -201,10 +201,10 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
   }
 
   double getVerticalPaddingValue() {
-    return widget.surroundingPadding ? CustomTheme.paddingFullPage.vertical / 2 : 0; //  divided by 2 because .vertical is the TOTAL displacement (top+bottom)
+    return widget.surroundingPadding ? ThemeCustom.paddingFullPage.vertical / 2 : 0; //  divided by 2 because .vertical is the TOTAL displacement (top+bottom)
   }
 
   double getHorizontalPaddingValue() {
-    return widget.surroundingPadding ? CustomTheme.paddingFullPage.horizontal / 2 : 0; //  divided by 2 because .horizontal is the TOTAL displacement (left+right)
+    return widget.surroundingPadding ? ThemeCustom.paddingFullPage.horizontal / 2 : 0; //  divided by 2 because .horizontal is the TOTAL displacement (left+right)
   }
 }

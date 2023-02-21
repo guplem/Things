@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:things/theme/custom_theme.dart';
+import 'package:things/theme/theme.dart';
 
 // WaitingForUpdate: Once this issue is completed, delete this class. https://github.com/flutter/flutter/issues/111800
 // https://m3.material.io/components/icon-buttons/specs#c2ca424b-2ad7-40e6-8946-47fb1918060a
@@ -10,7 +10,7 @@ class IconButtonFilled extends StatelessWidget {
   final Widget icon;
 
   ButtonStyle getStyle(context) {
-    ColorScheme colorScheme = CustomTheme.colorScheme(context);
+    ColorScheme colorScheme = ThemeCustom.colorScheme(context);
 
     if (onPressed == null) {
       return IconButton.styleFrom(
