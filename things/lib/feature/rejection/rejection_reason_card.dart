@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:things/poy/extensions/string_extensions.dart';
+import 'package:things/utils/extensions/string.dart';
 import 'package:things/theme/custom_theme.dart';
 
 class RejectionReasonCard extends StatelessWidget {
