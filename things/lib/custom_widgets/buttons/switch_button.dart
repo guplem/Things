@@ -3,20 +3,22 @@ import 'package:provider/provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 
 class SwitchButton extends StatefulWidget {
-  bool selected;
-  Widget child;
-  Function(bool) onUpdate;
+  final bool selected;
+  final Widget child;
+  final Function(bool) onUpdate;
 
-  SwitchButton({Key? key, required this.selected, required this.child, required this.onUpdate}) : super(key: key);
+  const SwitchButton({Key? key, required this.selected, required this.child, required this.onUpdate}) : super(key: key);
 
   @override
   State<SwitchButton> createState() => _SwitchButtonState();
 }
 
 class _SwitchButtonState extends State<SwitchButton> {
+  late bool selected;
+
   @override
   void initState() {
-    widget.selected;
+    selected = widget.selected;
     // print ("Start selected? $widget.startSelected");
     super.initState();
   }
@@ -47,13 +49,8 @@ class _SwitchButtonState extends State<SwitchButton> {
 
   setButtonState(bool bool) {
     setState(() {
-      widget.selected = bool;
-      if (widget.onUpdate != null) {
-        // print ("Updating switch button!");
-        widget.onUpdate(bool);
-      } else {
-        print("WARNING: On update is null");
-      }
+      selected = bool;
+      widget.onUpdate(bool);
     });
   }
 }

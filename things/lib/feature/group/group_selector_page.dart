@@ -6,6 +6,7 @@ import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/group/group_card.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/widgets/gap.dart';
 
 import 'group_details_page.dart';
 import 'model/group_fs.dart';
@@ -40,18 +41,18 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
 
             return ListView(
               children: [
-                const SizedBox(height: CustomTheme.spaceVertical),
+                const Gap.vertical(),
                 ...groupsFS.map((GroupFS group) {
                   return GroupCard(group: group);
                 }),
-                const SizedBox(height: CustomTheme.spaceVertical),
+                const Gap.vertical(),
                 Align(
                   child: ElevatedButton(
                     onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: null)),
                     child: const Text("Create new group"),
                   ),
                 ),
-                const SizedBox(height: CustomTheme.spaceVertical),
+                const Gap.vertical(),
               ].toList(),
             );
           },

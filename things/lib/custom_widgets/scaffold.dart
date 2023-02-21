@@ -87,16 +87,16 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
             return await showDialog(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: Text("Are you sure you want to exit?"/*localizedText(context).exitWithoutSavingWarningTitle*/),
-                    content: Text("All unsaved changes will be lost."/*localizedText(context).exitWithoutSavingWarningMessage*/),
+                    title: const Text("Are you sure you want to exit?"/*localizedText(context).exitWithoutSavingWarningTitle*/),
+                    content: const Text("All unsaved changes will be lost."/*localizedText(context).exitWithoutSavingWarningMessage*/),
                     actions: [
                       FilledButton(
                         onPressed: () => Navigator.of(context).pop(false),
-                        child: Text("No"/*localizedText(context).no*/),
+                        child: const Text("No"/*localizedText(context).no*/),
                       ),
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(true),
-                        child: Text("Yes"/*localizedText(context).yes*/),
+                        child: const Text("Yes"/*localizedText(context).yes*/),
                       ),
                     ],
                   ),

@@ -8,6 +8,7 @@ import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/theme/custom_theme.dart';
+import 'package:things/widgets/gap.dart';
 
 class ActiveThing extends StatelessWidget {
   ActiveThing({Key? key}) : super(key: key);
@@ -46,7 +47,7 @@ class ActiveThing extends StatelessWidget {
                           Center(
                             child: Text(style: TextStyle(color: Theme.of(context).colorScheme.tertiary), "Active thing: ${thingsFS.name ?? ""}"),
                           ),
-                          const SizedBox(height: CustomTheme.spaceVertical),
+                          const Gap.vertical(),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
