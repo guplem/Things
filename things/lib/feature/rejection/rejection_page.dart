@@ -14,6 +14,7 @@ import 'package:things/feature/priority/priority_selector.dart';
 import 'package:things/feature/user/users_selector.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/loading_spinner_indicator.dart';
 import 'package:things/widgets/title_section.dart';
 
@@ -46,7 +47,7 @@ class _RejectionPageState extends State<RejectionPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: CustomTheme.spaceVertical),
+              const Gap.vertical(),
               const TitleSection("Dependency", padded: true),
               Column(children: [
                 const SizedBox(width: CustomTheme.spaceHorizontal * 0.7),

@@ -49,7 +49,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const TitleOfCard(title: "What things must be completed before this one?"), //TODO: Use a widget property instead, same widget can be used to select the tasks that are blocked by this one
-            const SizedBox(height: CustomTheme.spaceVertical * 2),
+            const Gap.verticalNewSection(),
             ...initialSelectedThings.map((thing) => ThingInList(
                   thing: thing,
                   isMissing: finalSelectedThings.contains(thing),
@@ -90,7 +90,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                 FocusManager.instance.primaryFocus?.unfocus();
               },
             ),
-            const SizedBox(height: CustomTheme.spaceVertical * 2),
+            const Gap.verticalNewSection(),
             ElevatedButton(
                 child: const Text("Save"),
                 onPressed: () {

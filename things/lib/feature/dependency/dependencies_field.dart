@@ -4,14 +4,13 @@ import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
-import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/feature/thing/things_selector.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class DependenciesField extends StatelessWidget {
-  DependenciesField({required this.originalDependencies, required this.fieldManages, required this.originalThing, required this.onUpdate, Key? key}) : super(key: key);
+  const DependenciesField({required this.originalDependencies, required this.fieldManages, required this.originalThing, required this.onUpdate, Key? key}) : super(key: key);
 
-  Function(List<DependencyFS> finalSelectedUsers) onUpdate;
+  final Function(List<DependencyFS> finalSelectedUsers) onUpdate;
   final List<DependencyFS> originalDependencies;
   final ThingFS originalThing;
   final DependencyManagement fieldManages;
@@ -108,8 +107,8 @@ class DependencyThingCard extends StatelessWidget {
           child: FutureBuilder<ThingFS?>(
               future: ThingFS.thingFuture(thingId: thingId, groupId: dependency.requiredGroupId),
               builder: (context, snapshot) {
-                if (!snapshot.hasData) return Text("Loading...");
-                if (snapshot.data == null) return Text("Thing '${thingId}' not found");
+                if (!snapshot.hasData) return const Text("Loading...");
+                if (snapshot.data == null) return Text("Thing '$thingId' not found");
                 ThingFS thing = snapshot.data!;
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.center,

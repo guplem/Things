@@ -7,6 +7,7 @@ import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/poy/extensions/string_extensions.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/theme/custom_theme.dart';
+import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 import 'package:things/feature/group/members_of_group_field.dart';
 
@@ -72,13 +73,13 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             MembersOfGroupField(originalGroup: originalGroup, onMembersUpdated: (newMembers) => membersUpdated = newMembers),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             Visibility(
               visible: isGroupValidated(),
               child: Align(
@@ -105,7 +106,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                           });
                         },
                         child: const Text("Save group")),
-                    Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const SizedBox(width: CustomTheme.spaceVertical)),
+                    Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const Gap.horizontal()),
                     Visibility(
                       visible: !originalGroup.id.isNullOrEmpty,
                       child: OutlinedButton(
@@ -122,7 +123,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                 ),
               ),
             ),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
           ],
         ),
       ),

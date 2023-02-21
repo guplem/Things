@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/theme/custom_theme.dart';
+import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class UsersSelector extends StatefulWidget {
@@ -49,7 +50,7 @@ class _UsersSelectorState extends State<UsersSelector> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const TitleOfCard(title: "Who are you missing?"),
-            const SizedBox(height: CustomTheme.spaceVertical * 2),
+            const Gap.verticalNewSection(),
             ...initialSelectedUsers.map((user) => UserInList(
                   user: user,
                   isMissing: finalSelectedUsers.contains(user),
@@ -89,7 +90,7 @@ class _UsersSelectorState extends State<UsersSelector> {
                 FocusManager.instance.primaryFocus?.unfocus();
               },
             ),
-            const SizedBox(height: CustomTheme.spaceVertical * 2),
+            const Gap.verticalNewSection(),
             ElevatedButton(
                 child: const Text("Save"),
                 onPressed: () {

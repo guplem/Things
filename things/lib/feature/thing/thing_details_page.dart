@@ -10,6 +10,7 @@ import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/dependency/dependencies_field.dart';
 import 'package:things/feature/duration/duration_field.dart';
 import 'package:things/feature/priority/priority_field.dart';
+import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 
 class ThingDetailsPage extends StatefulWidget {
@@ -87,32 +88,32 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       body: CenterColumnDynamicPadding(
         child: ListView(
           children: [
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
 
             TextFormFieldCustom(controller: _nameController, label: 'Name'),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             PriorityField(initialValue: thing.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             DurationField(
                 initialValueMin: thing.durationMin, initialValueMax: thing.durationMax, onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax})),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             DependenciesField(
                 fieldManages: DependencyManagement.required, originalThing: thing, originalDependencies: requiredDependencies, onUpdate: (newValue) => setState(() => requiredDependencies = newValue)),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             DependenciesField(
                 fieldManages: DependencyManagement.dependents,
                 originalThing: thing,
                 originalDependencies: dependentDependencies,
                 onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             Visibility(
                 visible: isThingValidated(),
                 child: Align(
                   child: ElevatedButton(onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)), child: const Text("Save thing")),
                 )),
-            const SizedBox(height: CustomTheme.spaceVertical),
+            const Gap.vertical(),
             // const SizedBox(height: CustomTheme.standardSeparation / 2),
             // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
             // const SizedBox(height: CustomTheme.standardSeparation / 2),

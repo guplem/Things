@@ -11,6 +11,7 @@ import 'package:things/theme/custom_theme.dart';
 import 'package:things/feature/home/active_thing.dart';
 import 'package:things/feature/group/selected_group.dart';
 import 'package:things/feature/thing/thing_card.dart';
+import 'package:things/widgets/gap.dart';
 
 class ThingsList extends StatelessWidget {
   ThingsList({Key? key}) : super(key: key);
@@ -83,7 +84,7 @@ class ThingsList extends StatelessWidget {
                     child: ListView(
                       children: [
                         if (thingsFS.isNotEmpty) ActiveThing(),
-                        const SizedBox(height: CustomTheme.spaceVertical),
+                        const Gap.vertical(),
                         SelectedGroup(),
                         const SizedBox(height: CustomTheme.spaceVertical / 2),
                         if (thingsFS.isNotEmpty)

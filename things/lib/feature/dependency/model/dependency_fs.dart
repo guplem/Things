@@ -8,6 +8,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/poy/extensions/query_extensions.dart';
+import 'package:things/utils/debug.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/internet_connectivity_provider.dart';
 
@@ -74,8 +75,8 @@ class DependencyFS with _$DependencyFS {
 
     await FlutterShortcuts.awaitIf(Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected, () => batch
         .commit()
-        .onError((error, stackTrace) => print("Failed to commit batch edit (type: ${editMode}) of dependencies: $error"))
-        .then((value) => print("Batch edit (type: ${editMode}) of dependencies done")) );
+        .onError((error, stackTrace) => Debug.logError("Failed to commit batch edit (type: $editMode) of dependencies: $error"))
+        .then((value) => Debug.logSuccess("Batch edit (type: $editMode) of dependencies done")) );
   }
 
   static Future<void> saveMany({required List<DependencyFS> dependencies, required BuildContext context}) async {

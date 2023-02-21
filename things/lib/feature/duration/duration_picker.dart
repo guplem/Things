@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:things/theme/custom_theme.dart';
 import 'package:things/custom_widgets/buttons/switch_button.dart';
+import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class DurationPicker extends StatefulWidget {
@@ -54,7 +55,7 @@ class _DurationPickerState extends State<DurationPicker> {
                 selected: isInBetween(DurationPicker.minDurations[1], DurationPicker.maxDurations[1])),
           ],
         ),
-        const SizedBox(height: CustomTheme.spaceVertical),
+        const Gap.vertical(),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
