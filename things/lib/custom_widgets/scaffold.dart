@@ -17,15 +17,14 @@ class ScaffoldCustom extends StatefulWidget {
   /// If not true it is advised to add additional padding/sized box at the bottom of the body in order to avoid the bottom (native) navigation bar.
   /// The amount of space will Deprecated, probably be: this: MediaQuery.of(context).viewPadding.bottom
   final bool scrollable, contentFillFullWidth, surroundingPadding, isInBottomSheet, exitWithoutSavingWarningPopup, showFloatingActionButtonIfNoScrollableContent;
-  final String pageTitle, pageDescription;
+  final String pageTitle;
 
   const ScaffoldCustom({
     required this.pageTitle,
-    required this.pageDescription,
     this.body,
     this.appBar,
     this.scrollable = true,
-    this.contentFillFullWidth = true,
+    this.contentFillFullWidth = false,
     Key? key,
     this.surroundingPadding = true,
     this.isInBottomSheet = false,

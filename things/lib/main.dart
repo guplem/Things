@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
+import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/internet_connectivity_provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/home/hub_page.dart';
@@ -105,7 +106,8 @@ class _AuthGateState extends State<AuthGate> {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
+          return const ScaffoldCustom(
+            pageTitle: "Things - Loading...",
             body: Center(
               child: CircularProgressIndicator(),
             ),

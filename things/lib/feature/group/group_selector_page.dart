@@ -1,12 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/feature/group/group_card.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/widgets/gap.dart';
-
 import 'group_details_page.dart';
 import 'model/group_fs.dart';
 
@@ -20,42 +19,41 @@ class GroupSelectorPage extends StatefulWidget {
 class _GroupSelectorPageState extends State<GroupSelectorPage> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ScaffoldCustom(
+      pageTitle: "Group selection",
       appBar: AppBar(title: const Text("Select a group")),
-      body: CenterColumnDynamicPadding(
-        child: StreamBuilder<QuerySnapshot<GroupFS>>(
-          stream: GroupFS.groupsOfLoggedUserStream(),
-          builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<GroupFS>> groupsSnapshot) {
-            if (groupsSnapshot.hasError) {
-              return Text('Something went wrong with groups stream: ${groupsSnapshot.error}');
-            }
+      body: StreamBuilder<QuerySnapshot<GroupFS>>(
+        stream: GroupFS.groupsOfLoggedUserStream(),
+        builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<GroupFS>> groupsSnapshot) {
+          if (groupsSnapshot.hasError) {
+            return Text('Something went wrong with groups stream: ${groupsSnapshot.error}');
+          }
 
-            if (groupsSnapshot.connectionState == ConnectionState.waiting && !groupsSnapshot.hasData) {
-              return const Text("Loading groups...");
-            }
-            List<GroupFS> groupsFS = [];
-            if (groupsSnapshot.data?.docs.isNotEmpty ?? false) {
-              groupsFS = groupsSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as GroupFS).toList();
-            }
+          if (groupsSnapshot.connectionState == ConnectionState.waiting && !groupsSnapshot.hasData) {
+            return const Text("Loading groups...");
+          }
+          List<GroupFS> groupsFS = [];
+          if (groupsSnapshot.data?.docs.isNotEmpty ?? false) {
+            groupsFS = groupsSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as GroupFS).toList();
+          }
 
-            return ListView(
-              children: [
-                const Gap.vertical(),
-                ...groupsFS.map((GroupFS group) {
-                  return GroupCard(group: group);
-                }),
-                const Gap.vertical(),
-                Align(
-                  child: ElevatedButton(
-                    onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: null)),
-                    child: const Text("Create new group"),
-                  ),
+          return Column(
+            children: [
+              const Gap.vertical(),
+              ...groupsFS.map((GroupFS group) {
+                return GroupCard(group: group);
+              }),
+              const Gap.vertical(),
+              Align(
+                child: ElevatedButton(
+                  onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: null)),
+                  child: const Text("Create new group"),
                 ),
-                const Gap.vertical(),
-              ].toList(),
-            );
-          },
-        ),
+              ),
+              const Gap.vertical(),
+            ].toList(),
+          );
+        },
       ),
     );
   }

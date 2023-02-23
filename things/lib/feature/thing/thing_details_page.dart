@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/utils/debug.dart';
-import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/dependency/dependencies_field.dart';
@@ -43,7 +43,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     thing = isThingCreation ? ThingFS(groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!) : widget.thingOriginal!;
     dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal.toList(), thing: thing);
     requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal.toList(), thing: thing);
-    Debug.log("From ${widget.dependenciesBidirectionalOriginal.length} dependencies, ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
+    Debug.log(
+        "From ${widget.dependenciesBidirectionalOriginal.length} dependencies, ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = thing.name ?? "";
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
@@ -61,9 +62,10 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       return const Center(child: Text("No group is not selected"));
     }
 
-    return Scaffold(
+    return ScaffoldCustom(
+      pageTitle: getTitle(isThingCreation),
       appBar: AppBar(
-        title: Text((!isThingCreation) ? "Thing Details" : "Create a new Thing"),
+        title: Text(getTitle(isThingCreation)),
         actions: [
           if (!isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != thing.id)
             IconButton(
@@ -85,57 +87,55 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
           ),
         ),
       ),
-      body: CenterColumnDynamicPadding(
-        child: ListView(
-          children: [
-            const Gap.vertical(),
+      body: Column(
+        children: [
+          const Gap.vertical(),
 
-            TextFormFieldCustom(controller: _nameController, label: 'Name'),
-            const Gap.vertical(),
-            TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
-            const Gap.vertical(),
-            PriorityField(initialValue: thing.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
-            const Gap.vertical(),
-            DurationField(
-                initialValueMin: thing.durationMin, initialValueMax: thing.durationMax, onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax})),
-            const Gap.vertical(),
-            DependenciesField(
-                fieldManages: DependencyManagement.required, originalThing: thing, originalDependencies: requiredDependencies, onUpdate: (newValue) => setState(() => requiredDependencies = newValue)),
-            const Gap.vertical(),
-            DependenciesField(
-                fieldManages: DependencyManagement.dependents,
-                originalThing: thing,
-                originalDependencies: dependentDependencies,
-                onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
-            const Gap.vertical(),
-            Visibility(
-                visible: isThingValidated(),
-                child: Align(
-                  child: ElevatedButton(onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)), child: const Text("Save thing")),
-                )),
-            const Gap.vertical(),
-            // const SizedBox(height: CustomTheme.standardSeparation / 2),
-            // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
-            // const SizedBox(height: CustomTheme.standardSeparation / 2),
-            // TaskDurationConfiguration(
-            //     initialValueMin: durationMin,
-            //     initialValueMax: durationMax,
-            //     onSave: (min, max) => setState(() {
-            //       durationMin = min;
-            //       durationMax = max;
-            //       print("Setting state of page details with $min and $max");
-            //     })),
-            // const SizedBox(height: CustomTheme.standardSeparation / 2),
-            // TaskParticipantsConfiguration(
-            //     taskParticipants: widget.participants, // participations.map((e) => e.userData).toSet(),
-            //     onSave: (newParticipants) => setState(() {
-            //       widget.participants = newParticipants
-            //           .map((e) => TaskParticipation(accepted: false, task: widget.task.id, user: e.user))
-            //           .toSet(); //newParticipants.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
-            //     })),
-            // const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
-          ],
-        ),
+          TextFormFieldCustom(controller: _nameController, label: 'Name'),
+          const Gap.vertical(),
+          TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
+          const Gap.vertical(),
+          PriorityField(initialValue: thing.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+          const Gap.vertical(),
+          DurationField(
+              initialValueMin: thing.durationMin, initialValueMax: thing.durationMax, onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax})),
+          const Gap.vertical(),
+          DependenciesField(
+              fieldManages: DependencyManagement.required, originalThing: thing, originalDependencies: requiredDependencies, onUpdate: (newValue) => setState(() => requiredDependencies = newValue)),
+          const Gap.vertical(),
+          DependenciesField(
+              fieldManages: DependencyManagement.dependents,
+              originalThing: thing,
+              originalDependencies: dependentDependencies,
+              onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
+          const Gap.vertical(),
+          Visibility(
+              visible: isThingValidated(),
+              child: Align(
+                child: ElevatedButton(onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)), child: const Text("Save thing")),
+              )),
+          const Gap.vertical(),
+          // const SizedBox(height: CustomTheme.standardSeparation / 2),
+          // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+          // const SizedBox(height: CustomTheme.standardSeparation / 2),
+          // TaskDurationConfiguration(
+          //     initialValueMin: durationMin,
+          //     initialValueMax: durationMax,
+          //     onSave: (min, max) => setState(() {
+          //       durationMin = min;
+          //       durationMax = max;
+          //       print("Setting state of page details with $min and $max");
+          //     })),
+          // const SizedBox(height: CustomTheme.standardSeparation / 2),
+          // TaskParticipantsConfiguration(
+          //     taskParticipants: widget.participants, // participations.map((e) => e.userData).toSet(),
+          //     onSave: (newParticipants) => setState(() {
+          //       widget.participants = newParticipants
+          //           .map((e) => TaskParticipation(accepted: false, task: widget.task.id, user: e.user))
+          //           .toSet(); //newParticipants.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
+          //     })),
+          // const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
+        ],
       ),
     );
   }
@@ -160,7 +160,8 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     // TODO: To avoid this issue, the popping of the page should be locked while executing this method
     if (!context.mounted) ("Context is not mounted! Issues with accessing the connection provider to know how to save the dependencies might arise.");
     DependencyFS.saveMany(dependencies: allDependencies, context: context);
-    DependencyFS.deleteMany(dependencies: widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList(), context: context);
+    DependencyFS.deleteMany(
+        dependencies: widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList(), context: context);
 
     Debug.logDev("_saveThing end");
     return savedThing;
@@ -193,5 +194,9 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
     }
     dependentDependencies.removeWhere((element) => toRemove.contains(element));
     dependentDependencies.addAll(toAdd);
+  }
+
+  String getTitle(bool isThingCreation) {
+    return (isThingCreation) ? "Create a new Thing" : "Thing Details";
   }
 }

@@ -18,26 +18,31 @@ class ThingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies.toList(), thing: thing);
+
+    // return SizedBox(height: 100,child: Placeholder(),);
+
     return Card(
       elevation: 0,
       // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
-      color: ThemeCustom.colorScheme(context).surfaceVariant,
+      color: ThemeCustom
+          .colorScheme(context)
+          .surfaceVariant,
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.all(ThemeCustom.spaceBetweenCards / 2),
       // Because it will have the margin of the next card next to it
       child: ListTile(
-        horizontalTitleGap: ThemeCustom.spaceHorizontal,
         // Space between leading and title/subtitle
-        minVerticalPadding: 0,
+        horizontalTitleGap: ThemeCustom.spaceHorizontal,
         // Space between title/subtitle and top/bottom edges
-        minLeadingWidth: 0,
+        minVerticalPadding: 0,
         // Minimum size of the leading widget
-        contentPadding: ThemeCustom.paddingInnerCard,
-        //.copyWith(left: 0, right: 0),
+        minLeadingWidth: 0,
         // Padding around the card ListTile
-        //isThreeLine: true, // Won't work without "subtitle"
+        contentPadding: ThemeCustom.paddingInnerCard,
+        ////isThreeLine: true, // Won't work without "subtitle"
         title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
-        subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
+        // TODO: The subtitle is causing overflow. The solutions i probably going to be creating a fully custom "list tile" to accommodate all the needs of the Thing card
+        //subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
         onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: thing, dependenciesBidirectionalOriginal: bidirectionalDependencies)),
         leading: Tooltip(
           message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
@@ -46,18 +51,27 @@ class ThingCard extends StatelessWidget {
               icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank_rounded) : const Icon(Icons.check_box_rounded),
               onPressed: () {
                 bool isBeingCompleted = thing.completionDate == null;
-                if (isBeingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-                  UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
+                if (isBeingCompleted && Provider
+                    .of<LoggedUserProvider>(context, listen: false)
+                    .user
+                    .activeThing == thing.id) {
+                  UserFS.saveLoggedUser(Provider
+                      .of<LoggedUserProvider>(context, listen: false)
+                      .user
+                      .copyWith(activeThing: null), context: context);
                 }
                 ThingFS.save(thing: thing.copyWith(completionDate: isBeingCompleted ? DateTime.now().toUtc() : null), context: context);
               }),
         ),
         trailing: thing.completionDate == null
             ? IconButton(
-                tooltip: requiredDependencies.isEmpty ? "Set as active Thing" : "${requiredDependencies.length} required dependencies",
-                padding: EdgeInsets.zero,
-                icon: Provider.of<LoggedUserProvider>(context).user.activeThing == thing.id ? const Icon(Icons.pause_rounded) : const Icon(Icons.play_arrow_rounded),
-                onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: thing))
+            tooltip: requiredDependencies.isEmpty ? "Set as active Thing" : "${requiredDependencies.length} required dependencies",
+            padding: EdgeInsets.zero,
+            icon: Provider
+                .of<LoggedUserProvider>(context)
+                .user
+                .activeThing == thing.id ? const Icon(Icons.pause_rounded) : const Icon(Icons.play_arrow_rounded),
+            onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: thing))
             : const SizedBox.shrink(),
       ),
     );
