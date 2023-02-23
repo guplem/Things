@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:things/theme/theme.dart';
 import 'package:things/widgets/gap.dart';
 
 class TitleOfCard extends StatelessWidget {

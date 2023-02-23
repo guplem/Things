@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'package:flutter/material.dart';
+import 'package:things/theme/theme.dart';
 
 // Source: https://flutter.github.io/samples/material_3.html
 // Source Code: https://github.com/flutter/samples/tree/main/material_3_demo
