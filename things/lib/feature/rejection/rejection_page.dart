@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/thing/things_selector.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/theme/theme.dart';
-import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/duration/duration_picker.dart';
 import 'package:things/feature/rejection/rejection_reason_card.dart';
@@ -33,81 +33,80 @@ class RejectionPage extends StatefulWidget {
 class _RejectionPageState extends State<RejectionPage> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ScaffoldCustom(
+      pageTitle: "Thing rejection",
       appBar: AppBar(
         title: const Text("Reject Thing"),
         // Column(children: const [TitleOfCard(title: "Reject a Thing"), DescriptionText("Pick a reason to reject this Thing")]),
       ),
-      body: CenterColumnDynamicPadding(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Gap.vertical(),
-              const TitleSection("Dependency", padded: true),
-              Column(children: [
-                const Gap.horizontal(),
-                RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.location), explanation: "Set a location for this Thing", title: "Wrong location", image: Image.asset("assets/images/location.png")),
-                RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.collaborator),
-                    explanation: "Add a member to this Thing's group",
-                    title: "Somebody else is required",
-                    image: Image.asset("assets/images/friends.png")),
-                RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.dependency),
-                    explanation: "Add a requirement for this Thing",
-                    title: "Another Thing must be completed before",
-                    image: Image.asset("assets/images/list.png")),
-                const Gap.horizontal(),
-              ]),
-              const TitleSection("Time", padded: true),
-              Column(children: [
-                const Gap.horizontal(),
-                RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.lackOfTime),
-                    explanation: "Select the available time that you have right now and set a minimum free time requirement for this Thing above it",
-                    title: "Not enough time",
-                    image: Image.asset("assets/images/hourglass.png")),
-                RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.schedule),
-                    explanation: "Set a schedule for this Thing (start date, repetitions, etc.)",
-                    title: "Can't be done right now",
-                    image: Image.asset("assets/images/schedule.png")),
-                const Gap.horizontal(),
-              ]),
-              const TitleSection("Thing Properties", padded: true),
-              Column(children: [
-                const Gap.horizontal(),
-                RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.priority),
-                    explanation: "Set the priority level for this Thing",
-                    title: "Not a priority",
-                    image: Image.asset("assets/images/bring.png")),
-                RejectionReasonCard(
-                    onButtonPressed: () => rejectWithReason(Reason.delete),
-                    explanation: "Delete this Thing",
-                    title: "This Thing is no longer required",
-                    image: Image.asset("assets/images/delete.png")),
-                const Gap.horizontal(),
-              ]),
-              const SizedBox(
-                height: ThemeCustom.spaceVertical,
+      body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Gap.vertical(),
+            const TitleSection("Dependency", padded: true),
+            Column(children: [
+              const Gap.horizontal(),
+              RejectionReasonCard(
+                  onButtonPressed: () => rejectWithReason(Reason.location), explanation: "Set a location for this Thing", title: "Wrong location", image: Image.asset("assets/images/location.png")),
+              RejectionReasonCard(
+                  onButtonPressed: () => rejectWithReason(Reason.collaborator),
+                  explanation: "Add a member to this Thing's group",
+                  title: "Somebody else is required",
+                  image: Image.asset("assets/images/friends.png")),
+              RejectionReasonCard(
+                  onButtonPressed: () => rejectWithReason(Reason.dependency),
+                  explanation: "Add a requirement for this Thing",
+                  title: "Another Thing must be completed before",
+                  image: Image.asset("assets/images/list.png")),
+              const Gap.horizontal(),
+            ]),
+            const TitleSection("Time", padded: true),
+            Column(children: [
+              const Gap.horizontal(),
+              RejectionReasonCard(
+                  onButtonPressed: () => rejectWithReason(Reason.lackOfTime),
+                  explanation: "Select the available time that you have right now and set a minimum free time requirement for this Thing above it",
+                  title: "Not enough time",
+                  image: Image.asset("assets/images/hourglass.png")),
+              RejectionReasonCard(
+                  onButtonPressed: () => rejectWithReason(Reason.schedule),
+                  explanation: "Set a schedule for this Thing (start date, repetitions, etc.)",
+                  title: "Can't be done right now",
+                  image: Image.asset("assets/images/schedule.png")),
+              const Gap.horizontal(),
+            ]),
+            const TitleSection("Thing Properties", padded: true),
+            Column(children: [
+              const Gap.horizontal(),
+              RejectionReasonCard(
+                  onButtonPressed: () => rejectWithReason(Reason.priority),
+                  explanation: "Set the priority level for this Thing",
+                  title: "Not a priority",
+                  image: Image.asset("assets/images/bring.png")),
+              RejectionReasonCard(
+                  onButtonPressed: () => rejectWithReason(Reason.delete),
+                  explanation: "Delete this Thing",
+                  title: "This Thing is no longer required",
+                  image: Image.asset("assets/images/delete.png")),
+              const Gap.horizontal(),
+            ]),
+            const SizedBox(
+              height: ThemeCustom.spaceVertical,
+            ),
+            Align(
+              alignment: Alignment.center,
+              //padding: CustomTheme.spaceHorizontal,
+              child: TextButton(
+                onPressed: () => rejectWithReason(Reason.other),
+                child: const Text("Other"),
               ),
-              Align(
-                alignment: Alignment.center,
-                //padding: CustomTheme.spaceHorizontal,
-                child: TextButton(
-                  onPressed: () => rejectWithReason(Reason.other),
-                  child: const Text("Other"),
-                ),
-              ),
-              const SizedBox(
-                height: ThemeCustom.spaceVertical,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(
+              height: ThemeCustom.spaceVertical,
+            ),
+          ],
         ),
       ),
     );

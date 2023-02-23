@@ -2,17 +2,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/settings/settings_page.dart';
 import 'package:things/utils/debug.dart';
-import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/home/things_list.dart';
 import 'package:things/utils/extensions/string.dart';
-
-import '../../theme/dynamic_theme.dart';
-import '../thing/thing_details_page.dart';
+import 'package:things/theme/dynamic_theme.dart';
+import 'package:things/feature/thing/thing_details_page.dart';
 
 class HubPage extends StatelessWidget {
   HubPage({Key? key}) : super(key: key);
@@ -58,19 +57,18 @@ class HubPage extends StatelessWidget {
 
         return getHubScaffold(
           context,
-          CenterColumnDynamicPadding(
-            child: Provider.of<LoggedUserProvider>(context).userIsLogged
-                ? const ThingsList()
-                : const SizedBox
-                    .shrink(), // Because the "setAndNotifyIfUpdated" of the logged user occurs at PostFrameCallback, the user is not stored in the provider yet when the build method (of ThingsList) is called
-          ),
+          Provider.of<LoggedUserProvider>(context).userIsLogged
+              ? const ThingsList()
+              : const SizedBox
+                  .shrink(),
         );
       },
     );
   }
 
   getHubScaffold(context, body) {
-    return Scaffold(
+    return ScaffoldCustom(
+      pageTitle: ("Things - What is next?"),
       appBar: AppBar(
         title: const Text("What is next?"),
         actions: [if (Provider.of<LoggedUserProvider>(context).userIsLogged) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, const SettingsPage()), icon: const Icon(Icons.settings_rounded))],

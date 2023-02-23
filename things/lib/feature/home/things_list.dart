@@ -45,17 +45,10 @@ class ThingsList extends StatelessWidget {
           // });
         }
 
-        return Stack(
+        return Column(
           children: [
-            Positioned.fill(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (thingsSnapshot.hasData && thingsSnapshot.connectionState == ConnectionState.waiting) const CircularProgressIndicator.adaptive(), // Waiting for some data to be loaded
-                  if (thingsFS.isEmpty) const Text("No Things have been created yet"),
-                ],
-              ),
-            ),
+            if (thingsSnapshot.hasData && thingsSnapshot.connectionState == ConnectionState.waiting) const CircularProgressIndicator.adaptive(), // Waiting for some data to be loaded
+            if (thingsFS.isEmpty) const Text("No Things have been created yet"),
 
             // Data has been loaded
             StreamBuilder(
@@ -80,22 +73,22 @@ class ThingsList extends StatelessWidget {
                     }
                   }
 
-                  return Positioned.fill(
-                    child: ListView(
-                      children: [
-                        if (thingsFS.isNotEmpty) const ActiveThing(),
-                        const Gap.vertical(),
-                        const SelectedGroup(),
-                        const SizedBox(height: ThemeCustom.spaceVertical / 2),
-                        if (thingsFS.isNotEmpty)
-                          ...thingsFS
-                              .map((ThingFS thing) => ThingCard(
-                                    thing: thing,
-                                    bidirectionalDependencies: groupBidirectionalDependencies.where((element) => element.dependentId == thing.id || element.requiredId == thing.id).toSet(),
-                                  ))
-                              .toList(),
-                      ],
-                    ),
+                  return Column(
+                    children: [
+                      if (thingsFS.isNotEmpty) const ActiveThing(),
+                      const Gap.vertical(),
+                      const SelectedGroup(),
+                      const SizedBox(height: ThemeCustom.spaceVertical / 2),
+                      if (thingsFS.isNotEmpty)
+                        ...thingsFS
+                            .map((ThingFS thing) => ThingCard(
+                          thing: thing,
+                          bidirectionalDependencies: groupBidirectionalDependencies.where((element) => element.dependentId == thing.id || element.requiredId == thing.id).toSet(),
+                        ))
+                            .toList(),
+                      // This is there so the thing cards avoid the overflow warning
+                      // if (thingsFS.isNotEmpty) SizedBox(height: 700,),
+                    ],
                   );
                 }),
           ],

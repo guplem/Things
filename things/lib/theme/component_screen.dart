@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'package:flutter/material.dart';
+import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/theme/theme.dart';
 
 // Source: https://flutter.github.io/samples/material_3.html
