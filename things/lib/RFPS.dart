@@ -1,9 +1,8 @@
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 
-// TODO and FIXME: Figure out a better name, I do no understand what this stands for nor why this is a completely separated class
-// REMOVE THIS LINE AFTER RENAMING
 // ignore_for_file: file_names
+// Stands for Rejection Feed Prioritization System
 class RFPS {
   static Future<List<ThingFS>> getSortedThings() async {
     List<ThingFS> things = await ThingFS.thingsOfAllGroupsOfLoggedUserFuture(); // TODO: Cache this data (?)
