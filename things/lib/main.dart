@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
@@ -13,7 +14,12 @@ import 'package:things/theme/theme.dart';
 import 'package:things/theme/dynamic_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'firebase_options.dart';
+import 'l10n/wrapper.dart';
 import 'utils/debug.dart';
+
+// ignore: depend_on_referenced_packages
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,15 +53,22 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   ThemeData themeData = ThemeCustom.defaultTheme;
+  String systemLocale = "en";
 
   @override
   void initState() {
+    super.initState();
+
     DynamicTheme.instance.addListener(() {
       setState(() {
         themeData = DynamicTheme.instance.lastTheme;
       });
     });
-    super.initState();
+
+    // Set the locale
+    try {
+      systemLocale = Platform.localeName.split("_")[0];
+    } catch (e) {}
   }
 
   @override
@@ -69,6 +82,17 @@ class _MyAppState extends State<MyApp> {
       child: MaterialApp(
         theme: themeData,
         themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
+        locale: Locale.fromSubtags(languageCode: systemLocale),
+        onGenerateTitle: (context) => localizedText(context).appName,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('en'), // English
+          Locale('es'), // Spanish
+        ],
         home: const AuthGate(),
       ),
     );
