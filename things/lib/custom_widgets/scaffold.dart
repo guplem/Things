@@ -11,6 +11,8 @@ import 'package:visibility_detector/visibility_detector.dart';
 //A wrap of the AppBar widget that exposes all parameters
 class ScaffoldCustom extends StatefulWidget {
   final PreferredSizeWidget? appBar;
+  /// Ignored if the app is running in debug mode
+  final bool showAppBarInWeb;
   final Widget? body, floatingActionButton;
 
   /// The scaffold will build a scrollable body if true.
@@ -23,6 +25,7 @@ class ScaffoldCustom extends StatefulWidget {
     required this.pageTitle,
     this.body,
     this.appBar,
+    this.showAppBarInWeb = true,
     this.scrollable = true,
     this.contentFillFullWidth = false,
     Key? key,
@@ -111,7 +114,7 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
               // If issues with the "back button" are detected, maybe this is necessary:
               // https://github.com/Milad-Akarie/auto_route_library#autoleadingbutton-backbutton
               // https://stackoverflow.com/a/72134444/7927429
-              appBar: (kIsWeb && !kDebugMode) ? null : widget.appBar,
+              appBar: (kIsWeb && !kDebugMode && !widget.showAppBarInWeb) ? null : widget.appBar,
               floatingActionButton: AnimatedSlide(
                 duration: floatingActionButtonAnimationDuration,
                 offset: _showFloatingActionButton ? Offset.zero : const Offset(0, 2),
