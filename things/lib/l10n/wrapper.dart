@@ -8,13 +8,8 @@ AppLocalizations localizedText(BuildContext context) {
   return AppLocalizations.of(context);
 }
 
-String currentLanguage(BuildContext context/*, {bool updateProviderIfMismatch = true}*/) {
+String currentLanguage(BuildContext context) {
   String usedLanguage = Localizations.localeOf(context).languageCode;
-  // String? providerLanguage = AppProvider.language;
-  // if (providerLanguage != null && providerLanguage != usedLanguage) {
-  //   Debug.logWarning("Language mismatch: $providerLanguage != $usedLanguage");
-  //   if (updateProviderIfMismatch) getProvider<AppProvider>(context, listen: false).setLanguage(usedLanguage);
-  // }
   return usedLanguage;
 }
 
