@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:provider/provider.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
@@ -52,6 +53,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ],
 
       children: [
+        Text(localizedText(context).helloWorld),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(

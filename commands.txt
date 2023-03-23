@@ -39,7 +39,8 @@ firebase deploy --only hosting:default
 firebase deploy --only hosting
 
 
-
+**** Build and deploy to all hostings ****
+flutter build web --release --verbose --web-renderer canvaskit; firebase deploy --only hosting
 
 
 -------- Test user --------
