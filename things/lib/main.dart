@@ -65,10 +65,18 @@ class _MyAppState extends State<MyApp> {
       });
     });
 
-    // Set the locale
+    // Get and set the current platform's locale
     try {
       systemLocale = Platform.localeName.split("_")[0];
-    } catch (e) {}
+      // Treat Catalan (ca), Galician (gl) and Basque (eu) as Spanish (es).
+      if (systemLocale == "ca" || systemLocale == "gl" || systemLocale == "eu") {
+        Debug.log("Detected system language = '$systemLocale'. Switching to 'es'.");
+        systemLocale = "es";
+      }
+    } catch (e) {
+      systemLocale = "en";
+    }
+    Debug.log("System language = '$systemLocale'");
   }
 
   @override
@@ -85,6 +93,7 @@ class _MyAppState extends State<MyApp> {
         locale: Locale.fromSubtags(languageCode: systemLocale),
         onGenerateTitle: (context) => localizedText(context).appName,
         localizationsDelegates: const [
+          AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
