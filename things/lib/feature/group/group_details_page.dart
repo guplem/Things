@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/widgets/gap.dart';
@@ -62,18 +63,18 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
         visible: isGroupValidated(),
         child: FloatingActionButton.extended(
           onPressed: () => _saveGroup().then((value) => FlutterShortcuts.pop(context)),
-          tooltip: 'Save the group',
+          tooltip: localizedText(context).saveThe(localizedText(context).group.toLowerCase()),
           label: Row(
-            children: const [Icon(Icons.save_rounded), Text('  Save ')], // Spaces for proper positioning of icon-text inside the button
+            children: [Icon(Icons.save_rounded), Text('  ${localizedText(context).save} ')], // Spaces for proper positioning of icon-text inside the button
           ),
         ),
       ),
       body: Column(
         children: [
           const Gap.vertical(),
-          TextFormFieldCustom(controller: _nameController, label: 'Name'),
+          TextFormFieldCustom(controller: _nameController, label: localizedText(context).name),
           const Gap.vertical(),
-          TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
+          TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
           const Gap.vertical(),
           MembersOfGroupField(originalGroup: originalGroup, onMembersUpdated: (newMembers) => membersUpdated = newMembers),
           const Gap.vertical(),
@@ -102,7 +103,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                           }
                         });
                       },
-                      child: const Text("Save group")),
+                      child: Text(localizedText(context).saveSomething(localizedText(context).group.toLowerCase()))),
                   Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const Gap.horizontal()),
                   Visibility(
                     visible: !originalGroup.id.isNullOrEmpty,
@@ -114,7 +115,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                                   setState(() => user = value);
                                 });
                               },
-                        child: const Text("Select group")),
+                        child: Text(localizedText(context).selectSomething(localizedText(context).group.toLowerCase()))),
                   ),
                 ],
               ),
@@ -141,6 +142,6 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
   }
 
   String getTitle(bool isGroupCreation) {
-    return isGroupCreation ? "Create a New Group" : "Group Details";
+    return isGroupCreation ? localizedText(context).createNew(localizedText(context).group) : "${localizedText(context).group} ${localizedText(context).details}";
   }
 }

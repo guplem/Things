@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
@@ -42,10 +43,10 @@ class DependenciesField extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (snapshot.connectionState != ConnectionState.done) const Text("Loading..."), // TODO: remove flickering in ThingDetailsPage, probably adding && !snapshot.hasData
-                  TitleOfCard(title: fieldManages == DependencyManagement.required ? "Required Things" : "Dependant Things"),
+                  if (snapshot.connectionState != ConnectionState.done) Text(localizedText(context).loading), // TODO: remove flickering in ThingDetailsPage, probably adding && !snapshot.hasData
+                  TitleOfCard(title: fieldManages == DependencyManagement.required ? localizedText(context).requiredThings : localizedText(context).dependantThings),
                   Row(children: [
-                    Text(fieldManages == DependencyManagement.required ? "Add a requirement for this Thing" : "Set this Things as  a dependency for another Thing"),
+                    Text(fieldManages == DependencyManagement.required ? localizedText(context).addRequirement : localizedText(context).setAsDependency),
                     IconButton(
                       onPressed: () => {
                         showDialog(
@@ -107,8 +108,8 @@ class DependencyThingCard extends StatelessWidget {
           child: FutureBuilder<ThingFS?>(
               future: ThingFS.thingFuture(thingId: thingId, groupId: dependency.requiredGroupId),
               builder: (context, snapshot) {
-                if (!snapshot.hasData) return const Text("Loading...");
-                if (snapshot.data == null) return Text("Thing '$thingId' not found");
+                if (!snapshot.hasData) return Text(localizedText(context).loading);
+                if (snapshot.data == null) return Text(localizedText(context).thingNotFound(thingId));
                 ThingFS thing = snapshot.data!;
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.center,

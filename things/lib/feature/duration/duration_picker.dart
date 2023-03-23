@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/custom_widgets/buttons/switch_button.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/widgets/gap.dart';
 
@@ -44,14 +45,14 @@ class _DurationPickerState extends State<DurationPicker> {
                       max: DurationPicker.maxDurations[0], // 5
                     ),
                 selected: isInBetween(DurationPicker.minDurations[0], DurationPicker.maxDurations[0]),
-                child: const Text("< 5 min.")),
+                child: Text("< 5 ${localizedText(context).minuteShort(5)}.")),
             SwitchButton(
                 onUpdate: (value) => setNewDuration(
                       min: DurationPicker.minDurations[1], // 5
                       max: DurationPicker.maxDurations[1], // 30
                     ),
                 selected: isInBetween(DurationPicker.minDurations[1], DurationPicker.maxDurations[1]),
-                child: const Text("< 30 min.")),
+                child: Text("< 30 ${localizedText(context).minuteShort(30)}.")),
           ],
         ),
         const Gap.vertical(),
@@ -64,14 +65,14 @@ class _DurationPickerState extends State<DurationPicker> {
                       max: DurationPicker.maxDurations[2], // 90
                     ),
                 selected: isInBetween(DurationPicker.minDurations[2], DurationPicker.maxDurations[2]),
-                child: const Text("< 1:30 hrs.")),
+                child: Text("< 1:30 ${localizedText(context).hoursShort(1.5)}.")),
             SwitchButton(
                 onUpdate: (value) => setNewDuration(
                       min: DurationPicker.minDurations[3], // 90
                       max: DurationPicker.maxDurations[3], // MAX
                     ),
                 selected: isInBetween(DurationPicker.minDurations[3], DurationPicker.maxDurations[3]),
-                child: const Text("> 1:30hrs.")),
+                child: Text("> 1:30 ${localizedText(context).minuteShort(1.5)}.")),
           ],
         )
       ],
