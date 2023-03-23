@@ -3,5 +3,29 @@
   "@helloWorld": {
     "description": "The conventional newborn programmer greeting"
   },
-  "appName": "Things - Time manager"
+  "appName": "Things - Time manager",
+  "loading": "Loading...",
+  "welcome": "Welcome to Things!",
+  "signInRequest": "Please sign in to continue.",
+  "registerRequest": "Please create an account to continue",
+  "bySigningInYouAgreeToOur": "By signing in, you agree to our",
+  "termsAndConditions": "terms and conditions",
+  "minuteShort": "{count, plural, =1{min} other{mins}}",
+  "hoursShort": "{count, plural, =1{hr} other{hrs}}",
+  "requiredThings": "Required Things",
+  "dependantThings": "Dependant Things",
+  "addRequirement": "Add a requirement for this Thing",
+  "setAsDependency": "Set this Things as  a dependency for another Thing",
+  "thingNotFound": "Thing {thingId} not found",
+  "duration": "Duration",
+  "save": "Save",
+  "saveThe": "Save the {name}",
+  "saveSomething": "Save {name}",
+  "selectThe": "Select the {name}",
+  "selectSomething": "Select {name}",
+  "group": "Group",
+  "name": "Name",
+  "description": "Description",
+  "createNew": "Create a new {name}",
+  "details": "Details"
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/theme/theme.dart';
@@ -54,7 +55,7 @@ class _DurationSelectorState extends State<DurationSelector> {
                 Padding(
                   padding: ThemeCustom.paddingHorizontal,
                   child: ElevatedButton(
-                      child: const Text("Save"),
+                      child: Text(localizedText(context).save),
                       onPressed: () {
                         // widget.onSave(DateTime.fromMillisecondsSinceEpoch(durationMin!.inMilliseconds), DateTime.fromMillisecondsSinceEpoch(durationMax.inMilliseconds));
                         widget.onSave(durationMin, durationMax);

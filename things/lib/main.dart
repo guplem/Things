@@ -76,6 +76,7 @@ class _MyAppState extends State<MyApp> {
     } catch (e) {
       systemLocale = "en";
     }
+    systemLocale = "es";
     Debug.log("System language = '$systemLocale'");
   }
 
@@ -139,9 +140,9 @@ class _AuthGateState extends State<AuthGate> {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const ScaffoldCustom(
-            pageTitle: "Things - Loading...",
-            body: Center(
+          return ScaffoldCustom(
+            pageTitle: localizedText(context).loading,
+            body: const Center(
               child: CircularProgressIndicator(),
             ),
           );
@@ -157,7 +158,7 @@ class _AuthGateState extends State<AuthGate> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
                 child: Text(
-                  action == AuthAction.signIn ? 'Welcome to Thing! Please sign in to continue.' : 'Welcome to Thing! Please create an account to continue',
+                  action == AuthAction.signIn ? '${localizedText(context).welcome} ${localizedText(context).signInRequest}' : '${localizedText(context).welcome} ${localizedText(context).registerRequest}',
                 ),
               );
             },
@@ -165,9 +166,9 @@ class _AuthGateState extends State<AuthGate> {
               return Padding(
                 padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 2),
                 child: RichText(
-                  text: TextSpan(text: 'By signing in, you agree to our ', style: ThemeCustom.textTheme(context).bodyMedium, children: [
+                  text: TextSpan(text: '${localizedText(context).termsAndConditions} ', style: ThemeCustom.textTheme(context).bodyMedium, children: [
                     TextSpan(
-                      text: 'terms and conditions',
+                      text: localizedText(context).termsAndConditions,
                       style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
                       recognizer: _tapTaCRecognizer,
                     )

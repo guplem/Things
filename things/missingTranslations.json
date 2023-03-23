@@ -1,1 +1,20 @@
-{}
+{
+  "es": [
+    "requiredThings",
+    "dependantThings",
+    "addRequirement",
+    "setAsDependency",
+    "thingNotFound",
+    "duration",
+    "save",
+    "saveThe",
+    "saveSomething",
+    "selectThe",
+    "selectSomething",
+    "group",
+    "name",
+    "description",
+    "createNew",
+    "details"
+  ]
+}

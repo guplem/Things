@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/widgets/title_of_card.dart';
 
@@ -19,7 +20,7 @@ class DurationField extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const TitleOfCard(title: "Duration"),
+            TitleOfCard(title: localizedText(context).duration),
             DurationPicker(onUpdate: (min, max) => onUpdate(min, max), initialValueMin: initialValueMin, initialValueMax: initialValueMax,),
           ],
         ),
