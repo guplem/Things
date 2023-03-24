@@ -6,6 +6,7 @@ import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/settings/settings_page.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/home/things_list.dart';
@@ -27,7 +28,7 @@ class HubPage extends StatelessWidget {
       stream: UserFS.loggedUserStream(),
       builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> loggedUserSnapshot) {
         if (loggedUserSnapshot.connectionState == ConnectionState.waiting) {
-          return getHubScaffold(context, const Center(child: Text("Loading users...")));
+          return getHubScaffold(context, Center(child: Text(localizedText(context).loading("${localizedText(context).loggedIn} ${localizedText(context).user(1)}"))));
         }
 
         if (!loggedUserSnapshot.hasData || !loggedUserSnapshot.data!.exists) {
@@ -35,12 +36,12 @@ class HubPage extends StatelessWidget {
 
           usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(const UserFS(selectedGroup: ""));
 
-          return getHubScaffold(context, const Center(child: Text('User does not exist yet')));
+          return getHubScaffold(context, const Center(child: Text('Unexpected error: User does not exist yet')));
         }
 
         if (loggedUserSnapshot.hasError) {
           Debug.log('Something went wrong with user stream: ${loggedUserSnapshot.error}');
-          return getHubScaffold(context, Center(child: Text('Something went wrong with user stream: ${loggedUserSnapshot.error}')));
+          return getHubScaffold(context, Center(child: Text('${localizedText(context).somethingWentWrongWith("logged user stream: ")} ${loggedUserSnapshot.error}')));
         }
 
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
@@ -68,17 +69,17 @@ class HubPage extends StatelessWidget {
 
   getHubScaffold(context, body) {
     return ScaffoldCustom(
-      pageTitle: ("Things - What is next?"),
+      pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(
-        title: const Text("What is next?"),
+        title: Text(localizedText(context).appSlogan),
         actions: [if (Provider.of<LoggedUserProvider>(context).userIsLogged) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, const SettingsPage()), icon: const Icon(Icons.settings_rounded))],
       ),
       floatingActionButton: (!Provider.of<LoggedUserProvider>(context).userIsLogged || Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
               onPressed: () => FlutterShortcuts.pushPage(context, const ThingDetailsPage(thingOriginal: null, dependenciesBidirectionalOriginal: {},)),
-              tooltip: "New thing",
-              label: const Text("New thing"),
+              tooltip: localizedText(context).newSomething(localizedText(context).thing(1)),
+              label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
               icon: const Icon(Icons.add_rounded),
             ),
       body: body,

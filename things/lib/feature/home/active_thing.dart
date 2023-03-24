@@ -9,6 +9,7 @@ import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/widgets/gap.dart';
+import 'package:things/l10n/wrapper.dart';
 
 class ActiveThing extends StatelessWidget {
   const ActiveThing({Key? key}) : super(key: key);
@@ -29,11 +30,11 @@ class ActiveThing extends StatelessWidget {
                     stream: ThingFS.activeThingOfUserStream(user: Provider.of<LoggedUserProvider>(context).user),
                     builder: (context, thingSnapshot) {
                       if (thingSnapshot.hasError) {
-                        return Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), 'Something went wrong with active thing stream: ${thingSnapshot.error}'));
+                        return Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}")));
                       }
 
                       if (thingSnapshot.connectionState == ConnectionState.waiting) {
-                        return Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "Loading active thing..."));
+                        return Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
                       }
 
                       ThingFS? thingsFS = thingSnapshot.data?.data();
@@ -45,14 +46,14 @@ class ActiveThing extends StatelessWidget {
                       return Column(
                         children: [
                           Center(
-                            child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "Active thing: ${thingsFS.name ?? ""}"),
+                            child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thingsFS.name ?? ""}"),
                           ),
                           const Gap.vertical(),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              const ElevatedButton(onPressed: null, child: Text("Start")), // TODO: implement
-                              TextButton(onPressed: () => FlutterShortcuts.pushPage(context, RejectionPage(thing: thingsFS)), child: const Text("Reject"))
+                              ElevatedButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
+                              TextButton(onPressed: () => FlutterShortcuts.pushPage(context, RejectionPage(thing: thingsFS)), child: Text(localizedText(context).reject))
                             ],
                           )
                         ],
@@ -67,7 +68,7 @@ class ActiveThing extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "No active thing")),
+        Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "${localizedText(context).no} ${localizedText(context).active} ${localizedText(context).thing(1)}")),
         const SizedBox(height: 8),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
@@ -75,7 +76,7 @@ class ActiveThing extends StatelessWidget {
             onPressed: () async {
               UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: (await RFPS.getSortedThings()).first);
             },
-            child: const Text("Get a random thing"),
+            child: Text(localizedText(context).getARandom(localizedText(context).thing(1))),
           ),
         ),
       ],

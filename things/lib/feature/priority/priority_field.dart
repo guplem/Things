@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/feature/priority/priority_slider.dart';
 import 'package:things/widgets/title_of_card.dart';
@@ -18,7 +19,7 @@ class PriorityField extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const TitleOfCard(title: "Priority"),
+            TitleOfCard(title: localizedText(context).priority(1)),
             PrioritySlider(initialValue: initialValue, onUpdate: (val) => onUpdate(val)),
           ],
         ),

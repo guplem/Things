@@ -4,6 +4,7 @@ import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
@@ -59,7 +60,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   @override
   Widget build(BuildContext context) {
     if (Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty) {
-      return const Center(child: Text("No group is not selected"));
+      return Center(child: Text(localizedText(context).noSomethingHasBeenSelected(localizedText(context).group(1))));
     }
 
     return ScaffoldCustom(
@@ -81,9 +82,9 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
         visible: isThingValidated(),
         child: FloatingActionButton.extended(
           onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)),
-          tooltip: 'Save the thing',
+          tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
           label: Row(
-            children: const [Icon(Icons.save_rounded), Text('  Save ')], // Spaces for proper positioning of icon-text inside the button
+            children: [const Icon(Icons.save_rounded), Text('  ${localizedText(context).save} ')], // Spaces for proper positioning of icon-text inside the button
           ),
         ),
       ),
@@ -91,9 +92,9 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
         children: [
           const Gap.vertical(),
 
-          TextFormFieldCustom(controller: _nameController, label: 'Name'),
+          TextFormFieldCustom(controller: _nameController, label: localizedText(context).name),
           const Gap.vertical(),
-          TextFormFieldCustom(controller: _descriptionController, label: 'Description'),
+          TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
           const Gap.vertical(),
           PriorityField(initialValue: thing.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
           const Gap.vertical(),
@@ -112,7 +113,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
           Visibility(
               visible: isThingValidated(),
               child: Align(
-                child: ElevatedButton(onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)), child: const Text("Save thing")),
+                child: ElevatedButton(onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
               )),
           const Gap.vertical(),
           // const SizedBox(height: CustomTheme.standardSeparation / 2),
@@ -158,7 +159,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
 
     // ignore_for_file: use_build_context_synchronously
     // TODO: To avoid this issue, the popping of the page should be locked while executing this method
-    if (!context.mounted) ("Context is not mounted! Issues with accessing the connection provider to know how to save the dependencies might arise.");
+    if (!context.mounted) Debug.logWarning("Context is not mounted! Issues with accessing the connection provider to know how to save the dependencies might arise.");
     DependencyFS.saveMany(dependencies: allDependencies, context: context);
     DependencyFS.deleteMany(
         dependencies: widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList(), context: context);
@@ -197,6 +198,6 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
   }
 
   String getTitle(bool isThingCreation) {
-    return (isThingCreation) ? "Create a new Thing" : "Thing Details";
+    return (isThingCreation) ? localizedText(context).createNew(localizedText(context).thing(1)) : "${localizedText(context).thing(1)} ${localizedText(context).details}";
   }
 }

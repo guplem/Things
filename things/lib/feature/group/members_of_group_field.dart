@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/feature/group/model/group_fs.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/widgets/title_of_card.dart';
 import 'package:things/feature/group/stack_images_users_of_group.dart';
@@ -21,7 +22,7 @@ class MembersOfGroupField extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const TitleOfCard(title: "Members"),
+            TitleOfCard(title: localizedText(context).member(2)),
             StackImagesUsersOfGroup(group: originalGroup, onUpdateUsers: (val) => onMembersUpdated(val)),
           ],
         ),

@@ -34,7 +34,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return ProfileScreen(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
           UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
           Navigator.of(context).pop();
@@ -57,33 +57,33 @@ class _SettingsPageState extends State<SettingsPage> {
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
-            "Aesthetics",
+            localizedText(context).aesthetics,
             style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
           ),
         ),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           // spaceBetween would follow better the aesthetics of the page but I didn't like it as much
           Tooltip(
-            message: "Toggle brightness",
+            message: localizedText(context).toggleSomething(localizedText(context).brightness),
             child: TextButton.icon(
               icon: useLightMode ? const Icon(Icons.wb_sunny_outlined) : const Icon(Icons.wb_sunny_rounded), // There is no rounded variation of outlined icon
               onPressed: handleBrightnessChange,
-              label: const Text("Brightness"),
+              label: Text(localizedText(context).brightness),
             ),
           ),
           Tooltip(
-            message: "Switch to Material ${materialVersion == 3 ? 2 : 3}",
+            message: localizedText(context).switchToSomething("${localizedText(context).material} ${materialVersion == 3 ? 2 : 3}"),
             child: TextButton.icon(
               icon: materialVersion == 3 ? const Icon(Icons.filter_3_rounded) : const Icon(Icons.filter_2_rounded),
               onPressed: handleMaterialVersionChange,
-              label: const Text("Material"),
+              label: Text(localizedText(context).material),
             ),
           ),
           Tooltip(
-            message: "Change main color",
+            message: "${localizedText(context).change} ${localizedText(context).main} ${localizedText(context).color}",
             child: TextButton.icon(
                 icon: const Icon(Icons.color_lens_rounded),
-                label: const Text("Color"),
+                label: Text(localizedText(context).color),
                 onPressed: () {
                   showMenu(
                       context: context,
@@ -123,7 +123,7 @@ class _SettingsPageState extends State<SettingsPage> {
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
-            "Version",
+            localizedText(context).version,
             style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
           ),
         ),

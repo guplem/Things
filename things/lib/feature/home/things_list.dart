@@ -5,6 +5,7 @@ import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/group/group_selector_page.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/theme/theme.dart';
@@ -22,7 +23,7 @@ class ThingsList extends StatelessWidget {
       return Center(
           child: ElevatedButton(
         onPressed: () => FlutterShortcuts.pushPage(context, const GroupSelectorPage()),
-        child: const Text("Select a group"),
+        child: Text(localizedText(context).selectA(localizedText(context).group(1))),
       ));
     }
 
@@ -30,11 +31,11 @@ class ThingsList extends StatelessWidget {
       stream: ThingFS.thingsInGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
       builder: (context, thingsSnapshot) {
         if (thingsSnapshot.hasError) {
-          return Center(child: Text('Something went wrong with things stream: ${thingsSnapshot.error}'));
+          return Center(child: Text(localizedText(context).somethingWentWrongWith('things in group stream: ${thingsSnapshot.error}')));
         }
 
         if (thingsSnapshot.connectionState == ConnectionState.waiting && !thingsSnapshot.hasData) {
-          return const Center(child: Text("Loading things..."));
+          return Center(child: Text(localizedText(context).loading(localizedText(context).thing(2))));
         }
 
         List<ThingFS> thingsFS = [];
@@ -48,18 +49,18 @@ class ThingsList extends StatelessWidget {
         return Column(
           children: [
             if (thingsSnapshot.hasData && thingsSnapshot.connectionState == ConnectionState.waiting) const CircularProgressIndicator.adaptive(), // Waiting for some data to be loaded
-            if (thingsFS.isEmpty) const Text("No Things have been created yet"),
+            if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
 
             // Data has been loaded
             StreamBuilder(
                 stream: DependencyFS.dependenciesOfGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup), // "Weird" stream with 2 integrated streams inside
                 builder: (context, AsyncSnapshot<List<QuerySnapshot<DependencyFS>>> snapshot) {
                   if (snapshot.hasError) {
-                    return Text('Something went wrong with dependenciesOfThing stream: ${snapshot.error}');
+                    return Text(localizedText(context).somethingWentWrongWith('dependenciesOfThing stream: ${snapshot.error}'));
                   }
 
                   if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-                    return const Text("Loading dependencies...");
+                    return Text(localizedText(context).loading(localizedText(context).dependency(2)));
                   }
 
                   Set<DependencyFS> groupBidirectionalDependencies = {};

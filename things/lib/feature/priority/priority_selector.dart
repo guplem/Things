@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/feature/priority/priority_slider.dart';
 import 'package:things/widgets/gap.dart';
@@ -32,11 +33,11 @@ class _PrioritySelectorState extends State<PrioritySelector> {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const TitleOfCard(title: "Set a priority for the Thing"),
+            TitleOfCard(title: localizedText(context).setAPriorityFor(localizedText(context).thing)),
             PrioritySlider(initialValue: widget.initialValue, onUpdate: (newValue) => setState(() => selectedPriority = newValue)),
             const Gap.verticalNewSection(),
             ElevatedButton(
-                child: const Text("Save"),
+                child: Text(localizedText(context).setAPriorityFor(localizedText(context).thing(1))),
                 onPressed: () {
                   widget.onSave(selectedPriority);
                 }),
