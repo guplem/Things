@@ -6,6 +6,7 @@ import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/users_selector.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 
 class StackImagesUsersOfGroup extends StatefulWidget {
@@ -51,7 +52,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
                 widgetBorderColor: Colors.transparent,
                 children: getImagesOfUsers(snapshot.data!, context),
               ),
-              IconButton(tooltip: "Add a new user to the group", onPressed: () {
+              IconButton(tooltip: localizedText(context).addSomethingToThe(localizedText(context).user(1), localizedText(context).group(1)), onPressed: () {
                 showDialog(context: context, builder: (BuildContext context)
                 {
                   return AlertDialog(content: UsersSelector(
@@ -74,10 +75,10 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
           );
         }
         if (snapshot.hasError) {
-          Text("ERROR:${snapshot.error}");
+          Text("${localizedText(context).error}: ${snapshot.error}");
         }
         if (ConnectionState.waiting == snapshot.connectionState) {
-          const Text("Loading...");
+          Text(localizedText(context).loading(localizedText(context).user(group.members.length)));
         }
         return Text(snapshot.connectionState.toString());
       }),
@@ -141,9 +142,9 @@ class _UserImageState extends State<UserImage> {
           if (hovering) {
             FlutterShortcuts.showSimpleAlertDialog(
               context,
-              "Are you sure you want to remove ${widget.user.displayName} from the group",
+              localizedText(context).removalConfirmation(localizedText(context).group(1), widget.user.displayName??""),
               // TODO: "YES" Action should do something
-              actions: {"Yes": () => {} /* GroupFS.removeUserFromGroup(widget.user, group) */, "No": null},
+              actions: {localizedText(context).yes: () => {} /* GroupFS.removeUserFromGroup(widget.user, group) */, localizedText(context).no: null},
             );
           }
         },

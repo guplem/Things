@@ -6,6 +6,7 @@ import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/thing/things_selector.dart';
 import 'package:things/feature/user/model/user_fs.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/duration/duration_picker.dart';
@@ -34,9 +35,9 @@ class _RejectionPageState extends State<RejectionPage> {
   @override
   Widget build(BuildContext context) {
     return ScaffoldCustom(
-      pageTitle: "Thing rejection",
+      pageTitle: localizedText(context).reject,
       appBar: AppBar(
-        title: const Text("Reject Thing"),
+        title: Text(localizedText(context).reject),
         // Column(children: const [TitleOfCard(title: "Reject a Thing"), DescriptionText("Pick a reason to reject this Thing")]),
       ),
       body: SingleChildScrollView(
@@ -45,7 +46,7 @@ class _RejectionPageState extends State<RejectionPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Gap.vertical(),
-            const TitleSection("Dependency", padded: true),
+            TitleSection(localizedText(context).dependency(1), padded: true),
             Column(children: [
               const Gap.horizontal(),
               RejectionReasonCard(

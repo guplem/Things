@@ -43,7 +43,7 @@ class DependenciesField extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (snapshot.connectionState != ConnectionState.done) Text(localizedText(context).loading), // TODO: remove flickering in ThingDetailsPage, probably adding && !snapshot.hasData
+                  if (snapshot.connectionState != ConnectionState.done) Text(localizedText(context).loading(localizedText(context).thing(finalSelectedDependencies.length))), // TODO: remove flickering in ThingDetailsPage, probably adding && !snapshot.hasData
                   TitleOfCard(title: fieldManages == DependencyManagement.required ? localizedText(context).requiredThings : localizedText(context).dependantThings),
                   Row(children: [
                     Text(fieldManages == DependencyManagement.required ? localizedText(context).addRequirement : localizedText(context).setAsDependency),
@@ -108,7 +108,7 @@ class DependencyThingCard extends StatelessWidget {
           child: FutureBuilder<ThingFS?>(
               future: ThingFS.thingFuture(thingId: thingId, groupId: dependency.requiredGroupId),
               builder: (context, snapshot) {
-                if (!snapshot.hasData) return Text(localizedText(context).loading);
+                if (!snapshot.hasData) return Text(localizedText(context).loading(localizedText(context).thing));
                 if (snapshot.data == null) return Text(localizedText(context).thingNotFound(thingId));
                 ThingFS thing = snapshot.data!;
                 return Row(

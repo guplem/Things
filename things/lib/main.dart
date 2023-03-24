@@ -141,7 +141,7 @@ class _AuthGateState extends State<AuthGate> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return ScaffoldCustom(
-            pageTitle: localizedText(context).loading,
+            pageTitle: localizedText(context).loading(""),
             body: const Center(
               child: CircularProgressIndicator(),
             ),

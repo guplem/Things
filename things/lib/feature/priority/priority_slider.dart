@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:things/l10n/wrapper.dart';
 
 class PrioritySlider extends StatefulWidget {
   final double initialValue;
@@ -15,11 +16,11 @@ class _PrioritySliderState extends State<PrioritySlider> {
 
   get labelOfCurrentPriority {
     if (priority < 1 / 3) {
-      return "If possible";
+      return localizedText(context).ifPossible;
     } else if (priority <= 1 - 1 / 3) {
-      return "It must be done";
+      return localizedText(context).itMustBeDone;
     } else {
-      return "As soon as possible";
+      return localizedText(context).asSoonAsPossible;
     }
   }
 

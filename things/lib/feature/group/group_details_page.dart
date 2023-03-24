@@ -63,7 +63,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
         visible: isGroupValidated(),
         child: FloatingActionButton.extended(
           onPressed: () => _saveGroup().then((value) => FlutterShortcuts.pop(context)),
-          tooltip: localizedText(context).saveThe(localizedText(context).group.toLowerCase()),
+          tooltip: localizedText(context).saveThe(localizedText(context).group(1).toLowerCase()),
           label: Row(
             children: [Icon(Icons.save_rounded), Text('  ${localizedText(context).save} ')], // Spaces for proper positioning of icon-text inside the button
           ),
@@ -103,7 +103,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                           }
                         });
                       },
-                      child: Text(localizedText(context).saveSomething(localizedText(context).group.toLowerCase()))),
+                      child: Text(localizedText(context).saveSomething(localizedText(context).group(1).toLowerCase()))),
                   Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const Gap.horizontal()),
                   Visibility(
                     visible: !originalGroup.id.isNullOrEmpty,
@@ -115,7 +115,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                                   setState(() => user = value);
                                 });
                               },
-                        child: Text(localizedText(context).selectSomething(localizedText(context).group.toLowerCase()))),
+                        child: Text(localizedText(context).selectSomething(localizedText(context).group(1).toLowerCase()))),
                   ),
                 ],
               ),
@@ -142,6 +142,6 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
   }
 
   String getTitle(bool isGroupCreation) {
-    return isGroupCreation ? localizedText(context).createNew(localizedText(context).group) : "${localizedText(context).group} ${localizedText(context).details}";
+    return isGroupCreation ? localizedText(context).createNew(localizedText(context).group(1)) : "${localizedText(context).group(1)} ${localizedText(context).details}";
   }
 }

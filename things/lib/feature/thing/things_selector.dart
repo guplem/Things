@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/widgets/gap.dart';
@@ -49,7 +50,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const TitleOfCard(title: "What things must be completed before this one?"), //TODO: Use a widget property instead, same widget can be used to select the tasks that are blocked by this one
+            const TitleOfCard(title: "What things must be completed before this one?"), //TODO: Use a widget property for the title instead, same widget can be used to select the tasks that are blocked by this one and many other features
             const Gap.verticalNewSection(),
             ...initialSelectedThings.map((thing) => ThingInList(
                   thing: thing,
@@ -68,9 +69,9 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                 )),
             TextField(
               controller: searchThingsController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 // border: OutlineInputBorder(),
-                hintText: 'Select a Thing',
+                hintText: localizedText(context).selectA(localizedText(context).thing(1)),
               ),
               onChanged: (newSearchText) async {
                 // Debug.log("Search text changed. New text: '$newSearchText'");
@@ -93,7 +94,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
             ),
             const Gap.verticalNewSection(),
             ElevatedButton(
-                child: const Text("Save"),
+                child: Text(localizedText(context).save),
                 onPressed: () {
                   widget.onSave(finalSelectedThings);
                 }),
@@ -117,7 +118,7 @@ class ThingInList extends StatelessWidget {
       padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal, right: ThemeCustom.spaceHorizontal * 0.2, top: ThemeCustom.spaceVertical, bottom: 0),
       child: Row(
         children: [
-          Text(thing.name ?? thing.description ?? "No valid thing: ${thing.id}"),
+          Text(thing.name ?? thing.description ?? "${localizedText(context).invalid} ${localizedText(context).thing(1)}: ${thing.id}"),
           const Spacer(),
           IconButton(
               onPressed: thing.id! == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? null : () => onButtonPressed(),

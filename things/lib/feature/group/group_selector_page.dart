@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/group/group_card.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/widgets/gap.dart';
 import 'group_details_page.dart';
@@ -20,17 +21,17 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
   @override
   Widget build(BuildContext context) {
     return ScaffoldCustom(
-      pageTitle: "Group selection",
-      appBar: AppBar(title: const Text("Select a group")),
+      pageTitle: localizedText(context).groupSelection,
+      appBar: AppBar(title: Text(localizedText(context).selectA(localizedText(context).group(1).toLowerCase()))),
       body: StreamBuilder<QuerySnapshot<GroupFS>>(
         stream: GroupFS.groupsOfLoggedUserStream(),
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<GroupFS>> groupsSnapshot) {
           if (groupsSnapshot.hasError) {
-            return Text('Something went wrong with groups stream: ${groupsSnapshot.error}');
+            return Text('${localizedText(context).somethingWentWrongWith("groups stream:")} ${groupsSnapshot.error}');
           }
 
           if (groupsSnapshot.connectionState == ConnectionState.waiting && !groupsSnapshot.hasData) {
-            return const Text("Loading groups...");
+            return Text(localizedText(context).loading(localizedText(context).group(2)));
           }
           List<GroupFS> groupsFS = [];
           if (groupsSnapshot.data?.docs.isNotEmpty ?? false) {
@@ -47,7 +48,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
               Align(
                 child: ElevatedButton(
                   onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: null)),
-                  child: const Text("Create new group"),
+                  child: Text(localizedText(context).createNew(localizedText(context).group(1).toLowerCase())),
                 ),
               ),
               const Gap.vertical(),

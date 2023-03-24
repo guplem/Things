@@ -5,6 +5,7 @@ import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/thing/thing_details_page.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/utils/extensions/string.dart';
@@ -45,7 +46,7 @@ class ThingCard extends StatelessWidget {
         //subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
         onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: thing, dependenciesBidirectionalOriginal: bidirectionalDependencies)),
         leading: Tooltip(
-          message: thing.completionDate == null ? "Mark as completed" : 'Completed on "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
+          message: thing.completionDate == null ? localizedText(context).markAsCompleted : '${localizedText(context).completedOn} "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
           child: IconButton(
               padding: EdgeInsets.zero,
               icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank_rounded) : const Icon(Icons.check_box_rounded),
@@ -65,7 +66,7 @@ class ThingCard extends StatelessWidget {
         ),
         trailing: thing.completionDate == null
             ? IconButton(
-            tooltip: requiredDependencies.isEmpty ? "Set as active Thing" : "${requiredDependencies.length} required dependencies",
+            tooltip: requiredDependencies.isEmpty ? localizedText(context).setAsActiveThing : "${requiredDependencies.length} ${localizedText(context).requiredDependencies(requiredDependencies.length)}",
             padding: EdgeInsets.zero,
             icon: Provider
                 .of<LoggedUserProvider>(context)

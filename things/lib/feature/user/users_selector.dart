@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
+import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/title_of_card.dart';
@@ -48,7 +49,7 @@ class _UsersSelectorState extends State<UsersSelector> {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const TitleOfCard(title: "Who are you missing?"),
+            TitleOfCard(title: localizedText(context).whoAreYouMissing),
             const Gap.verticalNewSection(),
             ...initialSelectedUsers.map((user) => UserInList(
                   user: user,
@@ -67,9 +68,9 @@ class _UsersSelectorState extends State<UsersSelector> {
                 )),
             TextField(
               controller: searchUserController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 // border: OutlineInputBorder(),
-                hintText: 'Select a user',
+                hintText: localizedText(context).selectA(localizedText(context).user(1)),
               ),
               onChanged: (newSearchText) async {
                 // Debug.log("Search text changed. New text: '$newSearchText'");
@@ -91,7 +92,7 @@ class _UsersSelectorState extends State<UsersSelector> {
             ),
             const Gap.verticalNewSection(),
             ElevatedButton(
-                child: const Text("Save"),
+                child: Text(localizedText(context).save),
                 onPressed: () {
                   widget.onSave(finalSelectedUsers);
                 }),
@@ -116,7 +117,7 @@ class UserInList extends StatelessWidget {
       child: Row(
         children: [
           //TODO: Add user profile image leading it. Also, Instead of row with padding this could be a ListTile (with leading, trail, padding, ...)
-          Text(user.displayName ?? "No username"),
+          Text(user.displayName ?? "${localizedText(context).no} ${localizedText(context).user(1).toLowerCase()} ${localizedText(context).name.toLowerCase()}"),
           const Spacer(),
           IconButton(
               onPressed: user.id! == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? null : () => onButtonPressed(),
