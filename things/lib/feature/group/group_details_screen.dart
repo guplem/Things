@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:things/custom_widgets/scaffold.dart';
@@ -5,23 +6,24 @@ import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/extensions/string.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 import 'package:things/feature/group/members_of_group_field.dart';
 import 'package:things/utils/debug.dart';
 
-class GroupDetailsPage extends StatefulWidget {
-  const GroupDetailsPage({required this.user, required this.groupOriginal, Key? key}) : super(key: key);
+@RoutePage()
+class GroupDetailsScreen extends StatefulWidget {
+  const GroupDetailsScreen({required this.user, @PathParam("id") required this.groupId, required this.groupOriginal, Key? key}) : super(key: key);
 
   final GroupFS? groupOriginal;
   final UserFS user; // TODO: Remove, use provider instead
+  final String? groupId;
 
   @override
-  State<GroupDetailsPage> createState() => _GroupDetailsPageState();
+  State<GroupDetailsScreen> createState() => _GroupDetailsScreenState();
 }
 
-class _GroupDetailsPageState extends State<GroupDetailsPage> {
+class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   late bool isGroupCreation;
   late GroupFS originalGroup;
 
@@ -56,16 +58,16 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
         title: Text(getTitle(isGroupCreation)),
         actions: [
           if (!isGroupCreation && user.selectedGroup != originalGroup.id)
-            IconButton(icon: const Icon(Icons.delete_rounded), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => FlutterShortcuts.pop(context))),
+            IconButton(icon: const Icon(Icons.delete_rounded), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => context.router.pop())),
         ],
       ),
       floatingActionButton: Visibility(
         visible: isGroupValidated(),
         child: FloatingActionButton.extended(
-          onPressed: () => _saveGroup().then((value) => FlutterShortcuts.pop(context)),
+          onPressed: () => _saveGroup().then((value) => context.router.pop()),
           tooltip: localizedText(context).saveThe(localizedText(context).group(1).toLowerCase()),
           label: Row(
-            children: [Icon(Icons.save_rounded), Text('  ${localizedText(context).save} ')], // Spaces for proper positioning of icon-text inside the button
+            children: [const Icon(Icons.save_rounded), Text('  ${localizedText(context).save} ')], // Spaces for proper positioning of icon-text inside the button
           ),
         ),
       ),
@@ -89,7 +91,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                         _saveGroup().then((value) {
                           if (value != null) {
                             if (user.selectedGroup == value.id) {
-                              FlutterShortcuts.pop(context);
+                              context.router.pop();
                               return;
                             }
                             setState(() {
@@ -99,7 +101,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                             });
                           } else {
                             Debug.logError("SAVE OF NEW THING FAILED? Returned 'value' is null");
-                            FlutterShortcuts.pop(context);
+                            context.router.pop();
                           }
                         });
                       },

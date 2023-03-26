@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:auto_route/annotations.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
@@ -8,8 +9,9 @@ import 'package:provider/provider.dart';
 import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/internet_connectivity_provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/home/hub_page.dart';
+import 'package:things/feature/home/hub_screen.dart';
 import 'package:flutterfire_ui/auth.dart';
+import 'package:things/router/app_router.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/theme/dynamic_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -76,9 +78,11 @@ class _MyAppState extends State<MyApp> {
     } catch (e) {
       systemLocale = "en";
     }
-    systemLocale = "es";
     Debug.log("System language = '$systemLocale'");
   }
+
+  // make sure you don't initiate your router inside of the build function.
+  final _appRouter = AppRouter();
 
   @override
   Widget build(BuildContext context) {
@@ -88,9 +92,10 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => LoggedUserProvider()),
         ChangeNotifierProvider(create: (context) => InternetConnectivityProvider()),
       ],
-      child: MaterialApp(
+      child: MaterialApp.router(
         theme: themeData,
         themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
+        routerConfig: _appRouter.config(),
         locale: Locale.fromSubtags(languageCode: systemLocale),
         onGenerateTitle: (context) => localizedText(context).appName,
         localizationsDelegates: const [
@@ -103,12 +108,12 @@ class _MyAppState extends State<MyApp> {
           Locale('en'), // English
           Locale('es'), // Spanish
         ],
-        home: const AuthGate(),
       ),
     );
   }
 }
 
+@RoutePage()
 class AuthGate extends StatefulWidget {
   const AuthGate({Key? key}) : super(key: key);
 
@@ -211,7 +216,7 @@ class _AuthGateState extends State<AuthGate> {
         }
 
         // Access the application if authenticated
-        return HubPage();
+        return HubScreen();
       },
     );
   }

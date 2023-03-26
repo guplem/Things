@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:image_stack/image_stack.dart';
 import 'package:provider/provider.dart';
@@ -66,7 +67,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
                       // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
                       setState(() => group = group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toList()));
                       widget.onUpdateUsers(group.members);
-                      FlutterShortcuts.pop(context);
+                      context.router.pop();
                     },
                   ),);
                 });

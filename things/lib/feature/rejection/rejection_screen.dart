@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/custom_widgets/scaffold.dart';
@@ -22,16 +23,18 @@ import 'package:things/widgets/title_section.dart';
 
 enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority, delete, other }
 
-class RejectionPage extends StatefulWidget {
+@RoutePage()
+class RejectionScreen extends StatefulWidget {
   final ThingFS thing;
+  final String? thingId;
 
-  const RejectionPage({Key? key, required this.thing}) : super(key: key);
+  const RejectionScreen({Key? key, @PathParam("id") required this.thingId, required this.thing}) : super(key: key);
 
   @override
-  State<RejectionPage> createState() => _RejectionPageState();
+  State<RejectionScreen> createState() => _RejectionScreenState();
 }
 
-class _RejectionPageState extends State<RejectionPage> {
+class _RejectionScreenState extends State<RejectionScreen> {
   @override
   Widget build(BuildContext context) {
     return ScaffoldCustom(
@@ -135,7 +138,7 @@ class _RejectionPageState extends State<RejectionPage> {
                         alreadySelectedUsers: snapshotUsers.data ?? [],
                         onSave: (finalSelectedUsers) {
                           GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
-                          FlutterShortcuts.pop(context);
+                          context.router.pop();
                           confirmRejection(reason, newThing: widget.thing);
                         },
                       );
@@ -181,7 +184,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                 }).toList();
                                 DependencyFS.deleteMany(dependencies: requiredDependencies, context: context);
                                 DependencyFS.saveMany(dependencies: finalSelectedDependencies, context: context);
-                                FlutterShortcuts.pop(context);
+                                context.router.pop();
                                 confirmRejection(reason, newThing: widget.thing);
                               },
                             );
@@ -201,7 +204,7 @@ class _RejectionPageState extends State<RejectionPage> {
                   initialMinDuration: null,
                   initialMaxDuration:
                       userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationPicker.maxDurations[DurationPicker.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
-                  // onCancel: () => FlutterShortcuts.pop(context),
+                  // onCancel: () => context.router.pop(),
                   onSave: (newMin, newMax) async {
                     int thingDuration = 0; // convulated to DurationPicker.maxDuration[thingDuration] and DurationPicker.minDuration[thingDuration]
                     for (int i = 0; i < DurationPicker.maxDurations.length; i++) {
@@ -237,7 +240,7 @@ class _RejectionPageState extends State<RejectionPage> {
                   onSave: (value) async {
                     ThingFS newThing = (await ThingFS.save(thing: widget.thing.copyWith(priority: value), context: context))!;
                     confirmRejection(reason, newThing: newThing);
-                    if (mounted) FlutterShortcuts.pop(context);
+                    if (mounted) context.router.pop();
                   },
                 ),
               );
@@ -278,6 +281,6 @@ class _RejectionPageState extends State<RejectionPage> {
       ThingFS.rejectThingFuture(thing: newThing, context: context);
     }
     UserFS.removeActiveThingLoggedUser(context: context);
-    if (mounted) FlutterShortcuts.pop(context);
+    if (mounted) context.router.pop();
   }
 }

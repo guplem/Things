@@ -1,44 +1,45 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:things/widgets/gap.dart';
 import 'package:things/theme/theme.dart';
 
 class FlutterShortcuts {
 
-  static pushPage(BuildContext context, Widget pageToOpen, {bool fadeAnimation = false}) async {
-    if (!fadeAnimation) {
-      await Navigator.of(context).push(MaterialPageRoute(builder: (_) {
-        return pageToOpen;
-      }));
-    } else {
-      Navigator.push(
-        context,
-        PageRouteBuilder(
-          pageBuilder: (_, animation, __) => FadeTransition(
-            opacity: animation,
-            child: pageToOpen,
-          ),
-        ),
-      );
-    }
-  }
+  // static pushPage(BuildContext context, Widget pageToOpen, {bool fadeAnimation = false}) async {
+  //   if (!fadeAnimation) {
+  //     await Navigator.of(context).push(MaterialPageRoute(builder: (_) {
+  //       return pageToOpen;
+  //     }));
+  //   } else {
+  //     Navigator.push(
+  //       context,
+  //       PageRouteBuilder(
+  //         pageBuilder: (_, animation, __) => FadeTransition(
+  //           opacity: animation,
+  //           child: pageToOpen,
+  //         ),
+  //       ),
+  //     );
+  //   }
+  // }
 
   /// This will push the page, but won't change the route, neither change the browser
-  static pushAndRemoveAllPrevious(BuildContext context, Widget pageToOpen) {
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => pageToOpen),
-          (Route<dynamic> route) => false,
-    );
-  }
+  // static pushAndRemoveAllPrevious(BuildContext context, Widget pageToOpen) {
+  //   Navigator.pushAndRemoveUntil(
+  //     context,
+  //     MaterialPageRoute(builder: (context) => pageToOpen),
+  //         (Route<dynamic> route) => false,
+  //   );
+  // }
 
-  static void pop(BuildContext context, {int times = 1}) {
-    for (var i = 0; i < times; i++) {
-      Navigator.pop(
-        context,
-            (Route<dynamic> route) => false,
-      );
-    }
-  }
+  // static void pop(BuildContext context, {int times = 1}) {
+  //   for (var i = 0; i < times; i++) {
+  //     Navigator.pop(
+  //       context,
+  //           (Route<dynamic> route) => false,
+  //     );
+  //   }
+  // }
 
   static Future showInBottomSheet({required BuildContext context, required Widget child, bool isScrollControlled = true}) async {
     if (!context.mounted) return;
@@ -63,7 +64,7 @@ class FlutterShortcuts {
               top: true,
               child: Column(
                 children: [
-                  Row(children: [IconButton(onPressed: () => pop(context), icon: const Icon(Icons.close_rounded))]),
+                  Row(children: [IconButton(onPressed: () => context.router.pop(), icon: const Icon(Icons.close_rounded))]),
                   child,
                   const Gap.vertical(),
                 ],
