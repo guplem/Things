@@ -5,17 +5,16 @@ import 'package:provider/provider.dart';
 import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/feature/settings/settings_page.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/debug.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/home/things_list.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/theme/dynamic_theme.dart';
-import 'package:things/feature/thing/thing_details_page.dart';
+import 'package:things/router/app_router.gr.dart';
+import 'package:auto_route/auto_route.dart';
 
-class HubPage extends StatelessWidget {
-  HubPage({Key? key}) : super(key: key);
+class HubScreen extends StatelessWidget {
+  HubScreen({Key? key}) : super(key: key);
 
   final CollectionReference usersCollection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
         fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
@@ -67,17 +66,17 @@ class HubPage extends StatelessWidget {
     );
   }
 
-  getHubScaffold(context, body) {
+  getHubScaffold(BuildContext context, Widget? body) {
     return ScaffoldCustom(
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(
         title: Text(localizedText(context).appSlogan),
-        actions: [if (Provider.of<LoggedUserProvider>(context).userIsLogged) IconButton(onPressed: () => FlutterShortcuts.pushPage(context, const SettingsPage()), icon: const Icon(Icons.settings_rounded))],
+        actions: [if (Provider.of<LoggedUserProvider>(context).userIsLogged) IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))],
       ),
       floatingActionButton: (!Provider.of<LoggedUserProvider>(context).userIsLogged || Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-              onPressed: () => FlutterShortcuts.pushPage(context, const ThingDetailsPage(thingOriginal: null, dependenciesBidirectionalOriginal: {},)),
+              onPressed: () => context.router.push(ThingDetailsRoute(thingOriginal: null, thingId: null, dependenciesBidirectionalOriginal: const {},)),
               tooltip: localizedText(context).newSomething(localizedText(context).thing(1)),
               label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
               icon: const Icon(Icons.add_rounded),

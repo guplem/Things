@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/custom_widgets/scaffold.dart';
@@ -7,24 +8,25 @@ import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/utils/extensions/string.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/dependency/dependencies_field.dart';
 import 'package:things/feature/duration/duration_field.dart';
 import 'package:things/feature/priority/priority_field.dart';
 import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 
-class ThingDetailsPage extends StatefulWidget {
-  const ThingDetailsPage({this.thingOriginal, required this.dependenciesBidirectionalOriginal, Key? key}) : super(key: key); // TODO: Pass the dependencies from a stream
+@RoutePage()
+class ThingDetailsScreen extends StatefulWidget {
+  const ThingDetailsScreen({this.thingOriginal, @PathParam("id") required this.thingId, required this.dependenciesBidirectionalOriginal, Key? key}) : super(key: key); // TODO: Pass the dependencies from a stream
 
   final ThingFS? thingOriginal;
   final Set<DependencyFS> dependenciesBidirectionalOriginal;
+  final String? thingId;
 
   @override
-  State<ThingDetailsPage> createState() => _ThingDetailsPageState();
+  State<ThingDetailsScreen> createState() => _ThingDetailsScreenState();
 }
 
-class _ThingDetailsPageState extends State<ThingDetailsPage> {
+class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   late final bool isThingCreation;
   late final ThingFS thing;
 
@@ -73,7 +75,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
               icon: const Icon(Icons.delete_rounded),
               onPressed: () {
                 ThingFS.delete(thing: widget.thingOriginal!);
-                FlutterShortcuts.pop(context);
+                context.router.pop();
               },
             ),
         ],
@@ -81,7 +83,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
       floatingActionButton: Visibility(
         visible: isThingValidated(),
         child: FloatingActionButton.extended(
-          onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)),
+          onPressed: () => _saveThing().then((value) => context.router.pop()),
           tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
           label: Row(
             children: [const Icon(Icons.save_rounded), Text('  ${localizedText(context).save} ')], // Spaces for proper positioning of icon-text inside the button
@@ -113,7 +115,7 @@ class _ThingDetailsPageState extends State<ThingDetailsPage> {
           Visibility(
               visible: isThingValidated(),
               child: Align(
-                child: ElevatedButton(onPressed: () => _saveThing().then((value) => FlutterShortcuts.pop(context)), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
+                child: ElevatedButton(onPressed: () => _saveThing().then((value) => context.router.pop()), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
               )),
           const Gap.vertical(),
           // const SizedBox(height: CustomTheme.standardSeparation / 2),

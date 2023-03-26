@@ -1,15 +1,15 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/RFPS.dart';
-import 'package:things/feature/rejection/rejection_page.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/widgets/gap.dart';
 import 'package:things/l10n/wrapper.dart';
+import 'package:things/router/app_router.gr.dart';
 
 class ActiveThing extends StatelessWidget {
   const ActiveThing({Key? key}) : super(key: key);
@@ -53,7 +53,7 @@ class ActiveThing extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
                               ElevatedButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
-                              TextButton(onPressed: () => FlutterShortcuts.pushPage(context, RejectionPage(thing: thingsFS)), child: Text(localizedText(context).reject))
+                              TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thingsFS, thingId: thingsFS.id)), child: Text(localizedText(context).reject))
                             ],
                           )
                         ],

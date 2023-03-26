@@ -1,13 +1,13 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/feature/group/group_details_page.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/feature/group/stack_images_users_of_group.dart';
+import 'package:things/router/app_router.gr.dart';
 
 //WARNING: GroupCard should only be used directly under streams (Check other warning in file)
 class GroupCard extends StatefulWidget {
@@ -55,7 +55,7 @@ class _GroupCardState extends State<GroupCard> {
             }),
           ],
         ),
-        onTap: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: group)),
+        onTap: () => context.router.push(GroupDetailsRoute(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupId: group.id, groupOriginal: group)),
         leading: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

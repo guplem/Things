@@ -1,14 +1,14 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/internet_connectivity_provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/group/group_selector_page.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/utils/extensions/string.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/router/app_router.gr.dart';
 
 class SelectedGroup extends StatelessWidget {
   const SelectedGroup({Key? key}) : super(key: key);
@@ -34,7 +34,7 @@ class SelectedGroup extends StatelessWidget {
             children: [
               Text(group?.name?.capitalizeFirstLetter() ?? (group?.description ?? (group == null ? "Null ${localizedText(context).group(1)}" : "${localizedText(context).group(1)} ${localizedText(context).withoutName.toLowerCase()} ${localizedText(context).nor} ${localizedText(context).description.toLowerCase()}")),
                   style: ThemeCustom.textTheme(context).titleLarge),
-              IconButton(onPressed: () => FlutterShortcuts.pushPage(context, const GroupSelectorPage()), icon: const Icon(Icons.compare_arrows_rounded)),
+              IconButton(onPressed: () => context.router.push(const GroupSelectorRoute()), icon: const Icon(Icons.compare_arrows_rounded)),
               // TODO: Place somewhere else the following lines
               const Spacer(),
               Provider.of<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.wifi_rounded) : const Icon(Icons.wifi_off_rounded),

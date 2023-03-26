@@ -2,22 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:provider/provider.dart';
 import 'package:things/l10n/wrapper.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/theme/theme.dart';
+import 'package:things/theme/component_screen.dart';
+import 'package:things/theme/dynamic_theme.dart';
+import 'package:auto_route/annotations.dart';
 
-import '../../theme/component_screen.dart';
-import '../../theme/dynamic_theme.dart';
-
-class SettingsPage extends StatefulWidget {
-  const SettingsPage({Key? key}) : super(key: key);
+@RoutePage()
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({Key? key}) : super(key: key);
 
   @override
-  State<SettingsPage> createState() => _SettingsPageState();
+  State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsPageState extends State<SettingsPage> {
+class _SettingsScreenState extends State<SettingsScreen> {
   late int materialVersion;
   late bool useLightMode;
   late Color colorSelected;
@@ -53,7 +53,6 @@ class _SettingsPageState extends State<SettingsPage> {
       ],
 
       children: [
-        Text(localizedText(context).helloWorld),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
@@ -117,7 +116,11 @@ class _SettingsPageState extends State<SettingsPage> {
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
           child: ElevatedButton(
             child: const Text("Visual demo"),
-            onPressed: () => FlutterShortcuts.pushPage(context, const ComponentScreen(showNavBottomBar: true)),
+            onPressed: () {
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) {
+                return const ComponentScreen(showNavBottomBar: true);
+              }));
+            },
           ),
         ),
         Padding(

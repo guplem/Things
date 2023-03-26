@@ -1,12 +1,12 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/feature/thing/thing_details_page.dart';
 import 'package:things/l10n/wrapper.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/router/app_router.gr.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/utils/extensions/string.dart';
 
@@ -44,7 +44,7 @@ class ThingCard extends StatelessWidget {
         title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
         // TODO: The subtitle is causing overflow. The solutions i probably going to be creating a fully custom "list tile" to accommodate all the needs of the Thing card
         //subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
-        onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: thing, dependenciesBidirectionalOriginal: bidirectionalDependencies)),
+        onTap: () => context.router.push(ThingDetailsRoute(thingOriginal: thing, thingId: thing.id, dependenciesBidirectionalOriginal: bidirectionalDependencies)),
         leading: Tooltip(
           message: thing.completionDate == null ? localizedText(context).markAsCompleted : '${localizedText(context).completedOn} "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
           child: IconButton(

@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -5,19 +6,19 @@ import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/group/group_card.dart';
 import 'package:things/l10n/wrapper.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/router/app_router.gr.dart';
 import 'package:things/widgets/gap.dart';
-import 'group_details_page.dart';
 import 'model/group_fs.dart';
 
-class GroupSelectorPage extends StatefulWidget {
-  const GroupSelectorPage({Key? key}) : super(key: key);
+@RoutePage()
+class GroupSelectorScreen extends StatefulWidget {
+  const GroupSelectorScreen({Key? key}) : super(key: key);
 
   @override
-  State<GroupSelectorPage> createState() => _GroupSelectorPageState();
+  State<GroupSelectorScreen> createState() => _GroupSelectorScreenState();
 }
 
-class _GroupSelectorPageState extends State<GroupSelectorPage> {
+class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
   @override
   Widget build(BuildContext context) {
     return ScaffoldCustom(
@@ -47,7 +48,7 @@ class _GroupSelectorPageState extends State<GroupSelectorPage> {
               const Gap.vertical(),
               Align(
                 child: ElevatedButton(
-                  onPressed: () => FlutterShortcuts.pushPage(context, GroupDetailsPage(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupOriginal: null)),
+                  onPressed: () => context.router.push(GroupDetailsRoute(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupId: null, groupOriginal: null)),
                   child: Text(localizedText(context).createNew(localizedText(context).group(1).toLowerCase())),
                 ),
               ),

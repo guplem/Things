@@ -1,13 +1,13 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/feature/group/group_selector_page.dart';
 import 'package:things/l10n/wrapper.dart';
+import 'package:things/router/app_router.gr.dart';
 import 'package:things/utils/extensions/string.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/feature/home/active_thing.dart';
 import 'package:things/feature/group/selected_group.dart';
@@ -22,7 +22,7 @@ class ThingsList extends StatelessWidget {
     if (Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty) {
       return Center(
           child: ElevatedButton(
-        onPressed: () => FlutterShortcuts.pushPage(context, const GroupSelectorPage()),
+        onPressed: () => context.router.push(const GroupSelectorRoute()),
         child: Text(localizedText(context).selectA(localizedText(context).group(1))),
       ));
     }

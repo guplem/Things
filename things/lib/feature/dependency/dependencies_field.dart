@@ -1,10 +1,10 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/theme/theme.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/feature/thing/things_selector.dart';
 import 'package:things/widgets/title_of_card.dart';
 
@@ -66,7 +66,7 @@ class DependenciesField extends StatelessWidget {
                                         requiredGroupId: fieldManages == DependencyManagement.dependents ? originalThing.groupId : e.groupId,
                                       );
                                     }).toList());
-                                    FlutterShortcuts.pop(context);
+                                    context.router.pop();
                                   },
                                 ),
                               );
