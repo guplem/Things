@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/group/model/group_fs.dart';
+import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/utils/extensions/document_reference.dart';
@@ -50,7 +51,7 @@ class ThingFS with _$ThingFS {
         );
   }
 
-  static Future<ThingFS?> save({required ThingFS thing, required BuildContext context}) async {
+  static Future<ThingFS> save({required ThingFS thing, required BuildContext context}) async {
     final bool isConnected = Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected;
     ThingFS? retVal = thing.id == null ? null : thing;
     if (thing.id == null) {
@@ -70,10 +71,10 @@ class ThingFS with _$ThingFS {
         });
       });
     }
-    // if (retVal == null) {
-    //   throw Exception("Failed to save thing");
-    // }
-    return retVal;
+    if (retVal == null) {
+      throw Exception("Failed to save thing");
+    }
+    return retVal!;
   }
 
   static void delete({required ThingFS thing}) {
@@ -127,7 +128,23 @@ class ThingFS with _$ThingFS {
     if (thing.id == null) {
       Debug.logError("ERROR: Trying to reject a thing with a null id");
     }
-    return (await ThingFS.save(thing: thing.copyWith(lastRejection: DateTime.now()), context: context))!;
+    return (await ThingFS.save(thing: thing.copyWith(lastRejection: DateTime.now()), context: context));
     // await _collection(groupId: thing.groupId).doc(thing.id).update({"lastRejection": DateTime.now()});
+  }
+
+  /// Switched the competition state of the task, unless the [forceCompletedTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
+  static Future<ThingFS> setCompleted(BuildContext context, {required ThingFS thing, bool? forceCompletedTo}) async {
+    bool isBeingCompleted = forceCompletedTo ?? thing.completionDate == null;
+    if (isBeingCompleted && Provider
+        .of<LoggedUserProvider>(context, listen: false)
+        .user
+        .activeThing == thing.id) {
+      UserFS.saveLoggedUser(Provider
+          .of<LoggedUserProvider>(context, listen: false)
+          .user
+          .copyWith(activeThing: null), context: context);
+    }
+    DateTime? resultCompletionDate = isBeingCompleted ? DateTime.now().toUtc() : null;
+    return (await ThingFS.save(thing: thing.copyWith(completionDate: resultCompletionDate), context: context));
   }
 }

@@ -21,7 +21,7 @@ import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/loading_spinner_indicator.dart';
 import 'package:things/widgets/title_section.dart';
 
-enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority, delete, other }
+enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority, delete, completed, other }
 
 @RoutePage()
 class RejectionScreen extends StatefulWidget {
@@ -90,8 +90,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                   title: "Not a priority",
                   image: Image.asset("assets/images/bring.png")),
               RejectionReasonCard(
-                  onButtonPressed: () => rejectWithReason(Reason.delete),
-                  explanation: "Delete this Thing",
+                  onButtonPressed: () => FlutterShortcuts.showSimpleAlertDialog(context, "Has this task been already completed or do you want to delete it?", actions: {"Delete":() => rejectWithReason(Reason.delete), "Mask as completed": () => rejectWithReason(Reason.completed)}),
+                  explanation: "Mark this things as completed or delete it",
                   title: "This Thing is no longer required",
                   image: Image.asset("assets/images/delete.png")),
               const Gap.horizontal(),
@@ -219,7 +219,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     ThingFS newThing = (await ThingFS.save(
                         thing: widget.thing
                             .copyWith(durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]), durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration])),
-                        context: context))!;
+                        context: context));
                     confirmRejection(reason, newThing: newThing);
                   },
                 ),
@@ -238,7 +238,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                 content: PrioritySelector(
                   initialValue: widget.thing.priority,
                   onSave: (value) async {
-                    ThingFS newThing = (await ThingFS.save(thing: widget.thing.copyWith(priority: value), context: context))!;
+                    ThingFS newThing = (await ThingFS.save(thing: widget.thing.copyWith(priority: value), context: context));
                     confirmRejection(reason, newThing: newThing);
                     if (mounted) context.router.pop();
                   },
@@ -253,6 +253,11 @@ class _RejectionScreenState extends State<RejectionScreen> {
             ThingFS.delete(thing: widget.thing);
             confirmRejection(reason, newThing: widget.thing);
           }
+        });
+        break;
+      case Reason.completed:
+        ThingFS.setCompleted(context, thing: widget.thing, forceCompletedTo: true).then((completedThing) {
+          return confirmRejection(reason, newThing: completedThing);
         });
         break;
       case Reason.other:
