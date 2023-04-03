@@ -1,0 +1,92 @@
+name: Deployment to all sites
+
+# Initial tutorial https://betterprogramming.pub/creating-a-complete-github-workflow-for-flutter-529f6bd7bb10
+# Tools used: 
+  # https://github.com/marketplace/actions/upload-android-release-to-play-store
+  # https://github.com/marketplace/actions/flutter-action
+
+on:
+  push:
+    branches:    
+      - main # Only run on pushes to main branch
+
+jobs:
+  build:
+
+    runs-on: macos-latest
+
+    steps:
+
+    - name: Clone repository to the runner machine  
+      uses: actions/checkout@v3
+
+#    - name: Set up JDK 11
+#      uses: actions/setup-java@v2
+#      with:
+#        java-version: '11'
+#        distribution: 'adopt'
+
+    - name: Install Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: '3.7.8'
+        channel: 'stable'
+        architecture: x64
+
+    - name: Install dependencies
+      run: flutter pub get
+      working-directory: ./things
+
+# Keystore signing done following tutorial: https://damienaicheh.github.io/flutter/github/actions/2021/04/29/build-sign-flutter-android-github-actions-en.html
+# Generation of keystore done with command: keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+#    - name: Build for Android
+#      run: flutter build appbundle --dart-define=API_ENDPOINT=dev
+#      working-directory: ./things
+#
+#    - name: Sign Android App Bundle
+#      uses: r0adkll/sign-android-release@v1
+#      # ID used to access action output
+#      id: sign_app
+#      with:
+#        releaseDirectory: things/build/app/outputs/bundle/release
+#        # Base_64 generated with the command: openssl base64 -A -in upload-keystore.jks -out base64.txt
+#        signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
+#        alias: upload
+#        keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+#        # Optional: The private key password for your signing keystore
+#        # keyPassword: ${{ secrets.KEYSTORE_PASSWORD }}
+
+#    - name: Save signed Android release file into artifact
+#      uses: actions/upload-artifact@v2
+#      with:
+#        name: Signed Android app bundle
+#        path: ${{steps.sign_app.outputs.signedReleaseFile}}
+
+# Followed this tutorial to set it up: https://medium.com/@josealfonsomora/publishing-android-apps-with-github-actions-3cb9a90396ca#:~:text=provide%20a%20service%20account%20details
+# Followed this answer to show the service account in the developer's console: https://stackoverflow.com/a/54717925/7927429
+#    - name: Upload Android Release to Play Store
+#      uses: r0adkll/upload-google-play@v1
+#      with:
+#          serviceAccountJsonPlainText: ${{secrets.SERVICE_ACCOUNT_JSON}}
+#          packageName: com.tunzaa
+#          releaseFiles: ${{steps.sign_app.outputs.signedReleaseFile}}
+#          track: dev
+#          changesNotSentForReview: true # Why can't it be "false"?
+
+#    - name: Build for iOS
+#      run: flutter build ios --release --no-codesign --dart-define=API_ENDPOINT=dev
+#      working-directory: ./things
+
+    - name: Build for web
+      run: flutter build web --release --verbose --web-renderer canvaskit
+      working-directory: ./things
+
+    - name: Deploy to Firebase
+      uses: w9jds/firebase-action@master
+      working-directory: ./things
+      with:
+        args: deploy --only hosting
+        PROJECT_PATH: ./things 
+      env:
+        FIREBASE_TOKEN: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_THINGS_7529C }}
