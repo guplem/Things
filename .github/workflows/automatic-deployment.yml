@@ -87,6 +87,6 @@ jobs:
       working-directory: ./things
       with:
         args: deploy --only hosting
-        PROJECT_PATH: ./things 
       env:
+        PROJECT_PATH: ./things 
         FIREBASE_TOKEN: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_THINGS_7529C }}

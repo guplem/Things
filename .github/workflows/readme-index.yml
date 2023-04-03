@@ -3,7 +3,7 @@ name: Generate Readme Index
 on:
   push:
     branches:    
-      - dev 
+      - main 
 
 jobs:
   generate-readme-index:
