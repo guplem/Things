@@ -1,4 +1,9 @@
+
+
 <!-- toc -->
+
+- [Things (Time Manager)](#things-time-manager)
+
 <!-- tocstop -->
 
 # Things (Time Manager)
