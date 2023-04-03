@@ -76,15 +76,11 @@ jobs:
 #    - name: Upload Android Release to Play Store
 #      uses: r0adkll/upload-google-play@v1
 #      with:
-#          serviceAccountJsonPlainText: ${{secrets.SERVICE_ACCOUNT_JSON}}
-#          packageName: com.tunzaa
+#          serviceAccountJsonPlainText: ${{secrets.GOOGLE_PLAY_SERVICE_ACCOUNT}}
+#          packageName: com.triunitystudios.things
 #          releaseFiles: ${{steps.sign_app.outputs.signedReleaseFile}}
 #          track: dev
 #          changesNotSentForReview: true # Why can't it be "false"?
-
-#    - name: Build for iOS
-#      run: flutter build ios --release --no-codesign --dart-define=API_ENDPOINT=dev
-#      working-directory: ./things
 
     - name: Build for web
       run: flutter build web --release --verbose --web-renderer canvaskit
