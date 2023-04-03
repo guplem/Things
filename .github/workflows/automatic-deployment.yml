@@ -13,7 +13,7 @@ on:
 jobs:
   build:
 
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
 
@@ -35,6 +35,14 @@ jobs:
 
     - name: Install dependencies
       run: flutter pub get
+      working-directory: ./things
+
+    - name: Generate routes (and maybe more)
+      run: flutter packages pub run build_runner build --delete-conflicting-outputs
+      working-directory: ./things
+
+    - name: Generate localizations
+      run: flutter gen-l10n
       working-directory: ./things
 
 # Keystore signing done following tutorial: https://damienaicheh.github.io/flutter/github/actions/2021/04/29/build-sign-flutter-android-github-actions-en.html
