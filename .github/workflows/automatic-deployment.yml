@@ -96,4 +96,4 @@ jobs:
         args: deploy --only hosting
       env:
         PROJECT_PATH: ./things 
-        FIREBASE_TOKEN: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_THINGS_7529C }}
+        GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_THINGS_7529C }}
