@@ -30,6 +30,7 @@ class ThingFS with _$ThingFS {
     String? name,
     String? description,
     DateTime? completionDate, // UTC
+    DateTime? deletionDate, // UTC
     @Default(0.5) double priority,
     DateTime? lastRejection,
     @Default(Duration(minutes: 0)) Duration durationMin,
@@ -77,9 +78,20 @@ class ThingFS with _$ThingFS {
     return retVal!;
   }
 
-  static void delete({required ThingFS thing}) {
-    ThingFS._collection(groupId: thing.groupId).doc(thing.id).delete().catchError((error) => Debug.logError("Failed to delete thing: $error"));
-    Debug.logSuccess("Sent command to delete thing: ${thing.toJson()}");
+  static Future<ThingFS> delete(BuildContext context, {required ThingFS thing, bool? forceDeletedTo}) async {
+    // ThingFS._collection(groupId: thing.groupId).doc(thing.id).delete().catchError((error) => Debug.logError("Failed to delete thing: $error"));
+    bool isBeingDeleted = forceDeletedTo ?? thing.deletionDate == null;
+    if (isBeingDeleted && Provider
+        .of<LoggedUserProvider>(context, listen: false)
+        .user
+        .activeThing == thing.id) {
+      UserFS.saveLoggedUser(Provider
+          .of<LoggedUserProvider>(context, listen: false)
+          .user
+          .copyWith(activeThing: null), context: context);
+    }
+    DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now().toUtc() : null;
+    return (await ThingFS.save(thing: thing.copyWith(deletionDate: resultDeletionDate), context: context));
   }
 
   static Query<ThingFS> _thingsInGroupQuery({required String groupId}) => _collection(groupId: groupId);
@@ -133,7 +145,7 @@ class ThingFS with _$ThingFS {
   }
 
   /// Switched the competition state of the task, unless the [forceCompletedTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
-  static Future<ThingFS> setCompleted(BuildContext context, {required ThingFS thing, bool? forceCompletedTo}) async {
+  static Future<ThingFS> completed(BuildContext context, {required ThingFS thing, bool? forceCompletedTo}) async {
     bool isBeingCompleted = forceCompletedTo ?? thing.completionDate == null;
     if (isBeingCompleted && Provider
         .of<LoggedUserProvider>(context, listen: false)

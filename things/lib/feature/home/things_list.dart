@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
+import 'package:things/internet_connectivity_provider.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/router/app_router.gr.dart';
 import 'package:things/utils/extensions/string.dart';
@@ -42,6 +43,7 @@ class ThingsList extends StatelessWidget {
         if (thingsSnapshot.data?.docs.isNotEmpty ?? false) {
           // setState(() {
           thingsFS = thingsSnapshot.data?.docs.map((DocumentSnapshot document) => document.data()! as ThingFS).toList() ?? [];
+          thingsFS.removeWhere((ThingFS thing) => thing.deletionDate != null);
           thingsFS.sort((b, a) => (a.completionDate ?? DateTime.now()).compareTo(b.completionDate ?? DateTime.now()));
           // });
         }
@@ -78,7 +80,13 @@ class ThingsList extends StatelessWidget {
                     children: [
                       if (thingsFS.isNotEmpty) const ActiveThing(),
                       const Gap.vertical(),
-                      const SelectedGroup(),
+                      Row(
+                        children: [
+                          const SelectedGroup(),
+                          const Spacer(),
+                          Provider.of<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.wifi_rounded) : const Icon(Icons.wifi_off_rounded),
+                        ],
+                      ),
                       const SizedBox(height: ThemeCustom.spaceVertical / 2),
                       if (thingsFS.isNotEmpty)
                         ...thingsFS
@@ -87,8 +95,6 @@ class ThingsList extends StatelessWidget {
                           bidirectionalDependencies: groupBidirectionalDependencies.where((element) => element.dependentId == thing.id || element.requiredId == thing.id).toSet(),
                         ))
                             .toList(),
-                      // This is there so the thing cards avoid the overflow warning
-                      // if (thingsFS.isNotEmpty) SizedBox(height: 700,),
                     ],
                   );
                 }),

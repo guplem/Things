@@ -81,5 +81,9 @@
   "markAsCompleted": "Marcar como completado",
   "completedOn": "Completado el",
   "setAsActiveThing": "Establecer como cosa activa",
-  "requiredDependencies": "{count, plural, =1{Dependencia requerida} other{Dependencias requeridas}}"
+  "requiredDependencies": "{count, plural, =1{Dependencia requerida} other{Dependencias requeridas}}",
+  "trash": "Papelera",
+  "restore": "Restaurar",
+  "delete": "Eliminar",
+  "tools": "Herramientas"
 }

@@ -81,5 +81,9 @@
   "markAsCompleted": "Mark as completed",
   "completedOn": "Completed on",
   "setAsActiveThing": "Set as active Thing",
-  "requiredDependencies": "{count, plural, =1{Required dependency} other{Required dependencies}}"
+  "requiredDependencies": "{count, plural, =1{Required dependency} other{Required dependencies}}",
+  "trash": "Trash",
+  "restore": "Restore",
+  "delete": "Delete",
+  "tools": "Tools"
 }
