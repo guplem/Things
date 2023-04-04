@@ -1,9 +1,11 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:provider/provider.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
+import 'package:things/router/app_router.gr.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/theme/component_screen.dart';
 import 'package:things/theme/dynamic_theme.dart';
@@ -121,6 +123,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return const ComponentScreen(showNavBottomBar: true);
               }));
             },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
+          child: Text(
+            localizedText(context).tools,
+            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+          child: ElevatedButton(
+            child: Text(localizedText(context).trash),
+            onPressed: () => context.router.push(const TrashRoute()),
           ),
         ),
         Padding(

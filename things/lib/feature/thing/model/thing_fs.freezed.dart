@@ -26,6 +26,7 @@ mixin _$ThingFS {
   String? get name => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
   DateTime? get completionDate => throw _privateConstructorUsedError; // UTC
+  DateTime? get deletionDate => throw _privateConstructorUsedError; // UTC
   double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
   Duration get durationMin => throw _privateConstructorUsedError;
@@ -47,6 +48,7 @@ abstract class $ThingFSCopyWith<$Res> {
       String? name,
       String? description,
       DateTime? completionDate,
+      DateTime? deletionDate,
       double priority,
       DateTime? lastRejection,
       Duration durationMin,
@@ -71,6 +73,7 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? name = freezed,
     Object? description = freezed,
     Object? completionDate = freezed,
+    Object? deletionDate = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
     Object? durationMin = null,
@@ -96,6 +99,10 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
       completionDate: freezed == completionDate
           ? _value.completionDate
           : completionDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      deletionDate: freezed == deletionDate
+          ? _value.deletionDate
+          : deletionDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       priority: null == priority
           ? _value.priority
@@ -130,6 +137,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       String? name,
       String? description,
       DateTime? completionDate,
+      DateTime? deletionDate,
       double priority,
       DateTime? lastRejection,
       Duration durationMin,
@@ -151,6 +159,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? name = freezed,
     Object? description = freezed,
     Object? completionDate = freezed,
+    Object? deletionDate = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
     Object? durationMin = null,
@@ -176,6 +185,10 @@ class __$$_ThingFSCopyWithImpl<$Res>
       completionDate: freezed == completionDate
           ? _value.completionDate
           : completionDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      deletionDate: freezed == deletionDate
+          ? _value.deletionDate
+          : deletionDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       priority: null == priority
           ? _value.priority
@@ -206,6 +219,7 @@ class _$_ThingFS implements _ThingFS {
       this.name,
       this.description,
       this.completionDate,
+      this.deletionDate,
       this.priority = 0.5,
       this.lastRejection,
       this.durationMin = const Duration(minutes: 0),
@@ -227,6 +241,9 @@ class _$_ThingFS implements _ThingFS {
   final DateTime? completionDate;
 // UTC
   @override
+  final DateTime? deletionDate;
+// UTC
+  @override
   @JsonKey()
   final double priority;
   @override
@@ -240,7 +257,7 @@ class _$_ThingFS implements _ThingFS {
 
   @override
   String toString() {
-    return 'ThingFS(id: $id, groupId: $groupId, name: $name, description: $description, completionDate: $completionDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax)';
+    return 'ThingFS(id: $id, groupId: $groupId, name: $name, description: $description, completionDate: $completionDate, deletionDate: $deletionDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax)';
   }
 
   @override
@@ -255,6 +272,8 @@ class _$_ThingFS implements _ThingFS {
                 other.description == description) &&
             (identical(other.completionDate, completionDate) ||
                 other.completionDate == completionDate) &&
+            (identical(other.deletionDate, deletionDate) ||
+                other.deletionDate == deletionDate) &&
             (identical(other.priority, priority) ||
                 other.priority == priority) &&
             (identical(other.lastRejection, lastRejection) ||
@@ -267,8 +286,18 @@ class _$_ThingFS implements _ThingFS {
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, groupId, name, description,
-      completionDate, priority, lastRejection, durationMin, durationMax);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      groupId,
+      name,
+      description,
+      completionDate,
+      deletionDate,
+      priority,
+      lastRejection,
+      durationMin,
+      durationMax);
 
   @JsonKey(ignore: true)
   @override
@@ -291,6 +320,7 @@ abstract class _ThingFS implements ThingFS {
       final String? name,
       final String? description,
       final DateTime? completionDate,
+      final DateTime? deletionDate,
       final double priority,
       final DateTime? lastRejection,
       final Duration durationMin,
@@ -308,6 +338,8 @@ abstract class _ThingFS implements ThingFS {
   String? get description;
   @override
   DateTime? get completionDate;
+  @override // UTC
+  DateTime? get deletionDate;
   @override // UTC
   double get priority;
   @override

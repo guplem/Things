@@ -35,9 +35,6 @@ class SelectedGroup extends StatelessWidget {
               Text(group?.name?.capitalizeFirstLetter() ?? (group?.description ?? (group == null ? "Null ${localizedText(context).group(1)}" : "${localizedText(context).group(1)} ${localizedText(context).withoutName.toLowerCase()} ${localizedText(context).nor} ${localizedText(context).description.toLowerCase()}")),
                   style: ThemeCustom.textTheme(context).titleLarge),
               IconButton(onPressed: () => context.router.push(const GroupSelectorRoute()), icon: const Icon(Icons.compare_arrows_rounded)),
-              // TODO: Place somewhere else the following lines
-              const Spacer(),
-              Provider.of<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.wifi_rounded) : const Icon(Icons.wifi_off_rounded),
             ],
           );
         });
