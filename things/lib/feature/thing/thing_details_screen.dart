@@ -11,16 +11,18 @@ import 'package:things/utils/extensions/string.dart';
 import 'package:things/feature/dependency/dependencies_field.dart';
 import 'package:things/feature/duration/duration_field.dart';
 import 'package:things/feature/priority/priority_field.dart';
+import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/widgets/gap.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 
 @RoutePage()
 class ThingDetailsScreen extends StatefulWidget {
-  const ThingDetailsScreen({this.thingOriginal, @PathParam("id") required this.thingId, required this.dependenciesBidirectionalOriginal, Key? key}) : super(key: key); // TODO: Pass the dependencies from a stream
+  const ThingDetailsScreen({@PathParam("id") required this.thingId, @PathParam("group") required this.groupId, this.thing, this.dependenciesBidirectional, Key? key}) : super(key: key);
 
-  final ThingFS? thingOriginal;
-  final Set<DependencyFS> dependenciesBidirectionalOriginal;
+  final ThingFS? thing;
+  final Set<DependencyFS>? dependenciesBidirectional;
   final String? thingId;
+  final String groupId;
 
   @override
   State<ThingDetailsScreen> createState() => _ThingDetailsScreenState();
@@ -42,21 +44,42 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
 
   @override
   void initState() {
-    isThingCreation = widget.thingOriginal == null;
-    thing = isThingCreation ? ThingFS(groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!) : widget.thingOriginal!;
-    dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal.toList(), thing: thing);
-    requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: widget.dependenciesBidirectionalOriginal.toList(), thing: thing);
-    Debug.log(
-        "From ${widget.dependenciesBidirectionalOriginal.length} dependencies, ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
-    _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    _nameController.text = thing.name ?? "";
-    _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    _descriptionController.text = thing.description ?? "";
-    priority = thing.priority;
-    durationMin = thing.durationMin;
-    durationMax = thing.durationMax;
-
     super.initState();
+
+    // Setup controllers
+    _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
+    _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
+
+    // Setup relevant variables independent to the async resources
+    isThingCreation = widget.thingId == null;
+
+    // Load the thing
+    FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
+      resourceOriginal: widget.thing,
+      loadFunction: () => isThingCreation ? ThingFS(groupId: widget.groupId) : ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
+      onceLoaded: (thingLoaded) {
+        setState(() {
+          thing = thingLoaded!;
+          Debug.logSuccess("Thing loaded: ${thing.id}");
+          _nameController.text = thing.name ?? "";
+          _descriptionController.text = thing.description ?? "";
+          priority = thing.priority;
+          durationMin = thing.durationMin;
+          durationMax = thing.durationMax;
+        });
+      },
+    );
+
+    // Load the dependencies
+    FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
+      resourceOriginal: widget.dependenciesBidirectional?.toList(),
+      loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: thing.id),
+      onceLoaded: (dependenciesLoaded) => setState(() {
+        dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thing: thing);
+        requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thing: thing);
+        Debug.logSuccess("Loaded dependencies. ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
+      }),
+    );
   }
 
   @override
@@ -74,14 +97,14 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
             IconButton(
               icon: const Icon(Icons.delete_rounded),
               onPressed: () {
-                ThingFS.delete(context, thing: widget.thingOriginal!, forceDeletedTo: true);
+                ThingFS.delete(context, thing: thing, forceDeletedTo: true);
                 context.router.pop();
               },
             ),
         ],
       ),
       floatingActionButton: Visibility(
-        visible: isThingValidated(),
+        visible: isThingValid(),
         child: FloatingActionButton.extended(
           onPressed: () => _saveThing().then((value) => context.router.pop()),
           tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
@@ -101,10 +124,17 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
           PriorityField(initialValue: thing.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
           const Gap.vertical(),
           DurationField(
-              initialValueMin: thing.durationMin, initialValueMax: thing.durationMax, onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax})),
+            initialValueMin: thing.durationMin,
+            initialValueMax: thing.durationMax,
+            onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+          ),
           const Gap.vertical(),
           DependenciesField(
-              fieldManages: DependencyManagement.required, originalThing: thing, originalDependencies: requiredDependencies, onUpdate: (newValue) => setState(() => requiredDependencies = newValue)),
+            fieldManages: DependencyManagement.required,
+            originalThing: thing,
+            originalDependencies: requiredDependencies,
+            onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+          ),
           const Gap.vertical(),
           DependenciesField(
               fieldManages: DependencyManagement.dependents,
@@ -113,31 +143,11 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
               onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
           const Gap.vertical(),
           Visibility(
-              visible: isThingValidated(),
+              visible: isThingValid(),
               child: Align(
                 child: ElevatedButton(onPressed: () => _saveThing().then((value) => context.router.pop()), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
               )),
           const Gap.vertical(),
-          // const SizedBox(height: CustomTheme.standardSeparation / 2),
-          // TaskPriorityConfiguration(initialValue: priority, onUpdate: (newValue) => setState(() => priority = newValue)),
-          // const SizedBox(height: CustomTheme.standardSeparation / 2),
-          // TaskDurationConfiguration(
-          //     initialValueMin: durationMin,
-          //     initialValueMax: durationMax,
-          //     onSave: (min, max) => setState(() {
-          //       durationMin = min;
-          //       durationMax = max;
-          //       print("Setting state of page details with $min and $max");
-          //     })),
-          // const SizedBox(height: CustomTheme.standardSeparation / 2),
-          // TaskParticipantsConfiguration(
-          //     taskParticipants: widget.participants, // participations.map((e) => e.userData).toSet(),
-          //     onSave: (newParticipants) => setState(() {
-          //       widget.participants = newParticipants
-          //           .map((e) => TaskParticipation(accepted: false, task: widget.task.id, user: e.user))
-          //           .toSet(); //newParticipants.map((e) => TaskUserData(userData: e, task: widget.task!)).toSet();
-          //     })),
-          // const SizedBox(height: CustomTheme.standardSeparation * 5), // Space underneath
         ],
       ),
     );
@@ -154,52 +164,58 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     );
     ThingFS? savedThing = await ThingFS.save(thing: newThing, context: context);
 
-    if (savedThing != null && savedThing.id != null) {
-      updateDependenciesLocal(savedThing.id!);
+    if (savedThing.id != null) {
+      localUpdateOfThingIdInDependenciesAfterThingCreation(savedThing.id!);
     }
     List<DependencyFS> allDependencies = [...dependentDependencies, ...requiredDependencies];
 
     // ignore_for_file: use_build_context_synchronously
     // TODO: To avoid this issue, the popping of the page should be locked while executing this method
     if (!context.mounted) Debug.logWarning("Context is not mounted! Issues with accessing the connection provider to know how to save the dependencies might arise.");
+
     DependencyFS.saveMany(dependencies: allDependencies, context: context);
     DependencyFS.deleteMany(
-        dependencies: widget.dependenciesBidirectionalOriginal.where((element) => !requiredDependencies.contains(element) && !dependentDependencies.contains(element)).toList(), context: context);
+      dependencies: (await DependencyFS.dependenciesOfThingFuture(thingId: thing.id)).where((element) => !allDependencies.contains(element)).toList(),
+      context: context,
+    );
 
     Debug.logDev("_saveThing end");
     return savedThing;
   }
 
-  isThingValidated() {
-    return _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty;
-  }
-
-  void updateDependenciesLocal(String savedThingId) {
-    // Required
-    List<DependencyFS> toRemove = [];
-    List<DependencyFS> toAdd = [];
-    for (var element in requiredDependencies) {
-      if (element.dependentId.isNullOrEmpty) {
-        toAdd.add(element.copyWith(dependentId: savedThingId));
-        toRemove.add(element);
-      }
-    }
-    requiredDependencies.removeWhere((element) => toRemove.contains(element));
-    requiredDependencies.addAll(toAdd);
-    // Dependent
-    toRemove = [];
-    toAdd = [];
-    for (var element in dependentDependencies) {
-      if (element.requiredId.isNullOrEmpty) {
-        toAdd.add(element.copyWith(requiredId: savedThingId));
-        toRemove.add(element);
-      }
-    }
-    dependentDependencies.removeWhere((element) => toRemove.contains(element));
-    dependentDependencies.addAll(toAdd);
-  }
-
   String getTitle(bool isThingCreation) {
     return (isThingCreation) ? localizedText(context).createNew(localizedText(context).thing(1)) : "${localizedText(context).thing(1)} ${localizedText(context).details}";
   }
+
+  isThingValid() {
+    return _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty;
+  }
+
+  // If the dependencies are created for a new thing, they will have an empty string (or null) as the ID of the new thing.
+  // After creating the thing, this dependencies should be updated to include the actual real ID of the thing (before saving them to the database).
+  void localUpdateOfThingIdInDependenciesAfterThingCreation(String savedThingId) {
+    // Required dependencies
+    List<DependencyFS> missingThingId = [];
+    List<DependencyFS> updatedWithThingId = [];
+    for (DependencyFS dep in requiredDependencies) {
+      if (dep.dependentId.isNullOrEmpty) {
+        missingThingId.add(dep);
+        updatedWithThingId.add(dep.copyWith(dependentId: savedThingId));
+      }
+    }
+    requiredDependencies.removeWhere((element) => missingThingId.contains(element));
+    requiredDependencies.addAll(updatedWithThingId);
+    // Dependent dependencies
+    missingThingId = [];
+    updatedWithThingId = [];
+    for (DependencyFS dep in dependentDependencies) {
+      if (dep.requiredId.isNullOrEmpty) {
+        missingThingId.add(dep);
+        updatedWithThingId.add(dep.copyWith(requiredId: savedThingId));
+      }
+    }
+    dependentDependencies.removeWhere((element) => missingThingId.contains(element));
+    dependentDependencies.addAll(updatedWithThingId);
+  }
+
 }

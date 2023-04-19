@@ -64,14 +64,19 @@ abstract class $AppRouter extends _i8.RootStackRouter {
       );
     },
     ThingDetailsRoute.name: (routeData) {
-      final args = routeData.argsAs<ThingDetailsRouteArgs>();
+      final pathParams = routeData.inheritedPathParams;
+      final args = routeData.argsAs<ThingDetailsRouteArgs>(
+          orElse: () => ThingDetailsRouteArgs(
+                thingId: pathParams.optString('id'),
+                groupId: pathParams.getString('group'),
+              ));
       return _i8.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i5.ThingDetailsScreen(
-          thingOriginal: args.thingOriginal,
           thingId: args.thingId,
-          dependenciesBidirectionalOriginal:
-              args.dependenciesBidirectionalOriginal,
+          groupId: args.groupId,
+          thing: args.thing,
+          dependenciesBidirectional: args.dependenciesBidirectional,
           key: args.key,
         ),
       );
@@ -216,21 +221,25 @@ class SettingsRoute extends _i8.PageRouteInfo<void> {
 /// [_i5.ThingDetailsScreen]
 class ThingDetailsRoute extends _i8.PageRouteInfo<ThingDetailsRouteArgs> {
   ThingDetailsRoute({
-    _i12.ThingFS? thingOriginal,
     required String? thingId,
-    required Set<_i13.DependencyFS> dependenciesBidirectionalOriginal,
+    required String groupId,
+    _i12.ThingFS? thing,
+    Set<_i13.DependencyFS>? dependenciesBidirectional,
     _i9.Key? key,
     List<_i8.PageRouteInfo>? children,
   }) : super(
           ThingDetailsRoute.name,
           args: ThingDetailsRouteArgs(
-            thingOriginal: thingOriginal,
             thingId: thingId,
-            dependenciesBidirectionalOriginal:
-                dependenciesBidirectionalOriginal,
+            groupId: groupId,
+            thing: thing,
+            dependenciesBidirectional: dependenciesBidirectional,
             key: key,
           ),
-          rawPathParams: {'id': thingId},
+          rawPathParams: {
+            'id': thingId,
+            'group': groupId,
+          },
           initialChildren: children,
         );
 
@@ -242,23 +251,26 @@ class ThingDetailsRoute extends _i8.PageRouteInfo<ThingDetailsRouteArgs> {
 
 class ThingDetailsRouteArgs {
   const ThingDetailsRouteArgs({
-    this.thingOriginal,
     required this.thingId,
-    required this.dependenciesBidirectionalOriginal,
+    required this.groupId,
+    this.thing,
+    this.dependenciesBidirectional,
     this.key,
   });
 
-  final _i12.ThingFS? thingOriginal;
-
   final String? thingId;
 
-  final Set<_i13.DependencyFS> dependenciesBidirectionalOriginal;
+  final String groupId;
+
+  final _i12.ThingFS? thing;
+
+  final Set<_i13.DependencyFS>? dependenciesBidirectional;
 
   final _i9.Key? key;
 
   @override
   String toString() {
-    return 'ThingDetailsRouteArgs{thingOriginal: $thingOriginal, thingId: $thingId, dependenciesBidirectionalOriginal: $dependenciesBidirectionalOriginal, key: $key}';
+    return 'ThingDetailsRouteArgs{thingId: $thingId, groupId: $groupId, thing: $thing, dependenciesBidirectional: $dependenciesBidirectional, key: $key}';
   }
 }
 

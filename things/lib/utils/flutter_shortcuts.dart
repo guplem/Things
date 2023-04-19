@@ -127,6 +127,7 @@ class FlutterShortcuts {
     );
   }
 
+  /// Awaits for the given function to be completed before continuing only if the condition is true
   static awaitIf(bool condition, Function() function) async {
     if (condition) {
       return await function();
@@ -135,4 +136,13 @@ class FlutterShortcuts {
       return function();
     }
   }
+
+  /// This will load the resource with the given loadFunction and then call the afterLoad with the result.
+  static Future<T?> ensureResourceLoaded<T>({required T? resourceOriginal, required Function loadFunction, Function(T?)? onceLoaded}) async {
+    T? resource = resourceOriginal;
+    resource ??= await loadFunction();
+    if (onceLoaded != null) await onceLoaded(resource);
+    return resource;
+  }
+
 }
