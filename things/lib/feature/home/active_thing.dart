@@ -18,48 +18,59 @@ class ActiveThing extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedSize(
       duration: kThemeChangeDuration,
-      child: Card(
-        elevation: 0,
-        // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
-        color: ThemeCustom.colorScheme(context).tertiaryContainer,
-        child: Padding(
-            padding: ThemeCustom.paddingInnerCard,
-            child: Provider.of<LoggedUserProvider>(context).user.activeThing == null
-                ? nullActiveThingWidget(context)
-                : StreamBuilder<DocumentSnapshot<ThingFS>>(
-                    stream: ThingFS.activeThingOfUserStream(user: Provider.of<LoggedUserProvider>(context).user),
-                    builder: (context, thingSnapshot) {
-                      if (thingSnapshot.hasError) {
-                        return Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}")));
-                      }
+      child: StreamBuilder<DocumentSnapshot<ThingFS>>(
+          stream: ThingFS.activeThingOfUserStream(user: Provider.of<LoggedUserProvider>(context).user),
+          builder: (context, thingSnapshot) {
+            ThingFS? thingsFS = thingSnapshot.data?.data();
+            return InkWell(
+              onTap: thingsFS != null
+                  ? () => context.router.push(ThingDetailsRoute(thing: thingsFS, thingId: thingsFS.id, groupId: thingsFS.groupId))
+                  : null,
+              child: Card(
+                elevation: 0,
+                // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
+                color: ThemeCustom.colorScheme(context).tertiaryContainer,
+                child: Padding(
+                  padding: ThemeCustom.paddingInnerCard,
+                  child: Builder(builder: (context) {
+                    if (thingSnapshot.hasError) {
+                      return Center(
+                          child:
+                              Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}")));
+                    }
 
-                      if (thingSnapshot.connectionState == ConnectionState.waiting) {
-                        return Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
-                      }
+                    if (thingSnapshot.connectionState == ConnectionState.waiting) {
+                      return Center(
+                          child: Text(
+                              style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
+                              localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
+                    }
 
-                      ThingFS? thingsFS = thingSnapshot.data?.data();
+                    if (thingsFS == null) {
+                      return nullActiveThingWidget(context);
+                    }
 
-                      if (thingsFS == null) {
-                        return nullActiveThingWidget(context);
-                      }
-
-                      return Column(
-                        children: [
-                          Center(
-                            child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thingsFS.name ?? ""}"),
-                          ),
-                          const Gap.vertical(),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              ElevatedButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
-                              TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thingsFS, thingId: thingsFS.id)), child: Text(localizedText(context).reject))
-                            ],
-                          )
-                        ],
-                      );
-                    })),
-      ),
+                    return Column(
+                      children: [
+                        Center(
+                          child:
+                              Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thingsFS.name ?? ""}"),
+                        ),
+                        const Gap.vertical(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            ElevatedButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
+                            TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thingsFS, thingId: thingsFS.id)), child: Text(localizedText(context).reject))
+                          ],
+                        )
+                      ],
+                    );
+                  }),
+                ),
+              ),
+            );
+          }),
     );
   }
 

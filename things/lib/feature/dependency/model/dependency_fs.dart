@@ -147,13 +147,13 @@ class DependencyFS with _$DependencyFS {
   }
 
   /// Returns the DependencyFSs that mean that another things *depend* upon the given thing to be able to be completed (in other words, the things that require the given thing)
-  static List<DependencyFS> getDependentDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
-    return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.requiredId == thing.id).toList();
+  static List<DependencyFS> getDependentDependenciesOf({required List<DependencyFS> dependenciesBidirectional, required ThingFS thing}) {
+    return dependenciesBidirectional.where((dependency) => dependency.requiredId == thing.id).toList();
   }
 
   /// Returns the DependencyFSs that mean that the given thing *requires* (depends) upon to be able to be completed (in other words, the things that are required)
-  static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS>? dependenciesBidirectional, required ThingFS thing}) {
-    return dependenciesBidirectional == null ? [] : dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
+  static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS> dependenciesBidirectional, required ThingFS thing}) {
+    return dependenciesBidirectional.where((dependency) => dependency.dependentId == thing.id).toList();
   }
 }
 

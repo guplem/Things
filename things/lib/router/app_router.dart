@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:things/feature/trash/trash_screen.dart';
 import 'app_router.gr.dart';
 
 // Command to regenerate routes:
