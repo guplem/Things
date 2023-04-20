@@ -60,7 +60,7 @@ class ThingFS with _$ThingFS {
       await FlutterShortcuts.awaitIf(isConnected, () {
         ThingFS._collection(groupId: thing.groupId).add(thing).catchError((error) => Debug.logError("Failed to add thing: $error")).then((value) async {
           await value.get().then((value) => retVal = value.data());
-          Debug.logSuccess("Thing Added: ${retVal?.toJson()}");
+          Debug.logSuccessUpload("Thing Added: ${retVal?.toJson()}");
         });
       });
     } else {
@@ -68,7 +68,7 @@ class ThingFS with _$ThingFS {
       await FlutterShortcuts.awaitIf(isConnected, () {
         ThingFS._collection(groupId: thing.groupId).doc(thing.id).set(thing).catchError((error) => Debug.logError("Failed to set thing: $error")).then((_) {
           retVal = thing;
-          Debug.logSuccess("Thing Set: ${retVal?.toJson()}");
+          Debug.logSuccessUpload("Thing Set: ${retVal?.toJson()}");
         });
       });
     }

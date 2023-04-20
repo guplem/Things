@@ -10,29 +10,35 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:auto_route/auto_route.dart' as _i8;
 import 'package:flutter/material.dart' as _i9;
+import 'package:things/feature/auth/auth_gate.dart' as _i1;
 import 'package:things/feature/dependency/model/dependency_fs.dart' as _i13;
-import 'package:things/feature/group/group_details_screen.dart' as _i1;
-import 'package:things/feature/group/group_selector_screen.dart' as _i2;
+import 'package:things/feature/group/group_details_screen.dart' as _i2;
+import 'package:things/feature/group/group_selector_screen.dart' as _i3;
 import 'package:things/feature/group/model/group_fs.dart' as _i11;
-import 'package:things/feature/rejection/rejection_screen.dart' as _i3;
-import 'package:things/feature/settings/settings_screen.dart' as _i4;
+import 'package:things/feature/rejection/rejection_screen.dart' as _i4;
+import 'package:things/feature/settings/settings_screen.dart' as _i5;
 import 'package:things/feature/thing/model/thing_fs.dart' as _i12;
-import 'package:things/feature/thing/thing_details_screen.dart' as _i5;
-import 'package:things/feature/trash/trash_screen.dart' as _i6;
+import 'package:things/feature/thing/thing_details_screen.dart' as _i6;
+import 'package:things/feature/trash/trash_screen.dart' as _i7;
 import 'package:things/feature/user/model/user_fs.dart' as _i10;
-import 'package:things/main.dart' as _i7;
 
 abstract class $AppRouter extends _i8.RootStackRouter {
   $AppRouter([_i9.GlobalKey<_i9.NavigatorState>? navigatorKey])
-      : super(navigatorKey);
+      : super(navigatorKey: navigatorKey);
 
   @override
   final Map<String, _i8.PageFactory> pagesMap = {
+    AuthGate.name: (routeData) {
+      return _i8.AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const _i1.AuthGate(),
+      );
+    },
     GroupDetailsRoute.name: (routeData) {
       final args = routeData.argsAs<GroupDetailsRouteArgs>();
       return _i8.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i1.GroupDetailsScreen(
+        child: _i2.GroupDetailsScreen(
           user: args.user,
           groupId: args.groupId,
           groupOriginal: args.groupOriginal,
@@ -43,16 +49,17 @@ abstract class $AppRouter extends _i8.RootStackRouter {
     GroupSelectorRoute.name: (routeData) {
       return _i8.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i2.GroupSelectorScreen(),
+        child: const _i3.GroupSelectorScreen(),
       );
     },
     RejectionRoute.name: (routeData) {
       final args = routeData.argsAs<RejectionRouteArgs>();
       return _i8.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i3.RejectionScreen(
+        child: _i4.RejectionScreen(
           key: args.key,
           thingId: args.thingId,
+          groupId: args.groupId,
           thing: args.thing,
         ),
       );
@@ -60,7 +67,7 @@ abstract class $AppRouter extends _i8.RootStackRouter {
     SettingsRoute.name: (routeData) {
       return _i8.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i4.SettingsScreen(),
+        child: const _i5.SettingsScreen(),
       );
     },
     ThingDetailsRoute.name: (routeData) {
@@ -72,7 +79,7 @@ abstract class $AppRouter extends _i8.RootStackRouter {
               ));
       return _i8.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i5.ThingDetailsScreen(
+        child: _i6.ThingDetailsScreen(
           thingId: args.thingId,
           groupId: args.groupId,
           thing: args.thing,
@@ -84,20 +91,28 @@ abstract class $AppRouter extends _i8.RootStackRouter {
     TrashRoute.name: (routeData) {
       return _i8.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i6.TrashScreen(),
-      );
-    },
-    AuthGate.name: (routeData) {
-      return _i8.AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const _i7.AuthGate(),
+        child: const _i7.TrashScreen(),
       );
     },
   };
 }
 
 /// generated route for
-/// [_i1.GroupDetailsScreen]
+/// [_i1.AuthGate]
+class AuthGate extends _i8.PageRouteInfo<void> {
+  const AuthGate({List<_i8.PageRouteInfo>? children})
+      : super(
+          AuthGate.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'AuthGate';
+
+  static const _i8.PageInfo<void> page = _i8.PageInfo<void>(name);
+}
+
+/// generated route for
+/// [_i2.GroupDetailsScreen]
 class GroupDetailsRoute extends _i8.PageRouteInfo<GroupDetailsRouteArgs> {
   GroupDetailsRoute({
     required _i10.UserFS user,
@@ -146,7 +161,7 @@ class GroupDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i2.GroupSelectorScreen]
+/// [_i3.GroupSelectorScreen]
 class GroupSelectorRoute extends _i8.PageRouteInfo<void> {
   const GroupSelectorRoute({List<_i8.PageRouteInfo>? children})
       : super(
@@ -160,11 +175,12 @@ class GroupSelectorRoute extends _i8.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i3.RejectionScreen]
+/// [_i4.RejectionScreen]
 class RejectionRoute extends _i8.PageRouteInfo<RejectionRouteArgs> {
   RejectionRoute({
     _i9.Key? key,
     required String? thingId,
+    required String groupId,
     required _i12.ThingFS thing,
     List<_i8.PageRouteInfo>? children,
   }) : super(
@@ -172,9 +188,13 @@ class RejectionRoute extends _i8.PageRouteInfo<RejectionRouteArgs> {
           args: RejectionRouteArgs(
             key: key,
             thingId: thingId,
+            groupId: groupId,
             thing: thing,
           ),
-          rawPathParams: {'id': thingId},
+          rawPathParams: {
+            'id': thingId,
+            'group': groupId,
+          },
           initialChildren: children,
         );
 
@@ -188,6 +208,7 @@ class RejectionRouteArgs {
   const RejectionRouteArgs({
     this.key,
     required this.thingId,
+    required this.groupId,
     required this.thing,
   });
 
@@ -195,16 +216,18 @@ class RejectionRouteArgs {
 
   final String? thingId;
 
+  final String groupId;
+
   final _i12.ThingFS thing;
 
   @override
   String toString() {
-    return 'RejectionRouteArgs{key: $key, thingId: $thingId, thing: $thing}';
+    return 'RejectionRouteArgs{key: $key, thingId: $thingId, groupId: $groupId, thing: $thing}';
   }
 }
 
 /// generated route for
-/// [_i4.SettingsScreen]
+/// [_i5.SettingsScreen]
 class SettingsRoute extends _i8.PageRouteInfo<void> {
   const SettingsRoute({List<_i8.PageRouteInfo>? children})
       : super(
@@ -218,7 +241,7 @@ class SettingsRoute extends _i8.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i5.ThingDetailsScreen]
+/// [_i6.ThingDetailsScreen]
 class ThingDetailsRoute extends _i8.PageRouteInfo<ThingDetailsRouteArgs> {
   ThingDetailsRoute({
     required String? thingId,
@@ -275,7 +298,7 @@ class ThingDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i6.TrashScreen]
+/// [_i7.TrashScreen]
 class TrashRoute extends _i8.PageRouteInfo<void> {
   const TrashRoute({List<_i8.PageRouteInfo>? children})
       : super(
@@ -284,20 +307,6 @@ class TrashRoute extends _i8.PageRouteInfo<void> {
         );
 
   static const String name = 'TrashRoute';
-
-  static const _i8.PageInfo<void> page = _i8.PageInfo<void>(name);
-}
-
-/// generated route for
-/// [_i7.AuthGate]
-class AuthGate extends _i8.PageRouteInfo<void> {
-  const AuthGate({List<_i8.PageRouteInfo>? children})
-      : super(
-          AuthGate.name,
-          initialChildren: children,
-        );
-
-  static const String name = 'AuthGate';
 
   static const _i8.PageInfo<void> page = _i8.PageInfo<void>(name);
 }

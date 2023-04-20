@@ -76,7 +76,7 @@ class DependencyFS with _$DependencyFS {
     await FlutterShortcuts.awaitIf(Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected, () => batch
         .commit()
         .onError((error, stackTrace) => Debug.logError("Failed to commit batch edit (type: $editMode) of dependencies: $error"))
-        .then((value) => Debug.logSuccess("Batch edit (type: $editMode) of dependencies done")) );
+        .then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done")) );
   }
 
   static Future<void> saveMany({required List<DependencyFS> dependencies, required BuildContext context}) async {
@@ -95,7 +95,7 @@ class DependencyFS with _$DependencyFS {
       await FlutterShortcuts.awaitIf(isConnected, () {
         _collection.add(dependency).catchError((error) => Debug.logError("Failed to add dependency: $error")).then((value) async {
           await value.get().then((value) => retVal = value.data());
-          Debug.logSuccess("Dependency Added: ${retVal?.toJson()}");
+          Debug.logSuccessUpload("Dependency Added: ${retVal?.toJson()}");
         });
       });
     } else {
@@ -103,7 +103,7 @@ class DependencyFS with _$DependencyFS {
       await FlutterShortcuts.awaitIf(isConnected, () {
         _collection.doc(dependency.id).set(dependency).catchError((error) => Debug.logError("Failed to set dependency: $error")).then((_) {
           retVal = dependency;
-          Debug.logSuccess("Dependency Set: ${retVal?.toJson()}");
+          Debug.logSuccessUpload("Dependency Set: ${retVal?.toJson()}");
         });
       });
     }
@@ -115,7 +115,7 @@ class DependencyFS with _$DependencyFS {
 
   static delete({required String dependencyId}) {
     _collection.doc(dependencyId).delete().catchError((error) => Debug.logError("Failed to delete dependency: $error"));
-    Debug.logSuccess("Sent command to delete dependency: $dependencyId");
+    Debug.logSuccessUpload("Sent command to delete dependency: $dependencyId");
   }
 
   /// Get the DependencyFSs where the given thing depends on other things
