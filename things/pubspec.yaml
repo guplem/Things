@@ -45,17 +45,17 @@ dependencies:
   url_launcher: ^6.1.6
   provider: ^6.0.3
   image_stack: ^2.1.1
-  async: ^2.9.0
+  async: ^2.10.0
   http: ^0.13.5
   universal_io: ^2.0.4
   internet_connection_checker_plus: ^1.0.1
-  visibility_detector: ^0.3.3
+  visibility_detector: ^0.4.0
   animate_do: ^3.0.2
   shimmer: ^2.0.0
   intl: any
   flutter_localizations:
     sdk: flutter
-  auto_route: ^6.0.3
+  auto_route: ^6.3.0
 
 dev_dependencies:
   flutter_test:
@@ -69,7 +69,7 @@ dev_dependencies:
   flutter_lints: ^2.0.0
   build_runner: ^2.2.0
   json_serializable: ^6.3.1
-  auto_route_generator: ^6.0.1
+  auto_route_generator: ^6.2.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

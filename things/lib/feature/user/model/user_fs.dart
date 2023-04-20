@@ -55,7 +55,7 @@ class UserFS with _$UserFS {
       _collection
           .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
           .set(userFS)
-          .then((value) => Debug.log("User set: ${userFS.toJson()}"))
+          .then((value) => Debug.logSuccessUpload("User set: ${userFS.toJson()}"))
           .catchError((error) => Debug.logError("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
     });
     return userFS.copyWith(id: FirebaseAuth.instance.currentUser!.uid);

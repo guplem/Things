@@ -51,7 +51,7 @@ class GroupFS with _$GroupFS {
       await FlutterShortcuts.awaitIf(isConnected, () {
         _collection.add(group).catchError((error) => Debug.logError("Failed to add group: $error")).then((value) async {
           await value.get().then((value) => retVal = value.data());
-          Debug.logSuccess("Group Added: ${retVal?.toJson()}");
+          Debug.logSuccessUpload("Group Added: ${retVal?.toJson()}");
         });
       });
     } else {
@@ -59,7 +59,7 @@ class GroupFS with _$GroupFS {
       await FlutterShortcuts.awaitIf(isConnected, () {
         _collection.doc(group.id).set(group).catchError((error) => Debug.logError("Failed to set group: $error")).then((_) {
           retVal = group;
-          Debug.logSuccess("Group Set: ${retVal?.toJson()}");
+          Debug.logSuccessUpload("Group Set: ${retVal?.toJson()}");
         });
       });
     }
@@ -71,7 +71,7 @@ class GroupFS with _$GroupFS {
 
   static delete({required GroupFS group}) {
     _collection.doc(group.id).delete().catchError((error) => Debug.logError("Failed to delete group: $error"));
-    Debug.logSuccess("Sent command to delete group: ${group.toJson()}");
+    Debug.logSuccessUpload("Sent command to delete group: ${group.toJson()}");
   }
 
   static Query<GroupFS> _groupsOfLoggedUserQuery() => _collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);

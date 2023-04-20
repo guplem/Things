@@ -18,11 +18,11 @@ class LoggedUserProvider extends ChangeNotifier{
 
   void setAndNotifyIfUpdated(UserFS user) {
     if (_user != user) {
-      Debug.logDev("Verified update of logged user.");
+      Debug.logUpdate("User has been updated. Notifying listeners.");
       _user = user;
       notifyListeners(); // This call tells the widgets that are listening to this model to rebuild.
     } else {
-      Debug.logDev("No update of logged user.");
+      // Debug.logDev("User has not been updated.", signature: "👤 ");
     }
   }
 

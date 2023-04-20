@@ -7,7 +7,7 @@ import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/debug.dart';
-import 'package:things/feature/home/things_list.dart';
+import 'package:things/feature/hub/things_list.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/theme/dynamic_theme.dart';
 import 'package:things/router/app_router.gr.dart';
@@ -39,12 +39,12 @@ class HubScreen extends StatelessWidget {
         }
 
         if (loggedUserSnapshot.hasError) {
-          Debug.log('Something went wrong with user stream: ${loggedUserSnapshot.error}');
+          Debug.logError('Something went wrong with user stream: ${loggedUserSnapshot.error}');
           return getHubScaffold(context, Center(child: Text('${localizedText(context).somethingWentWrongWith("logged user stream: ")} ${loggedUserSnapshot.error}')));
         }
 
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
-        Debug.log("Streamed update of logged user: ${loggedUser.toJson()}");
+        Debug.logSuccessDownload("Fetched update of logged user via stream: ${loggedUser.toJson()}", );
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           // Reason for delaying with provider:  https://stackoverflow.com/a/73181982/7927429

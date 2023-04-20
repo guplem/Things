@@ -95,12 +95,12 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                               return;
                             }
                             setState(() {
-                              Debug.logSuccess("Save of new thing completed. ID: '${value.id}'");
+                              Debug.logSuccessUpload("Save of group completed. ID: '${value.id}'");
                               originalGroup = value;
                               isGroupCreation = false;
                             });
                           } else {
-                            Debug.logError("SAVE OF NEW THING FAILED? Returned 'value' is null");
+                            Debug.logError("Save of new group seems to have failed. Returned 'value' is null.");
                             context.router.pop();
                           }
                         });

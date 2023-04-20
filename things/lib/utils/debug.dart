@@ -38,6 +38,7 @@ class Debug {
     }
   }
 
+  /// General/standard log message. Shouldn't be used to log successful operations, errors or updates. Instead it should be used to provide relevant information that do not fall in any of those categories, so it should be rarely used.
   static log(String message,
       {String signature = "··· ", int ignoredFirstStackTraceRows = 2, int maxStackTraceRows = 1, bool printInRelease = false, ColorsConsole messageColor = ColorsConsole.standard}) {
     if (kDebugMode || printInRelease) {
@@ -47,21 +48,39 @@ class Debug {
     }
   }
 
-  static logSuccess(String message, {String signature = "✔ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 3, showFullStackTrace = false, messageColor = ColorsConsole.green}) {
+  /// Used to log successful general operations that are not directly related to the upload or download of resources.
+  static logSuccess(String message, {String signature = "✔ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, showFullStackTrace = false, messageColor = ColorsConsole.green}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
-  /// Used to quickly debug things during development
-  static logDev(String message, {String signature = "🟥 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 3, showFullStackTrace = false, messageColor = ColorsConsole.magenta}) {
+  /// Used to log successful upload operations.
+  static logSuccessUpload(String message, {String signature = "⬆️", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, showFullStackTrace = false, messageColor = ColorsConsole.blue}) {
+    log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
+  }
+
+  /// Used to log successful download operations.
+  static logSuccessDownload(String message, {String signature = "⬇ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, showFullStackTrace = false, messageColor = ColorsConsole.cyan}) {
+    log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
+  }
+
+  /// Used to log updates on the state/configuration of the app.
+  static logUpdate(String message, {String signature = "🔄 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, showFullStackTrace = false, messageColor = ColorsConsole.white}) {
+    log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
+  }
+
+  /// Used to quickly debug things during development, this messages won't be printed in release mode.
+  static logDev(String message, {String signature = "🟥 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, showFullStackTrace = false, messageColor = ColorsConsole.magenta}) {
     if (kDebugMode) log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
-  static logWarning(String message, {String signature = "‼️", int maxStackTraceRows = 4}) {
+  /// Used to log warnings. Things that didn't go as expected, but the app can still continue working properly.
+  static logWarning(String message, {String signature = "⚠️", int maxStackTraceRows = 4}) {
     String msg = "${signature}Warning: ${_getMessageWithStackTrace(message, maxStackTraceRows: maxStackTraceRows)}";
     debugPrint('\x1B[33m$msg\x1B[0m');
   }
 
-  static logError(String message, {String signature = "⚠️", int maxStackTraceRows = 5, showFullStackTrace = false}) {
+  /// Used to log errors. Things that didn't go as expected and the app might not continue working properly.
+  static logError(String message, {String signature = "‼️", int maxStackTraceRows = 5, showFullStackTrace = false}) {
     String msg = "${signature}ERROR: ${_getMessageWithStackTrace(message, maxStackTraceRows: maxStackTraceRows)}";
     debugPrint('\x1B[31m$msg\x1B[0m');
   }

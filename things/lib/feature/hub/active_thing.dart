@@ -61,7 +61,7 @@ class ActiveThing extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             ElevatedButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
-                            TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thingsFS, thingId: thingsFS.id)), child: Text(localizedText(context).reject))
+                            TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thingsFS, thingId: thingsFS.id, groupId: thingsFS.groupId)), child: Text(localizedText(context).reject))
                           ],
                         )
                       ],

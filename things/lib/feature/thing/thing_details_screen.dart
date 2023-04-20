@@ -46,6 +46,8 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   void initState() {
     super.initState();
 
+    Debug.logSuccess("Initiating thing details screen. Group id: ${widget.groupId}. Thing id: ${widget.thingId ?? "null"}");
+
     // Setup controllers
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
@@ -60,7 +62,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       onceLoaded: (thingLoaded) {
         setState(() {
           thing = thingLoaded!;
-          Debug.logSuccess("Thing loaded: ${thing.id}");
+          Debug.logSuccessDownload("Thing loaded: ${thing.id}");
           _nameController.text = thing.name ?? "";
           _descriptionController.text = thing.description ?? "";
           priority = thing.priority;
@@ -77,7 +79,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       onceLoaded: (dependenciesLoaded) => setState(() {
         dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thing: thing);
         requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thing: thing);
-        Debug.logSuccess("Loaded dependencies. ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
+        Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
       }),
     );
   }

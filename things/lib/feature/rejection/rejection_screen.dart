@@ -27,8 +27,9 @@ enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority
 class RejectionScreen extends StatefulWidget {
   final ThingFS thing;
   final String? thingId;
+  final String groupId;
 
-  const RejectionScreen({Key? key, @PathParam("id") required this.thingId, required this.thing}) : super(key: key);
+  const RejectionScreen({Key? key, @PathParam.inherit("id") required this.thingId, @PathParam.inherit("group") required this.groupId, required this.thing}) : super(key: key);
 
   @override
   State<RejectionScreen> createState() => _RejectionScreenState();
