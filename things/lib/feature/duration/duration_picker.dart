@@ -10,7 +10,7 @@ class DurationPicker extends StatefulWidget {
   static List<int> minDurations = [0, 5, 30, 90];
   static List<int> maxDurations = [5, 30, 90, minutesInADay];
 
-  final Duration initialValueMin, initialValueMax;
+  final Duration? initialValueMin, initialValueMax;
   final Function(Duration minDuration, Duration maxDuration) onUpdate;
 
   const DurationPicker({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);
@@ -24,8 +24,8 @@ class _DurationPickerState extends State<DurationPicker> {
 
   @override
   void initState() {
-    stateMinDur = widget.initialValueMin;
-    stateMaxDur = widget.initialValueMax;
+    stateMinDur = widget.initialValueMin ?? /* Placeholder */ const Duration();
+    stateMaxDur = widget.initialValueMax ?? /* Placeholder */ const Duration();
     super.initState();
   }
 

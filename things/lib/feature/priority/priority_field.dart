@@ -7,7 +7,7 @@ import 'package:things/widgets/title_of_card.dart';
 class PriorityField extends StatelessWidget {
   const PriorityField({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
   final Function(double newValue) onUpdate;
-  final double initialValue;
+  final double? initialValue;
   @override
   Widget build(BuildContext context) {
     return Card(
