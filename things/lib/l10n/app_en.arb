@@ -85,5 +85,6 @@
   "trash": "Trash",
   "restore": "Restore",
   "delete": "Delete",
-  "tools": "Tools"
+  "tools": "Tools",
+  "unauthorized": "Oops! You don’t have permission to interact with this resource. Please reach out to the administrators or try logging in with a different account."
 }

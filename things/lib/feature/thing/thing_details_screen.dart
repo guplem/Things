@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
+import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/l10n/wrapper.dart';
@@ -32,6 +33,7 @@ class ThingDetailsScreen extends StatefulWidget {
 class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   late final bool isThingCreation;
   ThingFS? thing;
+  bool authorized = true;
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   final _nameController = TextEditingController();
@@ -56,38 +58,46 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     // Setup relevant variables independent to the async resources
     isThingCreation = widget.thingId == null;
 
-    // Load the thing
-    FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
-      resourceOriginal: widget.thing,
-      loadFunction: () => isThingCreation ? ThingFS(groupId: widget.groupId) : ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
-      onceLoaded: (thingLoaded) {
-        setState(() {
-          thing = thingLoaded!;
-          Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
-          _nameController.text = thing?.name ?? "";
-          _descriptionController.text = thing?.description ?? "";
-          priority = thing?.priority;
-          durationMin = thing?.durationMin;
-          durationMax = thing?.durationMax;
+    GroupFS.groupsOfLoggedUserFuture().then((groups) {
+      if (!groups.map((e) => e.id).contains(widget.groupId)){
+        // User does not have access
+        setState(() => authorized = false);
+      } else {
+        // Load the thing
+        FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
+          resourceOriginal: widget.thing,
+          loadFunction: () => isThingCreation ? ThingFS(groupId: widget.groupId) : ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
+          onceLoaded: (thingLoaded) {
+            setState(() {
+              thing = thingLoaded!;
+              Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
+              _nameController.text = thing?.name ?? "";
+              _descriptionController.text = thing?.description ?? "";
+              priority = thing?.priority;
+              durationMin = thing?.durationMin;
+              durationMax = thing?.durationMax;
+            });
+          },
+        ).then((value) {
+          FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
+            resourceOriginal: widget.dependenciesBidirectional?.toList(),
+            loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: thing!.id),
+            onceLoaded: (dependenciesLoaded) => setState(() {
+              dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
+              requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
+              Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
+            }),
+          );
         });
-      },
-    ).then((value) {
-      FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
-        resourceOriginal: widget.dependenciesBidirectional?.toList(),
-        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: thing!.id),
-        onceLoaded: (dependenciesLoaded) => setState(() {
-          dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
-          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
-          Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
-        }),
-      );
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty) {
-      return Center(child: Text(localizedText(context).noSomethingHasBeenSelected(localizedText(context).group(1))));
+
+    if (!authorized) {
+      return Center(child: Text(localizedText(context).unauthorized));
     }
 
     return ScaffoldCustom(
