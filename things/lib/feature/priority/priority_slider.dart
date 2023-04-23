@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:things/l10n/wrapper.dart';
 
 class PrioritySlider extends StatefulWidget {
-  final double initialValue;
+  final double? initialValue;
   final Function(double newValue) onUpdate;
 
   const PrioritySlider({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
@@ -26,7 +26,7 @@ class _PrioritySliderState extends State<PrioritySlider> {
 
   @override
   void initState() {
-    priority = widget.initialValue;
+    priority = widget.initialValue ?? /* Placeholder */ 0;
     super.initState();
   }
 

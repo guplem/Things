@@ -13,7 +13,7 @@ class DependenciesField extends StatelessWidget {
 
   final Function(List<DependencyFS> finalSelectedUsers) onUpdate;
   final List<DependencyFS> originalDependencies;
-  final ThingFS originalThing;
+  final ThingFS? originalThing;
   final DependencyManagement fieldManages;
 
   @override
@@ -21,10 +21,10 @@ class DependenciesField extends StatelessWidget {
     final List<DependencyFS> finalSelectedDependencies = originalDependencies.where((element) {
       // If the Widget is set up to manage things that require this thing, then we only need those dependencies where the thing is the dependent thing
       if (fieldManages == DependencyManagement.required) {
-        return element.dependentId == originalThing.id;
+        return element.dependentId == originalThing?.id;
         // If the Widget is set up to manage things that depend upon this thing, then we only need those dependencies where the thing is the required thing
       } else {
-        return element.requiredId == originalThing.id;
+        return element.requiredId == originalThing?.id;
       }
     }).toList();
 
@@ -35,10 +35,10 @@ class DependenciesField extends StatelessWidget {
       child: Padding(
         padding: ThemeCustom.paddingInnerCard,
         child: FutureBuilder<List<ThingFS>>(
-            future: ThingFS.thingsFuture(
+            future: originalThing != null ? ThingFS.thingsFuture(
               thingsIDs: finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(),
-              groupId: originalThing.groupId,
-            ),
+              groupId: originalThing!.groupId,
+            ) : Future.value([]),
             builder: (context, snapshot) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,15 +55,15 @@ class DependenciesField extends StatelessWidget {
                               return AlertDialog(
                                 elevation: 1,
                                 content: ThingsSelector(
-                                  excludedFromSearch: [originalThing.id ?? ""],
+                                  excludedFromSearch: [originalThing?.id ?? ""],
                                   alreadySelectedThings: snapshot.data ?? [],
                                   onSave: (finalSelectedThings) {
                                     onUpdate(finalSelectedThings.map((e) {
                                       return DependencyFS(
-                                        dependentId: fieldManages == DependencyManagement.dependents ? e.id! : originalThing.id ?? "",
-                                        dependentGroupId: fieldManages == DependencyManagement.dependents ? e.groupId : originalThing.groupId,
-                                        requiredId: fieldManages == DependencyManagement.dependents ? originalThing.id ?? "" : e.id!,
-                                        requiredGroupId: fieldManages == DependencyManagement.dependents ? originalThing.groupId : e.groupId,
+                                        dependentId: fieldManages == DependencyManagement.dependents ? e.id! : originalThing?.id ?? "",
+                                        dependentGroupId: fieldManages == DependencyManagement.dependents ? e.groupId : originalThing?.groupId ?? "",
+                                        requiredId: fieldManages == DependencyManagement.dependents ? originalThing?.id ?? "" : e.id!,
+                                        requiredGroupId: fieldManages == DependencyManagement.dependents ? originalThing?.groupId ?? "" : e.groupId,
                                       );
                                     }).toList());
                                     context.router.pop();
@@ -93,12 +93,12 @@ class DependenciesField extends StatelessWidget {
 class DependencyThingCard extends StatelessWidget {
   const DependencyThingCard({required this.onDelete, required this.thingDisplayingDependency, required this.dependency, Key? key}) : super(key: key);
   final Function onDelete;
-  final ThingFS thingDisplayingDependency;
+  final ThingFS? thingDisplayingDependency;
   final DependencyFS dependency;
 
   @override
   Widget build(BuildContext context) {
-    bool lookingForRequired = thingDisplayingDependency.id == dependency.dependentId;
+    bool lookingForRequired = thingDisplayingDependency?.id == dependency.dependentId;
     String thingId = lookingForRequired ? dependency.requiredId : dependency.dependentId;
 
     return Card(
