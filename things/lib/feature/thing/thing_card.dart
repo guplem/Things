@@ -66,7 +66,7 @@ class ThingCard extends StatelessWidget {
           onPressed: () => ThingFS.delete(context, thing: thing, forceDeletedTo: false));
     }
 
-    var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toList() : [], thing: thing);
+    var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toList() : [], thingId: thing.id);
 
     return thing.completionDate == null
         ? IconButton(

@@ -30,15 +30,15 @@ class ThingDetailsScreen extends StatefulWidget {
 
 class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   late final bool isThingCreation;
-  late final ThingFS thing;
+  ThingFS? thing;
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
-  late List<DependencyFS> requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
-  late List<DependencyFS> dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
-  late double priority;
-  late Duration durationMin, durationMax;
+  List<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
+  List<DependencyFS>? dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
+  double? priority;
+  Duration? durationMin, durationMax;
 
   // late Duration durationMin, durationMax;
 
@@ -62,26 +62,25 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       onceLoaded: (thingLoaded) {
         setState(() {
           thing = thingLoaded!;
-          Debug.logSuccessDownload("Thing loaded: ${thing.id}");
-          _nameController.text = thing.name ?? "";
-          _descriptionController.text = thing.description ?? "";
-          priority = thing.priority;
-          durationMin = thing.durationMin;
-          durationMax = thing.durationMax;
+          Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
+          _nameController.text = thing?.name ?? "";
+          _descriptionController.text = thing?.description ?? "";
+          priority = thing?.priority;
+          durationMin = thing?.durationMin;
+          durationMax = thing?.durationMax;
         });
       },
-    );
-
-    // Load the dependencies
-    FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
-      resourceOriginal: widget.dependenciesBidirectional?.toList(),
-      loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: thing.id),
-      onceLoaded: (dependenciesLoaded) => setState(() {
-        dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thing: thing);
-        requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thing: thing);
-        Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies.length} depend on this thing and ${requiredDependencies.length} are required by this thing");
-      }),
-    );
+    ).then((value) {
+      FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
+        resourceOriginal: widget.dependenciesBidirectional?.toList(),
+        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: thing!.id),
+        onceLoaded: (dependenciesLoaded) => setState(() {
+          dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
+          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
+          Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
+        }),
+      );
+    });
   }
 
   @override
@@ -95,11 +94,11 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       appBar: AppBar(
         title: Text(getTitle(isThingCreation)),
         actions: [
-          if (!isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != thing.id)
+          if (thing != null && !isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != thing!.id)
             IconButton(
               icon: const Icon(Icons.delete_rounded),
               onPressed: () {
-                ThingFS.delete(context, thing: thing, forceDeletedTo: true);
+                ThingFS.delete(context, thing: thing!, forceDeletedTo: true);
                 context.router.pop();
               },
             ),
@@ -115,61 +114,66 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
           ),
         ),
       ),
-      body: Column(
-        children: [
-          const Gap.vertical(),
-
-          TextFormFieldCustom(controller: _nameController, label: localizedText(context).name),
-          const Gap.vertical(),
-          TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
-          const Gap.vertical(),
-          PriorityField(initialValue: thing.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
-          const Gap.vertical(),
-          DurationField(
-            initialValueMin: thing.durationMin,
-            initialValueMax: thing.durationMax,
-            onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
-          ),
-          const Gap.vertical(),
-          DependenciesField(
-            fieldManages: DependencyManagement.required,
-            originalThing: thing,
-            originalDependencies: requiredDependencies,
-            onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
-          ),
-          const Gap.vertical(),
-          DependenciesField(
-              fieldManages: DependencyManagement.dependents,
-              originalThing: thing,
-              originalDependencies: dependentDependencies,
-              onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
-          const Gap.vertical(),
-          Visibility(
-              visible: isThingValid(),
-              child: Align(
-                child: ElevatedButton(onPressed: () => _saveThing().then((value) => context.router.pop()), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
-              )),
-          const Gap.vertical(),
-        ],
-      ),
+      body: thing == null
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                const Gap.vertical(),
+                TextFormFieldCustom(controller: _nameController, label: localizedText(context).name),
+                const Gap.vertical(),
+                TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
+                const Gap.vertical(),
+                PriorityField(initialValue: thing!.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+                const Gap.vertical(),
+                DurationField(
+                  initialValueMin: thing!.durationMin,
+                  initialValueMax: thing!.durationMax,
+                  onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+                ),
+                const Gap.vertical(),
+                DependenciesField(
+                  fieldManages: DependencyManagement.required,
+                  originalThing: thing!,
+                  originalDependencies: requiredDependencies ?? [],
+                  onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+                ),
+                const Gap.vertical(),
+                DependenciesField(
+                    fieldManages: DependencyManagement.dependents,
+                    originalThing: thing!,
+                    originalDependencies: dependentDependencies ?? [],
+                    onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
+                const Gap.vertical(),
+                Visibility(
+                    visible: isThingValid(),
+                    child: Align(
+                      child: ElevatedButton(onPressed: () => _saveThing().then((value) => context.router.pop()), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
+                    )),
+                const Gap.vertical(),
+              ],
+            ),
     );
   }
 
   Future<ThingFS?> _saveThing() async {
+    if (thing == null) {
+      Debug.logWarning("Thing is null, can not be saved.");
+      return null;
+    }
     Debug.logDev("_saveThing start");
-    ThingFS newThing = thing.copyWith(
+    ThingFS newThing = thing!.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
-      priority: priority,
-      durationMin: durationMin,
-      durationMax: durationMax,
+      priority: priority!,
+      durationMin: durationMin!,
+      durationMax: durationMax!,
     );
     ThingFS? savedThing = await ThingFS.save(thing: newThing, context: context);
 
     if (savedThing.id != null) {
       localUpdateOfThingIdInDependenciesAfterThingCreation(savedThing.id!);
     }
-    List<DependencyFS> allDependencies = [...dependentDependencies, ...requiredDependencies];
+    List<DependencyFS> allDependencies = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
 
     // ignore_for_file: use_build_context_synchronously
     // TODO: To avoid this issue, the popping of the page should be locked while executing this method
@@ -177,7 +181,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
 
     DependencyFS.saveMany(dependencies: allDependencies, context: context);
     DependencyFS.deleteMany(
-      dependencies: (await DependencyFS.dependenciesOfThingFuture(thingId: thing.id)).where((element) => !allDependencies.contains(element)).toList(),
+      dependencies: (await DependencyFS.dependenciesOfThingFuture(thingId: thing!.id)).where((element) => !allDependencies.contains(element)).toList(),
       context: context,
     );
 
@@ -196,28 +200,31 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   // If the dependencies are created for a new thing, they will have an empty string (or null) as the ID of the new thing.
   // After creating the thing, this dependencies should be updated to include the actual real ID of the thing (before saving them to the database).
   void localUpdateOfThingIdInDependenciesAfterThingCreation(String savedThingId) {
-    // Required dependencies
     List<DependencyFS> missingThingId = [];
     List<DependencyFS> updatedWithThingId = [];
-    for (DependencyFS dep in requiredDependencies) {
-      if (dep.dependentId.isNullOrEmpty) {
-        missingThingId.add(dep);
-        updatedWithThingId.add(dep.copyWith(dependentId: savedThingId));
+    // Required dependencies
+    if (requiredDependencies != null) {
+      for (DependencyFS dep in requiredDependencies!) {
+        if (dep.dependentId.isNullOrEmpty) {
+          missingThingId.add(dep);
+          updatedWithThingId.add(dep.copyWith(dependentId: savedThingId));
+        }
       }
+      requiredDependencies!.removeWhere((element) => missingThingId.contains(element));
+      requiredDependencies!.addAll(updatedWithThingId);
     }
-    requiredDependencies.removeWhere((element) => missingThingId.contains(element));
-    requiredDependencies.addAll(updatedWithThingId);
-    // Dependent dependencies
-    missingThingId = [];
-    updatedWithThingId = [];
-    for (DependencyFS dep in dependentDependencies) {
-      if (dep.requiredId.isNullOrEmpty) {
-        missingThingId.add(dep);
-        updatedWithThingId.add(dep.copyWith(requiredId: savedThingId));
+    if (dependentDependencies != null) {
+      // Dependent dependencies
+      missingThingId = [];
+      updatedWithThingId = [];
+      for (DependencyFS dep in dependentDependencies!) {
+        if (dep.requiredId.isNullOrEmpty) {
+          missingThingId.add(dep);
+          updatedWithThingId.add(dep.copyWith(requiredId: savedThingId));
+        }
       }
+      dependentDependencies!.removeWhere((element) => missingThingId.contains(element));
+      dependentDependencies!.addAll(updatedWithThingId);
     }
-    dependentDependencies.removeWhere((element) => missingThingId.contains(element));
-    dependentDependencies.addAll(updatedWithThingId);
   }
-
 }
