@@ -1,23 +1,24 @@
-import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:things/custom_widgets/scaffold.dart';
-import 'package:things/feature/hub/hub_screen.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
-class AuthGate extends StatefulWidget {
-  const AuthGate({Key? key}) : super(key: key);
+class AuthScreen extends StatefulWidget {
+  final RouteData nextScreenRouteData;
+
+  const AuthScreen({Key? key, required this.nextScreenRouteData}) : super(key: key);
 
   @override
-  State<AuthGate> createState() => _AuthGateState();
+  State<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthGateState extends State<AuthGate> {
+class _AuthScreenState extends State<AuthScreen> {
   late TapGestureRecognizer _tapTaCRecognizer;
 
   @override
@@ -42,6 +43,7 @@ class _AuthGateState extends State<AuthGate> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return ScaffoldCustom(
+            forceLoginRedirect: false,
             pageTitle: localizedText(context).loading(""),
             body: const Center(
               child: CircularProgressIndicator(),
@@ -59,7 +61,9 @@ class _AuthGateState extends State<AuthGate> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
                 child: Text(
-                  action == AuthAction.signIn ? '${localizedText(context).welcome} ${localizedText(context).signInRequest}' : '${localizedText(context).welcome} ${localizedText(context).registerRequest}',
+                  action == AuthAction.signIn
+                      ? '${localizedText(context).welcome} ${localizedText(context).signInRequest}'
+                      : '${localizedText(context).welcome} ${localizedText(context).registerRequest}',
                 ),
               );
             },
@@ -112,7 +116,18 @@ class _AuthGateState extends State<AuthGate> {
         }
 
         // Access the application if authenticated
-        return HubScreen();
+        context.router.replace(PageRouteInfo(
+          widget.nextScreenRouteData.name,
+          args: widget.nextScreenRouteData.args,
+          fragment: widget.nextScreenRouteData.fragment,
+          // initialChildren: widget.nextScreenRouteData.initialChildren, // IDK the use
+          rawPathParams: widget.nextScreenRouteData.pathParams.rawMap,
+          rawQueryParams: widget.nextScreenRouteData.queryParams.rawMap,
+          // redirectedFrom: widget.nextScreenRouteData.redirectedFrom, // IDK the use
+          // stringMatch: widget.nextScreenRouteData.stringMatch, // IDK the use
+        ));
+
+        return Center(child: Text("User authenticated. This message should not be visible. Route ${widget.nextScreenRouteData} should have been accessed instead."));
       },
     );
   }
