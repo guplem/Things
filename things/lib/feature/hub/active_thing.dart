@@ -6,10 +6,10 @@ import 'package:things/RFPS.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
+import 'package:things/router/app_router.gr.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/widgets/gap.dart';
 import 'package:things/l10n/wrapper.dart';
-import 'package:things/router/app_router.gr.dart';
 
 class ActiveThing extends StatelessWidget {
   const ActiveThing({Key? key}) : super(key: key);

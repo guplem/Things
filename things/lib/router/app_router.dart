@@ -20,12 +20,12 @@ class AppRouter extends $AppRouter {
       page: ThingDetailsRoute.page,
       path: "/thing/:group/:id",
       children: [
-        AutoRoute(path: 'rejection', page: RejectionRoute.page),
+        AutoRoute(page: RejectionRoute.page, path: 'rejection'),
       ],
     ),
     AutoRoute(page: SettingsRoute.page, path: "/settings"),
     AutoRoute(page: TrashRoute.page, path: "/trash"),
-    AutoRoute(page: AuthGate.page, path: "/"),
-    AutoRoute(page: AuthGate.page, path: '*'), // https://github.com/Milad-Akarie/auto_route_library#wildcards
+    AutoRoute(page: AuthRoute.page, path: "/"),
+    AutoRoute(page: AuthRoute.page, path: '*'), // https://github.com/Milad-Akarie/auto_route_library#wildcards
   ];
 }

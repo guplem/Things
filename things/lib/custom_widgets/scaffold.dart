@@ -1,8 +1,12 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:things/feature/user/logged_user_provider.dart';
+import 'package:things/router/app_router.gr.dart';
 import 'package:things/widgets/center_column_dynamic_padding.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/theme/theme.dart';
@@ -12,7 +16,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 class ScaffoldCustom extends StatefulWidget {
   final PreferredSizeWidget? appBar;
   /// Ignored if the app is running in debug mode
-  final bool showAppBarInWeb;
+  final bool showAppBarInWeb, forceLoginRedirect;
   final Widget? body, floatingActionButton;
 
   /// The scaffold will build a scrollable body if true.
@@ -34,6 +38,7 @@ class ScaffoldCustom extends StatefulWidget {
     this.floatingActionButton,
     this.exitWithoutSavingWarningPopup = false,
     this.showFloatingActionButtonIfNoScrollableContent = true,
+    this.forceLoginRedirect = true,
   }) : super(key: key);
 
   @override
@@ -49,6 +54,13 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
 
   @override
   void initState() {
+    if (widget.forceLoginRedirect) {
+      if (!Provider.of<LoggedUserProvider>(context, listen: false).userIsLogged) {
+        Debug.log('User is not logged in. Redirecting to login screen.', maxStackTraceRows: 4);
+        context.replaceRoute(AuthRoute(nextScreenRouteData: context.router.topRoute));
+      }
+    }
+
     _showFloatingActionButton = widget.showFloatingActionButtonIfNoScrollableContent && widget.floatingActionButton != null;
     _scrollController = ScrollController();
     SchedulerBinding.instance.addPostFrameCallback((_) {
