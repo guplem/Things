@@ -4,15 +4,18 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:things/custom_widgets/scaffold.dart';
+import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
+import 'package:things/utils/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class AuthScreen extends StatefulWidget {
-  final RouteData nextScreenRouteData;
 
-  const AuthScreen({Key? key, required this.nextScreenRouteData}) : super(key: key);
+  final void Function(bool didLogin) onResult;
+
+  const AuthScreen({Key? key, required this.onResult}) : super(key: key);
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -43,7 +46,6 @@ class _AuthScreenState extends State<AuthScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return ScaffoldCustom(
-            forceLoginRedirect: false,
             pageTitle: localizedText(context).loading(""),
             body: const Center(
               child: CircularProgressIndicator(),
@@ -115,19 +117,16 @@ class _AuthScreenState extends State<AuthScreen> {
           );
         }
 
-        // Access the application if authenticated
-        context.router.replace(PageRouteInfo(
-          widget.nextScreenRouteData.name,
-          args: widget.nextScreenRouteData.args,
-          fragment: widget.nextScreenRouteData.fragment,
-          // initialChildren: widget.nextScreenRouteData.initialChildren, // IDK the use
-          rawPathParams: widget.nextScreenRouteData.pathParams.rawMap,
-          rawQueryParams: widget.nextScreenRouteData.queryParams.rawMap,
-          // redirectedFrom: widget.nextScreenRouteData.redirectedFrom, // IDK the use
-          // stringMatch: widget.nextScreenRouteData.stringMatch, // IDK the use
-        ));
+        if (getProvider<LoggedUserProvider>(context, listen: false).userIsLogged) {
+          // User is logged in
+          return const Center(child: Text("User logged in."));
+        }
 
-        return Center(child: Text("User authenticated. This message should not be visible. Route ${widget.nextScreenRouteData} should have been accessed instead."));
+        // User has been authenticated
+        widget.onResult(true);
+
+        // This message should not be visible. Route should have been accessed instead using the widget.onResult in the AuthGuard.
+        return const Center(child: Text("User authenticated."));
       },
     );
   }

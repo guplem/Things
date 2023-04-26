@@ -13,6 +13,7 @@ import 'package:things/theme/dynamic_theme.dart';
 import 'package:things/router/app_router.gr.dart';
 import 'package:auto_route/auto_route.dart';
 
+@RoutePage()
 class HubScreen extends StatelessWidget {
   HubScreen({Key? key}) : super(key: key);
 

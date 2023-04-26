@@ -16,7 +16,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 class ScaffoldCustom extends StatefulWidget {
   final PreferredSizeWidget? appBar;
   /// Ignored if the app is running in debug mode
-  final bool showAppBarInWeb, forceLoginRedirect;
+  final bool showAppBarInWeb;
   final Widget? body, floatingActionButton;
 
   /// The scaffold will build a scrollable body if true.
@@ -38,7 +38,6 @@ class ScaffoldCustom extends StatefulWidget {
     this.floatingActionButton,
     this.exitWithoutSavingWarningPopup = false,
     this.showFloatingActionButtonIfNoScrollableContent = true,
-    this.forceLoginRedirect = true,
   }) : super(key: key);
 
   @override
@@ -54,12 +53,6 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
 
   @override
   void initState() {
-    if (widget.forceLoginRedirect) {
-      if (!Provider.of<LoggedUserProvider>(context, listen: false).userIsLogged) {
-        Debug.log('User is not logged in. Redirecting to login screen.', maxStackTraceRows: 4);
-        context.replaceRoute(AuthRoute(nextScreenRouteData: context.router.topRoute));
-      }
-    }
 
     _showFloatingActionButton = widget.showFloatingActionButtonIfNoScrollableContent && widget.floatingActionButton != null;
     _scrollController = ScrollController();
