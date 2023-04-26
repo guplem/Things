@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/l10n/wrapper.dart';
+import 'package:things/widgets/shimmer.dart';
 
 class PrioritySlider extends StatefulWidget {
   final double? initialValue;
@@ -32,18 +33,21 @@ class _PrioritySliderState extends State<PrioritySlider> {
 
   @override
   Widget build(BuildContext context) {
-    return Slider(
-      value: priority,
-      onChanged: (double value) {
-        setState(() {
-          priority = value;
-          widget.onUpdate(value);
-        });
-      },
-      label: labelOfCurrentPriority,
-      min: 0.0,
-      max: 1.0,
-      divisions: 2,
+    return ShimmerEffect(
+      enabled: widget.initialValue == null,
+      child: Slider(
+        value: priority,
+        onChanged: (double value) {
+          setState(() {
+            priority = value;
+            widget.onUpdate(value);
+          });
+        },
+        label: labelOfCurrentPriority,
+        min: 0.0,
+        max: 1.0,
+        divisions: 2,
+      ),
     );
   }
 }

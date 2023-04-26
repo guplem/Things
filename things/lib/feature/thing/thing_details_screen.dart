@@ -14,7 +14,6 @@ import 'package:things/feature/duration/duration_field.dart';
 import 'package:things/feature/priority/priority_field.dart';
 import 'package:things/utils/flutter_shortcuts.dart';
 import 'package:things/widgets/gap.dart';
-import 'package:things/widgets/shimmer.dart';
 import 'package:things/widgets/text_form_field_custom.dart';
 
 @RoutePage()
@@ -49,8 +48,6 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   void initState() {
     super.initState();
 
-    Debug.logSuccess("Initiating thing details screen. Group id: ${widget.groupId}. Thing id: ${widget.thingId ?? "null"}");
-
     // Setup controllers
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
@@ -78,7 +75,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
               durationMax = thing?.durationMax;
             });
           },
-        ).then((value) {
+        ).then((_) {
           FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
             resourceOriginal: widget.dependenciesBidirectional?.toList(),
             loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: thing!.id),
@@ -125,44 +122,42 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
           ),
         ),
       ),
-      body: ShimmerEffect(
-          enabled: thing == null,
-          child: Column(
-            children: [
-              const Gap.vertical(),
-              TextFormFieldCustom(controller: _nameController, label: localizedText(context).name),
-              const Gap.vertical(),
-              TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
-              const Gap.vertical(),
-              PriorityField(initialValue: thing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
-              const Gap.vertical(),
-              DurationField(
-                initialValueMin: thing?.durationMin,
-                initialValueMax: thing?.durationMax,
-                onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
-              ),
-              const Gap.vertical(),
-              DependenciesField(
-                fieldManages: DependencyManagement.required,
-                originalThing: thing,
-                originalDependencies: requiredDependencies ?? [],
-                onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
-              ),
-              const Gap.vertical(),
-              DependenciesField(
-                  fieldManages: DependencyManagement.dependents,
-                  originalThing: thing,
-                  originalDependencies: dependentDependencies ?? [],
-                  onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
-              const Gap.vertical(),
-              Visibility(
-                  visible: isThingValid(),
-                  child: Align(
-                    child: ElevatedButton(onPressed: () => _saveThing().then((value) => context.router.pop()), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
-                  )),
-              const Gap.vertical(),
-            ],
-          )),
+      body: Column(
+        children: [
+          const Gap.vertical(),
+          TextFormFieldCustom(controller: _nameController, label: localizedText(context).name),
+          const Gap.vertical(),
+          TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
+          const Gap.vertical(),
+          PriorityField(initialValue: thing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+          const Gap.vertical(),
+          DurationField(
+            initialValueMin: thing?.durationMin,
+            initialValueMax: thing?.durationMax,
+            onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+          ),
+          const Gap.vertical(),
+          DependenciesField(
+            fieldManages: DependencyManagement.required,
+            originalThing: thing,
+            originalDependencies: requiredDependencies,
+            onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+          ),
+          const Gap.vertical(),
+          DependenciesField(
+              fieldManages: DependencyManagement.dependents,
+              originalThing: thing,
+              originalDependencies: dependentDependencies,
+              onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
+          const Gap.vertical(),
+          Visibility(
+              visible: thing != null && isThingValid(),
+              child: Align(
+                child: ElevatedButton(onPressed: () => _saveThing().then((value) => context.router.pop()), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
+              )),
+          const Gap.vertical(),
+        ],
+      ),
     );
   }
 

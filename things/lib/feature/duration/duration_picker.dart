@@ -3,6 +3,7 @@ import 'package:things/custom_widgets/buttons/switch_button.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/widgets/gap.dart';
+import 'package:things/widgets/shimmer.dart';
 
 class DurationPicker extends StatefulWidget {
   static int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
@@ -33,49 +34,52 @@ class _DurationPickerState extends State<DurationPicker> {
   Widget build(BuildContext context) {
     //print ("Building duration configuration");
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            SwitchButton(
-                onUpdate: (value) => setNewDuration(
-                      min: DurationPicker.minDurations[0], // 0
-                      max: DurationPicker.maxDurations[0], // 5
-                    ),
-                selected: isInBetween(DurationPicker.minDurations[0], DurationPicker.maxDurations[0]),
-                child: Text("< 5 ${localizedText(context).minuteShort(5)}.")),
-            SwitchButton(
-                onUpdate: (value) => setNewDuration(
-                      min: DurationPicker.minDurations[1], // 5
-                      max: DurationPicker.maxDurations[1], // 30
-                    ),
-                selected: isInBetween(DurationPicker.minDurations[1], DurationPicker.maxDurations[1]),
-                child: Text("< 30 ${localizedText(context).minuteShort(30)}.")),
-          ],
-        ),
-        const Gap.vertical(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            SwitchButton(
-                onUpdate: (value) => setNewDuration(
-                      min: DurationPicker.minDurations[2], // 30
-                      max: DurationPicker.maxDurations[2], // 90
-                    ),
-                selected: isInBetween(DurationPicker.minDurations[2], DurationPicker.maxDurations[2]),
-                child: Text("< 1:30 ${localizedText(context).hoursShort(1.5)}.")),
-            SwitchButton(
-                onUpdate: (value) => setNewDuration(
-                      min: DurationPicker.minDurations[3], // 90
-                      max: DurationPicker.maxDurations[3], // MAX
-                    ),
-                selected: isInBetween(DurationPicker.minDurations[3], DurationPicker.maxDurations[3]),
-                child: Text("> 1:30 ${localizedText(context).minuteShort(1.5)}.")),
-          ],
-        )
-      ],
+    return ShimmerEffect(
+      enabled: widget.initialValueMin == null && widget.initialValueMax == null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              SwitchButton(
+                  onUpdate: (value) => setNewDuration(
+                        min: DurationPicker.minDurations[0], // 0
+                        max: DurationPicker.maxDurations[0], // 5
+                      ),
+                  selected: isInBetween(DurationPicker.minDurations[0], DurationPicker.maxDurations[0]),
+                  child: Text("< 5 ${localizedText(context).minuteShort(5)}.")),
+              SwitchButton(
+                  onUpdate: (value) => setNewDuration(
+                        min: DurationPicker.minDurations[1], // 5
+                        max: DurationPicker.maxDurations[1], // 30
+                      ),
+                  selected: isInBetween(DurationPicker.minDurations[1], DurationPicker.maxDurations[1]),
+                  child: Text("< 30 ${localizedText(context).minuteShort(30)}.")),
+            ],
+          ),
+          const Gap.vertical(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              SwitchButton(
+                  onUpdate: (value) => setNewDuration(
+                        min: DurationPicker.minDurations[2], // 30
+                        max: DurationPicker.maxDurations[2], // 90
+                      ),
+                  selected: isInBetween(DurationPicker.minDurations[2], DurationPicker.maxDurations[2]),
+                  child: Text("< 1:30 ${localizedText(context).hoursShort(1.5)}.")),
+              SwitchButton(
+                  onUpdate: (value) => setNewDuration(
+                        min: DurationPicker.minDurations[3], // 90
+                        max: DurationPicker.maxDurations[3], // MAX
+                      ),
+                  selected: isInBetween(DurationPicker.minDurations[3], DurationPicker.maxDurations[3]),
+                  child: Text("> 1:30 ${localizedText(context).minuteShort(1.5)}.")),
+            ],
+          )
+        ],
+      ),
     );
   }
 

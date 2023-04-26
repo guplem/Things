@@ -25,19 +25,50 @@ enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority
 
 @RoutePage()
 class RejectionScreen extends StatefulWidget {
-  final ThingFS thing;
+  final ThingFS? thing;
   final String? thingId;
   final String groupId;
 
-  const RejectionScreen({Key? key, @PathParam.inherit("id") required this.thingId, @PathParam.inherit("group") required this.groupId, required this.thing}) : super(key: key);
+  const RejectionScreen({@PathParam("id") required this.thingId, @PathParam("group") required this.groupId, this.thing, Key? key}) : super(key: key);
 
   @override
   State<RejectionScreen> createState() => _RejectionScreenState();
 }
 
 class _RejectionScreenState extends State<RejectionScreen> {
+  ThingFS? thing;
+  bool authorized = true;
+
+  @override
+  void initState() {
+    super.initState();
+
+    GroupFS.groupsOfLoggedUserFuture().then((groups) {
+      if (!groups.map((e) => e.id).contains(widget.groupId)) {
+        // User does not have access
+        setState(() => authorized = false);
+      } else {
+        // Load the thing
+        FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
+          resourceOriginal: widget.thing,
+          loadFunction: () => ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
+          onceLoaded: (thingLoaded) {
+            setState(() {
+              thing = thingLoaded!;
+              Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
+            });
+          },
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!authorized) {
+      return Center(child: Text(localizedText(context).unauthorized));
+    }
+
     return ScaffoldCustom(
       pageTitle: localizedText(context).reject,
       appBar: AppBar(
@@ -54,14 +85,17 @@ class _RejectionScreenState extends State<RejectionScreen> {
             Column(children: [
               const Gap.horizontal(),
               RejectionReasonCard(
-                  onButtonPressed: () => rejectWithReason(Reason.location), explanation: "Set a location for this Thing", title: "Wrong location", image: Image.asset("assets/images/location.png")),
+                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.location),
+                  explanation: "Set a location for this Thing",
+                  title: "Wrong location",
+                  image: Image.asset("assets/images/location.png")),
               RejectionReasonCard(
-                  onButtonPressed: () => rejectWithReason(Reason.collaborator),
+                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.collaborator),
                   explanation: "Add a member to this Thing's group",
                   title: "Somebody else is required",
                   image: Image.asset("assets/images/friends.png")),
               RejectionReasonCard(
-                  onButtonPressed: () => rejectWithReason(Reason.dependency),
+                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.dependency),
                   explanation: "Add a requirement for this Thing",
                   title: "Another Thing must be completed before",
                   image: Image.asset("assets/images/list.png")),
@@ -71,12 +105,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
             Column(children: [
               const Gap.horizontal(),
               RejectionReasonCard(
-                  onButtonPressed: () => rejectWithReason(Reason.lackOfTime),
+                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.lackOfTime),
                   explanation: "Select the available time that you have right now and set a minimum free time requirement for this Thing above it",
                   title: "Not enough time",
                   image: Image.asset("assets/images/hourglass.png")),
               RejectionReasonCard(
-                  onButtonPressed: () => rejectWithReason(Reason.schedule),
+                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.schedule),
                   explanation: "Set a schedule for this Thing (start date, repetitions, etc.)",
                   title: "Can't be done right now",
                   image: Image.asset("assets/images/schedule.png")),
@@ -86,12 +120,17 @@ class _RejectionScreenState extends State<RejectionScreen> {
             Column(children: [
               const Gap.horizontal(),
               RejectionReasonCard(
-                  onButtonPressed: () => rejectWithReason(Reason.priority),
+                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.priority),
                   explanation: "Set the priority level for this Thing",
                   title: "Not a priority",
                   image: Image.asset("assets/images/bring.png")),
               RejectionReasonCard(
-                  onButtonPressed: () => FlutterShortcuts.showSimpleAlertDialog(context, "Has this task been already completed or do you want to delete it?", actions: {"Delete":() => rejectWithReason(Reason.delete), "Mask as completed": () => rejectWithReason(Reason.completed)}),
+                  onButtonPressed: thing == null
+                      ? null
+                      : () => FlutterShortcuts.showSimpleAlertDialog(context, "Has this task been already completed or do you want to delete it?", actions: {
+                            "Delete": () => rejectWithReason(Reason.delete),
+                            "Mask as completed": () => rejectWithReason(Reason.completed),
+                          }),
                   explanation: "Mark this things as completed or delete it",
                   title: "This Thing is no longer required",
                   image: Image.asset("assets/images/delete.png")),
@@ -104,7 +143,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
               alignment: Alignment.center,
               //padding: CustomTheme.spaceHorizontal,
               child: TextButton(
-                onPressed: () => rejectWithReason(Reason.other),
+                onPressed: thing == null ? null : () => rejectWithReason(Reason.other),
                 child: const Text("Other"),
               ),
             ),
@@ -118,10 +157,14 @@ class _RejectionScreenState extends State<RejectionScreen> {
   }
 
   rejectWithReason(Reason reason) async {
+    if (thing == null) {
+      Debug.logWarning("Null thing can not be rejected. Probably the thing is still loading, but triggering this method should not be possible if so.");
+    }
+    ThingFS thingRejection = thing!;
     switch (reason) {
       case Reason.location:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        confirmRejection(reason, newThing: widget.thing);
+        confirmRejection(reason, newThing: thingRejection);
         break;
       case Reason.collaborator:
         showDialog(
@@ -129,7 +172,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
             builder: (BuildContext context) {
               return AlertDialog(
                 content: FutureBuilder<List<UserFS>>(
-                    future: UserFS.membersOfGroupFuture(groupId: widget.thing.groupId),
+                    future: UserFS.membersOfGroupFuture(groupId: thingRejection.groupId),
                     builder: (context, snapshotUsers) {
                       if (snapshotUsers.data == null && snapshotUsers.connectionState != ConnectionState.done) {
                         return const Center(child: LoadingSpinnerIndicator(text: "Loading group members"));
@@ -138,9 +181,9 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         excludedFromSearch: [Provider.of<LoggedUserProvider>(context, listen: false).user.id ?? ""],
                         alreadySelectedUsers: snapshotUsers.data ?? [],
                         onSave: (finalSelectedUsers) {
-                          GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
+                          GroupFS.updateMembers(groupId: thingRejection.groupId, newMembers: finalSelectedUsers);
                           context.router.pop();
-                          confirmRejection(reason, newThing: widget.thing);
+                          confirmRejection(reason, newThing: thingRejection);
                         },
                       );
                     }),
@@ -153,32 +196,32 @@ class _RejectionScreenState extends State<RejectionScreen> {
             builder: (BuildContext context) {
               return AlertDialog(
                 content: FutureBuilder<List<DependencyFS>>(
-                    future: DependencyFS.dependenciesOfThingFuture(thingId: widget.thing.id),
+                    future: DependencyFS.dependenciesOfThingFuture(thingId: thingRejection.id),
                     builder: (context, snapshotDependencies) {
                       List<DependencyFS> allDependencies = snapshotDependencies.data ?? [];
                       if (snapshotDependencies.data == null && snapshotDependencies.connectionState != ConnectionState.done) {
                         return const Text("Loading dependencies by rejection system...");
                       }
-                      List<DependencyFS> requiredDependencies = (allDependencies).where((element) => element.requiredId != widget.thing.id).toList();
+                      List<DependencyFS> requiredDependencies = (allDependencies).where((element) => element.requiredId != thingRejection.id).toList();
                       Debug.logDev("requiredDependencies = ${requiredDependencies.toString()}");
                       return FutureBuilder<List<ThingFS>>(
                           future: ThingFS.thingsFuture(
                             thingsIDs: requiredDependencies.map((dep) => dep.requiredId).toList(),
-                            groupId: widget.thing.groupId,
+                            groupId: thingRejection.groupId,
                           ),
                           builder: (context, snapshotThings) {
                             if (snapshotThings.connectionState != ConnectionState.done && !snapshotThings.hasData) {
                               return const Text("Loading things in dependencies... ");
                             }
                             return ThingsSelector(
-                              excludedFromSearch: [widget.thing.id!],
+                              excludedFromSearch: [thingRejection.id!],
                               alreadySelectedThings: snapshotThings.data ?? [],
                               onSave: (finalSelectedThings) {
-                                // GroupFS.updateMembers(groupId: widget.thing.groupId, newMembers: finalSelectedUsers);
+                                // GroupFS.updateMembers(groupId: widget.thingRejection.groupId, newMembers: finalSelectedUsers);
                                 List<DependencyFS> finalSelectedDependencies = finalSelectedThings.map((e) {
                                   return DependencyFS(
-                                    dependentId: widget.thing.id!,
-                                    dependentGroupId: widget.thing.groupId,
+                                    dependentId: thingRejection.id!,
+                                    dependentGroupId: thingRejection.groupId,
                                     requiredId: e.id!,
                                     requiredGroupId: e.groupId,
                                   );
@@ -186,7 +229,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                 DependencyFS.deleteMany(dependencies: requiredDependencies, context: context);
                                 DependencyFS.saveMany(dependencies: finalSelectedDependencies, context: context);
                                 context.router.pop();
-                                confirmRejection(reason, newThing: widget.thing);
+                                confirmRejection(reason, newThing: thingRejection);
                               },
                             );
                           });
@@ -218,8 +261,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     thingDuration = (thingDuration + 1).clamp(0, DurationPicker.maxDurations.length - 1);
                     UserFS.setLoggedUserDuration(newSessionDuration: newMax, context: context);
                     ThingFS newThing = (await ThingFS.save(
-                        thing: widget.thing
-                            .copyWith(durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]), durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration])),
+                        thing: thingRejection.copyWith(
+                            durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]), durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration])),
                         context: context));
                     confirmRejection(reason, newThing: newThing);
                   },
@@ -229,7 +272,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         break;
       case Reason.schedule:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        confirmRejection(reason, newThing: widget.thing);
+        confirmRejection(reason, newThing: thingRejection);
         break;
       case Reason.priority:
         showDialog(
@@ -237,9 +280,9 @@ class _RejectionScreenState extends State<RejectionScreen> {
             builder: (BuildContext context) {
               return AlertDialog(
                 content: PrioritySelector(
-                  initialValue: widget.thing.priority,
+                  initialValue: thingRejection.priority,
                   onSave: (value) async {
-                    ThingFS newThing = (await ThingFS.save(thing: widget.thing.copyWith(priority: value), context: context));
+                    ThingFS newThing = (await ThingFS.save(thing: thingRejection.copyWith(priority: value), context: context));
                     confirmRejection(reason, newThing: newThing);
                     if (mounted) context.router.pop();
                   },
@@ -248,26 +291,26 @@ class _RejectionScreenState extends State<RejectionScreen> {
             });
         break;
       case Reason.delete:
-        FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${widget.thing.name}"?', actions: {
+        FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${thingRejection.name}"?', actions: {
           "Cancel": null,
           "Ok": () {
-            ThingFS.delete(context, thing: widget.thing, forceDeletedTo: true);
-            confirmRejection(reason, newThing: widget.thing);
+            ThingFS.delete(context, thing: thingRejection, forceDeletedTo: true);
+            confirmRejection(reason, newThing: thingRejection);
           }
         });
         break;
       case Reason.completed:
-        ThingFS.completed(context, thing: widget.thing, forceCompletedTo: true).then((completedThing) {
+        ThingFS.completed(context, thing: thingRejection, forceCompletedTo: true).then((completedThing) {
           return confirmRejection(reason, newThing: completedThing);
         });
         break;
       case Reason.other:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        confirmRejection(reason, newThing: widget.thing);
+        confirmRejection(reason, newThing: thingRejection);
         break;
       default:
         Debug.logError("Unknown reason to reject a Thing: $reason");
-        confirmRejection(reason, newThing: widget.thing);
+        confirmRejection(reason, newThing: thingRejection);
         break;
     }
   }
