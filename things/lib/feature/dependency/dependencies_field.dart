@@ -6,19 +6,20 @@ import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/extensions/string.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/feature/thing/things_selector.dart';
+import 'package:things/widgets/shimmer.dart';
 import 'package:things/widgets/title_of_card.dart';
 
 class DependenciesField extends StatelessWidget {
   const DependenciesField({required this.originalDependencies, required this.fieldManages, required this.originalThing, required this.onUpdate, Key? key}) : super(key: key);
 
   final Function(List<DependencyFS> finalSelectedUsers) onUpdate;
-  final List<DependencyFS> originalDependencies;
+  final List<DependencyFS>? originalDependencies;
   final ThingFS? originalThing;
   final DependencyManagement fieldManages;
 
   @override
   Widget build(BuildContext context) {
-    final List<DependencyFS> finalSelectedDependencies = originalDependencies.where((element) {
+    final List<DependencyFS> finalSelectedDependencies = originalDependencies?.where((element) {
       // If the Widget is set up to manage things that require this thing, then we only need those dependencies where the thing is the dependent thing
       if (fieldManages == DependencyManagement.required) {
         return element.dependentId == originalThing?.id;
@@ -26,7 +27,7 @@ class DependenciesField extends StatelessWidget {
       } else {
         return element.requiredId == originalThing?.id;
       }
-    }).toList();
+    }).toList() ?? [];
 
     return Card(
       elevation: 0,
@@ -75,7 +76,8 @@ class DependenciesField extends StatelessWidget {
                       icon: const Icon(Icons.add_rounded),
                     )
                   ]),
-                  ...finalSelectedDependencies.map((dependency) {
+                  if (originalDependencies == null) ShimmerEffect.lines(enabled: true, lines: 3,),
+                  ...finalSelectedDependencies.map((DependencyFS dependency) {
                     return DependencyThingCard(
                       dependency: dependency,
                       thingDisplayingDependency: originalThing,

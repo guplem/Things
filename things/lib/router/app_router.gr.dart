@@ -47,14 +47,18 @@ abstract class $AppRouter extends _i8.RootStackRouter {
     },
     RejectionRoute.name: (routeData) {
       final pathParams = routeData.inheritedPathParams;
-      final args = routeData.argsAs<RejectionRouteArgs>();
+      final args = routeData.argsAs<RejectionRouteArgs>(
+          orElse: () => RejectionRouteArgs(
+                thingId: pathParams.optString('id'),
+                groupId: pathParams.getString('group'),
+              ));
       return _i8.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i3.RejectionScreen(
-          key: args.key,
-          thingId: pathParams.optString('id'),
-          groupId: pathParams.getString('group'),
+          thingId: args.thingId,
+          groupId: args.groupId,
           thing: args.thing,
+          key: args.key,
         ),
       );
     },
@@ -168,15 +172,23 @@ class GroupSelectorRoute extends _i8.PageRouteInfo<void> {
 /// [_i3.RejectionScreen]
 class RejectionRoute extends _i8.PageRouteInfo<RejectionRouteArgs> {
   RejectionRoute({
+    required String? thingId,
+    required String groupId,
+    _i12.ThingFS? thing,
     _i11.Key? key,
-    required _i12.ThingFS thing,
     List<_i8.PageRouteInfo>? children,
   }) : super(
           RejectionRoute.name,
           args: RejectionRouteArgs(
-            key: key,
+            thingId: thingId,
+            groupId: groupId,
             thing: thing,
+            key: key,
           ),
+          rawPathParams: {
+            'id': thingId,
+            'group': groupId,
+          },
           initialChildren: children,
         );
 
@@ -188,17 +200,23 @@ class RejectionRoute extends _i8.PageRouteInfo<RejectionRouteArgs> {
 
 class RejectionRouteArgs {
   const RejectionRouteArgs({
+    required this.thingId,
+    required this.groupId,
+    this.thing,
     this.key,
-    required this.thing,
   });
+
+  final String? thingId;
+
+  final String groupId;
+
+  final _i12.ThingFS? thing;
 
   final _i11.Key? key;
 
-  final _i12.ThingFS thing;
-
   @override
   String toString() {
-    return 'RejectionRouteArgs{key: $key, thing: $thing}';
+    return 'RejectionRouteArgs{thingId: $thingId, groupId: $groupId, thing: $thing, key: $key}';
   }
 }
 

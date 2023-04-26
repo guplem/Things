@@ -5,7 +5,7 @@ import 'package:things/theme/theme.dart';
 class RejectionReasonCard extends StatelessWidget {
   final Image image;
   final String explanation, title;
-  final VoidCallback onButtonPressed;
+  final VoidCallback? onButtonPressed;
 
   const RejectionReasonCard({
     Key? key,
@@ -29,7 +29,8 @@ class RejectionReasonCard extends StatelessWidget {
         // Padding around the card ListTile
         title: Text(title),
         subtitle: explanation.isNullOrEmpty ? null : Text(explanation),
-        onTap: () => onButtonPressed(),
+        enabled: onButtonPressed != null,
+        onTap: () => onButtonPressed!(),
         leading: Image(image: image.image),
       ),
     );

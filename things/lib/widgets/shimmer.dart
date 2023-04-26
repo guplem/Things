@@ -30,7 +30,7 @@ class ShimmerEffect extends StatelessWidget {
       {Key? key,
       required bool enabled,
       required int lines,
-      required Widget child,
+      Widget child = const SizedBox.shrink(),
       double linesHeight = ThemeCustom.spaceVertical * 1.5,
       bool animateTransitionToChild = true,
       Alignment? shimmerAlignment = Alignment.topLeft}) {
