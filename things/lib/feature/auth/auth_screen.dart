@@ -1,21 +1,25 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterfire_ui/auth.dart';
 import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
+import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/l10n/wrapper.dart';
+import 'package:things/router/app_router.gr.dart';
 import 'package:things/theme/theme.dart';
+import 'package:things/utils/debug.dart';
 import 'package:things/utils/provider.dart';
 import 'package:things/widgets/loading_spinner_indicator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class AuthScreen extends StatefulWidget {
-  final void Function(bool didLogin) onResult;
+  final void Function(bool didLogin)? onResult;
 
-  const AuthScreen({Key? key, required this.onResult}) : super(key: key);
+  const AuthScreen({Key? key, this.onResult}) : super(key: key);
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -117,21 +121,32 @@ class _AuthScreenState extends State<AuthScreen> {
           );
         }
 
-        if (getProvider<LoggedUserProvider>(context, listen: false).userIsLogged) {
-          // User is logged in
-          return const Center(child: Text("User logged in."));
-        }
-
-        // User has been authenticated
-        widget.onResult(true);
-
-        // This message should not be visible (for long). Route should have be accessed immediately using the widget.onResult in the AuthGuard.
-        return ScaffoldCustom(
-          body: Center(
-              child: LoadingSpinnerIndicatorFullscreen(
-            text: localizedText(context).loginSuccessful,
-          )),
-          pageTitle: localizedText(context).loginSuccessful,
+        return StreamBuilder<DocumentSnapshot<UserFS>>(
+          stream: UserFS.loggedUserStream(),
+          builder: (context, AsyncSnapshot<DocumentSnapshot<UserFS>> snapshot) {
+            if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData && snapshot.data!.exists) {
+              UserFS? loggedUser = snapshot.data!.data();
+              // Post frame callback
+              WidgetsBinding.instance!.addPostFrameCallback((_) {
+                getProvider<LoggedUserProvider>(context, listen: false).setAndNotifyIfUpdated(loggedUser);
+              });
+            }
+            if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) {
+              if (widget.onResult != null) {
+                widget.onResult!(true);
+              } else {
+                // Just in case, but shouldn't be necessary
+                context.router.replace(HubRoute());
+              }
+            }
+            // This message should not be visible (for long). Route should have be accessed immediately using the widget.onResult in the AuthGuard.
+            return ScaffoldCustom(
+              contentFillFullWidth: true,
+              body: LoadingSpinnerIndicatorFullscreen(text: localizedText(context).loginSuccessful),
+              // body: ElevatedButton(child: Text("logged user id"), onPressed: () => Debug.log("USER ID: ${FirebaseAuth.instance.currentUser!.uid}")),
+              pageTitle: localizedText(context).loginSuccessful,
+            );
+          },
         );
       },
     );

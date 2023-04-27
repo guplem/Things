@@ -83,7 +83,7 @@ class UserFS with _$UserFS {
 
   static Stream<DocumentSnapshot<UserFS>> loggedUserStream() => _loggedUserDocReference().stream();
 
-  static Future<DocumentSnapshot> loggedUserFuture() async => await _loggedUserDocReference().future();
+  static Future<DocumentSnapshot<UserFS>> loggedUserFuture() async => await _loggedUserDocReference().future();
 
   static Future<List<UserFS>> usersFuture({required List<String> userIDs}) async {
     //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE: getStreamThings
