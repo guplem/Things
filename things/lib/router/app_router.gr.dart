@@ -102,7 +102,8 @@ abstract class $AppRouter extends _i9.RootStackRouter {
       );
     },
     AuthRoute.name: (routeData) {
-      final args = routeData.argsAs<AuthRouteArgs>();
+      final args =
+          routeData.argsAs<AuthRouteArgs>(orElse: () => const AuthRouteArgs());
       return _i9.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i8.AuthScreen(
@@ -348,7 +349,7 @@ class TrashRoute extends _i9.PageRouteInfo<void> {
 class AuthRoute extends _i9.PageRouteInfo<AuthRouteArgs> {
   AuthRoute({
     _i12.Key? key,
-    required void Function(bool) onResult,
+    void Function(bool)? onResult,
     List<_i9.PageRouteInfo>? children,
   }) : super(
           AuthRoute.name,
@@ -368,12 +369,12 @@ class AuthRoute extends _i9.PageRouteInfo<AuthRouteArgs> {
 class AuthRouteArgs {
   const AuthRouteArgs({
     this.key,
-    required this.onResult,
+    this.onResult,
   });
 
   final _i12.Key? key;
 
-  final void Function(bool) onResult;
+  final void Function(bool)? onResult;
 
   @override
   String toString() {
