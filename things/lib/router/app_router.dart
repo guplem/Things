@@ -53,14 +53,17 @@ class AuthGuard extends AutoRouteGuard {
 
     if (userIsLogged) {
       // if user is authenticated we continue
-      Debug.logDev("Navigating to next route");
       resolver.next(true);
       // Important: resolver.next() should only be called once.
     } else {
       // we redirect the user to our login page
-      Debug.logDev("Navigating to AuthRoute");
+      Debug.log("Authentication is required. Navigating to AuthRoute");
       router.push(AuthRoute(onResult: (didLogin) {
-        Debug.logDev("Authentication was successful? $didLogin");
+        if (didLogin) {
+          Debug.logSuccess("Authentication successful");
+        } else {
+          Debug.log("Authentication unsuccessful", messageColor: ColorsConsole.yellow);
+        }
         resolver.next(didLogin);
       }));
     }

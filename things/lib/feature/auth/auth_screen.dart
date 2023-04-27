@@ -27,6 +27,7 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   late TapGestureRecognizer _tapTaCRecognizer;
+  bool didLoginFunctionCalled = false;
 
   @override
   void initState() {
@@ -127,13 +128,20 @@ class _AuthScreenState extends State<AuthScreen> {
             if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData && snapshot.data!.exists) {
               UserFS? loggedUser = snapshot.data!.data();
               // Post frame callback
-              WidgetsBinding.instance!.addPostFrameCallback((_) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
                 getProvider<LoggedUserProvider>(context, listen: false).setAndNotifyIfUpdated(loggedUser);
               });
             }
             if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) {
               if (widget.onResult != null) {
-                widget.onResult!(true);
+                if (!didLoginFunctionCalled) {
+                  widget.onResult!(true);
+                }
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  setState(() {
+                    didLoginFunctionCalled = true;
+                  });
+                });
               } else {
                 // Just in case, but shouldn't be necessary
                 context.router.replace(HubRoute());
@@ -143,7 +151,6 @@ class _AuthScreenState extends State<AuthScreen> {
             return ScaffoldCustom(
               contentFillFullWidth: true,
               body: LoadingSpinnerIndicatorFullscreen(text: localizedText(context).loginSuccessful),
-              // body: ElevatedButton(child: Text("logged user id"), onPressed: () => Debug.log("USER ID: ${FirebaseAuth.instance.currentUser!.uid}")),
               pageTitle: localizedText(context).loginSuccessful,
             );
           },
