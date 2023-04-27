@@ -8,11 +8,11 @@ import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/utils/provider.dart';
+import 'package:things/widgets/loading_spinner_indicator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class AuthScreen extends StatefulWidget {
-
   final void Function(bool didLogin) onResult;
 
   const AuthScreen({Key? key, required this.onResult}) : super(key: key);
@@ -125,8 +125,14 @@ class _AuthScreenState extends State<AuthScreen> {
         // User has been authenticated
         widget.onResult(true);
 
-        // This message should not be visible. Route should have been accessed instead using the widget.onResult in the AuthGuard.
-        return const Center(child: Text("User authenticated."));
+        // This message should not be visible (for long). Route should have be accessed immediately using the widget.onResult in the AuthGuard.
+        return ScaffoldCustom(
+          body: Center(
+              child: LoadingSpinnerIndicatorFullscreen(
+            text: localizedText(context).loginSuccessful,
+          )),
+          pageTitle: localizedText(context).loginSuccessful,
+        );
       },
     );
   }
