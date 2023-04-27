@@ -134,13 +134,13 @@ class _AuthScreenState extends State<AuthScreen> {
             }
             if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) {
               if (widget.onResult != null) {
-                if (!didLoginFunctionCalled) {
-                  widget.onResult!(true);
-                }
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  setState(() {
-                    didLoginFunctionCalled = true;
-                  });
+                  if (!didLoginFunctionCalled) {
+                    widget.onResult!(true);
+                    setState(() {
+                      didLoginFunctionCalled = true;
+                    });
+                  }
                 });
               } else {
                 // Just in case, but shouldn't be necessary
