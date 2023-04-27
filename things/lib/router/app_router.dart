@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
+import 'package:things/utils/debug.dart';
 import 'package:things/utils/provider.dart';
 import 'app_router.gr.dart';
 
@@ -28,6 +29,7 @@ class AppRouter extends $AppRouter {
           ],
         ),
         AutoRoute(page: SettingsRoute.page, path: "/settings", guards: [AuthGuard()]),
+        AutoRoute(page: AuthRoute.page, path: "/auth"), // It is required to have the route listed here in order to be usable by guards (like AuthGuard)
         AutoRoute(page: TrashRoute.page, path: "/trash", guards: [AuthGuard()]),
         // AutoRoute(page: HubRoute.page, path: '*'), // https://github.com/Milad-Akarie/auto_route_library#wildcards
       ];
@@ -37,16 +39,30 @@ class AuthGuard extends AutoRouteGuard {
 
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
+    // How to get the context in the guard https://stackoverflow.com/a/71532150/7927429:
+    // final context = router.navigatorKey.currentContext;
+
     // the navigation is paused until resolver.next() is called with either true to resume/continue navigation or false to abort navigation
 
-    if (LoggedUserProvider.instance.userIsLogged) { 
+    bool userIsLogged = false;
+    try {
+      userIsLogged = LoggedUserProvider.instance.userIsLogged;
+    } catch (e) {
+      Debug.logWarning("AuthGuard: userIsLogged error: ${e.toString()}\nIt might be expected if the app is starting for the first time.\n");
+    }
+
+    if (userIsLogged) {
       // if user is authenticated we continue
+      Debug.logDev("Navigating to next route");
       resolver.next(true);
       // Important: resolver.next() should only be called once.
     } else {
       // we redirect the user to our login page
-      router.push(AuthRoute( onResult:(didLogin)=> resolver.next(didLogin) ));
+      Debug.logDev("Navigating to AuthRoute");
+      router.push(AuthRoute(onResult: (didLogin) {
+        Debug.logDev("Authentication was successful? $didLogin");
+        resolver.next(didLogin);
+      }));
     }
-
   }
 }

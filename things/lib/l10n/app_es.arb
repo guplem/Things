@@ -86,5 +86,6 @@
   "restore": "Restaurar",
   "delete": "Eliminar",
   "tools": "Herramientas",
-  "unauthorized": "¡Vaya! No tienes permiso para interactuar con este recurso. Por favor, ponte en contacto con los administradores o intenta iniciar sesión con una cuenta diferente."
+  "unauthorized": "¡Vaya! No tienes permiso para interactuar con este recurso. Por favor, ponte en contacto con los administradores o intenta iniciar sesión con una cuenta diferente.",
+  "loginSuccessful": "Inicio de sesión con exitoso"
 }
