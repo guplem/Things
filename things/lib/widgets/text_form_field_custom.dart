@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/theme/theme.dart';
+import 'package:things/utils/debug.dart';
 
 class TextFormFieldCustom extends StatefulWidget {
   const TextFormFieldCustom({Key? key, required this.controller, required this.label}) : super(key: key);
@@ -14,10 +15,14 @@ class TextFormFieldCustom extends StatefulWidget {
 class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
   double topPadding = 0;
   double maxTopPadding = 18;
+  bool isFocused = false;
 
   @override
   void initState() {
     topPadding = widget.controller.text.isNotEmpty ? maxTopPadding : 0;
+    widget.controller.addListener(() {
+      updatePadding();
+    });
     super.initState();
   }
 
@@ -38,9 +43,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
                 duration: kThemeAnimationDuration,
                 padding: EdgeInsets.only(top: topPadding),
                 child: Focus(
-                  onFocusChange: (newFocus) => setState(() {
-                    topPadding = newFocus || widget.controller.text.isNotEmpty ? maxTopPadding : 0;
-                  }),
+                  onFocusChange: (newFocus) => updatePadding(isNowFocused: newFocus),
                   child: TextFormField(
                     // focusNode: _focus,
                     controller: widget.controller,
@@ -62,5 +65,16 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
         ],
       ),
     );
+  }
+
+  void updatePadding({bool? isNowFocused}) {
+    bool newFocus = isNowFocused??isFocused;
+    double newPadding = (newFocus || widget.controller.text.isNotEmpty) ? maxTopPadding : 0;
+    if (newPadding != topPadding || isNowFocused != isFocused) {
+      setState(() {
+        topPadding = newPadding;
+        isFocused = newFocus;
+      });
+    }
   }
 }
