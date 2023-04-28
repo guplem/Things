@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
+import 'package:things/theme/dynamic_theme.dart';
 import 'package:things/theme/theme.dart';
 
 class SwitchButton extends StatefulWidget {
@@ -41,7 +42,7 @@ class _SwitchButtonState extends State<SwitchButton> {
         child: widget.child,
       );
     }
-    return Provider.of<LoggedUserProvider>(context, listen: true).user.materialVersion < 3 ? OutlinedButton(onPressed: switchState, child: widget.child) : ElevatedButton(onPressed: switchState, child: widget.child);
+    return DynamicTheme.instance.lastMaterialVersion < 3 ? OutlinedButton(onPressed: switchState, child: widget.child) : ElevatedButton(onPressed: switchState, child: widget.child);
   }
 
   switchState() {

@@ -55,7 +55,7 @@ dependencies:
   intl: any
   flutter_localizations:
     sdk: flutter
-  auto_route: ^6.3.0
+  auto_route: ^6.4.0
 
 dev_dependencies:
   flutter_test:
