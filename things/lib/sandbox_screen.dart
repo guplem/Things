@@ -1,10 +1,12 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:things/custom_widgets/cards/card.dart';
 import 'package:things/custom_widgets/scaffold.dart';
 import 'package:things/feature/duration/duration_field.dart';
+import 'package:things/router/app_router.gr.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/widgets/gap.dart';
-import 'package:things/widgets/text_form_field_custom.dart';
+import 'package:things/widgets/shimmer.dart';
 
 /// A screen to test stuff. Should be protected by the guard/middleware DebugGuard so it is not accessible in production.
 @RoutePage()
@@ -28,17 +30,30 @@ class _SandboxScreenState extends State<SandboxScreen> {
   Widget build(BuildContext context) {
     return ScaffoldCustom(
       pageTitle: "Sandbox",
+      appBar: AppBar(
+        title: const Text("Sandbox"),
+        actions: [
+          IconButton(
+            onPressed: () => context.router.push(const Material3DemoRoute()),
+            icon: const Icon(Icons.tips_and_updates_rounded),
+          ),
+        ],
+      ),
       body: Column(
         children: [
+          CardCustom(child: ShimmerEffect(enabled: true, child: Container(height: 150, width: 250, color: Colors.black))),
+          const Gap.vertical(),
+          ShimmerEffect.lines(enabled: true, lines: 5),
+          const Gap.vertical(),
           DurationField(
             initialValueMin: null,
             initialValueMax: null,
-            onUpdate: ((newValueMin, newValueMax) {} ),
+            onUpdate: ((newValueMin, newValueMax) {}),
           ),
           const Gap.vertical(),
-          ElevatedButton(onPressed: () => setState(() => textEditingController.text = "HELLO"), child: const Text("Add text")),
+          FilledButton(onPressed: () => setState(() => textEditingController.text = "HELLO"), child: const Text("Add text")),
           const Gap.vertical(),
-          ElevatedButton(onPressed: () => setState(() => textEditingController.text = ""), child: const Text("Remove text")),
+          FilledButton(onPressed: () => setState(() => textEditingController.text = ""), child: const Text("Remove text")),
         ],
       ),
     );

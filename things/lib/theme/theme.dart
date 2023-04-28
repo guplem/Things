@@ -33,14 +33,26 @@ class ThemeCustom {
 
   // THEME SETTINGS
   static ThemeData get defaultTheme => getTheme(color: defaultSeedColor, useLightMode: defaultUseLightMode, materialVersion: defaultMaterialVersion);
+
   static Color get defaultSeedColor => DynamicTheme.colorOptions[9]; // Teal
-  static bool get defaultUseLightMode => false;
+  static bool get defaultUseLightMode => true;
+
   static int get defaultMaterialVersion => 3;
 
   static ThemeData getTheme({required Color color, int materialVersion = 3, required bool useLightMode}) {
+    ColorScheme colorScheme = ColorScheme.fromSeed(
+      seedColor: color,
+    );
+
+    // Color modifications
+    colorScheme = colorScheme.copyWith(
+      surface: colorScheme.surfaceVariant.withOpacity(0.3),
+      onSurface: colorScheme.onSurfaceVariant,
+    );
+
     return ThemeData(
       typography: Typography.material2021(),
-      colorSchemeSeed: color,
+      colorScheme: colorScheme,
       useMaterial3: materialVersion == 3,
       brightness: useLightMode ? Brightness.light : Brightness.dark,
     );
@@ -220,5 +232,4 @@ class ThemeCustom {
 //     shadeValue(color.green, factor),
 //     shadeValue(color.blue, factor),
 //     1);
-
 }

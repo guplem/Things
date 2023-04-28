@@ -7,9 +7,7 @@ import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/router/app_router.gr.dart';
 import 'package:things/theme/theme.dart';
-import 'package:things/theme/component_screen.dart';
 import 'package:things/theme/dynamic_theme.dart';
-import 'package:auto_route/annotations.dart';
 
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
@@ -114,17 +112,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 }),
           ),
         ]),
-        Padding(
-          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
-          child: ElevatedButton(
-            child: const Text("Visual demo"),
-            onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) {
-                return const ComponentScreen(showNavBottomBar: true);
-              }));
-            },
-          ),
-        ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(

@@ -5,6 +5,7 @@ import 'package:things/widgets/gap.dart';
 class TitleOfCard extends StatelessWidget {
   final String title;
 
+  // TODO: require color or set the default color. Normalize card and title colors
   const TitleOfCard({required this.title, Key? key}) : super(key: key);
 
   @override
