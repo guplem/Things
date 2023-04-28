@@ -42,15 +42,10 @@ class _SwitchButtonState extends State<SwitchButton> {
         child: widget.child,
       );
     }
-    return DynamicTheme.instance.lastMaterialVersion < 3
-        ? OutlinedButton(
-            onPressed: widget.onUpdate == null ? null : switchState,
-            child: widget.child,
-          )
-        : ElevatedButton(
-            onPressed: widget.onUpdate == null ? null : switchState,
-            child: widget.child,
-          );
+    return OutlinedButton(
+      onPressed: widget.onUpdate == null ? null : switchState,
+      child: widget.child,
+    );
   }
 
   switchState() {
