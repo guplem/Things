@@ -5,6 +5,8 @@ import 'package:shimmer/shimmer.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/widgets/gap.dart';
 
+// Also known as Known as "Skeleton Loader" https://m3.material.io/styles/motion/transitions/transition-patterns#f7ff608a-087d-4a4e-9e83-f1af69184487
+// But not much information exists about them: https://www.google.com/search?q=%22skeleton%22+site%3Am3.material.io
 class ShimmerEffect extends StatelessWidget {
   final bool enabled;
   final Widget child;
@@ -15,15 +17,7 @@ class ShimmerEffect extends StatelessWidget {
 
   BorderRadius get shimmerRadius => fullyRounded ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard;
 
-  const ShimmerEffect(
-      {Key? key,
-      required this.enabled,
-      required this.child,
-      this.fill = false,
-      this.animateTransitionToChild = true,
-      this.shimmerWidget,
-      this.fullyRounded = false,
-      this.alignment})
+  const ShimmerEffect({Key? key, required this.enabled, required this.child, this.fill = false, this.animateTransitionToChild = true, this.shimmerWidget, this.fullyRounded = false, this.alignment})
       : super(key: key);
 
   factory ShimmerEffect.lines(
@@ -60,8 +54,7 @@ class ShimmerEffect extends StatelessWidget {
     );
   }
 
-  factory ShimmerEffect.filledChild(
-      {Key? key, required bool enabled, bool animateTransitionToChild = true, Widget? widgetToShimmer, bool fullyRounded = false, Alignment? shimmerAlignment}) {
+  factory ShimmerEffect.filledChild({Key? key, required bool enabled, bool animateTransitionToChild = true, Widget? widgetToShimmer, bool fullyRounded = false, Alignment? shimmerAlignment}) {
     return ShimmerEffect(
       enabled: enabled,
       animateTransitionToChild: animateTransitionToChild,
@@ -72,6 +65,12 @@ class ShimmerEffect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color baseColor = ThemeCustom.colorScheme(context).surfaceVariant;
+    final Color highlightColor = ThemeCustom.colorScheme(context).surfaceVariant.withOpacity(0.6);
+    // Unassigned size is used for transition between colors: 1-baseColorSize-highlightColorSize
+    const double baseColorSize = 0.8;
+    const double highlightColorSize = 0.1;
+
     return FadeIn(
       duration: kThemeAnimationDuration,
       child: AnimatedSwitcher(
@@ -87,9 +86,18 @@ class ShimmerEffect extends StatelessWidget {
         duration: animateTransitionToChild ? kThemeAnimationDuration * 2 : Duration.zero,
         child: !enabled
             ? child
-            : Shimmer.fromColors(
-                baseColor: ThemeCustom.colorScheme(context).surfaceVariant,
-                highlightColor: ThemeCustom.colorScheme(context).surfaceVariant.withOpacity(0.35),
+            : Shimmer(
+                gradient: LinearGradient(
+                  tileMode: TileMode.clamp,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [baseColor, baseColor, highlightColor, highlightColor, baseColor, baseColor],
+                  stops: const <double>[0.0, baseColorSize / 2, 0.5-highlightColorSize/2, 0.5+highlightColorSize/2, 1 - baseColorSize / 2, 1.0],
+                ),
+                // baseColor: ThemeCustom.colorScheme(context).onSurface,
+                // highlightColor: ThemeCustom.colorScheme(context).onSurface.withOpacity(0.35),
+                // direction: ShimmerDirection.ltr,
+                period: kThemeAnimationDuration * 10,
                 child: Container(
                   child: shimmerWidget ??
                       ClipRRect(

@@ -16,7 +16,7 @@ class MembersOfGroupField extends StatelessWidget {
     return Card(
       elevation: 0,
       clipBehavior: Clip.antiAlias,
-      color: ThemeCustom.colorScheme(context).surfaceVariant,
+      color: ThemeCustom.colorScheme(context).surface,
       child: Padding(
         padding: ThemeCustom.paddingInnerCard,
         child: Column(

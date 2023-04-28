@@ -7,7 +7,7 @@ import 'package:things/theme/theme.dart';
 class SwitchButton extends StatefulWidget {
   final bool selected;
   final Widget child;
-  final Function(bool) onUpdate;
+  final Function(bool)? onUpdate;
 
   const SwitchButton({Key? key, required this.selected, required this.child, required this.onUpdate}) : super(key: key);
 
@@ -30,7 +30,7 @@ class _SwitchButtonState extends State<SwitchButton> {
     if (widget.selected) {
       // TODO: This style of button should be kept and standaried in the "poy" widgets. The widget must be named "FilledButton"
       return ElevatedButton(
-        onPressed: switchState,
+        onPressed: widget.onUpdate == null ? null : switchState,
         style: ElevatedButton.styleFrom(
           // Foreground color
           // ignore: deprecated_member_use
@@ -42,7 +42,15 @@ class _SwitchButtonState extends State<SwitchButton> {
         child: widget.child,
       );
     }
-    return DynamicTheme.instance.lastMaterialVersion < 3 ? OutlinedButton(onPressed: switchState, child: widget.child) : ElevatedButton(onPressed: switchState, child: widget.child);
+    return DynamicTheme.instance.lastMaterialVersion < 3
+        ? OutlinedButton(
+            onPressed: widget.onUpdate == null ? null : switchState,
+            child: widget.child,
+          )
+        : ElevatedButton(
+            onPressed: widget.onUpdate == null ? null : switchState,
+            child: widget.child,
+          );
   }
 
   switchState() {
@@ -52,7 +60,7 @@ class _SwitchButtonState extends State<SwitchButton> {
   setButtonState(bool bool) {
     setState(() {
       selected = bool;
-      widget.onUpdate(bool);
+      if (widget.onUpdate != null) widget.onUpdate!(bool);
     });
   }
 }

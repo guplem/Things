@@ -23,6 +23,8 @@ class DurationPicker extends StatefulWidget {
 class _DurationPickerState extends State<DurationPicker> {
   late Duration stateMinDur, stateMaxDur;
 
+  bool get validInitialValues => widget.initialValueMin != null && widget.initialValueMax != null;
+
   @override
   void initState() {
     stateMinDur = widget.initialValueMin ?? /* Placeholder */ const Duration();
@@ -35,7 +37,8 @@ class _DurationPickerState extends State<DurationPicker> {
     //print ("Building duration configuration");
 
     return ShimmerEffect(
-      enabled: widget.initialValueMin == null && widget.initialValueMax == null,
+      enabled: false,//!validInitialValues, // TODO: CHeck why the shimmer effect appears to be so light
+      fill: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -43,18 +46,18 @@ class _DurationPickerState extends State<DurationPicker> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               SwitchButton(
-                  onUpdate: (value) => setNewDuration(
+                  onUpdate: !validInitialValues? null : (value) => setNewDuration(
                         min: DurationPicker.minDurations[0], // 0
                         max: DurationPicker.maxDurations[0], // 5
                       ),
-                  selected: isInBetween(DurationPicker.minDurations[0], DurationPicker.maxDurations[0]),
+                  selected: validInitialValues && isInBetween(DurationPicker.minDurations[0], DurationPicker.maxDurations[0]),
                   child: Text("< 5 ${localizedText(context).minuteShort(5)}.")),
               SwitchButton(
-                  onUpdate: (value) => setNewDuration(
+                  onUpdate: !validInitialValues? null : (value) => setNewDuration(
                         min: DurationPicker.minDurations[1], // 5
                         max: DurationPicker.maxDurations[1], // 30
                       ),
-                  selected: isInBetween(DurationPicker.minDurations[1], DurationPicker.maxDurations[1]),
+                  selected: validInitialValues && isInBetween(DurationPicker.minDurations[1], DurationPicker.maxDurations[1]),
                   child: Text("< 30 ${localizedText(context).minuteShort(30)}.")),
             ],
           ),
@@ -63,18 +66,18 @@ class _DurationPickerState extends State<DurationPicker> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               SwitchButton(
-                  onUpdate: (value) => setNewDuration(
+                  onUpdate: !validInitialValues? null : (value) => setNewDuration(
                         min: DurationPicker.minDurations[2], // 30
                         max: DurationPicker.maxDurations[2], // 90
                       ),
-                  selected: isInBetween(DurationPicker.minDurations[2], DurationPicker.maxDurations[2]),
+                  selected: validInitialValues && isInBetween(DurationPicker.minDurations[2], DurationPicker.maxDurations[2]),
                   child: Text("< 1:30 ${localizedText(context).hoursShort(1.5)}.")),
               SwitchButton(
-                  onUpdate: (value) => setNewDuration(
+                  onUpdate: !validInitialValues? null : (value) => setNewDuration(
                         min: DurationPicker.minDurations[3], // 90
                         max: DurationPicker.maxDurations[3], // MAX
                       ),
-                  selected: isInBetween(DurationPicker.minDurations[3], DurationPicker.maxDurations[3]),
+                  selected: validInitialValues && isInBetween(DurationPicker.minDurations[3], DurationPicker.maxDurations[3]),
                   child: Text("> 1:30 ${localizedText(context).minuteShort(1.5)}.")),
             ],
           )
@@ -84,6 +87,8 @@ class _DurationPickerState extends State<DurationPicker> {
   }
 
   void setNewDuration({required int min, required int max}) {
+    if (!validInitialValues) return;
+
     Debug.logDev("NEW DURATION Set in duration configuration: $min and $max");
 
     Duration minDuration = Duration(minutes: min);

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/router/guards/auth_guard.dart';
 import 'package:things/router/guards/debug_guard.dart';
+import 'package:things/theme/m3_demo/main.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/utils/provider.dart';
 import 'app_router.gr.dart';
@@ -35,6 +36,7 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: AuthRoute.page, path: "/auth"), // It is required to have the route listed here in order to be usable by guards (like AuthGuard)
         AutoRoute(page: TrashRoute.page, path: "/trash", guards: [AuthGuard()]),
         AutoRoute(page: SandboxRoute.page, path: "/sandbox", guards: [DebugGuard()]),
+        AutoRoute(page: Material3DemoRoute.page, path: "/m3demo", guards: [DebugGuard()]),
         // AutoRoute(page: HubRoute.page, path: '*'), // https://github.com/Milad-Akarie/auto_route_library#wildcards
       ];
 }
