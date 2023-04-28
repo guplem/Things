@@ -121,7 +121,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
-          child: ElevatedButton(
+          child: FilledButton(
             child: Text(localizedText(context).trash),
             onPressed: () => context.router.push(const TrashRoute()),
           ),

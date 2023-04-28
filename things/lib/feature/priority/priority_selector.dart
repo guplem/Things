@@ -36,7 +36,7 @@ class _PrioritySelectorState extends State<PrioritySelector> {
             TitleOfCard(title: localizedText(context).setAPriorityFor(localizedText(context).thing)),
             PrioritySlider(initialValue: widget.initialValue, onUpdate: (newValue) => setState(() => selectedPriority = newValue)),
             const Gap.verticalNewSection(),
-            ElevatedButton(
+            FilledButton(
                 child: Text(localizedText(context).setAPriorityFor(localizedText(context).thing(1))),
                 onPressed: () {
                   widget.onSave(selectedPriority);

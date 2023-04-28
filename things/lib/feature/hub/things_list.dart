@@ -22,7 +22,7 @@ class ThingsList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty) {
       return Center(
-          child: ElevatedButton(
+          child: FilledButton(
         onPressed: () => context.router.push(const GroupSelectorRoute()),
         child: Text(localizedText(context).selectA(localizedText(context).group(1))),
       ));

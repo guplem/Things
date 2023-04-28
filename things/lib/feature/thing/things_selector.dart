@@ -93,7 +93,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
               },
             ),
             const Gap.verticalNewSection(),
-            ElevatedButton(
+            FilledButton(
                 child: Text(localizedText(context).save),
                 onPressed: () {
                   widget.onSave(finalSelectedThings);

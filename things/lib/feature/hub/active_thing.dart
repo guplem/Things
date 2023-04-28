@@ -60,7 +60,7 @@ class ActiveThing extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            ElevatedButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
+                            FilledButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
                             TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thingsFS, thingId: thingsFS.id, groupId: thingsFS.groupId)), child: Text(localizedText(context).reject))
                           ],
                         )
@@ -83,7 +83,7 @@ class ActiveThing extends StatelessWidget {
         const SizedBox(height: 8),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
-          child: ElevatedButton(
+          child: FilledButton(
             onPressed: () async {
               UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: (await RFPS.getSortedThings()).first);
             },

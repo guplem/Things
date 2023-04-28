@@ -91,7 +91,7 @@ class _UsersSelectorState extends State<UsersSelector> {
               },
             ),
             const Gap.verticalNewSection(),
-            ElevatedButton(
+            FilledButton(
                 child: Text(localizedText(context).save),
                 onPressed: () {
                   widget.onSave(finalSelectedUsers);

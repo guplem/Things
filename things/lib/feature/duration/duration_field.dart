@@ -22,7 +22,12 @@ class DurationField extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TitleOfCard(title: localizedText(context).duration),
-            DurationPicker(onUpdate: (min, max) => onUpdate(min, max), initialValueMin: initialValueMin, initialValueMax: initialValueMax),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                DurationPicker(onUpdate: (min, max) => onUpdate(min, max), initialValueMin: initialValueMin, initialValueMax: initialValueMax),
+              ],
+            ),
           ],
         ),
       ),
