@@ -47,7 +47,7 @@ class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
               }),
               const Gap.vertical(),
               Align(
-                child: ElevatedButton(
+                child: FilledButton(
                   onPressed: () => context.router.push(GroupDetailsRoute(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupId: null, groupOriginal: null)),
                   child: Text(localizedText(context).createNew(localizedText(context).group(1).toLowerCase())),
                 ),

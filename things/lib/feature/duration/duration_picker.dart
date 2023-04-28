@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:things/custom_widgets/buttons/switch_button.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/utils/debug.dart';
-import 'package:things/widgets/gap.dart';
-import 'package:things/widgets/shimmer.dart';
+
+enum DurationOption {
+  fewMinutes, // <5 min
+  halfHour, // <30 min
+  moreThanAnHour, // < 1:30h
+  multipleHours, // > 1:30h
+}
 
 class DurationPicker extends StatefulWidget {
   static int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
@@ -21,96 +25,72 @@ class DurationPicker extends StatefulWidget {
 }
 
 class _DurationPickerState extends State<DurationPicker> {
-  late Duration stateMinDur, stateMaxDur;
+  DurationOption? durationOptionSelected;
 
   bool get validInitialValues => widget.initialValueMin != null && widget.initialValueMax != null;
 
   @override
-  void initState() {
-    stateMinDur = widget.initialValueMin ?? /* Placeholder */ const Duration();
-    stateMaxDur = widget.initialValueMax ?? /* Placeholder */ const Duration();
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    //print ("Building duration configuration");
+    if (validInitialValues && durationOptionSelected == null) {
+      Duration minDur = widget.initialValueMin!;
+      Duration maxDur = widget.initialValueMax!;
 
-    return ShimmerEffect(
-      enabled: false,//!validInitialValues, // TODO: CHeck why the shimmer effect appears to be so light
-      fill: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              SwitchButton(
-                  onUpdate: !validInitialValues? null : (value) => setNewDuration(
-                        min: DurationPicker.minDurations[0], // 0
-                        max: DurationPicker.maxDurations[0], // 5
-                      ),
-                  selected: validInitialValues && isInBetween(DurationPicker.minDurations[0], DurationPicker.maxDurations[0]),
-                  child: Text("< 5 ${localizedText(context).minuteShort(5)}.")),
-              SwitchButton(
-                  onUpdate: !validInitialValues? null : (value) => setNewDuration(
-                        min: DurationPicker.minDurations[1], // 5
-                        max: DurationPicker.maxDurations[1], // 30
-                      ),
-                  selected: validInitialValues && isInBetween(DurationPicker.minDurations[1], DurationPicker.maxDurations[1]),
-                  child: Text("< 30 ${localizedText(context).minuteShort(30)}.")),
-            ],
-          ),
-          const Gap.vertical(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              SwitchButton(
-                  onUpdate: !validInitialValues? null : (value) => setNewDuration(
-                        min: DurationPicker.minDurations[2], // 30
-                        max: DurationPicker.maxDurations[2], // 90
-                      ),
-                  selected: validInitialValues && isInBetween(DurationPicker.minDurations[2], DurationPicker.maxDurations[2]),
-                  child: Text("< 1:30 ${localizedText(context).hoursShort(1.5)}.")),
-              SwitchButton(
-                  onUpdate: !validInitialValues? null : (value) => setNewDuration(
-                        min: DurationPicker.minDurations[3], // 90
-                        max: DurationPicker.maxDurations[3], // MAX
-                      ),
-                  selected: validInitialValues && isInBetween(DurationPicker.minDurations[3], DurationPicker.maxDurations[3]),
-                  child: Text("> 1:30 ${localizedText(context).minuteShort(1.5)}.")),
-            ],
-          )
-        ],
-      ),
+      Debug.logDev("Initial values of the duration = $minDur - $maxDur");
+
+      double avgInitialDur = (minDur.inMinutes + maxDur.inMinutes) / 2.0;
+
+      if (DurationPicker.minDurations[0] <= avgInitialDur && avgInitialDur <= DurationPicker.maxDurations[0]) {
+        durationOptionSelected = DurationOption.fewMinutes;
+      } else if (DurationPicker.minDurations[1] <= avgInitialDur && avgInitialDur <= DurationPicker.maxDurations[1]) {
+        durationOptionSelected = DurationOption.halfHour;
+      } else if (DurationPicker.minDurations[2] <= avgInitialDur && avgInitialDur <= DurationPicker.maxDurations[2]) {
+        durationOptionSelected = DurationOption.moreThanAnHour;
+      } else if (DurationPicker.minDurations[3] <= avgInitialDur && avgInitialDur <= DurationPicker.maxDurations[3]) {
+        durationOptionSelected = DurationOption.multipleHours;
+      } else {
+        Debug.logWarning("Unexpected duration of thing. Average at $avgInitialDur minutes");
+      }
+    }
+
+    return SegmentedButton<DurationOption>(
+      segments: <ButtonSegment<DurationOption>>[
+        ButtonSegment<DurationOption>(value: DurationOption.fewMinutes, label: Text("< 5 ${localizedText(context).minuteShort(5)}."), icon: const Icon(Icons.timer_rounded)),
+        ButtonSegment<DurationOption>(value: DurationOption.halfHour, label: Text("< 30 ${localizedText(context).minuteShort(30)}."), icon: const Icon(Icons.access_time_rounded)),
+        ButtonSegment<DurationOption>(value: DurationOption.moreThanAnHour, label: Text("< 1:30 ${localizedText(context).hoursShort(1.5)}."), icon: const Icon(Icons.calendar_today_rounded)),
+        ButtonSegment<DurationOption>(value: DurationOption.multipleHours, label: Text("> 1:30 ${localizedText(context).minuteShort(1.5)}."), icon: const Icon(Icons.calendar_month_rounded)),
+      ],
+      emptySelectionAllowed: durationOptionSelected == null,
+      selected: durationOptionSelected != null ? <DurationOption>{durationOptionSelected!} : <DurationOption>{},
+      onSelectionChanged: !validInitialValues
+          ? null
+          : (newSelection) {
+              late int durationsOption;
+              // By default there is only a single segment that can be selected at one time, so its value is always the first item in the selected set.
+              switch (newSelection.first) {
+                case DurationOption.fewMinutes:
+                  durationsOption = 0;
+                  break;
+                case DurationOption.halfHour:
+                  durationsOption = 1;
+                  break;
+                case DurationOption.moreThanAnHour:
+                  durationsOption = 2;
+                  break;
+                case DurationOption.multipleHours:
+                  durationsOption = 3;
+                  break;
+              }
+
+              Duration minDuration = Duration(minutes: DurationPicker.minDurations[durationsOption]);
+              Duration maxDuration = Duration(minutes: DurationPicker.maxDurations[durationsOption]);
+              
+              Debug.logDev("Updating the duration to $minDuration - $maxDuration");
+
+              setState(() {
+                durationOptionSelected = newSelection.first;
+                widget.onUpdate(minDuration, maxDuration);
+              });
+            },
     );
-  }
-
-  void setNewDuration({required int min, required int max}) {
-    if (!validInitialValues) return;
-
-    Debug.logDev("NEW DURATION Set in duration configuration: $min and $max");
-
-    Duration minDuration = Duration(minutes: min);
-
-    Duration maxDuration = Duration(minutes: max);
-
-    setState(() {
-      stateMinDur = minDuration;
-      stateMaxDur = maxDuration;
-      widget.onUpdate(minDuration, maxDuration);
-    });
-  }
-
-  bool isInBetween(int min, int max) {
-    //print("~~~~~~~~ Evaluating in between $min and $max from... $stateMinDur and $stateMaxDur");
-
-    int initialMin = stateMinDur.inMinutes;
-    int initialMax = stateMaxDur.inMinutes;
-    double average = (initialMax + initialMin) / 2.0;
-    bool result = min <= average && average <= max;
-
-    //print ("Evaluation result = $result");
-    return result;
   }
 }

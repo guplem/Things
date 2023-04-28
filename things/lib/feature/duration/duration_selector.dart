@@ -54,7 +54,7 @@ class _DurationSelectorState extends State<DurationSelector> {
                 const Spacer(),
                 Padding(
                   padding: ThemeCustom.paddingHorizontal,
-                  child: ElevatedButton(
+                  child: FilledButton(
                       child: Text(localizedText(context).save),
                       onPressed: () {
                         // widget.onSave(DateTime.fromMillisecondsSinceEpoch(durationMin!.inMilliseconds), DateTime.fromMillisecondsSinceEpoch(durationMax.inMilliseconds));

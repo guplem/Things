@@ -153,7 +153,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
           Visibility(
               visible: thing != null && isThingValid(),
               child: Align(
-                child: ElevatedButton(onPressed: () => _saveThing().then((value) => context.router.pop()), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
+                child: FilledButton(onPressed: () => _saveThing().then((value) => context.router.pop()), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
               )),
           const Gap.vertical(),
         ],

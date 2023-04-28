@@ -86,7 +86,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  ElevatedButton(
+                  FilledButton(
                       onPressed: () {
                         _saveGroup().then((value) {
                           if (value != null) {

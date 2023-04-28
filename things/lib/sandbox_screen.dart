@@ -54,6 +54,11 @@ class _SandboxScreenState extends State<SandboxScreen> {
           FilledButton(onPressed: () => setState(() => textEditingController.text = "HELLO"), child: const Text("Add text")),
           const Gap.vertical(),
           FilledButton(onPressed: () => setState(() => textEditingController.text = ""), child: const Text("Remove text")),
+          DurationField(
+            initialValueMin: const Duration(minutes: 15),
+            initialValueMax: const Duration(minutes: 45),
+            onUpdate: ((newValueMin, newValueMax) {}),
+          ),
         ],
       ),
     );
