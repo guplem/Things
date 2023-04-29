@@ -87,5 +87,6 @@
   "delete": "Eliminar",
   "tools": "Herramientas",
   "unauthorized": "¡Vaya! No tienes permiso para interactuar con este recurso. Por favor, ponte en contacto con los administradores o intenta iniciar sesión con una cuenta diferente.",
-  "loginSuccessful": "Inicio de sesión con exitoso"
+  "loginSuccessful": "Inicio de sesión con exitoso",
+  "pageNotFound": "¡Oh oh! Esta página parece haberse desvanecido en el aire. Puede que haya sido abducida por extraterrestres o puede que se haya perdido en el camino de vuelta del almuerzo. En cualquier caso, ahora no está aquí. (error 404)"
 }

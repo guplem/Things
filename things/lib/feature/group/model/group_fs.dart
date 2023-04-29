@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/utils/debug.dart';
 import 'package:things/utils/extensions/document_reference.dart';
@@ -74,11 +75,11 @@ class GroupFS with _$GroupFS {
     Debug.logSuccessUpload("Sent command to delete group: ${group.toJson()}");
   }
 
-  static Query<GroupFS> _groupsOfLoggedUserQuery() => _collection.where('members', arrayContains: FirebaseAuth.instance.currentUser!.uid);
+  static Query<GroupFS> _groupsOfUserQuery({String? userId}) => _collection.where('members', arrayContains: userId ?? FirebaseAuth.instance.currentUser?.uid ?? "userNotSignedIn");
 
-  static Stream<QuerySnapshot<GroupFS>> groupsOfLoggedUserStream() => _groupsOfLoggedUserQuery().stream();
+  static Stream<QuerySnapshot<GroupFS>> groupsOfUserStream({String? userId}) => _groupsOfUserQuery(userId: userId).stream();
 
-  static Future<List<GroupFS>> groupsOfLoggedUserFuture() async => await _groupsOfLoggedUserQuery().future();
+  static Future<List<GroupFS>> groupsOfUserFuture({String? userId}) async => await _groupsOfUserQuery(userId: userId).future();
 
   static DocumentReference<GroupFS> _groupDocReference({required String groupId}) => _collection.doc(groupId);
 

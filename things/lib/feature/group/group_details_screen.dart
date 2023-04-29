@@ -13,7 +13,10 @@ import 'package:things/utils/debug.dart';
 
 @RoutePage()
 class GroupDetailsScreen extends StatefulWidget {
-  const GroupDetailsScreen({required this.user, @PathParam("id") required this.groupId, required this.groupOriginal, Key? key}) : super(key: key);
+  // TODO: FIX WARNING:
+  // WARNING => Because [GroupDetailsScreen] has required parameters (user, groupOriginal) that can not be parsed from path,
+  // @PathParam() and @QueryParam() annotations will be ignored.
+  const GroupDetailsScreen({required this.user, @PathParam("groupId") required this.groupId, required this.groupOriginal, Key? key}) : super(key: key);
 
   final GroupFS? groupOriginal;
   final UserFS user; // TODO: Remove, use provider instead

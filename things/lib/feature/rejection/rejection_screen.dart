@@ -43,7 +43,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   void initState() {
     super.initState();
 
-    GroupFS.groupsOfLoggedUserFuture().then((groups) {
+    GroupFS.groupsOfUserFuture().then((groups) {
       if (!groups.map((e) => e.id).contains(widget.groupId)) {
         // User does not have access
         setState(() => authorized = false);

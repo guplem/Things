@@ -25,7 +25,7 @@ class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
       pageTitle: localizedText(context).groupSelection,
       appBar: AppBar(title: Text(localizedText(context).selectA(localizedText(context).group(1).toLowerCase()))),
       body: StreamBuilder<QuerySnapshot<GroupFS>>(
-        stream: GroupFS.groupsOfLoggedUserStream(),
+        stream: GroupFS.groupsOfUserStream(),
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<GroupFS>> groupsSnapshot) {
           if (groupsSnapshot.hasError) {
             return Text('${localizedText(context).somethingWentWrongWith("groups stream:")} ${groupsSnapshot.error}');

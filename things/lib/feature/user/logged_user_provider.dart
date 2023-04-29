@@ -1,11 +1,14 @@
+import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/utils/debug.dart';
+import 'package:things/utils/extensions/query.dart';
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
 // Provider.of<X> vs. Consumer<X> https://stackoverflow.com/a/58774889/7927429
 class LoggedUserProvider extends ChangeNotifier {
-
   LoggedUserProvider() {
     instance = this; // Singleton pattern
   }
@@ -24,15 +27,53 @@ class LoggedUserProvider extends ChangeNotifier {
 
   bool get userIsLogged => _user != null;
 
+  Stream<QuerySnapshot<GroupFS>> _groupsStream = const Stream.empty();
+
+  Stream<QuerySnapshot<GroupFS>> get groupsStream => _groupsStream;
+  StreamSubscription<QuerySnapshot<GroupFS>>? _groupsStreamSubscription;
+
+  List<GroupFS> get groups => [..._groups];
+  List<GroupFS> _groups = [];
+
   void setAndNotifyIfUpdated(UserFS? user) {
     if (_user != user) {
       Debug.logUpdate("User has been updated. Notifying listeners.");
+      setupGroupsStream(user);
       _user = user;
-
       notifyListeners(); // This call tells the widgets that are listening to this model to rebuild.
     } else {
       // Debug.logDev("User has not been updated.", signature: "👤 ");
     }
+  }
+
+  static void setupGroupsStream(UserFS? user) {
+    // Cancel previous stream subscription
+    instance._groupsStreamSubscription?.cancel();
+    instance._groups = [];
+
+    // Disable stream if user is null
+    if (user == null) {
+      instance._groupsStream = const Stream.empty();
+      return;
+    }
+
+    // Setup new stream and subscription if user is not null
+    instance._groupsStream = GroupFS.groupsOfUserStream(userId: user.id);
+    instance._groupsStreamSubscription = instance._groupsStream.listen((data) {
+      List<GroupFS> groupsFS = [];
+      if (data.docs.isNotEmpty) {
+        groupsFS = data.docs.map((DocumentSnapshot document) => document.data()! as GroupFS).toList();
+      }
+      instance._groups = groupsFS;
+    });
+  }
+
+  static bool hasAccessToGroup(String groupId) {
+    if (instance._user == null) {
+      Debug.logWarning("The user is null in LoggedUserProvider. Denied access to group '$groupId'.");
+      return false;
+    }
+    return instance.groups.map((group) => group.id).contains(groupId);
   }
 
 // FROM EXAMPLE: https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple#changenotifier

@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
+import 'package:things/router/guards/access_guard.dart';
 import 'package:things/router/guards/auth_guard.dart';
 import 'package:things/router/guards/debug_guard.dart';
 import 'package:things/theme/m3_demo/main.dart';
@@ -22,14 +23,14 @@ class AppRouter extends $AppRouter {
   @override
   List<AutoRoute> get routes => [
         AutoRoute(page: HubRoute.page, path: "/", guards: [AuthGuard()]),
-        AutoRoute(page: GroupSelectorRoute.page, path: "/group/select", guards: [AuthGuard()]),
-        AutoRoute(page: GroupDetailsRoute.page, path: "/group/:id", guards: [AuthGuard()]),
+        AutoRoute(page: GroupSelectorRoute.page, path: "/group/select", guards: [AuthGuard(), AccessGuard()]),
+        AutoRoute(page: GroupDetailsRoute.page, path: "/group/:groupId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(
           page: ThingDetailsRoute.page,
-          path: "/thing/:group/:id",
-          guards: [AuthGuard()],
+          path: "/thing/:groupId/:thingId",
+          guards: [AuthGuard(), AccessGuard()],
           children: [
-            AutoRoute(page: RejectionRoute.page, path: 'rejection', guards: [AuthGuard()]),
+            AutoRoute(page: RejectionRoute.page, path: 'rejection', guards: [AuthGuard(), AccessGuard()]),
           ],
         ),
         AutoRoute(page: SettingsRoute.page, path: "/settings", guards: [AuthGuard()]),
@@ -37,6 +38,7 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: TrashRoute.page, path: "/trash", guards: [AuthGuard()]),
         AutoRoute(page: SandboxRoute.page, path: "/sandbox", guards: [DebugGuard()]),
         AutoRoute(page: Material3DemoRoute.page, path: "/m3demo", guards: [DebugGuard()]),
-        // AutoRoute(page: HubRoute.page, path: '*'), // https://github.com/Milad-Akarie/auto_route_library#wildcards
+        AutoRoute(page: UnauthorizedRoute.page, path: "/unauthorized", guards: [DebugGuard()]),
+        AutoRoute(page: PageNotFoundRoute.page, path: '*'), // https://github.com/Milad-Akarie/auto_route_library#wildcards
       ];
 }
