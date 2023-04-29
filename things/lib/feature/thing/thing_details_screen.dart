@@ -18,7 +18,7 @@ import 'package:things/widgets/text_form_field_custom.dart';
 
 @RoutePage()
 class ThingDetailsScreen extends StatefulWidget {
-  const ThingDetailsScreen({@PathParam("id") required this.thingId, @PathParam("group") required this.groupId, this.thing, this.dependenciesBidirectional, Key? key}) : super(key: key);
+  const ThingDetailsScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.dependenciesBidirectional, Key? key}) : super(key: key);
 
   final ThingFS? thing;
   final Set<DependencyFS>? dependenciesBidirectional;
@@ -32,7 +32,6 @@ class ThingDetailsScreen extends StatefulWidget {
 class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   late final bool isThingCreation;
   ThingFS? thing;
-  bool authorized = true;
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   final _nameController = TextEditingController();
@@ -55,47 +54,35 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     // Setup relevant variables independent to the async resources
     isThingCreation = widget.thingId == null;
 
-    GroupFS.groupsOfLoggedUserFuture().then((groups) {
-      if (!groups.map((e) => e.id).contains(widget.groupId)){
-        // User does not have access
-        setState(() => authorized = false);
-      } else {
-        // Load the thing
-        FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
-          resourceOriginal: widget.thing,
-          loadFunction: () => isThingCreation ? ThingFS(groupId: widget.groupId) : ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
-          onceLoaded: (thingLoaded) {
-            setState(() {
-              thing = thingLoaded!;
-              Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
-              _nameController.text = thing?.name ?? "";
-              _descriptionController.text = thing?.description ?? "";
-              priority = thing?.priority;
-              durationMin = thing?.durationMin;
-              durationMax = thing?.durationMax;
-            });
-          },
-        ).then((_) {
-          FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
-            resourceOriginal: widget.dependenciesBidirectional?.toList(),
-            loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: thing!.id),
-            onceLoaded: (dependenciesLoaded) => setState(() {
-              dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
-              requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
-              Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
-            }),
-          );
+    FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
+      resourceOriginal: widget.thing,
+      loadFunction: () => isThingCreation ? ThingFS(groupId: widget.groupId) : ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
+      onceLoaded: (thingLoaded) {
+        setState(() {
+          thing = thingLoaded!;
+          Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
+          _nameController.text = thing?.name ?? "";
+          _descriptionController.text = thing?.description ?? "";
+          priority = thing?.priority;
+          durationMin = thing?.durationMin;
+          durationMax = thing?.durationMax;
         });
-      }
+      },
+    ).then((_) {
+      FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
+        resourceOriginal: widget.dependenciesBidirectional?.toList(),
+        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: thing!.id),
+        onceLoaded: (dependenciesLoaded) => setState(() {
+          dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
+          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
+          Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
+        }),
+      );
     });
   }
 
   @override
   Widget build(BuildContext context) {
-
-    if (!authorized) {
-      return Center(child: Text(localizedText(context).unauthorized));
-    }
 
     return ScaffoldCustom(
       pageTitle: getTitle(isThingCreation),
