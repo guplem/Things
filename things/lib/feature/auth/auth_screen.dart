@@ -53,7 +53,7 @@ class _AuthScreenState extends State<AuthScreen> {
           return ScaffoldCustom(
             pageTitle: localizedText(context).loading(""),
             body: const Center(
-              child: CircularProgressIndicator(),
+              child: LoadingSpinnerIndicator(),
             ),
           );
         }
