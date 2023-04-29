@@ -34,6 +34,7 @@ class AuthGuard extends AutoRouteGuard {
           Debug.log("Authentication unsuccessful", messageColor: ColorsConsole.yellow);
         }
         resolver.next(didLogin);
+        router.removeWhere((route) => route.name == AuthRoute.name);
       }));
     }
   }
