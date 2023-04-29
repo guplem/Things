@@ -14,6 +14,7 @@ import 'package:things/theme/theme.dart';
 import 'package:things/feature/group/selected_group.dart';
 import 'package:things/feature/thing/thing_card.dart';
 import 'package:things/widgets/gap.dart';
+import 'package:things/widgets/loading_spinner_indicator.dart';
 
 class ThingsList extends StatelessWidget {
   const ThingsList({Key? key}) : super(key: key);
@@ -50,7 +51,7 @@ class ThingsList extends StatelessWidget {
 
         return Column(
           children: [
-            if (thingsSnapshot.hasData && thingsSnapshot.connectionState == ConnectionState.waiting) const CircularProgressIndicator.adaptive(), // Waiting for some data to be loaded
+            if (thingsSnapshot.hasData && thingsSnapshot.connectionState == ConnectionState.waiting) const LoadingSpinnerIndicator(), // Waiting for some data to be loaded
             if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
 
             // Data has been loaded

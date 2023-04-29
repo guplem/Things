@@ -33,6 +33,7 @@ class LoadingSpinnerIndicator extends StatelessWidget {
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [getSpinner(), if (text != null) const Gap.vertical(), if (text != null) Text(text!)],
     );
@@ -56,7 +57,8 @@ class LoadingSpinnerIndicatorFullscreen extends StatelessWidget {
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: MainAxisSize.max,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [LoadingSpinnerIndicator.getSpinner(), if (text != null) const Gap.vertical(), if (text != null) Text(text!)],
     );
   }
