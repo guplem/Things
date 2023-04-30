@@ -7,15 +7,20 @@ class DynamicTheme extends ChangeNotifier {
   ThemeData lastTheme = ThemeCustom.defaultTheme;
 
   Color lastColor = ThemeCustom.defaultSeedColor;
-  ThemeMode lastThemeMode = ThemeCustom.defaultThemeMode;
   int lastMaterialVersion = ThemeCustom.defaultMaterialVersion;
+  ThemeMode lastThemeMode = ThemeCustom.defaultThemeMode;
 
-  updateTheme({required Color color, int materialVersion = 3, required ThemeMode themeMode}) {
+  void updateTheme({Color? color, int? materialVersion = 3, ThemeMode? themeMode}) {
+
+    Color newColor = color ?? lastColor;
+    int newMaterialVersion = materialVersion ?? lastMaterialVersion;
+    ThemeMode newThemeMode = themeMode ?? lastThemeMode;
+
     if (lastColor != color || lastThemeMode != themeMode || lastMaterialVersion != materialVersion) {
-      lastTheme = ThemeCustom.getTheme(color: color, materialVersion: materialVersion, themeMode: themeMode);
-      lastColor = color;
-      lastThemeMode = themeMode;
-      lastMaterialVersion = materialVersion;
+      lastTheme = ThemeCustom.getTheme(color: newColor, materialVersion: newMaterialVersion, themeMode: newThemeMode);
+      lastColor = newColor;
+      lastMaterialVersion = newMaterialVersion;
+      lastThemeMode = newThemeMode;
       notifyListeners();
     }
   }

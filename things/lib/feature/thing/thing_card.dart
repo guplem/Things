@@ -23,12 +23,7 @@ class ThingCard extends StatelessWidget {
 
     // return SizedBox(height: 100,child: Placeholder(),);
 
-    return Card(
-      elevation: 0,
-      // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
-      color: ThemeCustom.colorScheme(context).surfaceVariant,
-      clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.all(ThemeCustom.spaceBetweenCards / 2),
+    return FilledCard(
       // Because it will have the margin of the next card next to it
       child: ListTile(
         // Space between leading and title/subtitle

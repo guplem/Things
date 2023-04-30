@@ -12,7 +12,7 @@ class FilledCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CardCustom(
+    return CustomCard(
       onTap: onTap,
       padding: padding,
       color: ThemeCustom.colorScheme(context).surfaceVariant,

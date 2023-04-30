@@ -324,7 +324,7 @@ class Cards extends StatelessWidget {
         children: [
           SizedBox(
             width: cardWidth,
-            child: CardCustom(
+            child: CustomCard(
               child: Container(
                 child: Column(
                   children: [

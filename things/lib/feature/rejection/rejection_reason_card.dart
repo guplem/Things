@@ -17,7 +17,8 @@ class RejectionReasonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return CustomCard(
+      padding: EdgeInsets.zero,
       child: ListTile(
         horizontalTitleGap: ThemeCustom.spaceHorizontal,
         // Space between leading and title/subtitle
@@ -35,7 +36,7 @@ class RejectionReasonCard extends StatelessWidget {
       ),
     );
 
-    // return Card(
+    // return ElevatedCard(
     //     //padding: EdgeInsets.all(0),
     //     child: Padding(
     //   padding: CustomTheme.paddingInnerCard,

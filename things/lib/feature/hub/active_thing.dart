@@ -22,7 +22,7 @@ class ActiveThing extends StatelessWidget {
           stream: ThingFS.activeThingOfUserStream(user: Provider.of<LoggedUserProvider>(context).user),
           builder: (context, thingSnapshot) {
             ThingFS? thingsFS = thingSnapshot.data?.data();
-            return CardCustom(
+            return CustomCard(
               elevation: 0,
               color: ThemeCustom.colorScheme(context).tertiaryContainer,
               onTap: thingsFS != null ? () => context.router.push(ThingDetailsRoute(thing: thingsFS, thingId: thingsFS.id, groupId: thingsFS.groupId)) : null,
