@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:things/custom_widgets/scaffold.dart';
+import 'package:things/flutter_essentials/widgets/scaffold.dart';
 import 'package:things/feature/group/selected_group.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/thing/thing_card.dart';

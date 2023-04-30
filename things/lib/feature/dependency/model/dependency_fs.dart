@@ -1,19 +1,16 @@
-import 'package:async/async.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/utils/extensions/query.dart';
-import 'package:things/utils/debug.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
-import 'package:things/internet_connectivity_provider.dart';
+import "package:async/async.dart";
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/internet_connectivity_provider.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
-import 'package:freezed_annotation/freezed_annotation.dart';
+import "package:freezed_annotation/freezed_annotation.dart";
 // MANDATORY PARTS (rename each line for each model)
-part 'dependency_fs.freezed.dart';
-part 'dependency_fs.g.dart';
+part "dependency_fs.freezed.dart";
+part "dependency_fs.g.dart";
 
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
@@ -38,7 +35,7 @@ class DependencyFS with _$DependencyFS {
 
   factory DependencyFS.fromJson(Map<String, Object?> json) => _$DependencyFSFromJson(json);
 
-  static final CollectionReference<DependencyFS> _collection = FirebaseFirestore.instance.collection('dependencies').withConverter<DependencyFS>(
+  static final CollectionReference<DependencyFS> _collection = FirebaseFirestore.instance.collection("dependencies").withConverter<DependencyFS>(
         fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
@@ -119,10 +116,10 @@ class DependencyFS with _$DependencyFS {
   }
 
   /// Get the DependencyFSs where the given thing depends on other things
-  static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required String? thingId}) => _collection.where('dependentId', isEqualTo: thingId);
+  static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required String? thingId}) => _collection.where("dependentId", isEqualTo: thingId);
 
   /// Get the DependencyFSs where the given thing is the required for another one
-  static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required String? thingId}) => _collection.where('requiredId', isEqualTo: thingId);
+  static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required String? thingId}) => _collection.where("requiredId", isEqualTo: thingId);
 
   static Stream<List<QuerySnapshot<DependencyFS>>> dependenciesOfThingStream({required String? thingId}) {
     if (thingId == null) return StreamZip([const Stream<QuerySnapshot<DependencyFS>>.empty()]);
@@ -135,10 +132,10 @@ class DependencyFS with _$DependencyFS {
   }
 
   /// Get the DependencyFSs where things of the given group depend on other things
-  static Query<DependencyFS> _dependenciesWhereGroupIsDependentQuery({required String? groupId}) => _collection.where('dependentGroupId', isEqualTo: groupId);
+  static Query<DependencyFS> _dependenciesWhereGroupIsDependentQuery({required String? groupId}) => _collection.where("dependentGroupId", isEqualTo: groupId);
 
   /// Get the DependencyFSs where things of the the given group are required by another things
-  static Query<DependencyFS> _dependenciesWhereGroupIsRequiredQuery({required String? groupId}) => _collection.where('requiredGroupId', isEqualTo: groupId);
+  static Query<DependencyFS> _dependenciesWhereGroupIsRequiredQuery({required String? groupId}) => _collection.where("requiredGroupId", isEqualTo: groupId);
 
   static Stream<List<QuerySnapshot<DependencyFS>>> dependenciesOfGroupStream({required String? groupId}) {
     if (groupId == null) return StreamZip([const Stream<QuerySnapshot<DependencyFS>>.empty()]);

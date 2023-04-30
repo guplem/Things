@@ -4,11 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/utils/debug.dart';
-import 'package:things/utils/extensions/document_reference.dart';
-import 'package:things/utils/extensions/query.dart';
-import 'package:things/utils/extensions/string.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/flutter_essentials/library.dart';
 import 'package:things/internet_connectivity_provider.dart';
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed

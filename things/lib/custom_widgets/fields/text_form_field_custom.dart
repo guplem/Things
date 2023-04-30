@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/utils/debug.dart';
+import "package:flutter/material.dart";
+import "package:things/theme/theme.dart";
 
 class TextFormFieldCustom extends StatefulWidget {
   const TextFormFieldCustom({Key? key, required this.controller, required this.label}) : super(key: key);

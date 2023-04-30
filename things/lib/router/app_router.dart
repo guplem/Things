@@ -1,12 +1,7 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/foundation.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/router/guards/access_guard.dart';
 import 'package:things/router/guards/auth_guard.dart';
 import 'package:things/router/guards/debug_guard.dart';
-import 'package:things/theme/m3_demo/main.dart';
-import 'package:things/utils/debug.dart';
-import 'package:things/utils/provider.dart';
 import 'app_router.gr.dart';
 
 // Command to regenerate routes:

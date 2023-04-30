@@ -1,7 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:things/custom_widgets/scaffold.dart';
+import 'package:things/custom_widgets/library.dart';
+import 'package:things/flutter_essentials/widgets/scaffold.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
@@ -15,11 +16,7 @@ import 'package:things/feature/rejection/rejection_reason_card.dart';
 import 'package:things/feature/duration/duration_selector.dart';
 import 'package:things/feature/priority/priority_selector.dart';
 import 'package:things/feature/user/users_selector.dart';
-import 'package:things/utils/debug.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
-import 'package:things/widgets/gap.dart';
-import 'package:things/widgets/loading_spinner_indicator.dart';
-import 'package:things/widgets/title_section.dart';
+import 'package:things/flutter_essentials/library.dart';
 
 enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority, delete, completed, other }
 

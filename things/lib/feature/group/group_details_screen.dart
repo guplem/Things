@@ -1,15 +1,13 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:things/custom_widgets/scaffold.dart';
+import 'package:things/custom_widgets/library.dart';
+import 'package:things/flutter_essentials/widgets/scaffold.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/l10n/wrapper.dart';
-import 'package:things/utils/extensions/string.dart';
-import 'package:things/widgets/gap.dart';
-import 'package:things/widgets/text_form_field_custom.dart';
+import 'package:things/flutter_essentials/library.dart';
 import 'package:things/feature/group/members_of_group_field.dart';
-import 'package:things/utils/debug.dart';
 
 @RoutePage()
 class GroupDetailsScreen extends StatefulWidget {

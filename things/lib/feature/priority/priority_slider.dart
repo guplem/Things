@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/l10n/wrapper.dart';
-import 'package:things/widgets/shimmer.dart';
+import 'package:things/flutter_essentials/library.dart';
 
 class PrioritySlider extends StatefulWidget {
   final double? initialValue;

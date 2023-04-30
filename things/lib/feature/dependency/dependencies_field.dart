@@ -1,13 +1,13 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
-import 'package:things/feature/dependency/dependency_thing_card.dart';
-import 'package:things/feature/dependency/model/dependency_fs.dart';
-import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/feature/thing/things_selector.dart';
-import 'package:things/widgets/shimmer.dart';
-import 'package:things/widgets/title_of_card.dart';
+import "package:auto_route/auto_route.dart";
+import "package:flutter/material.dart";
+import "package:things/custom_widgets/library.dart";
+import "package:things/feature/dependency/dependency_thing_card.dart";
+import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/theme/theme.dart";
+import "package:things/feature/thing/things_selector.dart";
+import "package:things/flutter_essentials/library.dart";
 
 class DependenciesField extends StatelessWidget {
   const DependenciesField({required this.originalDependencies, required this.fieldManages, required this.originalThing, required this.onUpdate, Key? key}) : super(key: key);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:things/l10n/wrapper.dart';
-import 'package:things/utils/debug.dart';
+import 'package:things/flutter_essentials/library.dart';
 
 enum DurationOption {
   fewMinutes, // <5 min
