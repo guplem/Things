@@ -22,53 +22,42 @@ class ActiveThing extends StatelessWidget {
           stream: ThingFS.activeThingOfUserStream(user: Provider.of<LoggedUserProvider>(context).user),
           builder: (context, thingSnapshot) {
             ThingFS? thingsFS = thingSnapshot.data?.data();
-            return InkWell(
-              onTap: thingsFS != null
-                  ? () => context.router.push(ThingDetailsRoute(thing: thingsFS, thingId: thingsFS.id, groupId: thingsFS.groupId))
-                  : null,
-              child: Card(
-                elevation: 0,
-                // https://api.flutter.dev/flutter/material/Card-class.html#:~:text=elevated%2C%20filled%20and%20outlined%20types%2C%20as%20described%20in%3A%20https%3A//m3.material.io/components/cards/overview
-                color: ThemeCustom.colorScheme(context).tertiaryContainer,
-                child: Padding(
-                  padding: ThemeCustom.paddingInnerCard,
-                  child: Builder(builder: (context) {
-                    if (thingSnapshot.hasError) {
-                      return Center(
-                          child:
-                              Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}")));
-                    }
+            return CardCustom(
+              elevation: 0,
+              color: ThemeCustom.colorScheme(context).tertiaryContainer,
+              onTap: thingsFS != null ? () => context.router.push(ThingDetailsRoute(thing: thingsFS, thingId: thingsFS.id, groupId: thingsFS.groupId)) : null,
+              child: Builder(builder: (context) {
+                if (thingSnapshot.hasError) {
+                  return Center(
+                      child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}")));
+                }
 
-                    if (thingSnapshot.connectionState == ConnectionState.waiting) {
-                      return Center(
-                          child: Text(
-                              style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
-                              localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
-                    }
+                if (thingSnapshot.connectionState == ConnectionState.waiting) {
+                  return Center(
+                      child: Text(
+                          style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
+                }
 
-                    if (thingsFS == null) {
-                      return nullActiveThingWidget(context);
-                    }
+                if (thingsFS == null) {
+                  return nullActiveThingWidget(context);
+                }
 
-                    return Column(
+                return Column(
+                  children: [
+                    Center(
+                      child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thingsFS.name ?? ""}"),
+                    ),
+                    const Gap.vertical(),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        Center(
-                          child:
-                              Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thingsFS.name ?? ""}"),
-                        ),
-                        const Gap.vertical(),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            FilledButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
-                            TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thingsFS, thingId: thingsFS.id, groupId: thingsFS.groupId)), child: Text(localizedText(context).reject))
-                          ],
-                        )
+                        FilledButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
+                        TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thingsFS, thingId: thingsFS.id, groupId: thingsFS.groupId)), child: Text(localizedText(context).reject))
                       ],
-                    );
-                  }),
-                ),
-              ),
+                    )
+                  ],
+                );
+              }),
             );
           }),
     );

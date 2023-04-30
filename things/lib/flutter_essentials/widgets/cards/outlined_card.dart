@@ -16,7 +16,6 @@ class OutlinedCard extends StatelessWidget {
     return CardCustom(
       onTap: onTap,
       padding: padding,
-      // color: ThemeCustom.colorScheme(context).surfaceVariant,
       borderSide: BorderSide(color: borderColor ?? ThemeCustom.colorScheme(context).outline),
       elevation: 0,
       child: child,
