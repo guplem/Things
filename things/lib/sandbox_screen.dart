@@ -2,7 +2,10 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:things/custom_widgets/cards/card.dart';
 import 'package:things/custom_widgets/scaffold.dart';
+import 'package:things/feature/dependency/dependencies_field.dart';
+import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/duration/duration_field.dart';
+import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/router/app_router.gr.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/widgets/gap.dart';
@@ -41,24 +44,19 @@ class _SandboxScreenState extends State<SandboxScreen> {
       ),
       body: Column(
         children: [
-          CardCustom(child: ShimmerEffect(enabled: true, child: Container(height: 150, width: 250, color: Colors.black))),
-          const Gap.vertical(),
-          ShimmerEffect.lines(enabled: true, lines: 5),
-          const Gap.vertical(),
-          DurationField(
-            initialValueMin: null,
-            initialValueMax: null,
-            onUpdate: ((newValueMin, newValueMax) {}),
-          ),
-          const Gap.vertical(),
-          FilledButton(onPressed: () => setState(() => textEditingController.text = "HELLO"), child: const Text("Add text")),
-          const Gap.vertical(),
-          FilledButton(onPressed: () => setState(() => textEditingController.text = ""), child: const Text("Remove text")),
-          DurationField(
-            initialValueMin: const Duration(minutes: 15),
-            initialValueMax: const Duration(minutes: 45),
-            onUpdate: ((newValueMin, newValueMax) {}),
-          ),
+          DependenciesField(
+            originalDependencies: const [
+              DependencyFS(
+                dependentId: "CQ7hfDnveKavYpaZ4yo3",
+                dependentGroupId: "Rv4c950ej1T8hJGZLN2Z",
+                requiredId: "PyYL2ssMAfNtI4TC5zFD",
+                requiredGroupId: "Rv4c950ej1T8hJGZLN2Z",
+              )
+            ],
+            fieldManages: DependencyManagement.required,
+            originalThing: const ThingFS(groupId: "Rv4c950ej1T8hJGZLN2Z", id: "CQ7hfDnveKavYpaZ4yo3"),
+            onUpdate: (dependencies) {},
+          )
         ],
       ),
     );
