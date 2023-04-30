@@ -35,7 +35,7 @@ class ShimmerEffect extends StatelessWidget {
       animateTransitionToChild: animateTransitionToChild,
       alignment: shimmerAlignment,
       shimmerWidget: Column(
-        children: List.generate(lines * 2 - 1, (index) {
+        children: List.generate(lines * 2 + 1, (index) {
           if (index % 2 == 0) return const Gap.vertical();
           return Row(
             children: [

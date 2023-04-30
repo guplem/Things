@@ -1,9 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:things/feature/dependency/dependency_thing_card.dart';
 import 'package:things/feature/dependency/model/dependency_fs.dart';
 import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/l10n/wrapper.dart';
-import 'package:things/utils/extensions/string.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/feature/thing/things_selector.dart';
 import 'package:things/widgets/shimmer.dart';
@@ -48,7 +48,7 @@ class DependenciesField extends StatelessWidget {
                   TitleOfCard(title: fieldManages == DependencyManagement.required ? localizedText(context).requiredThings : localizedText(context).dependantThings),
                   Row(children: [
                     Text(fieldManages == DependencyManagement.required ? localizedText(context).addRequirement : localizedText(context).setAsDependency),
-                    IconButton(
+                    if (originalDependencies != null) IconButton(
                       onPressed: () => {
                         showDialog(
                             context: context,
@@ -76,7 +76,7 @@ class DependenciesField extends StatelessWidget {
                       icon: const Icon(Icons.add_rounded),
                     )
                   ]),
-                  if (originalDependencies == null) ShimmerEffect.lines(enabled: true, lines: 3,),
+                  if (originalDependencies == null) ShimmerEffect.lines(enabled: true, lines: 4,),
                   ...finalSelectedDependencies.map((DependencyFS dependency) {
                     return DependencyThingCard(
                       dependency: dependency,
@@ -89,61 +89,5 @@ class DependenciesField extends StatelessWidget {
             }),
       ),
     );
-  }
-}
-
-class DependencyThingCard extends StatelessWidget {
-  const DependencyThingCard({required this.onDelete, required this.thingDisplayingDependency, required this.dependency, Key? key}) : super(key: key);
-  final Function onDelete;
-  final ThingFS? thingDisplayingDependency;
-  final DependencyFS dependency;
-
-  @override
-  Widget build(BuildContext context) {
-    bool lookingForRequired = thingDisplayingDependency?.id == dependency.dependentId;
-    String thingId = lookingForRequired ? dependency.requiredId : dependency.dependentId;
-
-    return Card(
-        elevation: 0,
-        child: Padding(
-          padding: ThemeCustom.paddingInnerCard,
-          child: FutureBuilder<ThingFS?>(
-              future: ThingFS.thingFuture(thingId: thingId, groupId: dependency.requiredGroupId),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) return Text(localizedText(context).loading(localizedText(context).thing));
-                if (snapshot.data == null) return Text(localizedText(context).thingNotFound(thingId));
-                ThingFS thing = snapshot.data!;
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).titleMedium),
-                        if (!thing.description.isNullOrEmpty)
-                          Text(thing.description!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.textTheme(context).bodySmall!.color)),
-                      ],
-                    ),
-                    const Spacer(),
-                    IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded))
-                  ],
-                );
-                // return ListTile(
-                //   // Space between leading and title/subtitle
-                //   horizontalTitleGap: 0,
-                //   // Space between title/subtitle and top/bottom edges
-                //   minVerticalPadding: 0,
-                //   // Minimum size of the leading widget
-                //   minLeadingWidth: 0,
-                //   contentPadding: const EdgeInsets.all(0),
-                //   title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
-                //   subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
-                //   // onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: thing, dependenciesBidirectionalOriginal: bidirectionalDependencies)),
-                //   trailing: IconButton(onPressed: () => onDelete(), icon: Icon(Icons.remove_circle_rounded)),
-                // );
-              }), ///////////////// TODO: Proper visualization of the dependency
-        ));
   }
 }
