@@ -15,7 +15,7 @@ _$_UserFS _$$_UserFSFromJson(Map<String, dynamic> json) => _$_UserFS(
       email: json['email'] as String?,
       photoURL: json['photoURL'] as String?,
       materialVersion: json['materialVersion'] as int? ?? 3,
-      useLightMode: json['useLightMode'] as bool? ?? true,
+      useLightMode: json['useLightMode'] as bool?,
       colorSelected: json['colorSelected'] as int? ?? 0xFF009688,
       sessionStart: json['sessionStart'] == null
           ? null

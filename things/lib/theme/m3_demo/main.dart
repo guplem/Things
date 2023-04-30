@@ -29,9 +29,6 @@ class Material3DemoScreen extends StatefulWidget {
 // screenWidthThreshold; otherwise, NavigationBar is used for navigation.
 const double narrowScreenWidthThreshold = 450;
 
-const double transitionLength = 500;
-const String tunzaaColorSeedName = "Tunzaa";
-
 enum ColorSeed {
   baseColor('M3 Baseline', Color(0xff6750a4)),
   indigo('Indigo', Colors.indigo),
@@ -87,7 +84,7 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
   initState() {
     super.initState();
     controller = AnimationController(
-      duration: Duration(milliseconds: transitionLength.toInt() * 2),
+      duration: kThemeAnimationDuration * 5,
       value: 0,
       vsync: this,
     );
@@ -284,16 +281,8 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
       debugShowCheckedModeBanner: false,
       title: 'Material 3',
       themeMode: themeMode,
-      theme: ThemeData(
-        colorSchemeSeed: colorSelected.color,
-        useMaterial3: useMaterial3,
-        brightness: Brightness.light,
-      ),
-      darkTheme: ThemeData(
-        colorSchemeSeed: colorSelected.color,
-        useMaterial3: useMaterial3,
-        brightness: Brightness.dark,
-      ),
+      theme: ThemeCustom.getTheme(color: colorSelected.color, themeMode: ThemeMode.light, materialVersion: useMaterial3? 3 : 2),
+      darkTheme: ThemeCustom.getTheme(color: colorSelected.color, themeMode: ThemeMode.dark, materialVersion: useMaterial3? 3 : 2),
       home: AnimatedBuilder(
         animation: controller,
         builder: (context, child) {

@@ -53,7 +53,7 @@ class HubScreen extends StatelessWidget {
           // Every time an update from the user is heart, the data in the FS is checked and updated if necessary using the method UserFS.saveUpdatedLoggedUserAuthDataToFS(context)
           UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
           // Reason for delaying without provider: https://stackoverflow.com/a/59478165/7927429
-          DynamicTheme.instance.updateTheme(color: Color(loggedUser.colorSelected), useLightMode: loggedUser.useLightMode, materialVersion: loggedUser.materialVersion);
+          DynamicTheme.instance.updateTheme(color: Color(loggedUser.colorSelected), themeMode: loggedUser.useLightMode == null ? ThemeMode.system : (loggedUser.useLightMode! ? ThemeMode.light : ThemeMode.dark), materialVersion: loggedUser.materialVersion);
         });
 
         return getHubScaffold(

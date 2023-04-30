@@ -30,7 +30,7 @@ class UserFS with _$UserFS {
       String? email,
       String? photoURL,
       @Default(3) int materialVersion,
-      @Default(true) bool useLightMode,
+      bool? useLightMode, // If null, it means "system"
       @Default(0xFF009688) /*teal*/ int colorSelected,
       DateTime? sessionStart, // UTC
       Duration? sessionDuration}) = _UserFS;
