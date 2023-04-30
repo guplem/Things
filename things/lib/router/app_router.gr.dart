@@ -9,6 +9,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:auto_route/auto_route.dart' as _i13;
+import 'package:flutter/foundation.dart' as _i19;
 import 'package:flutter/material.dart' as _i16;
 import 'package:things/feature/auth/auth_screen.dart' as _i8;
 import 'package:things/feature/dependency/model/dependency_fs.dart' as _i18;
@@ -376,7 +377,7 @@ class TrashRoute extends _i13.PageRouteInfo<void> {
 /// [_i8.AuthScreen]
 class AuthRoute extends _i13.PageRouteInfo<AuthRouteArgs> {
   AuthRoute({
-    _i16.Key? key,
+    _i19.Key? key,
     void Function(bool)? onResult,
     List<_i13.PageRouteInfo>? children,
   }) : super(
@@ -400,7 +401,7 @@ class AuthRouteArgs {
     this.onResult,
   });
 
-  final _i16.Key? key;
+  final _i19.Key? key;
 
   final void Function(bool)? onResult;
 

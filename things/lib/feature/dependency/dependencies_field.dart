@@ -20,35 +20,35 @@ class DependenciesField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<DependencyFS> finalSelectedDependencies = originalDependencies?.where((element) {
-      // If the Widget is set up to manage things that require this thing, then we only need those dependencies where the thing is the dependent thing
-      if (fieldManages == DependencyManagement.required) {
-        return element.dependentId == originalThing?.id;
-        // If the Widget is set up to manage things that depend upon this thing, then we only need those dependencies where the thing is the required thing
-      } else {
-        return element.requiredId == originalThing?.id;
-      }
-    }).toList() ?? [];
+          // If the Widget is set up to manage things that require this thing, then we only need those dependencies where the thing is the dependent thing
+          if (fieldManages == DependencyManagement.required) {
+            return element.dependentId == originalThing?.id;
+            // If the Widget is set up to manage things that depend upon this thing, then we only need those dependencies where the thing is the required thing
+          } else {
+            return element.requiredId == originalThing?.id;
+          }
+        }).toList() ??
+        [];
 
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      color: ThemeCustom.colorScheme(context).surface,
-      child: Padding(
-        padding: ThemeCustom.paddingInnerCard,
-        child: FutureBuilder<List<ThingFS>>(
-            future: originalThing != null ? ThingFS.thingsFuture(
-              thingsIDs: finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(),
-              groupId: originalThing!.groupId,
-            ) : Future.value([]),
-            builder: (context, snapshot) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (snapshot.connectionState != ConnectionState.done) Text(localizedText(context).loading(localizedText(context).thing(finalSelectedDependencies.length))), // TODO: remove flickering in ThingDetailsPage, probably adding && !snapshot.hasData
-                  TitleOfCard(title: fieldManages == DependencyManagement.required ? localizedText(context).requiredThings : localizedText(context).dependantThings),
-                  Row(children: [
-                    Text(fieldManages == DependencyManagement.required ? localizedText(context).addRequirement : localizedText(context).setAsDependency),
-                    if (originalDependencies != null) IconButton(
+    return AreaCard(
+      child: FutureBuilder<List<ThingFS>>(
+          future: originalThing != null
+              ? ThingFS.thingsFuture(
+                  thingsIDs: finalSelectedDependencies.map((dep) => fieldManages == DependencyManagement.required ? dep.requiredId : dep.dependentId).toList(),
+                  groupId: originalThing!.groupId,
+                )
+              : Future.value([]),
+          builder: (context, snapshot) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (snapshot.connectionState != ConnectionState.done) Text(localizedText(context).loading(localizedText(context).thing(finalSelectedDependencies.length))),
+                // TODO: remove flickering in ThingDetailsPage, probably adding && !snapshot.hasData
+                TitleOfCard(title: fieldManages == DependencyManagement.required ? localizedText(context).requiredThings : localizedText(context).dependantThings),
+                Row(children: [
+                  Text(fieldManages == DependencyManagement.required ? localizedText(context).addRequirement : localizedText(context).setAsDependency),
+                  if (originalDependencies != null)
+                    IconButton(
                       onPressed: () => {
                         showDialog(
                             context: context,
@@ -75,19 +75,22 @@ class DependenciesField extends StatelessWidget {
                       },
                       icon: const Icon(Icons.add_rounded),
                     )
-                  ]),
-                  if (originalDependencies == null) ShimmerEffect.lines(enabled: true, lines: 4,),
-                  ...finalSelectedDependencies.map((DependencyFS dependency) {
-                    return DependencyThingCard(
-                      dependency: dependency,
-                      thingDisplayingDependency: originalThing,
-                      onDelete: () => onUpdate(finalSelectedDependencies.where((element) => element != dependency).toList()),
-                    );
-                  }).toList(),
-                ],
-              );
-            }),
-      ),
+                ]),
+                if (originalDependencies == null)
+                  ShimmerEffect.lines(
+                    enabled: true,
+                    lines: 4,
+                  ),
+                ...finalSelectedDependencies.map((DependencyFS dependency) {
+                  return DependencyThingCard(
+                    dependency: dependency,
+                    thingDisplayingDependency: originalThing,
+                    onDelete: () => onUpdate(finalSelectedDependencies.where((element) => element != dependency).toList()),
+                  );
+                }).toList(),
+              ],
+            );
+          }),
     );
   }
 }

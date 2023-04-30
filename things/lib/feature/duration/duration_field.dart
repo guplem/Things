@@ -12,24 +12,18 @@ class DurationField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      color: ThemeCustom.colorScheme(context).surface,
-      child: Padding(
-        padding: ThemeCustom.paddingInnerCard,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TitleOfCard(title: localizedText(context).duration),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                DurationPicker(onUpdate: (min, max) => onUpdate(min, max), initialValueMin: initialValueMin, initialValueMax: initialValueMax),
-              ],
-            ),
-          ],
-        ),
+    return AreaCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TitleOfCard(title: localizedText(context).duration),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              DurationPicker(onUpdate: (min, max) => onUpdate(min, max), initialValueMin: initialValueMin, initialValueMax: initialValueMax),
+            ],
+          ),
+        ],
       ),
     );
   }

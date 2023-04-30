@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:things/theme/theme.dart';
 
-class CardCustom extends StatelessWidget {
-  const CardCustom({Key? key, required this.child, this.onTap, this.padding, this.color, this.elevation, this.borderSide}) : super(key: key);
+class CustomCard extends StatelessWidget {
+  const CustomCard({Key? key, required this.child, this.onTap, this.padding, this.color, this.elevation, this.borderSide}) : super(key: key);
 
   final Widget? child;
   final void Function()? onTap;

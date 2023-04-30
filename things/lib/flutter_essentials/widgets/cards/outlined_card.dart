@@ -13,7 +13,7 @@ class OutlinedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CardCustom(
+    return CustomCard(
       onTap: onTap,
       padding: padding,
       borderSide: BorderSide(color: borderColor ?? ThemeCustom.colorScheme(context).outline),

@@ -40,64 +40,61 @@ class _UsersSelectorState extends State<UsersSelector> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return CustomCard(
       color: ThemeCustom.colorScheme(context).secondaryContainer,
-      child: Padding(
-        padding: ThemeCustom.paddingInnerCard,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TitleOfCard(title: localizedText(context).whoAreYouMissing),
-            const Gap.verticalNewSection(),
-            ...initialSelectedUsers.map((user) => UserInList(
-                  user: user,
-                  isMissing: finalSelectedUsers.contains(user),
-                  onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
-                )),
-            ...finalSelectedUsers.where((element) => !initialSelectedUsers.contains(element) && !resultOfSearch.contains(element)).map((user) => UserInList(
-                  user: user,
-                  isMissing: finalSelectedUsers.contains(user),
-                  onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
-                )),
-            ...resultOfSearch.where((element) => !finalSelectedUsers.contains(element)).map((user) => UserInList(
-                  user: user,
-                  isMissing: finalSelectedUsers.contains(user),
-                  onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
-                )),
-            TextField(
-              controller: searchUserController,
-              decoration: InputDecoration(
-                // border: OutlineInputBorder(),
-                hintText: localizedText(context).selectA(localizedText(context).user(1)),
-              ),
-              onChanged: (newSearchText) async {
-                // Debug.log("Search text changed. New text: '$newSearchText'");
-                if (newSearchText.isNotEmpty) {
-                  List<UserFS> users = await UserFS.usersSearchFuture(newSearchText);
-                  users.removeWhere((element) => finalSelectedUsers.contains(element));
-                  setState(() {
-                    resultOfSearch = users.where((element) => !widget.excludedFromSearch.contains(element.id)).toSet();
-                  });
-                } else {
-                  setState(() {
-                    resultOfSearch = {};
-                  });
-                }
-              },
-              onEditingComplete: () {
-                FocusManager.instance.primaryFocus?.unfocus();
-              },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          TitleOfCard(title: localizedText(context).whoAreYouMissing),
+          const Gap.verticalNewSection(),
+          ...initialSelectedUsers.map((user) => UserInList(
+            user: user,
+            isMissing: finalSelectedUsers.contains(user),
+            onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
+          )),
+          ...finalSelectedUsers.where((element) => !initialSelectedUsers.contains(element) && !resultOfSearch.contains(element)).map((user) => UserInList(
+            user: user,
+            isMissing: finalSelectedUsers.contains(user),
+            onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
+          )),
+          ...resultOfSearch.where((element) => !finalSelectedUsers.contains(element)).map((user) => UserInList(
+            user: user,
+            isMissing: finalSelectedUsers.contains(user),
+            onButtonPressed: () => setState(() => finalSelectedUsers.contains(user) ? finalSelectedUsers.remove(user) : finalSelectedUsers.add(user)),
+          )),
+          TextField(
+            controller: searchUserController,
+            decoration: InputDecoration(
+              // border: OutlineInputBorder(),
+              hintText: localizedText(context).selectA(localizedText(context).user(1)),
             ),
-            const Gap.verticalNewSection(),
-            FilledButton(
-                child: Text(localizedText(context).save),
-                onPressed: () {
-                  widget.onSave(finalSelectedUsers);
-                }),
-          ],
-        ),
+            onChanged: (newSearchText) async {
+              // Debug.log("Search text changed. New text: '$newSearchText'");
+              if (newSearchText.isNotEmpty) {
+                List<UserFS> users = await UserFS.usersSearchFuture(newSearchText);
+                users.removeWhere((element) => finalSelectedUsers.contains(element));
+                setState(() {
+                  resultOfSearch = users.where((element) => !widget.excludedFromSearch.contains(element.id)).toSet();
+                });
+              } else {
+                setState(() {
+                  resultOfSearch = {};
+                });
+              }
+            },
+            onEditingComplete: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+            },
+          ),
+          const Gap.verticalNewSection(),
+          FilledButton(
+              child: Text(localizedText(context).save),
+              onPressed: () {
+                widget.onSave(finalSelectedUsers);
+              }),
+        ],
       ),
     );
   }
