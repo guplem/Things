@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:things/custom_widgets/library.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
-import 'package:things/widgets/shimmer.dart';
-import 'package:things/widgets/title_of_card.dart';
+import 'package:things/flutter_essentials/library.dart';
 import 'duration_picker.dart';
 
 class DurationField extends StatelessWidget {

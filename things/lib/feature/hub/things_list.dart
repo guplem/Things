@@ -9,12 +9,10 @@ import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/internet_connectivity_provider.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/router/app_router.gr.dart';
-import 'package:things/utils/extensions/string.dart';
+import 'package:things/flutter_essentials/library.dart';
 import 'package:things/theme/theme.dart';
 import 'package:things/feature/group/selected_group.dart';
 import 'package:things/feature/thing/thing_card.dart';
-import 'package:things/widgets/gap.dart';
-import 'package:things/widgets/loading_spinner_indicator.dart';
 
 class ThingsList extends StatelessWidget {
   const ThingsList({Key? key}) : super(key: key);

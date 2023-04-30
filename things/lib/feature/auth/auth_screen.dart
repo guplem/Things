@@ -1,19 +1,17 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:flutterfire_ui/auth.dart';
-import 'package:things/custom_widgets/scaffold.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/router/app_router.gr.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/utils/debug.dart';
-import 'package:things/utils/provider.dart';
-import 'package:things/widgets/loading_spinner_indicator.dart';
-import 'package:url_launcher/url_launcher.dart';
+import "package:auto_route/auto_route.dart";
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:firebase_auth/firebase_auth.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/material.dart";
+import "package:flutterfire_ui/auth.dart";
+import "package:things/flutter_essentials/widgets/scaffold.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.gr.dart";
+import "package:things/theme/theme.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:url_launcher/url_launcher.dart";
 
 @RoutePage()
 class AuthScreen extends StatefulWidget {
@@ -69,8 +67,8 @@ class _AuthScreenState extends State<AuthScreen> {
                 padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
                 child: Text(
                   action == AuthAction.signIn
-                      ? '${localizedText(context).welcome} ${localizedText(context).signInRequest}'
-                      : '${localizedText(context).welcome} ${localizedText(context).registerRequest}',
+                      ? "${localizedText(context).welcome} ${localizedText(context).signInRequest}"
+                      : "${localizedText(context).welcome} ${localizedText(context).registerRequest}",
                 ),
               );
             },
@@ -78,7 +76,7 @@ class _AuthScreenState extends State<AuthScreen> {
               return Padding(
                 padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 2),
                 child: RichText(
-                  text: TextSpan(text: '${localizedText(context).termsAndConditions} ', style: ThemeCustom.textTheme(context).bodyMedium, children: [
+                  text: TextSpan(text: "${localizedText(context).termsAndConditions} ", style: ThemeCustom.textTheme(context).bodyMedium, children: [
                     TextSpan(
                       text: localizedText(context).termsAndConditions,
                       style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
@@ -97,7 +95,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   aspectRatio: 1,
                   // child: ClipRRect(
                   // borderRadius: BorderRadius.circular(100),
-                  child: Image(image: AssetImage('assets/images/GuillemPoyPersonalLogo.png')),
+                  child: Image(image: AssetImage("assets/images/GuillemPoyPersonalLogo.png")),
                   // ),
                 ),
               );
@@ -113,7 +111,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     padding: EdgeInsets.all((MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 7),
                     // child: ClipRRect(
                     // borderRadius: BorderRadius.circular(100),
-                    child: Image.asset('assets/images/GuillemPoyPersonalLogo.png'),
+                    child: Image.asset("assets/images/GuillemPoyPersonalLogo.png"),
                     // ),
                   ),
                 ),

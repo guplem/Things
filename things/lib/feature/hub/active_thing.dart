@@ -8,7 +8,7 @@ import 'package:things/feature/thing/model/thing_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/router/app_router.gr.dart';
 import 'package:things/theme/theme.dart';
-import 'package:things/widgets/gap.dart';
+import 'package:things/flutter_essentials/library.dart';
 import 'package:things/l10n/wrapper.dart';
 
 class ActiveThing extends StatelessWidget {

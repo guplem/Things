@@ -1,14 +1,9 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/router/app_router.gr.dart';
-import 'package:things/widgets/center_column_dynamic_padding.dart';
-import 'package:things/utils/debug.dart';
+import 'package:things/flutter_essentials/library.dart';
 import 'package:things/theme/theme.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 

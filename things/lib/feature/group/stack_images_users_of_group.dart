@@ -9,7 +9,7 @@ import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/users_selector.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
-import 'package:things/utils/flutter_shortcuts.dart';
+import 'package:things/flutter_essentials/library.dart';
 
 class StackImagesUsersOfGroup extends StatefulWidget {
   const StackImagesUsersOfGroup({required this.group, required this.onUpdateUsers, Key? key}) : super(key: key);

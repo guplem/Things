@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:things/feature/dependency/model/dependency_fs.dart';
-import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/utils/extensions/string.dart';
-import 'package:things/widgets/gap.dart';
+import "package:flutter/material.dart";
+import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/theme/theme.dart";
+import "package:things/flutter_essentials/library.dart";
 
 class DependencyThingCard extends StatelessWidget {
   const DependencyThingCard({required this.onDelete, required this.thingDisplayingDependency, required this.dependency, Key? key}) : super(key: key);

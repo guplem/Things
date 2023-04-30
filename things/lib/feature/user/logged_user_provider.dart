@@ -3,8 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/utils/debug.dart';
-import 'package:things/utils/extensions/query.dart';
+import 'package:things/flutter_essentials/library.dart';
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
 // Provider.of<X> vs. Consumer<X> https://stackoverflow.com/a/58774889/7927429

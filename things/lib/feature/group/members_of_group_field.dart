@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:things/custom_widgets/library.dart';
 import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/l10n/wrapper.dart';
 import 'package:things/theme/theme.dart';
-import 'package:things/widgets/title_of_card.dart';
 import 'package:things/feature/group/stack_images_users_of_group.dart';
 
 class MembersOfGroupField extends StatelessWidget {

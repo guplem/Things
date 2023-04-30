@@ -1,5 +1,5 @@
 import 'package:provider/provider.dart';
-import 'package:things/utils/debug.dart';
+import 'package:things/flutter_essentials/library.dart';
 
 T getProvider<T>(context, {required bool listen}) {
   try {

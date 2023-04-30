@@ -5,7 +5,7 @@ import 'package:things/feature/group/model/group_fs.dart';
 import 'package:things/feature/user/logged_user_provider.dart';
 import 'package:things/feature/user/model/user_fs.dart';
 import 'package:things/theme/theme.dart';
-import 'package:things/utils/extensions/string.dart';
+import 'package:things/flutter_essentials/library.dart';
 import 'package:things/feature/group/stack_images_users_of_group.dart';
 import 'package:things/router/app_router.gr.dart';
 
