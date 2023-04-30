@@ -5,6 +5,7 @@
 // https://flutter.github.io/samples/material_3.html
 
 import 'package:flutter/material.dart';
+import "package:things/theme/theme.dart";
 
 const Widget divider = SizedBox(height: 10);
 
@@ -19,14 +20,8 @@ class ColorPalettesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Color selectedColor = Theme.of(context).primaryColor;
-    ThemeData lightTheme = ThemeData(
-      colorSchemeSeed: selectedColor,
-      brightness: Brightness.light,
-    );
-    ThemeData darkTheme = ThemeData(
-      colorSchemeSeed: selectedColor,
-      brightness: Brightness.dark,
-    );
+    ThemeData lightTheme = ThemeCustom.getTheme(color: selectedColor, useLightMode: true);
+    ThemeData darkTheme = ThemeCustom.getTheme(color: selectedColor, useLightMode: false);
 
     Widget schemeLabel(String brightness) {
       return Padding(
@@ -170,8 +165,8 @@ class ColorSchemeView extends StatelessWidget {
         ColorGroup(
           children: [
             // -- Should be the same as the one in the method [getTheme] in the [ThemeCustom] class -- //
-            ColorChip(label: 'surface (custom, with transparency)', color: colorScheme.surfaceVariant.withOpacity(0.3), onColor: colorScheme.onSurfaceVariant),
-            ColorChip(label: 'onSurface (custom)', color: colorScheme.onSurfaceVariant, onColor: colorScheme.surfaceVariant.withOpacity(0.3)),
+            // ColorChip(label: 'surface (custom, with transparency)', color: colorScheme.surfaceVariant.withOpacity(0.3), onColor: colorScheme.onSurfaceVariant),
+            // ColorChip(label: 'onSurface (custom)', color: colorScheme.onSurfaceVariant, onColor: colorScheme.surfaceVariant.withOpacity(0.3)),
             // -- -- //
             ColorChip(label: 'surface', color: colorScheme.surface, onColor: colorScheme.onSurface),
             ColorChip(label: 'onSurface', color: colorScheme.onSurface, onColor: colorScheme.surface),

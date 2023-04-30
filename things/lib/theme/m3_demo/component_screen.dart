@@ -324,9 +324,31 @@ class Cards extends StatelessWidget {
         children: [
           SizedBox(
             width: cardWidth,
-            child: Card(
+            child: CardCustom(
               child: Container(
-                padding: const EdgeInsets.fromLTRB(10, 5, 5, 10),
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () {},
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text('Custom'),
+                    )
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: cardWidth,
+            child: ElevatedCard(
+              child: Container(
                 child: Column(
                   children: [
                     Align(
@@ -346,13 +368,34 @@ class Cards extends StatelessWidget {
               ),
             ),
           ),
+          // SizedBox(
+          //   width: cardWidth,
+          //   child: Card(
+          //     child: Container(
+          //       padding: const EdgeInsets.fromLTRB(10, 5, 5, 10),
+          //       child: Column(
+          //         children: [
+          //           Align(
+          //             alignment: Alignment.topRight,
+          //             child: IconButton(
+          //               icon: const Icon(Icons.more_vert),
+          //               onPressed: () {},
+          //             ),
+          //           ),
+          //           const SizedBox(height: 20),
+          //           const Align(
+          //             alignment: Alignment.bottomLeft,
+          //             child: Text('Elevated'),
+          //           )
+          //         ],
+          //       ),
+          //     ),
+          //   ),
+          // ),
           SizedBox(
             width: cardWidth,
-            child: Card(
-              color: Theme.of(context).colorScheme.surfaceVariant,
-              elevation: 0,
+            child: FilledCard(
               child: Container(
-                padding: const EdgeInsets.fromLTRB(10, 5, 5, 10),
                 child: Column(
                   children: [
                     Align(
@@ -366,6 +409,55 @@ class Cards extends StatelessWidget {
                     const Align(
                       alignment: Alignment.bottomLeft,
                       child: Text('Filled'),
+                    )
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // SizedBox(
+          //   width: cardWidth,
+          //   child: Card(
+          //     color: Theme.of(context).colorScheme.surfaceVariant,
+          //     elevation: 0,
+          //     child: Container(
+          //       padding: const EdgeInsets.fromLTRB(10, 5, 5, 10),
+          //       child: Column(
+          //         children: [
+          //           Align(
+          //             alignment: Alignment.topRight,
+          //             child: IconButton(
+          //               icon: const Icon(Icons.more_vert),
+          //               onPressed: () {},
+          //             ),
+          //           ),
+          //           const SizedBox(height: 20),
+          //           const Align(
+          //             alignment: Alignment.bottomLeft,
+          //             child: Text('Filled'),
+          //           )
+          //         ],
+          //       ),
+          //     ),
+          //   ),
+          // ),
+          SizedBox(
+            width: cardWidth,
+            child: OutlinedCard(
+              child: Container(
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () {},
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text('Outlined'),
                     )
                   ],
                 ),
@@ -396,7 +488,7 @@ class Cards extends StatelessWidget {
                     const SizedBox(height: 20),
                     const Align(
                       alignment: Alignment.bottomLeft,
-                      child: Text('Outlined'),
+                      child: Text('Outlined (std)'),
                     )
                   ],
                 ),
