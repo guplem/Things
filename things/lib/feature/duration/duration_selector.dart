@@ -31,41 +31,38 @@ class _DurationSelectorState extends State<DurationSelector> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: ThemeCustom.paddingInnerCard,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(children: [TitleOfCard(title: widget.title), const Spacer()]),
-            DurationPicker(
-              initialValueMax: durationMax,
-              initialValueMin: durationMin,
-              onUpdate: (min, max) => setState(() {
-                Debug.logDev("NEW DURATION Set in duration configuration: $min and $max");
-                durationMin = min;
-                durationMax = max;
-              }),
-            ),
-            Row(
-              children: [
-                const Spacer(),
-                Padding(
-                  padding: ThemeCustom.paddingHorizontal,
-                  child: FilledButton(
-                      child: Text(localizedText(context).save),
-                      onPressed: () {
-                        // widget.onSave(DateTime.fromMillisecondsSinceEpoch(durationMin!.inMilliseconds), DateTime.fromMillisecondsSinceEpoch(durationMax.inMilliseconds));
-                        widget.onSave(durationMin, durationMax);
-                        context.router.pop();
-                      }),
-                ),
-              ],
-            ),
-          ],
-        ),
+    return ElevatedCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(children: [TitleOfCard(title: widget.title), const Spacer()]),
+          DurationPicker(
+            initialValueMax: durationMax,
+            initialValueMin: durationMin,
+            onUpdate: (min, max) => setState(() {
+              Debug.logDev("NEW DURATION Set in duration configuration: $min and $max");
+              durationMin = min;
+              durationMax = max;
+            }),
+          ),
+          Row(
+            children: [
+              const Spacer(),
+              Padding(
+                padding: ThemeCustom.paddingHorizontal,
+                child: FilledButton(
+                    child: Text(localizedText(context).save),
+                    onPressed: () {
+                      // widget.onSave(DateTime.fromMillisecondsSinceEpoch(durationMin!.inMilliseconds), DateTime.fromMillisecondsSinceEpoch(durationMax.inMilliseconds));
+                      widget.onSave(durationMin, durationMax);
+                      context.router.pop();
+                    }),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
