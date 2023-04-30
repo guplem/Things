@@ -30,7 +30,8 @@ mixin _$UserFS {
   String? get email => throw _privateConstructorUsedError;
   String? get photoURL => throw _privateConstructorUsedError;
   int get materialVersion => throw _privateConstructorUsedError;
-  bool get useLightMode => throw _privateConstructorUsedError;
+  bool? get useLightMode =>
+      throw _privateConstructorUsedError; // If null, it means "system"
   int get colorSelected => throw _privateConstructorUsedError;
   DateTime? get sessionStart => throw _privateConstructorUsedError; // UTC
   Duration? get sessionDuration => throw _privateConstructorUsedError;
@@ -54,7 +55,7 @@ abstract class $UserFSCopyWith<$Res> {
       String? email,
       String? photoURL,
       int materialVersion,
-      bool useLightMode,
+      bool? useLightMode,
       int colorSelected,
       DateTime? sessionStart,
       Duration? sessionDuration});
@@ -81,7 +82,7 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
     Object? email = freezed,
     Object? photoURL = freezed,
     Object? materialVersion = null,
-    Object? useLightMode = null,
+    Object? useLightMode = freezed,
     Object? colorSelected = null,
     Object? sessionStart = freezed,
     Object? sessionDuration = freezed,
@@ -119,10 +120,10 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
           ? _value.materialVersion
           : materialVersion // ignore: cast_nullable_to_non_nullable
               as int,
-      useLightMode: null == useLightMode
+      useLightMode: freezed == useLightMode
           ? _value.useLightMode
           : useLightMode // ignore: cast_nullable_to_non_nullable
-              as bool,
+              as bool?,
       colorSelected: null == colorSelected
           ? _value.colorSelected
           : colorSelected // ignore: cast_nullable_to_non_nullable
@@ -154,7 +155,7 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
       String? email,
       String? photoURL,
       int materialVersion,
-      bool useLightMode,
+      bool? useLightMode,
       int colorSelected,
       DateTime? sessionStart,
       Duration? sessionDuration});
@@ -178,7 +179,7 @@ class __$$_UserFSCopyWithImpl<$Res>
     Object? email = freezed,
     Object? photoURL = freezed,
     Object? materialVersion = null,
-    Object? useLightMode = null,
+    Object? useLightMode = freezed,
     Object? colorSelected = null,
     Object? sessionStart = freezed,
     Object? sessionDuration = freezed,
@@ -216,10 +217,10 @@ class __$$_UserFSCopyWithImpl<$Res>
           ? _value.materialVersion
           : materialVersion // ignore: cast_nullable_to_non_nullable
               as int,
-      useLightMode: null == useLightMode
+      useLightMode: freezed == useLightMode
           ? _value.useLightMode
           : useLightMode // ignore: cast_nullable_to_non_nullable
-              as bool,
+              as bool?,
       colorSelected: null == colorSelected
           ? _value.colorSelected
           : colorSelected // ignore: cast_nullable_to_non_nullable
@@ -248,7 +249,7 @@ class _$_UserFS implements _UserFS {
       this.email,
       this.photoURL,
       this.materialVersion = 3,
-      this.useLightMode = true,
+      this.useLightMode,
       this.colorSelected = 0xFF009688,
       this.sessionStart,
       this.sessionDuration});
@@ -276,8 +277,8 @@ class _$_UserFS implements _UserFS {
   @JsonKey()
   final int materialVersion;
   @override
-  @JsonKey()
-  final bool useLightMode;
+  final bool? useLightMode;
+// If null, it means "system"
   @override
   @JsonKey()
   final int colorSelected;
@@ -362,7 +363,7 @@ abstract class _UserFS implements UserFS {
       final String? email,
       final String? photoURL,
       final int materialVersion,
-      final bool useLightMode,
+      final bool? useLightMode,
       final int colorSelected,
       final DateTime? sessionStart,
       final Duration? sessionDuration}) = _$_UserFS;
@@ -386,8 +387,8 @@ abstract class _UserFS implements UserFS {
   @override
   int get materialVersion;
   @override
-  bool get useLightMode;
-  @override
+  bool? get useLightMode;
+  @override // If null, it means "system"
   int get colorSelected;
   @override
   DateTime? get sessionStart;

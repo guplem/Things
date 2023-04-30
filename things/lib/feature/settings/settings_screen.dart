@@ -1,13 +1,13 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
-import 'package:flutterfire_ui/auth.dart';
-import 'package:provider/provider.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/router/app_router.gr.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/theme/dynamic_theme.dart';
+import "package:auto_route/auto_route.dart";
+import "package:flutter/material.dart";
+import "package:flutterfire_ui/auth.dart";
+import "package:provider/provider.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/router/app_router.gr.dart";
+import "package:things/theme/theme.dart";
+import "package:things/theme/dynamic_theme.dart";
 
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
@@ -19,14 +19,15 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late int materialVersion;
-  late bool useLightMode;
+  late ThemeMode themeMode;
   late Color colorSelected;
 
   @override
   void initState() {
     materialVersion = Provider.of<LoggedUserProvider>(context, listen: false).user.materialVersion;
-    useLightMode = Provider.of<LoggedUserProvider>(context, listen: false).user.useLightMode;
     colorSelected = Color(Provider.of<LoggedUserProvider>(context, listen: false).user.colorSelected);
+    bool? useLightMode = Provider.of<LoggedUserProvider>(context, listen: false).user.useLightMode;
+    themeMode = useLightMode == null ? ThemeMode.system : (useLightMode ? ThemeMode.light : ThemeMode.dark);
     super.initState();
   }
 
@@ -42,13 +43,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       // no providerConfigs property - global configuration will be used instead
       actions: [
-        AuthStateChangeAction((context, user) {
+        AuthStateChangeAction((BuildContext context, Object? user) {
           if (user != null) {
             UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
           }
         }),
-        SignedOutAction((context) {
-          Navigator.pushReplacementNamed(context, '/');
+        SignedOutAction((BuildContext context) {
+          Navigator.pushReplacementNamed(context, "/");
         }),
       ],
 
@@ -65,8 +66,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Tooltip(
             message: localizedText(context).toggleSomething(localizedText(context).brightness),
             child: TextButton.icon(
-              icon: useLightMode ? const Icon(Icons.wb_sunny_outlined) : const Icon(Icons.wb_sunny_rounded), // There is no rounded variation of outlined icon
-              onPressed: handleBrightnessChange,
+              icon: themeMode == ThemeMode.light ? const Icon(Icons.wb_sunny_outlined) : (themeMode == ThemeMode.dark ? const Icon(Icons.wb_sunny_rounded) : const Icon(Icons.auto_awesome_rounded)),
+              // There is no rounded variation of outlined icon
+              onPressed: handleThemeModeChange,
               label: Text(localizedText(context).brightness),
             ),
           ),
@@ -90,8 +92,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       //getColorPickerMenuPosition(context), //const RelativeRect.fromLTRB(100, 100, 100, 100),
                       initialValue: colorSelected,
                       color: ThemeCustom.colorScheme(context).surfaceVariant,
-                      items: List.generate(DynamicTheme.colorOptions.length, (index) {
-                        return PopupMenuItem(
+                      items: List<PopupMenuItem<Color>>.generate(DynamicTheme.colorOptions.length, (int index) {
+                        return PopupMenuItem<Color>(
                             value: DynamicTheme.colorOptions[index],
                             onTap: () => handleColorSelect(DynamicTheme.colorOptions[index]),
                             child: Wrap(
@@ -142,10 +144,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  void handleBrightnessChange() {
+  void handleThemeModeChange() {
     setState(() {
-      useLightMode = !useLightMode;
-      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
+      switch (themeMode) {
+        case ThemeMode.system:
+          themeMode = ThemeMode.light;
+          break;
+        case ThemeMode.light:
+          themeMode = ThemeMode.dark;
+          break;
+        case ThemeMode.dark:
+          themeMode = ThemeMode.system;
+          break;
+      }
+      DynamicTheme.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
       saveUserSettingsInFS();
     });
   }
@@ -153,7 +165,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void handleMaterialVersionChange() {
     setState(() {
       materialVersion = materialVersion == 3 ? 2 : 3;
-      DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
+      DynamicTheme.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
       saveUserSettingsInFS();
     });
   }
@@ -162,7 +174,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (color != colorSelected) {
       setState(() {
         colorSelected = color;
-        DynamicTheme.instance.updateTheme(color: colorSelected, useLightMode: useLightMode, materialVersion: materialVersion);
+        DynamicTheme.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
         saveUserSettingsInFS();
       });
     }
@@ -172,13 +184,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     UserFS.saveLoggedUser(
         Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
               colorSelected: colorSelected.value,
-              useLightMode: useLightMode,
+              useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
               materialVersion: materialVersion,
             ),
         context: context);
   }
 
-  getColorPickerMenuPosition(context) {
+  getColorPickerMenuPosition(BuildContext context) {
     final RenderBox button = context.findRenderObject()! as RenderBox;
     Offset offset = Offset.zero;
     final RenderBox overlay = Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;

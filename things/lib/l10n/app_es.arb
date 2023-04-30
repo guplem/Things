@@ -9,7 +9,7 @@
   "signInRequest": "Por favor, inicie sesión para continuar.",
   "registerRequest": "Por favor, cree una cuenta para continuar",
   "bySigningInYouAgreeToOur": "Al iniciar sesión, acepta nuestros",
-  "termsAndConditions": "términos y condiciones",
+  "termsAndConditions": "Términos y condiciones",
   "minuteShort": "{count, plural, =1{min} other{mins}}",
   "hoursShort": "{count, plural, =1{h} other{hs}}",
   "requiredThings": "Cosas requeridas",

@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
 import "package:flutter/material.dart";
 import "package:flutterfire_ui/auth.dart";
@@ -9,6 +10,7 @@ import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/dynamic_theme.dart";
 import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:url_launcher/url_launcher.dart";
@@ -46,7 +48,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
-      builder: (context, snapshot) {
+      builder: (BuildContext context, AsyncSnapshot<User?> snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return ScaffoldCustom(
             pageTitle: localizedText(context).loading(""),
@@ -62,7 +64,7 @@ class _AuthScreenState extends State<AuthScreen> {
           return SignInScreen(
             // no providerConfigs property - global configuration will be used instead
 
-            subtitleBuilder: (context, action) {
+            subtitleBuilder: (BuildContext context, AuthAction action) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
                 child: Text(
@@ -72,23 +74,38 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
               );
             },
-            footerBuilder: (context, _) {
+            footerBuilder: (BuildContext context, _) {
               return Padding(
                 padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 2),
-                child: RichText(
-                  text: TextSpan(text: "${localizedText(context).termsAndConditions} ", style: ThemeCustom.textTheme(context).bodyMedium, children: [
-                    TextSpan(
-                      text: localizedText(context).termsAndConditions,
-                      style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
-                      recognizer: _tapTaCRecognizer,
-                    )
-                  ]),
+                child: Column(
+                  children: <Widget>[
+                    RichText(
+                      text: TextSpan(text: "${localizedText(context).bySigningInYouAgreeToOur} ", style: ThemeCustom.textTheme(context).bodyMedium, children: [
+                        TextSpan(
+                          text: localizedText(context).termsAndConditions.toLowerCase(),
+                          style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
+                          recognizer: _tapTaCRecognizer,
+                        )
+                      ]),
+                    ),
+                    if (kDebugMode)
+                      Padding(
+                        padding: ThemeCustom.paddingVertical*2,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: <Widget>[
+                            FilledButton(onPressed: () => context.router.push(const SandboxRoute()), child: const Text("Sandbox")),
+                            OutlinedButton(onPressed: () => context.router.push(const Material3DemoRoute()), child: const Text("M3 demo")),
+                          ],
+                        ),
+                      )
+                  ],
                 ),
               );
             },
 
             //Displayed only on vertical screens
-            headerBuilder: (context, constraints, _) {
+            headerBuilder: (BuildContext context, BoxConstraints constraints, _) {
               return const Padding(
                 padding: EdgeInsets.all(ThemeCustom.spaceSquared * 1.65),
                 child: AspectRatio(
@@ -102,7 +119,7 @@ class _AuthScreenState extends State<AuthScreen> {
             },
 
             //Displayed only on horizontal screens
-            sideBuilder: (context, constraints) {
+            sideBuilder: (BuildContext context, BoxConstraints constraints) {
               return Padding(
                 padding: const EdgeInsets.all(ThemeCustom.spaceSquared * 1.65),
                 child: AspectRatio(
@@ -122,7 +139,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
         return StreamBuilder<DocumentSnapshot<UserFS>>(
           stream: UserFS.loggedUserStream(),
-          builder: (context, AsyncSnapshot<DocumentSnapshot<UserFS>> snapshot) {
+          builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> snapshot) {
             if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData && snapshot.data!.exists) {
               UserFS? loggedUser = snapshot.data!.data();
               // Post frame callback

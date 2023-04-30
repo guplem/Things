@@ -20,8 +20,8 @@ class ColorPalettesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Color selectedColor = Theme.of(context).primaryColor;
-    ThemeData lightTheme = ThemeCustom.getTheme(color: selectedColor, useLightMode: true);
-    ThemeData darkTheme = ThemeCustom.getTheme(color: selectedColor, useLightMode: false);
+    ThemeData lightTheme = ThemeCustom.getTheme(color: selectedColor, themeMode: ThemeMode.light);
+    ThemeData darkTheme = ThemeCustom.getTheme(color: selectedColor, themeMode: ThemeMode.dark);
 
     Widget schemeLabel(String brightness) {
       return Padding(

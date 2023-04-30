@@ -26,7 +26,11 @@ linter:
     always_use_package_imports: true
     avoid_relative_lib_imports: true
     always_put_required_named_parameters_first: true
-    always_specify_types: true
+    type_init_formals: true
+    type_annotate_public_apis: true
+    always_declare_return_types: true
+    avoid_types_as_parameter_names: true
+    test_types_in_equals: true
     annotate_overrides: true
     sort_unnamed_constructors_first: true
     recursive_getters: true
