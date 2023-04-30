@@ -40,22 +40,35 @@ class ThemeCustom {
   static int get defaultMaterialVersion => 3;
 
   static ThemeData getTheme({required Color color, int materialVersion = 3, required bool useLightMode}) {
-    ColorScheme colorScheme = ColorScheme.fromSeed(
-      seedColor: color,
-    );
+    // ColorScheme colorScheme = ColorScheme.fromSeed(
+    //   seedColor: color,
+    // );
 
     // Color modifications
-    colorScheme = colorScheme.copyWith(
-      surface: colorScheme.surfaceVariant.withOpacity(0.3),
-      onSurface: colorScheme.onSurfaceVariant,
-    );
+    // colorScheme = colorScheme.copyWith(
+    //   // surface: colorScheme.surfaceVariant.withOpacity(0.3),
+    //   onSurface: colorScheme.onSurfaceVariant,
+    // );
 
-    return ThemeData(
+    ThemeData themeData = ThemeData(
       typography: Typography.material2021(),
-      colorScheme: colorScheme,
+      // colorScheme: colorScheme,
+      colorSchemeSeed: color,
       useMaterial3: materialVersion == 3,
       brightness: useLightMode ? Brightness.light : Brightness.dark,
     );
+
+    if (materialVersion == 3) {
+      Color surfaceColor = ElevationOverlay.applySurfaceTint(themeData.colorScheme.surface, themeData.colorScheme.surfaceTint, 1);
+      themeData = themeData.copyWith(
+        colorScheme: themeData.colorScheme.copyWith(
+          surface: surfaceColor,
+          onSurface: themeData.colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
+
+    return themeData;
   }
 
   // THEME SHORTCUTS
