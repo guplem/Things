@@ -87,6 +87,7 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => InternetConnectivityProvider()),
       ],
       child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
         theme: themeData,
         themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
         routerConfig: _appRouter.config(),
