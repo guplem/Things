@@ -24,7 +24,6 @@ class GroupFS with _$GroupFS {
     String? id,
     String? name,
     String? description,
-    // required List<UserProfileBasicData> members,
     required List<String> members,
   }) = _GroupFS;
 
