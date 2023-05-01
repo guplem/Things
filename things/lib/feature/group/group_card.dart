@@ -32,8 +32,9 @@ class _GroupCardState extends State<GroupCard> {
   @override
   Widget build(BuildContext context) {
     return FilledCard(
-      // Because it will have the margin of the next card next to it
+      onTap: () => context.router.push(GroupDetailsRoute(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupId: group.id, groupOriginal: group)),
       child: ListTile(
+        mouseCursor: SystemMouseCursors.click,
         horizontalTitleGap: ThemeCustom.spaceHorizontal, // Space between leading and title/subtitle
         minVerticalPadding: 0, // Space between title/subtitle and top/bottom edges
         minLeadingWidth: 0, // Minimum size of the leading widget
@@ -50,7 +51,6 @@ class _GroupCardState extends State<GroupCard> {
             }),
           ],
         ),
-        onTap: () => context.router.push(GroupDetailsRoute(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupId: group.id, groupOriginal: group)),
         leading: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

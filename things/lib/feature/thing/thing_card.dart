@@ -21,8 +21,9 @@ class ThingCard extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return FilledCard(
-      // Because it will have the margin of the next card next to it
+      onTap: (thing.deletionDate != null) ? null : () => context.router.push(ThingDetailsRoute(thing: thing, thingId: thing.id, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
       child: ListTile(
+        mouseCursor: SystemMouseCursors.click,
         // Space between leading and title/subtitle
         horizontalTitleGap: ThemeCustom.spaceHorizontal,
         // Space between title/subtitle and top/bottom edges
@@ -35,7 +36,6 @@ class ThingCard extends StatelessWidget {
         title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
         // TODO: The subtitle is causing overflow. The solutions i probably going to be creating a fully custom "list tile" to accommodate all the needs of the Thing card
         //subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
-        onTap: (thing.deletionDate != null) ? null : () => context.router.push(ThingDetailsRoute(thing: thing, thingId: thing.id, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
         leading: thing.deletionDate != null ? const SizedBox.shrink() : Tooltip(
           message: thing.completionDate == null ? localizedText(context).markAsCompleted : '${localizedText(context).completedOn} "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
           child: IconButton(
