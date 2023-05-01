@@ -12,7 +12,6 @@ import "package:things/flutter_essentials/library.dart";
 
 class ThingCard extends StatelessWidget {
 
-  /// This is the constructor for the [ThingCard] widget.
   const ThingCard({required this.thing, this.bidirectionalDependencies, Key? key}) : super(key: key);
 
   final ThingFS thing;
@@ -20,8 +19,6 @@ class ThingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    // return SizedBox(height: 100,child: Placeholder(),);
 
     return FilledCard(
       // Because it will have the margin of the next card next to it
