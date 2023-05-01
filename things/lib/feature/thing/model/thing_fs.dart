@@ -10,8 +10,10 @@ import 'package:things/internet_connectivity_provider.dart';
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
 import 'package:freezed_annotation/freezed_annotation.dart';
+
 // MANDATORY PARTS (rename each line for each model)
 part 'thing_fs.freezed.dart';
+
 part 'thing_fs.g.dart';
 
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
@@ -74,17 +76,11 @@ class ThingFS with _$ThingFS {
     return retVal!;
   }
 
-  static Future<ThingFS> delete(BuildContext context, {required ThingFS thing, bool? forceDeletedTo}) async {
+  static Future<ThingFS> delete(BuildContext context, {required ThingFS thing, bool? forceDeleted}) async {
     // ThingFS._collection(groupId: thing.groupId).doc(thing.id).delete().catchError((error) => Debug.logError("Failed to delete thing: $error"));
-    bool isBeingDeleted = forceDeletedTo ?? thing.deletionDate == null;
-    if (isBeingDeleted && Provider
-        .of<LoggedUserProvider>(context, listen: false)
-        .user
-        .activeThing == thing.id) {
-      UserFS.saveLoggedUser(Provider
-          .of<LoggedUserProvider>(context, listen: false)
-          .user
-          .copyWith(activeThing: null), context: context);
+    bool isBeingDeleted = forceDeleted ?? thing.deletionDate == null;
+    if (isBeingDeleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
+      UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now().toUtc() : null;
     return (await ThingFS.save(thing: thing.copyWith(deletionDate: resultDeletionDate), context: context));
@@ -143,14 +139,8 @@ class ThingFS with _$ThingFS {
   /// Switched the competition state of the task, unless the [forceCompletedTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
   static Future<ThingFS> completed(BuildContext context, {required ThingFS thing, bool? forceCompletedTo}) async {
     bool isBeingCompleted = forceCompletedTo ?? thing.completionDate == null;
-    if (isBeingCompleted && Provider
-        .of<LoggedUserProvider>(context, listen: false)
-        .user
-        .activeThing == thing.id) {
-      UserFS.saveLoggedUser(Provider
-          .of<LoggedUserProvider>(context, listen: false)
-          .user
-          .copyWith(activeThing: null), context: context);
+    if (isBeingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
+      UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
     }
     DateTime? resultCompletionDate = isBeingCompleted ? DateTime.now().toUtc() : null;
     return (await ThingFS.save(thing: thing.copyWith(completionDate: resultCompletionDate), context: context));

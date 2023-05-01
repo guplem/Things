@@ -58,7 +58,7 @@ class ThingCard extends StatelessWidget {
           tooltip: localizedText(context).restore,
           padding: EdgeInsets.zero,
           icon: const Icon(Icons.restore_from_trash_rounded),
-          onPressed: () => ThingFS.delete(context, thing: thing, forceDeletedTo: false));
+          onPressed: () => ThingFS.delete(context, thing: thing, forceDeleted: false));
     }
 
     var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toList() : [], thingId: thing.id);

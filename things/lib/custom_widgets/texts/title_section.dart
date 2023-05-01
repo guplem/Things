@@ -26,7 +26,7 @@ class TitleSection extends StatelessWidget {
     );
   }
 
-  getText(context) {
+  Text getText(BuildContext context) {
     return Text(text, style: ThemeCustom.textTheme(context).headlineSmall);
   }
 }

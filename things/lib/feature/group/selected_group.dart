@@ -1,13 +1,13 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:things/feature/group/model/group_fs.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/router/app_router.gr.dart';
+import "package:auto_route/auto_route.dart";
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/theme/theme.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/router/app_router.gr.dart";
 
 class SelectedGroup extends StatelessWidget {
   const SelectedGroup({Key? key}) : super(key: key);
