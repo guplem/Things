@@ -1,7 +1,7 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/theme/theme.dart';
+import "package:auto_route/auto_route.dart";
+import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/theme/theme.dart";
 
 class FlutterShortcuts {
 
@@ -79,10 +79,10 @@ class FlutterShortcuts {
   }
 
   // https://stackoverflow.com/a/45948243/7927429
-  static showSnackBar(BuildContext context, {required String text, Map<String, VoidCallback?>? action, Duration duration = const Duration(milliseconds: 4000), bool isError = false}) {
+  static void showSnackBar(BuildContext context, {required String text, Map<String, VoidCallback?>? action, Duration duration = const Duration(milliseconds: 4000), bool isError = false}) {
     if (!context.mounted) return;
     final scaffold = ScaffoldMessenger.of(context);
-    return scaffold.showSnackBar(
+    /*return*/ scaffold.showSnackBar(
       SnackBar(
         duration: duration,
         backgroundColor: isError ? ThemeCustom.colorScheme(context).errorContainer : ThemeCustom.colorScheme(context).inverseSurface,
@@ -128,7 +128,7 @@ class FlutterShortcuts {
   }
 
   /// Awaits for the given function to be completed before continuing only if the condition is true
-  static awaitIf(bool condition, Function() function) async {
+  static Future awaitIf(bool condition, Function() function) async {
     if (condition) {
       return await function();
     }

@@ -1,22 +1,21 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:things/custom_widgets/library.dart';
-import 'package:things/flutter_essentials/widgets/scaffold.dart';
-import 'package:things/feature/dependency/model/dependency_fs.dart';
-import 'package:things/feature/group/model/group_fs.dart';
-import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/feature/thing/things_selector.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/duration/duration_picker.dart';
-import 'package:things/feature/rejection/rejection_reason_card.dart';
-import 'package:things/feature/duration/duration_selector.dart';
-import 'package:things/feature/priority/priority_selector.dart';
-import 'package:things/feature/user/users_selector.dart';
-import 'package:things/flutter_essentials/library.dart';
+import "package:auto_route/auto_route.dart";
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/custom_widgets/library.dart";
+import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/things_selector.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/theme/theme.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/duration/duration_picker.dart";
+import "package:things/feature/rejection/rejection_reason_card.dart";
+import "package:things/feature/duration/duration_selector.dart";
+import "package:things/feature/priority/priority_selector.dart";
+import "package:things/feature/user/users_selector.dart";
+import "package:things/flutter_essentials/library.dart";
 
 enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority, delete, completed, other }
 
@@ -153,7 +152,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     );
   }
 
-  rejectWithReason(Reason reason) async {
+  Future<void> rejectWithReason(Reason reason) async {
     if (thing == null) {
       Debug.logWarning("Null thing can not be rejected. Probably the thing is still loading, but triggering this method should not be possible if so.");
     }
@@ -312,7 +311,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     }
   }
 
-  confirmRejection(Reason reason, {required ThingFS newThing}) async {
+  void confirmRejection(Reason reason, {required ThingFS newThing}) async {
     // TODO: Save data about the rejection in the database to be able to do some statistics
     // Amplify.DataStore.save(
     //   FeedbackMessage(

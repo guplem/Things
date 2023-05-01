@@ -46,7 +46,7 @@ class GroupFS with _$GroupFS {
     if (group.id == null) {
       // If it is a new group
       await FlutterShortcuts.awaitIf(isConnected, () {
-        _collection.add(group).catchError((error) => Debug.logError("Failed to add group: $error")).then((value) async {
+        _collection.add(group).then((value) async {
           await value.get().then((value) => retVal = value.data());
           Debug.logSuccessUpload("Group Added: ${retVal?.toJson()}");
         });
@@ -66,7 +66,7 @@ class GroupFS with _$GroupFS {
     return retVal;
   }
 
-  static delete({required GroupFS group}) {
+  static void delete({required GroupFS group}) {
     _collection.doc(group.id).delete().catchError((error) => Debug.logError("Failed to delete group: $error"));
     Debug.logSuccessUpload("Sent command to delete group: ${group.toJson()}");
   }
@@ -83,7 +83,7 @@ class GroupFS with _$GroupFS {
 
   static Future<DocumentSnapshot<GroupFS>> groupFuture({required String groupId}) => _groupDocReference(groupId: groupId).future();
 
-  static updateMembers({required String groupId, required List<UserFS> newMembers}) {
+  static void updateMembers({required String groupId, required List<UserFS> newMembers}) {
     _groupDocReference(groupId: groupId).update({"members": newMembers.map((e) => e.id).toList()});
   }
 }

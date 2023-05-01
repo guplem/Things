@@ -1,18 +1,18 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:things/feature/dependency/model/dependency_fs.dart';
-import 'package:things/feature/hub/active_thing.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/internet_connectivity_provider.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/router/app_router.gr.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/feature/group/selected_group.dart';
-import 'package:things/feature/thing/thing_card.dart';
+import "package:auto_route/auto_route.dart";
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/hub/active_thing.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/internet_connectivity_provider.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.gr.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/theme/theme.dart";
+import "package:things/feature/group/selected_group.dart";
+import "package:things/feature/thing/thing_card.dart";
 
 class ThingsList extends StatelessWidget {
   const ThingsList({Key? key}) : super(key: key);
@@ -31,7 +31,7 @@ class ThingsList extends StatelessWidget {
       stream: ThingFS.thingsInGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
       builder: (context, thingsSnapshot) {
         if (thingsSnapshot.hasError) {
-          return Center(child: Text(localizedText(context).somethingWentWrongWith('things in group stream: ${thingsSnapshot.error}')));
+          return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
         }
 
         if (thingsSnapshot.connectionState == ConnectionState.waiting && !thingsSnapshot.hasData) {
@@ -57,7 +57,7 @@ class ThingsList extends StatelessWidget {
                 stream: DependencyFS.dependenciesOfGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup), // "Weird" stream with 2 integrated streams inside
                 builder: (context, AsyncSnapshot<List<QuerySnapshot<DependencyFS>>> snapshot) {
                   if (snapshot.hasError) {
-                    return Text(localizedText(context).somethingWentWrongWith('dependenciesOfThing stream: ${snapshot.error}'));
+                    return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshot.error}"));
                   }
 
                   if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {

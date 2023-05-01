@@ -4,9 +4,9 @@
 
 // https://flutter.github.io/samples/material_3.html
 
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:things/flutter_essentials/library.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:things/flutter_essentials/library.dart";
 
 const rowDivider = SizedBox(width: 20);
 const colDivider = SizedBox(height: 10);
@@ -71,7 +71,7 @@ class Actions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ComponentGroupDecoration(label: 'Actions', children: <Widget>[
+    return const ComponentGroupDecoration(label: "Actions", children: <Widget>[
       Buttons(),
       FloatingActionButtons(),
       IconToggleButtons(),
@@ -85,7 +85,7 @@ class Communication extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ComponentGroupDecoration(label: 'Communication', children: [
+    return const ComponentGroupDecoration(label: "Communication", children: [
       NavigationBars(
         selectedIndex: 1,
         isExampleBar: true,
@@ -102,7 +102,7 @@ class Containment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ComponentGroupDecoration(label: 'Containment', children: [
+    return const ComponentGroupDecoration(label: "Containment", children: [
       BottomSheetSection(),
       Cards(),
       Dialogs(),
@@ -117,7 +117,7 @@ class Navigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ComponentGroupDecoration(label: 'Navigation', children: [
+    return ComponentGroupDecoration(label: "Navigation", children: [
       const BottomAppBars(),
       const NavigationBars(
         selectedIndex: 0,
@@ -134,7 +134,7 @@ class Selection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ComponentGroupDecoration(label: 'Selection', children: [
+    return const ComponentGroupDecoration(label: "Selection", children: [
       Chips(),
       DropdownMenus(),
       Radios(),
@@ -151,7 +151,7 @@ class TextInputs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const ComponentGroupDecoration(
-      label: 'Text inputs',
+      label: "Text inputs",
       children: [TextFields()],
     );
   }
@@ -168,8 +168,8 @@ class _ButtonsState extends State<Buttons> {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Common buttons',
-      tooltipMessage: 'Use ElevatedButton, FilledButton, FilledButton.tonal, OutlinedButton, or TextButton',
+      label: "Common buttons",
+      tooltipMessage: "Use ElevatedButton, FilledButton, FilledButton.tonal, OutlinedButton, or TextButton",
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: tinySpacing),
@@ -199,27 +199,27 @@ class ButtonsWithoutIcon extends StatelessWidget {
       children: <Widget>[
         ElevatedButton(
           onPressed: isDisabled ? null : () {},
-          child: const Text('Elevated'),
+          child: const Text("Elevated"),
         ),
         const SizedBox(width: tinySpacing),
         FilledButton(
           onPressed: isDisabled ? null : () {},
-          child: const Text('Filled'),
+          child: const Text("Filled"),
         ),
         const SizedBox(width: tinySpacing),
         FilledButton.tonal(
           onPressed: isDisabled ? null : () {},
-          child: const Text('Filled tonal'),
+          child: const Text("Filled tonal"),
         ),
         const SizedBox(width: tinySpacing),
         OutlinedButton(
           onPressed: isDisabled ? null : () {},
-          child: const Text('Outlined'),
+          child: const Text("Outlined"),
         ),
         const SizedBox(width: tinySpacing),
         TextButton(
           onPressed: isDisabled ? null : () {},
-          child: const Text('Text'),
+          child: const Text("Text"),
         ),
       ],
     );
@@ -236,31 +236,31 @@ class ButtonsWithIcon extends StatelessWidget {
         ElevatedButton.icon(
           onPressed: () {},
           icon: const Icon(Icons.add),
-          label: const Text('Icon'),
+          label: const Text("Icon"),
         ),
         const SizedBox(width: tinySpacing),
         FilledButton.icon(
           onPressed: () {},
-          label: const Text('Icon'),
+          label: const Text("Icon"),
           icon: const Icon(Icons.add),
         ),
         const SizedBox(width: tinySpacing),
         FilledButton.tonalIcon(
           onPressed: () {},
-          label: const Text('Icon'),
+          label: const Text("Icon"),
           icon: const Icon(Icons.add),
         ),
         const SizedBox(width: tinySpacing),
         OutlinedButton.icon(
           onPressed: () {},
           icon: const Icon(Icons.add),
-          label: const Text('Icon'),
+          label: const Text("Icon"),
         ),
         const SizedBox(width: tinySpacing),
         TextButton.icon(
           onPressed: () {},
           icon: const Icon(Icons.add),
-          label: const Text('Icon'),
+          label: const Text("Icon"),
         )
       ],
     );
@@ -273,8 +273,8 @@ class FloatingActionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Floating action buttons',
-      tooltipMessage: 'Use FloatingActionButton or FloatingActionButton.extended',
+      label: "Floating action buttons",
+      tooltipMessage: "Use FloatingActionButton or FloatingActionButton.extended",
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         runSpacing: smallSpacing,
@@ -283,26 +283,26 @@ class FloatingActionButtons extends StatelessWidget {
           FloatingActionButton.small(
             heroTag: "small",
             onPressed: () {},
-            tooltip: 'Small',
+            tooltip: "Small",
             child: const Icon(Icons.add),
           ),
           FloatingActionButton.extended(
             heroTag: "extended",
             onPressed: () {},
-            tooltip: 'Extended',
+            tooltip: "Extended",
             icon: const Icon(Icons.add),
-            label: const Text('Create'),
+            label: const Text("Create"),
           ),
           FloatingActionButton(
             heroTag: "standard",
             onPressed: () {},
-            tooltip: 'Standard',
+            tooltip: "Standard",
             child: const Icon(Icons.add),
           ),
           FloatingActionButton.large(
             heroTag: "large",
             onPressed: () {},
-            tooltip: 'Large',
+            tooltip: "Large",
             child: const Icon(Icons.add),
           ),
         ],
@@ -317,54 +317,50 @@ class Cards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Cards',
-      tooltipMessage: 'Use Card',
+      label: "Cards",
+      tooltipMessage: "Use Card",
       child: Wrap(
         alignment: WrapAlignment.spaceEvenly,
         children: [
           SizedBox(
             width: cardWidth,
             child: CustomCard(
-              child: Container(
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: IconButton(
-                        icon: const Icon(Icons.more_vert),
-                        onPressed: () {},
-                      ),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: IconButton(
+                      icon: const Icon(Icons.more_vert),
+                      onPressed: () {},
                     ),
-                    const SizedBox(height: 20),
-                    const Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text('Custom'),
-                    )
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text("Custom"),
+                  )
+                ],
               ),
             ),
           ),
           SizedBox(
             width: cardWidth,
             child: ElevatedCard(
-              child: Container(
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: IconButton(
-                        icon: const Icon(Icons.more_vert),
-                        onPressed: () {},
-                      ),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: IconButton(
+                      icon: const Icon(Icons.more_vert),
+                      onPressed: () {},
                     ),
-                    const SizedBox(height: 20),
-                    const Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text('Elevated'),
-                    )
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text("Elevated"),
+                  )
+                ],
               ),
             ),
           ),
@@ -395,23 +391,21 @@ class Cards extends StatelessWidget {
           SizedBox(
             width: cardWidth,
             child: FilledCard(
-              child: Container(
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: IconButton(
-                        icon: const Icon(Icons.more_vert),
-                        onPressed: () {},
-                      ),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: IconButton(
+                      icon: const Icon(Icons.more_vert),
+                      onPressed: () {},
                     ),
-                    const SizedBox(height: 20),
-                    const Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text('Filled'),
-                    )
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text("Filled"),
+                  )
+                ],
               ),
             ),
           ),
@@ -444,23 +438,21 @@ class Cards extends StatelessWidget {
           SizedBox(
             width: cardWidth,
             child: OutlinedCard(
-              child: Container(
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: IconButton(
-                        icon: const Icon(Icons.more_vert),
-                        onPressed: () {},
-                      ),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: IconButton(
+                      icon: const Icon(Icons.more_vert),
+                      onPressed: () {},
                     ),
-                    const SizedBox(height: 20),
-                    const Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text('Outlined'),
-                    )
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text("Outlined"),
+                  )
+                ],
               ),
             ),
           ),
@@ -527,8 +519,8 @@ class _TextFieldsState extends State<TextFields> {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Text fields',
-      tooltipMessage: 'Use TextField with different InputDecoration',
+      label: "Text fields",
+      tooltipMessage: "Use TextField with different InputDecoration",
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -539,9 +531,9 @@ class _TextFieldsState extends State<TextFields> {
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _ClearButton(controller: _controllerFilled),
-                labelText: 'Filled',
-                hintText: 'hint text',
-                helperText: 'supporting text',
+                labelText: "Filled",
+                hintText: "hint text",
+                helperText: "supporting text",
                 filled: true,
               ),
             ),
@@ -561,11 +553,11 @@ class _TextFieldsState extends State<TextFields> {
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _ClearButton(controller: _controllerFilled),
-                        labelText: 'Filled',
-                        hintText: 'hint text',
-                        helperText: 'supporting text',
+                        labelText: "Filled",
+                        hintText: "hint text",
+                        helperText: "supporting text",
                         filled: true,
-                        errorText: 'error text',
+                        errorText: "error text",
                       ),
                     ),
                   ),
@@ -580,9 +572,9 @@ class _TextFieldsState extends State<TextFields> {
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _ClearButton(controller: _controllerFilled),
-                        labelText: 'Disabled',
-                        hintText: 'hint text',
-                        helperText: 'supporting text',
+                        labelText: "Disabled",
+                        hintText: "hint text",
+                        helperText: "supporting text",
                         filled: true,
                       ),
                     ),
@@ -598,9 +590,9 @@ class _TextFieldsState extends State<TextFields> {
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _ClearButton(controller: _controllerOutlined),
-                labelText: 'Outlined',
-                hintText: 'hint text',
-                helperText: 'supporting text',
+                labelText: "Outlined",
+                hintText: "hint text",
+                helperText: "supporting text",
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -616,10 +608,10 @@ class _TextFieldsState extends State<TextFields> {
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _ClearButton(controller: _controllerOutlined),
-                        labelText: 'Outlined',
-                        hintText: 'hint text',
-                        helperText: 'supporting text',
-                        errorText: 'error text',
+                        labelText: "Outlined",
+                        hintText: "hint text",
+                        helperText: "supporting text",
+                        errorText: "error text",
                         border: const OutlineInputBorder(),
                         filled: true,
                       ),
@@ -636,9 +628,9 @@ class _TextFieldsState extends State<TextFields> {
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _ClearButton(controller: _controllerOutlined),
-                        labelText: 'Disabled',
-                        hintText: 'hint text',
-                        helperText: 'supporting text',
+                        labelText: "Disabled",
+                        hintText: "hint text",
+                        helperText: "supporting text",
                         border: const OutlineInputBorder(),
                         filled: true,
                       ),
@@ -664,15 +656,15 @@ class _DialogsState extends State<Dialogs> {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('What is a dialog?'),
-        content: const Text('A dialog is a type of modal window that appears in front of app content to provide critical information, or prompt for a decision to be made.'),
+        title: const Text("What is a dialog?"),
+        content: const Text("A dialog is a type of modal window that appears in front of app content to provide critical information, or prompt for a decision to be made."),
         actions: <Widget>[
           TextButton(
-            child: const Text('Okay'),
+            child: const Text("Okay"),
             onPressed: () => Navigator.of(context).pop(),
           ),
           FilledButton(
-            child: const Text('Dismiss'),
+            child: const Text("Dismiss"),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ],
@@ -684,12 +676,12 @@ class _DialogsState extends State<Dialogs> {
   Widget build(BuildContext context) {
     return Center(
       child: ComponentDecoration(
-        label: 'Dialog',
-        tooltipMessage: 'Use AlertDialog or SimpleDialog',
+        label: "Dialog",
+        tooltipMessage: "Use AlertDialog or SimpleDialog",
         child: UnconstrainedBox(
           child: TextButton(
             child: const Text(
-              'Show dialog',
+              "Show dialog",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             onPressed: () => openDialog(context),
@@ -706,8 +698,8 @@ class Switches extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Switches',
-      tooltipMessage: 'Use SwitchListTile or Switch',
+      label: "Switches",
+      tooltipMessage: "Use SwitchListTile or Switch",
       child: Column(
         children: const <Widget>[
           SwitchRow(isEnabled: true),
@@ -785,14 +777,14 @@ class _CheckboxesState extends State<Checkboxes> {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Checkboxes',
-      tooltipMessage: 'Use CheckboxListTile or Checkbox',
+      label: "Checkboxes",
+      tooltipMessage: "Use CheckboxListTile or Checkbox",
       child: Column(
         children: <Widget>[
           CheckboxListTile(
             tristate: true,
             value: isChecked0,
-            title: const Text('Option 1'),
+            title: const Text("Option 1"),
             onChanged: (value) {
               setState(() {
                 isChecked0 = value;
@@ -802,7 +794,7 @@ class _CheckboxesState extends State<Checkboxes> {
           CheckboxListTile(
             tristate: true,
             value: isChecked1,
-            title: const Text('Option 2'),
+            title: const Text("Option 2"),
             onChanged: (value) {
               setState(() {
                 isChecked1 = value;
@@ -812,7 +804,7 @@ class _CheckboxesState extends State<Checkboxes> {
           CheckboxListTile(
             tristate: true,
             value: isChecked2,
-            title: const Text('Option 3'),
+            title: const Text("Option 3"),
             // TO-DO: showcase error state https://github.com/flutter/flutter/issues/118616
             onChanged: (value) {
               setState(() {
@@ -822,7 +814,7 @@ class _CheckboxesState extends State<Checkboxes> {
           ),
           const CheckboxListTile(
             tristate: true,
-            title: Text('Option 4'),
+            title: Text("Option 4"),
             value: true,
             onChanged: null,
           ),
@@ -849,12 +841,12 @@ class _RadiosState extends State<Radios> {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Radio buttons',
-      tooltipMessage: 'Use RadioListTile<T> or Radio<T>',
+      label: "Radio buttons",
+      tooltipMessage: "Use RadioListTile<T> or Radio<T>",
       child: Column(
         children: <Widget>[
           RadioListTile<Options>(
-            title: const Text('Option 1'),
+            title: const Text("Option 1"),
             value: Options.option1,
             groupValue: _selectedOption,
             onChanged: (value) {
@@ -864,7 +856,7 @@ class _RadiosState extends State<Radios> {
             },
           ),
           RadioListTile<Options>(
-            title: const Text('Option 2'),
+            title: const Text("Option 2"),
             value: Options.option2,
             groupValue: _selectedOption,
             onChanged: (value) {
@@ -874,7 +866,7 @@ class _RadiosState extends State<Radios> {
             },
           ),
           RadioListTile<Options>(
-            title: const Text('Option 3'),
+            title: const Text("Option 3"),
             value: Options.option3,
             groupValue: _selectedOption,
             onChanged: null,
@@ -900,8 +892,8 @@ class _ProgressIndicatorsState extends State<ProgressIndicators> {
     final double? progressValue = playProgressIndicator ? null : 0.7;
 
     return ComponentDecoration(
-      label: 'Progress indicators',
-      tooltipMessage: 'Use CircularProgressIndicator or LinearProgressIndicator',
+      label: "Progress indicators",
+      tooltipMessage: "Use CircularProgressIndicator or LinearProgressIndicator",
       child: Column(
         children: <Widget>[
           Row(
@@ -943,75 +935,75 @@ class _ProgressIndicatorsState extends State<ProgressIndicators> {
 
 const List<NavigationDestination> appBarDestinations = [
   NavigationDestination(
-    tooltip: '',
+    tooltip: "",
     icon: Icon(Icons.widgets_outlined),
-    label: 'Components',
+    label: "Components",
     selectedIcon: Icon(Icons.widgets),
   ),
   NavigationDestination(
-    tooltip: '',
+    tooltip: "",
     icon: Icon(Icons.format_paint_outlined),
-    label: 'Color',
+    label: "Color",
     selectedIcon: Icon(Icons.format_paint),
   ),
   NavigationDestination(
-    tooltip: '',
+    tooltip: "",
     icon: Icon(Icons.text_snippet_outlined),
-    label: 'Typography',
+    label: "Typography",
     selectedIcon: Icon(Icons.text_snippet),
   ),
   NavigationDestination(
-    tooltip: '',
+    tooltip: "",
     icon: Icon(Icons.invert_colors_on_outlined),
-    label: 'Elevation',
+    label: "Elevation",
     selectedIcon: Icon(Icons.opacity),
   )
 ];
 
 const List<Widget> exampleBarDestinations = [
   NavigationDestination(
-    tooltip: '',
+    tooltip: "",
     icon: Icon(Icons.explore_outlined),
-    label: 'Explore',
+    label: "Explore",
     selectedIcon: Icon(Icons.explore),
   ),
   NavigationDestination(
-    tooltip: '',
+    tooltip: "",
     icon: Icon(Icons.pets_outlined),
-    label: 'Pets',
+    label: "Pets",
     selectedIcon: Icon(Icons.pets),
   ),
   NavigationDestination(
-    tooltip: '',
+    tooltip: "",
     icon: Icon(Icons.account_box_outlined),
-    label: 'Account',
+    label: "Account",
     selectedIcon: Icon(Icons.account_box),
   )
 ];
 
 List<Widget> barWithBadgeDestinations = [
   NavigationDestination(
-    tooltip: '',
+    tooltip: "",
     icon: Badge.count(count: 1000, child: const Icon(Icons.mail_outlined)),
-    label: 'Mail',
+    label: "Mail",
     selectedIcon: Badge.count(count: 1000, child: const Icon(Icons.mail)),
   ),
   const NavigationDestination(
-    tooltip: '',
-    icon: Badge(label: Text('10'), child: Icon(Icons.chat_bubble_outline)),
-    label: 'Chat',
-    selectedIcon: Badge(label: Text('10'), child: Icon(Icons.chat_bubble)),
+    tooltip: "",
+    icon: Badge(label: Text("10"), child: Icon(Icons.chat_bubble_outline)),
+    label: "Chat",
+    selectedIcon: Badge(label: Text("10"), child: Icon(Icons.chat_bubble)),
   ),
   const NavigationDestination(
-    tooltip: '',
+    tooltip: "",
     icon: Badge(child: Icon(Icons.group_outlined)),
-    label: 'Rooms',
+    label: "Rooms",
     selectedIcon: Badge(child: Icon(Icons.group_rounded)),
   ),
   NavigationDestination(
-    tooltip: '',
+    tooltip: "",
     icon: Badge.count(count: 3, child: const Icon(Icons.videocam_outlined)),
-    label: 'Meet',
+    label: "Meet",
     selectedIcon: Badge.count(count: 3, child: const Icon(Icons.videocam)),
   )
 ];
@@ -1070,9 +1062,9 @@ class _NavigationBarsState extends State<NavigationBars> {
     );
 
     if (widget.isExampleBar && isBadgeExample) {
-      navigationBar = ComponentDecoration(label: 'Badges', tooltipMessage: 'Use Badge or Badge.count', child: navigationBar);
+      navigationBar = ComponentDecoration(label: "Badges", tooltipMessage: "Use Badge or Badge.count", child: navigationBar);
     } else if (widget.isExampleBar) {
-      navigationBar = ComponentDecoration(label: 'Navigation bar', tooltipMessage: 'Use NavigationBar', child: navigationBar);
+      navigationBar = ComponentDecoration(label: "Navigation bar", tooltipMessage: "Use NavigationBar", child: navigationBar);
     }
 
     return navigationBar;
@@ -1090,8 +1082,8 @@ class _IconToggleButtonsState extends State<IconToggleButtons> {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Icon buttons',
-      tooltipMessage: 'Use IconButton',
+      label: "Icon buttons",
+      tooltipMessage: "Use IconButton",
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: <Widget>[
@@ -1100,12 +1092,12 @@ class _IconToggleButtonsState extends State<IconToggleButtons> {
             children: const <Widget>[
               IconToggleButton(
                 isEnabled: true,
-                tooltip: 'Standard',
+                tooltip: "Standard",
               ),
               colDivider,
               IconToggleButton(
                 isEnabled: false,
-                tooltip: 'Standard (disabled)',
+                tooltip: "Standard (disabled)",
               ),
             ],
           ),
@@ -1116,13 +1108,13 @@ class _IconToggleButtonsState extends State<IconToggleButtons> {
               colDivider,
               const IconToggleButton(
                 isEnabled: true,
-                tooltip: 'Filled',
+                tooltip: "Filled",
                 getDefaultStyle: enabledFilledButtonStyle,
               ),
               colDivider,
               const IconToggleButton(
                 isEnabled: false,
-                tooltip: 'Filled (disabled)',
+                tooltip: "Filled (disabled)",
                 getDefaultStyle: disabledFilledButtonStyle,
               ),
             ],
@@ -1134,13 +1126,13 @@ class _IconToggleButtonsState extends State<IconToggleButtons> {
               colDivider,
               const IconToggleButton(
                 isEnabled: true,
-                tooltip: 'Filled tonal',
+                tooltip: "Filled tonal",
                 getDefaultStyle: enabledFilledTonalButtonStyle,
               ),
               colDivider,
               const IconToggleButton(
                 isEnabled: false,
-                tooltip: 'Filled tonal (disabled)',
+                tooltip: "Filled tonal (disabled)",
                 getDefaultStyle: disabledFilledTonalButtonStyle,
               ),
             ],
@@ -1150,13 +1142,13 @@ class _IconToggleButtonsState extends State<IconToggleButtons> {
               // Outlined IconButton
               IconToggleButton(
                 isEnabled: true,
-                tooltip: 'Outlined',
+                tooltip: "Outlined",
                 getDefaultStyle: enabledOutlinedButtonStyle,
               ),
               colDivider,
               IconToggleButton(
                 isEnabled: false,
-                tooltip: 'Outlined (disabled)',
+                tooltip: "Outlined (disabled)",
                 getDefaultStyle: disabledOutlinedButtonStyle,
               ),
             ],
@@ -1287,8 +1279,8 @@ class _ChipsState extends State<Chips> {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Chips',
-      tooltipMessage: 'Use ActionChip, FilterChip, or InputChip. \nActionChip can also be used for suggestion chip',
+      label: "Chips",
+      tooltipMessage: "Use ActionChip, FilterChip, or InputChip. \nActionChip can also be used for suggestion chip",
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
@@ -1297,24 +1289,24 @@ class _ChipsState extends State<Chips> {
             runSpacing: smallSpacing,
             children: <Widget>[
               ActionChip(
-                label: const Text('Assist'),
+                label: const Text("Assist"),
                 avatar: const Icon(Icons.event),
                 onPressed: () {},
               ),
               FilterChip(
-                label: const Text('Filter'),
+                label: const Text("Filter"),
                 selected: isFiltered,
                 onSelected: (selected) {
                   setState(() => isFiltered = selected);
                 },
               ),
               InputChip(
-                label: const Text('Input'),
+                label: const Text("Input"),
                 onPressed: () {},
                 onDeleted: () {},
               ),
               ActionChip(
-                label: const Text('Suggestion'),
+                label: const Text("Suggestion"),
                 onPressed: () {},
               ),
             ],
@@ -1325,21 +1317,21 @@ class _ChipsState extends State<Chips> {
             runSpacing: smallSpacing,
             children: <Widget>[
               const ActionChip(
-                label: Text('Assist'),
+                label: Text("Assist"),
                 avatar: Icon(Icons.event),
               ),
               FilterChip(
-                label: const Text('Filter'),
+                label: const Text("Filter"),
                 selected: isFiltered,
                 onSelected: null,
               ),
               InputChip(
-                label: const Text('Input'),
+                label: const Text("Input"),
                 onDeleted: () {},
                 isEnabled: false,
               ),
               const ActionChip(
-                label: Text('Suggestion'),
+                label: Text("Suggestion"),
               ),
             ],
           ),
@@ -1355,8 +1347,8 @@ class SegmentedButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Segmented buttons',
-      tooltipMessage: 'Use SegmentedButton',
+      label: "Segmented buttons",
+      tooltipMessage: "Use SegmentedButton",
       child: Column(
         children: const <Widget>[
           SingleChoice(),
@@ -1384,10 +1376,10 @@ class _SingleChoiceState extends State<SingleChoice> {
   Widget build(BuildContext context) {
     return SegmentedButton<Calendar>(
       segments: const <ButtonSegment<Calendar>>[
-        ButtonSegment<Calendar>(value: Calendar.day, label: Text('Day'), icon: Icon(Icons.calendar_view_day)),
-        ButtonSegment<Calendar>(value: Calendar.week, label: Text('Week'), icon: Icon(Icons.calendar_view_week)),
-        ButtonSegment<Calendar>(value: Calendar.month, label: Text('Month'), icon: Icon(Icons.calendar_view_month)),
-        ButtonSegment<Calendar>(value: Calendar.year, label: Text('Year'), icon: Icon(Icons.calendar_today)),
+        ButtonSegment<Calendar>(value: Calendar.day, label: Text("Day"), icon: Icon(Icons.calendar_view_day)),
+        ButtonSegment<Calendar>(value: Calendar.week, label: Text("Week"), icon: Icon(Icons.calendar_view_week)),
+        ButtonSegment<Calendar>(value: Calendar.month, label: Text("Month"), icon: Icon(Icons.calendar_view_month)),
+        ButtonSegment<Calendar>(value: Calendar.year, label: Text("Year"), icon: Icon(Icons.calendar_today)),
       ],
       selected: <Calendar>{calendarView},
       onSelectionChanged: (newSelection) {
@@ -1418,14 +1410,14 @@ class _MultipleChoiceState extends State<MultipleChoice> {
   Widget build(BuildContext context) {
     return SegmentedButton<Sizes>(
       segments: const <ButtonSegment<Sizes>>[
-        ButtonSegment<Sizes>(value: Sizes.extraSmall, label: Text('XS')),
-        ButtonSegment<Sizes>(value: Sizes.small, label: Text('S')),
-        ButtonSegment<Sizes>(value: Sizes.medium, label: Text('M')),
+        ButtonSegment<Sizes>(value: Sizes.extraSmall, label: Text("XS")),
+        ButtonSegment<Sizes>(value: Sizes.small, label: Text("S")),
+        ButtonSegment<Sizes>(value: Sizes.medium, label: Text("M")),
         ButtonSegment<Sizes>(
           value: Sizes.large,
-          label: Text('L'),
+          label: Text("L"),
         ),
-        ButtonSegment<Sizes>(value: Sizes.extraLarge, label: Text('XL')),
+        ButtonSegment<Sizes>(value: Sizes.extraLarge, label: Text("XL")),
       ],
       selected: selection,
       onSelectionChanged: (newSelection) {
@@ -1444,16 +1436,16 @@ class SnackBarSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Snackbar',
-      tooltipMessage: 'Use SnackBar',
+      label: "Snackbar",
+      tooltipMessage: "Use SnackBar",
       child: TextButton(
         onPressed: () {
           final snackBar = SnackBar(
             behavior: SnackBarBehavior.floating,
             width: 400.0,
-            content: const Text('This is a snackbar'),
+            content: const Text("This is a snackbar"),
             action: SnackBarAction(
-              label: 'Close',
+              label: "Close",
               onPressed: () {},
             ),
           );
@@ -1462,7 +1454,7 @@ class SnackBarSection extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(snackBar);
         },
         child: const Text(
-          'Show snackbar',
+          "Show snackbar",
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
@@ -1483,7 +1475,7 @@ class BottomSheetSection extends StatelessWidget {
       IconButton(onPressed: () {}, icon: const Icon(Icons.settings_outlined)),
       IconButton(onPressed: () {}, icon: const Icon(Icons.favorite_border)),
     ];
-    List<Text> labelList = const <Text>[Text('Share'), Text('Add to'), Text('Trash'), Text('Archive'), Text('Settings'), Text('Favorite')];
+    List<Text> labelList = const <Text>[Text("Share"), Text("Add to"), Text("Trash"), Text("Archive"), Text("Settings"), Text("Favorite")];
 
     buttonList = List.generate(
         buttonList.length,
@@ -1499,11 +1491,11 @@ class BottomSheetSection extends StatelessWidget {
             ));
 
     return ComponentDecoration(
-      label: 'Bottom sheet',
-      tooltipMessage: 'Use showModalBottomSheet<T> or showBottomSheet<T>',
+      label: "Bottom sheet",
+      tooltipMessage: "Use showModalBottomSheet<T> or showBottomSheet<T>",
       child: TextButton(
         child: const Text(
-          'Show bottom sheet',
+          "Show bottom sheet",
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         onPressed: () {
@@ -1537,8 +1529,8 @@ class BottomAppBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Bottom app bar',
-      tooltipMessage: 'Use BottomAppBar',
+      label: "Bottom app bar",
+      tooltipMessage: "Use BottomAppBar",
       child: Column(
         children: [
           SizedBox(
@@ -1558,12 +1550,12 @@ class BottomAppBars extends StatelessWidget {
                       onPressed: () {},
                     ),
                     IconButton(
-                      tooltip: 'Search',
+                      tooltip: "Search",
                       icon: const Icon(Icons.search),
                       onPressed: () {},
                     ),
                     IconButton(
-                      tooltip: 'Favorite',
+                      tooltip: "Favorite",
                       icon: const Icon(Icons.favorite),
                       onPressed: () {},
                     ),
@@ -1586,11 +1578,11 @@ class NavigationDrawers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Navigation drawer',
-      tooltipMessage: 'Use NavigationDrawer',
+      label: "Navigation drawer",
+      tooltipMessage: "Use NavigationDrawer",
       child: UnconstrainedBox(
         child: TextButton(
-          child: const Text('Show navigation drawer', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text("Show navigation drawer", style: TextStyle(fontWeight: FontWeight.bold)),
           onPressed: () {
             scaffoldKey.currentState!.openEndDrawer();
           },
@@ -1623,7 +1615,7 @@ class _NavigationDrawerSectionState extends State<NavigationDrawerSection> {
         Padding(
           padding: const EdgeInsets.fromLTRB(28, 16, 16, 10),
           child: Text(
-            'Mail',
+            "Mail",
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
@@ -1641,7 +1633,7 @@ class _NavigationDrawerSectionState extends State<NavigationDrawerSection> {
         Padding(
           padding: const EdgeInsets.fromLTRB(28, 16, 16, 10),
           child: Text(
-            'Labels',
+            "Labels",
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
@@ -1666,16 +1658,16 @@ class ExampleDestination {
 }
 
 const List<ExampleDestination> destinations = <ExampleDestination>[
-  ExampleDestination('Inbox', Icon(Icons.inbox_outlined), Icon(Icons.inbox)),
-  ExampleDestination('Outbox', Icon(Icons.send_outlined), Icon(Icons.send)),
-  ExampleDestination('Favorites', Icon(Icons.favorite_outline), Icon(Icons.favorite)),
-  ExampleDestination('Trash', Icon(Icons.delete_outline), Icon(Icons.delete)),
+  ExampleDestination("Inbox", Icon(Icons.inbox_outlined), Icon(Icons.inbox)),
+  ExampleDestination("Outbox", Icon(Icons.send_outlined), Icon(Icons.send)),
+  ExampleDestination("Favorites", Icon(Icons.favorite_outline), Icon(Icons.favorite)),
+  ExampleDestination("Trash", Icon(Icons.delete_outline), Icon(Icons.delete)),
 ];
 
 const List<ExampleDestination> labelDestinations = <ExampleDestination>[
-  ExampleDestination('Family', Icon(Icons.bookmark_border), Icon(Icons.bookmark)),
-  ExampleDestination('School', Icon(Icons.bookmark_border), Icon(Icons.bookmark)),
-  ExampleDestination('Work', Icon(Icons.bookmark_border), Icon(Icons.bookmark)),
+  ExampleDestination("Family", Icon(Icons.bookmark_border), Icon(Icons.bookmark)),
+  ExampleDestination("School", Icon(Icons.bookmark_border), Icon(Icons.bookmark)),
+  ExampleDestination("Work", Icon(Icons.bookmark_border), Icon(Icons.bookmark)),
 ];
 
 class Tabs extends StatefulWidget {
@@ -1697,8 +1689,8 @@ class _TabsState extends State<Tabs> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-      label: 'Tabs',
-      tooltipMessage: 'Use TabBar',
+      label: "Tabs",
+      tooltipMessage: "Use TabBar",
       child: SizedBox(
         height: 80,
         child: Scaffold(
@@ -1708,17 +1700,17 @@ class _TabsState extends State<Tabs> with TickerProviderStateMixin {
               tabs: const <Widget>[
                 Tab(
                   icon: Icon(Icons.videocam_outlined),
-                  text: 'Video',
+                  text: "Video",
                   iconMargin: EdgeInsets.only(bottom: 0.0),
                 ),
                 Tab(
                   icon: Icon(Icons.photo_outlined),
-                  text: 'Photos',
+                  text: "Photos",
                   iconMargin: EdgeInsets.only(bottom: 0.0),
                 ),
                 Tab(
                   icon: Icon(Icons.audiotrack_sharp),
-                  text: 'Audio',
+                  text: "Audio",
                   iconMargin: EdgeInsets.only(bottom: 0.0),
                 ),
               ],
@@ -1747,7 +1739,7 @@ class _DropdownMenusState extends State<DropdownMenus> {
   Widget build(BuildContext context) {
     final List<DropdownMenuEntry<ColorLabel>> colorEntries = <DropdownMenuEntry<ColorLabel>>[];
     for (final ColorLabel color in ColorLabel.values) {
-      colorEntries.add(DropdownMenuEntry<ColorLabel>(value: color, label: color.label, enabled: color.label != 'Grey'));
+      colorEntries.add(DropdownMenuEntry<ColorLabel>(value: color, label: color.label, enabled: color.label != "Grey"));
     }
 
     final List<DropdownMenuEntry<IconLabel>> iconEntries = <DropdownMenuEntry<IconLabel>>[];
@@ -1756,8 +1748,8 @@ class _DropdownMenusState extends State<DropdownMenus> {
     }
 
     return ComponentDecoration(
-      label: 'Dropdown menus',
-      tooltipMessage: 'Use DropdownMenu<T>',
+      label: "Dropdown menus",
+      tooltipMessage: "Use DropdownMenu<T>",
       child: Wrap(
         alignment: WrapAlignment.spaceAround,
         runAlignment: WrapAlignment.start,
@@ -1767,7 +1759,7 @@ class _DropdownMenusState extends State<DropdownMenus> {
         children: [
           DropdownMenu<ColorLabel>(
             controller: colorController,
-            label: const Text('Color'),
+            label: const Text("Color"),
             enableFilter: true,
             dropdownMenuEntries: colorEntries,
             inputDecorationTheme: const InputDecorationTheme(filled: true),
@@ -1781,7 +1773,7 @@ class _DropdownMenusState extends State<DropdownMenus> {
             initialSelection: IconLabel.smile,
             controller: iconController,
             leadingIcon: const Icon(Icons.search),
-            label: const Text('Icon'),
+            label: const Text("Icon"),
             dropdownMenuEntries: iconEntries,
             onSelected: (icon) {
               setState(() {
@@ -1800,11 +1792,11 @@ class _DropdownMenusState extends State<DropdownMenus> {
 }
 
 enum ColorLabel {
-  blue('Blue', Colors.blue),
-  pink('Pink', Colors.pink),
-  green('Green', Colors.green),
-  yellow('Yellow', Colors.yellow),
-  grey('Grey', Colors.grey);
+  blue("Blue", Colors.blue),
+  pink("Pink", Colors.pink),
+  green("Green", Colors.green),
+  yellow("Yellow", Colors.yellow),
+  grey("Grey", Colors.grey);
 
   const ColorLabel(this.label, this.color);
 
@@ -1813,13 +1805,13 @@ enum ColorLabel {
 }
 
 enum IconLabel {
-  smile('Smile', Icons.sentiment_satisfied_outlined),
+  smile("Smile", Icons.sentiment_satisfied_outlined),
   cloud(
-    'Cloud',
+    "Cloud",
     Icons.cloud_outlined,
   ),
-  brush('Brush', Icons.brush_outlined),
-  heart('Heart', Icons.favorite);
+  brush("Brush", Icons.brush_outlined),
+  heart("Heart", Icons.favorite);
 
   const IconLabel(this.label, this.icon);
 
@@ -1841,8 +1833,8 @@ class _SlidersState extends State<Sliders> {
   @override
   Widget build(BuildContext context) {
     return ComponentDecoration(
-        label: 'Sliders',
-        tooltipMessage: 'Use Slider or RangeSlider',
+        label: "Sliders",
+        tooltipMessage: "Use Slider or RangeSlider",
         child: Column(
           children: <Widget>[
             Slider(
@@ -1876,7 +1868,7 @@ class ComponentDecoration extends StatelessWidget {
     super.key,
     required this.label,
     required this.child,
-    this.tooltipMessage = '',
+    this.tooltipMessage = "",
   });
 
   final String label;

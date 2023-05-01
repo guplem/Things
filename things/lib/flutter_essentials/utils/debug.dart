@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
 // COLORS IN CONSOLE: https://stackoverflow.com/a/65622986
 
@@ -39,7 +39,7 @@ class Debug {
   }
 
   /// General/standard log message. Shouldn't be used to log successful operations, errors or updates. Instead it should be used to provide relevant information that do not fall in any of those categories, so it should be rarely used.
-  static log(String message,
+  static void log(String message,
       {String signature = "··· ", int ignoredFirstStackTraceRows = 2, int maxStackTraceRows = 1, bool printInRelease = false, ColorsConsole messageColor = ColorsConsole.standard}) {
     if (kDebugMode || printInRelease) {
       // ignore: avoid_print
@@ -49,40 +49,40 @@ class Debug {
   }
 
   /// Used to log successful general operations that are not directly related to the upload or download of resources.
-  static logSuccess(String message, {String signature = "✔ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, showFullStackTrace = false, messageColor = ColorsConsole.green}) {
+  static void logSuccess(String message, {String signature = "✔ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.green}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log successful upload operations.
-  static logSuccessUpload(String message, {String signature = "⬆️", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, showFullStackTrace = false, messageColor = ColorsConsole.blue}) {
+  static void logSuccessUpload(String message, {String signature = "⬆️", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.blue}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log successful download operations.
-  static logSuccessDownload(String message, {String signature = "⬇ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, showFullStackTrace = false, messageColor = ColorsConsole.cyan}) {
+  static void logSuccessDownload(String message, {String signature = "⬇ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.cyan}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log updates on the state/configuration of the app.
-  static logUpdate(String message, {String signature = "🔄 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, showFullStackTrace = false, messageColor = ColorsConsole.white}) {
+  static void logUpdate(String message, {String signature = "🔄 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.white}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to quickly debug things during development, this messages won't be printed in release mode.
-  static logDev(String message, {String signature = "🟥 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, showFullStackTrace = false, messageColor = ColorsConsole.magenta}) {
+  static void logDev(String message, {String signature = "🟥 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.magenta}) {
     if (kDebugMode) log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log warnings. Things that didn't go as expected, but the app can still continue working properly.
-  static logWarning(String message, {String signature = "⚠️", int maxStackTraceRows = 4}) {
+  static void logWarning(String message, {String signature = "⚠️", int maxStackTraceRows = 4}) {
     String msg = "${signature}Warning: ${_getMessageWithStackTrace(message, maxStackTraceRows: maxStackTraceRows)}";
-    debugPrint('\x1B[33m$msg\x1B[0m');
+    debugPrint("\x1B[33m$msg\x1B[0m");
   }
 
   /// Used to log errors. Things that didn't go as expected and the app might not continue working properly.
-  static logError(String message, {String signature = "‼️", int maxStackTraceRows = 5, showFullStackTrace = false}) {
+  static void logError(String message, {String signature = "‼️", int maxStackTraceRows = 5, bool showFullStackTrace = false}) {
     String msg = "${signature}ERROR: ${_getMessageWithStackTrace(message, maxStackTraceRows: maxStackTraceRows)}";
-    debugPrint('\x1B[31m$msg\x1B[0m');
+    debugPrint("\x1B[31m$msg\x1B[0m");
   }
 
   static String _getMessageWithStackTrace(String message, {int ignoredFirstStackTraceRows = 2, int maxStackTraceRows = 2, bool showFullStackTrace = false}) {
@@ -90,9 +90,9 @@ class Debug {
 
     if (message.runtimeType != String) message = message.toString();
     final stackTrace = StackTrace.current;
-    Iterable<String> lines = stackTrace.toString().trimRight().split('\n');
+    Iterable<String> lines = stackTrace.toString().trimRight().split("\n");
     var list = lines.toList();
-    String fullMessage = '$message\n';
+    String fullMessage = "$message\n";
 
     for (int i = ignoredFirstStackTraceRows; i < lines.length && i < maxStackTraceRows + ignoredFirstStackTraceRows; i++) {
       for (int t = i + 1 - ignoredFirstStackTraceRows; t > 0; t--) {
@@ -108,7 +108,7 @@ class Debug {
       }
 
       // Tying to make the messages clickable. Didn't work...
-      // String localString = "packages/tunzaa_marketplace";
+      // String localString = "packages/things";
       // if (callLoc.startsWith(localString)) {
       //   callLoc = callLoc.replaceFirst(localString, "lib");
       // }

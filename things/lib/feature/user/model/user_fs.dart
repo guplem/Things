@@ -1,19 +1,19 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/widgets.dart';
-import 'package:provider/provider.dart';
-import 'package:things/feature/group/model/group_fs.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/internet_connectivity_provider.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/thing/model/thing_fs.dart';
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:firebase_auth/firebase_auth.dart";
+import "package:flutter/widgets.dart";
+import "package:provider/provider.dart";
+import "package:things/feature/group/model/group_fs.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/internet_connectivity_provider.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
-import 'package:freezed_annotation/freezed_annotation.dart';
+import "package:freezed_annotation/freezed_annotation.dart";
 // MANDATORY PARTS (rename each line for each model)
-part 'user_fs.freezed.dart';
-part 'user_fs.g.dart';
+part "user_fs.freezed.dart";
+part "user_fs.g.dart";
 
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
@@ -37,7 +37,7 @@ class UserFS with _$UserFS {
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
 
-  static final CollectionReference<UserFS> _collection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
+  static final CollectionReference<UserFS> _collection = FirebaseFirestore.instance.collection("users").withConverter<UserFS>(
         fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
@@ -57,7 +57,7 @@ class UserFS with _$UserFS {
     return userFS.copyWith(id: FirebaseAuth.instance.currentUser!.uid);
   }
 
-  static Future<UserFS> saveUpdatedLoggedUserAuthDataToFS(context) async {
+  static Future<UserFS> saveUpdatedLoggedUserAuthDataToFS(BuildContext context) async {
     UserFS loggedUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
     // if anything has changed, update the logged user //TODO: check if this is necessary, maybe loggedUser != FirebaseAuth.instance.currentUser might be enough
     if (loggedUser.displayName != FirebaseAuth.instance.currentUser!.displayName ||
@@ -95,7 +95,7 @@ class UserFS with _$UserFS {
   }
 
   //newThing = null || newThing = loggedUser.activeThing --> activeThing = null. Otherwise: activeThing = newThing
-  static void trySetRemoveOrSwitchSelectedThingOnLoggedUser({required context, required ThingFS? newThing}) {
+  static void trySetRemoveOrSwitchSelectedThingOnLoggedUser({required BuildContext context, required ThingFS? newThing}) {
     UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
     if (newThing == null || newUser.activeThing == newThing.id) {
       newUser = newUser.copyWith(activeThing: null, activeThingGroup: null);
@@ -105,7 +105,7 @@ class UserFS with _$UserFS {
     saveLoggedUser(newUser, context: context);
   }
 
-  static void removeActiveThingLoggedUser({required context}) {
+  static void removeActiveThingLoggedUser({required BuildContext context}) {
     UserFS user = Provider.of<LoggedUserProvider>(context, listen: false).user;
     saveLoggedUser(user.copyWith(activeThing: null, activeThingGroup: null), context: context);
   }
@@ -114,7 +114,7 @@ class UserFS with _$UserFS {
     return await usersFuture(userIDs: (await GroupFS.groupFuture(groupId: groupId)).data()!.members);
   }
 
-  static void setLoggedUserDuration({required Duration newSessionDuration, context}) {
+  static void setLoggedUserDuration({required Duration newSessionDuration, required BuildContext context}) {
     UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
     newUser = newUser.copyWith(
       sessionDuration: newSessionDuration,

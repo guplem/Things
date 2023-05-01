@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import "package:cloud_firestore/cloud_firestore.dart";
 
 extension QueryExtensions on Query {
   Stream<QuerySnapshot<T>> stream<T>() { // TODO: Can it return directly Stream<List<T>> ?

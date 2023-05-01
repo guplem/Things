@@ -58,7 +58,10 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         title: Text(getTitle(isGroupCreation)),
         actions: [
           if (!isGroupCreation && user.selectedGroup != originalGroup.id)
-            IconButton(icon: const Icon(Icons.delete_rounded), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then(() => context.router.pop())),
+            IconButton(icon: const Icon(Icons.delete_rounded), onPressed: () {
+              GroupFS.delete(group: widget.groupOriginal!);
+              context.router.pop();
+            }),
         ],
       ),
       floatingActionButton: Visibility(

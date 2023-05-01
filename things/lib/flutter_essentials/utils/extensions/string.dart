@@ -13,7 +13,7 @@ extension StringNullableExtensions on String? {
   }
 
   String getOnlyDigits() {
-    return (this ?? "").replaceAll(RegExp(r'[^0-9]'), '');
+    return (this ?? "").replaceAll(RegExp(r"[^0-9]"), "");
   }
 
   int getOnlyDigitsAsInteger() {

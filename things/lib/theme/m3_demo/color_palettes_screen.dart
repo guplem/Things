@@ -4,7 +4,7 @@
 
 // https://flutter.github.io/samples/material_3.html
 
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 import "package:things/theme/theme.dart";
 
 const Widget divider = SizedBox(height: 10);
@@ -49,11 +49,11 @@ class ColorPalettesScreen extends StatelessWidget {
             child: Column(
               children: [
                 divider,
-                schemeLabel('Light Theme'),
+                schemeLabel("Light Theme"),
                 schemeView(lightTheme),
                 divider,
                 divider,
-                schemeLabel('Dark Theme'),
+                schemeLabel("Dark Theme"),
                 schemeView(darkTheme),
               ],
             ),
@@ -67,7 +67,7 @@ class ColorPalettesScreen extends StatelessWidget {
                   Expanded(
                     child: Column(
                       children: [
-                        schemeLabel('Light Theme'),
+                        schemeLabel("Light Theme"),
                         schemeView(lightTheme),
                       ],
                     ),
@@ -75,7 +75,7 @@ class ColorPalettesScreen extends StatelessWidget {
                   Expanded(
                     child: Column(
                       children: [
-                        schemeLabel('Dark Theme'),
+                        schemeLabel("Dark Theme"),
                         schemeView(darkTheme),
                       ],
                     ),
@@ -101,18 +101,18 @@ class ColorSchemeView extends StatelessWidget {
       children: [
         ColorGroup(children: [
           ColorChip(
-            label: 'primary',
+            label: "primary",
             color: colorScheme.primary,
             onColor: colorScheme.onPrimary,
           ),
-          ColorChip(label: 'onPrimary', color: colorScheme.onPrimary, onColor: colorScheme.primary),
+          ColorChip(label: "onPrimary", color: colorScheme.onPrimary, onColor: colorScheme.primary),
           ColorChip(
-            label: 'primaryContainer',
+            label: "primaryContainer",
             color: colorScheme.primaryContainer,
             onColor: colorScheme.onPrimaryContainer,
           ),
           ColorChip(
-            label: 'onPrimaryContainer',
+            label: "onPrimaryContainer",
             color: colorScheme.onPrimaryContainer,
             onColor: colorScheme.primaryContainer,
           ),
@@ -120,45 +120,45 @@ class ColorSchemeView extends StatelessWidget {
         divider,
         ColorGroup(children: [
           ColorChip(
-            label: 'secondary',
+            label: "secondary",
             color: colorScheme.secondary,
             onColor: colorScheme.onSecondary,
           ),
           ColorChip(
-            label: 'onSecondary',
+            label: "onSecondary",
             color: colorScheme.onSecondary,
             onColor: colorScheme.secondary,
           ),
           ColorChip(
-            label: 'secondaryContainer',
+            label: "secondaryContainer",
             color: colorScheme.secondaryContainer,
             onColor: colorScheme.onSecondaryContainer,
           ),
-          ColorChip(label: 'onSecondaryContainer', color: colorScheme.onSecondaryContainer, onColor: colorScheme.secondaryContainer),
+          ColorChip(label: "onSecondaryContainer", color: colorScheme.onSecondaryContainer, onColor: colorScheme.secondaryContainer),
         ]),
         divider,
         ColorGroup(
           children: [
-            ColorChip(label: 'tertiary', color: colorScheme.tertiary, onColor: colorScheme.onTertiary),
-            ColorChip(label: 'onTertiary', color: colorScheme.onTertiary, onColor: colorScheme.tertiary),
-            ColorChip(label: 'tertiaryContainer', color: colorScheme.tertiaryContainer, onColor: colorScheme.onTertiaryContainer),
-            ColorChip(label: 'onTertiaryContainer', color: colorScheme.onTertiaryContainer, onColor: colorScheme.tertiaryContainer),
+            ColorChip(label: "tertiary", color: colorScheme.tertiary, onColor: colorScheme.onTertiary),
+            ColorChip(label: "onTertiary", color: colorScheme.onTertiary, onColor: colorScheme.tertiary),
+            ColorChip(label: "tertiaryContainer", color: colorScheme.tertiaryContainer, onColor: colorScheme.onTertiaryContainer),
+            ColorChip(label: "onTertiaryContainer", color: colorScheme.onTertiaryContainer, onColor: colorScheme.tertiaryContainer),
           ],
         ),
         divider,
         ColorGroup(
           children: [
-            ColorChip(label: 'error', color: colorScheme.error, onColor: colorScheme.onError),
-            ColorChip(label: 'onError', color: colorScheme.onError, onColor: colorScheme.error),
-            ColorChip(label: 'errorContainer', color: colorScheme.errorContainer, onColor: colorScheme.onErrorContainer),
-            ColorChip(label: 'onErrorContainer', color: colorScheme.onErrorContainer, onColor: colorScheme.errorContainer),
+            ColorChip(label: "error", color: colorScheme.error, onColor: colorScheme.onError),
+            ColorChip(label: "onError", color: colorScheme.onError, onColor: colorScheme.error),
+            ColorChip(label: "errorContainer", color: colorScheme.errorContainer, onColor: colorScheme.onErrorContainer),
+            ColorChip(label: "onErrorContainer", color: colorScheme.onErrorContainer, onColor: colorScheme.errorContainer),
           ],
         ),
         divider,
         ColorGroup(
           children: [
-            ColorChip(label: 'background', color: colorScheme.background, onColor: colorScheme.onBackground),
-            ColorChip(label: 'onBackground', color: colorScheme.onBackground, onColor: colorScheme.background),
+            ColorChip(label: "background", color: colorScheme.background, onColor: colorScheme.onBackground),
+            ColorChip(label: "onBackground", color: colorScheme.onBackground, onColor: colorScheme.background),
           ],
         ),
         divider,
@@ -168,20 +168,20 @@ class ColorSchemeView extends StatelessWidget {
             // ColorChip(label: 'surface (custom, with transparency)', color: colorScheme.surfaceVariant.withOpacity(0.3), onColor: colorScheme.onSurfaceVariant),
             // ColorChip(label: 'onSurface (custom)', color: colorScheme.onSurfaceVariant, onColor: colorScheme.surfaceVariant.withOpacity(0.3)),
             // -- -- //
-            ColorChip(label: 'surface', color: colorScheme.surface, onColor: colorScheme.onSurface),
-            ColorChip(label: 'onSurface', color: colorScheme.onSurface, onColor: colorScheme.surface),
-            ColorChip(label: 'surfaceVariant', color: colorScheme.surfaceVariant, onColor: colorScheme.onSurfaceVariant),
-            ColorChip(label: 'onSurfaceVariant', color: colorScheme.onSurfaceVariant, onColor: colorScheme.surfaceVariant),
+            ColorChip(label: "surface", color: colorScheme.surface, onColor: colorScheme.onSurface),
+            ColorChip(label: "onSurface", color: colorScheme.onSurface, onColor: colorScheme.surface),
+            ColorChip(label: "surfaceVariant", color: colorScheme.surfaceVariant, onColor: colorScheme.onSurfaceVariant),
+            ColorChip(label: "onSurfaceVariant", color: colorScheme.onSurfaceVariant, onColor: colorScheme.surfaceVariant),
           ],
         ),
         divider,
         ColorGroup(
           children: [
-            ColorChip(label: 'outline', color: colorScheme.outline),
-            ColorChip(label: 'shadow', color: colorScheme.shadow),
-            ColorChip(label: 'inverseSurface', color: colorScheme.inverseSurface, onColor: colorScheme.onInverseSurface),
-            ColorChip(label: 'onInverseSurface', color: colorScheme.onInverseSurface, onColor: colorScheme.inverseSurface),
-            ColorChip(label: 'inversePrimary', color: colorScheme.inversePrimary, onColor: colorScheme.primary),
+            ColorChip(label: "outline", color: colorScheme.outline),
+            ColorChip(label: "shadow", color: colorScheme.shadow),
+            ColorChip(label: "inverseSurface", color: colorScheme.inverseSurface, onColor: colorScheme.onInverseSurface),
+            ColorChip(label: "onInverseSurface", color: colorScheme.onInverseSurface, onColor: colorScheme.inverseSurface),
+            ColorChip(label: "inversePrimary", color: colorScheme.inversePrimary, onColor: colorScheme.primary),
           ],
         ),
       ],

@@ -1,14 +1,14 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:things/flutter_essentials/widgets/scaffold.dart';
-import 'package:things/feature/group/selected_group.dart';
-import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/feature/thing/thing_card.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/theme/theme.dart';
+import "package:auto_route/auto_route.dart";
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/flutter_essentials/widgets/scaffold.dart";
+import "package:things/feature/group/selected_group.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/thing_card.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/theme/theme.dart";
 
 @RoutePage()
 class TrashScreen extends StatelessWidget {
@@ -23,7 +23,7 @@ class TrashScreen extends StatelessWidget {
             stream: ThingFS.thingsInGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
             builder: (context, thingsSnapshot) {
               if (thingsSnapshot.hasError) {
-                return Center(child: Text(localizedText(context).somethingWentWrongWith('things in group stream: ${thingsSnapshot.error}')));
+                return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
               }
 
               if (thingsSnapshot.connectionState == ConnectionState.waiting && !thingsSnapshot.hasData) {

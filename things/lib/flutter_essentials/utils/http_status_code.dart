@@ -1,8 +1,8 @@
 class HttpStatusCode {
   // 1xx informational response
-  static isInformational(int status) => status >= 100 && status < 200;
+  static bool isInformational(int status) => status >= 100 && status < 200;
   // 2xx success
-  static isSuccess(int status) => status >= 200 && status < 300;
+  static bool isSuccess(int status) => status >= 200 && status < 300;
   static const int ok = 200;
   static const int created = 201;
   static const int accepted = 202;
@@ -14,7 +14,7 @@ class HttpStatusCode {
   static const int alreadyReported = 208;
   static const int imUsed = 226;
   // 3xx redirection
-  static isRedirection(int status) => status >= 300 && status < 400;
+  static bool isRedirection(int status) => status >= 300 && status < 400;
   static const int multipleChoices = 300;
   static const int movedPermanently = 301;
   static const int found = 302;
@@ -25,7 +25,7 @@ class HttpStatusCode {
   static const int temporaryRedirect = 307;
   static const int permanentRedirect = 308;
   // 4xx client errors
-  static isClientError(int status) => status >= 400 && status < 500;
+  static bool isClientError(int status) => status >= 400 && status < 500;
   static const int badRequest = 400;
   static const int unauthorized = 401;
   static const int paymentRequired = 402;
@@ -56,7 +56,7 @@ class HttpStatusCode {
   static const int requestHeaderFieldsTooLarge = 431;
   static const int unavailableForLegalReasons = 451;
   // 5xx server errors
-  static isServerError(int status) => status >= 500 && status < 600;
+  static bool isServerError(int status) => status >= 500 && status < 600;
   static const int internalServerError = 500;
   static const int notImplemented = 501;
   static const int badGateway = 502;
@@ -69,6 +69,6 @@ class HttpStatusCode {
   static const int notExtended = 510;
   static const int networkAuthenticationRequired = 511;
 
-  static isAnyError(int status) => isClientError(status) || isServerError(status);
+  static bool isAnyError(int status) => isClientError(status) || isServerError(status);
 }
 

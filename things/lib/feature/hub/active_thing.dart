@@ -63,7 +63,7 @@ class ActiveThing extends StatelessWidget {
     );
   }
 
-  nullActiveThingWidget(context) {
+  Column nullActiveThingWidget(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,

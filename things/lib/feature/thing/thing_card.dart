@@ -1,14 +1,14 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:things/feature/dependency/model/dependency_fs.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/router/app_router.gr.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/flutter_essentials/library.dart';
+import "package:auto_route/auto_route.dart";
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.gr.dart";
+import "package:things/theme/theme.dart";
+import "package:things/flutter_essentials/library.dart";
 
 class ThingCard extends StatelessWidget {
 
@@ -51,7 +51,7 @@ class ThingCard extends StatelessWidget {
     );
   }
 
-  getTrailingIcon(BuildContext context) {
+  Widget getTrailingIcon(BuildContext context) {
 
     if (thing.deletionDate != null) {
       return IconButton(

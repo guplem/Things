@@ -85,7 +85,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
     );
   }
 
-  List<Widget> getImagesOfUsers(List<UserFS> users, context) {
+  List<Widget> getImagesOfUsers(List<UserFS> users, BuildContext context) {
     users.sort((a, b) => a.id == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? -1 : 1);
     List<Widget> toReturn = users.map((user) {
       bool isLoggedUser = (user.id == Provider.of<LoggedUserProvider>(context, listen: false).user.id);
