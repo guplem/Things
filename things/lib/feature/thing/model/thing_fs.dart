@@ -1,20 +1,20 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/widgets.dart';
-import 'package:provider/provider.dart';
-import 'package:things/feature/group/model/group_fs.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/internet_connectivity_provider.dart';
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:flutter/widgets.dart";
+import "package:provider/provider.dart";
+import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/internet_connectivity_provider.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
-import 'package:freezed_annotation/freezed_annotation.dart';
+import "package:freezed_annotation/freezed_annotation.dart";
 
 // MANDATORY PARTS (rename each line for each model)
-part 'thing_fs.freezed.dart';
+part "thing_fs.freezed.dart";
 
-part 'thing_fs.g.dart';
+part "thing_fs.g.dart";
 
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
@@ -39,7 +39,7 @@ class ThingFS with _$ThingFS {
 
   static CollectionReference<ThingFS> _collection({required String groupId}) {
     if (groupId.isEmpty) throw Exception("groupId is empty while trying to access the collection");
-    return FirebaseFirestore.instance.collection('groups').doc(groupId).collection("things").withConverter<ThingFS>(
+    return FirebaseFirestore.instance.collection("groups").doc(groupId).collection("things").withConverter<ThingFS>(
           fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}), // Because they are not stored as a property in the database
           toFirestore: (dataObj, _) {
             Map<String, dynamic> json = dataObj.toJson();
@@ -56,7 +56,7 @@ class ThingFS with _$ThingFS {
     if (thing.id == null) {
       // If it is a new thing
       await FlutterShortcuts.awaitIf(isConnected, () {
-        ThingFS._collection(groupId: thing.groupId).add(thing).catchError((error) => Debug.logError("Failed to add thing: $error")).then((value) async {
+        ThingFS._collection(groupId: thing.groupId).add(thing).then((value) async {
           await value.get().then((value) => retVal = value.data());
           Debug.logSuccessUpload("Thing Added: ${retVal?.toJson()}");
         });

@@ -190,7 +190,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         context: context);
   }
 
-  getColorPickerMenuPosition(BuildContext context) {
+  RelativeRect getColorPickerMenuPosition(BuildContext context) {
     final RenderBox button = context.findRenderObject()! as RenderBox;
     Offset offset = Offset.zero;
     final RenderBox overlay = Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;

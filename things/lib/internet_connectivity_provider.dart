@@ -1,8 +1,7 @@
-import 'dart:async';
-
-import 'package:flutter/foundation.dart';
-import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
-import 'package:things/flutter_essentials/library.dart';
+import "dart:async";
+import "package:flutter/foundation.dart";
+import "package:internet_connection_checker_plus/internet_connection_checker_plus.dart";
+import "package:things/flutter_essentials/library.dart";
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
 // Provider.of<X> vs. Consumer<X> https://stackoverflow.com/a/58774889/7927429

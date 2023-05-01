@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 import "package:flutter/scheduler.dart";
-import 'package:things/theme/dynamic_theme.dart';
+import "package:things/theme/dynamic_theme.dart";
 
 class ThemeCustom {
   ThemeCustom._();
@@ -73,7 +73,7 @@ class ThemeCustom {
   }
 
   // THEME SHORTCUTS
-  static of(BuildContext context) => Theme.of(context);
+  static ThemeData of(BuildContext context) => Theme.of(context);
 
   static ColorScheme colorScheme(BuildContext context) => ThemeCustom.of(context).colorScheme;
 

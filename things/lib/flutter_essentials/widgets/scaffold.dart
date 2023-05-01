@@ -1,11 +1,11 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/theme/theme.dart';
-import 'package:visibility_detector/visibility_detector.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/material.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/scheduler.dart";
+import "package:flutter/services.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/theme/theme.dart";
+import "package:visibility_detector/visibility_detector.dart";
 
 //A wrap of the AppBar widget that exposes all parameters
 class ScaffoldCustom extends StatefulWidget {

@@ -1,5 +1,5 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/foundation.dart';
+import "package:auto_route/auto_route.dart";
+import "package:flutter/foundation.dart";
 
 /// A guard/middleware that allows navigation only in debug mode.
 class DebugGuard extends AutoRouteGuard {

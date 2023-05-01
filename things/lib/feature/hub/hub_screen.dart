@@ -1,16 +1,12 @@
-// ignore_for_file: unnecessary_import
-
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
-import "package:things/flutter_essentials/widgets/scaffold.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/hub/things_list.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:auto_route/auto_route.dart";
@@ -47,7 +43,9 @@ class HubScreen extends StatelessWidget {
         }
 
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
-        Debug.logSuccessDownload("Fetched update of logged user via stream: ${loggedUser.toJson()}", );
+        Debug.logSuccessDownload(
+          "Fetched update of logged user via stream: ${loggedUser.toJson()}",
+        );
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           // Reason for delaying with provider:  https://stackoverflow.com/a/73181982/7927429
@@ -55,21 +53,21 @@ class HubScreen extends StatelessWidget {
           // Every time an update from the user is heart, the data in the FS is checked and updated if necessary using the method UserFS.saveUpdatedLoggedUserAuthDataToFS(context)
           UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
           // Reason for delaying without provider: https://stackoverflow.com/a/59478165/7927429
-          DynamicTheme.instance.updateTheme(color: Color(loggedUser.colorSelected), themeMode: loggedUser.useLightMode == null ? ThemeMode.system : (loggedUser.useLightMode! ? ThemeMode.light : ThemeMode.dark), materialVersion: loggedUser.materialVersion);
+          DynamicTheme.instance.updateTheme(
+              color: Color(loggedUser.colorSelected),
+              themeMode: loggedUser.useLightMode == null ? ThemeMode.system : (loggedUser.useLightMode! ? ThemeMode.light : ThemeMode.dark),
+              materialVersion: loggedUser.materialVersion);
         });
 
         return getHubScaffold(
           context,
-          Provider.of<LoggedUserProvider>(context).userIsLogged
-              ? const ThingsList()
-              : const SizedBox
-                  .shrink(),
+          Provider.of<LoggedUserProvider>(context).userIsLogged ? const ThingsList() : const SizedBox.shrink(),
         );
       },
     );
   }
 
-  getHubScaffold(BuildContext context, Widget? body) {
+  ScaffoldCustom getHubScaffold(BuildContext context, Widget? body) {
     return ScaffoldCustom(
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(

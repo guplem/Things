@@ -1,9 +1,9 @@
-import 'dart:async';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
-import 'package:things/feature/group/model/group_fs.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/flutter_essentials/library.dart';
+import "dart:async";
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:flutter/foundation.dart";
+import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/flutter_essentials/library.dart";
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
 // Provider.of<X> vs. Consumer<X> https://stackoverflow.com/a/58774889/7927429
@@ -20,7 +20,7 @@ class LoggedUserProvider extends ChangeNotifier {
   /// A way to share the state of the provider without allowing direct modifications.
   UserFS get user {
     assert(_user != null,
-        'No LoggedUser in LoggedUserProvider. LoggedUser is null in provider.'); // TODO: Change all "if(sth == null) throw Exception" to assert https://dart.dev/guides/language/language-tour#assert
+        "No LoggedUser in LoggedUserProvider. LoggedUser is null in provider."); // TODO: Change all "if(sth == null) throw Exception" to assert https://dart.dev/guides/language/language-tour#assert
     return _user!; // Should never be asked if null
   }
 

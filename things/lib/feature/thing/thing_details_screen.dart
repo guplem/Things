@@ -1,16 +1,15 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:things/custom_widgets/library.dart';
-import 'package:things/flutter_essentials/widgets/scaffold.dart';
-import 'package:things/feature/dependency/model/dependency_fs.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/feature/dependency/dependencies_field.dart';
-import 'package:things/feature/duration/duration_field.dart';
-import 'package:things/feature/priority/priority_field.dart';
-import 'package:things/flutter_essentials/library.dart';
+import "package:auto_route/auto_route.dart";
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/custom_widgets/library.dart";
+import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/feature/dependency/dependencies_field.dart";
+import "package:things/feature/duration/duration_field.dart";
+import "package:things/feature/priority/priority_field.dart";
+import "package:things/flutter_essentials/library.dart";
 
 @RoutePage()
 class ThingDetailsScreen extends StatefulWidget {
@@ -101,7 +100,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
           onPressed: () => _saveThing().then((value) => context.router.pop()),
           tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
           label: Row(
-            children: [const Icon(Icons.save_rounded), Text('  ${localizedText(context).save} ')], // Spaces for proper positioning of icon-text inside the button
+            children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
           ),
         ),
       ),
@@ -182,7 +181,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     return (isThingCreation) ? localizedText(context).createNew(localizedText(context).thing(1)) : "${localizedText(context).thing(1)} ${localizedText(context).details}";
   }
 
-  isThingValid() {
+  bool isThingValid() {
     return _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty;
   }
 

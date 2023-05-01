@@ -1,7 +1,8 @@
-import 'package:provider/provider.dart';
-import 'package:things/flutter_essentials/library.dart';
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/flutter_essentials/library.dart";
 
-T getProvider<T>(context, {required bool listen}) {
+T getProvider<T>(BuildContext context, {required bool listen}) {
   try {
     T obtainedProvider = Provider.of<T>(context, listen: listen);
     // if (obtainedProvider is! ChangeNotifier && listen) {

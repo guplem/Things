@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:things/flutter_essentials/library.dart';
+import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme.dart";
 
 // WaitingForUpdate: Once this issue is completed, delete this class. https://github.com/flutter/flutter/issues/119401

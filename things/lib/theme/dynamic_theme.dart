@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:things/theme/theme.dart';
+import "package:flutter/material.dart";
+import "package:things/theme/theme.dart";
 
 class DynamicTheme extends ChangeNotifier {
   static final DynamicTheme instance = DynamicTheme(); // Singleton pattern

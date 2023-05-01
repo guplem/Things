@@ -4,7 +4,7 @@
 
 // https://flutter.github.io/samples/material_3.html
 
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 class ElevationScreen extends StatelessWidget {
   const ElevationScreen({super.key});
@@ -20,7 +20,7 @@ class ElevationScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16.0, 20, 16.0, 0),
               child: Text(
-                'Surface Tint Color Only',
+                "Surface Tint Color Only",
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
@@ -32,7 +32,7 @@ class ElevationScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 0),
                 child: Text(
-                  'Surface Tint Color and Shadow Color',
+                  "Surface Tint Color and Shadow Color",
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
@@ -48,7 +48,7 @@ class ElevationScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 0),
                 child: Text(
-                  'Shadow Color Only',
+                  "Shadow Color Only",
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
@@ -142,11 +142,11 @@ class _ElevationCardState extends State<ElevationCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Level ${widget.info.level}',
+                "Level ${widget.info.level}",
                 style: Theme.of(context).textTheme.labelMedium,
               ),
               Text(
-                '${widget.info.level.toInt()} dp',
+                "${widget.info.level.toInt()} dp",
                 style: Theme.of(context).textTheme.labelMedium,
               ),
               if (widget.surfaceTint != null)
@@ -154,7 +154,7 @@ class _ElevationCardState extends State<ElevationCard> {
                   child: Align(
                     alignment: Alignment.bottomRight,
                     child: Text(
-                      '${widget.info.overlayPercent}%',
+                      "${widget.info.overlayPercent}%",
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),

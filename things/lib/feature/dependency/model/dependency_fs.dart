@@ -90,7 +90,7 @@ class DependencyFS with _$DependencyFS {
     if (dependency.id == null) {
       // If it is a new dependency
       await FlutterShortcuts.awaitIf(isConnected, () {
-        _collection.add(dependency).catchError((error) => Debug.logError("Failed to add dependency: $error")).then((value) async {
+        _collection.add(dependency).then((value) async {
           await value.get().then((value) => retVal = value.data());
           Debug.logSuccessUpload("Dependency Added: ${retVal?.toJson()}");
         });
@@ -110,7 +110,7 @@ class DependencyFS with _$DependencyFS {
     return retVal!;
   }
 
-  static delete({required String dependencyId}) {
+  static void delete({required String dependencyId}) {
     _collection.doc(dependencyId).delete().catchError((error) => Debug.logError("Failed to delete dependency: $error"));
     Debug.logSuccessUpload("Sent command to delete dependency: $dependencyId");
   }

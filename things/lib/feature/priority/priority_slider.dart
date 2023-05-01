@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/flutter_essentials/library.dart';
+import "package:flutter/material.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/flutter_essentials/library.dart";
 
 class PrioritySlider extends StatefulWidget {
   final double? initialValue;
@@ -15,7 +15,7 @@ class PrioritySlider extends StatefulWidget {
 class _PrioritySliderState extends State<PrioritySlider> {
   late double priority;
 
-  get labelOfCurrentPriority {
+  String get labelOfCurrentPriority {
     if (priority < 1 / 3) {
       return localizedText(context).ifPossible;
     } else if (priority <= 1 - 1 / 3) {

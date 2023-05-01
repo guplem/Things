@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import "package:cloud_firestore/cloud_firestore.dart";
 
 extension DocumentReferenceExtensions on DocumentReference {
   Stream<DocumentSnapshot<T>> stream<T>() { // TODO: Can it return directly Stream<T> ?

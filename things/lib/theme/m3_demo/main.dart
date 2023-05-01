@@ -4,18 +4,14 @@
 
 // https://flutter.github.io/samples/material_3.html
 
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:things/theme/theme.dart';
-
-// import 'package:tunzaa_marketplace/theme/theme_custom.dart';
-// import 'package:tunzaa_marketplace/utils/navigation_shortcuts.dart';
-
-import 'color_palettes_screen.dart';
-import 'component_screen.dart';
-import 'elevation_screen.dart';
-import 'typography_screen.dart';
+import "package:auto_route/auto_route.dart";
+import "package:flutter/material.dart";
+import "package:flutter/scheduler.dart";
+import "package:things/theme/theme.dart";
+import "package:things/theme/m3_demo/color_palettes_screen.dart";
+import "package:things/theme/m3_demo/component_screen.dart";
+import "package:things/theme/m3_demo/elevation_screen.dart";
+import "package:things/theme/m3_demo/typography_screen.dart";
 
 @RoutePage()
 class Material3DemoScreen extends StatefulWidget {
@@ -30,14 +26,14 @@ class Material3DemoScreen extends StatefulWidget {
 const double narrowScreenWidthThreshold = 450;
 
 enum ColorSeed {
-  baseColor('M3 Baseline', Color(0xff6750a4)),
-  indigo('Indigo', Colors.indigo),
-  teal('Teal', Colors.teal),
-  green('Green', Colors.green),
-  yellow('Yellow', Colors.yellow),
-  orange('Orange', Colors.orange),
-  deepOrange('Deep Orange', Colors.deepOrange),
-  pink('Pink', Colors.pink);
+  baseColor("M3 Baseline", Color(0xff6750a4)),
+  indigo("Indigo", Colors.indigo),
+  teal("Teal", Colors.teal),
+  green("Green", Colors.green),
+  yellow("Yellow", Colors.yellow),
+  orange("Orange", Colors.orange),
+  deepOrange("Deep Orange", Colors.deepOrange),
+  pink("Pink", Colors.pink);
 
   const ColorSeed(this.label, this.color);
 
@@ -81,7 +77,7 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
   int screenIndex = ScreenSelected.component.value;
 
   @override
-  initState() {
+  void initState() {
     super.initState();
     controller = AnimationController(
       duration: kThemeAnimationDuration * 5,
@@ -179,7 +175,7 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
 
   PreferredSizeWidget createAppBar() {
     return AppBar(
-      title: useMaterial3 ? const Text('Material 3') : const Text('Material 2'),
+      title: useMaterial3 ? const Text("Material 3") : const Text("Material 2"),
       actions: [
         IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => context.router.pop()),
         ...(!showMediumSizeLayout && !showLargeSizeLayout
@@ -209,7 +205,7 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
           children: [
             Row(
               children: [
-                const Text('Brightness'),
+                const Text("Brightness"),
                 Expanded(child: Container()),
                 Switch(
                     value: useLightMode,
@@ -220,7 +216,7 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
             ),
             Row(
               children: [
-                useMaterial3 ? const Text('Material 3') : const Text('Material 2'),
+                useMaterial3 ? const Text("Material 3") : const Text("Material 2"),
                 Expanded(child: Container()),
                 Switch(
                     value: useMaterial3,
@@ -279,7 +275,7 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Material 3',
+      title: "Material 3",
       themeMode: themeMode,
       theme: ThemeCustom.getTheme(color: colorSelected.color, themeMode: ThemeMode.light, materialVersion: useMaterial3? 3 : 2),
       darkTheme: ThemeCustom.getTheme(color: colorSelected.color, themeMode: ThemeMode.dark, materialVersion: useMaterial3? 3 : 2),
@@ -340,7 +336,7 @@ class _BrightnessButton extends StatelessWidget {
     final isBright = Theme.of(context).brightness == Brightness.light;
     return Tooltip(
       preferBelow: showTooltipBelow,
-      message: 'Toggle brightness',
+      message: "Toggle brightness",
       child: IconButton(
         icon: isBright ? const Icon(Icons.dark_mode_outlined) : const Icon(Icons.light_mode_outlined),
         onPressed: () => handleBrightnessChange(!isBright),
@@ -363,7 +359,7 @@ class _Material3Button extends StatelessWidget {
     final useMaterial3 = Theme.of(context).useMaterial3;
     return Tooltip(
       preferBelow: showTooltipBelow,
-      message: 'Switch to Material ${useMaterial3 ? 2 : 3}',
+      message: "Switch to Material ${useMaterial3 ? 2 : 3}",
       child: IconButton(
         icon: useMaterial3 ? const Icon(Icons.filter_2) : const Icon(Icons.filter_3),
         onPressed: handleMaterialVersionChange,
@@ -388,7 +384,7 @@ class _ColorSeedButton extends StatelessWidget {
         Icons.palette_outlined,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
-      tooltip: 'Select a seed color',
+      tooltip: "Select a seed color",
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       itemBuilder: (context) {
         return List.generate(ColorSeed.values.length, (index) {

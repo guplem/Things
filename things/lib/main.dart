@@ -1,21 +1,21 @@
-import 'dart:io';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:provider/provider.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/internet_connectivity_provider.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:flutterfire_ui/auth.dart';
-import 'package:things/router/app_router.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/theme/dynamic_theme.dart';
-import 'firebase_options.dart';
-import 'l10n/wrapper.dart';
+import "dart:io";
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:flutter/material.dart";
+import "package:firebase_core/firebase_core.dart";
+import "package:provider/provider.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/internet_connectivity_provider.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:flutterfire_ui/auth.dart";
+import "package:things/router/app_router.dart";
+import "package:things/theme/theme.dart";
+import "package:things/theme/dynamic_theme.dart";
+import "package:things/firebase_options.dart";
+import "package:things/l10n/wrapper.dart";
 
 // ignore: depend_on_referenced_packages
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import "package:flutter_localizations/flutter_localizations.dart";
+import "package:flutter_gen/gen_l10n/app_localizations.dart";
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -100,8 +100,8 @@ class _MyAppState extends State<MyApp> {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: const [
-          Locale('en'), // English
-          Locale('es'), // Spanish
+          Locale("en"), // English
+          Locale("es"), // Spanish
         ],
       ),
     );
