@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:things/custom_widgets/library.dart';
-import 'package:things/feature/group/model/group_fs.dart';
+import "package:flutter/material.dart";
+import "package:things/custom_widgets/library.dart";
+import "package:things/feature/group/model/group_fs.dart";
 import "package:things/flutter_essentials/library.dart";
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/feature/group/stack_images_users_of_group.dart';
+import "package:things/l10n/wrapper.dart";
+import "package:things/feature/group/stack_images_users_of_group.dart";
 
 class MembersOfGroupField extends StatelessWidget {
   const MembersOfGroupField({required this.originalGroup, required this.onMembersUpdated, Key? key}) : super(key: key);

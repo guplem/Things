@@ -5,7 +5,6 @@ import "package:things/feature/dependency/dependency_thing_card.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/theme/theme.dart";
 import "package:things/feature/thing/things_selector.dart";
 import "package:things/flutter_essentials/library.dart";
 

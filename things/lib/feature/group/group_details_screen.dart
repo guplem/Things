@@ -1,13 +1,12 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'package:things/custom_widgets/library.dart';
-import 'package:things/flutter_essentials/widgets/scaffold.dart';
-import 'package:things/feature/group/model/group_fs.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/feature/group/members_of_group_field.dart';
+import "package:auto_route/auto_route.dart";
+import "package:firebase_auth/firebase_auth.dart";
+import "package:flutter/material.dart";
+import "package:things/custom_widgets/library.dart";
+import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/feature/group/members_of_group_field.dart";
 
 @RoutePage()
 class GroupDetailsScreen extends StatefulWidget {
@@ -59,7 +58,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         title: Text(getTitle(isGroupCreation)),
         actions: [
           if (!isGroupCreation && user.selectedGroup != originalGroup.id)
-            IconButton(icon: const Icon(Icons.delete_rounded), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then((_) => context.router.pop())),
+            IconButton(icon: const Icon(Icons.delete_rounded), onPressed: () => GroupFS.delete(group: widget.groupOriginal!).then(() => context.router.pop())),
         ],
       ),
       floatingActionButton: Visibility(
@@ -68,7 +67,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
           onPressed: () => _saveGroup().then((value) => context.router.pop()),
           tooltip: localizedText(context).saveThe(localizedText(context).group(1).toLowerCase()),
           label: Row(
-            children: [const Icon(Icons.save_rounded), Text('  ${localizedText(context).save} ')], // Spaces for proper positioning of icon-text inside the button
+            children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
           ),
         ),
       ),
@@ -140,7 +139,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     return savedGroup;
   }
 
-  isGroupValidated() {
+  bool isGroupValidated() {
     return _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty;
   }
 

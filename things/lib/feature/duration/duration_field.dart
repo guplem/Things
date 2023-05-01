@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:things/custom_widgets/library.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'duration_picker.dart';
+// ignore_for_file: unused_import
+
+import "package:flutter/material.dart";
+import "package:things/custom_widgets/library.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/theme/theme.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/feature/duration/duration_picker.dart";
 
 class DurationField extends StatelessWidget {
   const DurationField({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);

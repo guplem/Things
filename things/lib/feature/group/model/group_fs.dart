@@ -1,17 +1,17 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/internet_connectivity_provider.dart';
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:firebase_auth/firebase_auth.dart";
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/internet_connectivity_provider.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
-import 'package:freezed_annotation/freezed_annotation.dart';
+import "package:freezed_annotation/freezed_annotation.dart";
 // MANDATORY PARTS (rename each line for each model)
-part 'group_fs.freezed.dart';
-part 'group_fs.g.dart';
+part "group_fs.freezed.dart";
+part "group_fs.g.dart";
 
 
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
@@ -30,7 +30,7 @@ class GroupFS with _$GroupFS {
 
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
 
-  static final CollectionReference<GroupFS> _collection = FirebaseFirestore.instance.collection('groups').withConverter<GroupFS>(
+  static final CollectionReference<GroupFS> _collection = FirebaseFirestore.instance.collection("groups").withConverter<GroupFS>(
         fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
@@ -71,7 +71,7 @@ class GroupFS with _$GroupFS {
     Debug.logSuccessUpload("Sent command to delete group: ${group.toJson()}");
   }
 
-  static Query<GroupFS> _groupsOfUserQuery({String? userId}) => _collection.where('members', arrayContains: userId ?? FirebaseAuth.instance.currentUser?.uid ?? "userNotSignedIn");
+  static Query<GroupFS> _groupsOfUserQuery({String? userId}) => _collection.where("members", arrayContains: userId ?? FirebaseAuth.instance.currentUser?.uid ?? "userNotSignedIn");
 
   static Stream<QuerySnapshot<GroupFS>> groupsOfUserStream({String? userId}) => _groupsOfUserQuery(userId: userId).stream();
 
@@ -83,7 +83,7 @@ class GroupFS with _$GroupFS {
 
   static Future<DocumentSnapshot<GroupFS>> groupFuture({required String groupId}) => _groupDocReference(groupId: groupId).future();
 
-  static void updateMembers({required String groupId, required List<UserFS> newMembers}) {
+  static updateMembers({required String groupId, required List<UserFS> newMembers}) {
     _groupDocReference(groupId: groupId).update({"members": newMembers.map((e) => e.id).toList()});
   }
 }

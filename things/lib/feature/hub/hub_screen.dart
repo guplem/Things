@@ -1,23 +1,25 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:things/flutter_essentials/widgets/scaffold.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/l10n/wrapper.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/feature/hub/things_list.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/theme/dynamic_theme.dart';
-import 'package:things/router/app_router.gr.dart';
-import 'package:auto_route/auto_route.dart';
+// ignore_for_file: unnecessary_import
+
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:firebase_auth/firebase_auth.dart";
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/flutter_essentials/widgets/scaffold.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/feature/hub/things_list.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/theme/dynamic_theme.dart";
+import "package:things/router/app_router.gr.dart";
+import "package:auto_route/auto_route.dart";
 
 @RoutePage()
 class HubScreen extends StatelessWidget {
   HubScreen({Key? key}) : super(key: key);
 
-  final CollectionReference usersCollection = FirebaseFirestore.instance.collection('users').withConverter<UserFS>(
+  final CollectionReference usersCollection = FirebaseFirestore.instance.collection("users").withConverter<UserFS>(
         fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
         toFirestore: (dataObj, _) => dataObj.toJson(),
       );
@@ -36,11 +38,11 @@ class HubScreen extends StatelessWidget {
 
           usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(const UserFS(selectedGroup: ""));
 
-          return getHubScaffold(context, const Center(child: Text('Unexpected error: User does not exist yet')));
+          return getHubScaffold(context, const Center(child: Text("Unexpected error: User does not exist yet")));
         }
 
         if (loggedUserSnapshot.hasError) {
-          Debug.logError('Something went wrong with user stream: ${loggedUserSnapshot.error}');
+          Debug.logError("Something went wrong with user stream: ${loggedUserSnapshot.error}");
           return getHubScaffold(context, Center(child: Text('${localizedText(context).somethingWentWrongWith("logged user stream: ")} ${loggedUserSnapshot.error}')));
         }
 

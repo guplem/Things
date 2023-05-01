@@ -291,7 +291,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${thingRejection.name}"?', actions: {
           "Cancel": null,
           "Ok": () {
-            ThingFS.delete(context, thing: thingRejection, forceDeletedTo: true);
+            ThingFS.delete(context, thing: thingRejection, forceDeleted: true);
             confirmRejection(reason, newThing: thingRejection);
           }
         });

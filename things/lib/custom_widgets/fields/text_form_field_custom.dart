@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:things/theme/theme.dart";
 
 class TextFormFieldCustom extends StatefulWidget {
-  const TextFormFieldCustom({Key? key, required this.controller, required this.label}) : super(key: key);
+  const TextFormFieldCustom({required this.controller, required this.label, Key? key}) : super(key: key);
 
   final TextEditingController controller;
   final String label;

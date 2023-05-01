@@ -1,15 +1,15 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:things/RFPS.dart';
-import 'package:things/feature/user/logged_user_provider.dart';
-import 'package:things/feature/thing/model/thing_fs.dart';
-import 'package:things/feature/user/model/user_fs.dart';
-import 'package:things/router/app_router.gr.dart';
-import 'package:things/theme/theme.dart';
-import 'package:things/flutter_essentials/library.dart';
-import 'package:things/l10n/wrapper.dart';
+import "package:auto_route/auto_route.dart";
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
+import "package:things/RFPS.dart";
+import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/router/app_router.gr.dart";
+import "package:things/theme/theme.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 
 class ActiveThing extends StatelessWidget {
   const ActiveThing({Key? key}) : super(key: key);

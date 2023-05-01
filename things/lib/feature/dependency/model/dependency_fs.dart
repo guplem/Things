@@ -26,11 +26,11 @@ enum DependencyManagement {
 @freezed
 class DependencyFS with _$DependencyFS {
   const factory DependencyFS({
-    String? id,
     required String dependentId, // ThingFS Id
     required String dependentGroupId, // GroupFS Id
     required String requiredId, // ThingFS Id
     required String requiredGroupId, // GroupFS Id
+    String? id,
   }) = _DependencyFS;
 
   factory DependencyFS.fromJson(Map<String, Object?> json) => _$DependencyFSFromJson(json);
