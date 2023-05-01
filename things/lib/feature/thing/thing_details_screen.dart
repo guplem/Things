@@ -15,17 +15,18 @@ import "package:things/flutter_essentials/library.dart";
 class ThingDetailsScreen extends StatefulWidget {
   const ThingDetailsScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.dependenciesBidirectional, Key? key}) : super(key: key);
 
+  final String groupId;
+  final String? thingId;
   final ThingFS? thing;
   final Set<DependencyFS>? dependenciesBidirectional;
-  final String? thingId;
-  final String groupId;
+
+  bool get isThingCreation => thingId == null;
 
   @override
   State<ThingDetailsScreen> createState() => _ThingDetailsScreenState();
 }
 
 class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
-  late final bool isThingCreation;
   ThingFS? thing;
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
@@ -36,7 +37,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   double? priority;
   Duration? durationMin, durationMax;
 
-  // late Duration durationMin, durationMax;
+  bool saving = false;
 
   @override
   void initState() {
@@ -46,12 +47,10 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
 
-    // Setup relevant variables independent to the async resources
-    isThingCreation = widget.thingId == null;
-
+    // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => isThingCreation ? ThingFS(groupId: widget.groupId) : ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
+      loadFunction: () => widget.isThingCreation ? ThingFS(groupId: widget.groupId) : ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
       onceLoaded: (thingLoaded) {
         setState(() {
           thing = thingLoaded!;
@@ -78,13 +77,12 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     return ScaffoldCustom(
-      pageTitle: getTitle(isThingCreation),
+      pageTitle: getTitle(widget.isThingCreation),
       appBar: AppBar(
-        title: Text(getTitle(isThingCreation)),
+        title: Text(getTitle(widget.isThingCreation)),
         actions: [
-          if (thing != null && !isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != thing!.id)
+          if (thing != null && !widget.isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != thing!.id)
             IconButton(
               icon: const Icon(Icons.delete_rounded),
               onPressed: () {
@@ -95,12 +93,17 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
         ],
       ),
       floatingActionButton: Visibility(
-        visible: isThingValid(),
+        visible: canThingBeSaved(),
         child: FloatingActionButton.extended(
-          onPressed: () => _saveThing().then((value) => context.router.pop()),
+          enableFeedback: !saving,
+          onPressed: saving ? null : () => _saveThing(),
           tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
           label: Row(
-            children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
+            children: [
+              saving ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.save_rounded),
+              if (saving) const Gap.horizontal(),
+              Text("  ${localizedText(context).save} ")
+            ], // Spaces for proper positioning of icon-text inside the button
           ),
         ),
       ),
@@ -133,9 +136,9 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
               onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
           const Gap.vertical(),
           Visibility(
-              visible: thing != null && isThingValid(),
+              visible: canThingBeSaved(),
               child: Align(
-                child: FilledButton(onPressed: () => _saveThing().then((value) => context.router.pop()), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
+                child: FilledButton(onPressed: saving ? null : () => _saveThing(), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
               )),
           const Gap.vertical(),
         ],
@@ -144,11 +147,14 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   }
 
   Future<ThingFS?> _saveThing() async {
-    if (thing == null) {
-      Debug.logWarning("Thing is null, can not be saved.");
+    if (!canThingBeSaved()) {
+      Debug.logWarning("Thing data is invalid, can not be saved.");
       return null;
     }
-    Debug.logDev("_saveThing start");
+    setState(() {
+      saving = true;
+      Debug.logDev("_saveThing start");
+    });
     ThingFS newThing = thing!.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
@@ -173,7 +179,13 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       context: context,
     );
 
-    Debug.logDev("_saveThing end");
+    setState(() {
+      saving = false;
+      Debug.logDev("_saveThing end");
+    });
+
+    if (context.mounted) context.router.pop();
+
     return savedThing;
   }
 
@@ -181,12 +193,13 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     return (isThingCreation) ? localizedText(context).createNew(localizedText(context).thing(1)) : "${localizedText(context).thing(1)} ${localizedText(context).details}";
   }
 
-  bool isThingValid() {
-    return _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty;
+  /// Checks if a base thing exists and if the data to be saved is valid
+  bool canThingBeSaved() {
+    return thing != null && (_nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty);
   }
 
-  // If the dependencies are created for a new thing, they will have an empty string (or null) as the ID of the new thing.
-  // After creating the thing, this dependencies should be updated to include the actual real ID of the thing (before saving them to the database).
+  /// If the dependencies have been created for a new thing, they will have an empty string (or null) as the ID of the new thing.
+  /// After creating the thing, this dependencies should be updated to include the actual real ID of the thing (before saving them to the database).
   void localUpdateOfThingIdInDependenciesAfterThingCreation(String savedThingId) {
     List<DependencyFS> missingThingId = [];
     List<DependencyFS> updatedWithThingId = [];
