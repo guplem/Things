@@ -38,7 +38,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
           UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
-          Navigator.of(context).pop();
+          context.router.pop();
         }),
       ),
       // no providerConfigs property - global configuration will be used instead
@@ -49,7 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           }
         }),
         SignedOutAction((BuildContext context) {
-          Navigator.pushReplacementNamed(context, "/");
+          context.router.replaceAll([LogoutRoute()]);
         }),
       ],
 
@@ -66,7 +66,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Tooltip(
             message: localizedText(context).toggleSomething(localizedText(context).brightness),
             child: TextButton.icon(
-              icon: themeMode == ThemeMode.light ? const Icon(Icons.light_mode_rounded) : (themeMode == ThemeMode.dark ? const Icon(Icons.dark_mode_rounded) : const Icon(Icons.brightness_auto_rounded)),
+              icon:
+                  themeMode == ThemeMode.light ? const Icon(Icons.light_mode_rounded) : (themeMode == ThemeMode.dark ? const Icon(Icons.dark_mode_rounded) : const Icon(Icons.brightness_auto_rounded)),
               // There is no rounded variation of outlined icon
               onPressed: handleThemeModeChange,
               label: Text(localizedText(context).brightness),

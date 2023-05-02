@@ -169,7 +169,7 @@ class _ButtonsState extends State<Buttons> {
   Widget build(BuildContext context) {
     return ComponentDecoration(
       label: "Common buttons",
-      tooltipMessage: "Use ElevatedButton, FilledButton, FilledButton.tonal, OutlinedButton, or TextButton",
+      tooltipMessage: "Hover over the buttons to see what widget to use",
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: tinySpacing),
@@ -197,29 +197,44 @@ class ButtonsWithoutIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        ElevatedButton(
-          onPressed: isDisabled ? null : () {},
-          child: const Text("Elevated"),
+        Tooltip(
+          message: "ElevatedButton",
+          child: ElevatedButton(
+            onPressed: isDisabled ? null : () {},
+            child: const Text("Elevated"),
+          ),
         ),
         const SizedBox(width: tinySpacing),
-        FilledButton(
-          onPressed: isDisabled ? null : () {},
-          child: const Text("Filled"),
+        Tooltip(
+          message: "FilledButton",
+          child: FilledButton(
+            onPressed: isDisabled ? null : () {},
+            child: const Text("Filled"),
+          ),
         ),
         const SizedBox(width: tinySpacing),
-        FilledButton.tonal(
-          onPressed: isDisabled ? null : () {},
-          child: const Text("Filled tonal"),
+        Tooltip(
+          message: "FilledButton.tonal",
+          child: FilledButton.tonal(
+            onPressed: isDisabled ? null : () {},
+            child: const Text("Filled tonal"),
+          ),
         ),
         const SizedBox(width: tinySpacing),
-        OutlinedButton(
-          onPressed: isDisabled ? null : () {},
-          child: const Text("Outlined"),
+        Tooltip(
+          message: "OutlinedButton",
+          child: OutlinedButton(
+            onPressed: isDisabled ? null : () {},
+            child: const Text("Outlined"),
+          ),
         ),
         const SizedBox(width: tinySpacing),
-        TextButton(
-          onPressed: isDisabled ? null : () {},
-          child: const Text("Text"),
+        Tooltip(
+          message: "TextButton",
+          child: TextButton(
+            onPressed: isDisabled ? null : () {},
+            child: const Text("Text"),
+          ),
         ),
       ],
     );
@@ -233,34 +248,49 @@ class ButtonsWithIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        ElevatedButton.icon(
-          onPressed: () {},
-          icon: const Icon(Icons.add),
-          label: const Text("Icon"),
+        Tooltip(
+          message: "ElevatedButton.icon",
+          child: ElevatedButton.icon(
+            onPressed: () {},
+            icon: const Icon(Icons.add),
+            label: const Text("Icon"),
+          ),
         ),
         const SizedBox(width: tinySpacing),
-        FilledButton.icon(
-          onPressed: () {},
-          label: const Text("Icon"),
-          icon: const Icon(Icons.add),
+        Tooltip(
+          message: "FilledButton.icon",
+          child: FilledButton.icon(
+            onPressed: () {},
+            label: const Text("Icon"),
+            icon: const Icon(Icons.add),
+          ),
         ),
         const SizedBox(width: tinySpacing),
-        FilledButton.tonalIcon(
-          onPressed: () {},
-          label: const Text("Icon"),
-          icon: const Icon(Icons.add),
+        Tooltip(
+          message: "FilledButton.tonalIcon",
+          child: FilledButton.tonalIcon(
+            onPressed: () {},
+            label: const Text("Icon"),
+            icon: const Icon(Icons.add),
+          ),
         ),
         const SizedBox(width: tinySpacing),
-        OutlinedButton.icon(
-          onPressed: () {},
-          icon: const Icon(Icons.add),
-          label: const Text("Icon"),
+        Tooltip(
+          message: "OutlinedButton.icon",
+          child: OutlinedButton.icon(
+            onPressed: () {},
+            icon: const Icon(Icons.add),
+            label: const Text("Icon"),
+          ),
         ),
         const SizedBox(width: tinySpacing),
-        TextButton.icon(
-          onPressed: () {},
-          icon: const Icon(Icons.add),
-          label: const Text("Icon"),
+        Tooltip(
+          message: "TextButton.icon",
+          child: TextButton.icon(
+            onPressed: () {},
+            icon: const Icon(Icons.add),
+            label: const Text("Icon"),
+          ),
         )
       ],
     );
@@ -274,7 +304,7 @@ class FloatingActionButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     return ComponentDecoration(
       label: "Floating action buttons",
-      tooltipMessage: "Use FloatingActionButton or FloatingActionButton.extended",
+      tooltipMessage: "Hover over the buttons to see what widget to use",
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         runSpacing: smallSpacing,
@@ -283,26 +313,26 @@ class FloatingActionButtons extends StatelessWidget {
           FloatingActionButton.small(
             heroTag: "small",
             onPressed: () {},
-            tooltip: "Small",
+            tooltip: "FloatingActionButton.small",
             child: const Icon(Icons.add),
           ),
           FloatingActionButton.extended(
             heroTag: "extended",
             onPressed: () {},
-            tooltip: "Extended",
+            tooltip: "FloatingActionButton.extended",
             icon: const Icon(Icons.add),
             label: const Text("Create"),
           ),
           FloatingActionButton(
             heroTag: "standard",
             onPressed: () {},
-            tooltip: "Standard",
+            tooltip: "FloatingActionButton",
             child: const Icon(Icons.add),
           ),
           FloatingActionButton.large(
             heroTag: "large",
             onPressed: () {},
-            tooltip: "Large",
+            tooltip: "FloatingActionButton.large",
             child: const Icon(Icons.add),
           ),
         ],
@@ -318,175 +348,106 @@ class Cards extends StatelessWidget {
   Widget build(BuildContext context) {
     return ComponentDecoration(
       label: "Cards",
-      tooltipMessage: "Use Card",
+      tooltipMessage: "Hover over the buttons to see what widget to use",
       child: Wrap(
         alignment: WrapAlignment.spaceEvenly,
         children: [
           SizedBox(
             width: cardWidth,
-            child: CustomCard(
-              child: Column(
-                children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: IconButton(
-                      icon: const Icon(Icons.more_vert),
-                      onPressed: () {},
+            child: Tooltip(
+              message: "CustomCard, allows full customization.\nBy default it looks like an elevated card.",
+              child: CustomCard(
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () {},
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  const Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Text("Custom"),
-                  )
-                ],
+                    const SizedBox(height: 20),
+                    const Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text("Custom"),
+                    )
+                  ],
+                ),
               ),
             ),
           ),
           SizedBox(
             width: cardWidth,
-            child: ElevatedCard(
-              child: Column(
-                children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: IconButton(
-                      icon: const Icon(Icons.more_vert),
-                      onPressed: () {},
+            child: Tooltip(
+              message: "ElevatedCard",
+              child: ElevatedCard(
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () {},
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  const Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Text("Elevated"),
-                  )
-                ],
+                    const SizedBox(height: 20),
+                    const Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text("Elevated"),
+                    )
+                  ],
+                ),
               ),
             ),
           ),
-          // SizedBox(
-          //   width: cardWidth,
-          //   child: Card(
-          //     child: Container(
-          //       padding: const EdgeInsets.fromLTRB(10, 5, 5, 10),
-          //       child: Column(
-          //         children: [
-          //           Align(
-          //             alignment: Alignment.topRight,
-          //             child: IconButton(
-          //               icon: const Icon(Icons.more_vert),
-          //               onPressed: () {},
-          //             ),
-          //           ),
-          //           const SizedBox(height: 20),
-          //           const Align(
-          //             alignment: Alignment.bottomLeft,
-          //             child: Text('Elevated'),
-          //           )
-          //         ],
-          //       ),
-          //     ),
-          //   ),
-          // ),
           SizedBox(
             width: cardWidth,
-            child: FilledCard(
-              child: Column(
-                children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: IconButton(
-                      icon: const Icon(Icons.more_vert),
-                      onPressed: () {},
+            child: Tooltip(
+              message: "FilledCard",
+              child: FilledCard(
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () {},
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  const Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Text("Filled"),
-                  )
-                ],
+                    const SizedBox(height: 20),
+                    const Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text("Filled"),
+                    )
+                  ],
+                ),
               ),
             ),
           ),
-          // SizedBox(
-          //   width: cardWidth,
-          //   child: Card(
-          //     color: Theme.of(context).colorScheme.surfaceVariant,
-          //     elevation: 0,
-          //     child: Container(
-          //       padding: const EdgeInsets.fromLTRB(10, 5, 5, 10),
-          //       child: Column(
-          //         children: [
-          //           Align(
-          //             alignment: Alignment.topRight,
-          //             child: IconButton(
-          //               icon: const Icon(Icons.more_vert),
-          //               onPressed: () {},
-          //             ),
-          //           ),
-          //           const SizedBox(height: 20),
-          //           const Align(
-          //             alignment: Alignment.bottomLeft,
-          //             child: Text('Filled'),
-          //           )
-          //         ],
-          //       ),
-          //     ),
-          //   ),
-          // ),
           SizedBox(
             width: cardWidth,
-            child: OutlinedCard(
-              child: Column(
-                children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: IconButton(
-                      icon: const Icon(Icons.more_vert),
-                      onPressed: () {},
+            child: Tooltip(
+              message: "OutlinedCard",
+              child: OutlinedCard(
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () {},
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  const Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Text("Outlined"),
-                  )
-                ],
+                    const SizedBox(height: 20),
+                    const Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text("Outlined"),
+                    )
+                  ],
+                ),
               ),
             ),
           ),
-          // SizedBox(
-          //   width: cardWidth,
-          //   child: Card(
-          //     elevation: 0,
-          //     shape: RoundedRectangleBorder(
-          //       side: BorderSide(
-          //         color: Theme.of(context).colorScheme.outline,
-          //       ),
-          //       borderRadius: const BorderRadius.all(Radius.circular(12)),
-          //     ),
-          //     child: Container(
-          //       padding: const EdgeInsets.fromLTRB(10, 5, 5, 10),
-          //       child: Column(
-          //         children: [
-          //           Align(
-          //             alignment: Alignment.topRight,
-          //             child: IconButton(
-          //               icon: const Icon(Icons.more_vert),
-          //               onPressed: () {},
-          //             ),
-          //           ),
-          //           const SizedBox(height: 20),
-          //           const Align(
-          //             alignment: Alignment.bottomLeft,
-          //             child: Text('Outlined'),
-          //           )
-          //         ],
-          //       ),
-          //     ),
-          //   ),
-          // ),
         ],
       ),
     );
@@ -677,7 +638,7 @@ class _DialogsState extends State<Dialogs> {
     return Center(
       child: ComponentDecoration(
         label: "Dialog",
-        tooltipMessage: "Use AlertDialog or SimpleDialog",
+        tooltipMessage: "Use AlertDialog (or SimpleDialog)",
         child: UnconstrainedBox(
           child: TextButton(
             child: const Text(
@@ -692,36 +653,16 @@ class _DialogsState extends State<Dialogs> {
   }
 }
 
-class Switches extends StatelessWidget {
+class Switches extends StatefulWidget {
   const Switches({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return ComponentDecoration(
-      label: "Switches",
-      tooltipMessage: "Use SwitchListTile or Switch",
-      child: Column(
-        children: const <Widget>[
-          SwitchRow(isEnabled: true),
-          SwitchRow(isEnabled: false),
-        ],
-      ),
-    );
-  }
+  State<Switches> createState() => _SwitchesState();
 }
 
-class SwitchRow extends StatefulWidget {
-  const SwitchRow({super.key, required this.isEnabled});
-
-  final bool isEnabled;
-
-  @override
-  State<SwitchRow> createState() => _SwitchRowState();
-}
-
-class _SwitchRowState extends State<SwitchRow> {
-  bool value0 = false;
+class _SwitchesState extends State<Switches> {
   bool value1 = true;
+  bool value2 = true;
 
   final MaterialStateProperty<Icon?> thumbIcon = MaterialStateProperty.resolveWith<Icon?>((states) {
     if (states.contains(MaterialState.selected)) {
@@ -732,32 +673,47 @@ class _SwitchRowState extends State<SwitchRow> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: <Widget>[
-        // WaitingForUpdate: use SwitchListTile when thumbIcon is available https://github.com/flutter/flutter/issues/118616
-        Switch(
-          value: value0,
-          onChanged: widget.isEnabled
-              ? (value) {
-                  setState(() {
-                    value0 = value;
-                  });
-                }
-              : null,
-        ),
-        Switch(
-          thumbIcon: thumbIcon,
-          value: value1,
-          onChanged: widget.isEnabled
-              ? (value) {
-                  setState(() {
-                    value1 = value;
-                  });
-                }
-              : null,
-        ),
-      ],
+    return ComponentDecoration(
+      label: "Switches",
+      tooltipMessage: "Use SwitchListTile or Switch",
+      child: Column(
+        children: <Widget>[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: <Widget>[
+              const Tooltip(
+                message: "Switch, without any thumbIcon",
+                child: Switch(
+                  value: false,
+                  onChanged: null,
+                ),
+              ),
+              Tooltip(
+                message: "Switch, with a dynamic thumbIcon",
+                child: Switch(
+                  thumbIcon: MaterialStateProperty.resolveWith<Icon>((states) {
+                    return states.contains(MaterialState.selected) ? const Icon(Icons.check) : const Icon(Icons.close);
+                  }),
+                  value: value1,
+                  onChanged: (value) {
+                    setState(() => value1 = value);
+                  },
+                ),
+              ),
+            ],
+          ),
+          Tooltip(
+            message: "SwitchListTile, will be capable of using a thumbIcon in the near future",
+            child: SwitchListTile(
+                // WaitingForUpdate: use thumbIcon when it is available https://github.com/flutter/flutter/issues/118616
+                title: const Text("SwitchListTile"),
+                value: value2,
+                onChanged: (value) {
+                  setState(() => value2 = value);
+                }),
+          )
+        ],
+      ),
     );
   }
 }
