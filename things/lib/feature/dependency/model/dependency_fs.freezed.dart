@@ -20,12 +20,13 @@ DependencyFS _$DependencyFSFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$DependencyFS {
-  String? get id => throw _privateConstructorUsedError;
   String get dependentId => throw _privateConstructorUsedError; // ThingFS Id
   String get dependentGroupId =>
       throw _privateConstructorUsedError; // GroupFS Id
   String get requiredId => throw _privateConstructorUsedError; // ThingFS Id
-  String get requiredGroupId => throw _privateConstructorUsedError;
+  String get requiredGroupId =>
+      throw _privateConstructorUsedError; // GroupFS Id
+  String? get id => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -40,11 +41,11 @@ abstract class $DependencyFSCopyWith<$Res> {
       _$DependencyFSCopyWithImpl<$Res, DependencyFS>;
   @useResult
   $Res call(
-      {String? id,
-      String dependentId,
+      {String dependentId,
       String dependentGroupId,
       String requiredId,
-      String requiredGroupId});
+      String requiredGroupId,
+      String? id});
 }
 
 /// @nodoc
@@ -60,17 +61,13 @@ class _$DependencyFSCopyWithImpl<$Res, $Val extends DependencyFS>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = freezed,
     Object? dependentId = null,
     Object? dependentGroupId = null,
     Object? requiredId = null,
     Object? requiredGroupId = null,
+    Object? id = freezed,
   }) {
     return _then(_value.copyWith(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String?,
       dependentId: null == dependentId
           ? _value.dependentId
           : dependentId // ignore: cast_nullable_to_non_nullable
@@ -87,6 +84,10 @@ class _$DependencyFSCopyWithImpl<$Res, $Val extends DependencyFS>
           ? _value.requiredGroupId
           : requiredGroupId // ignore: cast_nullable_to_non_nullable
               as String,
+      id: freezed == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -100,11 +101,11 @@ abstract class _$$_DependencyFSCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String? id,
-      String dependentId,
+      {String dependentId,
       String dependentGroupId,
       String requiredId,
-      String requiredGroupId});
+      String requiredGroupId,
+      String? id});
 }
 
 /// @nodoc
@@ -118,17 +119,13 @@ class __$$_DependencyFSCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = freezed,
     Object? dependentId = null,
     Object? dependentGroupId = null,
     Object? requiredId = null,
     Object? requiredGroupId = null,
+    Object? id = freezed,
   }) {
     return _then(_$_DependencyFS(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String?,
       dependentId: null == dependentId
           ? _value.dependentId
           : dependentId // ignore: cast_nullable_to_non_nullable
@@ -145,6 +142,10 @@ class __$$_DependencyFSCopyWithImpl<$Res>
           ? _value.requiredGroupId
           : requiredGroupId // ignore: cast_nullable_to_non_nullable
               as String,
+      id: freezed == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -153,17 +154,15 @@ class __$$_DependencyFSCopyWithImpl<$Res>
 @JsonSerializable()
 class _$_DependencyFS implements _DependencyFS {
   const _$_DependencyFS(
-      {this.id,
-      required this.dependentId,
+      {required this.dependentId,
       required this.dependentGroupId,
       required this.requiredId,
-      required this.requiredGroupId});
+      required this.requiredGroupId,
+      this.id});
 
   factory _$_DependencyFS.fromJson(Map<String, dynamic> json) =>
       _$$_DependencyFSFromJson(json);
 
-  @override
-  final String? id;
   @override
   final String dependentId;
 // ThingFS Id
@@ -175,10 +174,13 @@ class _$_DependencyFS implements _DependencyFS {
 // ThingFS Id
   @override
   final String requiredGroupId;
+// GroupFS Id
+  @override
+  final String? id;
 
   @override
   String toString() {
-    return 'DependencyFS(id: $id, dependentId: $dependentId, dependentGroupId: $dependentGroupId, requiredId: $requiredId, requiredGroupId: $requiredGroupId)';
+    return 'DependencyFS(dependentId: $dependentId, dependentGroupId: $dependentGroupId, requiredId: $requiredId, requiredGroupId: $requiredGroupId, id: $id)';
   }
 
   @override
@@ -186,7 +188,6 @@ class _$_DependencyFS implements _DependencyFS {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$_DependencyFS &&
-            (identical(other.id, id) || other.id == id) &&
             (identical(other.dependentId, dependentId) ||
                 other.dependentId == dependentId) &&
             (identical(other.dependentGroupId, dependentGroupId) ||
@@ -194,13 +195,14 @@ class _$_DependencyFS implements _DependencyFS {
             (identical(other.requiredId, requiredId) ||
                 other.requiredId == requiredId) &&
             (identical(other.requiredGroupId, requiredGroupId) ||
-                other.requiredGroupId == requiredGroupId));
+                other.requiredGroupId == requiredGroupId) &&
+            (identical(other.id, id) || other.id == id));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, dependentId,
-      dependentGroupId, requiredId, requiredGroupId);
+  int get hashCode => Object.hash(runtimeType, dependentId, dependentGroupId,
+      requiredId, requiredGroupId, id);
 
   @JsonKey(ignore: true)
   @override
@@ -218,17 +220,15 @@ class _$_DependencyFS implements _DependencyFS {
 
 abstract class _DependencyFS implements DependencyFS {
   const factory _DependencyFS(
-      {final String? id,
-      required final String dependentId,
+      {required final String dependentId,
       required final String dependentGroupId,
       required final String requiredId,
-      required final String requiredGroupId}) = _$_DependencyFS;
+      required final String requiredGroupId,
+      final String? id}) = _$_DependencyFS;
 
   factory _DependencyFS.fromJson(Map<String, dynamic> json) =
       _$_DependencyFS.fromJson;
 
-  @override
-  String? get id;
   @override
   String get dependentId;
   @override // ThingFS Id
@@ -237,6 +237,8 @@ abstract class _DependencyFS implements DependencyFS {
   String get requiredId;
   @override // ThingFS Id
   String get requiredGroupId;
+  @override // GroupFS Id
+  String? get id;
   @override
   @JsonKey(ignore: true)
   _$$_DependencyFSCopyWith<_$_DependencyFS> get copyWith =>

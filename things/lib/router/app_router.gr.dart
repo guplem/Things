@@ -8,34 +8,35 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:auto_route/auto_route.dart' as _i13;
-import 'package:flutter/foundation.dart' as _i19;
-import 'package:flutter/material.dart' as _i16;
+import 'package:auto_route/auto_route.dart' as _i14;
+import 'package:flutter/foundation.dart' as _i20;
+import 'package:flutter/material.dart' as _i17;
 import 'package:things/feature/auth/auth_screen.dart' as _i8;
-import 'package:things/feature/dependency/model/dependency_fs.dart' as _i18;
+import 'package:things/feature/auth/logout_screen.dart' as _i13;
+import 'package:things/feature/dependency/model/dependency_fs.dart' as _i19;
 import 'package:things/feature/error/page_not_found_screen.dart' as _i11;
 import 'package:things/feature/error/unauthorized_screen.dart' as _i12;
 import 'package:things/feature/group/group_details_screen.dart' as _i1;
 import 'package:things/feature/group/group_selector_screen.dart' as _i2;
-import 'package:things/feature/group/model/group_fs.dart' as _i15;
+import 'package:things/feature/group/model/group_fs.dart' as _i16;
 import 'package:things/feature/hub/hub_screen.dart' as _i3;
 import 'package:things/feature/rejection/rejection_screen.dart' as _i4;
 import 'package:things/feature/settings/settings_screen.dart' as _i5;
-import 'package:things/feature/thing/model/thing_fs.dart' as _i17;
+import 'package:things/feature/thing/model/thing_fs.dart' as _i18;
 import 'package:things/feature/thing/thing_details_screen.dart' as _i6;
 import 'package:things/feature/trash/trash_screen.dart' as _i7;
-import 'package:things/feature/user/model/user_fs.dart' as _i14;
+import 'package:things/feature/user/model/user_fs.dart' as _i15;
 import 'package:things/sandbox_screen.dart' as _i9;
 import 'package:things/theme/m3_demo/main.dart' as _i10;
 
-abstract class $AppRouter extends _i13.RootStackRouter {
+abstract class $AppRouter extends _i14.RootStackRouter {
   $AppRouter({super.navigatorKey});
 
   @override
-  final Map<String, _i13.PageFactory> pagesMap = {
+  final Map<String, _i14.PageFactory> pagesMap = {
     GroupDetailsRoute.name: (routeData) {
       final args = routeData.argsAs<GroupDetailsRouteArgs>();
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i1.GroupDetailsScreen(
           user: args.user,
@@ -46,7 +47,7 @@ abstract class $AppRouter extends _i13.RootStackRouter {
       );
     },
     GroupSelectorRoute.name: (routeData) {
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i2.GroupSelectorScreen(),
       );
@@ -54,7 +55,7 @@ abstract class $AppRouter extends _i13.RootStackRouter {
     HubRoute.name: (routeData) {
       final args =
           routeData.argsAs<HubRouteArgs>(orElse: () => const HubRouteArgs());
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i3.HubScreen(key: args.key),
       );
@@ -66,7 +67,7 @@ abstract class $AppRouter extends _i13.RootStackRouter {
                 thingId: pathParams.optString('id'),
                 groupId: pathParams.getString('group'),
               ));
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i4.RejectionScreen(
           thingId: args.thingId,
@@ -77,7 +78,7 @@ abstract class $AppRouter extends _i13.RootStackRouter {
       );
     },
     SettingsRoute.name: (routeData) {
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i5.SettingsScreen(),
       );
@@ -89,7 +90,7 @@ abstract class $AppRouter extends _i13.RootStackRouter {
                 thingId: pathParams.optString('thingId'),
                 groupId: pathParams.getString('groupId'),
               ));
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i6.ThingDetailsScreen(
           thingId: args.thingId,
@@ -101,7 +102,7 @@ abstract class $AppRouter extends _i13.RootStackRouter {
       );
     },
     TrashRoute.name: (routeData) {
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i7.TrashScreen(),
       );
@@ -109,7 +110,7 @@ abstract class $AppRouter extends _i13.RootStackRouter {
     AuthRoute.name: (routeData) {
       final args =
           routeData.argsAs<AuthRouteArgs>(orElse: () => const AuthRouteArgs());
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i8.AuthScreen(
           key: args.key,
@@ -118,27 +119,33 @@ abstract class $AppRouter extends _i13.RootStackRouter {
       );
     },
     SandboxRoute.name: (routeData) {
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i9.SandboxScreen(),
       );
     },
     Material3DemoRoute.name: (routeData) {
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i10.Material3DemoScreen(),
       );
     },
     PageNotFoundRoute.name: (routeData) {
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i11.PageNotFoundScreen(),
       );
     },
     UnauthorizedRoute.name: (routeData) {
-      return _i13.AutoRoutePage<dynamic>(
+      return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i12.UnauthorizedScreen(),
+      );
+    },
+    LogoutRoute.name: (routeData) {
+      return _i14.AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const _i13.LogoutScreen(),
       );
     },
   };
@@ -146,13 +153,13 @@ abstract class $AppRouter extends _i13.RootStackRouter {
 
 /// generated route for
 /// [_i1.GroupDetailsScreen]
-class GroupDetailsRoute extends _i13.PageRouteInfo<GroupDetailsRouteArgs> {
+class GroupDetailsRoute extends _i14.PageRouteInfo<GroupDetailsRouteArgs> {
   GroupDetailsRoute({
-    required _i14.UserFS user,
+    required _i15.UserFS user,
     required String? groupId,
-    required _i15.GroupFS? groupOriginal,
-    _i16.Key? key,
-    List<_i13.PageRouteInfo>? children,
+    required _i16.GroupFS? groupOriginal,
+    _i17.Key? key,
+    List<_i14.PageRouteInfo>? children,
   }) : super(
           GroupDetailsRoute.name,
           args: GroupDetailsRouteArgs(
@@ -167,8 +174,8 @@ class GroupDetailsRoute extends _i13.PageRouteInfo<GroupDetailsRouteArgs> {
 
   static const String name = 'GroupDetailsRoute';
 
-  static const _i13.PageInfo<GroupDetailsRouteArgs> page =
-      _i13.PageInfo<GroupDetailsRouteArgs>(name);
+  static const _i14.PageInfo<GroupDetailsRouteArgs> page =
+      _i14.PageInfo<GroupDetailsRouteArgs>(name);
 }
 
 class GroupDetailsRouteArgs {
@@ -179,13 +186,13 @@ class GroupDetailsRouteArgs {
     this.key,
   });
 
-  final _i14.UserFS user;
+  final _i15.UserFS user;
 
   final String? groupId;
 
-  final _i15.GroupFS? groupOriginal;
+  final _i16.GroupFS? groupOriginal;
 
-  final _i16.Key? key;
+  final _i17.Key? key;
 
   @override
   String toString() {
@@ -195,8 +202,8 @@ class GroupDetailsRouteArgs {
 
 /// generated route for
 /// [_i2.GroupSelectorScreen]
-class GroupSelectorRoute extends _i13.PageRouteInfo<void> {
-  const GroupSelectorRoute({List<_i13.PageRouteInfo>? children})
+class GroupSelectorRoute extends _i14.PageRouteInfo<void> {
+  const GroupSelectorRoute({List<_i14.PageRouteInfo>? children})
       : super(
           GroupSelectorRoute.name,
           initialChildren: children,
@@ -204,15 +211,15 @@ class GroupSelectorRoute extends _i13.PageRouteInfo<void> {
 
   static const String name = 'GroupSelectorRoute';
 
-  static const _i13.PageInfo<void> page = _i13.PageInfo<void>(name);
+  static const _i14.PageInfo<void> page = _i14.PageInfo<void>(name);
 }
 
 /// generated route for
 /// [_i3.HubScreen]
-class HubRoute extends _i13.PageRouteInfo<HubRouteArgs> {
+class HubRoute extends _i14.PageRouteInfo<HubRouteArgs> {
   HubRoute({
-    _i16.Key? key,
-    List<_i13.PageRouteInfo>? children,
+    _i17.Key? key,
+    List<_i14.PageRouteInfo>? children,
   }) : super(
           HubRoute.name,
           args: HubRouteArgs(key: key),
@@ -221,14 +228,14 @@ class HubRoute extends _i13.PageRouteInfo<HubRouteArgs> {
 
   static const String name = 'HubRoute';
 
-  static const _i13.PageInfo<HubRouteArgs> page =
-      _i13.PageInfo<HubRouteArgs>(name);
+  static const _i14.PageInfo<HubRouteArgs> page =
+      _i14.PageInfo<HubRouteArgs>(name);
 }
 
 class HubRouteArgs {
   const HubRouteArgs({this.key});
 
-  final _i16.Key? key;
+  final _i17.Key? key;
 
   @override
   String toString() {
@@ -238,13 +245,13 @@ class HubRouteArgs {
 
 /// generated route for
 /// [_i4.RejectionScreen]
-class RejectionRoute extends _i13.PageRouteInfo<RejectionRouteArgs> {
+class RejectionRoute extends _i14.PageRouteInfo<RejectionRouteArgs> {
   RejectionRoute({
     required String? thingId,
     required String groupId,
-    _i17.ThingFS? thing,
-    _i16.Key? key,
-    List<_i13.PageRouteInfo>? children,
+    _i18.ThingFS? thing,
+    _i17.Key? key,
+    List<_i14.PageRouteInfo>? children,
   }) : super(
           RejectionRoute.name,
           args: RejectionRouteArgs(
@@ -262,8 +269,8 @@ class RejectionRoute extends _i13.PageRouteInfo<RejectionRouteArgs> {
 
   static const String name = 'RejectionRoute';
 
-  static const _i13.PageInfo<RejectionRouteArgs> page =
-      _i13.PageInfo<RejectionRouteArgs>(name);
+  static const _i14.PageInfo<RejectionRouteArgs> page =
+      _i14.PageInfo<RejectionRouteArgs>(name);
 }
 
 class RejectionRouteArgs {
@@ -278,9 +285,9 @@ class RejectionRouteArgs {
 
   final String groupId;
 
-  final _i17.ThingFS? thing;
+  final _i18.ThingFS? thing;
 
-  final _i16.Key? key;
+  final _i17.Key? key;
 
   @override
   String toString() {
@@ -290,8 +297,8 @@ class RejectionRouteArgs {
 
 /// generated route for
 /// [_i5.SettingsScreen]
-class SettingsRoute extends _i13.PageRouteInfo<void> {
-  const SettingsRoute({List<_i13.PageRouteInfo>? children})
+class SettingsRoute extends _i14.PageRouteInfo<void> {
+  const SettingsRoute({List<_i14.PageRouteInfo>? children})
       : super(
           SettingsRoute.name,
           initialChildren: children,
@@ -299,19 +306,19 @@ class SettingsRoute extends _i13.PageRouteInfo<void> {
 
   static const String name = 'SettingsRoute';
 
-  static const _i13.PageInfo<void> page = _i13.PageInfo<void>(name);
+  static const _i14.PageInfo<void> page = _i14.PageInfo<void>(name);
 }
 
 /// generated route for
 /// [_i6.ThingDetailsScreen]
-class ThingDetailsRoute extends _i13.PageRouteInfo<ThingDetailsRouteArgs> {
+class ThingDetailsRoute extends _i14.PageRouteInfo<ThingDetailsRouteArgs> {
   ThingDetailsRoute({
     required String? thingId,
     required String groupId,
-    _i17.ThingFS? thing,
-    Set<_i18.DependencyFS>? dependenciesBidirectional,
-    _i16.Key? key,
-    List<_i13.PageRouteInfo>? children,
+    _i18.ThingFS? thing,
+    Set<_i19.DependencyFS>? dependenciesBidirectional,
+    _i17.Key? key,
+    List<_i14.PageRouteInfo>? children,
   }) : super(
           ThingDetailsRoute.name,
           args: ThingDetailsRouteArgs(
@@ -330,8 +337,8 @@ class ThingDetailsRoute extends _i13.PageRouteInfo<ThingDetailsRouteArgs> {
 
   static const String name = 'ThingDetailsRoute';
 
-  static const _i13.PageInfo<ThingDetailsRouteArgs> page =
-      _i13.PageInfo<ThingDetailsRouteArgs>(name);
+  static const _i14.PageInfo<ThingDetailsRouteArgs> page =
+      _i14.PageInfo<ThingDetailsRouteArgs>(name);
 }
 
 class ThingDetailsRouteArgs {
@@ -347,11 +354,11 @@ class ThingDetailsRouteArgs {
 
   final String groupId;
 
-  final _i17.ThingFS? thing;
+  final _i18.ThingFS? thing;
 
-  final Set<_i18.DependencyFS>? dependenciesBidirectional;
+  final Set<_i19.DependencyFS>? dependenciesBidirectional;
 
-  final _i16.Key? key;
+  final _i17.Key? key;
 
   @override
   String toString() {
@@ -361,8 +368,8 @@ class ThingDetailsRouteArgs {
 
 /// generated route for
 /// [_i7.TrashScreen]
-class TrashRoute extends _i13.PageRouteInfo<void> {
-  const TrashRoute({List<_i13.PageRouteInfo>? children})
+class TrashRoute extends _i14.PageRouteInfo<void> {
+  const TrashRoute({List<_i14.PageRouteInfo>? children})
       : super(
           TrashRoute.name,
           initialChildren: children,
@@ -370,16 +377,16 @@ class TrashRoute extends _i13.PageRouteInfo<void> {
 
   static const String name = 'TrashRoute';
 
-  static const _i13.PageInfo<void> page = _i13.PageInfo<void>(name);
+  static const _i14.PageInfo<void> page = _i14.PageInfo<void>(name);
 }
 
 /// generated route for
 /// [_i8.AuthScreen]
-class AuthRoute extends _i13.PageRouteInfo<AuthRouteArgs> {
+class AuthRoute extends _i14.PageRouteInfo<AuthRouteArgs> {
   AuthRoute({
-    _i19.Key? key,
+    _i20.Key? key,
     void Function(bool)? onResult,
-    List<_i13.PageRouteInfo>? children,
+    List<_i14.PageRouteInfo>? children,
   }) : super(
           AuthRoute.name,
           args: AuthRouteArgs(
@@ -391,8 +398,8 @@ class AuthRoute extends _i13.PageRouteInfo<AuthRouteArgs> {
 
   static const String name = 'AuthRoute';
 
-  static const _i13.PageInfo<AuthRouteArgs> page =
-      _i13.PageInfo<AuthRouteArgs>(name);
+  static const _i14.PageInfo<AuthRouteArgs> page =
+      _i14.PageInfo<AuthRouteArgs>(name);
 }
 
 class AuthRouteArgs {
@@ -401,7 +408,7 @@ class AuthRouteArgs {
     this.onResult,
   });
 
-  final _i19.Key? key;
+  final _i20.Key? key;
 
   final void Function(bool)? onResult;
 
@@ -413,8 +420,8 @@ class AuthRouteArgs {
 
 /// generated route for
 /// [_i9.SandboxScreen]
-class SandboxRoute extends _i13.PageRouteInfo<void> {
-  const SandboxRoute({List<_i13.PageRouteInfo>? children})
+class SandboxRoute extends _i14.PageRouteInfo<void> {
+  const SandboxRoute({List<_i14.PageRouteInfo>? children})
       : super(
           SandboxRoute.name,
           initialChildren: children,
@@ -422,13 +429,13 @@ class SandboxRoute extends _i13.PageRouteInfo<void> {
 
   static const String name = 'SandboxRoute';
 
-  static const _i13.PageInfo<void> page = _i13.PageInfo<void>(name);
+  static const _i14.PageInfo<void> page = _i14.PageInfo<void>(name);
 }
 
 /// generated route for
 /// [_i10.Material3DemoScreen]
-class Material3DemoRoute extends _i13.PageRouteInfo<void> {
-  const Material3DemoRoute({List<_i13.PageRouteInfo>? children})
+class Material3DemoRoute extends _i14.PageRouteInfo<void> {
+  const Material3DemoRoute({List<_i14.PageRouteInfo>? children})
       : super(
           Material3DemoRoute.name,
           initialChildren: children,
@@ -436,13 +443,13 @@ class Material3DemoRoute extends _i13.PageRouteInfo<void> {
 
   static const String name = 'Material3DemoRoute';
 
-  static const _i13.PageInfo<void> page = _i13.PageInfo<void>(name);
+  static const _i14.PageInfo<void> page = _i14.PageInfo<void>(name);
 }
 
 /// generated route for
 /// [_i11.PageNotFoundScreen]
-class PageNotFoundRoute extends _i13.PageRouteInfo<void> {
-  const PageNotFoundRoute({List<_i13.PageRouteInfo>? children})
+class PageNotFoundRoute extends _i14.PageRouteInfo<void> {
+  const PageNotFoundRoute({List<_i14.PageRouteInfo>? children})
       : super(
           PageNotFoundRoute.name,
           initialChildren: children,
@@ -450,13 +457,13 @@ class PageNotFoundRoute extends _i13.PageRouteInfo<void> {
 
   static const String name = 'PageNotFoundRoute';
 
-  static const _i13.PageInfo<void> page = _i13.PageInfo<void>(name);
+  static const _i14.PageInfo<void> page = _i14.PageInfo<void>(name);
 }
 
 /// generated route for
 /// [_i12.UnauthorizedScreen]
-class UnauthorizedRoute extends _i13.PageRouteInfo<void> {
-  const UnauthorizedRoute({List<_i13.PageRouteInfo>? children})
+class UnauthorizedRoute extends _i14.PageRouteInfo<void> {
+  const UnauthorizedRoute({List<_i14.PageRouteInfo>? children})
       : super(
           UnauthorizedRoute.name,
           initialChildren: children,
@@ -464,5 +471,19 @@ class UnauthorizedRoute extends _i13.PageRouteInfo<void> {
 
   static const String name = 'UnauthorizedRoute';
 
-  static const _i13.PageInfo<void> page = _i13.PageInfo<void>(name);
+  static const _i14.PageInfo<void> page = _i14.PageInfo<void>(name);
+}
+
+/// generated route for
+/// [_i13.LogoutScreen]
+class LogoutRoute extends _i14.PageRouteInfo<void> {
+  const LogoutRoute({List<_i14.PageRouteInfo>? children})
+      : super(
+          LogoutRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'LogoutRoute';
+
+  static const _i14.PageInfo<void> page = _i14.PageInfo<void>(name);
 }
