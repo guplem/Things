@@ -86,7 +86,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
             IconButton(
               icon: const Icon(Icons.delete_rounded),
               onPressed: () {
-                ThingFS.delete(context, thing: thing!, forceDeleted: true);
+                ThingFS.deleteSoft(context, thing: thing!, forceDeleted: true);
                 context.router.pop();
               },
             ),

@@ -21,6 +21,9 @@ part "user_fs.g.dart";
 
 @freezed
 class UserFS with _$UserFS {
+
+  //#region Definition
+
   const factory UserFS(
       {String? id,
       String? selectedGroup,
@@ -38,27 +41,38 @@ class UserFS with _$UserFS {
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
 
   static final CollectionReference<UserFS> _collection = FirebaseFirestore.instance.collection("users").withConverter<UserFS>(
-        fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
+        fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
-          json.remove("id"); // Because ID is not stored as a property in the database
+          json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
           return json;
         },
       );
 
-  static Future<UserFS> saveLoggedUser(UserFS userFS, {required BuildContext context}) async {
-    await FlutterShortcuts.awaitIf(Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected, () {
-      _collection
-          .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
-          .set(userFS)
-          .then((value) => Debug.logSuccessUpload("User set: ${userFS.toJson()}"))
-          .catchError((error) => Debug.logError("Failed to update logged user (${FirebaseAuth.instance.currentUser!.uid}). ERROR: $error"));
-    });
-    return userFS.copyWith(id: FirebaseAuth.instance.currentUser!.uid);
+  static DocumentReference<UserFS> _loggedUserDocReference() => _collection.doc(FirebaseAuth.instance.currentUser!.uid);
+
+  //#endregion
+
+  //#region Update
+  // The only updatable user must be the logged one.
+
+  static void save(UserFS userFS, {required BuildContext context}) {
+    if (FirebaseAuth.instance.currentUser!.uid != userFS.id) {
+      Debug.logError("Trying to update a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | User to update: ${userFS.id}");
+      return;
+    }
+
+    _collection
+        .doc(FirebaseAuth.instance.currentUser!.uid) // This ensures that the modification is done to the logged user
+        .set(userFS)
+        .then((_) => Debug.logSuccessUpload("User updated (set): ${userFS.toJson()}"))
+        .catchError((error) => Debug.logError("Failed to update (set) logged user '${FirebaseAuth.instance.currentUser!.uid}'. ERROR: $error"));
   }
 
-  static Future<UserFS> saveUpdatedLoggedUserAuthDataToFS(BuildContext context) async {
+  // TODO: Probably remove this method. Might not be necessary.
+  static void saveLocalUpdatesOfLoggedUser(BuildContext context) {
     UserFS loggedUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
+
     // if anything has changed, update the logged user //TODO: check if this is necessary, maybe loggedUser != FirebaseAuth.instance.currentUser might be enough
     if (loggedUser.displayName != FirebaseAuth.instance.currentUser!.displayName ||
         loggedUser.email != FirebaseAuth.instance.currentUser!.email ||
@@ -68,14 +82,35 @@ class UserFS with _$UserFS {
         email: FirebaseAuth.instance.currentUser!.email,
         photoURL: FirebaseAuth.instance.currentUser!.photoURL,
       );
-      return await saveLoggedUser(loggedUser, context: context);
+      save(loggedUser, context: context);
     }
-    return loggedUser;
   }
 
   //TODO: Add method "deleteLoggedUser" to delete the logged user from the database. Do it when the user deletes the account using the "ProfileScreen" in the "SettingsPage" widget.
 
-  static DocumentReference<UserFS> _loggedUserDocReference() => _collection.doc(FirebaseAuth.instance.currentUser!.uid);
+  static void setActiveThing({required BuildContext context, required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
+    UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
+    if (newThing == null || (removeActiveThingIfEqualsGivenThing && newUser.activeThing == newThing.id)) {
+      newUser = newUser.copyWith(activeThing: null, activeThingGroup: null);
+    } else {
+      newUser = newUser.copyWith(activeThing: newThing.id, activeThingGroup: newThing.groupId);
+    }
+    save(newUser, context: context);
+  }
+
+  static void setSessionDuration({required Duration newSessionDuration, required BuildContext context}) {
+    UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
+    newUser = newUser.copyWith(
+      sessionDuration: newSessionDuration,
+      sessionStart: DateTime.now().toUtc(),
+    );
+    save(newUser, context: context);
+  }
+
+  //#endregion
+
+
+  //#region Fetching
 
   static Stream<DocumentSnapshot<UserFS>> loggedUserStream() => _loggedUserDocReference().stream();
 
@@ -94,33 +129,8 @@ class UserFS with _$UserFS {
     return await _collection.where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();
   }
 
-  //newThing = null || newThing = loggedUser.activeThing --> activeThing = null. Otherwise: activeThing = newThing
-  static void trySetRemoveOrSwitchSelectedThingOnLoggedUser({required BuildContext context, required ThingFS? newThing}) {
-    UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
-    if (newThing == null || newUser.activeThing == newThing.id) {
-      newUser = newUser.copyWith(activeThing: null, activeThingGroup: null);
-    } else {
-      newUser = newUser.copyWith(activeThing: newThing.id, activeThingGroup: newThing.groupId);
-    }
-    saveLoggedUser(newUser, context: context);
-  }
-
-  static void removeActiveThingLoggedUser({required BuildContext context}) {
-    UserFS user = Provider.of<LoggedUserProvider>(context, listen: false).user;
-    saveLoggedUser(user.copyWith(activeThing: null, activeThingGroup: null), context: context);
-  }
-
   static Future<List<UserFS>> membersOfGroupFuture({required String groupId}) async {
     return await usersFuture(userIDs: (await GroupFS.groupFuture(groupId: groupId)).data()!.members);
-  }
-
-  static void setLoggedUserDuration({required Duration newSessionDuration, required BuildContext context}) {
-    UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
-    newUser = newUser.copyWith(
-      sessionDuration: newSessionDuration,
-      sessionStart: DateTime.now().toUtc(),
-    );
-    saveLoggedUser(newUser, context: context);
   }
 
   static Duration getRemainingSessionTime({required UserFS user}) {
@@ -128,4 +138,6 @@ class UserFS with _$UserFS {
     Duration remainingSessionTime = user.sessionDuration! - DateTime.now().difference(user.sessionStart!);
     return remainingSessionTime.isNegative ? Duration.zero : remainingSessionTime;
   }
+
+//#endregion
 }

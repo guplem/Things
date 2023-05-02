@@ -5,7 +5,6 @@ import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/internet_connectivity_provider.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
@@ -22,6 +21,8 @@ part "thing_fs.g.dart";
 
 @freezed
 class ThingFS with _$ThingFS {
+  //#region Definition
+
   const factory ThingFS({
     String? id,
     required String groupId, // Not stored in database, only for use in the front-end
@@ -40,51 +41,64 @@ class ThingFS with _$ThingFS {
   static CollectionReference<ThingFS> _collection({required String groupId}) {
     if (groupId.isEmpty) throw Exception("groupId is empty while trying to access the collection");
     return FirebaseFirestore.instance.collection("groups").doc(groupId).collection("things").withConverter<ThingFS>(
-          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}), // Because they are not stored as a property in the database
+          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}), // Because they are not stored as a property in the database, it is the document "name" and collection "name"
           toFirestore: (dataObj, _) {
             Map<String, dynamic> json = dataObj.toJson();
-            json.remove("id"); // Because 'id' is not stored as a property in the database
-            json.remove("groupId"); // Because 'group' is not stored as a property in the database
+            json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
+            json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
             return json;
           },
         );
   }
 
-  static Future<ThingFS> save({required ThingFS thing, required BuildContext context}) async {
-    final bool isConnected = Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected;
-    ThingFS? retVal = thing.id == null ? null : thing;
+  static DocumentReference<ThingFS> _thingDocReference({required String groupId, required String thingId}) => _collection(groupId: groupId).doc(thingId);
+
+  //#endregion
+
+  //#region Update
+
+  static void save({required ThingFS thing, required BuildContext context}) {
     if (thing.id == null) {
       // If it is a new thing
-      await FlutterShortcuts.awaitIf(isConnected, () {
-        ThingFS._collection(groupId: thing.groupId).add(thing).then((value) async {
-          await value.get().then((value) => retVal = value.data());
-          Debug.logSuccessUpload("Thing Added: ${retVal?.toJson()}");
-        });
-      });
+      _collection(groupId: thing.groupId).add(thing);
+      Debug.logSuccessUpload("Thing Added: ${thing.toJson()}");
     } else {
-      // If it is an already existing thing
-      await FlutterShortcuts.awaitIf(isConnected, () {
-        ThingFS._collection(groupId: thing.groupId).doc(thing.id).set(thing).catchError((error) => Debug.logError("Failed to set thing: $error")).then((_) {
-          retVal = thing;
-          Debug.logSuccessUpload("Thing Set: ${retVal?.toJson()}");
-        });
-      });
+      // If it is a new thing
+      _collection(groupId: thing.groupId)
+          .doc(thing.id)
+          .set(thing)
+          .then((_) => Debug.logSuccessUpload("Thing updated (set): ${thing.toJson()}"))
+          .catchError((error) => Debug.logError("Failed to update (set) thing '${thing.id}'. ERROR: $error"));
     }
-    if (retVal == null) {
-      throw Exception("Failed to save thing");
-    }
-    return retVal!;
   }
 
-  static Future<ThingFS> delete(BuildContext context, {required ThingFS thing, bool? forceDeleted}) async {
-    // ThingFS._collection(groupId: thing.groupId).doc(thing.id).delete().catchError((error) => Debug.logError("Failed to delete thing: $error"));
+  /// Marks the thing as deleted, but does not erase it from the database
+  static void deleteSoft(BuildContext context, {required ThingFS thing, bool? forceDeleted}) {
     bool isBeingDeleted = forceDeleted ?? thing.deletionDate == null;
     if (isBeingDeleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-      UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
+      UserFS.save(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now().toUtc() : null;
-    return (await ThingFS.save(thing: thing.copyWith(deletionDate: resultDeletionDate), context: context));
+    save(thing: thing.copyWith(deletionDate: resultDeletionDate), context: context);
   }
+
+  /// Switched the competition state of the task, unless the [forceCompletedTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
+  static void completed(BuildContext context, {required ThingFS thing, bool? forceCompletedTo}) {
+    bool isBeingCompleted = forceCompletedTo ?? thing.completionDate == null;
+    if (isBeingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
+      UserFS.save(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
+    }
+    DateTime? resultCompletionDate = isBeingCompleted ? DateTime.now().toUtc() : null;
+    save(thing: thing.copyWith(completionDate: resultCompletionDate), context: context);
+  }
+
+  static void reject({required ThingFS thing, required BuildContext context}) {
+    save(thing: thing.copyWith(lastRejection: DateTime.now()), context: context);
+  }
+
+  //#endregion
+
+  //#region Fetching
 
   static Query<ThingFS> _thingsInGroupQuery({required String groupId}) => _collection(groupId: groupId);
 
@@ -128,21 +142,5 @@ class ThingFS with _$ThingFS {
     return things;
   }
 
-  static Future<ThingFS> rejectThingFuture({required ThingFS thing, required BuildContext context}) async {
-    if (thing.id == null) {
-      Debug.logError("ERROR: Trying to reject a thing with a null id");
-    }
-    return (await ThingFS.save(thing: thing.copyWith(lastRejection: DateTime.now()), context: context));
-    // await _collection(groupId: thing.groupId).doc(thing.id).update({"lastRejection": DateTime.now()});
-  }
-
-  /// Switched the competition state of the task, unless the [forceCompletedTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
-  static Future<ThingFS> completed(BuildContext context, {required ThingFS thing, bool? forceCompletedTo}) async {
-    bool isBeingCompleted = forceCompletedTo ?? thing.completionDate == null;
-    if (isBeingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-      UserFS.saveLoggedUser(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
-    }
-    DateTime? resultCompletionDate = isBeingCompleted ? DateTime.now().toUtc() : null;
-    return (await ThingFS.save(thing: thing.copyWith(completionDate: resultCompletionDate), context: context));
-  }
+//#endregion
 }

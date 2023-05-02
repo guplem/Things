@@ -74,7 +74,7 @@ class ActiveThing extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
           child: FilledButton(
             onPressed: () async {
-              UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: (await RFPS.getSortedThings()).first);
+              UserFS.setActiveThing(context: context, newThing: (await RFPS.getSortedThings()).first);
             },
             child: Text(localizedText(context).getARandom(localizedText(context).thing(1))),
           ),

@@ -9,10 +9,11 @@ import "package:things/internet_connectivity_provider.dart";
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
 import "package:freezed_annotation/freezed_annotation.dart";
+
 // MANDATORY PARTS (rename each line for each model)
 part "group_fs.freezed.dart";
-part "group_fs.g.dart";
 
+part "group_fs.g.dart";
 
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
@@ -20,6 +21,8 @@ part "group_fs.g.dart";
 
 @freezed
 class GroupFS with _$GroupFS {
+  //#region Definition
+
   const factory GroupFS({
     String? id,
     String? name,
@@ -30,45 +33,53 @@ class GroupFS with _$GroupFS {
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
 
   static final CollectionReference<GroupFS> _collection = FirebaseFirestore.instance.collection("groups").withConverter<GroupFS>(
-        fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
+        fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
           // json.remove("members"); json.addAll({"members": dataObj.members.map((e) => e.toJson()).toList()}); // Removed because in method "getStreamGroupsOfLoggedUser" I couldn't figure out how to search within a property in an json inside an array
-          json.remove("id"); // Because ID is not stored as a property in the database
+          json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
           return json;
         },
       );
 
-  static Future<GroupFS?> save({required GroupFS group, required BuildContext context}) async {
-    final bool isConnected = Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected;
-    GroupFS? retVal = group.id == null ? null : group;
+  static DocumentReference<GroupFS> _groupDocReference({required String groupId}) => _collection.doc(groupId);
+
+  //#endregion
+
+  //#region Update
+
+  static void save({required GroupFS group, required BuildContext context}) async {
     if (group.id == null) {
       // If it is a new group
-      await FlutterShortcuts.awaitIf(isConnected, () {
-        _collection.add(group).then((value) async {
-          await value.get().then((value) => retVal = value.data());
-          Debug.logSuccessUpload("Group Added: ${retVal?.toJson()}");
-        });
-      });
+      _collection.add(group);
+      Debug.logSuccessUpload("Group Added: ${group.toJson()}");
     } else {
       // If it is an already existing group
-      await FlutterShortcuts.awaitIf(isConnected, () {
-        _collection.doc(group.id).set(group).catchError((error) => Debug.logError("Failed to set group: $error")).then((_) {
-          retVal = group;
-          Debug.logSuccessUpload("Group Set: ${retVal?.toJson()}");
-        });
-      });
+      _collection
+          .doc(group.id)
+          .set(group)
+          .then((_) => Debug.logSuccessUpload("Group updated (set): ${group.toJson()}"))
+          .catchError((error) => Debug.logError("Failed to update (set) group '${group.id}': $error"));
     }
-    // if (retVal == null) {
-    //   throw Exception("Failed to save group");
-    // }
-    return retVal;
   }
 
-  static void delete({required GroupFS group}) {
-    _collection.doc(group.id).delete().catchError((error) => Debug.logError("Failed to delete group: $error"));
-    Debug.logSuccessUpload("Sent command to delete group: ${group.toJson()}");
+  static void delete({required String groupId}) {
+    _collection.doc(groupId)
+        .delete()
+        .then((_) => Debug.logSuccessUpload("Group Deleted: $groupId"))
+        .catchError((error) => Debug.logError("Failed to delete group '$groupId': $error"));
   }
+
+  static void updateMembers({required String groupId, required List<UserFS> newMembers}) {
+    _groupDocReference(groupId: groupId)
+        .update({"members": newMembers.map((e) => e.id).toList()})
+        .then((_) => Debug.logSuccessUpload("Members of group $groupId updated: ${newMembers.map((e) => e.id)}"))
+        .catchError((error) => Debug.logError("Failed to update members of group $groupId to '${newMembers.map((e) => e.id)}': $error"));
+  }
+
+  //#endregion
+
+  //#region Fetching
 
   static Query<GroupFS> _groupsOfUserQuery({String? userId}) => _collection.where("members", arrayContains: userId ?? FirebaseAuth.instance.currentUser?.uid ?? "userNotSignedIn");
 
@@ -76,13 +87,9 @@ class GroupFS with _$GroupFS {
 
   static Future<List<GroupFS>> groupsOfUserFuture({String? userId}) async => await _groupsOfUserQuery(userId: userId).future();
 
-  static DocumentReference<GroupFS> _groupDocReference({required String groupId}) => _collection.doc(groupId);
-
   static Stream<DocumentSnapshot<GroupFS>> groupStream({required String groupId}) => _groupDocReference(groupId: groupId).stream();
 
   static Future<DocumentSnapshot<GroupFS>> groupFuture({required String groupId}) => _groupDocReference(groupId: groupId).future();
 
-  static void updateMembers({required String groupId, required List<UserFS> newMembers}) {
-    _groupDocReference(groupId: groupId).update({"members": newMembers.map((e) => e.id).toList()});
-  }
+//#endregion
 }

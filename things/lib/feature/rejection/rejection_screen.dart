@@ -255,7 +255,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       }
                     }
                     thingDuration = (thingDuration + 1).clamp(0, DurationPicker.maxDurations.length - 1);
-                    UserFS.setLoggedUserDuration(newSessionDuration: newMax, context: context);
+                    UserFS.setSessionDuration(newSessionDuration: newMax, context: context);
                     ThingFS newThing = (await ThingFS.save(
                         thing: thingRejection.copyWith(
                             durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]), durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration])),
@@ -290,7 +290,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${thingRejection.name}"?', actions: {
           "Cancel": null,
           "Ok": () {
-            ThingFS.delete(context, thing: thingRejection, forceDeleted: true);
+            ThingFS.deleteSoft(context, thing: thingRejection, forceDeleted: true);
             confirmRejection(reason, newThing: thingRejection);
           }
         });
