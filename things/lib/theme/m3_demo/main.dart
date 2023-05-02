@@ -233,10 +233,10 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
                 children: List.generate(
                     ColorSeed.values.length,
                     (i) => IconButton(
-                          icon: const Icon(Icons.radio_button_unchecked),
+                          icon: const Icon(Icons.radio_button_unchecked_rounded),
                           color: ColorSeed.values[i].color,
                           isSelected: colorSelected.color == ColorSeed.values[i].color,
-                          selectedIcon: const Icon(Icons.circle),
+                          selectedIcon: const Icon(Icons.circle_rounded),
                           onPressed: () {
                             handleColorSelect(i);
                           },
@@ -338,7 +338,7 @@ class _BrightnessButton extends StatelessWidget {
       preferBelow: showTooltipBelow,
       message: "Toggle brightness",
       child: IconButton(
-        icon: isBright ? const Icon(Icons.dark_mode_outlined) : const Icon(Icons.light_mode_outlined),
+        icon: isBright ? const Icon(Icons.dark_mode_rounded) : const Icon(Icons.light_mode_rounded),
         onPressed: () => handleBrightnessChange(!isBright),
       ),
     );
@@ -361,7 +361,7 @@ class _Material3Button extends StatelessWidget {
       preferBelow: showTooltipBelow,
       message: "Switch to Material ${useMaterial3 ? 2 : 3}",
       child: IconButton(
-        icon: useMaterial3 ? const Icon(Icons.filter_2) : const Icon(Icons.filter_3),
+        icon: useMaterial3 ? const Icon(Icons.filter_2_rounded) : const Icon(Icons.filter_3_rounded),
         onPressed: handleMaterialVersionChange,
       ),
     );
@@ -398,7 +398,7 @@ class _ColorSeedButton extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 10),
                   child: Icon(
-                    currentColor == colorSelected ? Icons.color_lens : Icons.color_lens_outlined,
+                    currentColor == colorSelected ? Icons.color_lens_rounded : Icons.color_lens_outlined,
                     color: currentColor.color,
                   ),
                 ),
