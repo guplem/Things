@@ -116,7 +116,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                         onPressed: user.selectedGroup == originalGroup.id
                             ? null
                             : () {
-                                UserFS.saveLoggedUser(user.copyWith(selectedGroup: originalGroup.id), context: context).then((value) {
+                                UserFS.save(user.copyWith(selectedGroup: originalGroup.id), context: context).then((value) {
                                   setState(() => user = value);
                                 });
                               },

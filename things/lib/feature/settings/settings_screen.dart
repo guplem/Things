@@ -37,7 +37,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
-          UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
+          UserFS.saveLocalUpdatesOfLoggedUser(context);
           context.router.pop();
         }),
       ),
@@ -45,11 +45,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       actions: [
         AuthStateChangeAction((BuildContext context, Object? user) {
           if (user != null) {
-            UserFS.saveUpdatedLoggedUserAuthDataToFS(context);
+            UserFS.saveLocalUpdatesOfLoggedUser(context);
           }
         }),
         SignedOutAction((BuildContext context) {
-          context.router.replaceAll([LogoutRoute()]);
+          context.router.replaceAll([const LogoutRoute()]);
         }),
       ],
 
@@ -182,7 +182,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void saveUserSettingsInFS() {
-    UserFS.saveLoggedUser(
+    UserFS.save(
         Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
               colorSelected: colorSelected.value,
               useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),

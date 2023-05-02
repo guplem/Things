@@ -8,8 +8,10 @@ import "package:things/internet_connectivity_provider.dart";
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
 import "package:freezed_annotation/freezed_annotation.dart";
+
 // MANDATORY PARTS (rename each line for each model)
 part "dependency_fs.freezed.dart";
+
 part "dependency_fs.g.dart";
 
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
@@ -25,6 +27,9 @@ enum DependencyManagement {
 
 @freezed
 class DependencyFS with _$DependencyFS {
+
+  //#region Definition
+
   const factory DependencyFS({
     required String dependentId, // ThingFS Id
     required String dependentGroupId, // GroupFS Id
@@ -36,15 +41,21 @@ class DependencyFS with _$DependencyFS {
   factory DependencyFS.fromJson(Map<String, Object?> json) => _$DependencyFSFromJson(json);
 
   static final CollectionReference<DependencyFS> _collection = FirebaseFirestore.instance.collection("dependencies").withConverter<DependencyFS>(
-        fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database
+        fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
         toFirestore: (dataObj, _) {
           Map<String, dynamic> json = dataObj.toJson();
-          json.remove("id"); // Because ID is not stored as a property in the database
+          json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
           return json;
         },
       );
 
-  static Future<void> _batchEdit(EditMode editMode, {required List<DependencyFS> dependencies, required BuildContext context}) async {
+  static DocumentReference<DependencyFS> _dependencyDocReference({required String dependencyId}) => _collection.doc(dependencyId);
+
+  //#endregion
+
+  //#region Update
+
+  static void _batchEdit(EditMode editMode, {required List<DependencyFS> dependencies, required BuildContext context}) {
     WriteBatch batch = FirebaseFirestore.instance.batch();
 
     for (DependencyFS dependency in dependencies) {
@@ -70,50 +81,45 @@ class DependencyFS with _$DependencyFS {
       }
     }
 
-    await FlutterShortcuts.awaitIf(Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected, () => batch
+    batch
         .commit()
-        .onError((error, stackTrace) => Debug.logError("Failed to commit batch edit (type: $editMode) of dependencies: $error"))
-        .then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done")) );
+        .onError((error, stackTrace) => Debug.logError("Failed to commit batch edit (type: $editMode) of dependencies '${dependencies.map((e) => e.id).toString()}': $error"))
+        .then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done"));
   }
 
-  static Future<void> saveMany({required List<DependencyFS> dependencies, required BuildContext context}) async {
-    await _batchEdit(EditMode.set, dependencies: dependencies, context: context);
+  static void saveMany({required List<DependencyFS> dependencies, required BuildContext context}) {
+    _batchEdit(EditMode.set, dependencies: dependencies, context: context);
   }
 
-  static Future<void> deleteMany({required List<DependencyFS> dependencies, required BuildContext context}) async {
-    await _batchEdit(EditMode.delete, dependencies: dependencies, context: context);
+  static void deleteMany({required List<DependencyFS> dependencies, required BuildContext context}) {
+    _batchEdit(EditMode.delete, dependencies: dependencies, context: context);
   }
 
-  static Future<DependencyFS?> save({required DependencyFS dependency, required BuildContext context}) async {
-    final bool isConnected = Provider.of<InternetConnectivityProvider>(context, listen: false).isConnected;
-    DependencyFS? retVal;
+  static void save({required DependencyFS dependency, required BuildContext context}) {
     if (dependency.id == null) {
       // If it is a new dependency
-      await FlutterShortcuts.awaitIf(isConnected, () {
-        _collection.add(dependency).then((value) async {
-          await value.get().then((value) => retVal = value.data());
-          Debug.logSuccessUpload("Dependency Added: ${retVal?.toJson()}");
-        });
-      });
+      _collection.add(dependency);
+      Debug.logSuccessUpload("Dependency Added: ${dependency.toJson()}");
     } else {
       // If it is an already existing dependency
-      await FlutterShortcuts.awaitIf(isConnected, () {
-        _collection.doc(dependency.id).set(dependency).catchError((error) => Debug.logError("Failed to set dependency: $error")).then((_) {
-          retVal = dependency;
-          Debug.logSuccessUpload("Dependency Set: ${retVal?.toJson()}");
-        });
-      });
+      _collection
+          .doc(dependency.id)
+          .set(dependency)
+          .then((_) => Debug.logSuccessUpload("Dependency updated (set): ${dependency.toJson()}"))
+          .catchError((error) => Debug.logError("Failed to update (set) dependency '${dependency.id}': $error"));
     }
-    // if (retVal == null) {
-    //   throw Exception("Failed to save dependency");
-    // }
-    return retVal!;
   }
 
   static void delete({required String dependencyId}) {
-    _collection.doc(dependencyId).delete().catchError((error) => Debug.logError("Failed to delete dependency: $error"));
-    Debug.logSuccessUpload("Sent command to delete dependency: $dependencyId");
+    _collection.doc(dependencyId)
+        .delete()
+        .then((_) => Debug.logSuccessUpload("Dependency Deleted: $dependencyId"))
+        .catchError((error) => Debug.logError("Failed to delete dependency '${dependencyId}': $error"));
   }
+
+  //#endregion
+
+  //#region Fetching
 
   /// Get the DependencyFSs where the given thing depends on other things
   static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required String? thingId}) => _collection.where("dependentId", isEqualTo: thingId);
@@ -153,6 +159,8 @@ class DependencyFS with _$DependencyFS {
     return dependenciesBidirectional.where((dependency) => dependency.dependentId == thingId).toList();
   }
 }
+
+//#endregion
 
 enum EditMode {
   update,

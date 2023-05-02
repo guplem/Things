@@ -55,7 +55,7 @@ class ThingCard extends StatelessWidget {
           tooltip: localizedText(context).restore,
           padding: EdgeInsets.zero,
           icon: const Icon(Icons.restore_from_trash_rounded),
-          onPressed: () => ThingFS.delete(context, thing: thing, forceDeleted: false));
+          onPressed: () => ThingFS.deleteSoft(context, thing: thing, forceDeleted: false));
     }
 
     var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toList() : [], thingId: thing.id);
@@ -67,7 +67,7 @@ class ThingCard extends StatelessWidget {
             : "${requiredDependencies.length} ${localizedText(context).requiredDependencies(requiredDependencies.length)}",
         padding: EdgeInsets.zero,
         icon: Provider.of<LoggedUserProvider>(context).user.activeThing == thing.id ? const Icon(Icons.pause_rounded) : const Icon(Icons.play_arrow_rounded),
-        onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.trySetRemoveOrSwitchSelectedThingOnLoggedUser(context: context, newThing: thing))
+        onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.setActiveThing(context: context, newThing: thing))
         : const SizedBox.shrink();
   }
 }
