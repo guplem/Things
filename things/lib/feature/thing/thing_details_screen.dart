@@ -162,7 +162,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       durationMin: durationMin!,
       durationMax: durationMax!,
     );
-    ThingFS? savedThing = await ThingFS.save(thing: newThing, context: context);
+    ThingFS? savedThing = await ThingFS.overrideData(thing: newThing, context: context);
 
     if (savedThing.id != null) {
       localUpdateOfThingIdInDependenciesAfterThingCreation(savedThing.id!);
@@ -173,7 +173,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     // TODO: To avoid this issue, the popping of the page should be locked while executing this method
     if (!context.mounted) Debug.logWarning("Context is not mounted! Issues with accessing the connection provider to know how to save the dependencies might arise.");
 
-    DependencyFS.saveMany(dependencies: allDependencies, context: context);
+    DependencyFS.overrideMany(dependencies: allDependencies, context: context);
     DependencyFS.deleteMany(
       dependencies: (await DependencyFS.dependenciesOfThingFuture(thingId: thing!.id)).where((element) => !allDependencies.contains(element)).toList(),
       context: context,

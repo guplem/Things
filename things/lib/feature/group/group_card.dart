@@ -46,8 +46,7 @@ class _GroupCardState extends State<GroupCard> {
             if (!group.description.isNullOrEmpty) Text(group.description!.capitalizeFirstLetter()!),
             const SizedBox(height: 12),
             StackImagesUsersOfGroup(group: group, onUpdateUsers: (newMembers) {
-              //WARNING: possibilidad de sobreescribir cambios si "group" está desactualizado. Idealmente GroupCard sólo se debería usar dentro de streams (Check other warning in file)
-              GroupFS.save(group: group.copyWith(members: newMembers), context: context).then((savedGroup) => setState(() => group = savedGroup! /*TODO: Ensure that this "not null value enforcement (!)" is real and won't break teh app*/));
+              GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);
             }),
           ],
         ),
@@ -59,7 +58,7 @@ class _GroupCardState extends State<GroupCard> {
               value: group.id!,
               groupValue: Provider.of<LoggedUserProvider>(context).user.selectedGroup,
               onChanged: (String? value) {
-                UserFS.save(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(selectedGroup: group.id), context: context).then((value) {});
+                UserFS.updateSelectedGroup(newSelectedGroupId: group.id!, context: context);
               },
             ),
           ],

@@ -48,7 +48,7 @@ class GroupFS with _$GroupFS {
 
   //#region Update
 
-  static void save({required GroupFS group, required BuildContext context}) async {
+  static void overrideData({required GroupFS group, required BuildContext context}) async {
     if (group.id == null) {
       // If it is a new group
       _collection.add(group);
@@ -70,11 +70,11 @@ class GroupFS with _$GroupFS {
         .catchError((error) => Debug.logError("Failed to delete group '$groupId': $error"));
   }
 
-  static void updateMembers({required String groupId, required List<UserFS> newMembers}) {
+  static void updateMembers({required String groupId, required Iterable<String> newMembers}) {
     _groupDocReference(groupId: groupId)
-        .update({"members": newMembers.map((e) => e.id).toList()})
-        .then((_) => Debug.logSuccessUpload("Members of group $groupId updated: ${newMembers.map((e) => e.id)}"))
-        .catchError((error) => Debug.logError("Failed to update members of group $groupId to '${newMembers.map((e) => e.id)}': $error"));
+        .update({"members": newMembers})
+        .then((_) => Debug.logSuccessUpload("Members of group $groupId updated to '${newMembers.toString()}'"))
+        .catchError((error) => Debug.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error"));
   }
 
   //#endregion

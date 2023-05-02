@@ -39,9 +39,11 @@ class ActiveThing extends StatelessWidget {
                 }
 
                 if (thingsFS == null) {
-                  return nullActiveThingWidget(context);
+                  // The user does not have an active thing right now
+                  return noActiveThing(context);
                 }
 
+                // The user does have an active thing now
                 return Column(
                   children: [
                     Center(
@@ -63,7 +65,7 @@ class ActiveThing extends StatelessWidget {
     );
   }
 
-  Column nullActiveThingWidget(BuildContext context) {
+  Column noActiveThing(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,7 +76,8 @@ class ActiveThing extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
           child: FilledButton(
             onPressed: () async {
-              UserFS.setActiveThing(context: context, newThing: (await RFPS.getSortedThings()).first);
+              ThingFS selectedThing = (await RFPS.getSortedThings()).first;
+              if (context.mounted) UserFS.updateActiveThing(context: context, newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
             },
             child: Text(localizedText(context).getARandom(localizedText(context).thing(1))),
           ),
