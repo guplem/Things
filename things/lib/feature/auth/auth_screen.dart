@@ -92,8 +92,8 @@ class _AuthScreenState extends State<AuthScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: <Widget>[
-                            FilledButton(onPressed: () => context.router.push(const SandboxRoute()), child: const Text("Sandbox")),
-                            OutlinedButton(onPressed: () => context.router.push(const Material3DemoRoute()), child: const Text("M3 demo")),
+                            FilledButton.icon(onPressed: () => context.router.push(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
+                            OutlinedButton.icon(onPressed: () => context.router.push(const Material3DemoRoute()), icon: const Icon(Icons.palette_rounded), label: const Text("M3 demo")),
                           ],
                         ),
                       )
