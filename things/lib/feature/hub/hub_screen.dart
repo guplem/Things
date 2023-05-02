@@ -77,7 +77,7 @@ class HubScreen extends StatelessWidget {
       floatingActionButton: (!Provider.of<LoggedUserProvider>(context).userIsLogged || Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-              onPressed: () => context.router.push(ThingDetailsRoute(thingId: null, groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!)),
+              onPressed: () => context.router.push(ThingDetailsRoute(thingId: null, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!)),
               tooltip: localizedText(context).newSomething(localizedText(context).thing(1)),
               label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
               icon: const Icon(Icons.add_rounded),
