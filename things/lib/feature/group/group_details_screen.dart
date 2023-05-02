@@ -58,16 +58,18 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         title: Text(getTitle(isGroupCreation)),
         actions: [
           if (!isGroupCreation && user.selectedGroup != originalGroup.id)
-            IconButton(icon: const Icon(Icons.delete_rounded), onPressed: () {
-              GroupFS.delete(group: widget.groupOriginal!);
-              context.router.pop();
-            }),
+            IconButton(
+                icon: const Icon(Icons.delete_rounded),
+                onPressed: () {
+                  GroupFS.delete(groupId: widget.groupOriginal!.id!);
+                  context.router.pop();
+                }),
         ],
       ),
       floatingActionButton: Visibility(
         visible: isGroupValidated(),
         child: FloatingActionButton.extended(
-          onPressed: () => _saveGroup().then((value) => context.router.pop()),
+          onPressed: () => _saveGroup(),
           tooltip: localizedText(context).saveThe(localizedText(context).group(1).toLowerCase()),
           label: Row(
             children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
@@ -91,22 +93,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                 children: [
                   FilledButton(
                       onPressed: () {
-                        _saveGroup().then((value) {
-                          if (value != null) {
-                            if (user.selectedGroup == value.id) {
-                              context.router.pop();
-                              return;
-                            }
-                            setState(() {
-                              Debug.logSuccessUpload("Save of group completed. ID: '${value.id}'");
-                              originalGroup = value;
-                              isGroupCreation = false;
-                            });
-                          } else {
-                            Debug.logError("Save of new group seems to have failed. Returned 'value' is null.");
-                            context.router.pop();
-                          }
-                        });
+                        _saveGroup();
                       },
                       child: Text(localizedText(context).saveSomething(localizedText(context).group(1).toLowerCase()))),
                   Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const Gap.horizontal()),
@@ -116,9 +103,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                         onPressed: user.selectedGroup == originalGroup.id
                             ? null
                             : () {
-                                UserFS.save(user.copyWith(selectedGroup: originalGroup.id), context: context).then((value) {
-                                  setState(() => user = value);
-                                });
+                                UserFS.updateSelectedGroup(newSelectedGroupId: originalGroup.id!, context: context);
                               },
                         child: Text(localizedText(context).selectSomething(localizedText(context).group(1).toLowerCase()))),
                   ),
@@ -132,14 +117,14 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     );
   }
 
-  Future<GroupFS?> _saveGroup() async {
+  void _saveGroup() {
     GroupFS newGroup = originalGroup.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
       members: membersUpdated,
     );
-    GroupFS? savedGroup = await GroupFS.save(group: newGroup, context: context);
-    return savedGroup;
+    GroupFS.overrideData(group: newGroup, context: context);
+    context.router.pop();
   }
 
   bool isGroupValidated() {

@@ -11,8 +11,10 @@ import "package:things/feature/thing/model/thing_fs.dart";
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
 import "package:freezed_annotation/freezed_annotation.dart";
+
 // MANDATORY PARTS (rename each line for each model)
 part "user_fs.freezed.dart";
+
 part "user_fs.g.dart";
 
 // TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
@@ -21,7 +23,6 @@ part "user_fs.g.dart";
 
 @freezed
 class UserFS with _$UserFS {
-
   //#region Definition
 
   const factory UserFS(
@@ -56,7 +57,7 @@ class UserFS with _$UserFS {
   //#region Update
   // The only updatable user must be the logged one.
 
-  static void save(UserFS userFS, {required BuildContext context}) {
+  static void overrideData(UserFS userFS, {required BuildContext context}) {
     if (FirebaseAuth.instance.currentUser!.uid != userFS.id) {
       Debug.logError("Trying to update a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | User to update: ${userFS.id}");
       return;
@@ -69,11 +70,13 @@ class UserFS with _$UserFS {
         .catchError((error) => Debug.logError("Failed to update (set) logged user '${FirebaseAuth.instance.currentUser!.uid}'. ERROR: $error"));
   }
 
-  // TODO: Probably remove this method. Might not be necessary.
+  /// Applies the changes done to the user in the local AuthUI of firebase to the firestore database
   static void saveLocalUpdatesOfLoggedUser(BuildContext context) {
     UserFS loggedUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
 
-    // if anything has changed, update the logged user //TODO: check if this is necessary, maybe loggedUser != FirebaseAuth.instance.currentUser might be enough
+    //TODO: Instead of overriding all data, apply only the changes that are necessary
+
+    // if anything has changed, update the logged user
     if (loggedUser.displayName != FirebaseAuth.instance.currentUser!.displayName ||
         loggedUser.email != FirebaseAuth.instance.currentUser!.email ||
         loggedUser.photoURL != FirebaseAuth.instance.currentUser!.photoURL) {
@@ -82,33 +85,52 @@ class UserFS with _$UserFS {
         email: FirebaseAuth.instance.currentUser!.email,
         photoURL: FirebaseAuth.instance.currentUser!.photoURL,
       );
-      save(loggedUser, context: context);
+      overrideData(loggedUser, context: context);
     }
   }
 
   //TODO: Add method "deleteLoggedUser" to delete the logged user from the database. Do it when the user deletes the account using the "ProfileScreen" in the "SettingsPage" widget.
 
-  static void setActiveThing({required BuildContext context, required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
+  static void updateActiveThing({required BuildContext context, required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
     UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
-    if (newThing == null || (removeActiveThingIfEqualsGivenThing && newUser.activeThing == newThing.id)) {
-      newUser = newUser.copyWith(activeThing: null, activeThingGroup: null);
-    } else {
-      newUser = newUser.copyWith(activeThing: newThing.id, activeThingGroup: newThing.groupId);
+
+    String? finalNewThing;
+    String? finalNewGroup;
+
+    if (newThing != null && !(removeActiveThingIfEqualsGivenThing && newUser.activeThing != newThing.id)) {
+      finalNewThing = newThing.id;
+      finalNewGroup = newThing.groupId;
     }
-    save(newUser, context: context);
+
+    _loggedUserDocReference()
+        .update({
+          "activeThing": finalNewThing,
+          "activeThingGroup": finalNewGroup,
+        })
+        .then((_) => Debug.logSuccessUpload("Active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup'"))
+        .catchError((error) => Debug.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"));
   }
 
-  static void setSessionDuration({required Duration newSessionDuration, required BuildContext context}) {
-    UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
-    newUser = newUser.copyWith(
-      sessionDuration: newSessionDuration,
-      sessionStart: DateTime.now().toUtc(),
-    );
-    save(newUser, context: context);
+  static void updateSessionDuration({required Duration newSessionDuration, required BuildContext context}) {
+    _loggedUserDocReference()
+        .update({
+          "sessionDuration": newSessionDuration,
+          "sessionStart": DateTime.now().toUtc(),
+        })
+        .then((_) => Debug.logSuccessUpload("Session duration of logged user updated to '$newSessionDuration'"))
+        .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
+  }
+
+  static void updateSelectedGroup({required String newSelectedGroupId, required BuildContext context}) {
+    _loggedUserDocReference()
+        .update({
+          "selectedGroup": newSelectedGroupId,
+        })
+        .then((_) => Debug.logSuccessUpload("Group selected of logged user updated to '$newSelectedGroupId'"))
+        .catchError((error) => Debug.logError("Failed to update group selected of logged user to '$newSelectedGroupId': $error"));
   }
 
   //#endregion
-
 
   //#region Fetching
 

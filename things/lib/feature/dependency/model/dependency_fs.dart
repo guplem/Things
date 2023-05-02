@@ -87,7 +87,7 @@ class DependencyFS with _$DependencyFS {
         .then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done"));
   }
 
-  static void saveMany({required List<DependencyFS> dependencies, required BuildContext context}) {
+  static void overrideMany({required List<DependencyFS> dependencies, required BuildContext context}) {
     _batchEdit(EditMode.set, dependencies: dependencies, context: context);
   }
 
@@ -95,7 +95,7 @@ class DependencyFS with _$DependencyFS {
     _batchEdit(EditMode.delete, dependencies: dependencies, context: context);
   }
 
-  static void save({required DependencyFS dependency, required BuildContext context}) {
+  static void overrideData({required DependencyFS dependency, required BuildContext context}) {
     if (dependency.id == null) {
       // If it is a new dependency
       _collection.add(dependency);

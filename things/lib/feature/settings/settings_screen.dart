@@ -182,7 +182,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void saveUserSettingsInFS() {
-    UserFS.save(
+    UserFS.overrideData(
         Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
               colorSelected: colorSelected.value,
               useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),

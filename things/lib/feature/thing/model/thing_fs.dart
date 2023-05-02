@@ -41,7 +41,8 @@ class ThingFS with _$ThingFS {
   static CollectionReference<ThingFS> _collection({required String groupId}) {
     if (groupId.isEmpty) throw Exception("groupId is empty while trying to access the collection");
     return FirebaseFirestore.instance.collection("groups").doc(groupId).collection("things").withConverter<ThingFS>(
-          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}), // Because they are not stored as a property in the database, it is the document "name" and collection "name"
+          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}),
+          // Because they are not stored as a property in the database, it is the document "name" and collection "name"
           toFirestore: (dataObj, _) {
             Map<String, dynamic> json = dataObj.toJson();
             json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
@@ -57,7 +58,7 @@ class ThingFS with _$ThingFS {
 
   //#region Update
 
-  static void save({required ThingFS thing, required BuildContext context}) {
+  static void overrideData({required ThingFS thing, required BuildContext context}) {
     if (thing.id == null) {
       // If it is a new thing
       _collection(groupId: thing.groupId).add(thing);
@@ -76,25 +77,45 @@ class ThingFS with _$ThingFS {
   static void deleteSoft(BuildContext context, {required ThingFS thing, bool? forceDeleted}) {
     bool isBeingDeleted = forceDeleted ?? thing.deletionDate == null;
     if (isBeingDeleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-      UserFS.save(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
+      UserFS.overrideData(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now().toUtc() : null;
-    save(thing: thing.copyWith(deletionDate: resultDeletionDate), context: context);
+    _thingDocReference(groupId: thing.groupId, thingId: thing.id!)
+        .update({
+          "deletionDate": resultDeletionDate,
+        })
+        .then((_) => Debug.logSuccessUpload("Updated thing to be soft deleted with date '$resultDeletionDate'"))
+        .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
   }
 
   /// Switched the competition state of the task, unless the [forceCompletedTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
   static void completed(BuildContext context, {required ThingFS thing, bool? forceCompletedTo}) {
     bool isBeingCompleted = forceCompletedTo ?? thing.completionDate == null;
     if (isBeingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-      UserFS.save(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
+      UserFS.overrideData(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
     }
     DateTime? resultCompletionDate = isBeingCompleted ? DateTime.now().toUtc() : null;
-    save(thing: thing.copyWith(completionDate: resultCompletionDate), context: context);
+    _thingDocReference(groupId: thing.groupId, thingId: thing.id!)
+        .update({
+          "completionDate": resultCompletionDate,
+        })
+        .then((_) => Debug.logSuccessUpload("Updated thing to be completed with date '$resultCompletionDate'"))
+        .catchError((error) => Debug.logError("Failed to update thing to be completed with date '$resultCompletionDate': $error"));
   }
 
   static void reject({required ThingFS thing, required BuildContext context}) {
-    save(thing: thing.copyWith(lastRejection: DateTime.now()), context: context);
+    // TODO: FIXME: The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime), so overrideData has been used instead. See commented code below
+    overrideData(thing: thing.copyWith(lastRejection: DateTime.now()), context: context);
   }
+  // static void reject({required String groupId, required String thingId, required BuildContext context}) {
+  //   DateTime rejectionDate = DateTime.now();
+  //   _thingDocReference(groupId: groupId, thingId: thingId)
+  //       .update({
+  //     "lastRejection": rejectionDate,
+  //   })
+  //       .then((_) => Debug.logSuccessUpload("Updated thing to be rejected for last time with date '$rejectionDate'"))
+  //       .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
+  // }
 
   //#endregion
 
