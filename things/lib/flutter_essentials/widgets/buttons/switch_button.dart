@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/theme/theme.dart";
 
+/// It probably should not be used, check the m3demo for a better implementation
 class SwitchButton extends StatefulWidget {
   final bool selected;
   final Widget child;

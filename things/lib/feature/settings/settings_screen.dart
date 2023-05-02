@@ -66,7 +66,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Tooltip(
             message: localizedText(context).toggleSomething(localizedText(context).brightness),
             child: TextButton.icon(
-              icon: themeMode == ThemeMode.light ? const Icon(Icons.light_mode_rounded) : (themeMode == ThemeMode.dark ? const Icon(Icons.dark_mode_rounded) : const Icon(Icons.auto_awesome_rounded)),
+              icon: themeMode == ThemeMode.light ? const Icon(Icons.light_mode_rounded) : (themeMode == ThemeMode.dark ? const Icon(Icons.dark_mode_rounded) : const Icon(Icons.brightness_auto_rounded)),
               // There is no rounded variation of outlined icon
               onPressed: handleThemeModeChange,
               label: Text(localizedText(context).brightness),
