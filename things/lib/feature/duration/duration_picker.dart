@@ -16,7 +16,7 @@ class DurationPicker extends StatefulWidget {
   static List<int> maxDurations = [5, 30, 90, minutesInADay];
 
   final Duration? initialValueMin, initialValueMax;
-  final Function(Duration minDuration, Duration maxDuration) onUpdate;
+  final void Function(Duration minDuration, Duration maxDuration) onUpdate;
 
   const DurationPicker({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);
 

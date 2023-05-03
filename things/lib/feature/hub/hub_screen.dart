@@ -2,6 +2,8 @@ import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
@@ -77,7 +79,26 @@ class HubScreen extends StatelessWidget {
       floatingActionButton: (!Provider.of<LoggedUserProvider>(context).userIsLogged || Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-              onPressed: () => context.router.push(ThingDetailsRoute(thingId: null, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!)),
+              onPressed: () {
+                // context.router.push(ThingDetailsRoute(thingId: null, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!));
+                ThingCreation.openInDialog(context);
+                // void openDialog(BuildContext context) {
+                //   showDialog<void>(
+                //     context: context,
+                //     builder: (context) => AlertDialog(
+                //       title: Text(localizedText(context).createNew(localizedText(context).thing(1))),
+                //       content: ThingCreation(
+                //         onCancel: () => context.router.pop(),
+                //         onCreation: (Future<ThingFS> thingFuture) async {
+                //           ThingFS thing = await thingFuture;
+                //           if (context.mounted) context.router.pop();
+                //           if (context.mounted) context.router.push(ThingDetailsRoute(thingId: thing.id!, groupId: thing.groupId, thing: thing));
+                //         },
+                //       ),
+                //     ),
+                //   );
+                // }
+              },
               tooltip: localizedText(context).newSomething(localizedText(context).thing(1)),
               label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
               icon: const Icon(Icons.add_rounded),

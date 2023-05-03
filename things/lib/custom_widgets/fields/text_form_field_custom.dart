@@ -2,10 +2,11 @@ import "package:flutter/material.dart";
 import "package:things/theme/theme.dart";
 
 class TextFormFieldCustom extends StatefulWidget {
-  const TextFormFieldCustom({required this.controller, required this.label, Key? key}) : super(key: key);
+  const TextFormFieldCustom({required this.controller, required this.label, Key? key, this.enabled = true}) : super(key: key);
 
   final TextEditingController controller;
   final String label;
+  final bool enabled;
 
   @override
   State<TextFormFieldCustom> createState() => _TextFormFieldCustomState();
@@ -45,6 +46,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
                   onFocusChange: (newFocus) => updatePadding(isNowFocused: newFocus),
                   child: TextFormField(
                     // focusNode: _focus,
+                    enabled: widget.enabled,
                     controller: widget.controller,
                     style: ThemeCustom.textTheme(context).bodyLarge,
                     decoration: InputDecoration(

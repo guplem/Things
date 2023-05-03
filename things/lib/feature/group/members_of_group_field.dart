@@ -8,7 +8,7 @@ import "package:things/feature/group/stack_images_users_of_group.dart";
 class MembersOfGroupField extends StatelessWidget {
   const MembersOfGroupField({required this.originalGroup, required this.onMembersUpdated, Key? key}) : super(key: key);
 
-  final Function(List<String> finalSelectedUsers) onMembersUpdated;
+  final void Function(Set<String> finalSelectedUsers) onMembersUpdated;
   final GroupFS originalGroup;
 
   @override

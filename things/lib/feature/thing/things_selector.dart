@@ -11,7 +11,7 @@ class ThingsSelector extends StatefulWidget {
   const ThingsSelector({Key? key, required this.onSave, this.excludedFromSearch = const [], required this.alreadySelectedThings}) : super(key: key);
 
   final List<ThingFS> alreadySelectedThings;
-  final Function(List<ThingFS> finalSelectedThings) onSave;
+  final void Function(List<ThingFS> finalSelectedThings) onSave;
   final List<String> excludedFromSearch;
 
   @override

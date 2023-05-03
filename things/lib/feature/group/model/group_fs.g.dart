@@ -11,7 +11,7 @@ _$_GroupFS _$$_GroupFSFromJson(Map<String, dynamic> json) => _$_GroupFS(
       name: json['name'] as String?,
       description: json['description'] as String?,
       members:
-          (json['members'] as List<dynamic>).map((e) => e as String).toList(),
+          (json['members'] as List<dynamic>).map((e) => e as String).toSet(),
     );
 
 Map<String, dynamic> _$$_GroupFSToJson(_$_GroupFS instance) =>
@@ -19,5 +19,5 @@ Map<String, dynamic> _$$_GroupFSToJson(_$_GroupFS instance) =>
       'id': instance.id,
       'name': instance.name,
       'description': instance.description,
-      'members': instance.members,
+      'members': instance.members.toList(),
     };

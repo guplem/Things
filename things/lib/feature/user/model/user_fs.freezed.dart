@@ -33,7 +33,7 @@ mixin _$UserFS {
   bool? get useLightMode =>
       throw _privateConstructorUsedError; // If null, it means "system"
   int get colorSelected => throw _privateConstructorUsedError;
-  DateTime? get sessionStart => throw _privateConstructorUsedError; // UTC
+  DateTime? get sessionStart => throw _privateConstructorUsedError;
   Duration? get sessionDuration => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -284,7 +284,6 @@ class _$_UserFS implements _UserFS {
   final int colorSelected;
   @override
   final DateTime? sessionStart;
-// UTC
   @override
   final Duration? sessionDuration;
 
@@ -392,7 +391,7 @@ abstract class _UserFS implements UserFS {
   int get colorSelected;
   @override
   DateTime? get sessionStart;
-  @override // UTC
+  @override
   Duration? get sessionDuration;
   @override
   @JsonKey(ignore: true)

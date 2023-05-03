@@ -15,7 +15,7 @@ class StackImagesUsersOfGroup extends StatefulWidget {
   const StackImagesUsersOfGroup({required this.group, required this.onUpdateUsers, Key? key}) : super(key: key);
 
   final GroupFS group;
-  final Function(List<String> finalSelectedUsers) onUpdateUsers;
+  final void Function(Set<String> finalSelectedUsers) onUpdateUsers;
 
   @override
   State<StackImagesUsersOfGroup> createState() => _StackImagesUsersOfGroupState();
@@ -62,7 +62,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
                               alreadySelectedUsers: snapshot.data!,
                               onSave: (finalSelectedUsers) {
                                 // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
-                                setState(() => group = group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toList()));
+                                setState(() => group = group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toSet()));
                                 widget.onUpdateUsers(group.members);
                                 context.router.pop();
                               },

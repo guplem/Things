@@ -6,7 +6,7 @@ import "package:things/flutter_essentials/library.dart";
 
 class PriorityField extends StatelessWidget {
   const PriorityField({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
-  final Function(double newValue) onUpdate;
+  final void Function(double newValue) onUpdate;
   final double? initialValue;
   @override
   Widget build(BuildContext context) {

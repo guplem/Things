@@ -23,7 +23,7 @@ mixin _$GroupFS {
   String? get id => throw _privateConstructorUsedError;
   String? get name => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
-  List<String> get members => throw _privateConstructorUsedError;
+  Set<String> get members => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -36,7 +36,7 @@ abstract class $GroupFSCopyWith<$Res> {
       _$GroupFSCopyWithImpl<$Res, GroupFS>;
   @useResult
   $Res call(
-      {String? id, String? name, String? description, List<String> members});
+      {String? id, String? name, String? description, Set<String> members});
 }
 
 /// @nodoc
@@ -73,7 +73,7 @@ class _$GroupFSCopyWithImpl<$Res, $Val extends GroupFS>
       members: null == members
           ? _value.members
           : members // ignore: cast_nullable_to_non_nullable
-              as List<String>,
+              as Set<String>,
     ) as $Val);
   }
 }
@@ -86,7 +86,7 @@ abstract class _$$_GroupFSCopyWith<$Res> implements $GroupFSCopyWith<$Res> {
   @override
   @useResult
   $Res call(
-      {String? id, String? name, String? description, List<String> members});
+      {String? id, String? name, String? description, Set<String> members});
 }
 
 /// @nodoc
@@ -120,7 +120,7 @@ class __$$_GroupFSCopyWithImpl<$Res>
       members: null == members
           ? _value._members
           : members // ignore: cast_nullable_to_non_nullable
-              as List<String>,
+              as Set<String>,
     ));
   }
 }
@@ -132,7 +132,7 @@ class _$_GroupFS implements _GroupFS {
       {this.id,
       this.name,
       this.description,
-      required final List<String> members})
+      required final Set<String> members})
       : _members = members;
 
   factory _$_GroupFS.fromJson(Map<String, dynamic> json) =>
@@ -144,12 +144,12 @@ class _$_GroupFS implements _GroupFS {
   final String? name;
   @override
   final String? description;
-  final List<String> _members;
+  final Set<String> _members;
   @override
-  List<String> get members {
-    if (_members is EqualUnmodifiableListView) return _members;
+  Set<String> get members {
+    if (_members is EqualUnmodifiableSetView) return _members;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_members);
+    return EqualUnmodifiableSetView(_members);
   }
 
   @override
@@ -193,7 +193,7 @@ abstract class _GroupFS implements GroupFS {
       {final String? id,
       final String? name,
       final String? description,
-      required final List<String> members}) = _$_GroupFS;
+      required final Set<String> members}) = _$_GroupFS;
 
   factory _GroupFS.fromJson(Map<String, dynamic> json) = _$_GroupFS.fromJson;
 
@@ -204,7 +204,7 @@ abstract class _GroupFS implements GroupFS {
   @override
   String? get description;
   @override
-  List<String> get members;
+  Set<String> get members;
   @override
   @JsonKey(ignore: true)
   _$$_GroupFSCopyWith<_$_GroupFS> get copyWith =>

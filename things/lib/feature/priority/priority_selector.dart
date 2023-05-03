@@ -6,7 +6,7 @@ import "package:things/flutter_essentials/library.dart";
 
 class PrioritySelector extends StatefulWidget {
   final double initialValue;
-  final Function(double newValue) onSave;
+  final void Function(double newValue) onSave;
 
   const PrioritySelector({Key? key, required this.initialValue, required this.onSave}) : super(key: key);
 

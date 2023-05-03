@@ -26,8 +26,8 @@ mixin _$ThingFS {
       throw _privateConstructorUsedError; // Not stored in database, only for use in the front-end
   String? get name => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
-  DateTime? get completionDate => throw _privateConstructorUsedError; // UTC
-  DateTime? get deletionDate => throw _privateConstructorUsedError; // UTC
+  DateTime? get completionDate => throw _privateConstructorUsedError;
+  DateTime? get deletionDate => throw _privateConstructorUsedError;
   double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
   Duration get durationMin => throw _privateConstructorUsedError;
@@ -256,10 +256,8 @@ class _$_ThingFS implements _ThingFS {
   final String? description;
   @override
   final DateTime? completionDate;
-// UTC
   @override
   final DateTime? deletionDate;
-// UTC
   @override
   @JsonKey()
   final double priority;
@@ -361,9 +359,9 @@ abstract class _ThingFS implements ThingFS {
   String? get description;
   @override
   DateTime? get completionDate;
-  @override // UTC
+  @override
   DateTime? get deletionDate;
-  @override // UTC
+  @override
   double get priority;
   @override
   DateTime? get lastRejection;

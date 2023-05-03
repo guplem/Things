@@ -21,7 +21,7 @@ class ThingCard extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return FilledCard(
-      onTap: (thing.deletionDate != null) ? null : () => context.router.push(ThingDetailsRoute(thing: thing, thingId: thing.id, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
+      onTap: (thing.deletionDate != null) ? null : () => context.router.push(ThingDetailsRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
       child: ListTile(
         mouseCursor: SystemMouseCursors.click,
         // Space between leading and title/subtitle

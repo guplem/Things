@@ -128,7 +128,7 @@ class FlutterShortcuts {
   }
 
   /// Awaits for the given function to be completed before continuing only if the condition is true
-  // static Future awaitIf(bool condition, Function() function) async {
+  // static Future awaitIf(bool condition, dynamic Function() function) async {
   //   if (condition) {
   //     return await function();
   //   }

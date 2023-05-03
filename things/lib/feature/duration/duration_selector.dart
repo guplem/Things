@@ -9,7 +9,7 @@ import "package:things/flutter_essentials/library.dart";
 class DurationSelector extends StatefulWidget {
   final Duration? initialMinDuration;
   final Duration initialMaxDuration;
-  final Function(Duration newMin, Duration newMax) onSave;
+  final void Function(Duration newMin, Duration newMax) onSave;
   final String title;
 
   // TODO: Not in use(?) Delete(?)

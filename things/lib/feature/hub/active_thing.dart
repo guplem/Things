@@ -24,18 +24,18 @@ class ActiveThing extends StatelessWidget {
             ThingFS? thingsFS = thingSnapshot.data?.data();
             return CustomCard(
               elevation: 0,
-              color: ThemeCustom.colorScheme(context).tertiaryContainer,
-              onTap: thingsFS != null ? () => context.router.push(ThingDetailsRoute(thing: thingsFS, thingId: thingsFS.id, groupId: thingsFS.groupId)) : null,
+              color: ThemeCustom.colorScheme(context).primaryContainer,
+              onTap: thingsFS != null ? () => context.router.push(ThingDetailsRoute(thing: thingsFS, thingId: thingsFS.id!, groupId: thingsFS.groupId)) : null,
               child: Builder(builder: (context) {
                 if (thingSnapshot.hasError) {
                   return Center(
-                      child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}")));
+                      child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}")));
                 }
 
                 if (thingSnapshot.connectionState == ConnectionState.waiting) {
                   return Center(
                       child: Text(
-                          style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
+                          style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
                 }
 
                 if (thingsFS == null) {
@@ -47,7 +47,7 @@ class ActiveThing extends StatelessWidget {
                 return Column(
                   children: [
                     Center(
-                      child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thingsFS.name ?? ""}"),
+                      child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thingsFS.name ?? ""}"),
                     ),
                     const Gap.vertical(),
                     Row(
@@ -70,7 +70,7 @@ class ActiveThing extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary), "${localizedText(context).no} ${localizedText(context).active} ${localizedText(context).thing(1)}")),
+        Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).no} ${localizedText(context).active} ${localizedText(context).thing(1)}")),
         const SizedBox(height: 8),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),

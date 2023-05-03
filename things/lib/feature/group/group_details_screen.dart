@@ -30,16 +30,16 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   late UserFS user;
-  late List<String> membersUpdated;
+  late Set<String> membersUpdated;
 
   @override
   void initState() {
     user = widget.user;
     isGroupCreation = widget.groupOriginal == null;
     originalGroup = isGroupCreation
-        ? GroupFS(members: [
-            /* UserProfileBasicData(id: */ FirebaseAuth.instance.currentUser!.uid /* ) */
-          ])
+        ? GroupFS(members: {
+      /* UserProfileBasicData(id: */ FirebaseAuth.instance.currentUser!.uid /* ) */
+    })
         : widget.groupOriginal!;
     _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     _nameController.text = originalGroup.name ?? "";
