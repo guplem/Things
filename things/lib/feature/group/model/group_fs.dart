@@ -24,7 +24,7 @@ class GroupFS with _$GroupFS {
     String? id,
     String? name,
     String? description,
-    required List<String> members,
+    required Set<String> members,
   }) = _GroupFS;
 
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
@@ -68,8 +68,9 @@ class GroupFS with _$GroupFS {
   }
 
   static void updateMembers({required String groupId, required Iterable<String> newMembers}) {
+    Map<String, dynamic> groupJson = GroupFS(id: groupId, members: newMembers.toSet()).toJson();
     _groupDocReference(groupId: groupId)
-        .update({"members": newMembers})
+        .update({"members": groupJson["members"]})
         .then((_) => Debug.logSuccessUpload("Members of group $groupId updated to '${newMembers.toString()}'"))
         .catchError((error) => Debug.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error"));
   }

@@ -154,13 +154,14 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
   Future<void> rejectWithReason(Reason reason) async {
     if (thing == null) {
-      Debug.logWarning("Null thing can not be rejected. Probably the thing is still loading, but triggering this method should not be possible if so.");
+      Debug.logError("Null thing can not be rejected. Probably the thing is still loading, but triggering this method should not be possible if so.");
+      return;
     }
     ThingFS thingRejection = thing!;
     switch (reason) {
       case Reason.location:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        reject(reason, thing: thingRejection);
+        reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
         break;
       case Reason.collaborator:
         showDialog(
@@ -179,7 +180,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         onSave: (finalSelectedUsers) {
                           GroupFS.updateMembers(groupId: thingRejection.groupId, newMembers: finalSelectedUsers.map((e) => e.id!));
                           context.router.pop();
-                          reject(reason, thing: thingRejection);
+                          reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
                         },
                       );
                     }),
@@ -225,7 +226,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                 DependencyFS.deleteMany(dependencies: requiredDependencies, context: context);
                                 DependencyFS.overrideMany(dependencies: finalSelectedDependencies, context: context);
                                 context.router.pop();
-                                reject(reason, thing: thingRejection);
+                                reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
                               },
                             );
                           });
@@ -256,11 +257,13 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     }
                     thingDuration = (thingDuration + 1).clamp(0, DurationPicker.maxDurations.length - 1);
                     UserFS.updateSessionDuration(newSessionDuration: newMax, context: context);
-                    ThingFS newThing = (ThingFS.overrideData(
-                        thing: thingRejection.copyWith(
-                            durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]), durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration])),
-                        context: context));
-                    reject(reason, thing: newThing);
+                    ThingFS.durationChange(
+                      thingId: thingRejection.id!,
+                      groupId: thingRejection.groupId,
+                      durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]),
+                      durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration]),
+                    );
+                    reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
                   },
                 ),
               );
@@ -268,7 +271,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         break;
       case Reason.schedule:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        reject(reason, thing: thingRejection);
+        reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
         break;
       case Reason.priority:
         showDialog(
@@ -278,8 +281,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                 content: PrioritySelector(
                   initialValue: thingRejection.priority,
                   onSave: (value) async {
-                    ThingFS newThing = (await ThingFS.overrideData(thing: thingRejection.copyWith(priority: value), context: context));
-                    reject(reason, thing: newThing);
+                    ThingFS.overrideData(thing: thingRejection.copyWith(priority: value), context: context);
+                    reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
                     if (mounted) context.router.pop();
                   },
                 ),
@@ -291,35 +294,33 @@ class _RejectionScreenState extends State<RejectionScreen> {
           "Cancel": null,
           "Ok": () {
             ThingFS.deleteSoft(context, thing: thingRejection, forceDeleted: true);
-            reject(reason, thing: thingRejection);
+            reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
           }
         });
         break;
       case Reason.completed:
-        ThingFS.completed(context, thing: thingRejection, forceCompletedTo: true).then((completedThing) {
-          return reject(reason, thing: completedThing);
-        });
+        ThingFS.completed(context, thing: thingRejection, forceCompletedStateTo: true);
+        reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
         break;
       case Reason.other:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        reject(reason, thing: thingRejection);
+        reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
         break;
       default:
         Debug.logError("Unknown reason to reject a Thing: $reason");
-        reject(reason, thing: thingRejection);
+        reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
         break;
     }
   }
 
-  void reject(Reason reason, {required ThingFS thing}) {
+  void reject(Reason reason, {required String groupId, required String thingId}) {
     // TODO: Save data about the rejection in the database to be able to do some statistics
 
     if (reason != Reason.delete) {
       // If not, the thing will be saved after deleting it. The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime)
-      ThingFS.reject(thing: thing, context: context);
+      ThingFS.reject(groupId: groupId, thingId: thingId, context: context);
     }
-    if (Provider.of<LoggedUserProvider>(context).user.activeThing == thing.id)
-    {
+    if (Provider.of<LoggedUserProvider>(context).user.activeThing == thingId) {
       UserFS.updateActiveThing(newThing: null, context: context, removeActiveThingIfEqualsGivenThing: false);
     }
     if (mounted) context.router.pop();

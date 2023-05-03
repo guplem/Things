@@ -9,7 +9,7 @@ import "package:things/feature/duration/duration_picker.dart";
 
 class DurationField extends StatelessWidget {
   const DurationField({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);
-  final Function(Duration min, Duration max) onUpdate;
+  final void Function(Duration min, Duration max) onUpdate;
   final Duration? initialValueMin, initialValueMax;
 
   @override

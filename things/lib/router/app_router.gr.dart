@@ -116,7 +116,7 @@ abstract class $AppRouter extends _i14.RootStackRouter {
       final pathParams = routeData.inheritedPathParams;
       final args = routeData.argsAs<ThingDetailsRouteArgs>(
           orElse: () => ThingDetailsRouteArgs(
-                thingId: pathParams.optString('thingId'),
+                thingId: pathParams.getString('thingId'),
                 groupId: pathParams.getString('groupId'),
               ));
       return _i14.AutoRoutePage<dynamic>(
@@ -393,7 +393,7 @@ class SettingsRoute extends _i14.PageRouteInfo<void> {
 /// [_i10.ThingDetailsScreen]
 class ThingDetailsRoute extends _i14.PageRouteInfo<ThingDetailsRouteArgs> {
   ThingDetailsRoute({
-    required String? thingId,
+    required String thingId,
     required String groupId,
     _i19.ThingFS? thing,
     Set<_i20.DependencyFS>? dependenciesBidirectional,
@@ -430,7 +430,7 @@ class ThingDetailsRouteArgs {
     this.key,
   });
 
-  final String? thingId;
+  final String thingId;
 
   final String groupId;
 

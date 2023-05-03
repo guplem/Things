@@ -5,7 +5,7 @@ import "package:things/theme/theme.dart";
 class SwitchButton extends StatefulWidget {
   final bool selected;
   final Widget child;
-  final Function(bool)? onUpdate;
+  final void Function(bool)? onUpdate;
 
   const SwitchButton({Key? key, required this.selected, required this.child, required this.onUpdate}) : super(key: key);
 

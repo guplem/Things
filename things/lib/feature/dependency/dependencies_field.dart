@@ -11,7 +11,7 @@ import "package:things/flutter_essentials/library.dart";
 class DependenciesField extends StatelessWidget {
   const DependenciesField({required this.originalDependencies, required this.fieldManages, required this.originalThing, required this.onUpdate, Key? key}) : super(key: key);
 
-  final Function(List<DependencyFS> finalSelectedUsers) onUpdate;
+  final void Function(List<DependencyFS> finalSelectedUsers) onUpdate;
   final List<DependencyFS>? originalDependencies;
   final ThingFS? originalThing;
   final DependencyManagement fieldManages;

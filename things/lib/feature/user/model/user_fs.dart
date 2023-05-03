@@ -35,7 +35,7 @@ class UserFS with _$UserFS {
       @Default(3) int materialVersion,
       bool? useLightMode, // If null, it means "system"
       @Default(0xFF009688) /*teal*/ int colorSelected,
-      DateTime? sessionStart, // UTC
+      DateTime? sessionStart, 
       Duration? sessionDuration}) = _UserFS;
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
@@ -114,7 +114,7 @@ class UserFS with _$UserFS {
     _loggedUserDocReference()
         .update({
           "sessionDuration": newSessionDuration,
-          "sessionStart": DateTime.now().toUtc(),
+          "sessionStart": DateTime.now().toIso8601String(),
         })
         .then((_) => Debug.logSuccessUpload("Session duration of logged user updated to '$newSessionDuration'"))
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
@@ -137,9 +137,9 @@ class UserFS with _$UserFS {
 
   static Future<DocumentSnapshot<UserFS>> loggedUserFuture() async => await _loggedUserDocReference().future();
 
-  static Future<List<UserFS>> usersFuture({required List<String> userIDs}) async {
+  static Future<List<UserFS>> usersFuture({required Set<String> userIDs}) async {
     //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE: getStreamThings
-    List<String> sublist = userIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? userIDs.sublist(0, 10) : userIDs;
+    Set<String> sublist = userIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? userIDs.skip(0).take(10).toSet() : userIDs;
     return await _collection.where(FieldPath.documentId, whereIn: sublist).future();
   }
 

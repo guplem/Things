@@ -11,7 +11,7 @@ class UsersSelector extends StatefulWidget {
   const UsersSelector({Key? key, required this.onSave,  this.excludedFromSearch = const [], required this.alreadySelectedUsers}) : super(key: key);
 
   final List<UserFS> alreadySelectedUsers;
-  final Function(List<UserFS> finalSelectedUsers) onSave;
+  final void Function(List<UserFS> finalSelectedUsers) onSave;
   final List<String> excludedFromSearch;
 
   @override

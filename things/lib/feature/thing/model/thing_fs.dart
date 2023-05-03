@@ -30,10 +30,10 @@ class ThingFS with _$ThingFS {
     required String groupId, // Not stored in database, only for use in the front-end
     String? name,
     String? description,
-    DateTime? completionDate, // UTC
-    DateTime? deletionDate, // UTC
+    DateTime? completionDate, 
+    DateTime? deletionDate, 
     @Default(0.5) double priority,
-    DateTime? lastRejection,
+    DateTime? lastRejection, 
     @Default(Duration(minutes: 0)) Duration durationMin,
     @Default(Duration(minutes: 5)) Duration durationMax,
   }) = _ThingFS;
@@ -43,15 +43,15 @@ class ThingFS with _$ThingFS {
   static CollectionReference<ThingFS> _collection({required String groupId}) {
     if (groupId.isEmpty) throw Exception("groupId is empty while trying to access the collection");
     return FirebaseFirestore.instance.collection("groups").doc(groupId).collection("things").withConverter<ThingFS>(
-      fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}),
-      // Because they are not stored as a property in the database, it is the document "name" and collection "name"
-      toFirestore: (dataObj, _) {
-        Map<String, dynamic> json = dataObj.toJson();
-        json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
-        json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
-        return json;
-      },
-    );
+          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}),
+          // Because they are not stored as a property in the database, it is the document "name" and collection "name"
+          toFirestore: (dataObj, _) {
+            Map<String, dynamic> json = dataObj.toJson();
+            json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
+            json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
+            return json;
+          },
+        );
   }
 
   static DocumentReference<ThingFS> _thingDocReference({required String groupId, required String thingId}) => _collection(groupId: groupId).doc(thingId);
@@ -96,60 +96,56 @@ class ThingFS with _$ThingFS {
   /// Marks the thing as deleted, but does not erase it from the database
   static void deleteSoft(BuildContext context, {required ThingFS thing, bool? forceDeleted}) {
     bool isBeingDeleted = forceDeleted ?? thing.deletionDate == null;
-    if (isBeingDeleted && Provider
-        .of<LoggedUserProvider>(context, listen: false)
-        .user
-        .activeThing == thing.id) {
-      UserFS.overrideData(Provider
-          .of<LoggedUserProvider>(context, listen: false)
-          .user
-          .copyWith(activeThing: null), context: context);
+    if (isBeingDeleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
+      UserFS.overrideData(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
     }
-    DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now().toUtc() : null;
+    DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now() : null;
+    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, deletionDate: resultDeletionDate).toJson();
     _thingDocReference(groupId: thing.groupId, thingId: thing.id!)
         .update({
-      "deletionDate": resultDeletionDate,
-    })
+          "deletionDate": thingJson["deletionDate"],
+        })
         .then((_) => Debug.logSuccessUpload("Updated thing to be soft deleted with date '$resultDeletionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
   }
 
-  /// Switched the competition state of the task, unless the [forceCompletedTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
-  static void completed(BuildContext context, {required ThingFS thing, bool? forceCompletedTo}) {
-    bool isBeingCompleted = forceCompletedTo ?? thing.completionDate == null;
-    if (isBeingCompleted && Provider
-        .of<LoggedUserProvider>(context, listen: false)
-        .user
-        .activeThing == thing.id) {
-      UserFS.overrideData(Provider
-          .of<LoggedUserProvider>(context, listen: false)
-          .user
-          .copyWith(activeThing: null), context: context);
+  /// Switched the competition state of the task, unless the [forceCompletedStateTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
+  static void completed(BuildContext context, {required ThingFS thing, bool? forceCompletedStateTo}) {
+    bool isThingCompleted = forceCompletedStateTo ?? thing.completionDate == null;
+    if (isThingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
+      UserFS.overrideData(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
     }
-    DateTime? resultCompletionDate = isBeingCompleted ? DateTime.now().toUtc() : null;
+    DateTime? resultCompletionDate = isThingCompleted ? DateTime.now() : null;
+    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDate: resultCompletionDate).toJson();
     _thingDocReference(groupId: thing.groupId, thingId: thing.id!)
         .update({
-      "completionDate": resultCompletionDate,
-    })
+          "completionDate": thingJson["completionDate"],
+        })
         .then((_) => Debug.logSuccessUpload("Updated thing to be completed with date '$resultCompletionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be completed with date '$resultCompletionDate': $error"));
   }
 
-  static void reject({required ThingFS thing, required BuildContext context}) {
-    // FIXME: The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime), so overrideData has been used instead. See commented code below
-    // TODO the SAME ISSUE might arise in the delete, or in any other "DateTime" field
-    overrideData(thing: thing.copyWith(lastRejection: DateTime.now()), context: context);
+  static void reject({required String groupId, required String thingId, required BuildContext context}) {
+    DateTime rejectionDate = DateTime.now();
+    Map<String, dynamic> thingJson = ThingFS(groupId: groupId, id: thingId, completionDate: rejectionDate).toJson();
+    _thingDocReference(groupId: groupId, thingId: thingId)
+        .update({
+          "lastRejection": thingJson["lastRejection"],
+        })
+        .then((_) => Debug.logSuccessUpload("Updated thing to be rejected for last time with date '$rejectionDate'"))
+        .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
   }
 
-  // static void reject({required String groupId, required String thingId, required BuildContext context}) {
-  //   DateTime rejectionDate = DateTime.now();
-  //   _thingDocReference(groupId: groupId, thingId: thingId)
-  //       .update({
-  //     "lastRejection": rejectionDate,
-  //   })
-  //       .then((_) => Debug.logSuccessUpload("Updated thing to be rejected for last time with date '$rejectionDate'"))
-  //       .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
-  // }
+  static void durationChange({required String thingId, required String groupId, required Duration durationMin, required Duration durationMax}) {
+    Map<String, dynamic> thingJson = ThingFS(groupId: groupId, id: thingId, durationMin: durationMin, durationMax: durationMax).toJson();
+    _thingDocReference(groupId: groupId, thingId: thingId)
+        .update({
+          "durationMin": thingJson["durationMin"],
+          "durationMax": thingJson["durationMax"],
+        })
+        .then((_) => Debug.logSuccessUpload("Updated thing to have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min"))
+        .catchError((error) => Debug.logError("Failed to update thing have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min: $error"));
+  }
 
   //#endregion
 
