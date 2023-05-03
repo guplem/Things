@@ -9,6 +9,7 @@ import "package:things/flutter_essentials/library.dart";
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
 import "package:freezed_annotation/freezed_annotation.dart";
+import "package:uuid/uuid.dart";
 
 // MANDATORY PARTS (rename each line for each model)
 part "thing_fs.freezed.dart";
@@ -25,6 +26,7 @@ class ThingFS with _$ThingFS {
 
   const factory ThingFS({
     String? id,
+    @Default("") String creationId,
     required String groupId, // Not stored in database, only for use in the front-end
     String? name,
     String? description,
@@ -41,15 +43,15 @@ class ThingFS with _$ThingFS {
   static CollectionReference<ThingFS> _collection({required String groupId}) {
     if (groupId.isEmpty) throw Exception("groupId is empty while trying to access the collection");
     return FirebaseFirestore.instance.collection("groups").doc(groupId).collection("things").withConverter<ThingFS>(
-          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}),
-          // Because they are not stored as a property in the database, it is the document "name" and collection "name"
-          toFirestore: (dataObj, _) {
-            Map<String, dynamic> json = dataObj.toJson();
-            json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
-            json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
-            return json;
-          },
-        );
+      fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}),
+      // Because they are not stored as a property in the database, it is the document "name" and collection "name"
+      toFirestore: (dataObj, _) {
+        Map<String, dynamic> json = dataObj.toJson();
+        json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
+        json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
+        return json;
+      },
+    );
   }
 
   static DocumentReference<ThingFS> _thingDocReference({required String groupId, required String thingId}) => _collection(groupId: groupId).doc(thingId);
@@ -58,11 +60,29 @@ class ThingFS with _$ThingFS {
 
   //#region Update
 
+  static Future<ThingFS> create({required ThingFS thing}) async {
+    if (thing.id != null) {
+      Debug.logWarning("The thing already exists: ${thing.toJson()}");
+      return thing;
+    }
+
+    var uuid = const Uuid();
+    String creationId = uuid.v1(); // Generate a v1 (time-based) id
+
+    ThingFS thingWithCreationId = thing.copyWith(creationId: creationId);
+    _collection(groupId: thing.groupId).add(thingWithCreationId);
+    Debug.logSuccessUpload("Thing created (added): ${thing.toJson()}");
+
+    // Get the reference to the created thing
+    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
+    List<ThingFS> createdThingList = await _thingsInGroupQuery(groupId: thing.groupId).where("creationId", isEqualTo: creationId).limit(1).future();
+    return createdThingList.first;
+  }
+
   static void overrideData({required ThingFS thing, required BuildContext context}) {
     if (thing.id == null) {
       // If it is a new thing
-      _collection(groupId: thing.groupId).add(thing);
-      Debug.logSuccessUpload("Thing Added: ${thing.toJson()}");
+      Debug.logError("Thing creation must be handled by the [create] method");
     } else {
       // If it is a new thing
       _collection(groupId: thing.groupId)
@@ -76,14 +96,20 @@ class ThingFS with _$ThingFS {
   /// Marks the thing as deleted, but does not erase it from the database
   static void deleteSoft(BuildContext context, {required ThingFS thing, bool? forceDeleted}) {
     bool isBeingDeleted = forceDeleted ?? thing.deletionDate == null;
-    if (isBeingDeleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-      UserFS.overrideData(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
+    if (isBeingDeleted && Provider
+        .of<LoggedUserProvider>(context, listen: false)
+        .user
+        .activeThing == thing.id) {
+      UserFS.overrideData(Provider
+          .of<LoggedUserProvider>(context, listen: false)
+          .user
+          .copyWith(activeThing: null), context: context);
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now().toUtc() : null;
     _thingDocReference(groupId: thing.groupId, thingId: thing.id!)
         .update({
-          "deletionDate": resultDeletionDate,
-        })
+      "deletionDate": resultDeletionDate,
+    })
         .then((_) => Debug.logSuccessUpload("Updated thing to be soft deleted with date '$resultDeletionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
   }
@@ -91,22 +117,30 @@ class ThingFS with _$ThingFS {
   /// Switched the competition state of the task, unless the [forceCompletedTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
   static void completed(BuildContext context, {required ThingFS thing, bool? forceCompletedTo}) {
     bool isBeingCompleted = forceCompletedTo ?? thing.completionDate == null;
-    if (isBeingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-      UserFS.overrideData(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
+    if (isBeingCompleted && Provider
+        .of<LoggedUserProvider>(context, listen: false)
+        .user
+        .activeThing == thing.id) {
+      UserFS.overrideData(Provider
+          .of<LoggedUserProvider>(context, listen: false)
+          .user
+          .copyWith(activeThing: null), context: context);
     }
     DateTime? resultCompletionDate = isBeingCompleted ? DateTime.now().toUtc() : null;
     _thingDocReference(groupId: thing.groupId, thingId: thing.id!)
         .update({
-          "completionDate": resultCompletionDate,
-        })
+      "completionDate": resultCompletionDate,
+    })
         .then((_) => Debug.logSuccessUpload("Updated thing to be completed with date '$resultCompletionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be completed with date '$resultCompletionDate': $error"));
   }
 
   static void reject({required ThingFS thing, required BuildContext context}) {
-    // TODO: FIXME: The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime), so overrideData has been used instead. See commented code below
+    // FIXME: The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime), so overrideData has been used instead. See commented code below
+    // TODO the SAME ISSUE might arise in the delete, or in any other "DateTime" field
     overrideData(thing: thing.copyWith(lastRejection: DateTime.now()), context: context);
   }
+
   // static void reject({required String groupId, required String thingId, required BuildContext context}) {
   //   DateTime rejectionDate = DateTime.now();
   //   _thingDocReference(groupId: groupId, thingId: thingId)
