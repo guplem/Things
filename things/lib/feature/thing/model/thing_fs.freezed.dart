@@ -21,6 +21,7 @@ ThingFS _$ThingFSFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$ThingFS {
   String? get id => throw _privateConstructorUsedError;
+  String get creationId => throw _privateConstructorUsedError;
   String get groupId =>
       throw _privateConstructorUsedError; // Not stored in database, only for use in the front-end
   String? get name => throw _privateConstructorUsedError;
@@ -44,6 +45,7 @@ abstract class $ThingFSCopyWith<$Res> {
   @useResult
   $Res call(
       {String? id,
+      String creationId,
       String groupId,
       String? name,
       String? description,
@@ -69,6 +71,7 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
   @override
   $Res call({
     Object? id = freezed,
+    Object? creationId = null,
     Object? groupId = null,
     Object? name = freezed,
     Object? description = freezed,
@@ -84,6 +87,10 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
               as String?,
+      creationId: null == creationId
+          ? _value.creationId
+          : creationId // ignore: cast_nullable_to_non_nullable
+              as String,
       groupId: null == groupId
           ? _value.groupId
           : groupId // ignore: cast_nullable_to_non_nullable
@@ -133,6 +140,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
   @useResult
   $Res call(
       {String? id,
+      String creationId,
       String groupId,
       String? name,
       String? description,
@@ -155,6 +163,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
   @override
   $Res call({
     Object? id = freezed,
+    Object? creationId = null,
     Object? groupId = null,
     Object? name = freezed,
     Object? description = freezed,
@@ -170,6 +179,10 @@ class __$$_ThingFSCopyWithImpl<$Res>
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
               as String?,
+      creationId: null == creationId
+          ? _value.creationId
+          : creationId // ignore: cast_nullable_to_non_nullable
+              as String,
       groupId: null == groupId
           ? _value.groupId
           : groupId // ignore: cast_nullable_to_non_nullable
@@ -215,6 +228,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
 class _$_ThingFS implements _ThingFS {
   const _$_ThingFS(
       {this.id,
+      this.creationId = "",
       required this.groupId,
       this.name,
       this.description,
@@ -230,6 +244,9 @@ class _$_ThingFS implements _ThingFS {
 
   @override
   final String? id;
+  @override
+  @JsonKey()
+  final String creationId;
   @override
   final String groupId;
 // Not stored in database, only for use in the front-end
@@ -257,7 +274,7 @@ class _$_ThingFS implements _ThingFS {
 
   @override
   String toString() {
-    return 'ThingFS(id: $id, groupId: $groupId, name: $name, description: $description, completionDate: $completionDate, deletionDate: $deletionDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax)';
+    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDate: $completionDate, deletionDate: $deletionDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax)';
   }
 
   @override
@@ -266,6 +283,8 @@ class _$_ThingFS implements _ThingFS {
         (other.runtimeType == runtimeType &&
             other is _$_ThingFS &&
             (identical(other.id, id) || other.id == id) &&
+            (identical(other.creationId, creationId) ||
+                other.creationId == creationId) &&
             (identical(other.groupId, groupId) || other.groupId == groupId) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.description, description) ||
@@ -289,6 +308,7 @@ class _$_ThingFS implements _ThingFS {
   int get hashCode => Object.hash(
       runtimeType,
       id,
+      creationId,
       groupId,
       name,
       description,
@@ -316,6 +336,7 @@ class _$_ThingFS implements _ThingFS {
 abstract class _ThingFS implements ThingFS {
   const factory _ThingFS(
       {final String? id,
+      final String creationId,
       required final String groupId,
       final String? name,
       final String? description,
@@ -330,6 +351,8 @@ abstract class _ThingFS implements ThingFS {
 
   @override
   String? get id;
+  @override
+  String get creationId;
   @override
   String get groupId;
   @override // Not stored in database, only for use in the front-end

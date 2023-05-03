@@ -4,7 +4,6 @@ import "package:flutter/widgets.dart";
 import "package:provider/provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/internet_connectivity_provider.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 

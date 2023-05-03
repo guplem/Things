@@ -16,11 +16,9 @@ class ThingDetailsScreen extends StatefulWidget {
   const ThingDetailsScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.dependenciesBidirectional, Key? key}) : super(key: key);
 
   final String groupId;
-  final String? thingId;
+  final String thingId;
   final ThingFS? thing;
   final Set<DependencyFS>? dependenciesBidirectional;
-
-  bool get isThingCreation => thingId == null;
 
   @override
   State<ThingDetailsScreen> createState() => _ThingDetailsScreenState();
@@ -50,7 +48,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => widget.isThingCreation ? ThingFS(groupId: widget.groupId) : ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
+      loadFunction: () => ThingFS.thingFuture(thingId: widget.thingId, groupId: widget.groupId),
       onceLoaded: (thingLoaded) {
         setState(() {
           thing = thingLoaded!;
@@ -78,11 +76,11 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return ScaffoldCustom(
-      pageTitle: getTitle(widget.isThingCreation),
+      pageTitle: "${localizedText(context).thing(1)} ${localizedText(context).details}",
       appBar: AppBar(
-        title: Text(getTitle(widget.isThingCreation)),
+        title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
         actions: [
-          if (thing != null && !widget.isThingCreation && Provider.of<LoggedUserProvider>(context).user.activeThing != thing!.id)
+          if (thing != null && Provider.of<LoggedUserProvider>(context).user.activeThing != thing!.id)
             IconButton(
               icon: const Icon(Icons.delete_rounded),
               onPressed: () {
@@ -146,10 +144,10 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     );
   }
 
-  Future<ThingFS?> _saveThing() async {
+  Future<void> _saveThing() async {
     if (!canThingBeSaved()) {
       Debug.logWarning("Thing data is invalid, can not be saved.");
-      return null;
+      return;
     }
     setState(() {
       saving = true;
@@ -162,11 +160,11 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       durationMin: durationMin!,
       durationMax: durationMax!,
     );
-    ThingFS? savedThing = await ThingFS.overrideData(thing: newThing, context: context);
+    ThingFS.overrideData(thing: newThing, context: context);
 
-    if (savedThing.id != null) {
-      localUpdateOfThingIdInDependenciesAfterThingCreation(savedThing.id!);
-    }
+    // TODO: Check if this is necessary, probably not since the thing creation has been moved elsewhere:
+    localUpdateOfThingIdInDependenciesAfterThingCreation(widget.thingId);
+
     List<DependencyFS> allDependencies = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
 
     // ignore_for_file: use_build_context_synchronously
@@ -185,8 +183,6 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     });
 
     if (context.mounted) context.router.pop();
-
-    return savedThing;
   }
 
   String getTitle(bool isThingCreation) {
@@ -200,6 +196,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
 
   /// If the dependencies have been created for a new thing, they will have an empty string (or null) as the ID of the new thing.
   /// After creating the thing, this dependencies should be updated to include the actual real ID of the thing (before saving them to the database).
+  /// This is now probably unnecessary since the thing creation is done elsewhere, not in the thing details screen
   void localUpdateOfThingIdInDependenciesAfterThingCreation(String savedThingId) {
     List<DependencyFS> missingThingId = [];
     List<DependencyFS> updatedWithThingId = [];

@@ -6,7 +6,6 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/theme/theme.dart";
 
 /// A screen to test stuff. Should be protected by the guard/middleware DebugGuard so it is not accessible in production.
 @RoutePage()

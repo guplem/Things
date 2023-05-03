@@ -1,10 +1,7 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
-import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/internet_connectivity_provider.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
