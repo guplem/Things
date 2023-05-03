@@ -94,7 +94,7 @@ abstract class $AppRouter extends _i14.RootStackRouter {
       final args = routeData.argsAs<RejectionRouteArgs>(
           orElse: () => RejectionRouteArgs(
                 thingId: pathParams.optString('id'),
-                groupId: pathParams.getString('group'),
+                groupId: pathParams.getString('groupId'),
               ));
       return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -342,7 +342,7 @@ class RejectionRoute extends _i14.PageRouteInfo<RejectionRouteArgs> {
           ),
           rawPathParams: {
             'id': thingId,
-            'group': groupId,
+            'groupId': groupId,
           },
           initialChildren: children,
         );

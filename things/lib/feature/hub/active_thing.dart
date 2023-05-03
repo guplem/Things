@@ -21,11 +21,11 @@ class ActiveThing extends StatelessWidget {
       child: StreamBuilder<DocumentSnapshot<ThingFS>>(
           stream: ThingFS.activeThingOfUserStream(user: Provider.of<LoggedUserProvider>(context).user),
           builder: (context, thingSnapshot) {
-            ThingFS? thingsFS = thingSnapshot.data?.data();
+            ThingFS? thing = thingSnapshot.data?.data();
             return CustomCard(
               elevation: 0,
               color: ThemeCustom.colorScheme(context).primaryContainer,
-              onTap: thingsFS != null ? () => context.router.push(ThingDetailsRoute(thing: thingsFS, thingId: thingsFS.id!, groupId: thingsFS.groupId)) : null,
+              onTap: thing != null ? () => context.router.push(ThingDetailsRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
               child: Builder(builder: (context) {
                 if (thingSnapshot.hasError) {
                   return Center(
@@ -38,7 +38,7 @@ class ActiveThing extends StatelessWidget {
                           style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
                 }
 
-                if (thingsFS == null) {
+                if (thing == null) {
                   // The user does not have an active thing right now
                   return noActiveThing(context);
                 }
@@ -47,14 +47,14 @@ class ActiveThing extends StatelessWidget {
                 return Column(
                   children: [
                     Center(
-                      child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thingsFS.name ?? ""}"),
+                      child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thing.name ?? ""}"),
                     ),
                     const Gap.vertical(),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         FilledButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
-                        TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thingsFS, thingId: thingsFS.id, groupId: thingsFS.groupId)), child: Text(localizedText(context).reject))
+                        TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thing, thingId: thing.id, groupId: thing.groupId)), child: Text(localizedText(context).reject))
                       ],
                     )
                   ],

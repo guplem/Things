@@ -25,7 +25,7 @@ class AppRouter extends $AppRouter {
           path: "/thing/:groupId/:thingId",
           guards: [AuthGuard(), AccessGuard()],
           children: [
-            AutoRoute(page: RejectionRoute.page, path: "rejection", guards: [AuthGuard(), AccessGuard()]),
+            AutoRoute(page: RejectionRoute.page, path: "rejection"),
           ],
         ),
         AutoRoute(page: SettingsRoute.page, path: "/settings", guards: [AuthGuard()]),
