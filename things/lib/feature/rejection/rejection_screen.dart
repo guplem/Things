@@ -25,7 +25,7 @@ class RejectionScreen extends StatefulWidget {
   final String? thingId;
   final String groupId;
 
-  const RejectionScreen({@PathParam("id") required this.thingId, @PathParam("group") required this.groupId, this.thing, Key? key}) : super(key: key);
+  const RejectionScreen({@PathParam("id") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, Key? key}) : super(key: key);
 
   @override
   State<RejectionScreen> createState() => _RejectionScreenState();
