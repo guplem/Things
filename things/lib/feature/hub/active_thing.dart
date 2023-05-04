@@ -77,7 +77,7 @@ class ActiveThing extends StatelessWidget {
           child: FilledButton(
             onPressed: () async {
               ThingFS selectedThing = (await RFPS.getSortedThings()).first;
-              if (context.mounted) UserFS.updateActiveThing(context: context, newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
+              UserFS.updateActiveThing(context: context, newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
             },
             child: Text(localizedText(context).getARandom(localizedText(context).thing(1))),
           ),

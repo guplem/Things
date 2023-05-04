@@ -182,7 +182,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       Debug.logDev("_saveThing end");
     });
 
-    if (context.mounted) context.router.pop();
+    context.router.pop();
   }
 
   String getTitle(bool isThingCreation) {

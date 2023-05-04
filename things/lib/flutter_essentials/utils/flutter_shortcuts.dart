@@ -5,45 +5,7 @@ import "package:things/theme/theme.dart";
 
 class FlutterShortcuts {
 
-  // static pushPage(BuildContext context, Widget pageToOpen, {bool fadeAnimation = false}) async {
-  //   if (!fadeAnimation) {
-  //     await Navigator.of(context).push(MaterialPageRoute(builder: (_) {
-  //       return pageToOpen;
-  //     }));
-  //   } else {
-  //     Navigator.push(
-  //       context,
-  //       PageRouteBuilder(
-  //         pageBuilder: (_, animation, __) => FadeTransition(
-  //           opacity: animation,
-  //           child: pageToOpen,
-  //         ),
-  //       ),
-  //     );
-  //   }
-  // }
-
-  /// This will push the page, but won't change the route, neither change the browser
-  // static pushAndRemoveAllPrevious(BuildContext context, Widget pageToOpen) {
-  //   Navigator.pushAndRemoveUntil(
-  //     context,
-  //     MaterialPageRoute(builder: (context) => pageToOpen),
-  //         (Route<dynamic> route) => false,
-  //   );
-  // }
-
-  // static void pop(BuildContext context, {int times = 1}) {
-  //   for (var i = 0; i < times; i++) {
-  //     Navigator.pop(
-  //       context,
-  //           (Route<dynamic> route) => false,
-  //     );
-  //   }
-  // }
-
   static Future showInBottomSheet({required BuildContext context, required Widget child, bool isScrollControlled = true}) async {
-    if (!context.mounted) return;
-
     return await showModalBottomSheet(
       context: context,
       isScrollControlled: isScrollControlled,
@@ -80,7 +42,6 @@ class FlutterShortcuts {
 
   // https://stackoverflow.com/a/45948243/7927429
   static void showSnackBar(BuildContext context, {required String text, Map<String, VoidCallback?>? action, Duration duration = const Duration(milliseconds: 4000), bool isError = false}) {
-    if (!context.mounted) return;
     final scaffold = ScaffoldMessenger.of(context);
     /*return*/ scaffold.showSnackBar(
       SnackBar(
@@ -113,7 +74,7 @@ class FlutterShortcuts {
               return TextButton(
                 child: Text(e.key),
                 onPressed: () {
-                  Navigator.of(context).pop();
+                  context.router.pop();
                   if (e.value != null) {
                     e.value!();
                   }
@@ -126,16 +87,6 @@ class FlutterShortcuts {
       },
     );
   }
-
-  /// Awaits for the given function to be completed before continuing only if the condition is true
-  // static Future awaitIf(bool condition, dynamic Function() function) async {
-  //   if (condition) {
-  //     return await function();
-  //   }
-  //   else {
-  //     return function();
-  //   }
-  // }
 
   /// This will load the resource with the given loadFunction and then call the afterLoad with the result.
   static Future<T?> ensureResourceLoaded<T>({required T? resourceOriginal, required Function loadFunction, Function(T?)? onceLoaded}) async {

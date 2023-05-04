@@ -33,44 +33,30 @@ class RejectionScreen extends StatefulWidget {
 
 class _RejectionScreenState extends State<RejectionScreen> {
   ThingFS? thing;
-  bool authorized = true;
 
   @override
   void initState() {
     super.initState();
 
     GroupFS.groupsOfUserFuture().then((groups) {
-      if (!groups.map((e) => e.id).contains(widget.groupId)) {
-        // User does not have access
-        setState(() => authorized = false);
-      } else {
-        // Load the thing
-        FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
-          resourceOriginal: widget.thing,
-          loadFunction: () => ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
-          onceLoaded: (thingLoaded) {
-            setState(() {
-              thing = thingLoaded!;
-              Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
-            });
-          },
-        );
-      }
+      FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
+        resourceOriginal: widget.thing,
+        loadFunction: () => ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
+        onceLoaded: (thingLoaded) {
+          setState(() {
+            thing = thingLoaded!;
+            Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
+          });
+        },
+      );
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!authorized) {
-      return Center(child: Text(localizedText(context).unauthorized));
-    }
-
     return ScaffoldCustom(
       pageTitle: localizedText(context).reject,
-      appBar: AppBar(
-        title: Text(localizedText(context).reject),
-        // Column(children: const [TitleOfCard(title: "Reject a Thing"), DescriptionText("Pick a reason to reject this Thing")]),
-      ),
+      appBar: AppBar(title: Text(localizedText(context).reject)),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Column(
@@ -81,54 +67,55 @@ class _RejectionScreenState extends State<RejectionScreen> {
             Column(children: [
               const Gap.horizontal(),
               RejectionReasonCard(
-                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.location),
-                  explanation: "Set a location for this Thing",
-                  title: "Wrong location",
+                  onButtonPressed: thing == null ? null : () => updateThing(Reason.location, thing!),
+                  explanation: "Set a location for this Thing", // Localize
+                  title: "Wrong location", // Localize
                   image: Image.asset("assets/images/location.png")),
               RejectionReasonCard(
-                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.collaborator),
-                  explanation: "Add a member to this Thing's group",
-                  title: "Somebody else is required",
+                  onButtonPressed: thing == null ? null : () => updateThing(Reason.collaborator, thing!),
+                  explanation: "Add a member to this Thing's group", // Localize
+                  title: "Somebody else is required", // Localize
                   image: Image.asset("assets/images/friends.png")),
               RejectionReasonCard(
-                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.dependency),
-                  explanation: "Add a requirement for this Thing",
-                  title: "Another Thing must be completed before",
+                  onButtonPressed: thing == null ? null : () => updateThing(Reason.dependency, thing!),
+                  explanation: "Add a requirement for this Thing", // Localize
+                  title: "Another Thing must be completed before", // Localize
                   image: Image.asset("assets/images/list.png")),
               const Gap.horizontal(),
             ]),
-            const TitleSection("Time", padded: true),
+            const TitleSection("Time", padded: true), // Localize
             Column(children: [
               const Gap.horizontal(),
               RejectionReasonCard(
-                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.lackOfTime),
-                  explanation: "Select the available time that you have right now and set a minimum free time requirement for this Thing above it",
-                  title: "Not enough time",
+                  onButtonPressed: thing == null ? null : () => updateThing(Reason.lackOfTime, thing!),
+                  explanation: "Select the available time that you have right now and set a minimum free time requirement for this Thing above it", // Localize
+                  title: "Not enough time", // Localize
                   image: Image.asset("assets/images/hourglass.png")),
               RejectionReasonCard(
-                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.schedule),
-                  explanation: "Set a schedule for this Thing (start date, repetitions, etc.)",
-                  title: "Can't be done right now",
+                  onButtonPressed: thing == null ? null : () => updateThing(Reason.schedule, thing!),
+                  explanation: "Set a schedule for this Thing (start date, repetitions, etc.)", // Localize
+                  title: "Can't be done right now", // Localize
                   image: Image.asset("assets/images/schedule.png")),
               const Gap.horizontal(),
             ]),
-            const TitleSection("Thing Properties", padded: true),
+            const TitleSection("Thing Properties", padded: true), // Localize
             Column(children: [
               const Gap.horizontal(),
               RejectionReasonCard(
-                  onButtonPressed: thing == null ? null : () => rejectWithReason(Reason.priority),
-                  explanation: "Set the priority level for this Thing",
-                  title: "Not a priority",
+                  onButtonPressed: thing == null ? null : () => updateThing(Reason.priority, thing!),
+                  explanation: "Set the priority level for this Thing", // Localize
+                  title: "Not a priority", // Localize
                   image: Image.asset("assets/images/bring.png")),
               RejectionReasonCard(
                   onButtonPressed: thing == null
                       ? null
                       : () => FlutterShortcuts.showSimpleAlertDialog(context, "Has this task been already completed or do you want to delete it?", actions: {
-                            "Delete": () => rejectWithReason(Reason.delete),
-                            "Mask as completed": () => rejectWithReason(Reason.completed),
+                            // Localize
+                            "Delete": () => updateThing(Reason.delete, thing!), // Localize
+                            "Mask as completed": () => updateThing(Reason.completed, thing!), // Localize
                           }),
-                  explanation: "Mark this things as completed or delete it",
-                  title: "This Thing is no longer required",
+                  explanation: "Mark this things as completed or delete it", // Localize
+                  title: "This Thing is no longer required", // Localize
                   image: Image.asset("assets/images/delete.png")),
               const Gap.horizontal(),
             ]),
@@ -139,8 +126,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
               alignment: Alignment.center,
               //padding: CustomTheme.spaceHorizontal,
               child: TextButton(
-                onPressed: thing == null ? null : () => rejectWithReason(Reason.other),
-                child: const Text("Other"),
+                onPressed: thing == null ? null : () => updateThing(Reason.other, thing!),
+                child: const Text("Other"), // Localize
               ),
             ),
             const SizedBox(
@@ -152,17 +139,23 @@ class _RejectionScreenState extends State<RejectionScreen> {
     );
   }
 
-  Future<void> rejectWithReason(Reason reason) async {
-    if (thing == null) {
-      Debug.logError("Null thing can not be rejected. Probably the thing is still loading, but triggering this method should not be possible if so.");
-      return;
-    }
-    ThingFS thingRejection = thing!;
+// ----------------------------------- //
+// -------------- LOGIC -------------- //
+// ----------------------------------- //
+
+  /// Handles the rejection logic depending on the reason
+  Future<void> updateThing(Reason reason, ThingFS thingRejection) async {
+    Debug.log("Initiating rejection of thing with reason: $reason");
+
+    // First, update the properties of the thing
     switch (reason) {
+      /// LOCATION
       case Reason.location:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
+        rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
+
+      /// COLLABORATOR
       case Reason.collaborator:
         showDialog(
             context: context,
@@ -177,16 +170,18 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       return UsersSelector(
                         excludedFromSearch: [Provider.of<LoggedUserProvider>(context, listen: false).user.id ?? ""],
                         alreadySelectedUsers: snapshotUsers.data ?? [],
-                        onSave: (finalSelectedUsers) {
+                        onSave: (finalSelectedUsers) async {
                           GroupFS.updateMembers(groupId: thingRejection.groupId, newMembers: finalSelectedUsers.map((e) => e.id!));
-                          context.router.pop();
-                          reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
+                          await context.router.pop(); // Pop the dialog
+                          rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
                         },
                       );
                     }),
               );
             });
         break;
+
+      /// DEPENDENCY
       case Reason.dependency:
         showDialog(
             context: context,
@@ -213,7 +208,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             return ThingsSelector(
                               excludedFromSearch: [thingRejection.id!],
                               alreadySelectedThings: snapshotThings.data ?? [],
-                              onSave: (finalSelectedThings) {
+                              onSave: (finalSelectedThings) async {
                                 // GroupFS.updateMembers(groupId: widget.thingRejection.groupId, newMembers: finalSelectedUsers);
                                 List<DependencyFS> finalSelectedDependencies = finalSelectedThings.map((e) {
                                   return DependencyFS(
@@ -225,8 +220,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                 }).toList();
                                 DependencyFS.deleteMany(dependencies: requiredDependencies, context: context);
                                 DependencyFS.overrideMany(dependencies: finalSelectedDependencies, context: context);
-                                context.router.pop();
-                                reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
+                                await context.router.pop(); // Pop the dialog
+                                rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
                               },
                             );
                           });
@@ -234,6 +229,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
               );
             });
         break;
+
+      /// LACK OF TIME
       case Reason.lackOfTime:
         Duration userOriginalSessionRemainingTime = UserFS.getRemainingSessionTime(user: Provider.of<LoggedUserProvider>(context, listen: false).user);
         showDialog(
@@ -245,7 +242,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
                   initialMinDuration: null,
                   initialMaxDuration:
                       userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationPicker.maxDurations[DurationPicker.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
-                  // onCancel: () => context.router.pop(),
                   onSave: (newMin, newMax) async {
                     int thingDuration = 0; // convulated to DurationPicker.maxDuration[thingDuration] and DurationPicker.minDuration[thingDuration]
                     for (int i = 0; i < DurationPicker.maxDurations.length; i++) {
@@ -263,16 +259,21 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]),
                       durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration]),
                     );
-                    reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
+                    await context.router.pop(); // Pop the dialog
+                    rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
                   },
                 ),
               );
             });
         break;
+
+      /// SCHEDULE
       case Reason.schedule:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
+        rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
+
+      /// PRIORITY
       case Reason.priority:
         showDialog(
             context: context,
@@ -282,47 +283,54 @@ class _RejectionScreenState extends State<RejectionScreen> {
                   initialValue: thingRejection.priority,
                   onSave: (value) async {
                     ThingFS.overrideData(thing: thingRejection.copyWith(priority: value), context: context);
-                    reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
-                    if (mounted) context.router.pop();
+                    await context.router.pop(); // Pop the dialog
+                    rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
                   },
                 ),
               );
             });
         break;
+
+      /// DELETE
       case Reason.delete:
         FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${thingRejection.name}"?', actions: {
           "Cancel": null,
-          "Ok": () {
-            ThingFS.deleteSoft(context, thing: thingRejection, forceDeleted: true);
-            reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
-          }
+          "Ok": () => ThingFS.deleteSoft(context, thing: thingRejection, forceDeleted: true),
         });
+        rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
+
+      /// COMPLETED
       case Reason.completed:
         ThingFS.completed(context, thing: thingRejection, forceCompletedStateTo: true);
-        reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
+        rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
+
+      /// OTHER
       case Reason.other:
         // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-        reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
+        rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
+
+      /// Unknown
       default:
         Debug.logError("Unknown reason to reject a Thing: $reason");
-        reject(reason, thingId: thingRejection.id!, groupId: thingRejection.groupId);
         break;
     }
   }
+}
 
-  void reject(Reason reason, {required String groupId, required String thingId}) {
-    // TODO: Save data about the rejection in the database to be able to do some statistics
+void rejectThing({required String groupId, required String thingId, required Reason reason, required BuildContext context}) {
+  Debug.log("Thing rejection started (after thing properties alteration)");
 
-    if (reason != Reason.delete) {
-      // If not, the thing will be saved after deleting it. The "update" method didn't work out of the box with the "lastRejection" parameter (as DateTime)
-      ThingFS.reject(groupId: groupId, thingId: thingId, context: context);
-    }
-    if (Provider.of<LoggedUserProvider>(context).user.activeThing == thingId) {
-      UserFS.updateActiveThing(newThing: null, context: context, removeActiveThingIfEqualsGivenThing: false);
-    }
-    if (mounted) context.router.pop();
+  if (reason != Reason.delete) {
+    ThingFS.reject(groupId: groupId, thingId: thingId, context: context);
   }
+  if (Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thingId) {
+    UserFS.updateActiveThing(newThing: null, context: context, removeActiveThingIfEqualsGivenThing: false);
+  }
+
+  Debug.log("Thing rejection finished. Now popping page.");
+
+  context.router.pop(); // Pop the page
 }
