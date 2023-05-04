@@ -89,7 +89,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
               content: Text(localizedText(context).saveChangesExitWarning),
               actions: [
                 TextButton(
-                  onPressed: () => context.router.pop(true),
+                  onPressed: () => context.router.pop(),
                   child: Text(localizedText(context).exitWithoutSaving),
                 ),
                 FilledButton(
@@ -97,7 +97,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
                       ? null
                       : () {
                           _saveThing();
-                          context.router.pop(true);
+                          context.router.pop();
                         },
                   child: Text(localizedText(context).save),
                 ),
@@ -115,11 +115,33 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
           actions: [
             if (savedThing != null && Provider.of<LoggedUserProvider>(context).user.activeThing != savedThing!.id)
               IconButton(
+                tooltip: localizedText(context).delete,
                 icon: const Icon(Icons.delete_rounded),
-                onPressed: () {
-                  ThingFS.deleteSoft(context, thing: savedThing!, forceDeleted: true);
-                  context.router.pop();
-                },
+                onPressed: savedThing == null
+                    ? null
+                    : () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: Text(localizedText(context).warning),
+                            content: Text(localizedText(context).deleteWarning(savedThing?.name ?? savedThing?.description ?? localizedText(context).thing(1))),
+                            actions: [
+                              TextButton(
+                                onPressed: () => context.router.pop(),
+                                child: Text(localizedText(context).cancel),
+                              ),
+                              FilledButton(
+                                onPressed: () {
+                                  ThingFS.deleteSoft(context, thing: savedThing!, forceDeleted: true);
+                                  context.router.pop(); // Pop dialog
+                                  context.router.pop(); // Pop page
+                                },
+                                child: Text(localizedText(context).delete),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
               ),
           ],
         ),
@@ -181,7 +203,6 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     );
   }
 
-  
   /// Saves the thing with the modifications to the database
   Future<void> _saveThing() async {
     if (!thingCanBeSaved) {

@@ -93,5 +93,8 @@
   "logoutSuccessful": "Logout successful",
   "saveChanges": "Save changes",
   "saveChangesExitWarning": "You have unsaved changes. Are you sure you want to leave?",
-  "exitWithoutSaving": "Exit without saving"
+  "exitWithoutSaving": "Exit without saving",
+  "deleteWarning": "Are you sure you want to delete {name}?",
+  "warning": "Warning",
+  "error": "Error"
 }
