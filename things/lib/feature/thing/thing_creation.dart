@@ -40,6 +40,12 @@ class _ThingCreationState extends State<ThingCreation> {
   bool creating = false;
 
   @override
+  void initState() {
+    super.initState();
+    _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
+  }
+
+  @override
   Widget build(BuildContext context) {
     String? group = Provider.of<LoggedUserProvider>(context, listen: true).user.selectedGroup;
     bool missingGroup = group == null;
@@ -61,7 +67,7 @@ class _ThingCreationState extends State<ThingCreation> {
             TextButton(onPressed: creating ? null : () => widget.onCancel(), child: Text(localizedText(context).cancel)),
             const Gap.horizontal(),
             FilledButton(
-              onPressed: (missingGroup || creating)
+              onPressed: (missingGroup || creating || _nameController.text.trim().isNullOrEmpty)
                   ? null
                   : () {
                       setState(() => creating = true);
