@@ -120,7 +120,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
               ),
           ],
         ),
-        floatingActionButton: Visibility(
+        floatingActionButton: FloatingButtonVisibility(
           visible: canThingBeSaved() && thingHasBeenModified(),
           child: FloatingActionButton.extended(
             enableFeedback: !saving,

@@ -26,3 +26,4 @@ export "package:things/flutter_essentials/widgets/cards/area_card.dart";
 export "package:things/flutter_essentials/widgets/buttons/icon_button_filled.dart";
 export "package:things/flutter_essentials/widgets/buttons/icon_button_filled_tonal.dart";
 export "package:things/flutter_essentials/widgets/buttons/switch_button.dart";
+export "package:things/flutter_essentials/widgets/floating_button_visibility.dart";
