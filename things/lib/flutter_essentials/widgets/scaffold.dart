@@ -115,14 +115,10 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
               // https://github.com/Milad-Akarie/auto_route_library#autoleadingbutton-backbutton
               // https://stackoverflow.com/a/72134444/7927429
               appBar: (kIsWeb && !kDebugMode && !widget.showAppBarInWeb) ? null : widget.appBar,
-              floatingActionButton: AnimatedSlide(
+              floatingActionButton: FloatingButtonVisibility(
                 duration: floatingActionButtonAnimationDuration,
-                offset: _showFloatingActionButton ? Offset.zero : const Offset(0, 2),
-                child: AnimatedOpacity(
-                  duration: floatingActionButtonAnimationDuration,
-                  opacity: _showFloatingActionButton ? 1 : 0,
-                  child: widget.floatingActionButton,
-                ),
+                visible: _showFloatingActionButton,
+                child: widget.floatingActionButton,
               ),
               body: NotificationListener<UserScrollNotification>(
                   onNotification: (UserScrollNotification notification) {
