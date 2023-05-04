@@ -90,5 +90,8 @@
   "loginSuccessful": "Login successful",
   "pageNotFound": "Uh oh! This page seems to have vanished into thin air. Maybe it was abducted by aliens or maybe it just got lost on its way back from lunch. Either way, it’s not here right now. (404 error)",
   "goBackHome": "Go back home",
-  "logoutSuccessful": "Logout successful"
+  "logoutSuccessful": "Logout successful",
+  "saveChanges": "Save changes",
+  "saveChangesExitWarning": "You have unsaved changes. Are you sure you want to leave?",
+  "exitWithoutSaving": "Exit without saving"
 }

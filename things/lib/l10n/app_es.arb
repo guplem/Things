@@ -90,5 +90,8 @@
   "loginSuccessful": "Inicio de sesión con exitoso",
   "pageNotFound": "¡Oh oh! Esta página parece haberse desvanecido en el aire. Puede que haya sido abducida por extraterrestres o puede que se haya perdido en el camino de vuelta del almuerzo. En cualquier caso, ahora no está aquí. (error 404)",
   "goBackHome": "Volver al inicio",
-  "logoutSuccessful": "Sessión cerrada con éxito"
+  "logoutSuccessful": "Sessión cerrada con éxito",
+  "saveChanges": "Guardar cambios",
+  "saveChangesExitWarning": "Hay cambios sin guardar. ¿Desea guardarlos antes de salir?",
+  "exitWithoutSaving": "Salir sin guardar"
 }

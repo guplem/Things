@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "package:things/feature/dependency/dependencies_field.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -61,16 +62,15 @@ class _SandboxScreenState extends State<SandboxScreen> {
       body: Column(
         children: [
           DependenciesField(
-            originalDependencies: const [
+            dependencies: const [
               DependencyFS(
-                dependentId: "CQ7hfDnveKavYpaZ4yo3",
-                dependentGroupId: "Rv4c950ej1T8hJGZLN2Z",
-                requiredId: "PyYL2ssMAfNtI4TC5zFD",
-                requiredGroupId: "Rv4c950ej1T8hJGZLN2Z",
+                dependent: ThingReference(thingId: "CQ7hfDnveKavYpaZ4yo3", groupId: "Rv4c950ej1T8hJGZLN2Z"),
+                required: ThingReference(thingId: "PyYL2ssMAfNtI4TC5zFD", groupId: "Rv4c950ej1T8hJGZLN2Z"),
               )
             ],
             fieldManages: DependencyManagement.required,
-            originalThing: const ThingFS(groupId: "Rv4c950ej1T8hJGZLN2Z", id: "CQ7hfDnveKavYpaZ4yo3"),
+            thingId: "CQ7hfDnveKavYpaZ4yo3",
+            groupId: "Rv4c950ej1T8hJGZLN2Z",
             onUpdate: (dependencies) {},
           ),
           const Card(

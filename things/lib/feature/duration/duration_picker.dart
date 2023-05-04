@@ -35,8 +35,6 @@ class _DurationPickerState extends State<DurationPicker> {
       Duration minDur = widget.initialValueMin!;
       Duration maxDur = widget.initialValueMax!;
 
-      Debug.logDev("Initial values of the duration = $minDur - $maxDur");
-
       double avgInitialDur = (minDur.inMinutes + maxDur.inMinutes) / 2.0;
 
       if (DurationPicker.minDurations[0] <= avgInitialDur && avgInitialDur <= DurationPicker.maxDurations[0]) {
@@ -83,8 +81,6 @@ class _DurationPickerState extends State<DurationPicker> {
 
               Duration minDuration = Duration(minutes: DurationPicker.minDurations[durationsOption]);
               Duration maxDuration = Duration(minutes: DurationPicker.maxDurations[durationsOption]);
-              
-              Debug.logDev("Updating the duration to $minDuration - $maxDuration");
 
               setState(() {
                 durationOptionSelected = newSelection.first;

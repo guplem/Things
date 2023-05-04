@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:provider/provider.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
 import "package:things/feature/user/logged_user_provider.dart";
@@ -10,7 +11,7 @@ import "package:things/flutter_essentials/library.dart";
 class ThingsSelector extends StatefulWidget {
   const ThingsSelector({Key? key, required this.onSave, this.excludedFromSearch = const [], required this.alreadySelectedThings}) : super(key: key);
 
-  final List<ThingFS> alreadySelectedThings;
+  final List<ThingReference> alreadySelectedThings;
   final void Function(List<ThingFS> finalSelectedThings) onSave;
   final List<String> excludedFromSearch;
 
@@ -22,14 +23,21 @@ class _ThingsSelectorState extends State<ThingsSelector> {
   final TextEditingController searchThingsController = TextEditingController();
   Set<ThingFS> resultOfSearch = {};
 
-  List<ThingFS> initialSelectedThings = [];
-  List<ThingFS> finalSelectedThings = [];
+  List<ThingFS>? initialSelectedThings;
+  List<ThingFS>? finalSelectedThings;
 
   @override
   void initState() {
-    // widget.excludedFromSearch ??= [];
-    initialSelectedThings = widget.alreadySelectedThings;
-    finalSelectedThings = widget.alreadySelectedThings;
+    FlutterShortcuts.ensureResourceLoaded<List<ThingFS>>(
+        resourceOriginal: null,
+        loadFunction: () => ThingFS.thingsFuture(thingReferences: widget.alreadySelectedThings),
+        onceLoaded: (List<ThingFS>? things) {
+          setState(() {
+            initialSelectedThings = things ?? [];
+            finalSelectedThings = things ?? [];
+          });
+        });
+
     super.initState();
   }
 
@@ -47,23 +55,27 @@ class _ThingsSelectorState extends State<ThingsSelector> {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const TitleOfCard(title: "What things must be completed before this one?"), //TODO: Use a widget property for the title instead, same widget can be used to select the tasks that are blocked by this one and many other features
+          const TitleOfCard(title: "Select things"), // Localize
           const Gap.verticalNewSection(),
-          ...initialSelectedThings.map((thing) => ThingInList(
-            thing: thing,
-            isMissing: finalSelectedThings.contains(thing),
-            onButtonPressed: () => setState(() => finalSelectedThings.contains(thing) ? finalSelectedThings.remove(thing) : finalSelectedThings.add(thing)),
-          )),
-          ...finalSelectedThings.where((element) => !initialSelectedThings.contains(element) && !resultOfSearch.contains(element)).map((thing) => ThingInList(
-            thing: thing,
-            isMissing: finalSelectedThings.contains(thing),
-            onButtonPressed: () => setState(() => finalSelectedThings.contains(thing) ? finalSelectedThings.remove(thing) : finalSelectedThings.add(thing)),
-          )),
-          ...resultOfSearch.where((element) => !finalSelectedThings.contains(element)).map((thing) => ThingInList(
-            thing: thing,
-            isMissing: finalSelectedThings.contains(thing),
-            onButtonPressed: () => setState(() => finalSelectedThings.contains(thing) ? finalSelectedThings.remove(thing) : finalSelectedThings.add(thing)),
-          )),
+          ShimmerEffect.lines(enabled: initialSelectedThings == null || finalSelectedThings == null, lines: 3),
+          if (initialSelectedThings != null && finalSelectedThings != null)
+            ...initialSelectedThings!.map((thing) => ThingInList(
+                  thing: thing,
+                  isMissing: finalSelectedThings!.contains(thing),
+                  onButtonPressed: () => setState(() => finalSelectedThings!.contains(thing) ? finalSelectedThings!.remove(thing) : finalSelectedThings!.add(thing)),
+                )),
+          if (initialSelectedThings != null && finalSelectedThings != null)
+            ...finalSelectedThings!.where((element) => !initialSelectedThings!.contains(element) && !resultOfSearch.contains(element)).map((thing) => ThingInList(
+                  thing: thing,
+                  isMissing: finalSelectedThings!.contains(thing),
+                  onButtonPressed: () => setState(() => finalSelectedThings!.contains(thing) ? finalSelectedThings!.remove(thing) : finalSelectedThings!.add(thing)),
+                )),
+          if (initialSelectedThings != null && finalSelectedThings != null)
+            ...resultOfSearch.where((element) => !finalSelectedThings!.contains(element)).map((thing) => ThingInList(
+                  thing: thing,
+                  isMissing: finalSelectedThings!.contains(thing),
+                  onButtonPressed: () => setState(() => finalSelectedThings!.contains(thing) ? finalSelectedThings!.remove(thing) : finalSelectedThings!.add(thing)),
+                )),
           TextField(
             controller: searchThingsController,
             decoration: InputDecoration(
@@ -74,15 +86,11 @@ class _ThingsSelectorState extends State<ThingsSelector> {
               // Debug.log("Search text changed. New text: '$newSearchText'");
               if (newSearchText.isNotEmpty) {
                 // TODO: be bale to switch groups in the "search thing" popup. So... avoid using "Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup"
-                List<ThingFS> things = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
-                things.removeWhere((element) => finalSelectedThings.contains(element));
-                setState(() {
-                  resultOfSearch = things.where((element) => !widget.excludedFromSearch.contains(element.id)).toSet();
-                });
+                List<ThingFS> searchResults = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
+                searchResults.removeWhere((element) => (finalSelectedThings ?? []).contains(element));
+                setState(() => resultOfSearch = searchResults.where((element) => !widget.excludedFromSearch.contains(element.id)).toSet());
               } else {
-                setState(() {
-                  resultOfSearch = {};
-                });
+                setState(() => resultOfSearch = {});
               }
             },
             onEditingComplete: () {
@@ -91,10 +99,9 @@ class _ThingsSelectorState extends State<ThingsSelector> {
           ),
           const Gap.verticalNewSection(),
           FilledButton(
-              child: Text(localizedText(context).save),
-              onPressed: () {
-                widget.onSave(finalSelectedThings);
-              }),
+            onPressed: finalSelectedThings == null ? null : () => widget.onSave(finalSelectedThings!),
+            child: Text(localizedText(context).save),
+          ),
         ],
       ),
     );

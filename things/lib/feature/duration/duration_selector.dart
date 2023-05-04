@@ -42,7 +42,6 @@ class _DurationSelectorState extends State<DurationSelector> {
             initialValueMax: durationMax,
             initialValueMin: durationMin,
             onUpdate: (min, max) => setState(() {
-              Debug.logDev("NEW DURATION Set in duration configuration: $min and $max");
               durationMin = min;
               durationMax = max;
             }),

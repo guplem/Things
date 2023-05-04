@@ -7,7 +7,7 @@ class RFPS {
   static Future<List<ThingFS>> getSortedThings() async {
     List<ThingFS> things = await ThingFS.thingsOfAllGroupsOfLoggedUserFuture(); // TODO: Cache this data (?)
     List<DependencyFS> dependencies = []; // TODO: DependencyFS.getAllDependenciesOfUserGroups();
-    List<String> dependentThings = dependencies.map((e) => e.dependentId).toList(); // Things that are dependent on other things
+    List<String> dependentThings = dependencies.map((e) => e.dependent.thingId).toList(); // Things that are dependent on other things
     List<ThingFS> filteredThings = things;
     filteredThings.removeWhere((thing) {
       return (thing.completionDate != null) || (dependentThings.contains(thing.id)) || (thing.deletionDate != null);
