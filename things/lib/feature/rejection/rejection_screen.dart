@@ -5,6 +5,7 @@ import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/thing/things_selector.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
@@ -194,12 +195,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       if (snapshotDependencies.data == null && snapshotDependencies.connectionState != ConnectionState.done) {
                         return const Text("Loading dependencies by rejection system...");
                       }
-                      List<DependencyFS> requiredDependencies = (allDependencies).where((element) => element.requiredId != thingRejection.id).toList();
-                      Debug.logDev("requiredDependencies = ${requiredDependencies.toString()}");
+                      List<DependencyFS> requiredDependencies = (allDependencies).where((element) => element.required.thingId != thingRejection.id).toList();
                       return FutureBuilder<List<ThingFS>>(
                           future: ThingFS.thingsFuture(
-                            thingsIDs: requiredDependencies.map((dep) => dep.requiredId).toList(),
-                            groupId: thingRejection.groupId,
+                            thingReferences: requiredDependencies.map((e) => e.required).toList(),
                           ),
                           builder: (context, snapshotThings) {
                             if (snapshotThings.connectionState != ConnectionState.done && !snapshotThings.hasData) {
@@ -207,15 +206,13 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             }
                             return ThingsSelector(
                               excludedFromSearch: [thingRejection.id!],
-                              alreadySelectedThings: snapshotThings.data ?? [],
+                              alreadySelectedThings: requiredDependencies.map((e) => e.required).toList(),
                               onSave: (finalSelectedThings) async {
                                 // GroupFS.updateMembers(groupId: widget.thingRejection.groupId, newMembers: finalSelectedUsers);
                                 List<DependencyFS> finalSelectedDependencies = finalSelectedThings.map((e) {
                                   return DependencyFS(
-                                    dependentId: thingRejection.id!,
-                                    dependentGroupId: thingRejection.groupId,
-                                    requiredId: e.id!,
-                                    requiredGroupId: e.groupId,
+                                    dependent: ThingReference(thingId: thingRejection.id!, groupId: thingRejection.groupId),
+                                    required: ThingReference(thingId: e.id!, groupId: e.groupId),
                                   );
                                 }).toList();
                                 DependencyFS.deleteMany(dependencies: requiredDependencies, context: context);

@@ -55,18 +55,18 @@ class ThingsList extends StatelessWidget {
             // Data has been loaded
             StreamBuilder(
                 stream: DependencyFS.dependenciesOfGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup), // "Weird" stream with 2 integrated streams inside
-                builder: (context, AsyncSnapshot<List<QuerySnapshot<DependencyFS>>> snapshot) {
-                  if (snapshot.hasError) {
-                    return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshot.error}"));
+                builder: (context, AsyncSnapshot<List<QuerySnapshot<DependencyFS>>> snapshotDependencies) {
+                  if (snapshotDependencies.hasError) {
+                    return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshotDependencies.error}"));
                   }
 
-                  if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                  if (snapshotDependencies.connectionState == ConnectionState.waiting && !snapshotDependencies.hasData) {
                     return Text(localizedText(context).loading(localizedText(context).dependency(2)));
                   }
 
                   Set<DependencyFS> groupBidirectionalDependencies = {};
-                  if (snapshot.connectionState != ConnectionState.done && snapshot.hasData) {
-                    List<QuerySnapshot<DependencyFS>> querySnapshotData = snapshot.data!.toList();
+                  if (snapshotDependencies.connectionState != ConnectionState.done && snapshotDependencies.hasData) {
+                    List<QuerySnapshot<DependencyFS>> querySnapshotData = snapshotDependencies.data!.toList();
                     if (querySnapshotData[0].docs.isNotEmpty) {
                       groupBidirectionalDependencies.addAll(querySnapshotData[0].docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList());
                     }
@@ -90,9 +90,9 @@ class ThingsList extends StatelessWidget {
                       if (thingsFS.isNotEmpty)
                         ...thingsFS
                             .map((ThingFS thing) => ThingCard(
-                          thing: thing,
-                          bidirectionalDependencies: groupBidirectionalDependencies.where((element) => element.dependentId == thing.id || element.requiredId == thing.id).toSet(),
-                        ))
+                                  thing: thing,
+                                  bidirectionalDependencies: groupBidirectionalDependencies.where((element) => element.dependent.thingId == thing.id || element.required.thingId == thing.id).toSet(),
+                                ))
                             .toList(),
                     ],
                   );

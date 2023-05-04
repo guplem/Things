@@ -10,6 +10,7 @@ import "package:visibility_detector/visibility_detector.dart";
 //A wrap of the AppBar widget that exposes all parameters
 class ScaffoldCustom extends StatefulWidget {
   final PreferredSizeWidget? appBar;
+
   /// Ignored if the app is running in debug mode
   final bool showAppBarInWeb;
   final Widget? body, floatingActionButton;
@@ -48,7 +49,6 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
 
   @override
   void initState() {
-
     _showFloatingActionButton = widget.showFloatingActionButtonIfNoScrollableContent && widget.floatingActionButton != null;
     _scrollController = ScrollController();
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -89,16 +89,16 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
             return await showDialog(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text("Are you sure you want to exit?"/*localizedText(context).exitWithoutSavingWarningTitle*/),
-                    content: const Text("All unsaved changes will be lost."/*localizedText(context).exitWithoutSavingWarningMessage*/),
+                    title: const Text("Are you sure you want to exit?" /*localizedText(context).exitWithoutSavingWarningTitle*/),
+                    content: const Text("All unsaved changes will be lost." /*localizedText(context).exitWithoutSavingWarningMessage*/),
                     actions: [
                       FilledButton(
                         onPressed: () => Navigator.of(context).pop(false),
-                        child: const Text("No"/*localizedText(context).no*/),
+                        child: const Text("No" /*localizedText(context).no*/),
                       ),
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(true),
-                        child: const Text("Yes"/*localizedText(context).yes*/),
+                        child: const Text("Yes" /*localizedText(context).yes*/),
                       ),
                     ],
                   ),
@@ -161,33 +161,32 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
       bottom: false,
       child: (widget.scrollable && !widget.isInBottomSheet) // BottomSheet handles scroll on its own
           ? CustomScrollView(
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Padding(
-              padding:
-              getVerticalPadding().copyWith(bottom: MediaQuery.of(context).viewPadding.bottom), // Added so the contents of the page are not hidden behind bottom (native) navigation bar
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: getVerticalPadding().copyWith(bottom: MediaQuery.of(context).viewPadding.bottom), // Added so the contents of the page are not hidden behind bottom (native) navigation bar
+                    child: widget.contentFillFullWidth
+                        ? Padding(
+                            padding: getHorizontalPadding(),
+                            child: widget.body,
+                          )
+                        : CenterColumnDynamicPadding(padding: widget.surroundingPadding, child: widget.body),
+                  ),
+                ),
+              ],
+            )
+          : Padding(
+              padding: getVerticalPadding().copyWith(bottom: 0), // Removed to avoid a "white area/bar" appearing at the bottom
               child: widget.contentFillFullWidth
                   ? Padding(
-                padding: getHorizontalPadding(),
-                child: widget.body,
-              )
+                      padding: getHorizontalPadding(),
+                      child: widget.body,
+                    )
                   : CenterColumnDynamicPadding(padding: widget.surroundingPadding, child: widget.body),
             ),
-          ),
-        ],
-      )
-          : Padding(
-        padding: getVerticalPadding().copyWith(bottom: 0), // Removed to avoid a "white area/bar" appearing at the bottom
-        child: widget.contentFillFullWidth
-            ? Padding(
-          padding: getHorizontalPadding(),
-          child: widget.body,
-        )
-            : CenterColumnDynamicPadding(padding: widget.surroundingPadding, child: widget.body),
-      ),
     );
   }
 

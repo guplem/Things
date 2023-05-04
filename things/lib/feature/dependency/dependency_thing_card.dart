@@ -1,26 +1,26 @@
 import "package:flutter/material.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class DependencyThingCard extends StatelessWidget {
-  const DependencyThingCard({required this.onDelete, required this.thingDisplayingDependency, required this.dependency, Key? key}) : super(key: key);
+  const DependencyThingCard({required this.onDelete, required this.thingToDisplay, required this.dependency, Key? key}) : super(key: key);
   final Function onDelete;
-  final ThingFS? thingDisplayingDependency;
+  final ThingReference thingToDisplay;
   final DependencyFS dependency;
 
   @override
   Widget build(BuildContext context) {
-    bool lookingForRequired = thingDisplayingDependency?.id == dependency.dependentId;
-    String thingId = lookingForRequired ? dependency.requiredId : dependency.dependentId;
+    // ThingReference thingToDisplay = mainThingId == dependency.dependent.thingId ? dependency.required : dependency.dependent;
 
     return CustomCard(
       elevation: 0,
       color: ThemeCustom.colorScheme(context).secondaryContainer,
       child: FutureBuilder<ThingFS?>(
-          future: ThingFS.thingFuture(thingId: thingId, groupId: dependency.requiredGroupId),
+          future: ThingFS.thingFuture(thingId: thingToDisplay.thingId, groupId: thingToDisplay.groupId),
           builder: (context, snapshot) {
             if (!snapshot.hasData && snapshot.connectionState == ConnectionState.waiting) return Text(localizedText(context).loading(localizedText(context).thing(1).toLowerCase()));
             if (snapshot.data == null) {
@@ -28,7 +28,7 @@ class DependencyThingCard extends StatelessWidget {
                 children: [
                   const Icon(Icons.warning_rounded),
                   const Gap.horizontal(),
-                  Text(localizedText(context).thingNotFound(thingId)),
+                  Text(localizedText(context).thingNotFound(thingToDisplay)),
                   const Spacer(),
                   IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded)),
                 ],

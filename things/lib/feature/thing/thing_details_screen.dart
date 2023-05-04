@@ -25,7 +25,8 @@ class ThingDetailsScreen extends StatefulWidget {
 }
 
 class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
-  ThingFS? thing;
+  ThingFS? thing, lastSavedThing;
+  Set<DependencyFS>? lastSavedDependenciesBidirectional;
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   final _nameController = TextEditingController();
@@ -52,6 +53,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       onceLoaded: (thingLoaded) {
         setState(() {
           thing = thingLoaded!;
+          lastSavedThing = thingLoaded;
           Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
           _nameController.text = thing?.name ?? "";
           _descriptionController.text = thing?.description ?? "";
@@ -65,6 +67,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
         resourceOriginal: widget.dependenciesBidirectional?.toList(),
         loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: thing!.id),
         onceLoaded: (dependenciesLoaded) => setState(() {
+          lastSavedDependenciesBidirectional = dependenciesLoaded?.toSet() ?? {};
           dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
           requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
           Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
@@ -75,71 +78,102 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldCustom(
-      pageTitle: "${localizedText(context).thing(1)} ${localizedText(context).details}",
-      appBar: AppBar(
-        title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
-        actions: [
-          if (thing != null && Provider.of<LoggedUserProvider>(context).user.activeThing != thing!.id)
-            IconButton(
-              icon: const Icon(Icons.delete_rounded),
-              onPressed: () {
-                ThingFS.deleteSoft(context, thing: thing!, forceDeleted: true);
-                context.router.pop();
-              },
+    return WillPopScope(
+      onWillPop: () {
+        if (thing != null && thingHasBeenModified()) {
+          return showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(localizedText(context).saveChanges),
+              content: Text(localizedText(context).saveChangesExitWarning),
+              actions: [
+                TextButton(
+                  onPressed: () => context.router.pop(true),
+                  child: Text(localizedText(context).exitWithoutSaving),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    _saveThing();
+                    context.router.pop(true);
+                  },
+                  child: Text(localizedText(context).save),
+                ),
+              ],
             ),
-        ],
-      ),
-      floatingActionButton: Visibility(
-        visible: canThingBeSaved(),
-        child: FloatingActionButton.extended(
-          enableFeedback: !saving,
-          onPressed: saving ? null : () => _saveThing(),
-          tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
-          label: Row(
-            children: [
-              saving ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.save_rounded),
-              if (saving) const Gap.horizontal(),
-              Text("  ${localizedText(context).save} ")
-            ], // Spaces for proper positioning of icon-text inside the button
+          ).then((value) => value ?? false);
+        } else {
+          return Future.value(true);
+        }
+      },
+      child: ScaffoldCustom(
+        pageTitle: "${localizedText(context).thing(1)} ${localizedText(context).details}",
+        appBar: AppBar(
+          title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
+          actions: [
+            if (thing != null && Provider.of<LoggedUserProvider>(context).user.activeThing != thing!.id)
+              IconButton(
+                icon: const Icon(Icons.delete_rounded),
+                onPressed: () {
+                  ThingFS.deleteSoft(context, thing: thing!, forceDeleted: true);
+                  context.router.pop();
+                },
+              ),
+          ],
+        ),
+        floatingActionButton: Visibility(
+          visible: canThingBeSaved() && thingHasBeenModified(),
+          child: FloatingActionButton.extended(
+            enableFeedback: !saving,
+            onPressed: saving ? null : () => _saveThing(),
+            tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
+            label: Row(
+              children: [
+                saving ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.save_rounded),
+                if (saving) const Gap.horizontal(),
+                Text("  ${localizedText(context).save} ")
+              ], // Spaces for proper positioning of icon-text inside the button
+            ),
           ),
         ),
-      ),
-      body: Column(
-        children: [
-          const Gap.vertical(),
-          TextFormFieldCustom(controller: _nameController, label: localizedText(context).name),
-          const Gap.vertical(),
-          TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
-          const Gap.vertical(),
-          PriorityField(initialValue: thing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
-          const Gap.vertical(),
-          DurationField(
-            initialValueMin: thing?.durationMin,
-            initialValueMax: thing?.durationMax,
-            onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
-          ),
-          const Gap.vertical(),
-          DependenciesField(
-            fieldManages: DependencyManagement.required,
-            originalThing: thing,
-            originalDependencies: requiredDependencies,
-            onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
-          ),
-          const Gap.vertical(),
-          DependenciesField(
-              fieldManages: DependencyManagement.dependents,
-              originalThing: thing,
-              originalDependencies: dependentDependencies,
-              onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
-          const Gap.vertical(),
-          Visibility(
-              visible: canThingBeSaved(),
-              child: Align(
-                child: FilledButton(onPressed: saving ? null : () => _saveThing(), child: Text(localizedText(context).saveThe(localizedText(context).thing(1)))),
-              )),
-          const Gap.vertical(),
-        ],
+        body: Column(
+          children: [
+            const Gap.vertical(),
+            TextFormFieldCustom(controller: _nameController, label: localizedText(context).name),
+            const Gap.vertical(),
+            TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
+            const Gap.vertical(),
+            PriorityField(initialValue: thing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+            const Gap.vertical(),
+            DurationField(
+              initialValueMin: thing?.durationMin,
+              initialValueMax: thing?.durationMax,
+              onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+            ),
+            const Gap.vertical(),
+            DependenciesField(
+              fieldManages: DependencyManagement.required,
+              thingId: thing?.id,
+              groupId: thing?.groupId,
+              dependencies: requiredDependencies,
+              onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+            ),
+            const Gap.vertical(),
+            DependenciesField(
+                fieldManages: DependencyManagement.dependents,
+                thingId: thing?.id,
+                groupId: thing?.groupId,
+                dependencies: dependentDependencies,
+                onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
+            const Gap.vertical(),
+            Align(
+              child: FilledButton(
+                onPressed: saving || !canThingBeSaved() || !thingHasBeenModified() ? null : () => _saveThing(),
+                child: Text(localizedText(context).saveThe(localizedText(context).thing(1))),
+              ),
+            ),
+            const Gap.vertical(),
+          ],
+        ),
       ),
     );
   }
@@ -149,44 +183,44 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       Debug.logWarning("Thing data is invalid, can not be saved.");
       return;
     }
+    if (!thingHasBeenModified()) {
+      Debug.logWarning("Thing has not been modified, can not be saved.");
+      return;
+    }
     setState(() {
       saving = true;
-      Debug.logDev("_saveThing start");
     });
-    ThingFS newThing = thing!.copyWith(
+
+    ThingFS newThing = getUpdatedThing()!;
+    ThingFS.overrideData(thing: newThing, context: context);
+
+    List<DependencyFS> allDependenciesBidirectional = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
+    List<DependencyFS> dependenciesInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: thing!.id);
+    List<DependencyFS> removedDependencies = dependenciesInDatabase.where((element) => !allDependenciesBidirectional.contains(element)).toList();
+
+    Debug.logDev("Total amount of dependencies = ${allDependenciesBidirectional.length}");
+    Debug.logDev("Dependencies to remove = ${removedDependencies.length}");
+
+    DependencyFS.overrideMany(dependencies: allDependenciesBidirectional, context: context);
+    DependencyFS.deleteMany(dependencies: removedDependencies, context: context);
+
+    setState(() {
+      saving = false;
+      lastSavedThing = newThing;
+      lastSavedDependenciesBidirectional = allDependenciesBidirectional.toSet();
+    });
+  }
+
+  ThingFS? getUpdatedThing() {
+    if (thing == null) return null;
+
+    return thing!.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
       priority: priority!,
       durationMin: durationMin!,
       durationMax: durationMax!,
     );
-    ThingFS.overrideData(thing: newThing, context: context);
-
-    // TODO: Check if this is necessary, probably not since the thing creation has been moved elsewhere:
-    localUpdateOfThingIdInDependenciesAfterThingCreation(widget.thingId);
-
-    List<DependencyFS> allDependencies = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
-
-    // ignore_for_file: use_build_context_synchronously
-    // TODO: To avoid this issue, the popping of the page should be locked while executing this method
-    if (!context.mounted) Debug.logWarning("Context is not mounted! Issues with accessing the connection provider to know how to save the dependencies might arise.");
-
-    DependencyFS.overrideMany(dependencies: allDependencies, context: context);
-    DependencyFS.deleteMany(
-      dependencies: (await DependencyFS.dependenciesOfThingFuture(thingId: thing!.id)).where((element) => !allDependencies.contains(element)).toList(),
-      context: context,
-    );
-
-    setState(() {
-      saving = false;
-      Debug.logDev("_saveThing end");
-    });
-
-    context.router.pop();
-  }
-
-  String getTitle(bool isThingCreation) {
-    return (isThingCreation) ? localizedText(context).createNew(localizedText(context).thing(1)) : "${localizedText(context).thing(1)} ${localizedText(context).details}";
   }
 
   /// Checks if a base thing exists and if the data to be saved is valid
@@ -194,35 +228,19 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     return thing != null && (_nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty);
   }
 
-  /// If the dependencies have been created for a new thing, they will have an empty string (or null) as the ID of the new thing.
-  /// After creating the thing, this dependencies should be updated to include the actual real ID of the thing (before saving them to the database).
-  /// This is now probably unnecessary since the thing creation is done elsewhere, not in the thing details screen
-  void localUpdateOfThingIdInDependenciesAfterThingCreation(String savedThingId) {
-    List<DependencyFS> missingThingId = [];
-    List<DependencyFS> updatedWithThingId = [];
-    // Required dependencies
-    if (requiredDependencies != null) {
-      for (DependencyFS dep in requiredDependencies!) {
-        if (dep.dependentId.isNullOrEmpty) {
-          missingThingId.add(dep);
-          updatedWithThingId.add(dep.copyWith(dependentId: savedThingId));
-        }
-      }
-      requiredDependencies!.removeWhere((element) => missingThingId.contains(element));
-      requiredDependencies!.addAll(updatedWithThingId);
-    }
-    if (dependentDependencies != null) {
-      // Dependent dependencies
-      missingThingId = [];
-      updatedWithThingId = [];
-      for (DependencyFS dep in dependentDependencies!) {
-        if (dep.requiredId.isNullOrEmpty) {
-          missingThingId.add(dep);
-          updatedWithThingId.add(dep.copyWith(requiredId: savedThingId));
-        }
-      }
-      dependentDependencies!.removeWhere((element) => missingThingId.contains(element));
-      dependentDependencies!.addAll(updatedWithThingId);
-    }
+  bool thingHasBeenModified() {
+    // This condition won't work perfectly if the user is accessing the screen using only the group/thing ids (without a ThingFS object).
+    // If so, it will be interpreted as the thing having modifications, even if the user didn't change anything.
+    ThingFS? newThing = getUpdatedThing();
+    if (newThing == null) return false;
+
+    List<DependencyFS> finalDependenciesBidirectional = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
+
+    bool dependenciesHaveBeenModified = (lastSavedDependenciesBidirectional == null) ||
+        (finalDependenciesBidirectional.length != lastSavedDependenciesBidirectional?.length) ||
+        (finalDependenciesBidirectional.any((dep) => !lastSavedDependenciesBidirectional!.contains(dep))) ||
+        (lastSavedDependenciesBidirectional!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
+
+    return lastSavedThing != newThing || dependenciesHaveBeenModified;
   }
 }

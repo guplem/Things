@@ -2,14 +2,15 @@ import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/widgets.dart";
 import "package:provider/provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:uuid/uuid.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
 import "package:freezed_annotation/freezed_annotation.dart";
-import "package:uuid/uuid.dart";
 
 // MANDATORY PARTS (rename each line for each model)
 part "thing_fs.freezed.dart";
@@ -30,10 +31,10 @@ class ThingFS with _$ThingFS {
     required String groupId, // Not stored in database, only for use in the front-end
     String? name,
     String? description,
-    DateTime? completionDate, 
-    DateTime? deletionDate, 
+    DateTime? completionDate,
+    DateTime? deletionDate,
     @Default(0.5) double priority,
-    DateTime? lastRejection, 
+    DateTime? lastRejection,
     @Default(Duration(minutes: 0)) Duration durationMin,
     @Default(Duration(minutes: 5)) Duration durationMax,
   }) = _ThingFS;
@@ -170,10 +171,16 @@ class ThingFS with _$ThingFS {
     return await _thingsInGroupQuery(groupId: groupId).where("name", isGreaterThanOrEqualTo: filteredSearchText).where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();
   }
 
-  static Future<List<ThingFS>> thingsFuture({required List<String> thingsIDs, required String groupId}) async {
-    //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE getUsers
-    List<String> sublist = thingsIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? thingsIDs.sublist(0, 10) : thingsIDs;
-    return await _thingsInGroupQuery(groupId: groupId).where(FieldPath.documentId, whereIn: sublist).future();
+  static Future<List<ThingFS>> thingsFuture({required List<ThingReference> thingReferences}) async {
+    if (thingReferences.isEmpty) return [];
+    String firstGroupId = thingReferences.elementAt(0).groupId;
+    if (thingReferences.map((e) => e.groupId).firstWhereOrNull((value) => value != firstGroupId) != null) {
+      throw UnimplementedError("The fetching of things from multiple groups is not implemented yet");
+    }
+    List<String> thingsIDs = thingReferences.map((e) => e.thingId).toList();
+    if (thingReferences.length > 10) throw UnimplementedError("The fetching of more than 10 things is not implemented yet");
+    List<String> sublist = thingsIDs.length > 10 ? thingsIDs.sublist(0, 10) : thingsIDs; // To avoid huge lags
+    return await _thingsInGroupQuery(groupId: firstGroupId).where(FieldPath.documentId, whereIn: sublist).future();
   }
 
   static Future<ThingFS?> thingFuture({required String thingId, required String groupId}) async {

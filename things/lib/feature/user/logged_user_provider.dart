@@ -40,8 +40,6 @@ class LoggedUserProvider extends ChangeNotifier {
       setupGroupsStream(user);
       _user = user;
       notifyListeners(); // This call tells the widgets that are listening to this model to rebuild.
-    } else {
-      // Debug.logDev("User has not been updated.", signature: "👤 ");
     }
   }
 

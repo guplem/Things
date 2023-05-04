@@ -1,6 +1,7 @@
 import "package:async/async.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
+import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
@@ -25,18 +26,23 @@ enum DependencyManagement {
 
 @freezed
 class DependencyFS with _$DependencyFS {
-
   //#region Definition
 
   const factory DependencyFS({
-    required String dependentId, // ThingFS Id
-    required String dependentGroupId, // GroupFS Id
-    required String requiredId, // ThingFS Id
-    required String requiredGroupId, // GroupFS Id
+    // ignore: invalid_annotation_target
+    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson)
+    required ThingReference dependent,
+    // ignore: invalid_annotation_target
+    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson)
+    required ThingReference required,
     String? id,
   }) = _DependencyFS;
 
   factory DependencyFS.fromJson(Map<String, Object?> json) => _$DependencyFSFromJson(json);
+
+  static ThingReference thingReferenceFromJson(dynamic item) => ThingReference.fromJson(item);
+
+  static Map<String, dynamic> thingReferenceToJson(ThingReference item) => item.toJson();
 
   static final CollectionReference<DependencyFS> _collection = FirebaseFirestore.instance.collection("dependencies").withConverter<DependencyFS>(
         fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
@@ -54,6 +60,8 @@ class DependencyFS with _$DependencyFS {
   //#region Update
 
   static void _batchEdit(EditMode editMode, {required List<DependencyFS> dependencies, required BuildContext context}) {
+    if (dependencies.isEmpty) return;
+
     WriteBatch batch = FirebaseFirestore.instance.batch();
 
     for (DependencyFS dependency in dependencies) {
@@ -109,7 +117,8 @@ class DependencyFS with _$DependencyFS {
   }
 
   static void delete({required String dependencyId}) {
-    _collection.doc(dependencyId)
+    _collection
+        .doc(dependencyId)
         .delete()
         .then((_) => Debug.logSuccessUpload("Dependency Deleted: $dependencyId"))
         .catchError((error) => Debug.logError("Failed to delete dependency '$dependencyId': $error"));
@@ -120,10 +129,10 @@ class DependencyFS with _$DependencyFS {
   //#region Fetching
 
   /// Get the DependencyFSs where the given thing depends on other things
-  static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required String? thingId}) => _collection.where("dependentId", isEqualTo: thingId);
+  static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required String? thingId}) => _collection.where("dependent.thingId", isEqualTo: thingId);
 
   /// Get the DependencyFSs where the given thing is the required for another one
-  static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required String? thingId}) => _collection.where("requiredId", isEqualTo: thingId);
+  static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required String? thingId}) => _collection.where("required.thingId", isEqualTo: thingId);
 
   static Stream<List<QuerySnapshot<DependencyFS>>> dependenciesOfThingStream({required String? thingId}) {
     if (thingId == null) return StreamZip([const Stream<QuerySnapshot<DependencyFS>>.empty()]);
@@ -136,10 +145,10 @@ class DependencyFS with _$DependencyFS {
   }
 
   /// Get the DependencyFSs where things of the given group depend on other things
-  static Query<DependencyFS> _dependenciesWhereGroupIsDependentQuery({required String? groupId}) => _collection.where("dependentGroupId", isEqualTo: groupId);
+  static Query<DependencyFS> _dependenciesWhereGroupIsDependentQuery({required String? groupId}) => _collection.where("dependent.groupId", isEqualTo: groupId);
 
   /// Get the DependencyFSs where things of the the given group are required by another things
-  static Query<DependencyFS> _dependenciesWhereGroupIsRequiredQuery({required String? groupId}) => _collection.where("requiredGroupId", isEqualTo: groupId);
+  static Query<DependencyFS> _dependenciesWhereGroupIsRequiredQuery({required String? groupId}) => _collection.where("required.groupId", isEqualTo: groupId);
 
   static Stream<List<QuerySnapshot<DependencyFS>>> dependenciesOfGroupStream({required String? groupId}) {
     if (groupId == null) return StreamZip([const Stream<QuerySnapshot<DependencyFS>>.empty()]);
@@ -149,12 +158,12 @@ class DependencyFS with _$DependencyFS {
 
   /// Returns the DependencyFSs that mean that another things *depend* upon the given thing to be able to be completed (in other words, the things that require the given thing)
   static List<DependencyFS> getDependentDependenciesOf({required List<DependencyFS> dependenciesBidirectional, required String? thingId}) {
-    return dependenciesBidirectional.where((dependency) => dependency.requiredId == thingId).toList();
+    return dependenciesBidirectional.where((dependency) => dependency.required.thingId == thingId).toList();
   }
 
   /// Returns the DependencyFSs that mean that the given thing *requires* (depends) upon to be able to be completed (in other words, the things that are required)
   static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS> dependenciesBidirectional, required String? thingId}) {
-    return dependenciesBidirectional.where((dependency) => dependency.dependentId == thingId).toList();
+    return dependenciesBidirectional.where((dependency) => dependency.dependent.thingId == thingId).toList();
   }
 }
 
