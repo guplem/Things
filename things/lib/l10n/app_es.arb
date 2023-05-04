@@ -93,5 +93,8 @@
   "logoutSuccessful": "Sessión cerrada con éxito",
   "saveChanges": "Guardar cambios",
   "saveChangesExitWarning": "Hay cambios sin guardar. ¿Desea guardarlos antes de salir?",
-  "exitWithoutSaving": "Salir sin guardar"
+  "exitWithoutSaving": "Salir sin guardar",
+  "deleteWarning": "¿Está seguro de que desea eliminar {name}?",
+  "warning": "Atención",
+  "error": "Error"
 }
