@@ -25,8 +25,9 @@ class ThingDetailsScreen extends StatefulWidget {
 }
 
 class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
-  ThingFS? thing, lastSavedThing;
-  Set<DependencyFS>? lastSavedDependenciesBidirectional;
+  // WHAT IS STORED IN THE DATABASE (theoretically)
+  ThingFS? savedThing;
+  Set<DependencyFS>? savedDependenciesBidirectional;
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   final _nameController = TextEditingController();
@@ -36,6 +37,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   double? priority;
   Duration? durationMin, durationMax;
 
+  // PAGE CONFIGURATION VARIABLES
   bool saving = false;
 
   @override
@@ -52,24 +54,23 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
       loadFunction: () => ThingFS.thingFuture(thingId: widget.thingId, groupId: widget.groupId),
       onceLoaded: (thingLoaded) {
         setState(() {
-          thing = thingLoaded!;
-          lastSavedThing = thingLoaded;
-          Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
-          _nameController.text = thing?.name ?? "";
-          _descriptionController.text = thing?.description ?? "";
-          priority = thing?.priority;
-          durationMin = thing?.durationMin;
-          durationMax = thing?.durationMax;
+          savedThing = thingLoaded!;
+          Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
+          _nameController.text = savedThing?.name ?? "";
+          _descriptionController.text = savedThing?.description ?? "";
+          priority = savedThing?.priority;
+          durationMin = savedThing?.durationMin;
+          durationMax = savedThing?.durationMax;
         });
       },
     ).then((_) {
       FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
         resourceOriginal: widget.dependenciesBidirectional?.toList(),
-        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: thing!.id),
+        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id),
         onceLoaded: (dependenciesLoaded) => setState(() {
-          lastSavedDependenciesBidirectional = dependenciesLoaded?.toSet() ?? {};
-          dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
-          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: thing!.id);
+          savedDependenciesBidirectional = dependenciesLoaded?.toSet() ?? {};
+          dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: savedThing!.id);
+          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: savedThing!.id);
           Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
         }),
       );
@@ -80,7 +81,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () {
-        if (thing != null && thingHasBeenModified()) {
+        if (savedThing != null && thingHasBeenModified) {
           return showDialog(
             context: context,
             builder: (context) => AlertDialog(
@@ -92,10 +93,12 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
                   child: Text(localizedText(context).exitWithoutSaving),
                 ),
                 FilledButton(
-                  onPressed: () {
-                    _saveThing();
-                    context.router.pop(true);
-                  },
+                  onPressed: !thingCanBeSaved
+                      ? null
+                      : () {
+                          _saveThing();
+                          context.router.pop(true);
+                        },
                   child: Text(localizedText(context).save),
                 ),
               ],
@@ -110,18 +113,18 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
         appBar: AppBar(
           title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
           actions: [
-            if (thing != null && Provider.of<LoggedUserProvider>(context).user.activeThing != thing!.id)
+            if (savedThing != null && Provider.of<LoggedUserProvider>(context).user.activeThing != savedThing!.id)
               IconButton(
                 icon: const Icon(Icons.delete_rounded),
                 onPressed: () {
-                  ThingFS.deleteSoft(context, thing: thing!, forceDeleted: true);
+                  ThingFS.deleteSoft(context, thing: savedThing!, forceDeleted: true);
                   context.router.pop();
                 },
               ),
           ],
         ),
         floatingActionButton: FloatingButtonVisibility(
-          visible: canThingBeSaved() && thingHasBeenModified(),
+          visible: thingCanBeSaved && thingHasBeenModified,
           child: FloatingActionButton.extended(
             enableFeedback: !saving,
             onPressed: saving ? null : () => _saveThing(),
@@ -142,32 +145,32 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
             const Gap.vertical(),
             TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
             const Gap.vertical(),
-            PriorityField(initialValue: thing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+            PriorityField(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
             const Gap.vertical(),
             DurationField(
-              initialValueMin: thing?.durationMin,
-              initialValueMax: thing?.durationMax,
+              initialValueMin: savedThing?.durationMin,
+              initialValueMax: savedThing?.durationMax,
               onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
             ),
             const Gap.vertical(),
             DependenciesField(
               fieldManages: DependencyManagement.required,
-              thingId: thing?.id,
-              groupId: thing?.groupId,
+              thingId: savedThing?.id,
+              groupId: savedThing?.groupId,
               dependencies: requiredDependencies,
               onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
             ),
             const Gap.vertical(),
             DependenciesField(
                 fieldManages: DependencyManagement.dependents,
-                thingId: thing?.id,
-                groupId: thing?.groupId,
+                thingId: savedThing?.id,
+                groupId: savedThing?.groupId,
                 dependencies: dependentDependencies,
                 onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
             const Gap.vertical(),
             Align(
               child: FilledButton(
-                onPressed: saving || !canThingBeSaved() || !thingHasBeenModified() ? null : () => _saveThing(),
+                onPressed: saving || !thingCanBeSaved || !thingHasBeenModified ? null : () => _saveThing(),
                 child: Text(localizedText(context).saveThe(localizedText(context).thing(1))),
               ),
             ),
@@ -178,15 +181,18 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     );
   }
 
+  
+  /// Saves the thing with the modifications to the database
   Future<void> _saveThing() async {
-    if (!canThingBeSaved()) {
+    if (!thingCanBeSaved) {
       Debug.logWarning("Thing data is invalid, can not be saved.");
       return;
     }
-    if (!thingHasBeenModified()) {
-      Debug.logWarning("Thing has not been modified, can not be saved.");
+    if (!thingHasBeenModified) {
+      Debug.logWarning("Thing has not been modified, no need to save.");
       return;
     }
+
     setState(() {
       saving = true;
     });
@@ -195,7 +201,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     ThingFS.overrideData(thing: newThing, context: context);
 
     List<DependencyFS> allDependenciesBidirectional = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
-    List<DependencyFS> dependenciesInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: thing!.id);
+    List<DependencyFS> dependenciesInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);
     List<DependencyFS> removedDependencies = dependenciesInDatabase.where((element) => !allDependenciesBidirectional.contains(element)).toList();
 
     Debug.logDev("Total amount of dependencies = ${allDependenciesBidirectional.length}");
@@ -206,15 +212,16 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
 
     setState(() {
       saving = false;
-      lastSavedThing = newThing;
-      lastSavedDependenciesBidirectional = allDependenciesBidirectional.toSet();
+      savedThing = newThing;
+      savedDependenciesBidirectional = allDependenciesBidirectional.toSet();
     });
   }
 
+  /// Returns a thing with all the modifications applied to it
   ThingFS? getUpdatedThing() {
-    if (thing == null) return null;
+    if (savedThing == null) return null;
 
-    return thing!.copyWith(
+    return savedThing!.copyWith(
       name: _nameController.text.trimAndSetNullIfEmpty(),
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
       priority: priority!,
@@ -224,11 +231,12 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   }
 
   /// Checks if a base thing exists and if the data to be saved is valid
-  bool canThingBeSaved() {
-    return thing != null && (_nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty);
+  bool get thingCanBeSaved {
+    return savedThing != null && (_nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty);
   }
 
-  bool thingHasBeenModified() {
+  /// Check if anything has been modified since the last save
+  bool get thingHasBeenModified {
     // This condition won't work perfectly if the user is accessing the screen using only the group/thing ids (without a ThingFS object).
     // If so, it will be interpreted as the thing having modifications, even if the user didn't change anything.
     ThingFS? newThing = getUpdatedThing();
@@ -236,11 +244,11 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
 
     List<DependencyFS> finalDependenciesBidirectional = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
 
-    bool dependenciesHaveBeenModified = (lastSavedDependenciesBidirectional == null) ||
-        (finalDependenciesBidirectional.length != lastSavedDependenciesBidirectional?.length) ||
-        (finalDependenciesBidirectional.any((dep) => !lastSavedDependenciesBidirectional!.contains(dep))) ||
-        (lastSavedDependenciesBidirectional!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
+    bool dependenciesHaveBeenModified = (savedDependenciesBidirectional == null) ||
+        (finalDependenciesBidirectional.length != savedDependenciesBidirectional?.length) ||
+        (finalDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) ||
+        (savedDependenciesBidirectional!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
 
-    return lastSavedThing != newThing || dependenciesHaveBeenModified;
+    return savedThing != newThing || dependenciesHaveBeenModified;
   }
 }
