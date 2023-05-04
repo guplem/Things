@@ -35,7 +35,7 @@ class UserFS with _$UserFS {
       @Default(3) int materialVersion,
       bool? useLightMode, // If null, it means "system"
       @Default(0xFF009688) /*teal*/ int colorSelected,
-      DateTime? sessionStart, 
+      DateTime? sessionStart,
       Duration? sessionDuration}) = _UserFS;
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
@@ -101,29 +101,32 @@ class UserFS with _$UserFS {
       finalNewGroup = newThing.groupId;
     }
 
+    Map<String, dynamic> userJson = UserFS(activeThing: finalNewThing, activeThingGroup: finalNewGroup).toJson();
     _loggedUserDocReference()
         .update({
-          "activeThing": finalNewThing,
-          "activeThingGroup": finalNewGroup,
+          "activeThing": userJson["activeThing"],
+          "activeThingGroup": userJson["activeThingGroup"],
         })
         .then((_) => Debug.logSuccessUpload("Active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup'"))
         .catchError((error) => Debug.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"));
   }
 
   static void updateSessionDuration({required Duration newSessionDuration, required BuildContext context}) {
+    Map<String, dynamic> userJson = UserFS(sessionDuration: newSessionDuration, sessionStart: DateTime.now()).toJson();
     _loggedUserDocReference()
         .update({
-          "sessionDuration": newSessionDuration,
-          "sessionStart": DateTime.now().toIso8601String(),
+          "sessionDuration": userJson["sessionDuration"],
+          "sessionStart": userJson["sessionStart"],
         })
         .then((_) => Debug.logSuccessUpload("Session duration of logged user updated to '$newSessionDuration'"))
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
   }
 
   static void updateSelectedGroup({required String newSelectedGroupId, required BuildContext context}) {
+    Map<String, dynamic> userJson = UserFS(selectedGroup: newSelectedGroupId).toJson();
     _loggedUserDocReference()
         .update({
-          "selectedGroup": newSelectedGroupId,
+          "selectedGroup": userJson["selectedGroup"],
         })
         .then((_) => Debug.logSuccessUpload("Group selected of logged user updated to '$newSelectedGroupId'"))
         .catchError((error) => Debug.logError("Failed to update group selected of logged user to '$newSelectedGroupId': $error"));

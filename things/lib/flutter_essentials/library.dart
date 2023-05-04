@@ -5,6 +5,7 @@ export "package:things/flutter_essentials/utils/http_status_code.dart";
 export "package:things/flutter_essentials/utils/flutter_shortcuts.dart";
 export "package:things/flutter_essentials/utils/debug.dart";
 export "package:things/flutter_essentials/utils/extensions/color.dart";
+export "package:things/flutter_essentials/utils/extensions/context.dart";
 export "package:things/flutter_essentials/utils/extensions/document_reference.dart";
 export "package:things/flutter_essentials/utils/extensions/duration.dart";
 export "package:things/flutter_essentials/utils/extensions/future.dart";
