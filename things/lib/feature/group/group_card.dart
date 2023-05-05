@@ -58,7 +58,7 @@ class _GroupCardState extends State<GroupCard> {
               value: group.id!,
               groupValue: Provider.of<LoggedUserProvider>(context).user.selectedGroup,
               onChanged: (String? value) {
-                UserFS.updateSelectedGroup(newSelectedGroupId: group.id!, context: context);
+                UserFS.updateSelectedGroup(newSelectedGroupId: group.id!);
               },
             ),
           ],

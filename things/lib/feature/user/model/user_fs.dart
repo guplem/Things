@@ -56,7 +56,7 @@ class UserFS with _$UserFS {
   //#region Update
   // The only updatable user must be the logged one.
 
-  static void overrideData(UserFS userFS, {required BuildContext context}) {
+  static void overrideData(UserFS userFS) {
     if (FirebaseAuth.instance.currentUser!.uid != userFS.id) {
       Debug.logError("Trying to update a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | User to update: ${userFS.id}");
       return;
@@ -84,7 +84,7 @@ class UserFS with _$UserFS {
         email: FirebaseAuth.instance.currentUser!.email,
         photoURL: FirebaseAuth.instance.currentUser!.photoURL,
       );
-      overrideData(loggedUser, context: context);
+      overrideData(loggedUser);
     }
   }
 
@@ -111,7 +111,7 @@ class UserFS with _$UserFS {
         .catchError((error) => Debug.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"));
   }
 
-  static void updateSessionDuration({required Duration newSessionDuration, required BuildContext context}) {
+  static void updateSessionDuration({required Duration newSessionDuration}) {
     Map<String, dynamic> userJson = UserFS(sessionDuration: newSessionDuration, sessionStart: DateTime.now()).toJson();
     _loggedUserDocReference()
         .update({
@@ -122,7 +122,7 @@ class UserFS with _$UserFS {
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
   }
 
-  static void updateSelectedGroup({required String newSelectedGroupId, required BuildContext context}) {
+  static void updateSelectedGroup({required String newSelectedGroupId}) {
     Map<String, dynamic> userJson = UserFS(selectedGroup: newSelectedGroupId).toJson();
     _loggedUserDocReference()
         .update({

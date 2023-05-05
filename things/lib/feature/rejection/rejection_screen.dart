@@ -249,7 +249,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       }
                     }
                     thingDuration = (thingDuration + 1).clamp(0, DurationPicker.maxDurations.length - 1);
-                    UserFS.updateSessionDuration(newSessionDuration: newMax, context: context);
+                    UserFS.updateSessionDuration(newSessionDuration: newMax);
                     ThingFS.durationChange(
                       thingId: thingRejection.id!,
                       groupId: thingRejection.groupId,
@@ -279,7 +279,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                 content: PrioritySelector(
                   initialValue: thingRejection.priority,
                   onSave: (value) async {
-                    ThingFS.overrideData(thing: thingRejection.copyWith(priority: value), context: context);
+                    ThingFS.overrideData(thing: thingRejection.copyWith(priority: value));
                     await context.router.pop(); // Pop the dialog
                     rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
                   },
@@ -321,7 +321,7 @@ void rejectThing({required String groupId, required String thingId, required Rea
   Debug.log("Thing rejection started (after thing properties alteration)");
 
   if (reason != Reason.delete) {
-    ThingFS.reject(groupId: groupId, thingId: thingId, context: context);
+    ThingFS.reject(groupId: groupId, thingId: thingId);
   }
   if (Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thingId) {
     UserFS.updateActiveThing(newThing: null, context: context, removeActiveThingIfEqualsGivenThing: false);

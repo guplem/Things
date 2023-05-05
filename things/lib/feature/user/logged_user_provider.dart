@@ -37,13 +37,13 @@ class LoggedUserProvider extends ChangeNotifier {
   void setAndNotifyIfUpdated(UserFS? user) {
     if (_user != user) {
       Debug.logUpdate("User has been updated. Notifying listeners.");
-      setupGroupsStream(user);
+      _setupGroupsStream(user);
       _user = user;
       notifyListeners(); // This call tells the widgets that are listening to this model to rebuild.
     }
   }
 
-  static void setupGroupsStream(UserFS? user) {
+  static void _setupGroupsStream(UserFS? user) {
     // Cancel previous stream subscription
     instance._groupsStreamSubscription?.cancel();
     instance._groups = [];
