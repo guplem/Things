@@ -54,7 +54,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const TitleOfCard(title: "Select things"), // Localize
+          TitleOfCard(title: localizedText(context).selectA(localizedText(context).thing(1))),
           const Gap.verticalNewSection(),
           ShimmerEffect.lines(enabled: initialSelectedThings == null || finalSelectedThings == null, lines: 3),
           if (initialSelectedThings != null && finalSelectedThings != null)
@@ -77,9 +77,8 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                 )),
           TextField(
             controller: searchThingsController,
-            decoration: InputDecoration(
-              // border: OutlineInputBorder(),
-              hintText: localizedText(context).selectA(localizedText(context).thing(1)),
+            decoration: const InputDecoration(
+              hintText: "Search things", // Localize
             ),
             onChanged: (newSearchText) async {
               // Debug.log("Search text changed. New text: '$newSearchText'");
