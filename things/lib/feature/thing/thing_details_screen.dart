@@ -162,7 +162,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
         body: Column(
           children: [
             const Gap.vertical(),
-            TextFormFieldCustom(controller: _nameController, label: localizedText(context).name),
+            Hero(tag: "thing-${widget.thingId}", child: TextFormFieldCustom(controller: _nameController, label: localizedText(context).name)),
             const Gap.vertical(),
             TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
             const Gap.vertical(),
