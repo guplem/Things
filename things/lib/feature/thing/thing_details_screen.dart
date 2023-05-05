@@ -1,6 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/user/logged_user_provider.dart";
@@ -113,7 +112,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
         appBar: AppBar(
           title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
           actions: [
-            if (savedThing != null && Provider.of<LoggedUserProvider>(context).user.activeThing != savedThing!.id)
+            if (savedThing != null && getProvider<LoggedUserProvider>(context, listen: true).user.activeThing != savedThing!.id)
               IconButton(
                 tooltip: localizedText(context).delete,
                 icon: const Icon(Icons.delete_rounded),

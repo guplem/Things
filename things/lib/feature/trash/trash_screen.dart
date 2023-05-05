@@ -1,8 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
-import "package:things/flutter_essentials/widgets/scaffold.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/group/selected_group.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_card.dart";
@@ -20,7 +19,7 @@ class TrashScreen extends StatelessWidget {
         pageTitle: localizedText(context).trash,
         appBar: AppBar(title: Text(localizedText(context).trash)),
         body: StreamBuilder<QuerySnapshot<ThingFS>>(
-            stream: ThingFS.thingsInGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
+            stream: ThingFS.thingsInGroupStream(groupId: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup!),
             builder: (context, thingsSnapshot) {
               if (thingsSnapshot.hasError) {
                 return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
