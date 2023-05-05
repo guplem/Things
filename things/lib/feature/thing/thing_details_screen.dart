@@ -252,7 +252,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
 
   /// Checks if a base thing exists and if the data to be saved is valid
   bool get thingCanBeSaved {
-    return savedThing != null && (_nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty);
+    return savedThing != null && savedDependenciesBidirectional != null && (_nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty);
   }
 
   /// Check if anything has been modified since the last save

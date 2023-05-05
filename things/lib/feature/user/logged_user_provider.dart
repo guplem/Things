@@ -47,7 +47,7 @@ class LoggedUserProvider extends ChangeNotifier {
   static void _setupGroupsStream(UserFS? user) {
     // Cancel previous stream subscription
     instance._groupsStreamSubscription?.cancel();
-    instance._groups = [];
+    // instance._groups = [];
 
     // Disable stream if user is null
     if (user == null) {
@@ -71,6 +71,7 @@ class LoggedUserProvider extends ChangeNotifier {
       Debug.logWarning("The user is null in LoggedUserProvider. Denied access to group '$groupId'.");
       return false;
     }
+    if (instance.groups.isEmpty) Debug.logWarning("Groups stream is empty");
     return instance.groups.map((group) => group.id).contains(groupId);
   }
 
