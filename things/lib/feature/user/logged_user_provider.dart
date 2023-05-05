@@ -12,6 +12,7 @@ class LoggedUserProvider extends ChangeNotifier {
     instance = this; // Singleton pattern
   }
 
+  /// Recommended to use this when notifications about updates are not required instead of using Provider.of<LoggedUserProvider>(context, listen: false). Reason: avoid over use of context
   static late final LoggedUserProvider instance; // Singleton pattern
 
   /// Internal, private state of the provider.
