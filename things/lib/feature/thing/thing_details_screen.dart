@@ -228,8 +228,8 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     Debug.logDev("Total amount of dependencies = ${allDependenciesBidirectional.length}");
     Debug.logDev("Dependencies to remove = ${removedDependencies.length}");
 
-    DependencyFS.overrideMany(dependencies: allDependenciesBidirectional, context: context);
-    DependencyFS.deleteMany(dependencies: removedDependencies, context: context);
+    DependencyFS.overrideMany(dependencies: allDependenciesBidirectional);
+    DependencyFS.deleteMany(dependencies: removedDependencies);
 
     setState(() {
       saving = false;

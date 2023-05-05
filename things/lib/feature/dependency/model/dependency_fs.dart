@@ -53,13 +53,14 @@ class DependencyFS with _$DependencyFS {
         },
       );
 
+  // ignore: unused_element
   static DocumentReference<DependencyFS> _dependencyDocReference({required String dependencyId}) => _collection.doc(dependencyId);
 
   //#endregion
 
   //#region Update
 
-  static void _batchEdit(EditMode editMode, {required List<DependencyFS> dependencies, required BuildContext context}) {
+  static void _batchEdit(EditMode editMode, {required List<DependencyFS> dependencies}) {
     if (dependencies.isEmpty) return;
 
     WriteBatch batch = FirebaseFirestore.instance.batch();
@@ -93,12 +94,12 @@ class DependencyFS with _$DependencyFS {
         .then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done"));
   }
 
-  static void overrideMany({required List<DependencyFS> dependencies, required BuildContext context}) {
-    _batchEdit(EditMode.set, dependencies: dependencies, context: context);
+  static void overrideMany({required List<DependencyFS> dependencies}) {
+    _batchEdit(EditMode.set, dependencies: dependencies);
   }
 
-  static void deleteMany({required List<DependencyFS> dependencies, required BuildContext context}) {
-    _batchEdit(EditMode.delete, dependencies: dependencies, context: context);
+  static void deleteMany({required List<DependencyFS> dependencies}) {
+    _batchEdit(EditMode.delete, dependencies: dependencies);
   }
 
   static void overrideData({required DependencyFS dependency, required BuildContext context}) {
