@@ -182,13 +182,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void saveUserSettingsInFS() {
-    UserFS.overrideData(
-        Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
-              colorSelected: colorSelected.value,
-              useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
-              materialVersion: materialVersion,
-            ),
-        context: context);
+    UserFS.overrideData(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
+          colorSelected: colorSelected.value,
+          useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
+          materialVersion: materialVersion,
+        ));
   }
 
   RelativeRect getColorPickerMenuPosition(BuildContext context) {

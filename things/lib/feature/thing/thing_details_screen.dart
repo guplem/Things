@@ -219,7 +219,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     });
 
     ThingFS newThing = getUpdatedThing()!;
-    ThingFS.overrideData(thing: newThing, context: context);
+    ThingFS.overrideData(thing: newThing);
 
     List<DependencyFS> allDependenciesBidirectional = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
     List<DependencyFS> dependenciesInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);

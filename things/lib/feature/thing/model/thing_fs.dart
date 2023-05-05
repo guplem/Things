@@ -80,7 +80,7 @@ class ThingFS with _$ThingFS {
     return createdThingList.first;
   }
 
-  static void overrideData({required ThingFS thing, required BuildContext context}) {
+  static void overrideData({required ThingFS thing}) {
     if (thing.id == null) {
       // If it is a new thing
       Debug.logError("Thing creation must be handled by the [create] method");
@@ -98,7 +98,7 @@ class ThingFS with _$ThingFS {
   static void deleteSoft(BuildContext context, {required ThingFS thing, bool? forceDeleted}) {
     bool isBeingDeleted = forceDeleted ?? thing.deletionDate == null;
     if (isBeingDeleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-      UserFS.overrideData(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
+      UserFS.updateActiveThing(newThing: null, context: context, removeActiveThingIfEqualsGivenThing: true);
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now() : null;
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, deletionDate: resultDeletionDate).toJson();
@@ -114,7 +114,7 @@ class ThingFS with _$ThingFS {
   static void completed(BuildContext context, {required ThingFS thing, bool? forceCompletedStateTo}) {
     bool isThingCompleted = forceCompletedStateTo ?? thing.completionDate == null;
     if (isThingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-      UserFS.overrideData(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(activeThing: null), context: context);
+      UserFS.updateActiveThing(newThing: null, context: context, removeActiveThingIfEqualsGivenThing: true);
     }
     DateTime? resultCompletionDate = isThingCompleted ? DateTime.now() : null;
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDate: resultCompletionDate).toJson();
@@ -126,7 +126,7 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to be completed with date '$resultCompletionDate': $error"));
   }
 
-  static void reject({required String groupId, required String thingId, required BuildContext context}) {
+  static void reject({required String groupId, required String thingId}) {
     DateTime rejectionDate = DateTime.now();
     Map<String, dynamic> thingJson = ThingFS(groupId: groupId, id: thingId, completionDate: rejectionDate).toJson();
     _thingDocReference(groupId: groupId, thingId: thingId)

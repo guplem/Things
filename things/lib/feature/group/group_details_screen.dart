@@ -103,7 +103,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                         onPressed: user.selectedGroup == originalGroup.id
                             ? null
                             : () {
-                                UserFS.updateSelectedGroup(newSelectedGroupId: originalGroup.id!, context: context);
+                                UserFS.updateSelectedGroup(newSelectedGroupId: originalGroup.id!);
                               },
                         child: Text(localizedText(context).selectSomething(localizedText(context).group(1).toLowerCase()))),
                   ),
@@ -123,7 +123,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
       description: _descriptionController.text.trimAndSetNullIfEmpty(),
       members: membersUpdated,
     );
-    GroupFS.overrideData(group: newGroup, context: context);
+    GroupFS.overrideData(group: newGroup);
     context.router.pop();
   }
 

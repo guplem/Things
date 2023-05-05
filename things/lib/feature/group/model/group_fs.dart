@@ -1,6 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
-import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
@@ -45,7 +44,7 @@ class GroupFS with _$GroupFS {
 
   //#region Update
 
-  static void overrideData({required GroupFS group, required BuildContext context}) async {
+  static void overrideData({required GroupFS group}) async {
     if (group.id == null) {
       // If it is a new group
       _collection.add(group);

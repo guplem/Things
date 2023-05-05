@@ -1,6 +1,5 @@
 import "package:async/async.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
-import "package:flutter/material.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -51,6 +50,7 @@ class DependencyFS with _$DependencyFS {
           json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
           return json;
         },
+
       );
 
   // ignore: unused_element
@@ -102,7 +102,7 @@ class DependencyFS with _$DependencyFS {
     _batchEdit(EditMode.delete, dependencies: dependencies);
   }
 
-  static void overrideData({required DependencyFS dependency, required BuildContext context}) {
+  static void overrideData({required DependencyFS dependency}) {
     if (dependency.id == null) {
       // If it is a new dependency
       _collection.add(dependency);
