@@ -1,7 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/group/group_card.dart";
 import "package:things/l10n/wrapper.dart";
@@ -47,7 +46,7 @@ class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
               const Gap.vertical(),
               Align(
                 child: FilledButton(
-                  onPressed: () => context.router.push(GroupDetailsRoute(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupId: null, groupOriginal: null)),
+                  onPressed: () => context.router.push(GroupDetailsRoute(user: LoggedUserProvider.instance.user, groupId: null, groupOriginal: null)),
                   child: Text(localizedText(context).createNew(localizedText(context).group(1).toLowerCase())),
                 ),
               ),

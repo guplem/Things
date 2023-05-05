@@ -1,6 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
@@ -169,7 +168,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         return const Center(child: LoadingSpinnerIndicator(text: "Loading group members"));
                       }
                       return UsersSelector(
-                        excludedFromSearch: [Provider.of<LoggedUserProvider>(context, listen: false).user.id ?? ""],
+                        excludedFromSearch: [LoggedUserProvider.instance.user.id ?? ""],
                         alreadySelectedUsers: snapshotUsers.data ?? [],
                         onSave: (finalSelectedUsers) async {
                           GroupFS.updateMembers(groupId: thingRejection.groupId, newMembers: finalSelectedUsers.map((e) => e.id!));
@@ -229,7 +228,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
       /// LACK OF TIME
       case Reason.lackOfTime:
-        Duration userOriginalSessionRemainingTime = UserFS.getRemainingSessionTime(user: Provider.of<LoggedUserProvider>(context, listen: false).user);
+        Duration userOriginalSessionRemainingTime = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user);
         showDialog(
             context: context,
             builder: (BuildContext context) {
@@ -292,14 +291,14 @@ class _RejectionScreenState extends State<RejectionScreen> {
       case Reason.delete:
         FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${thingRejection.name}"?', actions: {
           "Cancel": null,
-          "Ok": () => ThingFS.deleteSoft(context, thing: thingRejection, forceDeleted: true),
+          "Ok": () => ThingFS.deleteSoft(thing: thingRejection, forceDeleted: true),
         });
         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
 
       /// COMPLETED
       case Reason.completed:
-        ThingFS.completed(context, thing: thingRejection, forceCompletedStateTo: true);
+        ThingFS.completed(thing: thingRejection, forceCompletedStateTo: true);
         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
 
@@ -323,8 +322,8 @@ void rejectThing({required String groupId, required String thingId, required Rea
   if (reason != Reason.delete) {
     ThingFS.reject(groupId: groupId, thingId: thingId);
   }
-  if (Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thingId) {
-    UserFS.updateActiveThing(newThing: null, context: context, removeActiveThingIfEqualsGivenThing: false);
+  if (LoggedUserProvider.instance.user.activeThing == thingId) {
+    UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
   }
 
   Debug.log("Thing rejection finished. Now popping page.");

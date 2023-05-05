@@ -32,7 +32,7 @@ class _GroupCardState extends State<GroupCard> {
   @override
   Widget build(BuildContext context) {
     return FilledCard(
-      onTap: () => context.router.push(GroupDetailsRoute(user: Provider.of<LoggedUserProvider>(context, listen: false).user, groupId: group.id, groupOriginal: group)),
+      onTap: () => context.router.push(GroupDetailsRoute(user: LoggedUserProvider.instance.user, groupId: group.id, groupOriginal: group)),
       child: ListTile(
         mouseCursor: SystemMouseCursors.click,
         horizontalTitleGap: ThemeCustom.spaceHorizontal, // Space between leading and title/subtitle

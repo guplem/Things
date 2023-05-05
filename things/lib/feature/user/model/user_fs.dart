@@ -1,7 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
-import "package:flutter/widgets.dart";
-import "package:provider/provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/user/logged_user_provider.dart";
@@ -70,8 +68,8 @@ class UserFS with _$UserFS {
   }
 
   /// Applies the changes done to the user in the local AuthUI of firebase to the firestore database
-  static void saveLocalUpdatesOfLoggedUser(BuildContext context) {
-    UserFS loggedUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
+  static void saveLocalUpdatesOfLoggedUser() {
+    UserFS loggedUser = LoggedUserProvider.instance.user;
 
     //TODO: Instead of overriding all data, apply only the changes that are necessary
 
@@ -90,8 +88,8 @@ class UserFS with _$UserFS {
 
   //TODO: Add method "deleteLoggedUser" to delete the logged user from the database. Do it when the user deletes the account using the "ProfileScreen" in the "SettingsPage" widget.
 
-  static void updateActiveThing({required BuildContext context, required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
-    UserFS newUser = Provider.of<LoggedUserProvider>(context, listen: false).user;
+  static void updateActiveThing({required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
+    UserFS newUser = LoggedUserProvider.instance.user;
 
     String? finalNewThing;
     String? finalNewGroup;

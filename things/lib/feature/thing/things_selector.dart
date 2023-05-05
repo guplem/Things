@@ -1,5 +1,4 @@
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
@@ -85,8 +84,8 @@ class _ThingsSelectorState extends State<ThingsSelector> {
             onChanged: (newSearchText) async {
               // Debug.log("Search text changed. New text: '$newSearchText'");
               if (newSearchText.isNotEmpty) {
-                // TODO: be bale to switch groups in the "search thing" popup. So... avoid using "Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup"
-                List<ThingFS> searchResults = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: Provider.of<LoggedUserProvider>(context, listen: false).user.selectedGroup!);
+                // TODO: be bale to switch groups in the "search thing" popup. So... avoid using "LoggedUserProvider.instance.user.selectedGroup"
+                List<ThingFS> searchResults = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: LoggedUserProvider.instance.user.selectedGroup!);
                 searchResults.removeWhere((element) => (finalSelectedThings ?? []).contains(element));
                 setState(() => resultOfSearch = searchResults.where((element) => !widget.excludedFromSearch.contains(element.id)).toSet());
               } else {
@@ -124,7 +123,7 @@ class ThingInList extends StatelessWidget {
           Text(thing.name ?? thing.description ?? "${localizedText(context).invalid} ${localizedText(context).thing(1)}: ${thing.id}"),
           const Spacer(),
           IconButton(
-              onPressed: thing.id! == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? null : () => onButtonPressed(),
+              onPressed: thing.id! == LoggedUserProvider.instance.user.id ? null : () => onButtonPressed(),
               icon: isMissing ? const Icon(Icons.check_box_rounded) : const Icon(Icons.check_box_outline_blank_rounded)),
         ],
       ),

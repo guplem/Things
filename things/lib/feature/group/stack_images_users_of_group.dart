@@ -2,7 +2,6 @@ import "dart:math";
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
-import "package:provider/provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/logged_user_provider.dart";
@@ -58,7 +57,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
                         builder: (BuildContext context) {
                           return AlertDialog(
                             content: UsersSelector(
-                              excludedFromSearch: [Provider.of<LoggedUserProvider>(context, listen: false).user.id ?? ""],
+                              excludedFromSearch: [LoggedUserProvider.instance.user.id ?? ""],
                               alreadySelectedUsers: snapshot.data!,
                               onSave: (finalSelectedUsers) {
                                 // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
@@ -86,9 +85,9 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
   }
 
   List<Widget> getImagesOfUsers(List<UserFS> users, BuildContext context) {
-    users.sort((a, b) => a.id == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? -1 : 1);
+    users.sort((a, b) => a.id == LoggedUserProvider.instance.user.id ? -1 : 1);
     List<Widget> toReturn = users.map((user) {
-      bool isLoggedUser = (user.id == Provider.of<LoggedUserProvider>(context, listen: false).user.id);
+      bool isLoggedUser = (user.id == LoggedUserProvider.instance.user.id);
       return Tooltip(
         message: user.displayName,
         child: Container(
@@ -124,7 +123,7 @@ class _UserImageState extends State<UserImage> {
     return MouseRegion(
       cursor: hovering ? SystemMouseCursors.click : SystemMouseCursors.basic,
       onEnter: (_) => setState(() {
-        if (widget.user.id != Provider.of<LoggedUserProvider>(context, listen: false).user.id) hovering = true;
+        if (widget.user.id != LoggedUserProvider.instance.user.id) hovering = true;
       }),
       onExit: (_) => setState(() => hovering = false),
       child: GestureDetector(
