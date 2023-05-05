@@ -96,5 +96,7 @@
   "exitWithoutSaving": "Exit without saving",
   "deleteWarning": "Are you sure you want to delete {name}?",
   "warning": "Warning",
-  "error": "Error"
+  "deletePermanentlyWarning": "Are you sure you want to permanently delete {name}?",
+  "deletePermanently": "Delete permanently",
+  "remove": "Remove"
 }

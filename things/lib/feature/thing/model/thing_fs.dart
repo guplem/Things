@@ -108,6 +108,11 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
   }
 
+  /// Deletes it from the database
+  static void deleteHard({required ThingFS thing}) {
+    _thingDocReference(groupId: thing.groupId, thingId: thing.id!).delete();
+  }
+
   /// Switched the competition state of the task, unless the [forceCompletedStateTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
   static void completed({required ThingFS thing, bool? forceCompletedStateTo}) {
     bool isThingCompleted = forceCompletedStateTo ?? thing.completionDate == null;

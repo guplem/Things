@@ -9,6 +9,7 @@ import "package:things/feature/dependency/dependencies_field.dart";
 import "package:things/feature/duration/duration_field.dart";
 import "package:things/feature/priority/priority_field.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/router/app_router.gr.dart";
 
 @RoutePage()
 class ThingDetailsScreen extends StatefulWidget {
@@ -132,8 +133,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
                               FilledButton(
                                 onPressed: () {
                                   ThingFS.deleteSoft(thing: savedThing!, forceDeleted: true);
-                                  context.router.pop(); // Pop dialog
-                                  context.router.pop(); // Pop page
+                                  context.router.popUntilPoppedRouteWithName(ThingDetailsRoute.name);
                                 },
                                 child: Text(localizedText(context).delete),
                               ),

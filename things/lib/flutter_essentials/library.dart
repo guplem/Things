@@ -12,6 +12,7 @@ export "package:things/flutter_essentials/utils/extensions/future.dart";
 export "package:things/flutter_essentials/utils/extensions/iterable.dart";
 export "package:things/flutter_essentials/utils/extensions/query.dart";
 export "package:things/flutter_essentials/utils/extensions/string.dart";
+export "package:things/flutter_essentials/utils/extensions/router.dart";
 export "package:things/flutter_essentials/widgets/center_column_dynamic_padding.dart";
 export "package:things/flutter_essentials/widgets/clickable_surface.dart";
 export "package:things/flutter_essentials/widgets/gap.dart";

@@ -96,5 +96,7 @@
   "exitWithoutSaving": "Salir sin guardar",
   "deleteWarning": "¿Está seguro de que desea eliminar {name}?",
   "warning": "Atención",
-  "error": "Error"
+  "deletePermanentlyWarning": "¿Está seguro de que desea eliminar permanentemente {name}?",
+  "deletePermanently": "Eliminar permanentemente",
+  "remove": "Quitar"
 }
