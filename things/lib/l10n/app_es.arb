@@ -98,5 +98,6 @@
   "warning": "Atención",
   "deletePermanentlyWarning": "¿Está seguro de que desea eliminar permanentemente {name}?",
   "deletePermanently": "Eliminar permanentemente",
-  "remove": "Quitar"
+  "remove": "Quitar",
+  "thisHasBeenDeleted": "Este recurso ha sido eliminado"
 }

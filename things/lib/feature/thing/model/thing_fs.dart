@@ -94,7 +94,7 @@ class ThingFS with _$ThingFS {
   }
 
   /// Marks the thing as deleted, but does not erase it from the database
-  static void deleteSoft({required ThingFS thing, bool? forceDeleted}) {
+  static void deleteSoftSwitch({required ThingFS thing, bool? forceDeleted}) {
     bool isBeingDeleted = forceDeleted ?? thing.deletionDate == null;
     if (isBeingDeleted && LoggedUserProvider.instance.user.activeThing == thing.id) {
       UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
@@ -107,8 +107,11 @@ class ThingFS with _$ThingFS {
         })
         .then((_) => Debug.logSuccessUpload("Updated thing to be soft deleted with date '$resultDeletionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
-    
-    // TODO: Soft delete dependencies
+
+    if (isBeingDeleted && thing.id != null) {
+      // TODO: Soft delete dependencies instead of hard delete
+      DependencyFS.deleteAllFromThing(thingId: thing.id!);
+    }
   }
 
   /// Deletes it from the database
