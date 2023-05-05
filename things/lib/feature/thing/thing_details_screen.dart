@@ -80,7 +80,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () {
-        if (savedThing != null && thingHasBeenModified) {
+        if (savedThing != null && thingHasBeenModified && !saving) {
           return showDialog(
             context: context,
             builder: (context) => AlertDialog(
