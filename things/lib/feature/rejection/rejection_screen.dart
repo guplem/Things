@@ -215,8 +215,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                     required: ThingReference(thingId: e.id!, groupId: e.groupId),
                                   );
                                 }).toList();
-                                DependencyFS.deleteMany(dependencies: requiredDependencies, context: context);
-                                DependencyFS.overrideMany(dependencies: finalSelectedDependencies, context: context);
+                                DependencyFS.deleteMany(dependencies: requiredDependencies);
+                                DependencyFS.overrideMany(dependencies: finalSelectedDependencies);
                                 await context.router.pop(); // Pop the dialog
                                 rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
                               },
