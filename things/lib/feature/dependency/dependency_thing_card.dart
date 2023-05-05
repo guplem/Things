@@ -7,10 +7,9 @@ import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class DependencyThingCard extends StatelessWidget {
-  const DependencyThingCard({required this.onDelete, required this.thingToDisplay, required this.dependency, Key? key}) : super(key: key);
+  const DependencyThingCard({required this.onDelete, required this.thingToDisplay, Key? key}) : super(key: key);
   final Function onDelete;
   final ThingReference thingToDisplay;
-  final DependencyFS dependency;
 
   @override
   Widget build(BuildContext context) {

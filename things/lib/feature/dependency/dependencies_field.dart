@@ -25,21 +25,22 @@ class DependenciesField extends StatelessWidget {
           TitleOfCard(title: fieldManages == DependencyManagement.required ? localizedText(context).requiredThings : localizedText(context).dependantThings),
           Row(children: [
             Text(fieldManages == DependencyManagement.required ? localizedText(context).addRequirement : localizedText(context).setAsDependency),
-            if (dependencies != null)
-              IconButton(
-                onPressed: thingId == null || groupId == null ? null : () => selectDependencies(context),
-                icon: const Icon(Icons.add_rounded),
-              )
+            IconButton(
+              onPressed: dependencies == null || thingId == null || groupId == null ? null : () => selectDependencies(context),
+              icon: const Icon(Icons.add_rounded),
+            )
           ]),
-          if (dependencies == null || thingId == null || groupId == null)
+          if (!(dependencies != null && thingId != null && groupId != null))
             ShimmerEffect.lines(
               enabled: true,
-              lines: 4,
+              lines: 1,
+              linesHeight: 50,
+              randomWidth: false,
+              fullyRoundedBorder: false,
             ),
           if (dependencies != null && thingId != null && groupId != null)
-            ...dependencies!.map((DependencyFS dependency) {
+            ...(dependencies ?? []).map((DependencyFS dependency) {
               return DependencyThingCard(
-                dependency: dependency,
                 thingToDisplay: fieldManages == DependencyManagement.dependents ? dependency.dependent : dependency.required,
                 onDelete: () => onUpdate(dependencies!.where((element) => element != dependency).toList()),
               );
