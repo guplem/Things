@@ -1,7 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/hub/active_thing.dart";
 import "package:things/feature/user/logged_user_provider.dart";
@@ -19,7 +18,7 @@ class ThingsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty) {
+    if (getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup.isNullOrEmpty) {
       return Center(
           child: FilledButton(
         onPressed: () => context.router.push(const GroupSelectorRoute()),
@@ -28,7 +27,7 @@ class ThingsList extends StatelessWidget {
     }
 
     return StreamBuilder<QuerySnapshot<ThingFS>>(
-      stream: ThingFS.thingsInGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
+      stream: ThingFS.thingsInGroupStream(groupId: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup!),
       builder: (context, thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
@@ -54,7 +53,7 @@ class ThingsList extends StatelessWidget {
 
             // Data has been loaded
             StreamBuilder(
-                stream: DependencyFS.dependenciesOfGroupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup), // "Weird" stream with 2 integrated streams inside
+                stream: DependencyFS.dependenciesOfGroupStream(groupId: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup), // "Weird" stream with 2 integrated streams inside
                 builder: (context, AsyncSnapshot<List<QuerySnapshot<DependencyFS>>> snapshotDependencies) {
                   if (snapshotDependencies.hasError) {
                     return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshotDependencies.error}"));
@@ -83,7 +82,7 @@ class ThingsList extends StatelessWidget {
                         children: [
                           const SelectedGroup(),
                           const Spacer(),
-                          Provider.of<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.wifi_rounded) : const Icon(Icons.wifi_off_rounded),
+                          getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.wifi_rounded) : const Icon(Icons.wifi_off_rounded),
                         ],
                       ),
                       const SizedBox(height: ThemeCustom.spaceVertical / 2),

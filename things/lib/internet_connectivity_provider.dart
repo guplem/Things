@@ -4,27 +4,10 @@ import "package:internet_connection_checker_plus/internet_connection_checker_plu
 import "package:things/flutter_essentials/library.dart";
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
-// Provider.of<X> vs. Consumer<X> https://stackoverflow.com/a/58774889/7927429
 class InternetConnectivityProvider extends ChangeNotifier {
-  LoggedUserProvider() {
-    instance = this; // Singleton pattern
-  }
-
-  /// Recommended to use this when notifications about updates are not required instead of using Provider.of<InternetConnectivityProvider>(context, listen: false). Reason: avoid over use of context
-  static late final InternetConnectivityProvider instance; // Singleton pattern
-
-  /// Internal, private state of the provider.
-  bool _isConnected = false;
-
-  /// A way to share the state of the provider without allowing direct modifications.
-  bool get isConnected => _isConnected;
-
-  // actively listen for status updates
-  // https://pub.dev/packages/internet_connection_checker/example#:~:text=//%20actively%20listen%20for%20status%20updates
-  // Using alternative package due to a lack of support for web: https://github.com/RounakTadvi/internet_connection_checker/issues/15#issuecomment-1225363963
-  late StreamSubscription<InternetConnectionStatus> listener;
-
   InternetConnectivityProvider() {
+    instance = this; // Singleton pattern
+
     listener = InternetConnectionCheckerPlus().onStatusChange.listen(
       (InternetConnectionStatus status) {
         switch (status) {
@@ -39,6 +22,20 @@ class InternetConnectivityProvider extends ChangeNotifier {
       },
     );
   }
+
+  /// Recommended to use this when notifications about updates are not required instead of using getProvider<InternetConnectivityProvider>(context, listen: false). Reason: avoid over use of context
+  static late final InternetConnectivityProvider instance; // Singleton pattern
+
+  /// Internal, private state of the provider.
+  bool _isConnected = false;
+
+  /// A way to share the state of the provider without allowing direct modifications.
+  bool get isConnected => _isConnected;
+
+  // actively listen for status updates
+  // https://pub.dev/packages/internet_connection_checker/example#:~:text=//%20actively%20listen%20for%20status%20updates
+  // Using alternative package due to a lack of support for web: https://github.com/RounakTadvi/internet_connection_checker/issues/15#issuecomment-1225363963
+  late StreamSubscription<InternetConnectionStatus> listener;
 
   void setAndNotifyIfUpdated(bool isConnected) {
     if (_isConnected != isConnected) {
@@ -69,5 +66,4 @@ class InternetConnectivityProvider extends ChangeNotifier {
 //   // This call tells the widgets that are listening to this model to rebuild.
 //   notifyListeners();
 // }
-
 }

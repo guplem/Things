@@ -1,7 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/l10n/wrapper.dart";
@@ -15,7 +14,7 @@ class SelectedGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<DocumentSnapshot<GroupFS>>(
-        stream: GroupFS.groupStream(groupId: Provider.of<LoggedUserProvider>(context).user.selectedGroup!),
+        stream: GroupFS.groupStream(groupId: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup!),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(child: Text('${localizedText(context).somethingWentWrongWith("groups stream:")} ${snapshot.error}'));

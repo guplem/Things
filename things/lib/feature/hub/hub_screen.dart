@@ -1,7 +1,6 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
@@ -62,7 +61,7 @@ class HubScreen extends StatelessWidget {
 
         return getHubScaffold(
           context,
-          body: Provider.of<LoggedUserProvider>(context).userIsLogged ? const ThingsList() : const SizedBox.shrink(),
+          body: getProvider<LoggedUserProvider>(context, listen: true).userIsLogged ? const ThingsList() : const SizedBox.shrink(),
         );
       },
     );
@@ -73,9 +72,9 @@ class HubScreen extends StatelessWidget {
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(
         title: Text(localizedText(context).appSlogan),
-        actions: [if (Provider.of<LoggedUserProvider>(context).userIsLogged) IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))],
+        actions: [if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))],
       ),
-      floatingActionButton: (!Provider.of<LoggedUserProvider>(context).userIsLogged || Provider.of<LoggedUserProvider>(context).user.selectedGroup.isNullOrEmpty)
+      floatingActionButton: (!getProvider<LoggedUserProvider>(context, listen: true).userIsLogged || getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
               onPressed: () => ThingCreation.openInDialog(context),

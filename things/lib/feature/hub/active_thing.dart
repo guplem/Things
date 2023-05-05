@@ -1,7 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/RFPS.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -19,7 +18,7 @@ class ActiveThing extends StatelessWidget {
     return AnimatedSize(
       duration: kThemeChangeDuration,
       child: StreamBuilder<DocumentSnapshot<ThingFS>>(
-          stream: ThingFS.activeThingOfUserStream(user: Provider.of<LoggedUserProvider>(context).user),
+          stream: ThingFS.activeThingOfUserStream(user: getProvider<LoggedUserProvider>(context, listen: true).user),
           builder: (context, thingSnapshot) {
             ThingFS? thing = thingSnapshot.data?.data();
             return CustomCard(

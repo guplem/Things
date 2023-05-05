@@ -1,6 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
@@ -56,7 +55,7 @@ class _GroupCardState extends State<GroupCard> {
             Radio<String>(
               // activeColor: ThemeCustom.colorScheme(context).primary, //TODO: Check if necessary, is the color not properly set???
               value: group.id!,
-              groupValue: Provider.of<LoggedUserProvider>(context).user.selectedGroup,
+              groupValue: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup,
               onChanged: (String? value) {
                 UserFS.updateSelectedGroup(newSelectedGroupId: group.id!);
               },

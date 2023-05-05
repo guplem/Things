@@ -6,13 +6,13 @@ import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
-// Provider.of<X> vs. Consumer<X> https://stackoverflow.com/a/58774889/7927429
+// getProvider<X> vs. Consumer<X> https://stackoverflow.com/a/58774889/7927429
 class LoggedUserProvider extends ChangeNotifier {
   LoggedUserProvider() {
     instance = this; // Singleton pattern
   }
 
-  /// Recommended to use this when notifications about updates are not required instead of using Provider.of<LoggedUserProvider>(context, listen: false). Reason: avoid over use of context
+  /// Recommended to use this when notifications about updates are not required instead of using getProvider<LoggedUserProvider>(context, listen: false). Reason: avoid over use of context
   static late final LoggedUserProvider instance; // Singleton pattern
 
   /// Internal, private state of the provider.

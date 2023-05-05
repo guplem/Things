@@ -1,6 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -66,7 +65,7 @@ class ThingCard extends StatelessWidget {
             ? localizedText(context).setAsActiveThing
             : "${requiredDependencies.length} ${localizedText(context).requiredDependencies(requiredDependencies.length)}",
         padding: EdgeInsets.zero,
-        icon: Provider.of<LoggedUserProvider>(context).user.activeThing == thing.id ? const Icon(Icons.pause_rounded) : const Icon(Icons.play_arrow_rounded),
+        icon: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id ? const Icon(Icons.pause_rounded) : const Icon(Icons.play_arrow_rounded),
         onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: true))
         : const SizedBox.shrink();
   }
