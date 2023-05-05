@@ -26,11 +26,17 @@ class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
         stream: GroupFS.groupsOfUserStream(),
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<GroupFS>> groupsSnapshot) {
           if (groupsSnapshot.hasError) {
-            return Text('${localizedText(context).somethingWentWrongWith("groups stream:")} ${groupsSnapshot.error}');
+            return Text('${localizedText(context).somethingWentWrongWith("groups stream: ")} ${groupsSnapshot.error}');
           }
 
           if (groupsSnapshot.connectionState == ConnectionState.waiting && !groupsSnapshot.hasData) {
-            return Text(localizedText(context).loading(localizedText(context).group(2)));
+            // return Text(localizedText(context).loading(localizedText(context).group(2)));
+            return ShimmerEffect(
+              enabled: true,
+              child: Column(
+                children: List.generate(3, (index) => const CustomCard(child: SizedBox(height: 110, width: double.infinity))),
+              ),
+            );
           }
           List<GroupFS> groupsFS = [];
           if (groupsSnapshot.data?.docs.isNotEmpty ?? false) {
