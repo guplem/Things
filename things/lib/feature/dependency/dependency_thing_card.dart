@@ -1,5 +1,4 @@
 import "package:flutter/material.dart";
-import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";

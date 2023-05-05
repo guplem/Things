@@ -93,11 +93,11 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
                   child: Text(localizedText(context).exitWithoutSaving),
                 ),
                 FilledButton(
-                  onPressed: !thingCanBeSaved
+                  onPressed: !savePermitted
                       ? null
                       : () {
                           _saveThing();
-                          context.router.pop();
+                          context.router.popUntilPoppedRouteWithName(ThingDetailsRoute.name);
                         },
                   child: Text(localizedText(context).save),
                 ),
@@ -145,14 +145,14 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
           ],
         ),
         floatingActionButton: FloatingButtonVisibility(
-          visible: thingCanBeSaved && thingHasBeenModified,
+          visible: savePermitted,
           child: FloatingActionButton.extended(
             enableFeedback: !saving,
             onPressed: saving ? null : () => _saveThing(),
             tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
             label: Row(
               children: [
-                saving ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.save_rounded),
+                (saving || !savePermitted) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.save_rounded),
                 if (saving) const Gap.horizontal(),
                 Text("  ${localizedText(context).save} ")
               ], // Spaces for proper positioning of icon-text inside the button
@@ -191,7 +191,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
             const Gap.vertical(),
             Align(
               child: FilledButton(
-                onPressed: saving || !thingCanBeSaved || !thingHasBeenModified ? null : () => _saveThing(),
+                onPressed: saving || !savePermitted ? null : () => _saveThing(),
                 child: Text(localizedText(context).saveThe(localizedText(context).thing(1))),
               ),
             ),
@@ -218,16 +218,15 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     });
 
     ThingFS newThing = getUpdatedThing()!;
-    ThingFS.overrideData(thing: newThing);
+    if (newThing != savedThing) ThingFS.overrideData(thing: newThing);
 
     List<DependencyFS> allDependenciesBidirectional = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
     List<DependencyFS> dependenciesInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);
     List<DependencyFS> removedDependencies = dependenciesInDatabase.where((element) => !allDependenciesBidirectional.contains(element)).toList();
 
-    Debug.logDev("Total amount of dependencies = ${allDependenciesBidirectional.length}");
-    Debug.logDev("Dependencies to remove = ${removedDependencies.length}");
-
-    DependencyFS.overrideMany(dependencies: allDependenciesBidirectional);
+    if (allDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) {
+      DependencyFS.overrideMany(dependencies: allDependenciesBidirectional);
+    }
     DependencyFS.deleteMany(dependencies: removedDependencies);
 
     setState(() {
@@ -250,7 +249,10 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
     );
   }
 
-  /// Checks if a base thing exists and if the data to be saved is valid
+  /// Mostly used to enable the click on "save buttons", for example, to determining if the floating action button (FAB) should be visible or not
+  bool get savePermitted => thingCanBeSaved && thingHasBeenModified;
+
+  /// Validation, Checks if a base thing exists and if the data to be saved is valid
   bool get thingCanBeSaved {
     return savedThing != null && savedDependenciesBidirectional != null && (_nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty);
   }
