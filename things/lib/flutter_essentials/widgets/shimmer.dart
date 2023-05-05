@@ -27,6 +27,8 @@ class ShimmerEffect extends StatelessWidget {
       Widget child = const SizedBox.shrink(),
       double linesHeight = ThemeCustom.spaceVertical * 1.5,
       bool animateTransitionToChild = true,
+      bool randomWidth = true,
+      bool fullyRoundedBorder = true,
       Alignment? shimmerAlignment = Alignment.topLeft}) {
     final random = Random();
     return ShimmerEffect(
@@ -40,12 +42,15 @@ class ShimmerEffect extends StatelessWidget {
           return Row(
             children: [
               Flexible(
-                  flex: 1 + random.nextInt(10),
+                  flex: randomWidth ? (1 + random.nextInt(10)) : 1,
                   child: ClipRRect(
-                    borderRadius: ThemeCustom.borderRadiusFullyRounded,
-                    child: Container(decoration: BoxDecoration(borderRadius: ThemeCustom.borderRadiusFullyRounded, color: Colors.black), height: linesHeight, width: double.infinity),
+                    borderRadius: fullyRoundedBorder ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard,
+                    child: Container(
+                        decoration: BoxDecoration(borderRadius: fullyRoundedBorder ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard, color: Colors.black),
+                        height: linesHeight,
+                        width: double.infinity),
                   )),
-              Flexible(flex: 2 + random.nextInt(9), child: Container()),
+              Flexible(flex: randomWidth ? (2 + random.nextInt(9)) : 0, child: Container()),
             ],
           );
         }),
@@ -92,7 +97,7 @@ class ShimmerEffect extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [baseColor, baseColor, highlightColor, highlightColor, baseColor, baseColor],
-                  stops: const <double>[0.0, baseColorSize / 2, 0.5-highlightColorSize/2, 0.5+highlightColorSize/2, 1 - baseColorSize / 2, 1.0],
+                  stops: const <double>[0.0, baseColorSize / 2, 0.5 - highlightColorSize / 2, 0.5 + highlightColorSize / 2, 1 - baseColorSize / 2, 1.0],
                 ),
                 // baseColor: ThemeCustom.colorScheme(context).onSurface,
                 // highlightColor: ThemeCustom.colorScheme(context).onSurface.withOpacity(0.35),

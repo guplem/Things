@@ -61,12 +61,13 @@ class _SandboxScreenState extends State<SandboxScreen> {
       body: Column(
         children: [
           DependenciesField(
-            dependencies: const [
-              DependencyFS(
-                dependent: ThingReference(thingId: "CQ7hfDnveKavYpaZ4yo3", groupId: "Rv4c950ej1T8hJGZLN2Z"),
-                required: ThingReference(thingId: "PyYL2ssMAfNtI4TC5zFD", groupId: "Rv4c950ej1T8hJGZLN2Z"),
-              )
-            ],
+            dependencies: null,
+            // dependencies: const [
+            //   DependencyFS(
+            //     dependent: ThingReference(thingId: "CQ7hfDnveKavYpaZ4yo3", groupId: "Rv4c950ej1T8hJGZLN2Z"),
+            //     required: ThingReference(thingId: "PyYL2ssMAfNtI4TC5zFD", groupId: "Rv4c950ej1T8hJGZLN2Z"),
+            //   )
+            // ],
             fieldManages: DependencyManagement.required,
             thingId: "CQ7hfDnveKavYpaZ4yo3",
             groupId: "Rv4c950ej1T8hJGZLN2Z",
