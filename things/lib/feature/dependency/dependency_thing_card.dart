@@ -16,56 +16,54 @@ class DependencyThingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // ThingReference thingToDisplay = mainThingId == dependency.dependent.thingId ? dependency.required : dependency.dependent;
 
-    return CustomCard(
-      elevation: 0,
-      color: ThemeCustom.colorScheme(context).secondaryContainer,
-      child: FutureBuilder<ThingFS?>(
-          future: ThingFS.thingFuture(thingId: thingToDisplay.thingId, groupId: thingToDisplay.groupId),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData && snapshot.connectionState == ConnectionState.waiting) return Text(localizedText(context).loading(localizedText(context).thing(1).toLowerCase()));
-            if (snapshot.data == null) {
-              return Row(
-                children: [
-                  const Icon(Icons.warning_rounded),
-                  const Gap.horizontal(),
-                  Text(localizedText(context).thingNotFound(thingToDisplay)),
-                  const Spacer(),
-                  IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded)),
-                ],
-              );
-            }
-            ThingFS thing = snapshot.data!;
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Column(
+    // return CustomCard(
+    //   elevation: 0,
+    //   color: ThemeCustom.colorScheme(context).secondaryContainer,
+    //   child: ,
+    // );
+
+    return FutureBuilder<ThingFS?>(
+        future: ThingFS.thingFuture(thingId: thingToDisplay.thingId, groupId: thingToDisplay.groupId),
+        builder: (context, snapshot) {
+          return ShimmerEffect(
+            enabled: !snapshot.hasData && snapshot.connectionState == ConnectionState.waiting,
+            child: CustomCard(
+              elevation: 0,
+              color: ThemeCustom.colorScheme(context).secondaryContainer,
+              child: Builder(builder: (BuildContext context) {
+                //if (!snapshot.hasData && snapshot.connectionState == ConnectionState.waiting) return Text(localizedText(context).loading(localizedText(context).thing(1).toLowerCase()));
+                if (snapshot.data == null) {
+                  return Row(
+                    children: [
+                      const Icon(Icons.warning_rounded),
+                      const Gap.horizontal(),
+                      Text(localizedText(context).thingNotFound(thingToDisplay.thingId)),
+                      const Spacer(),
+                      IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded)),
+                    ],
+                  );
+                }
+                ThingFS thing = snapshot.data!;
+                return Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).titleMedium),
-                    if (!thing.description.isNullOrEmpty)
-                      Text(thing.description!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.textTheme(context).bodySmall!.color)),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).titleMedium),
+                        if (!thing.description.isNullOrEmpty)
+                          Text(thing.description!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.textTheme(context).bodySmall!.color)),
+                      ],
+                    ),
+                    const Spacer(),
+                    IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded))
                   ],
-                ),
-                const Spacer(),
-                IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded))
-              ],
-            );
-            // return ListTile(
-            //   // Space between leading and title/subtitle
-            //   horizontalTitleGap: 0,
-            //   // Space between title/subtitle and top/bottom edges
-            //   minVerticalPadding: 0,
-            //   // Minimum size of the leading widget
-            //   minLeadingWidth: 0,
-            //   contentPadding: const EdgeInsets.all(0),
-            //   title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
-            //   subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
-            //   // onTap: () => FlutterShortcuts.pushPage(context, ThingDetailsPage(thingOriginal: thing, dependenciesBidirectionalOriginal: bidirectionalDependencies)),
-            //   trailing: IconButton(onPressed: () => onDelete(), icon: Icon(Icons.remove_circle_rounded)),
-            // );
-          }),
-    );
+                );
+              }),
+            ),
+          );
+        });
   }
 }
