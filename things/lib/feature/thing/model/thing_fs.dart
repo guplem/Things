@@ -165,8 +165,13 @@ class ThingFS with _$ThingFS {
     if (groupId.isNullOrEmpty) throw Exception("groupId is empty while trying to search things");
     String filteredSearchText = searchText.trim();
     if (filteredSearchText.isNullOrEmpty) return [];
+
     // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429 // TODO: Use proper full text search
-    return await _thingsInGroupQuery(groupId: groupId).where("name", isGreaterThanOrEqualTo: filteredSearchText).where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();
+    return await _thingsInGroupQuery(groupId: groupId)
+        // .where("deletionDate", isNull: true)
+        .where("name", isGreaterThanOrEqualTo: filteredSearchText)
+        .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
+        .future();
   }
 
   static Future<List<ThingFS>> thingsFuture({required List<ThingReference> thingReferences}) async {
