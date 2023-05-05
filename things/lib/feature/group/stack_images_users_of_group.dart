@@ -42,7 +42,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
         // PACKAGE: https://pub.dev/packages/image_stack
         return ShimmerEffect(
           enabled: !snapshot.hasData,
-          color: ThemeCustom.colorScheme(context).onSurfaceVariant,
+          color: ThemeCustom.colorScheme(context).onSurfaceVariant, // Not the ideal way, since the stack of images might be on top of the "GroupCard" or not, it looks weird on "MembersOfGroupField"
           child: Row(
             //mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
