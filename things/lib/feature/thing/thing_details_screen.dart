@@ -132,7 +132,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
                               ),
                               FilledButton(
                                 onPressed: () {
-                                  ThingFS.deleteSoft(context, thing: savedThing!, forceDeleted: true);
+                                  ThingFS.deleteSoft(thing: savedThing!, forceDeleted: true);
                                   context.router.pop(); // Pop dialog
                                   context.router.pop(); // Pop page
                                 },

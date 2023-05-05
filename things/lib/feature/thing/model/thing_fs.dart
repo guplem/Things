@@ -1,6 +1,4 @@
 import "package:cloud_firestore/cloud_firestore.dart";
-import "package:flutter/widgets.dart";
-import "package:provider/provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/logged_user_provider.dart";
@@ -95,10 +93,10 @@ class ThingFS with _$ThingFS {
   }
 
   /// Marks the thing as deleted, but does not erase it from the database
-  static void deleteSoft(BuildContext context, {required ThingFS thing, bool? forceDeleted}) {
+  static void deleteSoft({required ThingFS thing, bool? forceDeleted}) {
     bool isBeingDeleted = forceDeleted ?? thing.deletionDate == null;
-    if (isBeingDeleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-      UserFS.updateActiveThing(newThing: null, context: context, removeActiveThingIfEqualsGivenThing: true);
+    if (isBeingDeleted && LoggedUserProvider.instance.user.activeThing == thing.id) {
+      UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now() : null;
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, deletionDate: resultDeletionDate).toJson();
@@ -111,10 +109,10 @@ class ThingFS with _$ThingFS {
   }
 
   /// Switched the competition state of the task, unless the [forceCompletedStateTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
-  static void completed(BuildContext context, {required ThingFS thing, bool? forceCompletedStateTo}) {
+  static void completed({required ThingFS thing, bool? forceCompletedStateTo}) {
     bool isThingCompleted = forceCompletedStateTo ?? thing.completionDate == null;
-    if (isThingCompleted && Provider.of<LoggedUserProvider>(context, listen: false).user.activeThing == thing.id) {
-      UserFS.updateActiveThing(newThing: null, context: context, removeActiveThingIfEqualsGivenThing: true);
+    if (isThingCompleted && LoggedUserProvider.instance.user.activeThing == thing.id) {
+      UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
     DateTime? resultCompletionDate = isThingCompleted ? DateTime.now() : null;
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDate: resultCompletionDate).toJson();

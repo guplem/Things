@@ -41,7 +41,7 @@ class ThingCard extends StatelessWidget {
           child: IconButton(
               padding: EdgeInsets.zero,
               icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank_rounded) : const Icon(Icons.check_box_rounded),
-              onPressed: () => ThingFS.completed(context, thing: thing)),
+              onPressed: () => ThingFS.completed(thing: thing)),
         ),
         trailing: getTrailingIcon(context),
       ),
@@ -55,7 +55,7 @@ class ThingCard extends StatelessWidget {
           tooltip: localizedText(context).restore,
           padding: EdgeInsets.zero,
           icon: const Icon(Icons.restore_from_trash_rounded),
-          onPressed: () => ThingFS.deleteSoft(context, thing: thing, forceDeleted: false));
+          onPressed: () => ThingFS.deleteSoft(thing: thing, forceDeleted: false));
     }
 
     var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toList() : [], thingId: thing.id);
@@ -67,7 +67,7 @@ class ThingCard extends StatelessWidget {
             : "${requiredDependencies.length} ${localizedText(context).requiredDependencies(requiredDependencies.length)}",
         padding: EdgeInsets.zero,
         icon: Provider.of<LoggedUserProvider>(context).user.activeThing == thing.id ? const Icon(Icons.pause_rounded) : const Icon(Icons.play_arrow_rounded),
-        onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.updateActiveThing(context: context, newThing: thing, removeActiveThingIfEqualsGivenThing: true))
+        onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: true))
         : const SizedBox.shrink();
   }
 }

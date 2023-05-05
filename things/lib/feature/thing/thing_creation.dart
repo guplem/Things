@@ -1,6 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/custom_widgets/fields/text_form_field_custom.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/logged_user_provider.dart";
@@ -47,7 +46,7 @@ class _ThingCreationState extends State<ThingCreation> {
 
   @override
   Widget build(BuildContext context) {
-    String? group = Provider.of<LoggedUserProvider>(context, listen: true).user.selectedGroup;
+    String? group = LoggedUserProvider.instance.user.selectedGroup;
     bool missingGroup = group == null;
 
     return Column(

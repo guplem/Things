@@ -1,7 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:flutterfire_ui/auth.dart";
-import "package:provider/provider.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/user/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
@@ -24,9 +23,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void initState() {
-    materialVersion = Provider.of<LoggedUserProvider>(context, listen: false).user.materialVersion;
-    colorSelected = Color(Provider.of<LoggedUserProvider>(context, listen: false).user.colorSelected);
-    bool? useLightMode = Provider.of<LoggedUserProvider>(context, listen: false).user.useLightMode;
+    materialVersion = LoggedUserProvider.instance.user.materialVersion;
+    colorSelected = Color(LoggedUserProvider.instance.user.colorSelected);
+    bool? useLightMode = LoggedUserProvider.instance.user.useLightMode;
     themeMode = useLightMode == null ? ThemeMode.system : (useLightMode ? ThemeMode.light : ThemeMode.dark);
     super.initState();
   }
@@ -37,7 +36,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
-          UserFS.saveLocalUpdatesOfLoggedUser(context);
+          UserFS.saveLocalUpdatesOfLoggedUser();
           context.router.pop();
         }),
       ),
@@ -45,7 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       actions: [
         AuthStateChangeAction((BuildContext context, Object? user) {
           if (user != null) {
-            UserFS.saveLocalUpdatesOfLoggedUser(context);
+            UserFS.saveLocalUpdatesOfLoggedUser();
           }
         }),
         SignedOutAction((BuildContext context) {
@@ -182,7 +181,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void saveUserSettingsInFS() {
-    UserFS.overrideData(Provider.of<LoggedUserProvider>(context, listen: false).user.copyWith(
+    UserFS.overrideData(LoggedUserProvider.instance.user.copyWith(
           colorSelected: colorSelected.value,
           useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
           materialVersion: materialVersion,

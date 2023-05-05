@@ -1,5 +1,4 @@
 import "package:flutter/material.dart";
-import "package:provider/provider.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/logged_user_provider.dart";
@@ -117,7 +116,7 @@ class UserInList extends StatelessWidget {
           Text(user.displayName ?? "${localizedText(context).no} ${localizedText(context).user(1).toLowerCase()} ${localizedText(context).name.toLowerCase()}"),
           const Spacer(),
           IconButton(
-              onPressed: user.id! == Provider.of<LoggedUserProvider>(context, listen: false).user.id ? null : () => onButtonPressed(),
+              onPressed: user.id! == LoggedUserProvider.instance.user.id ? null : () => onButtonPressed(),
               icon: isMissing ? const Icon(Icons.check_box_rounded) : const Icon(Icons.check_box_outline_blank_rounded)),
         ],
       ),
