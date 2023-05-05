@@ -99,5 +99,9 @@
   "deletePermanentlyWarning": "¿Está seguro de que desea eliminar permanentemente {name}?",
   "deletePermanently": "Eliminar permanentemente",
   "remove": "Quitar",
-  "thisHasBeenDeleted": "Este recurso ha sido eliminado"
+  "thisHasBeenDeleted": "Este recurso ha sido eliminado",
+  "dependenciesAndRequirementsWillBeDeleted": "Las dependencias y los requisitos relacionados con esta cosa serán eliminados y no podrán ser restaurados.",
+  "proceed": "proceder",
+  "understood": "entendido",
+  "goBack": "Retroceder"
 }
