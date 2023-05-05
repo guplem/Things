@@ -1,9 +1,10 @@
 extension StringNullableExtensions on String? {
-  String? capitalizeFirstLetter() {
+  String? capitalizeFirstLetter({bool restOfStringToLowerCase = false}) {
     if (this == null) {
       return null;
     }
-    return "${this![0].toUpperCase()}${this!.substring(1).toLowerCase()}";
+    String rest = restOfStringToLowerCase? this!.substring(1).toLowerCase() : this!.substring(1);
+    return "${this![0].toUpperCase()}$rest";
   }
 
   String? trimAndSetNullIfEmpty() {

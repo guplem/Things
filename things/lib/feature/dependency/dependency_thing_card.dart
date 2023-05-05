@@ -38,7 +38,7 @@ class DependencyThingCard extends StatelessWidget {
                       const Gap.horizontal(),
                       Text(localizedText(context).thingNotFound(thingToDisplay.thingId)),
                       const Spacer(),
-                      IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded)),
+                      IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove),
                     ],
                   );
                 }
@@ -57,7 +57,7 @@ class DependencyThingCard extends StatelessWidget {
                       ],
                     ),
                     const Spacer(),
-                    IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded))
+                    IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove)
                   ],
                 );
               }),
