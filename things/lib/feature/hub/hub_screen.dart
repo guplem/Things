@@ -27,7 +27,7 @@ class HubScreen extends StatelessWidget {
       stream: UserFS.loggedUserStream(),
       builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> loggedUserSnapshot) {
         if (loggedUserSnapshot.connectionState == ConnectionState.waiting) {
-          return getHubScaffold(context, Center(child: Text(localizedText(context).loading("${localizedText(context).loggedIn} ${localizedText(context).user(1)}"))));
+          return getHubScaffold(context, body: Center(child: Text(localizedText(context).loading("${localizedText(context).loggedIn} ${localizedText(context).user(1)}"))));
         }
 
         if (!loggedUserSnapshot.hasData || !loggedUserSnapshot.data!.exists) {
@@ -35,12 +35,12 @@ class HubScreen extends StatelessWidget {
 
           usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(const UserFS(selectedGroup: ""));
 
-          return getHubScaffold(context, const Center(child: Text("Unexpected error: User does not exist yet")));
+          return getHubScaffold(context, body: const Center(child: Text("Unexpected error: User does not exist yet")));
         }
 
         if (loggedUserSnapshot.hasError) {
           Debug.logError("Something went wrong with user stream: ${loggedUserSnapshot.error}");
-          return getHubScaffold(context, Center(child: Text('${localizedText(context).somethingWentWrongWith("logged user stream: ")} ${loggedUserSnapshot.error}')));
+          return getHubScaffold(context, body: Center(child: Text('${localizedText(context).somethingWentWrongWith("logged user stream: ")} ${loggedUserSnapshot.error}')));
         }
 
         UserFS loggedUser = loggedUserSnapshot.data!.data()!;
@@ -62,13 +62,13 @@ class HubScreen extends StatelessWidget {
 
         return getHubScaffold(
           context,
-          Provider.of<LoggedUserProvider>(context).userIsLogged ? const ThingsList() : const SizedBox.shrink(),
+          body: Provider.of<LoggedUserProvider>(context).userIsLogged ? const ThingsList() : const SizedBox.shrink(),
         );
       },
     );
   }
 
-  ScaffoldCustom getHubScaffold(BuildContext context, Widget? body) {
+  ScaffoldCustom getHubScaffold(BuildContext context, {Widget? body}) {
     return ScaffoldCustom(
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(

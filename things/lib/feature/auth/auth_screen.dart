@@ -142,7 +142,7 @@ class _AuthScreenState extends State<AuthScreen> {
               UserFS? loggedUser = snapshot.data!.data();
               // Post frame callback
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                getProvider<LoggedUserProvider>(context, listen: false).setAndNotifyIfUpdated(loggedUser);
+                LoggedUserProvider.instance.setAndNotifyIfUpdated(loggedUser);
               });
             }
             if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) {
