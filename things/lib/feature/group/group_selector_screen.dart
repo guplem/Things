@@ -34,7 +34,7 @@ class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
             return ShimmerEffect(
               enabled: true,
               child: Column(
-                children: List.generate(3, (index) => const CustomCard(child: SizedBox(height: 110, width: double.infinity))),
+                children: List.generate(3, (index) => const CustomCard(child: SizedBox(height: 120, width: double.infinity))),
               ),
             );
           }
@@ -51,7 +51,7 @@ class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
               }),
               const Gap.vertical(),
               Align(
-                child: FilledButton(
+                child: FilledButton.tonal(
                   onPressed: () => context.router.push(GroupDetailsRoute(user: LoggedUserProvider.instance.user, groupId: null, groupOriginal: null)),
                   child: Text(localizedText(context).createNew(localizedText(context).group(1).toLowerCase())),
                 ),

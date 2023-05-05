@@ -8,7 +8,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/group/stack_images_users_of_group.dart";
 import "package:things/router/app_router.gr.dart";
 
-//WARNING: GroupCard should only be used directly under streams (Check other warning in file)
+//WARNING: GroupCard should only be used directly under streams (Check other warning in file) // I don't remember wtf this is about
 class GroupCard extends StatefulWidget {
   const GroupCard({required this.group, Key? key}) : super(key: key);
 

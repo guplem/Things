@@ -22,6 +22,7 @@ class StackImagesUsersOfGroup extends StatefulWidget {
 
 class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
   late GroupFS group;
+  final List<UserFS> dummyUsers = [const UserFS(), const UserFS(), const UserFS()];
 
   @override
   void initState() {
@@ -34,52 +35,53 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
     return FutureBuilder<List<UserFS>>(
       future: UserFS.usersFuture(userIDs: group.members),
       builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
-        if (snapshot.hasData) {
-          // PACKAGE: https://pub.dev/packages/image_stack
-          return Row(
+        // if (snapshot.hasError) {
+        //   Text("${localizedText(context).error}: ${snapshot.error}");
+        // }
+
+        // PACKAGE: https://pub.dev/packages/image_stack
+        return ShimmerEffect(
+          enabled: !snapshot.hasData,
+          color: ThemeCustom.colorScheme(context).onSurfaceVariant,
+          child: Row(
             //mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ImageStack.widgets(
                 widgetRadius: 40,
                 extraCountBorderColor: Theme.of(context).colorScheme.secondary,
-                widgetCount: min(5, snapshot.data!.length),
-                totalCount: snapshot.data!.length,
+                widgetCount: min(5, snapshot.data?.length ?? dummyUsers.length),
+                totalCount: snapshot.data?.length ?? dummyUsers.length,
                 backgroundColor: Colors.transparent,
                 widgetBorderWidth: 0,
                 widgetBorderColor: Colors.transparent,
-                children: getImagesOfUsers(snapshot.data!, context),
+                children: getImagesOfUsers(snapshot.data ?? dummyUsers, context),
               ),
               IconButton(
                   tooltip: localizedText(context).addSomethingToThe(localizedText(context).user(1), localizedText(context).group(1)),
-                  onPressed: () {
-                    showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return AlertDialog(
-                            content: UsersSelector(
-                              excludedFromSearch: [LoggedUserProvider.instance.user.id ?? ""],
-                              alreadySelectedUsers: snapshot.data!,
-                              onSave: (finalSelectedUsers) {
-                                // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
-                                setState(() => group = group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toSet()));
-                                widget.onUpdateUsers(group.members);
-                                context.router.pop();
-                              },
-                            ),
-                          );
-                        });
-                  },
+                  onPressed: !snapshot.hasData
+                      ? null
+                      : () {
+                          showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return AlertDialog(
+                                  content: UsersSelector(
+                                    excludedFromSearch: [LoggedUserProvider.instance.user.id ?? ""],
+                                    alreadySelectedUsers: snapshot.data ?? dummyUsers,
+                                    onSave: (finalSelectedUsers) {
+                                      // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
+                                      setState(() => group = group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toSet()));
+                                      widget.onUpdateUsers(group.members);
+                                      context.router.pop();
+                                    },
+                                  ),
+                                );
+                              });
+                        },
                   icon: const Icon(Icons.add_rounded)),
             ],
-          );
-        }
-        if (snapshot.hasError) {
-          Text("${localizedText(context).error}: ${snapshot.error}");
-        }
-        if (ConnectionState.waiting == snapshot.connectionState) {
-          Text(localizedText(context).loading(localizedText(context).user(group.members.length)));
-        }
-        return Text(snapshot.connectionState.toString());
+          ),
+        );
       }),
     );
   }
@@ -89,7 +91,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
     List<Widget> toReturn = users.map((user) {
       bool isLoggedUser = (user.id == LoggedUserProvider.instance.user.id);
       return Tooltip(
-        message: user.displayName,
+        message: user.displayName ?? "",
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
@@ -142,7 +144,8 @@ class _UserImageState extends State<UserImage> {
             widget.user.photoURL != null
                 ? Positioned.fill(
                     child: CircleAvatar(
-                    backgroundImage: Image.network(widget.user.photoURL!, fit: BoxFit.fill).image,
+                    backgroundColor: widget.user.photoURL != null ? null : ThemeCustom.colorScheme(context).primary,
+                    backgroundImage: widget.user.photoURL == null ? null : Image.network(widget.user.photoURL!, fit: BoxFit.fill).image,
                   ))
                 : Positioned.fill(child: Icon(Icons.person_rounded, color: Color(widget.user.colorSelected))),
             if (hovering) Positioned.fill(child: Icon(Icons.remove_circle_rounded, color: Theme.of(context).colorScheme.error)),

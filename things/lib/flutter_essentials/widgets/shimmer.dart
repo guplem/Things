@@ -14,22 +14,34 @@ class ShimmerEffect extends StatelessWidget {
   final bool fill, fullyRounded;
   final bool animateTransitionToChild;
   final AlignmentGeometry? alignment;
+  final Color? color;
 
   BorderRadius get shimmerRadius => fullyRounded ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard;
 
-  const ShimmerEffect({Key? key, required this.enabled, required this.child, this.fill = false, this.animateTransitionToChild = true, this.shimmerWidget, this.fullyRounded = false, this.alignment})
-      : super(key: key);
+  const ShimmerEffect({
+    Key? key,
+    required this.enabled,
+    required this.child,
+    this.fill = false,
+    this.animateTransitionToChild = true,
+    this.shimmerWidget,
+    this.fullyRounded = false,
+    this.alignment,
+    this.color,
+  }) : super(key: key);
 
-  factory ShimmerEffect.lines(
-      {Key? key,
-      required bool enabled,
-      required int lines,
-      Widget child = const SizedBox.shrink(),
-      double linesHeight = ThemeCustom.spaceVertical * 1.5,
-      bool animateTransitionToChild = true,
-      bool randomWidth = true,
-      bool fullyRoundedBorder = true,
-      Alignment? shimmerAlignment = Alignment.topLeft}) {
+  factory ShimmerEffect.lines({
+    Key? key,
+    required bool enabled,
+    required int lines,
+    Widget child = const SizedBox.shrink(),
+    double linesHeight = ThemeCustom.spaceVertical * 1.5,
+    bool animateTransitionToChild = true,
+    bool randomWidth = true,
+    bool fullyRoundedBorder = true,
+    Alignment? shimmerAlignment = Alignment.topLeft,
+    Color? color,
+  }) {
     final random = Random();
     return ShimmerEffect(
       key: key,
@@ -55,23 +67,33 @@ class ShimmerEffect extends StatelessWidget {
           );
         }),
       ),
+      color: color,
       child: child,
     );
   }
 
-  factory ShimmerEffect.filledChild({Key? key, required bool enabled, bool animateTransitionToChild = true, Widget? widgetToShimmer, bool fullyRounded = false, Alignment? shimmerAlignment}) {
+  factory ShimmerEffect.filledChild({
+    Key? key,
+    required bool enabled,
+    bool animateTransitionToChild = true,
+    Widget? widgetToShimmer,
+    bool fullyRounded = false,
+    Alignment? shimmerAlignment,
+    Color? color,
+  }) {
     return ShimmerEffect(
       enabled: enabled,
       animateTransitionToChild: animateTransitionToChild,
       alignment: shimmerAlignment,
       child: SizedBox.expand(child: widgetToShimmer ?? Container(color: Colors.black)),
+      color: color,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final Color baseColor = ThemeCustom.colorScheme(context).surfaceVariant;
-    final Color highlightColor = ThemeCustom.colorScheme(context).surfaceVariant.withOpacity(0.6);
+    final Color baseColor = color ?? ThemeCustom.colorScheme(context).surfaceVariant;
+    final Color highlightColor = baseColor.withOpacity(0.6);
     // Unassigned size is used for transition between colors: 1-baseColorSize-highlightColorSize
     const double baseColorSize = 0.8;
     const double highlightColorSize = 0.1;
