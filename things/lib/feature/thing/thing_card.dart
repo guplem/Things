@@ -86,7 +86,7 @@ class ThingCard extends StatelessWidget {
           IconButton(
             tooltip: localizedText(context).restore,
             padding: EdgeInsets.zero,
-            onPressed: () => ThingFS.deleteSoft(thing: thing, forceDeleted: false),
+            onPressed: () => ThingFS.deleteSoftSwitch(thing: thing, forceDeleted: false),
             icon: const Icon(Icons.restore_from_trash_rounded),
           ),
         ],

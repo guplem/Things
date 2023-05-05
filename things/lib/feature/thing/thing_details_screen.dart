@@ -132,7 +132,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
                               ),
                               FilledButton(
                                 onPressed: () {
-                                  ThingFS.deleteSoft(thing: savedThing!, forceDeleted: true);
+                                  ThingFS.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
                                   context.router.popUntilPoppedRouteWithName(ThingDetailsRoute.name);
                                 },
                                 child: Text(localizedText(context).delete),
@@ -159,45 +159,59 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
             ),
           ),
         ),
-        body: Column(
-          children: [
-            const Gap.vertical(),
-            Hero(tag: "thing-${widget.thingId}", child: TextFormFieldCustom(controller: _nameController, label: localizedText(context).name)),
-            const Gap.vertical(),
-            TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
-            const Gap.vertical(),
-            PriorityField(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
-            const Gap.vertical(),
-            DurationField(
-              initialValueMin: savedThing?.durationMin,
-              initialValueMax: savedThing?.durationMax,
-              onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
-            ),
-            const Gap.vertical(),
-            DependenciesField(
-              fieldManages: DependencyManagement.required,
-              thingId: savedThing?.id,
-              groupId: savedThing?.groupId,
-              dependencies: requiredDependencies,
-              onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
-            ),
-            const Gap.vertical(),
-            DependenciesField(
-                fieldManages: DependencyManagement.dependents,
-                thingId: savedThing?.id,
-                groupId: savedThing?.groupId,
-                dependencies: dependentDependencies,
-                onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
-            const Gap.vertical(),
-            Align(
-              child: FilledButton(
-                onPressed: saving || !savePermitted ? null : () => _saveThing(),
-                child: Text(localizedText(context).saveThe(localizedText(context).thing(1))),
+        body: savedThing?.deletionDate != null
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
+                  const Gap.verticalNewSection(),
+                  FilledButton.tonalIcon(
+                    icon: const Icon(Icons.navigate_next_rounded),
+                    label: Text(localizedText(context).restore),
+                    onPressed: () => context.router.push(const TrashRoute()),
+                  )
+                ],
+              )
+            : Column(
+                children: [
+                  const Gap.vertical(),
+                  Hero(tag: "thing-${widget.thingId}", child: TextFormFieldCustom(controller: _nameController, label: localizedText(context).name)),
+                  const Gap.vertical(),
+                  TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
+                  const Gap.vertical(),
+                  PriorityField(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+                  const Gap.vertical(),
+                  DurationField(
+                    initialValueMin: savedThing?.durationMin,
+                    initialValueMax: savedThing?.durationMax,
+                    onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+                  ),
+                  const Gap.vertical(),
+                  DependenciesField(
+                    fieldManages: DependencyManagement.required,
+                    thingId: savedThing?.id,
+                    groupId: savedThing?.groupId,
+                    dependencies: requiredDependencies,
+                    onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+                  ),
+                  const Gap.vertical(),
+                  DependenciesField(
+                      fieldManages: DependencyManagement.dependents,
+                      thingId: savedThing?.id,
+                      groupId: savedThing?.groupId,
+                      dependencies: dependentDependencies,
+                      onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
+                  const Gap.vertical(),
+                  Align(
+                    child: FilledButton(
+                      onPressed: saving || !savePermitted ? null : () => _saveThing(),
+                      child: Text(localizedText(context).saveThe(localizedText(context).thing(1))),
+                    ),
+                  ),
+                  const Gap.vertical(),
+                ],
               ),
-            ),
-            const Gap.vertical(),
-          ],
-        ),
       ),
     );
   }
