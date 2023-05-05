@@ -14,8 +14,8 @@
   "hoursShort": "{count, plural, =1{h} other{hs}}",
   "requiredThings": "Cosas requeridas",
   "dependantThings": "Cosas dependientes",
-  "addRequirement": "Agregar un requisito para esta cosa",
-  "setAsDependency": "Establecer esta cosa como dependencia de otra cosa",
+  "addRequirement": "Agregar un requisito para esta Cosa",
+  "setAsDependency": "Establecer esta Cosa como dependencia de otra Cosa",
   "thingNotFound": "Cosa {thingId} no encontrada",
   "duration": "Duración",
   "save": "Guardar",
@@ -80,7 +80,7 @@
   "invalid": "Inválido",
   "markAsCompleted": "Marcar como completado",
   "completedOn": "Completado el",
-  "setAsActiveThing": "Establecer como cosa activa",
+  "setAsActiveThing": "Establecer como Cosa activa",
   "requiredDependencies": "{count, plural, =1{Dependencia requerida} other{Dependencias requeridas}}",
   "trash": "Papelera",
   "restore": "Restaurar",
@@ -100,8 +100,9 @@
   "deletePermanently": "Eliminar permanentemente",
   "remove": "Quitar",
   "thisHasBeenDeleted": "Este recurso ha sido eliminado",
-  "dependenciesAndRequirementsWillBeDeleted": "Las dependencias y los requisitos relacionados con esta cosa serán eliminados y no podrán ser restaurados.",
+  "dependenciesAndRequirementsWillBeDeleted": "Al eliminar esta Cosa también se eliminarán sus dependencias y requisitos. Estos elementos no se pueden restaurar.",
   "proceed": "proceder",
   "understood": "entendido",
-  "goBack": "Retroceder"
+  "goBack": "Retroceder",
+  "reminderToRecreateDependenciesAndRequirements": "Al restaurar una cosa, sus dependencias y requisitos no se restauran automáticamente. Debe volver a añadirlos manualmente."
 }

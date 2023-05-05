@@ -100,8 +100,9 @@
   "deletePermanently": "Delete permanently",
   "remove": "Remove",
   "thisHasBeenDeleted": "This {name} has been deleted",
-  "dependenciesAndRequirementsWillBeDeleted": "The dependencies and requirements related to this thing will be deleted and it will not be posible to restore them.",
+  "dependenciesAndRequirementsWillBeDeleted": "Deleting this Thing will also delete its dependencies and requirements. These items cannot be restored.",
   "proceed": "Proceed",
   "understood": "Understood",
-  "goBack": "Go back"
+  "goBack": "Go back",
+  "reminderToRecreateDependenciesAndRequirements": "When you restore a Thing, its dependencies and requirements are not automatically restored. You must manually add them back."
 }

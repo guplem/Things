@@ -38,6 +38,8 @@ class TrashScreen extends StatelessWidget {
 
               return Column(
                 children: [
+                  AreaCard(child: Text(localizedText(context).reminderToRecreateDependenciesAndRequirements)),
+                  const Gap.verticalNewSection(),
                   const SelectedGroup(),
                   const SizedBox(height: ThemeCustom.spaceVertical / 2),
                   if (thingsFS.isNotEmpty)
