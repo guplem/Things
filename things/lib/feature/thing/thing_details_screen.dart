@@ -132,8 +132,26 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
                               ),
                               FilledButton(
                                 onPressed: () {
-                                  ThingFS.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
-                                  context.router.popUntilPoppedRouteWithName(ThingDetailsRoute.name);
+                                  if ((savedDependenciesBidirectional?? {}).isNotEmpty) {
+                                    showDialog(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                              title: Text(localizedText(context).warning),
+                                              content: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
+                                              actions: [
+                                                FilledButton(
+                                                  onPressed: () => context.router.pop(),
+                                                  child: Text(localizedText(context).cancel),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () => _delete(),
+                                                  child: Text(localizedText(context).understood),
+                                                ),
+                                              ],
+                                            ));
+                                  } else {
+                                    _delete();
+                                  }
                                 },
                                 child: Text(localizedText(context).delete),
                               ),
@@ -169,7 +187,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
                   FilledButton.tonalIcon(
                     icon: const Icon(Icons.navigate_next_rounded),
                     label: Text(localizedText(context).restore),
-                    onPressed: () => context.router.push(const TrashRoute()),
+                    onPressed: () => context.router.replace(const TrashRoute()),
                   )
                 ],
               )
@@ -286,5 +304,11 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
         (savedDependenciesBidirectional!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
 
     return savedThing != newThing || dependenciesHaveBeenModified;
+  }
+
+  /// Soft deletes the thing and pops the page
+  void _delete() {
+    ThingFS.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
+    context.router.popUntilPoppedRouteWithName(ThingDetailsRoute.name);
   }
 }
