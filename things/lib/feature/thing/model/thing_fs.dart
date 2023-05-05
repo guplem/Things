@@ -1,4 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/logged_user_provider.dart";
@@ -106,11 +107,14 @@ class ThingFS with _$ThingFS {
         })
         .then((_) => Debug.logSuccessUpload("Updated thing to be soft deleted with date '$resultDeletionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
+    
+    // TODO: Soft delete dependencies
   }
 
   /// Deletes it from the database
   static void deleteHard({required ThingFS thing}) {
     _thingDocReference(groupId: thing.groupId, thingId: thing.id!).delete();
+    if (thing.id != null) DependencyFS.deleteAllFromThing(thingId: thing.id!);
   }
 
   /// Switched the competition state of the task, unless the [forceCompletedStateTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state

@@ -29,11 +29,9 @@ class DependencyFS with _$DependencyFS {
 
   const factory DependencyFS({
     // ignore: invalid_annotation_target
-    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson)
-    required ThingReference dependent,
+    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson) required ThingReference dependent,
     // ignore: invalid_annotation_target
-    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson)
-    required ThingReference required,
+    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson) required ThingReference required,
     String? id,
   }) = _DependencyFS;
 
@@ -50,7 +48,6 @@ class DependencyFS with _$DependencyFS {
           json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
           return json;
         },
-
       );
 
   // ignore: unused_element
@@ -123,6 +120,10 @@ class DependencyFS with _$DependencyFS {
         .delete()
         .then((_) => Debug.logSuccessUpload("Dependency Deleted: $dependencyId"))
         .catchError((error) => Debug.logError("Failed to delete dependency '$dependencyId': $error"));
+  }
+
+  static void deleteAllFromThing({required String thingId}) {
+    dependenciesOfThingFuture(thingId: thingId).then((dependencies) => deleteMany(dependencies: dependencies));
   }
 
   //#endregion
