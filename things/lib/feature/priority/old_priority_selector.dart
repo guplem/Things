@@ -1,20 +1,21 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/feature/priority/priority_slider.dart";
+import "package:things/feature/priority/priority_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class PrioritySelector extends StatefulWidget {
+// TODO: Delete and start using [PriorityEditor] instead
+class OldPrioritySelector extends StatefulWidget {
   final double initialValue;
   final void Function(double newValue) onSave;
 
-  const PrioritySelector({Key? key, required this.initialValue, required this.onSave}) : super(key: key);
+  const OldPrioritySelector({Key? key, required this.initialValue, required this.onSave}) : super(key: key);
 
   @override
-  State<PrioritySelector> createState() => _PrioritySelectorState();
+  State<OldPrioritySelector> createState() => _OldPrioritySelectorState();
 }
 
-class _PrioritySelectorState extends State<PrioritySelector> {
+class _OldPrioritySelectorState extends State<OldPrioritySelector> {
   late double selectedPriority;
 
   @override
@@ -31,7 +32,7 @@ class _PrioritySelectorState extends State<PrioritySelector> {
         mainAxisSize: MainAxisSize.min,
         children: [
           TitleOfCard(title: localizedText(context).setAPriorityFor(localizedText(context).thing)),
-          PrioritySlider(initialValue: widget.initialValue, onUpdate: (newValue) => setState(() => selectedPriority = newValue)),
+          PriorityEditor(initialValue: widget.initialValue, onUpdate: (newValue) => setState(() => selectedPriority = newValue)),
           const Gap.verticalNewSection(),
           FilledButton(
               child: Text(localizedText(context).setAPriorityFor(localizedText(context).thing(1))),

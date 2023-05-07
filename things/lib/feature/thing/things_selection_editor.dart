@@ -4,21 +4,21 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
-import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class ThingsSelector extends StatefulWidget {
-  const ThingsSelector({Key? key, required this.onSave, this.excludedFromSearch = const [], required this.alreadySelectedThings}) : super(key: key);
+class ThingsSelectionEditor extends StatefulWidget {
+  const ThingsSelectionEditor({Key? key, required this.onSave, this.excludedFromSearch = const [], required this.alreadySelectedThings}) : super(key: key);
 
   final List<ThingReference> alreadySelectedThings;
   final void Function(List<ThingFS> finalSelectedThings) onSave;
   final List<String> excludedFromSearch;
 
   @override
-  State<ThingsSelector> createState() => _ThingsSelectorState();
+  State<ThingsSelectionEditor> createState() => _ThingsSelectionEditorState();
 }
 
-class _ThingsSelectorState extends State<ThingsSelector> {
+class _ThingsSelectionEditorState extends State<ThingsSelectionEditor> {
   final TextEditingController searchThingsController = TextEditingController();
   Set<ThingFS> resultOfSearch = {};
 

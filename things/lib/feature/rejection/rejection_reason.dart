@@ -2,12 +2,12 @@ import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme.dart";
 
-class RejectionReasonCard extends StatelessWidget {
+class RejectionReason extends StatelessWidget {
   final Image image;
   final String explanation, title;
   final VoidCallback? onButtonPressed;
 
-  const RejectionReasonCard({
+  const RejectionReason({
     Key? key,
     required this.image,
     this.explanation = "",

@@ -2,16 +2,16 @@ import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/hub/active_thing.dart";
-import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/thing/thing_active_preview.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/internet_connectivity_provider.dart";
+import "package:things/flutter_essentials/utils/internet_connectivity_provider.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme.dart";
-import "package:things/feature/group/selected_group.dart";
-import "package:things/feature/thing/thing_card.dart";
+import "package:things/feature/group/groups_selected_view.dart";
+import "package:things/feature/thing/thing_preview.dart";
 
 class ThingsList extends StatelessWidget {
   const ThingsList({Key? key}) : super(key: key);
@@ -76,11 +76,11 @@ class ThingsList extends StatelessWidget {
 
                   return Column(
                     children: [
-                      if (thingsFS.isNotEmpty) const ActiveThing(),
+                      if (thingsFS.isNotEmpty) const ThingActivePreview(),
                       const Gap.vertical(),
                       Row(
                         children: [
-                          const SelectedGroup(),
+                          const GroupSelectedView(),
                           const Spacer(),
                           getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.wifi_rounded) : const Icon(Icons.wifi_off_rounded),
                         ],
@@ -88,7 +88,7 @@ class ThingsList extends StatelessWidget {
                       const SizedBox(height: ThemeCustom.spaceVertical / 2),
                       if (thingsFS.isNotEmpty)
                         ...thingsFS
-                            .map((ThingFS thing) => ThingCard(
+                            .map((ThingFS thing) => ThingPreview(
                                   thing: thing,
                                   bidirectionalDependencies: groupBidirectionalDependencies.where((element) => element.dependent.thingId == thing.id || element.required.thingId == thing.id).toSet(),
                                 ))

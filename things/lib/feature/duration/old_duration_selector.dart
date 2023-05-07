@@ -3,23 +3,23 @@ import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
-import "package:things/feature/duration/duration_picker.dart";
+import "package:things/feature/duration/duration_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class DurationSelector extends StatefulWidget {
+// TODO: Delete and start using [DurationEditor] instead
+class OldDurationSelector extends StatefulWidget {
   final Duration? initialMinDuration;
   final Duration initialMaxDuration;
   final void Function(Duration newMin, Duration newMax) onSave;
   final String title;
 
-  // TODO: Not in use(?) Delete(?)
-  const DurationSelector({Key? key, required this.initialMinDuration, required this.initialMaxDuration, required this.onSave, required this.title}) : super(key: key);
+  const OldDurationSelector({Key? key, required this.initialMinDuration, required this.initialMaxDuration, required this.onSave, required this.title}) : super(key: key);
 
   @override
-  State<DurationSelector> createState() => _DurationSelectorState();
+  State<OldDurationSelector> createState() => _OldDurationSelectorState();
 }
 
-class _DurationSelectorState extends State<DurationSelector> {
+class _OldDurationSelectorState extends State<OldDurationSelector> {
   late Duration durationMin, durationMax;
 
   @override
@@ -38,7 +38,7 @@ class _DurationSelectorState extends State<DurationSelector> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(children: [TitleOfCard(title: widget.title), const Spacer()]),
-          DurationPicker(
+          DurationEditor(
             initialValueMax: durationMax,
             initialValueMin: durationMin,
             onUpdate: (min, max) => setState(() {

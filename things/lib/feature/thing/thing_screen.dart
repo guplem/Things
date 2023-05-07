@@ -2,18 +2,18 @@ import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/feature/dependency/dependencies_field.dart";
-import "package:things/feature/duration/duration_field.dart";
-import "package:things/feature/priority/priority_field.dart";
+import "package:things/feature/dependency/dependencies_area.dart";
+import "package:things/feature/duration/duration_area.dart";
+import "package:things/feature/priority/priority_area.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
 
 @RoutePage()
-class ThingDetailsScreen extends StatefulWidget {
-  const ThingDetailsScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.dependenciesBidirectional, Key? key}) : super(key: key);
+class ThingScreen extends StatefulWidget {
+  const ThingScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.dependenciesBidirectional, Key? key}) : super(key: key);
 
   final String groupId;
   final String thingId;
@@ -21,10 +21,10 @@ class ThingDetailsScreen extends StatefulWidget {
   final Set<DependencyFS>? dependenciesBidirectional;
 
   @override
-  State<ThingDetailsScreen> createState() => _ThingDetailsScreenState();
+  State<ThingScreen> createState() => _ThingScreenState();
 }
 
-class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
+class _ThingScreenState extends State<ThingScreen> {
   // WHAT IS STORED IN THE DATABASE (theoretically)
   ThingFS? savedThing;
   Set<DependencyFS>? savedDependenciesBidirectional;
@@ -198,15 +198,15 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
                   const Gap.vertical(),
                   TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
                   const Gap.vertical(),
-                  PriorityField(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+                  PriorityArea(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
                   const Gap.vertical(),
-                  DurationField(
+                  DurationArea(
                     initialValueMin: savedThing?.durationMin,
                     initialValueMax: savedThing?.durationMax,
                     onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
                   ),
                   const Gap.vertical(),
-                  DependenciesField(
+                  DependenciesArea(
                     fieldManages: DependencyManagement.required,
                     thingId: savedThing?.id,
                     groupId: savedThing?.groupId,
@@ -214,7 +214,7 @@ class _ThingDetailsScreenState extends State<ThingDetailsScreen> {
                     onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
                   ),
                   const Gap.vertical(),
-                  DependenciesField(
+                  DependenciesArea(
                       fieldManages: DependencyManagement.dependents,
                       thingId: savedThing?.id,
                       groupId: savedThing?.groupId,

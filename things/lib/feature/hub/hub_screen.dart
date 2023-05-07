@@ -1,8 +1,8 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/thing/thing_creation.dart";
-import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/thing/thing_creation_editor.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -77,7 +77,7 @@ class HubScreen extends StatelessWidget {
       floatingActionButton: (!getProvider<LoggedUserProvider>(context, listen: true).userIsLogged || getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-              onPressed: () => ThingCreation.openInDialog(context),
+              onPressed: () => ThingCreationEditor.openInDialog(context),
               tooltip: localizedText(context).newSomething(localizedText(context).thing(1)),
               label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
               icon: const Icon(Icons.add_rounded),

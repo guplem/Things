@@ -16,14 +16,14 @@ import 'package:things/feature/auth/logout_screen.dart' as _i2;
 import 'package:things/feature/dependency/model/dependency_fs.dart' as _i20;
 import 'package:things/feature/error/page_not_found_screen.dart' as _i3;
 import 'package:things/feature/error/unauthorized_screen.dart' as _i4;
-import 'package:things/feature/group/group_details_screen.dart' as _i5;
+import 'package:things/feature/group/group_screen.dart' as _i5;
 import 'package:things/feature/group/group_selector_screen.dart' as _i6;
 import 'package:things/feature/group/model/group_fs.dart' as _i17;
 import 'package:things/feature/hub/hub_screen.dart' as _i7;
 import 'package:things/feature/rejection/rejection_screen.dart' as _i8;
 import 'package:things/feature/settings/settings_screen.dart' as _i9;
 import 'package:things/feature/thing/model/thing_fs.dart' as _i19;
-import 'package:things/feature/thing/thing_details_screen.dart' as _i10;
+import 'package:things/feature/thing/thing_screen.dart' as _i10;
 import 'package:things/feature/trash/trash_screen.dart' as _i11;
 import 'package:things/feature/user/model/user_fs.dart' as _i16;
 import 'package:things/sandbox_screen.dart' as _i12;
@@ -67,7 +67,7 @@ abstract class $AppRouter extends _i14.RootStackRouter {
       final args = routeData.argsAs<GroupDetailsRouteArgs>();
       return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i5.GroupDetailsScreen(
+        child: _i5.GroupScreen(
           user: args.user,
           groupId: args.groupId,
           groupOriginal: args.groupOriginal,
@@ -121,7 +121,7 @@ abstract class $AppRouter extends _i14.RootStackRouter {
               ));
       return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i10.ThingDetailsScreen(
+        child: _i10.ThingScreen(
           thingId: args.thingId,
           groupId: args.groupId,
           thing: args.thing,
@@ -232,7 +232,7 @@ class UnauthorizedRoute extends _i14.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i5.GroupDetailsScreen]
+/// [_i5.GroupScreen]
 class GroupDetailsRoute extends _i14.PageRouteInfo<GroupDetailsRouteArgs> {
   GroupDetailsRoute({
     required _i16.UserFS user,
@@ -390,7 +390,7 @@ class SettingsRoute extends _i14.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i10.ThingDetailsScreen]
+/// [_i10.ThingScreen]
 class ThingDetailsRoute extends _i14.PageRouteInfo<ThingDetailsRouteArgs> {
   ThingDetailsRoute({
     required String thingId,

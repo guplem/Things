@@ -5,16 +5,16 @@ import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
-import "package:things/feature/thing/things_selector.dart";
+import "package:things/feature/thing/things_selection_editor.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
-import "package:things/feature/user/logged_user_provider.dart";
-import "package:things/feature/duration/duration_picker.dart";
-import "package:things/feature/rejection/rejection_reason_card.dart";
-import "package:things/feature/duration/duration_selector.dart";
-import "package:things/feature/priority/priority_selector.dart";
-import "package:things/feature/user/users_selector.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/duration/duration_editor.dart";
+import "package:things/feature/rejection/rejection_reason.dart";
+import "package:things/feature/duration/old_duration_selector.dart";
+import "package:things/feature/priority/old_priority_selector.dart";
+import "package:things/feature/user/users_selection_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 
 enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority, delete, completed, other }
@@ -66,17 +66,17 @@ class _RejectionScreenState extends State<RejectionScreen> {
             TitleSection(localizedText(context).dependency(1), padded: true),
             Column(children: [
               const Gap.horizontal(),
-              RejectionReasonCard(
+              RejectionReason(
                   onButtonPressed: thing == null ? null : () => updateThing(Reason.location, thing!),
                   explanation: "Set a location for this Thing", // Localize
                   title: "Wrong location", // Localize
                   image: Image.asset("assets/images/location.png")),
-              RejectionReasonCard(
+              RejectionReason(
                   onButtonPressed: thing == null ? null : () => updateThing(Reason.collaborator, thing!),
                   explanation: "Add a member to this Thing's group", // Localize
                   title: "Somebody else is required", // Localize
                   image: Image.asset("assets/images/friends.png")),
-              RejectionReasonCard(
+              RejectionReason(
                   onButtonPressed: thing == null ? null : () => updateThing(Reason.dependency, thing!),
                   explanation: "Add a requirement for this Thing", // Localize
                   title: "Another Thing must be completed before", // Localize
@@ -86,12 +86,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
             const TitleSection("Time", padded: true), // Localize
             Column(children: [
               const Gap.horizontal(),
-              RejectionReasonCard(
+              RejectionReason(
                   onButtonPressed: thing == null ? null : () => updateThing(Reason.lackOfTime, thing!),
                   explanation: "Select the available time that you have right now and set a minimum free time requirement for this Thing above it", // Localize
                   title: "Not enough time", // Localize
                   image: Image.asset("assets/images/hourglass.png")),
-              RejectionReasonCard(
+              RejectionReason(
                   onButtonPressed: thing == null ? null : () => updateThing(Reason.schedule, thing!),
                   explanation: "Set a schedule for this Thing (start date, repetitions, etc.)", // Localize
                   title: "Can't be done right now", // Localize
@@ -101,12 +101,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
             const TitleSection("Thing Properties", padded: true), // Localize
             Column(children: [
               const Gap.horizontal(),
-              RejectionReasonCard(
+              RejectionReason(
                   onButtonPressed: thing == null ? null : () => updateThing(Reason.priority, thing!),
                   explanation: "Set the priority level for this Thing", // Localize
                   title: "Not a priority", // Localize
                   image: Image.asset("assets/images/bring.png")),
-              RejectionReasonCard(
+              RejectionReason(
                   onButtonPressed: thing == null
                       ? null
                       : () => FlutterShortcuts.showSimpleAlertDialog(context, "Has this task been already completed or do you want to delete it?", actions: {
@@ -167,7 +167,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       if (snapshotUsers.data == null && snapshotUsers.connectionState != ConnectionState.done) {
                         return const Center(child: LoadingSpinnerIndicator(text: "Loading group members"));
                       }
-                      return UsersSelector(
+                      return UsersSelectionEditor(
                         excludedFromSearch: [LoggedUserProvider.instance.user.id ?? ""],
                         alreadySelectedUsers: snapshotUsers.data ?? [],
                         onSave: (finalSelectedUsers) async {
@@ -203,7 +203,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             if (snapshotThings.connectionState != ConnectionState.done && !snapshotThings.hasData) {
                               return const Text("Loading things in dependencies... ");
                             }
-                            return ThingsSelector(
+                            return ThingsSelectionEditor(
                               excludedFromSearch: [thingRejection.id!],
                               alreadySelectedThings: requiredDependencies.map((e) => e.required).toList(),
                               onSave: (finalSelectedThings) async {
@@ -233,27 +233,27 @@ class _RejectionScreenState extends State<RejectionScreen> {
             context: context,
             builder: (BuildContext context) {
               return AlertDialog(
-                content: DurationSelector(
+                content: OldDurationSelector(
                   title: "How much time do you have?",
                   initialMinDuration: null,
                   initialMaxDuration:
-                      userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationPicker.maxDurations[DurationPicker.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
+                      userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationEditor.maxDurations[DurationEditor.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
                   onSave: (newMin, newMax) async {
                     int thingDuration = 0; // convulated to DurationPicker.maxDuration[thingDuration] and DurationPicker.minDuration[thingDuration]
-                    for (int i = 0; i < DurationPicker.maxDurations.length; i++) {
-                      if (newMax.inMinutes >= DurationPicker.maxDurations[i]) {
+                    for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
+                      if (newMax.inMinutes >= DurationEditor.maxDurations[i]) {
                         thingDuration = i;
                       } else {
                         break;
                       }
                     }
-                    thingDuration = (thingDuration + 1).clamp(0, DurationPicker.maxDurations.length - 1);
+                    thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
                     UserFS.updateSessionDuration(newSessionDuration: newMax);
                     ThingFS.durationChange(
                       thingId: thingRejection.id!,
                       groupId: thingRejection.groupId,
-                      durationMin: Duration(minutes: DurationPicker.minDurations[thingDuration]),
-                      durationMax: Duration(minutes: DurationPicker.maxDurations[thingDuration]),
+                      durationMin: Duration(minutes: DurationEditor.minDurations[thingDuration]),
+                      durationMax: Duration(minutes: DurationEditor.maxDurations[thingDuration]),
                     );
                     await context.router.pop(); // Pop the dialog
                     rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
@@ -275,7 +275,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
             context: context,
             builder: (BuildContext context) {
               return AlertDialog(
-                content: PrioritySelector(
+                content: OldPrioritySelector(
                   initialValue: thingRejection.priority,
                   onSave: (value) async {
                     ThingFS.overrideData(thing: thingRejection.copyWith(priority: value));

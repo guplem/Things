@@ -1,24 +1,24 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/group/model/group_fs.dart";
-import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/feature/group/stack_images_users_of_group.dart";
+import "package:things/feature/group/group_members_view.dart";
 import "package:things/router/app_router.gr.dart";
 
-//WARNING: GroupCard should only be used directly under streams (Check other warning in file) // I don't remember wtf this is about
-class GroupCard extends StatefulWidget {
-  const GroupCard({required this.group, Key? key}) : super(key: key);
+//WARNING: [GroupPreview] should only be used directly under streams (Check other warning in file) // I don't remember wtf this is about
+class GroupPreview extends StatefulWidget {
+  const GroupPreview({required this.group, Key? key}) : super(key: key);
 
   final GroupFS group;
 
   @override
-  State<GroupCard> createState() => _GroupCardState();
+  State<GroupPreview> createState() => _GroupPreviewState();
 }
 
-class _GroupCardState extends State<GroupCard> {
+class _GroupPreviewState extends State<GroupPreview> {
 
   late GroupFS group;
 
@@ -44,7 +44,7 @@ class _GroupCardState extends State<GroupCard> {
           children: [
             if (!group.description.isNullOrEmpty) Text(group.description!.capitalizeFirstLetter()!),
             const SizedBox(height: 12),
-            StackImagesUsersOfGroup(group: group, onUpdateUsers: (newMembers) {
+            GroupMembersView(group: group, onUpdateUsers: (newMembers) {
               GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);
             }),
           ],

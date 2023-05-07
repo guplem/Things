@@ -2,17 +2,17 @@ import "package:flutter/material.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class PrioritySlider extends StatefulWidget {
+class PriorityEditor extends StatefulWidget {
   final double? initialValue;
   final void Function(double newValue) onUpdate;
 
-  const PrioritySlider({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
+  const PriorityEditor({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
 
   @override
-  State<PrioritySlider> createState() => _PrioritySliderState();
+  State<PriorityEditor> createState() => _PriorityEditorState();
 }
 
-class _PrioritySliderState extends State<PrioritySlider> {
+class _PriorityEditorState extends State<PriorityEditor> {
   late double priority;
 
   String get labelOfCurrentPriority {

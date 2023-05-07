@@ -1,8 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/dependency/dependencies_field.dart";
+import "package:things/feature/dependency/dependencies_area.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -60,7 +59,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
       ),
       body: Column(
         children: [
-          DependenciesField(
+          DependenciesArea(
             dependencies: null,
             // dependencies: const [
             //   DependencyFS(

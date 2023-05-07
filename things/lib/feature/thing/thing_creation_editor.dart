@@ -2,26 +2,26 @@ import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/fields/text_form_field_custom.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 
-class ThingCreation extends StatefulWidget {
-  const ThingCreation({Key? key, required this.onCreation, required this.onCancel}) : super(key: key);
+class ThingCreationEditor extends StatefulWidget {
+  const ThingCreationEditor({Key? key, required this.onCreation, required this.onCancel}) : super(key: key);
 
   final void Function(Future<ThingFS>) onCreation;
   final void Function() onCancel;
 
   @override
-  State<ThingCreation> createState() => _ThingCreationState();
+  State<ThingCreationEditor> createState() => _ThingCreationEditorState();
 
   static void openInDialog(BuildContext context) {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(localizedText(context).createNew(localizedText(context).thing(1))),
-        content: ThingCreation(
+        content: ThingCreationEditor(
           onCancel: () => context.router.pop(),
           onCreation: (Future<ThingFS> thingFuture) async {
             ThingFS thing = await thingFuture;
@@ -34,7 +34,7 @@ class ThingCreation extends StatefulWidget {
   }
 }
 
-class _ThingCreationState extends State<ThingCreation> {
+class _ThingCreationEditorState extends State<ThingCreationEditor> {
   final _nameController = TextEditingController();
   bool creating = false;
 

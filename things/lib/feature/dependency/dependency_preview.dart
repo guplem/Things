@@ -5,8 +5,8 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class DependencyThingCard extends StatelessWidget {
-  const DependencyThingCard({required this.onDelete, required this.thingToDisplay, Key? key}) : super(key: key);
+class DependencyPreview extends StatelessWidget {
+  const DependencyPreview({required this.onDelete, required this.thingToDisplay, Key? key}) : super(key: key);
   final Function onDelete;
   final ThingReference thingToDisplay;
 
