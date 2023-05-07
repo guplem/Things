@@ -5,10 +5,10 @@ import "package:things/custom_widgets/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/feature/duration/duration_picker.dart";
+import "package:things/feature/duration/duration_editor.dart";
 
-class DurationField extends StatelessWidget {
-  const DurationField({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);
+class DurationArea extends StatelessWidget {
+  const DurationArea({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);
   final void Function(Duration min, Duration max) onUpdate;
   final Duration? initialValueMin, initialValueMax;
 
@@ -22,7 +22,7 @@ class DurationField extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              DurationPicker(onUpdate: (min, max) => onUpdate(min, max), initialValueMin: initialValueMin, initialValueMax: initialValueMax),
+              DurationEditor(onUpdate: (min, max) => onUpdate(min, max), initialValueMin: initialValueMin, initialValueMax: initialValueMax),
             ],
           ),
         ],

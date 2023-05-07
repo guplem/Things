@@ -85,8 +85,8 @@ class ShimmerEffect extends StatelessWidget {
       enabled: enabled,
       animateTransitionToChild: animateTransitionToChild,
       alignment: shimmerAlignment,
-      child: SizedBox.expand(child: widgetToShimmer ?? Container(color: Colors.black)),
       color: color,
+      child: SizedBox.expand(child: widgetToShimmer ?? Container(color: Colors.black)),
     );
   }
 

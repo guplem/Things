@@ -1,8 +1,8 @@
 import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/user/logged_user_provider.dart";
-import "package:things/feature/group/group_card.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/group/group_preview.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -47,7 +47,7 @@ class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
             children: [
               const Gap.vertical(),
               ...groupsFS.map((GroupFS group) {
-                return GroupCard(group: group);
+                return GroupPreview(group: group);
               }),
               const Gap.vertical(),
               Align(

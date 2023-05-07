@@ -9,7 +9,7 @@ enum DurationOption {
   multipleHours, // > 1:30h
 }
 
-class DurationPicker extends StatefulWidget {
+class DurationEditor extends StatefulWidget {
   static int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
 
   static List<int> minDurations = [0, 5, 30, 90];
@@ -18,13 +18,13 @@ class DurationPicker extends StatefulWidget {
   final Duration? initialValueMin, initialValueMax;
   final void Function(Duration minDuration, Duration maxDuration) onUpdate;
 
-  const DurationPicker({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);
+  const DurationEditor({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);
 
   @override
-  State<DurationPicker> createState() => _DurationPickerState();
+  State<DurationEditor> createState() => _DurationEditorState();
 }
 
-class _DurationPickerState extends State<DurationPicker> {
+class _DurationEditorState extends State<DurationEditor> {
   DurationOption? durationOptionSelected;
 
   bool get validInitialValues => widget.initialValueMin != null && widget.initialValueMax != null;
@@ -37,13 +37,13 @@ class _DurationPickerState extends State<DurationPicker> {
 
       double avgInitialDur = (minDur.inMinutes + maxDur.inMinutes) / 2.0;
 
-      if (DurationPicker.minDurations[0] <= avgInitialDur && avgInitialDur <= DurationPicker.maxDurations[0]) {
+      if (DurationEditor.minDurations[0] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[0]) {
         durationOptionSelected = DurationOption.fewMinutes;
-      } else if (DurationPicker.minDurations[1] <= avgInitialDur && avgInitialDur <= DurationPicker.maxDurations[1]) {
+      } else if (DurationEditor.minDurations[1] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[1]) {
         durationOptionSelected = DurationOption.halfHour;
-      } else if (DurationPicker.minDurations[2] <= avgInitialDur && avgInitialDur <= DurationPicker.maxDurations[2]) {
+      } else if (DurationEditor.minDurations[2] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[2]) {
         durationOptionSelected = DurationOption.moreThanAnHour;
-      } else if (DurationPicker.minDurations[3] <= avgInitialDur && avgInitialDur <= DurationPicker.maxDurations[3]) {
+      } else if (DurationEditor.minDurations[3] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[3]) {
         durationOptionSelected = DurationOption.multipleHours;
       } else {
         Debug.logWarning("Unexpected duration of thing. Average at $avgInitialDur minutes");
@@ -79,8 +79,8 @@ class _DurationPickerState extends State<DurationPicker> {
                   break;
               }
 
-              Duration minDuration = Duration(minutes: DurationPicker.minDurations[durationsOption]);
-              Duration maxDuration = Duration(minutes: DurationPicker.maxDurations[durationsOption]);
+              Duration minDuration = Duration(minutes: DurationEditor.minDurations[durationsOption]);
+              Duration maxDuration = Duration(minutes: DurationEditor.maxDurations[durationsOption]);
 
               setState(() {
                 durationOptionSelected = newSelection.first;

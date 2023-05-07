@@ -1,15 +1,15 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-import "package:things/feature/dependency/dependency_thing_card.dart";
+import "package:things/feature/dependency/dependency_preview.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/feature/thing/things_selector.dart";
+import "package:things/feature/thing/things_selection_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class DependenciesField extends StatelessWidget {
-  const DependenciesField({required this.dependencies, required this.fieldManages, required this.thingId, required this.groupId, required this.onUpdate, Key? key}) : super(key: key);
+class DependenciesArea extends StatelessWidget {
+  const DependenciesArea({required this.dependencies, required this.fieldManages, required this.thingId, required this.groupId, required this.onUpdate, Key? key}) : super(key: key);
 
   final void Function(List<DependencyFS> finalSelectedUsers) onUpdate;
   final List<DependencyFS>? dependencies;
@@ -40,7 +40,7 @@ class DependenciesField extends StatelessWidget {
             ),
           if (dependencies != null && thingId != null && groupId != null)
             ...(dependencies ?? []).map((DependencyFS dependency) {
-              return DependencyThingCard(
+              return DependencyPreview(
                 thingToDisplay: fieldManages == DependencyManagement.dependents ? dependency.dependent : dependency.required,
                 onDelete: () => onUpdate(dependencies!.where((element) => element != dependency).toList()),
               );
@@ -55,7 +55,7 @@ class DependenciesField extends StatelessWidget {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            content: ThingsSelector(
+            content: ThingsSelectionEditor(
               excludedFromSearch: [thingId!],
               alreadySelectedThings: dependencies!.map((e) => e.required).toList(),
               onSave: (selectedThings) {

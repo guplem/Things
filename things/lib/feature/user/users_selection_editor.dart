@@ -1,23 +1,23 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/user/model/user_fs.dart";
-import "package:things/feature/user/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class UsersSelector extends StatefulWidget {
-  const UsersSelector({Key? key, required this.onSave,  this.excludedFromSearch = const [], required this.alreadySelectedUsers}) : super(key: key);
+class UsersSelectionEditor extends StatefulWidget {
+  const UsersSelectionEditor({Key? key, required this.onSave,  this.excludedFromSearch = const [], required this.alreadySelectedUsers}) : super(key: key);
 
   final List<UserFS> alreadySelectedUsers;
   final void Function(List<UserFS> finalSelectedUsers) onSave;
   final List<String> excludedFromSearch;
 
   @override
-  State<UsersSelector> createState() => _UsersSelectorState();
+  State<UsersSelectionEditor> createState() => _UsersSelectionEditorState();
 }
 
-class _UsersSelectorState extends State<UsersSelector> {
+class _UsersSelectionEditorState extends State<UsersSelectionEditor> {
   final TextEditingController searchUserController = TextEditingController();
   Set<UserFS> resultOfSearch = {};
 

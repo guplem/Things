@@ -4,23 +4,23 @@ import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
-import "package:things/feature/user/logged_user_provider.dart";
-import "package:things/feature/user/users_selector.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/user/users_selection_editor.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class StackImagesUsersOfGroup extends StatefulWidget {
-  const StackImagesUsersOfGroup({required this.group, required this.onUpdateUsers, Key? key}) : super(key: key);
+class GroupMembersView extends StatefulWidget {
+  const GroupMembersView({required this.group, required this.onUpdateUsers, Key? key}) : super(key: key);
 
   final GroupFS group;
   final void Function(Set<String> finalSelectedUsers) onUpdateUsers;
 
   @override
-  State<StackImagesUsersOfGroup> createState() => _StackImagesUsersOfGroupState();
+  State<GroupMembersView> createState() => _GroupMembersViewState();
 }
 
-class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
+class _GroupMembersViewState extends State<GroupMembersView> {
   late GroupFS group;
   final List<UserFS> dummyUsers = [const UserFS(), const UserFS(), const UserFS()];
 
@@ -65,7 +65,7 @@ class _StackImagesUsersOfGroupState extends State<StackImagesUsersOfGroup> {
                               context: context,
                               builder: (BuildContext context) {
                                 return AlertDialog(
-                                  content: UsersSelector(
+                                  content: UsersSelectionEditor(
                                     excludedFromSearch: [LoggedUserProvider.instance.user.id ?? ""],
                                     alreadySelectedUsers: snapshot.data ?? dummyUsers,
                                     onSave: (finalSelectedUsers) {

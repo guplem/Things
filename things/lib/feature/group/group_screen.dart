@@ -6,24 +6,24 @@ import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/feature/group/members_of_group_field.dart";
+import "package:things/feature/group/group_members_area.dart";
 
 @RoutePage()
-class GroupDetailsScreen extends StatefulWidget {
+class GroupScreen extends StatefulWidget {
   // TODO: FIX WARNING:
   // WARNING => Because [GroupDetailsScreen] has required parameters (user, groupOriginal) that can not be parsed from path,
   // @PathParam() and @QueryParam() annotations will be ignored.
-  const GroupDetailsScreen({required this.user, @PathParam("groupId") required this.groupId, required this.groupOriginal, Key? key}) : super(key: key);
+  const GroupScreen({required this.user, @PathParam("groupId") required this.groupId, required this.groupOriginal, Key? key}) : super(key: key);
 
   final GroupFS? groupOriginal;
   final UserFS user; // TODO: Remove, use provider instead
   final String? groupId;
 
   @override
-  State<GroupDetailsScreen> createState() => _GroupDetailsScreenState();
+  State<GroupScreen> createState() => _GroupScreenState();
 }
 
-class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
+class _GroupScreenState extends State<GroupScreen> {
   late bool isGroupCreation;
   late GroupFS originalGroup;
 
@@ -83,7 +83,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
           const Gap.vertical(),
           TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
           const Gap.vertical(),
-          MembersOfGroupField(originalGroup: originalGroup, onMembersUpdated: (newMembers) => membersUpdated = newMembers),
+          GroupMembersArea(originalGroup: originalGroup, onMembersUpdated: (newMembers) => membersUpdated = newMembers),
           const Gap.vertical(),
           Visibility(
             visible: isGroupValidated(),

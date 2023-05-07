@@ -1,11 +1,11 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/feature/priority/priority_slider.dart";
+import "package:things/feature/priority/priority_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class PriorityField extends StatelessWidget {
-  const PriorityField({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
+class PriorityArea extends StatelessWidget {
+  const PriorityArea({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
   final void Function(double newValue) onUpdate;
   final double? initialValue;
   @override
@@ -15,7 +15,7 @@ class PriorityField extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TitleOfCard(title: localizedText(context).priority(1)),
-          PrioritySlider(initialValue: initialValue, onUpdate: (val) => onUpdate(val)),
+          PriorityEditor(initialValue: initialValue, onUpdate: (val) => onUpdate(val)),
         ],
       ),
     );
