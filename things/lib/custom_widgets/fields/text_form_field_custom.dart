@@ -4,9 +4,10 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme.dart";
 
 class TextFormFieldCustom extends DataWidget {
-  const TextFormFieldCustom({required this.label, Key? key, this.enabled = true, required Function(String? text) onUpdate}) : super(key: key, onUpdate: onUpdate);
+  const TextFormFieldCustom({this.text, required this.label, Key? key, this.enabled = true, required Function(String? text) onUpdate}) : super(key: key, onUpdate: onUpdate);
 
   final String label;
+  final String? text;
   final bool enabled;
 
   @override
@@ -22,13 +23,26 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
 
   @override
   void initState() {
-    controller = TextEditingController();
+    controller = TextEditingController(text: widget.text);
     topPadding = controller.text.isNotEmpty ? maxTopPadding : 0;
-    controller.addListener(() {
-      updatePadding();
-      widget.onUpdate(controller.text.trimAndSetNullIfEmpty());
-    });
+    controller.addListener(_onControllerTextChangedNotifyUpdate);
+    controller.addListener(updatePadding);
     super.initState();
+  }
+
+  void _onControllerTextChangedNotifyUpdate() {
+    widget.onUpdate(controller.text.trimAndSetNullIfEmpty());
+  }
+
+  @override
+  void didUpdateWidget(covariant TextFormFieldCustom oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.text != widget.text && controller.text != widget.text) {
+      controller.removeListener(_onControllerTextChangedNotifyUpdate);
+      controller.text = widget.text ?? "";
+      controller.addListener(_onControllerTextChangedNotifyUpdate);
+    }
   }
 
   @override
@@ -80,7 +94,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
   }
 
   void updatePadding({bool? isNowFocused}) {
-    bool newFocus = isNowFocused??isFocused;
+    bool newFocus = isNowFocused ?? isFocused;
     double newPadding = (newFocus || controller.text.isNotEmpty) ? maxTopPadding : 0;
     if (newPadding != topPadding || isNowFocused != isFocused) {
       setState(() {
