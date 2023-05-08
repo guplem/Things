@@ -1,10 +1,11 @@
 import "package:flutter/material.dart";
+import "package:things/data_widget.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme.dart";
 
-class TextFormFieldCustom extends StatefulWidget {
-  const TextFormFieldCustom({required this.controller, required this.label, Key? key, this.enabled = true}) : super(key: key);
+class TextFormFieldCustom extends DataWidget {
+  const TextFormFieldCustom({required this.label, Key? key, this.enabled = true, required Function(String? text) onUpdate}) : super(key: key, onUpdate: onUpdate);
 
-  final TextEditingController controller;
   final String label;
   final bool enabled;
 
@@ -13,17 +14,27 @@ class TextFormFieldCustom extends StatefulWidget {
 }
 
 class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
+  late final TextEditingController controller;
+
   double topPadding = 0;
   double maxTopPadding = 18;
   bool isFocused = false;
 
   @override
   void initState() {
-    topPadding = widget.controller.text.isNotEmpty ? maxTopPadding : 0;
-    widget.controller.addListener(() {
+    controller = TextEditingController();
+    topPadding = controller.text.isNotEmpty ? maxTopPadding : 0;
+    controller.addListener(() {
       updatePadding();
+      widget.onUpdate(controller.text.trimAndSetNullIfEmpty());
     });
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -47,7 +58,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
                   child: TextFormField(
                     // focusNode: _focus,
                     enabled: widget.enabled,
-                    controller: widget.controller,
+                    controller: controller,
                     style: ThemeCustom.textTheme(context).bodyLarge,
                     decoration: InputDecoration(
                       filled: true,
@@ -70,7 +81,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
 
   void updatePadding({bool? isNowFocused}) {
     bool newFocus = isNowFocused??isFocused;
-    double newPadding = (newFocus || widget.controller.text.isNotEmpty) ? maxTopPadding : 0;
+    double newPadding = (newFocus || controller.text.isNotEmpty) ? maxTopPadding : 0;
     if (newPadding != topPadding || isNowFocused != isFocused) {
       setState(() {
         topPadding = newPadding;

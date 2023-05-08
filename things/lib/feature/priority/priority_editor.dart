@@ -1,12 +1,12 @@
 import "package:flutter/material.dart";
+import "package:things/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class PriorityEditor extends StatefulWidget {
+class PriorityEditor extends DataWidget {
   final double? initialValue;
-  final void Function(double newValue) onUpdate;
 
-  const PriorityEditor({Key? key, required this.initialValue, required this.onUpdate}) : super(key: key);
+  const PriorityEditor({Key? key, required this.initialValue, required Function(double newValue) onUpdate}) : super(key: key, onUpdate: onUpdate);
 
   @override
   State<PriorityEditor> createState() => _PriorityEditorState();

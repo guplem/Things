@@ -35,13 +35,12 @@ class ThingCreationEditor extends StatefulWidget {
 }
 
 class _ThingCreationEditorState extends State<ThingCreationEditor> {
-  final _nameController = TextEditingController();
+  String? name;
   bool creating = false;
 
   @override
   void initState() {
     super.initState();
-    _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
   }
 
   @override
@@ -56,7 +55,7 @@ class _ThingCreationEditorState extends State<ThingCreationEditor> {
             ? Text(localizedText(context).noSomethingHasBeenSelected(localizedText(context).group(1)))
             : TextFormFieldCustom(
                 enabled: !creating,
-                controller: _nameController,
+                onUpdate: (text) => setState(() => name = text),
                 label: localizedText(context).name,
               ),
         const Gap.verticalNewSection(),
@@ -66,11 +65,11 @@ class _ThingCreationEditorState extends State<ThingCreationEditor> {
             TextButton(onPressed: creating ? null : () => widget.onCancel(), child: Text(localizedText(context).cancel)),
             const Gap.horizontal(),
             FilledButton(
-              onPressed: (missingGroup || creating || _nameController.text.trim().isNullOrEmpty)
+              onPressed: (missingGroup || creating || name.isNullOrEmpty)
                   ? null
                   : () {
                       setState(() => creating = true);
-                      widget.onCreation(ThingFS.create(thing: ThingFS(groupId: LoggedUserProvider.instance.user.selectedGroup!, name: _nameController.text.trim())));
+                      widget.onCreation(ThingFS.create(thing: ThingFS(groupId: LoggedUserProvider.instance.user.selectedGroup!, name: (name ?? "").trim())));
                     },
               child: Text(localizedText(context).createNew(localizedText(context).thing(1))),
             ),
