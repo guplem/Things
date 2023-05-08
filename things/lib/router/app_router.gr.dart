@@ -26,7 +26,7 @@ import 'package:things/feature/thing/model/thing_fs.dart' as _i19;
 import 'package:things/feature/thing/thing_screen.dart' as _i10;
 import 'package:things/feature/trash/trash_screen.dart' as _i11;
 import 'package:things/feature/user/model/user_fs.dart' as _i16;
-import 'package:things/sandbox_screen.dart' as _i12;
+import 'package:things/sandbox/sandbox_screen.dart' as _i12;
 import 'package:things/theme/m3_demo/main.dart' as _i13;
 
 abstract class $AppRouter extends _i14.RootStackRouter {
