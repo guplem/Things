@@ -1,6 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/dependency/dependencies_area.dart";
+import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/router/app_router.gr.dart";
 import 'package:things/data_widget.dart';
