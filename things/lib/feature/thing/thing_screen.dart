@@ -8,7 +8,7 @@ import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/priority/priority_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/feature/dependency/dependencies_area.dart";
+import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
 
@@ -211,20 +211,24 @@ class _ThingScreenState extends State<ThingScreen> {
                     ),
                   ),
                   const Gap.vertical(),
-                  DependenciesArea(
-                    fieldManages: DependencyManagement.required,
-                    thingId: savedThing?.id,
-                    groupId: savedThing?.groupId,
-                    dependencies: requiredDependencies,
-                    onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
-                  ),
+                  DataWidget.displayInCard(
+                      title: localizedText(context).requiredThings,
+                      editor: DependenciesEditor(
+                        manages: DependencyManagement.required,
+                        thingId: savedThing?.id,
+                        groupId: savedThing?.groupId,
+                        dependencies: requiredDependencies,
+                        onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+                      )),
                   const Gap.vertical(),
-                  DependenciesArea(
-                      fieldManages: DependencyManagement.dependents,
-                      thingId: savedThing?.id,
-                      groupId: savedThing?.groupId,
-                      dependencies: dependentDependencies,
-                      onUpdate: (newValue) => setState(() => dependentDependencies = newValue)),
+                  DataWidget.displayInCard(
+                      title: localizedText(context).dependantThings,
+                      editor: DependenciesEditor(
+                          manages: DependencyManagement.dependents,
+                          thingId: savedThing?.id,
+                          groupId: savedThing?.groupId,
+                          dependencies: dependentDependencies,
+                          onUpdate: (newValue) => setState(() => dependentDependencies = newValue))),
                   const Gap.vertical(),
                   Align(
                     child: FilledButton(
