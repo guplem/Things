@@ -17,9 +17,9 @@ class DurationEditor extends DataWidget {
   static List<int> maxDurations = [5, 30, 90, minutesInADay];
 
   final Duration? initialValueMin, initialValueMax;
-  final void Function(Duration minDuration, Duration maxDuration) onUpdate;
 
-  const DurationEditor({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key, onUpdate: onUpdate);
+  const DurationEditor({Key? key, required this.initialValueMin, required this.initialValueMax, required Function(Duration minDuration, Duration maxDuration) onUpdate})
+      : super(key: key, onUpdate: onUpdate);
 
   @override
   State<DurationEditor> createState() => _DurationEditorState();
