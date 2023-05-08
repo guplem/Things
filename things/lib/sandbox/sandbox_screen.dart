@@ -3,6 +3,9 @@ import "package:flutter/material.dart";
 import "package:things/feature/dependency/dependencies_area.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/router/app_router.gr.dart";
+import 'package:things/data_widget.dart';
+import "package:things/sandbox/widget_a.dart";
+import "package:things/sandbox/widget_b.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -57,38 +60,64 @@ class _SandboxScreenState extends State<SandboxScreen> {
           const Gap.horizontal(),
         ],
       ),
-      body: Column(
-        children: [
-          DependenciesArea(
-            dependencies: null,
-            // dependencies: const [
-            //   DependencyFS(
-            //     dependent: ThingReference(thingId: "CQ7hfDnveKavYpaZ4yo3", groupId: "Rv4c950ej1T8hJGZLN2Z"),
-            //     required: ThingReference(thingId: "PyYL2ssMAfNtI4TC5zFD", groupId: "Rv4c950ej1T8hJGZLN2Z"),
-            //   )
-            // ],
-            fieldManages: DependencyManagement.required,
-            thingId: "CQ7hfDnveKavYpaZ4yo3",
-            groupId: "Rv4c950ej1T8hJGZLN2Z",
-            onUpdate: (dependencies) {},
+      // body: Column(
+      //   children: [
+      //     DependenciesArea(
+      //       dependencies: null,
+      //       // dependencies: const [
+      //       //   DependencyFS(
+      //       //     dependent: ThingReference(thingId: "CQ7hfDnveKavYpaZ4yo3", groupId: "Rv4c950ej1T8hJGZLN2Z"),
+      //       //     required: ThingReference(thingId: "PyYL2ssMAfNtI4TC5zFD", groupId: "Rv4c950ej1T8hJGZLN2Z"),
+      //       //   )
+      //       // ],
+      //       fieldManages: DependencyManagement.required,
+      //       thingId: "CQ7hfDnveKavYpaZ4yo3",
+      //       groupId: "Rv4c950ej1T8hJGZLN2Z",
+      //       onUpdate: (dependencies) {},
+      //     ),
+      //     const Card(
+      //       child: Text("DEFAULT"),
+      //     ),
+      //     const CustomCard(
+      //       child: Text("CUSTOM"),
+      //     ),
+      //     const AreaCard(
+      //       child: Text("AREA"),
+      //     ),
+      //     const ElevatedCard(
+      //       child: Text("ELEVATED"),
+      //     ),
+      //     const FilledCard(
+      //       child: Text("FILLED"),
+      //     ),
+      //   ],
+      // ),
+      body: Column(children: [
+        WidgetA(
+          onUpdate: (String str) {
+            Debug.logDev("STRING RECEIVED = $str");
+          },
+        ),
+        WidgetB(
+          onUpdate: (int int) {
+            Debug.logDev("INT RECEIVED = $int");
+          },
+        ),
+        DataWidget.displayInCard(
+          WidgetA(
+            onUpdate: (String str) {
+              Debug.logDev("STRING RECEIVED = $str");
+            },
           ),
-          const Card(
-            child: Text("DEFAULT"),
+        ),
+        DataWidget.displayInCard(
+          WidgetB(
+            onUpdate: (int int) {
+              Debug.logDev("INT RECEIVED = $int");
+            },
           ),
-          const CustomCard(
-            child: Text("CUSTOM"),
-          ),
-          const AreaCard(
-            child: Text("AREA"),
-          ),
-          const ElevatedCard(
-            child: Text("ELEVATED"),
-          ),
-          const FilledCard(
-            child: Text("FILLED"),
-          ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }
