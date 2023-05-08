@@ -24,10 +24,11 @@ abstract class DataWidget extends StatefulWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title != null) TitleOfCard(title: title),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [editor],
-          ),
+          Center(child: editor),
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.center,
+          //   children: [editor],
+          // ),
         ],
       ),
     );
