@@ -30,6 +30,15 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
   }
 
   @override
+  void didUpdateWidget(covariant DependenciesEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.dependencies != widget.dependencies) {
+      dependencies = widget.dependencies;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
