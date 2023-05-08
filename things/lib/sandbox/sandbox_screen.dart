@@ -104,16 +104,16 @@ class _SandboxScreenState extends State<SandboxScreen> {
           },
         ),
         DataWidget.displayInCard(
-          context,
-          WidgetA(
+          title: "TITLE",
+          editor: WidgetA(
             onUpdate: (String str) {
               Debug.logDev("STRING RECEIVED = $str");
             },
           ),
         ),
         DataWidget.displayInCard(
-          context,
-          WidgetB(
+          title: "TITLE",
+          editor: WidgetB(
             onUpdate: (int int) {
               Debug.logDev("INT RECEIVED = $int");
             },

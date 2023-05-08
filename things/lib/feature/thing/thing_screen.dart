@@ -1,12 +1,13 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/data_widget.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/dependency/dependencies_area.dart";
-import "package:things/feature/duration/duration_area.dart";
 import "package:things/feature/priority/priority_area.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
@@ -132,7 +133,7 @@ class _ThingScreenState extends State<ThingScreen> {
                               ),
                               FilledButton(
                                 onPressed: () {
-                                  if ((savedDependenciesBidirectional?? {}).isNotEmpty) {
+                                  if ((savedDependenciesBidirectional ?? {}).isNotEmpty) {
                                     showDialog(
                                         context: context,
                                         builder: (context) => AlertDialog(
@@ -200,10 +201,13 @@ class _ThingScreenState extends State<ThingScreen> {
                   const Gap.vertical(),
                   PriorityArea(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
                   const Gap.vertical(),
-                  DurationArea(
-                    initialValueMin: savedThing?.durationMin,
-                    initialValueMax: savedThing?.durationMax,
-                    onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+                  DataWidget.displayInCard(
+                    title: localizedText(context).duration,
+                    editor: DurationEditor(
+                      initialValueMin: savedThing?.durationMin,
+                      initialValueMax: savedThing?.durationMax,
+                      onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+                    ),
                   ),
                   const Gap.vertical(),
                   DependenciesArea(
