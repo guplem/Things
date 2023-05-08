@@ -104,6 +104,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
           },
         ),
         DataWidget.displayInCard(
+          context,
           WidgetA(
             onUpdate: (String str) {
               Debug.logDev("STRING RECEIVED = $str");
@@ -111,6 +112,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
           ),
         ),
         DataWidget.displayInCard(
+          context,
           WidgetB(
             onUpdate: (int int) {
               Debug.logDev("INT RECEIVED = $int");
