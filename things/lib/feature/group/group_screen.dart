@@ -27,8 +27,7 @@ class _GroupScreenState extends State<GroupScreen> {
   late bool isGroupCreation;
   late GroupFS originalGroup;
 
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
+  late String? name, description;
   late UserFS user;
   late Set<String> membersUpdated;
 
@@ -38,13 +37,13 @@ class _GroupScreenState extends State<GroupScreen> {
     isGroupCreation = widget.groupOriginal == null;
     originalGroup = isGroupCreation
         ? GroupFS(members: {
-      /* UserProfileBasicData(id: */ FirebaseAuth.instance.currentUser!.uid /* ) */
-    })
+            /* UserProfileBasicData(id: */ FirebaseAuth.instance.currentUser!.uid /* ) */
+          })
         : widget.groupOriginal!;
-    _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    _nameController.text = originalGroup.name ?? "";
-    _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    _descriptionController.text = originalGroup.description ?? "";
+    // _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
+    name = originalGroup.name ?? "";
+    // _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
+    description = originalGroup.description ?? "";
     membersUpdated = originalGroup.members;
 
     super.initState();
@@ -79,9 +78,9 @@ class _GroupScreenState extends State<GroupScreen> {
       body: Column(
         children: [
           const Gap.vertical(),
-          TextFormFieldCustom(controller: _nameController, label: localizedText(context).name),
+          TextFormFieldCustom(onUpdate: (text) => setState(() => name = text), label: localizedText(context).name),
           const Gap.vertical(),
-          TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
+          TextFormFieldCustom(onUpdate: (text) => setState(() => description = text), label: localizedText(context).description),
           const Gap.vertical(),
           GroupMembersArea(originalGroup: originalGroup, onMembersUpdated: (newMembers) => membersUpdated = newMembers),
           const Gap.vertical(),
@@ -119,8 +118,8 @@ class _GroupScreenState extends State<GroupScreen> {
 
   void _saveGroup() {
     GroupFS newGroup = originalGroup.copyWith(
-      name: _nameController.text.trimAndSetNullIfEmpty(),
-      description: _descriptionController.text.trimAndSetNullIfEmpty(),
+      name: name.trimAndSetNullIfEmpty(),
+      description: description.trimAndSetNullIfEmpty(),
       members: membersUpdated,
     );
     GroupFS.overrideData(group: newGroup);
@@ -128,7 +127,7 @@ class _GroupScreenState extends State<GroupScreen> {
   }
 
   bool isGroupValidated() {
-    return _nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty;
+    return !name.isNullOrEmpty || !description.isNullOrEmpty;
   }
 
   String getTitle(bool isGroupCreation) {

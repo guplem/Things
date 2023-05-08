@@ -5,10 +5,10 @@ import "package:things/data_widget.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_editor.dart";
+import "package:things/feature/priority/priority_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/dependency/dependencies_area.dart";
-import "package:things/feature/priority/priority_area.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
 
@@ -31,8 +31,8 @@ class _ThingScreenState extends State<ThingScreen> {
   Set<DependencyFS>? savedDependenciesBidirectional;
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
+  String? name;
+  String? description;
   List<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   List<DependencyFS>? dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
   double? priority;
@@ -45,10 +45,6 @@ class _ThingScreenState extends State<ThingScreen> {
   void initState() {
     super.initState();
 
-    // Setup controllers
-    _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
@@ -57,8 +53,8 @@ class _ThingScreenState extends State<ThingScreen> {
         setState(() {
           savedThing = thingLoaded!;
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
-          _nameController.text = savedThing?.name ?? "";
-          _descriptionController.text = savedThing?.description ?? "";
+          name = savedThing?.name ?? "";
+          description = savedThing?.description ?? "";
           priority = savedThing?.priority;
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
@@ -195,11 +191,16 @@ class _ThingScreenState extends State<ThingScreen> {
             : Column(
                 children: [
                   const Gap.vertical(),
-                  Hero(tag: "thing-${widget.thingId}", child: TextFormFieldCustom(controller: _nameController, label: localizedText(context).name)),
+                  Hero(
+                      tag: "thing-${widget.thingId}",
+                      child: DataWidget.displayInCard(title: null, editor: TextFormFieldCustom(onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
                   const Gap.vertical(),
-                  TextFormFieldCustom(controller: _descriptionController, label: localizedText(context).description),
+                  DataWidget.displayInCard(title: null, editor: TextFormFieldCustom(onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                   const Gap.vertical(),
-                  PriorityArea(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+                  DataWidget.displayInCard(
+                    title: localizedText(context).priority(1),
+                    editor: PriorityEditor(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+                  ),
                   const Gap.vertical(),
                   DataWidget.displayInCard(
                     title: localizedText(context).duration,
@@ -277,8 +278,8 @@ class _ThingScreenState extends State<ThingScreen> {
     if (savedThing == null) return null;
 
     return savedThing!.copyWith(
-      name: _nameController.text.trimAndSetNullIfEmpty(),
-      description: _descriptionController.text.trimAndSetNullIfEmpty(),
+      name: name??"",
+      description: description??"",
       priority: priority!,
       durationMin: durationMin!,
       durationMax: durationMax!,
@@ -290,7 +291,7 @@ class _ThingScreenState extends State<ThingScreen> {
 
   /// Validation, Checks if a base thing exists and if the data to be saved is valid
   bool get thingCanBeSaved {
-    return savedThing != null && savedDependenciesBidirectional != null && (_nameController.text.isNotEmpty || _descriptionController.text.isNotEmpty);
+    return savedThing != null && savedDependenciesBidirectional != null && (!name.isNullOrEmpty || !description.isNullOrEmpty);
   }
 
   /// Check if anything has been modified since the last save
