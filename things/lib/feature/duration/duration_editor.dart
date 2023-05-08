@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:things/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -9,7 +10,7 @@ enum DurationOption {
   multipleHours, // > 1:30h
 }
 
-class DurationEditor extends StatefulWidget {
+class DurationEditor extends DataWidget {
   static int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
 
   static List<int> minDurations = [0, 5, 30, 90];
@@ -18,7 +19,7 @@ class DurationEditor extends StatefulWidget {
   final Duration? initialValueMin, initialValueMax;
   final void Function(Duration minDuration, Duration maxDuration) onUpdate;
 
-  const DurationEditor({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key);
+  const DurationEditor({Key? key, required this.initialValueMin, required this.initialValueMax, required this.onUpdate}) : super(key: key, onUpdate: onUpdate);
 
   @override
   State<DurationEditor> createState() => _DurationEditorState();
