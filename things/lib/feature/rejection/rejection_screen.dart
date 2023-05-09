@@ -6,6 +6,7 @@ import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/priority/priority_editor.dart";
+import "package:things/feature/thing/deletion_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/thing/things_selection_editor.dart";
@@ -238,6 +239,17 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         image: Image.asset("assets/images/bring.png"),
                         title: "Not a priority", // Localize
                         explanation: "Set the priority level for this Thing", // Localize
+                      ),
+
+                      DataWidget.inRejection(
+                        context,
+                        editor: DeletionEditor(
+                          initialValue: false,
+                          onUpdate: (newValue) {},
+                        ),
+                        image: Image.asset("assets/images/delete.png"),
+                        title: "This Thing is no longer required", // Localize
+                        explanation: "Mark this things as completed or delete it", // Localize
                       ),
 
                       // RejectionReason(
