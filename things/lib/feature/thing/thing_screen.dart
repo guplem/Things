@@ -26,7 +26,7 @@ class ThingScreen extends StatefulWidget {
 }
 
 class _ThingScreenState extends State<ThingScreen> {
-  // WHAT IS STORED IN THE DATABASE (theoretically)
+  // WHAT IS CURRENTLY STORED IN THE DATABASE (theoretically)
   ThingFS? savedThing;
   Set<DependencyFS>? savedDependenciesBidirectional;
 
@@ -78,7 +78,7 @@ class _ThingScreenState extends State<ThingScreen> {
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () {
-        if (savedThing != null && thingHasBeenModified && !saving) {
+        if (savedThing != null && hasModifications && !saving) {
           return showDialog(
             context: context,
             builder: (context) => AlertDialog(
@@ -90,11 +90,11 @@ class _ThingScreenState extends State<ThingScreen> {
                   child: Text(localizedText(context).exitWithoutSaving),
                 ),
                 FilledButton(
-                  onPressed: !savePermitted
+                  onPressed: !allowSave
                       ? null
                       : () {
-                          _saveThing();
-                          context.router.popUntilPoppedRouteWithName(ThingDetailsRoute.name);
+                          _save();
+                          context.router.popUntilPoppedRouteWithName(ThingRoute.name);
                         },
                   child: Text(localizedText(context).save),
                 ),
@@ -160,14 +160,14 @@ class _ThingScreenState extends State<ThingScreen> {
           ],
         ),
         floatingActionButton: FloatingButtonVisibility(
-          visible: savePermitted,
+          visible: allowSave,
           child: FloatingActionButton.extended(
             enableFeedback: !saving,
-            onPressed: saving ? null : () => _saveThing(),
+            onPressed: saving ? null : () => _save(),
             tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
             label: Row(
               children: [
-                (saving || !savePermitted) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.save_rounded),
+                (saving || !allowSave) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.save_rounded),
                 if (saving) const Gap.horizontal(),
                 Text("  ${localizedText(context).save} ")
               ], // Spaces for proper positioning of icon-text inside the button
@@ -193,16 +193,16 @@ class _ThingScreenState extends State<ThingScreen> {
                   const Gap.vertical(),
                   Hero(
                       tag: "thing-${widget.thingId}",
-                      child: DataWidget.displayInCard(title: null, editor: TextFormFieldCustom(text: name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
+                      child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(text: name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
                   const Gap.vertical(),
-                  DataWidget.displayInCard(title: null, editor: TextFormFieldCustom(onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
+                  DataWidget.inCard(title: null, editor: TextFormFieldCustom(onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                   const Gap.vertical(),
-                  DataWidget.displayInCard(
+                  DataWidget.inCard(
                     title: localizedText(context).priority(1),
                     editor: PriorityEditor(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
                   ),
                   const Gap.vertical(),
-                  DataWidget.displayInCard(
+                  DataWidget.inCard(
                     title: localizedText(context).duration,
                     editor: DurationEditor(
                       initialValueMin: savedThing?.durationMin,
@@ -211,7 +211,7 @@ class _ThingScreenState extends State<ThingScreen> {
                     ),
                   ),
                   const Gap.vertical(),
-                  DataWidget.displayInCard(
+                  DataWidget.inCard(
                       title: localizedText(context).requiredThings,
                       editor: DependenciesEditor(
                         manages: DependencyManagement.required,
@@ -221,7 +221,7 @@ class _ThingScreenState extends State<ThingScreen> {
                         onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
                       )),
                   const Gap.vertical(),
-                  DataWidget.displayInCard(
+                  DataWidget.inCard(
                       title: localizedText(context).dependantThings,
                       editor: DependenciesEditor(
                           manages: DependencyManagement.dependents,
@@ -232,7 +232,7 @@ class _ThingScreenState extends State<ThingScreen> {
                   const Gap.vertical(),
                   Align(
                     child: FilledButton(
-                      onPressed: saving || !savePermitted ? null : () => _saveThing(),
+                      onPressed: saving || !allowSave ? null : () => _save(),
                       child: Text(localizedText(context).saveThe(localizedText(context).thing(1))),
                     ),
                   ),
@@ -243,13 +243,17 @@ class _ThingScreenState extends State<ThingScreen> {
     );
   }
 
+// ----------------------------------- //
+// -------------- LOGIC -------------- //
+// ----------------------------------- //
+
   /// Saves the thing with the modifications to the database
-  Future<void> _saveThing() async {
-    if (!thingCanBeSaved) {
+  Future<void> _save() async {
+    if (!canBeSaved) {
       Debug.logWarning("Thing data is invalid, can not be saved.");
       return;
     }
-    if (!thingHasBeenModified) {
+    if (!hasModifications) {
       Debug.logWarning("Thing has not been modified, no need to save.");
       return;
     }
@@ -291,15 +295,15 @@ class _ThingScreenState extends State<ThingScreen> {
   }
 
   /// Mostly used to enable the click on "save buttons", for example, to determining if the floating action button (FAB) should be visible or not
-  bool get savePermitted => thingCanBeSaved && thingHasBeenModified;
+  bool get allowSave => canBeSaved && hasModifications;
 
   /// Validation, Checks if a base thing exists and if the data to be saved is valid
-  bool get thingCanBeSaved {
+  bool get canBeSaved {
     return savedThing != null && savedDependenciesBidirectional != null && (!name.isNullOrEmpty || !description.isNullOrEmpty);
   }
 
   /// Check if anything has been modified since the last save
-  bool get thingHasBeenModified {
+  bool get hasModifications {
     // This condition won't work perfectly if the user is accessing the screen using only the group/thing ids (without a ThingFS object).
     // If so, it will be interpreted as the thing having modifications, even if the user didn't change anything.
     ThingFS? newThing = getUpdatedThing();
@@ -318,6 +322,6 @@ class _ThingScreenState extends State<ThingScreen> {
   /// Soft deletes the thing and pops the page
   void _delete() {
     ThingFS.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
-    context.router.popUntilPoppedRouteWithName(ThingDetailsRoute.name);
+    context.router.popUntilPoppedRouteWithName(ThingRoute.name);
   }
 }

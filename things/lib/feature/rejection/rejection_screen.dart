@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/data_widget.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -8,6 +9,7 @@ import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/thing/things_selection_editor.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_editor.dart";
@@ -21,119 +23,226 @@ enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority
 
 @RoutePage()
 class RejectionScreen extends StatefulWidget {
-  final ThingFS? thing;
-  final String? thingId;
-  final String groupId;
+  const RejectionScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.requiredDependencies, Key? key}) : super(key: key);
 
-  const RejectionScreen({@PathParam("id") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, Key? key}) : super(key: key);
+  final String groupId;
+  final String thingId;
+  final ThingFS? thing;
+  final Set<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
 
   @override
   State<RejectionScreen> createState() => _RejectionScreenState();
 }
 
 class _RejectionScreenState extends State<RejectionScreen> {
-  ThingFS? thing;
+  // WHAT IS CURRENTLY STORED IN THE DATABASE (theoretically)
+  ThingFS? savedThing;
+  Set<DependencyFS>? savedRequiredDependencies;
+
+  //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
+  List<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
+  double? priority;
+  Duration? durationMin, durationMax, userSessionDuration;
+
+  // PAGE CONFIGURATION VARIABLES
+  bool saving = false;
+  late DateTime timeOfLoadingScreen;
 
   @override
   void initState() {
     super.initState();
 
-    GroupFS.groupsOfUserFuture().then((groups) {
-      FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
-        resourceOriginal: widget.thing,
-        loadFunction: () => ThingFS.thingFuture(thingId: widget.thingId!, groupId: widget.groupId),
-        onceLoaded: (thingLoaded) {
-          setState(() {
-            thing = thingLoaded!;
-            Debug.logSuccessDownload("Thing loaded: ${thing?.id}");
-          });
-        },
+    timeOfLoadingScreen = DateTime.now();
+
+    // Load resources
+    FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
+      resourceOriginal: widget.thing,
+      loadFunction: () => ThingFS.thingFuture(thingId: widget.thingId, groupId: widget.groupId),
+      onceLoaded: (thingLoaded) {
+        setState(() {
+          savedThing = thingLoaded!;
+          Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
+          priority = savedThing?.priority;
+          durationMin = savedThing?.durationMin;
+          durationMax = savedThing?.durationMax;
+        });
+      },
+    ).then((_) {
+      FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
+        resourceOriginal: widget.requiredDependencies?.toList(),
+        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id),
+        onceLoaded: (dependenciesLoaded) => setState(() {
+          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: savedThing!.id);
+          savedRequiredDependencies = dependenciesLoaded?.toSet() ?? {};
+          Debug.logSuccessDownload("Loaded requirements (dependencies) of thing: ${savedRequiredDependencies?.length ?? -1} ");
+        }),
       );
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldCustom(
-      pageTitle: localizedText(context).reject,
-      appBar: AppBar(title: Text(localizedText(context).reject)),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Gap.vertical(),
-            TitleSection(localizedText(context).dependency(1), padded: true),
-            Column(children: [
-              const Gap.horizontal(),
-              RejectionReason(
-                  onButtonPressed: thing == null ? null : () => updateThing(Reason.location, thing!),
-                  explanation: "Set a location for this Thing", // Localize
-                  title: "Wrong location", // Localize
-                  image: Image.asset("assets/images/location.png")),
-              RejectionReason(
-                  onButtonPressed: thing == null ? null : () => updateThing(Reason.collaborator, thing!),
-                  explanation: "Add a member to this Thing's group", // Localize
-                  title: "Somebody else is required", // Localize
-                  image: Image.asset("assets/images/friends.png")),
-              RejectionReason(
-                  onButtonPressed: thing == null ? null : () => updateThing(Reason.dependency, thing!),
-                  explanation: "Add a requirement for this Thing", // Localize
-                  title: "Another Thing must be completed before", // Localize
-                  image: Image.asset("assets/images/list.png")),
-              const Gap.horizontal(),
-            ]),
-            const TitleSection("Time", padded: true), // Localize
-            Column(children: [
-              const Gap.horizontal(),
-              RejectionReason(
-                  onButtonPressed: thing == null ? null : () => updateThing(Reason.lackOfTime, thing!),
-                  explanation: "Select the available time that you have right now and set a minimum free time requirement for this Thing above it", // Localize
-                  title: "Not enough time", // Localize
-                  image: Image.asset("assets/images/hourglass.png")),
-              RejectionReason(
-                  onButtonPressed: thing == null ? null : () => updateThing(Reason.schedule, thing!),
-                  explanation: "Set a schedule for this Thing (start date, repetitions, etc.)", // Localize
-                  title: "Can't be done right now", // Localize
-                  image: Image.asset("assets/images/schedule.png")),
-              const Gap.horizontal(),
-            ]),
-            const TitleSection("Thing Properties", padded: true), // Localize
-            Column(children: [
-              const Gap.horizontal(),
-              RejectionReason(
-                  onButtonPressed: thing == null ? null : () => updateThing(Reason.priority, thing!),
-                  explanation: "Set the priority level for this Thing", // Localize
-                  title: "Not a priority", // Localize
-                  image: Image.asset("assets/images/bring.png")),
-              RejectionReason(
-                  onButtonPressed: thing == null
+    return WillPopScope(
+      onWillPop: () {
+        if (savedThing != null && hasModifications && !saving) {
+          return showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(localizedText(context).saveChanges),
+              content: Text(localizedText(context).saveChangesExitWarning),
+              actions: [
+                TextButton(
+                  onPressed: () => context.router.pop(),
+                  child: Text(localizedText(context).exitWithoutSaving),
+                ),
+                FilledButton(
+                  onPressed: !allowSave
                       ? null
-                      : () => FlutterShortcuts.showSimpleAlertDialog(context, "Has this task been already completed or do you want to delete it?", actions: {
-                            // Localize
-                            "Delete": () => updateThing(Reason.delete, thing!), // Localize
-                            "Mask as completed": () => updateThing(Reason.completed, thing!), // Localize
-                          }),
-                  explanation: "Mark this things as completed or delete it", // Localize
-                  title: "This Thing is no longer required", // Localize
-                  image: Image.asset("assets/images/delete.png")),
-              const Gap.horizontal(),
-            ]),
-            const SizedBox(
-              height: ThemeCustom.spaceVertical,
+                      : () {
+                          _save();
+                          context.router.popUntilPoppedRouteWithName(HubRoute.name);
+                        },
+                  child: Text(localizedText(context).save),
+                ),
+              ],
             ),
-            Align(
-              alignment: Alignment.center,
-              //padding: CustomTheme.spaceHorizontal,
-              child: TextButton(
-                onPressed: thing == null ? null : () => updateThing(Reason.other, thing!),
-                child: const Text("Other"), // Localize
-              ),
+          ).then((value) => value ?? false);
+        } else {
+          return Future.value(true);
+        }
+      },
+      child: ScaffoldCustom(
+        pageTitle: localizedText(context).reject,
+        appBar: AppBar(title: Text(localizedText(context).reject)),
+        floatingActionButton: FloatingButtonVisibility(
+          visible: allowSave,
+          child: FloatingActionButton.extended(
+            enableFeedback: !saving,
+            onPressed: saving ? null : () => _save(),
+            tooltip: localizedText(context).reject + localizedText(context).thing(1),
+            label: Row(
+              children: [
+                (saving || !allowSave) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.save_rounded),
+                if (saving) const Gap.horizontal(),
+                Text("  ${localizedText(context).save} ")
+              ], // Spaces for proper positioning of icon-text inside the button
             ),
-            const SizedBox(
-              height: ThemeCustom.spaceVertical,
-            ),
-          ],
+          ),
+        ),
+        body: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: savedThing?.deletionDate != null
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
+                    const Gap.verticalNewSection(),
+                    FilledButton.tonalIcon(
+                      icon: const Icon(Icons.navigate_next_rounded),
+                      label: Text(localizedText(context).restore),
+                      onPressed: () => context.router.replace(const TrashRoute()),
+                    )
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Gap.vertical(),
+                    TitleSection(localizedText(context).dependency(1), padded: true),
+                    Column(children: [
+                      const Gap.horizontal(),
+                      // RejectionReason(
+                      //     editor: ,
+                      //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.location, thing!),
+                      //     explanation: "Set a location for this Thing", // Localize
+                      //     title: "Wrong location", // Localize
+                      //     image: Image.asset("assets/images/location.png")),
+
+                      // RejectionReason(
+                      //     editor:,
+                      //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.collaborator, thing!),
+                      //     explanation: "Add a member to this Thing's group", // Localize
+                      //     title: "Somebody else is required", // Localize
+                      //     image: Image.asset("assets/images/friends.png")),
+
+                      // RejectionReason(
+                      //     editor:,
+                      //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.dependency, thing!),
+                      //     explanation: "Add a requirement for this Thing", // Localize
+                      //     title: "Another Thing must be completed before", // Localize
+                      //     image: Image.asset("assets/images/list.png")),
+
+                      const Gap.horizontal(),
+                    ]),
+                    const TitleSection("Time", padded: true), // Localize
+                    Column(children: [
+                      const Gap.horizontal(),
+                      DataWidget.inRejection(context,
+                          // onButtonPressed: thing == null ? null : () => updateThing(Reason.lackOfTime, thing!),
+                          explanation: "Select the time that you have available right now",
+                          // Localize
+                          title: "Not enough time",
+                          // Localize
+                          image: Image.asset("assets/images/hourglass.png"),
+                          selectedText: "How much time do you have?",
+                          // Localize
+                          editor: DurationEditor(
+                            initialValueMin: savedThing?.durationMin,
+                            initialValueMax: savedThing?.durationMax,
+                            onUpdate: (min, max) {
+                              // CONTINUE HERE
+                            },
+                          )),
+                      // RejectionReason(
+                      //     editor:,
+                      //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.schedule, thing!),
+                      //     explanation: "Set a schedule for this Thing (start date, repetitions, etc.)", // Localize
+                      //     title: "Can't be done right now", // Localize
+                      //     image: Image.asset("assets/images/schedule.png")),
+                      const Gap.horizontal(),
+                    ]),
+                    const TitleSection("Thing Properties", padded: true), // Localize
+                    Column(children: [
+                      const Gap.horizontal(),
+                      // RejectionReason(
+                      //     editor:,
+                      //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.priority, thing!),
+                      //     explanation: "Set the priority level for this Thing", // Localize
+                      //     title: "Not a priority", // Localize
+                      //     image: Image.asset("assets/images/bring.png")),
+
+                      // RejectionReason(
+                      //   editor: ,
+                      //     // onButtonPressed: thing == null
+                      //     //     ? null
+                      //     //     : () =>
+                      //     //     FlutterShortcuts.showSimpleAlertDialog(context, "Has this task been already completed or do you want to delete it?", actions: {
+                      //     //       // Localize
+                      //     //       "Delete": () => updateThing(Reason.delete, thing!), // Localize
+                      //     //       "Mask as completed": () => updateThing(Reason.completed, thing!), // Localize
+                      //     //     }),
+                      //     explanation: "Mark this things as completed or delete it", // Localize
+                      //     title: "This Thing is no longer required", // Localize
+                      //     image: Image.asset("assets/images/delete.png")),
+                      const Gap.horizontal(),
+                    ]),
+                    const SizedBox(
+                      height: ThemeCustom.spaceVertical,
+                    ),
+                    Align(
+                      alignment: Alignment.center,
+                      //padding: CustomTheme.spaceHorizontal,
+                      child: TextButton(
+                        onPressed: savedThing == null ? null : () => updateThing(Reason.other, savedThing!),
+                        child: const Text("Other"), // Localize
+                      ),
+                    ),
+                    const SizedBox(
+                      height: ThemeCustom.spaceVertical,
+                    ),
+                  ],
+                ),
         ),
       ),
     );
@@ -142,6 +251,88 @@ class _RejectionScreenState extends State<RejectionScreen> {
 // ----------------------------------- //
 // -------------- LOGIC -------------- //
 // ----------------------------------- //
+
+  /// Saves the thing with the modifications to the database
+  Future<void> _save() async {
+    if (!canBeSaved) {
+      Debug.logWarning("Thing data is invalid, can not be saved.");
+      return;
+    }
+    if (!hasModifications) {
+      Debug.logWarning("Thing has not been modified, no need to save.");
+      return;
+    }
+
+    setState(() {
+      saving = true;
+    });
+
+    ThingFS newThing = getUpdatedThing()!;
+    if (newThing != savedThing) ThingFS.overrideData(thing: newThing);
+
+    List<DependencyFS> requiredDependenciesToSave = requiredDependencies ?? [];
+    List<DependencyFS> dependenciesBidirectionalInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);
+    List<DependencyFS> dependenciesRequiredInDatabase = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesBidirectionalInDatabase, thingId: widget.thingId);
+    List<DependencyFS> removedDependencies = dependenciesRequiredInDatabase.where((element) => !requiredDependenciesToSave.contains(element)).toList();
+
+    if (requiredDependenciesToSave.any((dep) => !savedRequiredDependencies!.contains(dep))) {
+      DependencyFS.overrideMany(dependencies: requiredDependenciesToSave);
+    }
+    DependencyFS.deleteMany(dependencies: removedDependencies);
+
+    setState(() {
+      saving = false;
+      savedThing = newThing;
+      savedRequiredDependencies = requiredDependenciesToSave.toSet();
+    });
+  }
+
+  /// Returns a thing with all the modifications applied to it
+  ThingFS? getUpdatedThing() {
+    if (savedThing == null) return null;
+
+    return savedThing!.copyWith(
+      priority: priority!,
+      durationMin: durationMin!,
+      durationMax: durationMax!,
+    );
+  }
+
+  /// Mostly used to enable the click on "save buttons", for example, to determining if the floating action button (FAB) should be visible or not
+  bool get allowSave => canBeSaved && hasModifications;
+
+  /// Validation, Checks if a base thing exists and if the data to be saved is valid
+  bool get canBeSaved {
+    return savedThing != null && savedRequiredDependencies != null;
+  }
+
+  /// Check if anything has been modified since the last save
+  bool get hasModifications {
+    // This condition won't work perfectly if the user is accessing the screen using only the group/thing ids (without a ThingFS object).
+    // If so, it will be interpreted as the thing having modifications, even if the user didn't change anything.
+    ThingFS? newThing = getUpdatedThing();
+    if (newThing == null) return false;
+
+    List<DependencyFS> finalDependenciesBidirectional = requiredDependencies ?? [];
+
+    bool dependenciesHaveBeenModified = (savedRequiredDependencies == null) ||
+        (finalDependenciesBidirectional.length != savedRequiredDependencies?.length) ||
+        (finalDependenciesBidirectional.any((dep) => !savedRequiredDependencies!.contains(dep))) ||
+        (savedRequiredDependencies!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
+
+    UserFS user = LoggedUserProvider.instance.user;
+    bool userSessionDurationUpdated = userSessionDuration != user.sessionDuration && (user.sessionStart?.difference(timeOfLoadingScreen).inSeconds ?? -1) < 0;
+
+    return savedThing != newThing || dependenciesHaveBeenModified || userSessionDurationUpdated;
+  }
+
+  /// Soft deletes the thing and pops the page
+  void _delete() {
+    ThingFS.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
+    context.router.popUntilPoppedRouteWithName(ThingRoute.name);
+  }
+
+//=========// OLD //=========// TODO: should be deleted
 
   /// Handles the rejection logic depending on the reason
   Future<void> updateThing(Reason reason, ThingFS thingRejection) async {

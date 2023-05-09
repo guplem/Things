@@ -24,7 +24,7 @@ class ThingActivePreview extends StatelessWidget {
             return CustomCard(
               elevation: 0,
               color: ThemeCustom.colorScheme(context).primaryContainer,
-              onTap: thing != null ? () => context.router.push(ThingDetailsRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
+              onTap: thing != null ? () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
               child: Builder(builder: (context) {
                 if (thingSnapshot.hasError) {
                   return Center(
@@ -42,6 +42,10 @@ class ThingActivePreview extends StatelessWidget {
                   return noActiveThing(context);
                 }
 
+                if (thing.id == null) {
+                  return const Text("How did this happen? A thing without ID is the active one");
+                }
+
                 // The user does have an active thing now
                 return Column(
                   children: [
@@ -53,7 +57,7 @@ class ThingActivePreview extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         FilledButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
-                        TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thing, thingId: thing.id, groupId: thing.groupId)), child: Text(localizedText(context).reject))
+                        TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)), child: Text(localizedText(context).reject))
                       ],
                     )
                   ],
