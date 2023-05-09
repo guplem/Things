@@ -23,7 +23,7 @@ class ThingPreview extends StatelessWidget {
       child: FilledCard(
         onTap: (thing.deletionDate != null)
             ? null
-            : () => context.router.push(ThingDetailsRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
+            : () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
         child: ListTile(
           mouseCursor: SystemMouseCursors.click,
           // Space between leading and title/subtitle

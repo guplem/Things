@@ -103,7 +103,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
             Debug.logDev("INT RECEIVED = $int");
           },
         ),
-        DataWidget.displayInCard(
+        DataWidget.inCard(
           title: "TITLE",
           editor: WidgetA(
             onUpdate: (String str) {
@@ -111,7 +111,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
             },
           ),
         ),
-        DataWidget.displayInCard(
+        DataWidget.inCard(
           title: "TITLE",
           editor: WidgetB(
             onUpdate: (int int) {

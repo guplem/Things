@@ -52,7 +52,7 @@ class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
               const Gap.vertical(),
               Align(
                 child: FilledButton.tonal(
-                  onPressed: () => context.router.push(GroupDetailsRoute(user: LoggedUserProvider.instance.user, groupId: null, groupOriginal: null)),
+                  onPressed: () => context.router.push(GroupRoute(user: LoggedUserProvider.instance.user, groupId: null, groupOriginal: null)),
                   child: Text(localizedText(context).createNew(localizedText(context).group(1).toLowerCase())),
                 ),
               ),
