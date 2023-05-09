@@ -5,6 +5,7 @@ import "package:things/data_widget.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/priority/priority_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/thing/things_selection_editor.dart";
@@ -156,14 +157,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     TitleSection(localizedText(context).dependency(1), padded: true),
                     Column(children: [
                       const Gap.horizontal(),
-
-                      // RejectionReason(
-                      //     editor:,
-                      //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.collaborator, thing!),
-                      //     explanation: "Add a member to this Thing's group", // Localize
-                      //     title: "Somebody else is required", // Localize
-                      //     image: Image.asset("assets/images/friends.png")),
-
                       DataWidget.inRejection(
                         context,
                         editor: DependenciesEditor(
@@ -177,17 +170,17 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         title: "Another Thing must be completed before", // Localize
                         explanation: "Add a requirement for this Thing", // Localize
                       ),
-
                       DataWidget.inRejection(
                         context,
-                        //editor: MembersEditor(), // Replaced by dummy: DurationEditor
-                        editor: DurationEditor(initialValueMin: null, initialValueMax: null, onUpdate: (_,__) {}),
+                        //editor: MembersEditor(), // TODO: Replaced by dummy: DurationEditor
+                        editor: DurationEditor(initialValueMin: null, initialValueMax: null, onUpdate: (_, __) => setState(() {})),
                         image: Image.asset("assets/images/friends.png"),
-                        title: "Somebody else is required", // Localize
-                        explanation: "Add a member to this Thing's group", // Localize
+                        title: "Somebody else is required",
+                        // Localize
+                        explanation: "Add a member to this Thing's group",
+                        // Localize
                         selectedText: "Set the group members", // Localize
                       ),
-
                       const Gap.horizontal(),
                     ]),
                     const TitleSection("Time", padded: true),
@@ -229,24 +222,23 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         selectedText: "How much time do you have?",
                         // Localize
                       ),
-                      // RejectionReason(
-                      //     editor:,
-                      //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.schedule, thing!),
-                      //     explanation: "Set a schedule for this Thing (start date, repetitions, etc.)", // Localize
-                      //     title: "Can't be done right now", // Localize
-                      //     image: Image.asset("assets/images/schedule.png")),
                       const Gap.horizontal(),
                     ]),
                     const TitleSection("Thing Properties", padded: true),
                     // Localize
                     Column(children: [
                       const Gap.horizontal(),
-                      // RejectionReason(
-                      //     editor:,
-                      //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.priority, thing!),
-                      //     explanation: "Set the priority level for this Thing", // Localize
-                      //     title: "Not a priority", // Localize
-                      //     image: Image.asset("assets/images/bring.png")),
+
+                      DataWidget.inRejection(
+                        context,
+                        editor: PriorityEditor(
+                          initialValue: priority,
+                          onUpdate: (newValue) => setState(() => priority = newValue),
+                        ),
+                        image: Image.asset("assets/images/bring.png"),
+                        title: "Not a priority", // Localize
+                        explanation: "Set the priority level for this Thing", // Localize
+                      ),
 
                       // RejectionReason(
                       //   editor: ,
