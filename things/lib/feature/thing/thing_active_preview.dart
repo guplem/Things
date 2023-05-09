@@ -52,6 +52,7 @@ class ThingActivePreview extends StatelessWidget {
                     Center(
                       child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thing.name ?? ""}"),
                     ),
+                    Text("DEL DATE: ${thing.deletionDate?.toIso8601String() ?? "null"}"),
                     const Gap.vertical(),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
