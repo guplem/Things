@@ -56,6 +56,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
   void initState() {
     super.initState();
 
+    userSessionDuration = LoggedUserProvider.instance.user.sessionDuration;
+
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
@@ -63,10 +65,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
-          Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
           priority = savedThing?.priority;
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
+          Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
       },
     ).then((_) {
@@ -75,7 +77,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id),
         onceLoaded: (dependenciesLoaded) => setState(() {
           requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: savedThing!.id);
-          savedRequiredDependencies = dependenciesLoaded?.toSet() ?? {};
+          savedRequiredDependencies = requiredDependencies?.toSet() ?? {};
           Debug.logSuccessDownload("Loaded requirements (dependencies) of thing: ${savedRequiredDependencies?.length ?? -1} ");
         }),
       );
@@ -162,13 +164,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       //     title: "Somebody else is required", // Localize
                       //     image: Image.asset("assets/images/friends.png")),
 
-                      // RejectionReason(
-                      //     editor:,
-                      //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.dependency, thing!),
-                      //     explanation: "Add a requirement for this Thing", // Localize
-                      //     title: "Another Thing must be completed before", // Localize
-                      //     image: Image.asset("assets/images/list.png")),
-
                       DataWidget.inRejection(
                         context,
                         editor: DependenciesEditor(
@@ -182,6 +177,17 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         title: "Another Thing must be completed before", // Localize
                         explanation: "Add a requirement for this Thing", // Localize
                       ),
+
+                      DataWidget.inRejection(
+                        context,
+                        //editor: MembersEditor(), // Replaced by dummy: DurationEditor
+                        editor: DurationEditor(initialValueMin: null, initialValueMax: null, onUpdate: (_,__) {}),
+                        image: Image.asset("assets/images/friends.png"),
+                        title: "Somebody else is required", // Localize
+                        explanation: "Add a member to this Thing's group", // Localize
+                        selectedText: "Set the group members", // Localize
+                      ),
+
                       const Gap.horizontal(),
                     ]),
                     const TitleSection("Time", padded: true),
@@ -364,7 +370,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     UserFS user = LoggedUserProvider.instance.user;
     bool userSessionDurationUpdated = userSessionDuration != user.sessionDuration && (user.sessionStart?.difference(timeOfLoadingScreen).inSeconds ?? -1) < 0;
-
     return savedThing != newThing || dependenciesHaveBeenModified || userSessionDurationUpdated;
   }
 

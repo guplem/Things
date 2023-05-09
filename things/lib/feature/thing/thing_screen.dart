@@ -52,12 +52,12 @@ class _ThingScreenState extends State<ThingScreen> {
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
-          Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
           name = savedThing?.name;
           description = savedThing?.description;
           priority = savedThing?.priority;
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
+          Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
       },
     ).then((_) {
