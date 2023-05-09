@@ -6,7 +6,7 @@ import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/priority/priority_editor.dart";
-import "package:things/feature/thing/deletion_editor.dart";
+import "package:things/feature/thing/status_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/thing/things_selection_editor.dart";
@@ -48,6 +48,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   List<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   double? priority;
   Duration? durationMin, durationMax, userSessionDuration;
+  bool? isCompleted, isDeleted;
 
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
@@ -70,6 +71,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
           priority = savedThing?.priority;
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
+          isCompleted = savedThing?.completionDate != null;
+          isDeleted = savedThing?.deletionDate != null;
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
       },
@@ -229,7 +232,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     // Localize
                     Column(children: [
                       const Gap.horizontal(),
-
                       DataWidget.inRejection(
                         context,
                         editor: PriorityEditor(
@@ -240,31 +242,19 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         title: "Not a priority", // Localize
                         explanation: "Set the priority level for this Thing", // Localize
                       ),
-
                       DataWidget.inRejection(
                         context,
-                        editor: DeletionEditor(
-                          initialValue: false,
-                          onUpdate: (newValue) {},
+                        editor: StatusEditor(
+                          initialStatus: null,
+                          onUpdate: (newValue) => setState(() {
+                            isDeleted = newValue == ThingStatus.delete;
+                            isCompleted = newValue == ThingStatus.complete;
+                          }),
                         ),
                         image: Image.asset("assets/images/delete.png"),
                         title: "This Thing is no longer required", // Localize
                         explanation: "Mark this things as completed or delete it", // Localize
                       ),
-
-                      // RejectionReason(
-                      //   editor: ,
-                      //     // onButtonPressed: thing == null
-                      //     //     ? null
-                      //     //     : () =>
-                      //     //     FlutterShortcuts.showSimpleAlertDialog(context, "Has this task been already completed or do you want to delete it?", actions: {
-                      //     //       // Localize
-                      //     //       "Delete": () => updateThing(Reason.delete, thing!), // Localize
-                      //     //       "Mask as completed": () => updateThing(Reason.completed, thing!), // Localize
-                      //     //     }),
-                      //     explanation: "Mark this things as completed or delete it", // Localize
-                      //     title: "This Thing is no longer required", // Localize
-                      //     image: Image.asset("assets/images/delete.png")),
                       const Gap.horizontal(),
                     ]),
                     const SizedBox(
@@ -320,6 +310,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
           durationMax: durationMax!,
         );
       }
+      if ((isCompleted ?? false) && savedThing!.completionDate == null) ThingFS.completed(thing: savedThing!, forceCompletedStateTo: true);
     }
 
     List<DependencyFS> requiredDependenciesToSave = requiredDependencies ?? [];
@@ -332,9 +323,11 @@ class _RejectionScreenState extends State<RejectionScreen> {
     }
     DependencyFS.deleteMany(dependencies: removedDependencies);
 
+    if ((isDeleted ?? false) && savedThing!.completionDate == null) _deleteWarning();
+
     setState(() {
       saving = false;
-      savedThing = newThing;
+      savedThing = newThing.copyWith(deletionDate: savedThing?.deletionDate); // Deletion date handled by [_delete] method
       savedRequiredDependencies = requiredDependenciesToSave.toSet();
     });
   }
@@ -343,11 +336,20 @@ class _RejectionScreenState extends State<RejectionScreen> {
   ThingFS? getUpdatedThing() {
     if (savedThing == null) return null;
 
-    return savedThing!.copyWith(
+    ThingFS newThing = savedThing!.copyWith(
       priority: priority!,
       durationMin: durationMin!,
       durationMax: durationMax!,
     );
+
+    // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.
+    if ((isDeleted ?? false) && newThing.completionDate == null) newThing = newThing.copyWith(deletionDate: DateTime.now());
+    if ((isCompleted ?? false) && newThing.completionDate == null) newThing = newThing.copyWith(completionDate: DateTime.now());
+
+    Debug.logDev("Is deleted = $isDeleted, Is Completed = $isCompleted", maxStackTraceRows: 0);
+    Debug.logDev("${newThing.toJson().toString()}", maxStackTraceRows: 5);
+
+    return newThing;
   }
 
   /// Mostly used to enable the click on "save buttons", for example, to determining if the floating action button (FAB) should be visible or not
@@ -377,10 +379,51 @@ class _RejectionScreenState extends State<RejectionScreen> {
     return savedThing != newThing || dependenciesHaveBeenModified || userSessionDurationUpdated;
   }
 
+  void _deleteWarning() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(localizedText(context).warning),
+        content: Text(localizedText(context).deleteWarning(savedThing?.name ?? savedThing?.description ?? localizedText(context).thing(1))),
+        actions: [
+          TextButton(
+            onPressed: () => context.router.pop(),
+            child: Text(localizedText(context).cancel),
+          ),
+          FilledButton(
+            onPressed: () {
+              if ((savedRequiredDependencies ?? {}).isNotEmpty || (requiredDependencies ?? []).isNotEmpty) {
+                showDialog(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                          title: Text(localizedText(context).warning),
+                          content: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
+                          actions: [
+                            FilledButton(
+                              onPressed: () => context.router.pop(),
+                              child: Text(localizedText(context).cancel),
+                            ),
+                            TextButton(
+                              onPressed: () => _delete(),
+                              child: Text(localizedText(context).understood),
+                            ),
+                          ],
+                        ));
+              } else {
+                _delete();
+              }
+            },
+            child: Text(localizedText(context).delete),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Soft deletes the thing and pops the page
-  void _delete() {
+  void _delete(){
     ThingFS.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
-    context.router.popUntilPoppedRouteWithName(ThingRoute.name);
+    context.router.popUntilPoppedRouteWithName(RejectionRoute.name);
   }
 
 //=========// OLD //=========// TODO: should be deleted
