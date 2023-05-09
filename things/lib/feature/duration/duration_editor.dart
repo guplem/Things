@@ -28,12 +28,14 @@ class DurationEditor extends DataWidget {
 class _DurationEditorState extends State<DurationEditor> {
   DurationOption? durationOptionSelected;
 
-  bool get validInitialValues => widget.initialValueMin != null && widget.initialValueMax != null;
+  bool get validInitialValues {
+    return widget.initialValueMax != null;
+  }
 
   @override
   Widget build(BuildContext context) {
     if (validInitialValues && durationOptionSelected == null) {
-      Duration minDur = widget.initialValueMin!;
+      Duration minDur = widget.initialValueMin ?? (widget.initialValueMax! - const Duration(minutes: 1));
       Duration maxDur = widget.initialValueMax!;
 
       double avgInitialDur = (minDur.inMinutes + maxDur.inMinutes) / 2.0;
