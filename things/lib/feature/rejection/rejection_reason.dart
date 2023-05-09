@@ -51,12 +51,14 @@ class _RejectionReasonState extends State<RejectionReason> {
           if (selected) const Divider(height: 0),
           if (selected && widget.selectedText != null)
             Padding(
-              padding: ThemeCustom.paddingVertical,
-              child: Text(widget.selectedText!),
+              padding: ThemeCustom.paddingStandard,
+              child: Row(
+                children: [Text(widget.selectedText!), const Spacer()],
+              ),
             ),
           if (selected)
             Padding(
-              padding: ThemeCustom.paddingVertical,
+              padding: ThemeCustom.paddingStandard,
               child: widget.child,
             ),
         ],
