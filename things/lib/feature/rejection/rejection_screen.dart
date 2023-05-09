@@ -2,6 +2,7 @@ import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/data_widget.dart";
+import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -153,12 +154,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     TitleSection(localizedText(context).dependency(1), padded: true),
                     Column(children: [
                       const Gap.horizontal(),
-                      // RejectionReason(
-                      //     editor: ,
-                      //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.location, thing!),
-                      //     explanation: "Set a location for this Thing", // Localize
-                      //     title: "Wrong location", // Localize
-                      //     image: Image.asset("assets/images/location.png")),
 
                       // RejectionReason(
                       //     editor:,
@@ -174,45 +169,60 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       //     title: "Another Thing must be completed before", // Localize
                       //     image: Image.asset("assets/images/list.png")),
 
+                      DataWidget.inRejection(
+                        context,
+                        editor: DependenciesEditor(
+                          manages: DependencyManagement.required,
+                          thingId: savedThing?.id,
+                          groupId: savedThing?.groupId,
+                          dependencies: requiredDependencies,
+                          onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+                        ),
+                        image: Image.asset("assets/images/list.png"),
+                        title: "Another Thing must be completed before", // Localize
+                        explanation: "Add a requirement for this Thing", // Localize
+                      ),
                       const Gap.horizontal(),
                     ]),
-                    const TitleSection("Time", padded: true), // Localize
+                    const TitleSection("Time", padded: true),
+                    // Localize
                     Column(children: [
                       const Gap.horizontal(),
-                      DataWidget.inRejection(context,
-                          // onButtonPressed: thing == null ? null : () => updateThing(Reason.lackOfTime, thing!),
-                          explanation: "Select the time that you have available right now",
-                          // Localize
-                          title: "Not enough time",
-                          // Localize
-                          image: Image.asset("assets/images/hourglass.png"),
-                          selectedText: "How much time do you have?",
-                          // Localize
-                          editor: DurationEditor(
-                            initialValueMin: null,
-                            initialValueMax:
-                                userSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationEditor.maxDurations[DurationEditor.maxDurations.length - 1]) : userSessionRemainingTime,
-                            onUpdate: (Duration newMin, Duration newMax) {
-                              {
-                                int thingDuration = 0;
-                                for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
-                                  if (newMax.inMinutes >= DurationEditor.maxDurations[i]) {
-                                    thingDuration = i;
-                                  } else {
-                                    break;
-                                  }
+                      DataWidget.inRejection(
+                        context,
+                        editor: DurationEditor(
+                          initialValueMin: null,
+                          initialValueMax: userSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationEditor.maxDurations[DurationEditor.maxDurations.length - 1]) : userSessionRemainingTime,
+                          onUpdate: (Duration newMin, Duration newMax) {
+                            {
+                              int thingDuration = 0;
+                              for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
+                                if (newMax.inMinutes >= DurationEditor.maxDurations[i]) {
+                                  thingDuration = i;
+                                } else {
+                                  break;
                                 }
-                                thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
-                                setState(() {
-                                  userSessionDuration = newMax;
-                                  durationMin = Duration(minutes: DurationEditor.minDurations[thingDuration]);
-                                  durationMax = Duration(minutes: DurationEditor.maxDurations[thingDuration]);
-                                });
-                                // await context.router.pop(); // Pop the dialog
-                                // rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
                               }
-                            },
-                          )),
+                              thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
+                              setState(() {
+                                userSessionDuration = newMax;
+                                durationMin = Duration(minutes: DurationEditor.minDurations[thingDuration]);
+                                durationMax = Duration(minutes: DurationEditor.maxDurations[thingDuration]);
+                              });
+                              // await context.router.pop(); // Pop the dialog
+                              // rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
+                            }
+                          },
+                        ),
+                        // onButtonPressed: thing == null ? null : () => updateThing(Reason.lackOfTime, thing!),
+                        explanation: "Select the time that you have available right now",
+                        // Localize
+                        title: "Not enough time",
+                        // Localize
+                        image: Image.asset("assets/images/hourglass.png"),
+                        selectedText: "How much time do you have?",
+                        // Localize
+                      ),
                       // RejectionReason(
                       //     editor:,
                       //     // onButtonPressed: thing == null ? null : () => updateThing(Reason.schedule, thing!),
@@ -221,7 +231,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       //     image: Image.asset("assets/images/schedule.png")),
                       const Gap.horizontal(),
                     ]),
-                    const TitleSection("Thing Properties", padded: true), // Localize
+                    const TitleSection("Thing Properties", padded: true),
+                    // Localize
                     Column(children: [
                       const Gap.horizontal(),
                       // RejectionReason(
