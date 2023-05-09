@@ -39,6 +39,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
   ThingFS? savedThing;
   Set<DependencyFS>? savedRequiredDependencies;
 
+  //Duration? savedUserSessionDuration; // Not requried since the data is obtained from the provider
+
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   List<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   double? priority;
@@ -46,13 +48,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
-  late DateTime timeOfLoadingScreen;
+  final DateTime timeOfLoadingScreen = DateTime.now();
+  Duration userSessionRemainingTime = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user);
 
   @override
   void initState() {
     super.initState();
-
-    timeOfLoadingScreen = DateTime.now();
 
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
@@ -188,10 +189,28 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           selectedText: "How much time do you have?",
                           // Localize
                           editor: DurationEditor(
-                            initialValueMin: savedThing?.durationMin,
-                            initialValueMax: savedThing?.durationMax,
-                            onUpdate: (min, max) {
-                              // CONTINUE HERE
+                            initialValueMin: null,
+                            initialValueMax:
+                                userSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationEditor.maxDurations[DurationEditor.maxDurations.length - 1]) : userSessionRemainingTime,
+                            onUpdate: (Duration newMin, Duration newMax) {
+                              {
+                                int thingDuration = 0;
+                                for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
+                                  if (newMax.inMinutes >= DurationEditor.maxDurations[i]) {
+                                    thingDuration = i;
+                                  } else {
+                                    break;
+                                  }
+                                }
+                                thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
+                                setState(() {
+                                  userSessionDuration = newMax;
+                                  durationMin = Duration(minutes: DurationEditor.minDurations[thingDuration]);
+                                  durationMax = Duration(minutes: DurationEditor.maxDurations[thingDuration]);
+                                });
+                                // await context.router.pop(); // Pop the dialog
+                                // rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
+                              }
                             },
                           )),
                       // RejectionReason(
@@ -267,8 +286,20 @@ class _RejectionScreenState extends State<RejectionScreen> {
       saving = true;
     });
 
+    if (userSessionDuration != null) UserFS.updateSessionDuration(newSessionDuration: userSessionDuration!);
+
     ThingFS newThing = getUpdatedThing()!;
-    if (newThing != savedThing) ThingFS.overrideData(thing: newThing);
+    if (newThing != savedThing) {
+      //AVOID OVERRIDING THE FULL THING: ThingFS.overrideData(thing: newThing);
+      if (durationMin != null && durationMax != null && (durationMin != savedThing!.durationMin || durationMin != savedThing!.durationMin)) {
+        ThingFS.durationChange(
+          thingId: savedThing!.id!,
+          groupId: savedThing!.groupId,
+          durationMin: durationMin!,
+          durationMax: durationMax!,
+        );
+      }
+    }
 
     List<DependencyFS> requiredDependenciesToSave = requiredDependencies ?? [];
     List<DependencyFS> dependenciesBidirectionalInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);
