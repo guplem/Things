@@ -18,7 +18,7 @@ class ScaffoldCustom extends StatefulWidget {
   /// The scaffold will build a scrollable body if true.
   /// If not true it is advised to add additional padding/sized box at the bottom of the body in order to avoid the bottom (native) navigation bar.
   /// The amount of space will Deprecated, probably be: this: MediaQuery.of(context).viewPadding.bottom
-  final bool scrollable, contentFillFullWidth, surroundingPadding, isInBottomSheet, exitWithoutSavingWarningPopup, showFloatingActionButtonIfNoScrollableContent;
+  final bool scrollable, contentFillFullWidth, surroundingPadding, isInBottomSheet, showFloatingActionButtonIfNoScrollableContent;
   final String pageTitle;
 
   const ScaffoldCustom({
@@ -32,7 +32,6 @@ class ScaffoldCustom extends StatefulWidget {
     this.surroundingPadding = true,
     this.isInBottomSheet = false,
     this.floatingActionButton,
-    this.exitWithoutSavingWarningPopup = false,
     this.showFloatingActionButtonIfNoScrollableContent = true,
   }) : super(key: key);
 
@@ -83,71 +82,45 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
           );
         }
       },
-      child: WillPopScope(
-        onWillPop: () async {
-          if (widget.exitWithoutSavingWarningPopup) {
-            return await showDialog(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text("Are you sure you want to exit?" /*localizedText(context).exitWithoutSavingWarningTitle*/),
-                    content: const Text("All unsaved changes will be lost." /*localizedText(context).exitWithoutSavingWarningMessage*/),
-                    actions: [
-                      FilledButton(
-                        onPressed: () => Navigator.of(context).pop(false),
-                        child: const Text("No" /*localizedText(context).no*/),
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(true),
-                        child: const Text("Yes" /*localizedText(context).yes*/),
-                      ),
-                    ],
-                  ),
-                ) ??
-                false;
-          } else {
-            return true;
-          }
-        },
-        child: Builder(builder: (context) {
-          if (!widget.isInBottomSheet) {
-            return Scaffold(
-              // If issues with the "back button" are detected, maybe this is necessary:
-              // https://github.com/Milad-Akarie/auto_route_library#autoleadingbutton-backbutton
-              // https://stackoverflow.com/a/72134444/7927429
-              appBar: (kIsWeb && !kDebugMode && !widget.showAppBarInWeb) ? null : widget.appBar,
-              floatingActionButton: FloatingButtonVisibility(
-                duration: floatingActionButtonAnimationDuration,
-                visible: _showFloatingActionButton,
-                child: widget.floatingActionButton,
-              ),
-              body: NotificationListener<UserScrollNotification>(
-                  onNotification: (UserScrollNotification notification) {
-                    if (notification.metrics.axis == Axis.vertical) {
-                      if (notification.metrics.extentAfter > 0 || notification.metrics.extentBefore > 0) {
-                        // There is content hidden that requires (vertical) scroll to be visible
-                        final ScrollDirection direction = notification.direction;
-                        setState(() {
-                          if (direction == ScrollDirection.reverse) {
-                            _showFloatingActionButton = false;
-                          } else if (direction == ScrollDirection.forward) {
-                            _showFloatingActionButton = true;
-                          }
-                        });
-                      } else if (!_showFloatingActionButton || (_showFloatingActionButton && !widget.showFloatingActionButtonIfNoScrollableContent)) {
-                        // The floating button is not visible but there is no need for hiding it, so show it
-                        setState(() => _showFloatingActionButton = widget.showFloatingActionButtonIfNoScrollableContent);
-                      }
+      child: Builder(builder: (context) {
+        if (!widget.isInBottomSheet) {
+          return Scaffold(
+            // If issues with the "back button" are detected, maybe this is necessary:
+            // https://github.com/Milad-Akarie/auto_route_library#autoleadingbutton-backbutton
+            // https://stackoverflow.com/a/72134444/7927429
+            appBar: (kIsWeb && !kDebugMode && !widget.showAppBarInWeb) ? null : widget.appBar,
+            floatingActionButton: FloatingButtonVisibility(
+              duration: floatingActionButtonAnimationDuration,
+              visible: _showFloatingActionButton,
+              child: widget.floatingActionButton,
+            ),
+            body: NotificationListener<UserScrollNotification>(
+                onNotification: (UserScrollNotification notification) {
+                  if (notification.metrics.axis == Axis.vertical) {
+                    if (notification.metrics.extentAfter > 0 || notification.metrics.extentBefore > 0) {
+                      // There is content hidden that requires (vertical) scroll to be visible
+                      final ScrollDirection direction = notification.direction;
+                      setState(() {
+                        if (direction == ScrollDirection.reverse) {
+                          _showFloatingActionButton = false;
+                        } else if (direction == ScrollDirection.forward) {
+                          _showFloatingActionButton = true;
+                        }
+                      });
+                    } else if (!_showFloatingActionButton || (_showFloatingActionButton && !widget.showFloatingActionButtonIfNoScrollableContent)) {
+                      // The floating button is not visible but there is no need for hiding it, so show it
+                      setState(() => _showFloatingActionButton = widget.showFloatingActionButtonIfNoScrollableContent);
                     }
+                  }
 
-                    return true;
-                  },
-                  child: getBody(context)),
-            );
-          } else {
-            return getBody(context);
-          }
-        }),
-      ),
+                  return true;
+                },
+                child: getBody(context)),
+          );
+        } else {
+          return getBody(context);
+        }
+      }),
     );
   }
 
