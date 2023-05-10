@@ -3,7 +3,6 @@ import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/data_widget.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/priority/priority_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -76,36 +75,12 @@ class _ThingScreenState extends State<ThingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () {
-        if (savedThing != null && hasModifications && !saving) {
-          return showDialog(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: Text(localizedText(context).saveChanges),
-              content: Text(localizedText(context).saveChangesExitWarning),
-              actions: [
-                TextButton(
-                  onPressed: () => context.router.pop(),
-                  child: Text(localizedText(context).exitWithoutSaving),
-                ),
-                FilledButton(
-                  onPressed: !allowSave
-                      ? null
-                      : () {
-                          _save();
-                          context.router.popUntilPoppedRouteWithName(ThingRoute.name);
-                        },
-                  child: Text(localizedText(context).save),
-                ),
-              ],
-            ),
-          ).then((value) => value ?? false);
-        } else {
-          return Future.value(true);
-        }
-      },
-      child: ScaffoldCustom(
+    return SaveBeforeExitWarning(
+      showWarning: hasModifications && !saving,
+      allowSave: allowSave,
+      onSave: _save,
+      currentRouteName: ThingRoute.name,
+      scaffold: ScaffoldCustom(
         pageTitle: "${localizedText(context).thing(1)} ${localizedText(context).details}",
         appBar: AppBar(
           title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),

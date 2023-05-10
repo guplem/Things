@@ -28,3 +28,4 @@ export "package:things/flutter_essentials/widgets/buttons/icon_button_filled.dar
 export "package:things/flutter_essentials/widgets/buttons/icon_button_filled_tonal.dart";
 export "package:things/flutter_essentials/widgets/buttons/switch_button.dart";
 export "package:things/flutter_essentials/widgets/floating_button_visibility.dart";
+export "package:things/flutter_essentials/widgets/save_before_exit_warning.dart";

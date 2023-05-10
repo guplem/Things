@@ -91,36 +91,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () {
-        if (savedThing != null && hasModifications && !saving) {
-          return showDialog(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: Text(localizedText(context).saveChanges),
-              content: Text(localizedText(context).saveChangesExitWarning),
-              actions: [
-                TextButton(
-                  onPressed: () => context.router.pop(),
-                  child: Text(localizedText(context).exitWithoutSaving),
-                ),
-                FilledButton(
-                  onPressed: !allowSave
-                      ? null
-                      : () {
-                          _save();
-                          context.router.popUntilPoppedRouteWithName(HubRoute.name);
-                        },
-                  child: Text(localizedText(context).save),
-                ),
-              ],
-            ),
-          ).then((value) => value ?? false);
-        } else {
-          return Future.value(true);
-        }
-      },
-      child: ScaffoldCustom(
+    return SaveBeforeExitWarning(
+      showWarning: hasModifications && !saving,
+      allowSave: allowSave,
+      onSave: _save,
+      currentRouteName: RejectionRoute.name,
+      scaffold: ScaffoldCustom(
         pageTitle: localizedText(context).reject,
         appBar: AppBar(title: Text(localizedText(context).reject)),
         floatingActionButton: FloatingButtonVisibility(
