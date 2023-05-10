@@ -7,13 +7,15 @@ import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/dynamic_theme.dart";
 
 enum ThingStatus { delete, complete }
 
 class StatusEditor extends DataWidget {
   final ThingStatus? initialStatus;
+  final bool allowToggleInitialValue;
 
-  const StatusEditor({Key? key, required this.initialStatus, required Function(ThingStatus newStatus) onUpdate}) : super(key: key, onUpdate: onUpdate);
+  const StatusEditor({Key? key, required this.initialStatus, required Function(ThingStatus? newStatus) onUpdate, this.allowToggleInitialValue = true}) : super(key: key, onUpdate: onUpdate);
 
   @override
   State<StatusEditor> createState() => _ThingCreationEditorState();
@@ -35,8 +37,9 @@ class _ThingCreationEditorState extends State<StatusEditor> {
         RadioListTile<ThingStatus>(
           title: Text(localizedText(context).markAsCompleted),
           value: ThingStatus.complete,
+          toggleable: widget.initialStatus != ThingStatus.complete || widget.allowToggleInitialValue,
           groupValue: _selectedOption,
-          secondary: const Icon(Icons.check_circle_rounded),
+          secondary: Icon(Icons.check_circle_rounded, color: _selectedOption == ThingStatus.complete ? Theme.of(context).colorScheme.primary : null),
           onChanged: (value) => setState(() {
             _selectedOption = value;
             widget.onUpdate(value);
@@ -46,8 +49,9 @@ class _ThingCreationEditorState extends State<StatusEditor> {
           title: Text(localizedText(context).delete),
           // subtitle: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
           value: ThingStatus.delete,
+          toggleable: widget.initialStatus != ThingStatus.delete || widget.allowToggleInitialValue,
           groupValue: _selectedOption,
-          secondary: const Icon(Icons.delete_rounded),
+          secondary: Icon(Icons.delete_rounded, color: _selectedOption == ThingStatus.delete ? Theme.of(context).colorScheme.error : null),
           onChanged: (value) => setState(() {
             _selectedOption = value;
             widget.onUpdate(value);

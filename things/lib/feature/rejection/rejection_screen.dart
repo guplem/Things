@@ -220,7 +220,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       DataWidget.inRejection(
                         context,
                         editor: StatusEditor(
-                          initialStatus: null,
+                          initialStatus: isDeleted ?? false
+                              ? ThingStatus.delete
+                              : isCompleted ?? false
+                                  ? ThingStatus.complete
+                                  : null,
+                          allowToggleInitialValue: false,
                           onUpdate: (newValue) => setState(() {
                             isDeleted = newValue == ThingStatus.delete;
                             isCompleted = newValue == ThingStatus.complete;
@@ -393,7 +398,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   }
 
   /// Soft deletes the thing and pops the page
-  void _delete(){
+  void _delete() {
     ThingFS.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
     context.router.popUntilPoppedRouteWithName(RejectionRoute.name);
   }
