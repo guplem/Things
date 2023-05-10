@@ -225,7 +225,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
                               : isCompleted ?? false
                                   ? ThingStatus.complete
                                   : null,
-                          allowToggleInitialValue: false,
+                          disableCompleteOption: savedThing!.completionDate != null,
+                          disableDeleteOption: savedThing!.deletionDate != null,
+                          allowDeselectComplete: savedThing!.completionDate == null,
+                          allowDeselectDelete: savedThing!.deletionDate == null,
                           onUpdate: (newValue) => setState(() {
                             isDeleted = newValue == ThingStatus.delete;
                             isCompleted = newValue == ThingStatus.complete;
