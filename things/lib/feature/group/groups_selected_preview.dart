@@ -8,8 +8,8 @@ import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
 
-class GroupSelectedView extends StatelessWidget {
-  const GroupSelectedView({Key? key}) : super(key: key);
+class GroupSelectedPreview extends StatelessWidget {
+  const GroupSelectedPreview({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
