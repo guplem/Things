@@ -67,7 +67,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                       : () => DataWidget.inPopup(
                             context,
                             title: localizedText(context).whoAreYouMissing,
-                            searcher: UsersSelector(
+                            editor: UsersSelector(
                               initialValue: snapshot.data?.toSet() ?? dummyUsers,
                               onUpdate: (selectedUsers) {
                                 // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
