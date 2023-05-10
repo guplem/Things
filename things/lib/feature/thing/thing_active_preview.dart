@@ -16,58 +16,58 @@ class ThingActivePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSize(
-      duration: kThemeChangeDuration,
-      child: StreamBuilder<DocumentSnapshot<ThingFS>?>(
-          stream: ThingFS.activeThingOfUserStream(user: getProvider<LoggedUserProvider>(context, listen: true).user),
-          builder: (context, thingSnapshot) {
-            ThingFS? thing = thingSnapshot.data?.data();
-            return CustomCard(
-              elevation: 0,
-              color: ThemeCustom.colorScheme(context).primaryContainer,
-              onTap: thing != null ? () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
-              child: Builder(builder: (context) {
-                if (thingSnapshot.hasError) {
-                  return Center(
-                      child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}")));
-                }
+    return StreamBuilder<DocumentSnapshot<ThingFS>?>(
+        stream: ThingFS.activeThingOfUserStream(user: getProvider<LoggedUserProvider>(context, listen: true).user),
+        builder: (context, thingSnapshot) {
+          ThingFS? thing = thingSnapshot.data?.data();
+          return CustomCard(
+            elevation: 0,
+            color: ThemeCustom.colorScheme(context).primaryContainer,
+            onTap: thing != null ? () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
+            child: Builder(builder: (context) {
+              if (thingSnapshot.hasError) {
+                return Center(
+                    child: Text(
+                        style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}")));
+              }
 
-                if (thingSnapshot.connectionState == ConnectionState.waiting) {
-                  return Center(
-                      child: Text(
-                          style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
-                }
+              if (thingSnapshot.connectionState == ConnectionState.waiting) {
+                return Center(
+                    child: Text(
+                        style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer),
+                        localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
+              }
 
-                if (thing == null) {
-                  // The user does not have an active thing right now
-                  return noActiveThing(context);
-                }
+              if (thing == null) {
+                // The user does not have an active thing right now
+                return noActiveThing(context);
+              }
 
-                if (thing.id == null) {
-                  return const Text("How did this happen? A thing without ID is the active one");
-                }
+              if (thing.id == null) {
+                return const Text("How did this happen? A thing without ID is the active one");
+              }
 
-                // The user does have an active thing now
-                return Column(
-                  children: [
-                    Center(
-                      child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thing.name ?? ""}"),
-                    ),
-                    Text("DEL DATE: ${thing.deletionDate?.toIso8601String() ?? "null"}"),
-                    const Gap.vertical(),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        FilledButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
-                        TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)), child: Text(localizedText(context).reject))
-                      ],
-                    )
-                  ],
-                );
-              }),
-            );
-          }),
-    );
+              // The user does have an active thing now
+              return Column(
+                children: [
+                  Center(
+                    child:
+                        Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thing.name ?? ""}"),
+                  ),
+                  Text("DEL DATE: ${thing.deletionDate?.toIso8601String() ?? "null"}"),
+                  const Gap.vertical(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      FilledButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
+                      TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)), child: Text(localizedText(context).reject))
+                    ],
+                  )
+                ],
+              );
+            }),
+          );
+        });
   }
 
   Column noActiveThing(BuildContext context) {
@@ -75,7 +75,9 @@ class ThingActivePreview extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).no} ${localizedText(context).active} ${localizedText(context).thing(1)}")),
+        Center(
+            child:
+                Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).no} ${localizedText(context).active} ${localizedText(context).thing(1)}")),
         const SizedBox(height: 8),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
