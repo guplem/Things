@@ -1,5 +1,4 @@
 import "package:cloud_firestore/cloud_firestore.dart";
-import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/thing/thing_creation_editor.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
@@ -7,7 +6,6 @@ import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/hub/things_list.dart";
-import "package:things/theme/dynamic_theme.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:auto_route/auto_route.dart";
 
