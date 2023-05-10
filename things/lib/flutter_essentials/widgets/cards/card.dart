@@ -13,16 +13,20 @@ class CustomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: color,
-      elevation: elevation,
-      shape: RoundedRectangleBorder(borderRadius: ThemeCustom.borderRadiusStandard, side: borderSide ?? BorderSide.none),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: ThemeCustom.borderRadiusStandard,
-        child: Padding(
-          padding: padding ?? ThemeCustom.paddingInnerCard,
-          child: child,
+    return AnimatedSize(
+      duration: kThemeAnimationDuration,
+      alignment: Alignment.topCenter,
+      child: Card(
+        color: color,
+        elevation: elevation,
+        shape: RoundedRectangleBorder(borderRadius: ThemeCustom.borderRadiusStandard, side: borderSide ?? BorderSide.none),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: ThemeCustom.borderRadiusStandard,
+          child: Padding(
+            padding: padding ?? ThemeCustom.paddingInnerCard,
+            child: child,
+          ),
         ),
       ),
     );
