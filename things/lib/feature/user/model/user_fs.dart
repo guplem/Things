@@ -95,9 +95,11 @@ class UserFS with _$UserFS {
     String? finalNewThing;
     String? finalNewGroup;
 
-    if (newThing != null && !(removeActiveThingIfEqualsGivenThing && newUser.activeThing != newThing.id)) {
-      finalNewThing = newThing.id;
-      finalNewGroup = newThing.groupId;
+    if (newThing != null) {
+      if (newUser.activeThing != newThing.id || !removeActiveThingIfEqualsGivenThing) {
+        finalNewThing = newThing.id;
+        finalNewGroup = newThing.groupId;
+      }
     }
 
     Map<String, dynamic> userJson = UserFS(activeThing: finalNewThing, activeThingGroup: finalNewGroup).toJson();
