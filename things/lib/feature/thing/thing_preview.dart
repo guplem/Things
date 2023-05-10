@@ -21,9 +21,8 @@ class ThingPreview extends StatelessWidget {
     return Hero(
       tag: "thing-${thing.id ?? thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
-        onTap: (thing.deletionDate != null)
-            ? null
-            : () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
+        onTap:
+            (thing.deletionDate != null) ? null : () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
         child: ListTile(
           mouseCursor: SystemMouseCursors.click,
           // Space between leading and title/subtitle
@@ -98,10 +97,13 @@ class ThingPreview extends StatelessWidget {
 
     return thing.completionDate == null
         ? IconButton(
-            tooltip:
-                requiredDependencies.isEmpty ? localizedText(context).setAsActiveThing : "${requiredDependencies.length} ${localizedText(context).requiredDependencies(requiredDependencies.length)}",
+            tooltip: requiredDependencies.isEmpty
+                ? (getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id ? localizedText(context).remove : localizedText(context).setAsActiveThing)
+                : "${requiredDependencies.length} ${localizedText(context).requiredDependencies(requiredDependencies.length)}",
             padding: EdgeInsets.zero,
-            icon: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id ? const Icon(Icons.pause_rounded) : const Icon(Icons.play_arrow_rounded),
+            icon: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id
+                ? const Icon(Icons.pause_rounded)
+                : Icon(requiredDependencies.isEmpty ? Icons.play_arrow_rounded : Icons.play_disabled_rounded),
             onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: true))
         : const SizedBox.shrink();
   }
