@@ -1,9 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/dependency/dependencies_editor.dart";
-import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/router/app_router.gr.dart";
-import 'package:things/data_widget.dart';
+import "package:things/data_widget.dart";
 import "package:things/sandbox/widget_a.dart";
 import "package:things/sandbox/widget_b.dart";
 import "package:things/theme/dynamic_theme.dart";
