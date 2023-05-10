@@ -16,7 +16,6 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_editor.dart";
-import "package:things/feature/rejection/rejection_reason.dart";
 import "package:things/feature/duration/old_duration_selector.dart";
 import "package:things/feature/priority/old_priority_selector.dart";
 import "package:things/feature/user/users_selection_editor.dart";
@@ -321,9 +320,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
     // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.
     if ((isDeleted ?? false) && newThing.completionDate == null) newThing = newThing.copyWith(deletionDate: DateTime.now());
     if ((isCompleted ?? false) && newThing.completionDate == null) newThing = newThing.copyWith(completionDate: DateTime.now());
-
-    Debug.logDev("Is deleted = $isDeleted, Is Completed = $isCompleted", maxStackTraceRows: 0);
-    Debug.logDev("${newThing.toJson().toString()}", maxStackTraceRows: 5);
 
     return newThing;
   }
