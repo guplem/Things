@@ -77,6 +77,7 @@ class ThingsList extends StatelessWidget {
                   return Column(
                     children: [
                       if (thingsFS.isNotEmpty) const ThingActivePreview(),
+                      Text(getProvider<LoggedUserProvider>(context, listen: true).user.toJson().toString()),
                       const Gap.vertical(),
                       Row(
                         children: [

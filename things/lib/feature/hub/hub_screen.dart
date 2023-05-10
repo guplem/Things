@@ -22,57 +22,13 @@ class HubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<DocumentSnapshot<UserFS>>(
-      stream: UserFS.loggedUserStream(),
-      builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<UserFS>> loggedUserSnapshot) {
-        if (loggedUserSnapshot.connectionState == ConnectionState.waiting) {
-          return getHubScaffold(context, body: Center(child: Text(localizedText(context).loading("${localizedText(context).loggedIn} ${localizedText(context).user(1)}"))));
-        }
-
-        if (!loggedUserSnapshot.hasData || !loggedUserSnapshot.data!.exists) {
-          Debug.log("User did not exist. Creating a new one");
-
-          usersCollection.doc(FirebaseAuth.instance.currentUser!.uid).set(const UserFS(selectedGroup: ""));
-
-          return getHubScaffold(context, body: const Center(child: Text("Unexpected error: User does not exist yet")));
-        }
-
-        if (loggedUserSnapshot.hasError) {
-          Debug.logError("Something went wrong with user stream: ${loggedUserSnapshot.error}");
-          return getHubScaffold(context, body: Center(child: Text('${localizedText(context).somethingWentWrongWith("logged user stream: ")} ${loggedUserSnapshot.error}')));
-        }
-
-        UserFS loggedUser = loggedUserSnapshot.data!.data()!;
-        Debug.logSuccessDownload(
-          "Fetched update of logged user via stream: ${loggedUser.toJson()}",
-        );
-
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          // Reason for delaying with provider:  https://stackoverflow.com/a/73181982/7927429
-          LoggedUserProvider.instance.setAndNotifyIfUpdated(loggedUser);
-          // Every time an update from the user is heart, the data in the FS is checked and updated if necessary using the method UserFS.saveUpdatedLoggedUserAuthDataToFS(context)
-          UserFS.saveLocalUpdatesOfLoggedUser();
-          // Reason for delaying without provider: https://stackoverflow.com/a/59478165/7927429
-          DynamicTheme.instance.updateTheme(
-              color: Color(loggedUser.colorSelected),
-              themeMode: loggedUser.useLightMode == null ? ThemeMode.system : (loggedUser.useLightMode! ? ThemeMode.light : ThemeMode.dark),
-              materialVersion: loggedUser.materialVersion);
-        });
-
-        return getHubScaffold(
-          context,
-          body: getProvider<LoggedUserProvider>(context, listen: true).userIsLogged ? const ThingsList() : const SizedBox.shrink(),
-        );
-      },
-    );
-  }
-
-  ScaffoldCustom getHubScaffold(BuildContext context, {Widget? body}) {
     return ScaffoldCustom(
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(
         title: Text(localizedText(context).appSlogan),
-        actions: [if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))],
+        actions: [
+          if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
+        ],
       ),
       floatingActionButton: (!getProvider<LoggedUserProvider>(context, listen: true).userIsLogged || getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
@@ -82,7 +38,7 @@ class HubScreen extends StatelessWidget {
               label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
               icon: const Icon(Icons.add_rounded),
             ),
-      body: body,
+      body: getProvider<LoggedUserProvider>(context, listen: true).userIsLogged ? const ThingsList() : const SizedBox.shrink(),
     );
   }
 }

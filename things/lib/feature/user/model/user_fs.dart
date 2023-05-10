@@ -1,6 +1,7 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -130,9 +131,23 @@ class UserFS with _$UserFS {
         .catchError((error) => Debug.logError("Failed to update group selected of logged user to '$newSelectedGroupId': $error"));
   }
 
+  static void create({required String userId}) {
+    if (userId != FirebaseAuth.instance.currentUser!.uid) {
+      Debug.logError("Trying to create a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | User to create: $userId");
+      return;
+    }
+    _collection.doc(userId).set(const UserFS(selectedGroup: ""));
+    Debug.logSuccessUpload("User created: $userId");
+  }
+
   //#endregion
 
   //#region Fetching
+
+  static ThingReference? activeThingReference(UserFS? user) {
+    if (user == null || user.activeThing == null || user.activeThingGroup == null) return null;
+    return ThingReference(thingId: user.activeThing!, groupId: user.activeThingGroup!);
+  }
 
   static Stream<DocumentSnapshot<UserFS>> loggedUserStream() => _loggedUserDocReference().stream();
 
