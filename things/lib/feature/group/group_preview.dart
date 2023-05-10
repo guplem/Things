@@ -1,6 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import 'package:things/feature/members/members_editor.dart';
+import "package:things/feature/members/members_editor.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";

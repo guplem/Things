@@ -2,7 +2,15 @@ import "package:flutter/material.dart";
 import "package:things/data_widget.dart";
 
 class WidgetA extends DataWidget {
-  const WidgetA({Key? key, required Function(String) onUpdate}) : super(key: key, onUpdate: onUpdate);
+  const WidgetA({
+    Key? key,
+    required Function(String) onUpdate,
+    required String initialValue,
+  }) : super(
+          key: key,
+          onUpdate: onUpdate,
+          initialValue: initialValue,
+        );
 
   @override
   State<WidgetA> createState() => _WidgetAState();

@@ -92,11 +92,13 @@ class _SandboxScreenState extends State<SandboxScreen> {
       // ),
       body: Column(children: [
         WidgetA(
+          initialValue: "INITIAL VALUE",
           onUpdate: (String str) {
             Debug.logDev("STRING RECEIVED = $str");
           },
         ),
         WidgetB(
+          initialValue: 42,
           onUpdate: (int int) {
             Debug.logDev("INT RECEIVED = $int");
           },
@@ -104,6 +106,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
         DataWidget.inCard(
           title: "TITLE",
           editor: WidgetA(
+            initialValue: "INITIAL VALUE",
             onUpdate: (String str) {
               Debug.logDev("STRING RECEIVED = $str");
             },
@@ -112,6 +115,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
         DataWidget.inCard(
           title: "TITLE",
           editor: WidgetB(
+            initialValue: 42,
             onUpdate: (int int) {
               Debug.logDev("INT RECEIVED = $int");
             },

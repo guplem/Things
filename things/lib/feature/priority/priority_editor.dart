@@ -4,9 +4,15 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class PriorityEditor extends DataWidget {
-  final double? initialValue;
-
-  const PriorityEditor({Key? key, required this.initialValue, required Function(double newValue) onUpdate}) : super(key: key, onUpdate: onUpdate);
+  const PriorityEditor({
+    Key? key,
+    required double? initialValue,
+    required Function(double newValue) onUpdate,
+  }) : super(
+          key: key,
+          onUpdate: onUpdate,
+          initialValue: initialValue,
+        );
 
   @override
   State<PriorityEditor> createState() => _PriorityEditorState();

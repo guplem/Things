@@ -7,15 +7,18 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme.dart";
 
 class UsersSelector extends DataWidget {
-  final Set<UserFS>? initialValue;
   final Set<String> excludeFromSearch;
 
   const UsersSelector({
     Key? key,
-    required this.initialValue,
+    required Set<UserFS>? initialValue,
     required this.excludeFromSearch,
     required Function(Set<UserFS> newValue) onUpdate,
-  }) : super(key: key, onUpdate: onUpdate);
+  }) : super(
+          key: key,
+          onUpdate: onUpdate,
+          initialValue: initialValue,
+        );
 
   @override
   State<UsersSelector> createState() => _MembersSearcherState();

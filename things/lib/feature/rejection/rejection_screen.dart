@@ -4,7 +4,6 @@ import "package:things/custom_widgets/library.dart";
 import "package:things/data_widget.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/priority/priority_editor.dart";
 import "package:things/feature/thing/status_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -16,7 +15,6 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_editor.dart";
-import "package:things/feature/duration/old_duration_selector.dart";
 import "package:things/feature/priority/old_priority_selector.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -138,24 +136,24 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           manages: DependencyManagement.required,
                           thingId: savedThing?.id,
                           groupId: savedThing?.groupId,
-                          dependencies: requiredDependencies,
+                          initialValue: requiredDependencies,
                           onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
                         ),
                         image: Image.asset("assets/images/list.png"),
                         title: "Another Thing must be completed before", // Localize
                         explanation: "Add a requirement for this Thing", // Localize
                       ),
-                      DataWidget.inRejection(
-                        context,
-                        //editor: MembersEditor(), // TODO: Replaced by dummy: DurationEditor
-                        editor: DurationEditor(emptySelectionAllowed: true, initialValueMin: null, initialValueMax: null, onUpdate: (_, __) => setState(() {})),
-                        image: Image.asset("assets/images/friends.png"),
-                        title: "Somebody else is required",
-                        // Localize
-                        explanation: "Add a member to this Thing's group",
-                        // Localize
-                        selectedText: "Set the group members", // Localize
-                      ),
+                      // DataWidget.inRejection(
+                      //   context,
+                      //   //editor: MembersEditor(),
+                      //   editor: /*some editor*/ ,
+                      //   image: Image.asset("assets/images/friends.png"),
+                      //   title: "Somebody else is required",
+                      //   // Localize
+                      //   explanation: "Add a member to this Thing's group",
+                      //   // Localize
+                      //   selectedText: "Set the group members", // Localize
+                      // ),
                       const Gap.horizontal(),
                     ]),
                     const TitleSection("Time", padded: true),
@@ -165,8 +163,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       DataWidget.inRejection(
                         context,
                         editor: DurationEditor(
-                          initialValueMin: null,
-                          initialValueMax: userSessionDuration,
+                          initialValue: userSessionDuration,
                           emptySelectionAllowed: true,
                           onUpdate: (Duration? newMin, Duration? newMax) {
                             {
@@ -219,7 +216,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       DataWidget.inRejection(
                         context,
                         editor: StatusEditor(
-                          initialStatus: isDeleted ?? false
+                          initialValue: isDeleted ?? false
                               ? ThingStatus.delete
                               : isCompleted ?? false
                                   ? ThingStatus.complete
@@ -493,38 +490,40 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
       /// LACK OF TIME
       case Reason.lackOfTime:
+        // ignore: unused_local_variable
         Duration userOriginalSessionRemainingTime = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user);
         showDialog(
             context: context,
             builder: (BuildContext context) {
-              return AlertDialog(
-                content: OldDurationSelector(
-                  title: "How much time do you have?",
-                  initialMinDuration: null,
-                  initialMaxDuration:
-                      userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationEditor.maxDurations[DurationEditor.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
-                  onSave: (newMin, newMax) async {
-                    int thingDuration = 0; // convulated to DurationPicker.maxDuration[thingDuration] and DurationPicker.minDuration[thingDuration]
-                    for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
-                      if (newMax.inMinutes >= DurationEditor.maxDurations[i]) {
-                        thingDuration = i;
-                      } else {
-                        break;
-                      }
-                    }
-                    thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
-                    UserFS.updateSessionDuration(newSessionDuration: newMax);
-                    ThingFS.durationChange(
-                      thingId: thingRejection.id!,
-                      groupId: thingRejection.groupId,
-                      durationMin: Duration(minutes: DurationEditor.minDurations[thingDuration]),
-                      durationMax: Duration(minutes: DurationEditor.maxDurations[thingDuration]),
-                    );
-                    await context.router.pop(); // Pop the dialog
-                    rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-                  },
-                ),
-              );
+              // return AlertDialog(
+              //   content: OldDurationSelector(
+              //     title: "How much time do you have?",
+              //     initialMinDuration: null,
+              //     initialMaxDuration:
+              //         userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationEditor.maxDurations[DurationEditor.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
+              //     onSave: (newMin, newMax) async {
+              //       int thingDuration = 0; // convulated to DurationPicker.maxDuration[thingDuration] and DurationPicker.minDuration[thingDuration]
+              //       for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
+              //         if (newMax.inMinutes >= DurationEditor.maxDurations[i]) {
+              //           thingDuration = i;
+              //         } else {
+              //           break;
+              //         }
+              //       }
+              //       thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
+              //       UserFS.updateSessionDuration(newSessionDuration: newMax);
+              //       ThingFS.durationChange(
+              //         thingId: thingRejection.id!,
+              //         groupId: thingRejection.groupId,
+              //         durationMin: Duration(minutes: DurationEditor.minDurations[thingDuration]),
+              //         durationMax: Duration(minutes: DurationEditor.maxDurations[thingDuration]),
+              //       );
+              //       await context.router.pop(); // Pop the dialog
+              //       rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
+              //     },
+              //   ),
+              // );
+              return const SizedBox.shrink();
             });
         break;
 
