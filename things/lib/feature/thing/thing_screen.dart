@@ -85,7 +85,7 @@ class _ThingScreenState extends State<ThingScreen> {
         appBar: AppBar(
           title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
           actions: [
-            if (savedThing != null /*&& getProvider<LoggedUserProvider>(context, listen: true).user.activeThing != savedThing!.id*/)
+            if (savedThing != null)
               IconButton(
                 tooltip: localizedText(context).delete,
                 icon: const Icon(Icons.delete_rounded),
@@ -141,11 +141,7 @@ class _ThingScreenState extends State<ThingScreen> {
             onPressed: saving ? null : () => _save(),
             tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
             label: Row(
-              children: [
-                (saving || !allowSave) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.save_rounded),
-                if (saving) const Gap.horizontal(),
-                Text("  ${localizedText(context).save} ")
-              ], // Spaces for proper positioning of icon-text inside the button
+              children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
             ),
           ),
         ),
