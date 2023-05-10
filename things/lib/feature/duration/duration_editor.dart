@@ -17,8 +17,9 @@ class DurationEditor extends DataWidget {
   static List<int> maxDurations = [5, 30, 90, minutesInADay];
 
   final Duration? initialValueMin, initialValueMax;
+  final bool emptySelectionAllowed;
 
-  const DurationEditor({Key? key, required this.initialValueMin, required this.initialValueMax, required Function(Duration minDuration, Duration maxDuration) onUpdate})
+  const DurationEditor({Key? key, required this.emptySelectionAllowed, required this.initialValueMin, required this.initialValueMax, required Function(Duration? minDuration, Duration? maxDuration) onUpdate})
       : super(key: key, onUpdate: onUpdate);
 
   @override
@@ -60,33 +61,35 @@ class _DurationEditorState extends State<DurationEditor> {
         ButtonSegment<DurationOption>(value: DurationOption.moreThanAnHour, label: Text("< 1:30 ${localizedText(context).hoursShort(1.5)}."), icon: const Icon(Icons.calendar_today_rounded)),
         ButtonSegment<DurationOption>(value: DurationOption.multipleHours, label: Text("> 1:30 ${localizedText(context).minuteShort(1.5)}."), icon: const Icon(Icons.calendar_month_rounded)),
       ],
-      emptySelectionAllowed: durationOptionSelected == null,
+      emptySelectionAllowed: widget.emptySelectionAllowed || durationOptionSelected == null,
       selected: durationOptionSelected != null ? <DurationOption>{durationOptionSelected!} : <DurationOption>{},
-      onSelectionChanged: !validInitialValues
+      onSelectionChanged: !validInitialValues && !widget.emptySelectionAllowed
           ? null
           : (newSelection) {
-              late int durationsOption;
+              int? durationsOption;
               // By default there is only a single segment that can be selected at one time, so its value is always the first item in the selected set.
-              switch (newSelection.first) {
-                case DurationOption.fewMinutes:
-                  durationsOption = 0;
-                  break;
-                case DurationOption.halfHour:
-                  durationsOption = 1;
-                  break;
-                case DurationOption.moreThanAnHour:
-                  durationsOption = 2;
-                  break;
-                case DurationOption.multipleHours:
-                  durationsOption = 3;
-                  break;
+              if (newSelection.isNotEmpty) {
+                switch (newSelection.first) {
+                  case DurationOption.fewMinutes:
+                    durationsOption = 0;
+                    break;
+                  case DurationOption.halfHour:
+                    durationsOption = 1;
+                    break;
+                  case DurationOption.moreThanAnHour:
+                    durationsOption = 2;
+                    break;
+                  case DurationOption.multipleHours:
+                    durationsOption = 3;
+                    break;
+                }
               }
 
-              Duration minDuration = Duration(minutes: DurationEditor.minDurations[durationsOption]);
-              Duration maxDuration = Duration(minutes: DurationEditor.maxDurations[durationsOption]);
+              Duration? minDuration = durationsOption == null ? null : Duration(minutes: DurationEditor.minDurations[durationsOption]);
+              Duration? maxDuration = durationsOption == null ? null : Duration(minutes: DurationEditor.maxDurations[durationsOption]);
 
               setState(() {
-                durationOptionSelected = newSelection.first;
+                durationOptionSelected = newSelection.isNotEmpty ? newSelection.first : null;
                 widget.onUpdate(minDuration, maxDuration);
               });
             },
