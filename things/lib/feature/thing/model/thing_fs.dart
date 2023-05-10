@@ -54,7 +54,7 @@ class ThingFS with _$ThingFS {
         );
   }
 
-  static DocumentReference<ThingFS> _thingDocReference({required String groupId, required String thingId}) => _collection(groupId: groupId).doc(thingId);
+  static DocumentReference<ThingFS> _thingDocReference({required ThingReference thingReference}) => _collection(groupId: thingReference.groupId).doc(thingReference.thingId);
 
   //#endregion
 
@@ -101,7 +101,7 @@ class ThingFS with _$ThingFS {
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now() : null;
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, deletionDate: resultDeletionDate).toJson();
-    _thingDocReference(groupId: thing.groupId, thingId: thing.id!)
+    _thingDocReference(thingReference: ThingReference(groupId: thing.groupId, thingId: thing.id!))
         .update({
           "deletionDate": thingJson["deletionDate"],
         })
@@ -116,7 +116,7 @@ class ThingFS with _$ThingFS {
 
   /// Deletes it from the database
   static void deleteHard({required ThingFS thing}) {
-    _thingDocReference(groupId: thing.groupId, thingId: thing.id!).delete();
+    _thingDocReference(thingReference: ThingReference(groupId: thing.groupId, thingId: thing.id!)).delete();
     if (thing.id != null) DependencyFS.deleteAllFromThing(thingId: thing.id!);
   }
 
@@ -128,7 +128,7 @@ class ThingFS with _$ThingFS {
     }
     DateTime? resultCompletionDate = isThingCompleted ? DateTime.now() : null;
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDate: resultCompletionDate).toJson();
-    _thingDocReference(groupId: thing.groupId, thingId: thing.id!)
+    _thingDocReference(thingReference: ThingReference(groupId: thing.groupId, thingId: thing.id!))
         .update({
           "completionDate": thingJson["completionDate"],
         })
@@ -136,10 +136,10 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to be completed with date '$resultCompletionDate': $error"));
   }
 
-  static void reject({required String groupId, required String thingId}) {
+  static void reject({required ThingReference thingReference}) {
     DateTime rejectionDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(groupId: groupId, id: thingId, completionDate: rejectionDate).toJson();
-    _thingDocReference(groupId: groupId, thingId: thingId)
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, completionDate: rejectionDate).toJson();
+    _thingDocReference(thingReference: thingReference)
         .update({
           "lastRejection": thingJson["lastRejection"],
         })
@@ -147,9 +147,9 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
   }
 
-  static void durationChange({required String thingId, required String groupId, required Duration durationMin, required Duration durationMax}) {
-    Map<String, dynamic> thingJson = ThingFS(groupId: groupId, id: thingId, durationMin: durationMin, durationMax: durationMax).toJson();
-    _thingDocReference(groupId: groupId, thingId: thingId)
+  static void durationChange({required ThingReference thingReference, required Duration durationMin, required Duration durationMax}) {
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, durationMin: durationMin, durationMax: durationMax).toJson();
+    _thingDocReference(thingReference: thingReference)
         .update({
           "durationMin": thingJson["durationMin"],
           "durationMax": thingJson["durationMax"],
@@ -198,8 +198,8 @@ class ThingFS with _$ThingFS {
     return await _thingsInGroupQuery(groupId: firstGroupId).where(FieldPath.documentId, whereIn: sublist).future();
   }
 
-  static Future<ThingFS?> thingFuture({required String thingId, required String groupId}) async {
-    List<ThingFS> allData = await _thingsInGroupQuery(groupId: groupId).where(FieldPath.documentId, isEqualTo: thingId).future();
+  static Future<ThingFS?> thingFuture({required ThingReference thingReference}) async {
+    List<ThingFS> allData = await _thingsInGroupQuery(groupId: thingReference.groupId).where(FieldPath.documentId, isEqualTo: thingReference.thingId).future();
     if (allData.isEmpty) return null;
     if (allData.length > 1) throw Exception("More than one thing with the same ID retrieved from FS");
     return allData[0];
