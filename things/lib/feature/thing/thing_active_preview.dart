@@ -32,9 +32,12 @@ class ThingActivePreview extends StatelessWidget {
 
               if (thingSnapshot.connectionState == ConnectionState.waiting) {
                 return Center(
-                    child: Text(
-                        style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer),
-                        localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")));
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical*2),
+                      child: Text(
+                          style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer),
+                          localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")),
+                    ));
               }
 
               if (thing == null) {

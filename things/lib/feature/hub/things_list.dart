@@ -48,7 +48,6 @@ class ThingsList extends StatelessWidget {
 
         return Column(
           children: [
-            if (thingsSnapshot.hasData && thingsSnapshot.connectionState == ConnectionState.waiting) const LoadingSpinnerIndicator(), // Waiting for some data to be loaded
             if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
 
             // Data has been loaded
