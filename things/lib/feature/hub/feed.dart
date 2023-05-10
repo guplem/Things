@@ -13,8 +13,8 @@ import "package:things/theme/theme.dart";
 import "package:things/feature/group/groups_selected_view.dart";
 import "package:things/feature/thing/thing_preview.dart";
 
-class ThingsList extends StatelessWidget {
-  const ThingsList({Key? key}) : super(key: key);
+class Feed extends StatelessWidget {
+  const Feed({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

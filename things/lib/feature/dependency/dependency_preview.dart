@@ -12,13 +12,6 @@ class DependencyPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // ThingReference thingToDisplay = mainThingId == dependency.dependent.thingId ? dependency.required : dependency.dependent;
-
-    // return CustomCard(
-    //   elevation: 0,
-    //   color: ThemeCustom.colorScheme(context).secondaryContainer,
-    //   child: ,
-    // );
 
     return FutureBuilder<ThingFS?>(
         future: ThingFS.thingFuture(thingId: thingToDisplay.thingId, groupId: thingToDisplay.groupId),

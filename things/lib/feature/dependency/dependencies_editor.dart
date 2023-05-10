@@ -61,7 +61,10 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
           ...(dependencies ?? []).map((DependencyFS dependency) {
             return DependencyPreview(
               thingToDisplay: widget.manages == DependencyManagement.dependents ? dependency.dependent : dependency.required,
-              onDelete: () => widget.onUpdate(dependencies!.where((element) => element != dependency).toList()),
+              onDelete: () {
+                dependencies = dependencies!.where((element) => element != dependency).toList();
+                widget.onUpdate(dependencies);
+              },
             );
           }).toList(),
       ],

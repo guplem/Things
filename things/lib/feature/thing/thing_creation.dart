@@ -7,21 +7,21 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 
-class ThingCreationEditor extends StatefulWidget {
-  const ThingCreationEditor({Key? key, required this.onCreation, required this.onCancel}) : super(key: key);
+class ThingCreation extends StatefulWidget {
+  const ThingCreation({Key? key, required this.onCreation, required this.onCancel}) : super(key: key);
 
   final void Function(Future<ThingFS>) onCreation;
   final void Function() onCancel;
 
   @override
-  State<ThingCreationEditor> createState() => _ThingCreationEditorState();
+  State<ThingCreation> createState() => _ThingCreationState();
 
   static void openInDialog(BuildContext context) {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(localizedText(context).createNew(localizedText(context).thing(1))),
-        content: ThingCreationEditor(
+        content: ThingCreation(
           onCancel: () => context.router.pop(),
           onCreation: (Future<ThingFS> thingFuture) async {
             ThingFS thing = await thingFuture;
@@ -34,7 +34,7 @@ class ThingCreationEditor extends StatefulWidget {
   }
 }
 
-class _ThingCreationEditorState extends State<ThingCreationEditor> {
+class _ThingCreationState extends State<ThingCreation> {
   String? name;
   bool creating = false;
 
@@ -54,6 +54,7 @@ class _ThingCreationEditorState extends State<ThingCreationEditor> {
         missingGroup
             ? Text(localizedText(context).noSomethingHasBeenSelected(localizedText(context).group(1)))
             : TextFormFieldCustom(
+                initialValue: null,
                 enabled: !creating,
                 onUpdate: (text) => setState(() => name = text),
                 label: localizedText(context).name,

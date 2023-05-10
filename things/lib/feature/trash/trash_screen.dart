@@ -16,40 +16,37 @@ class TrashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScaffoldCustom(
-        pageTitle: localizedText(context).trash,
-        appBar: AppBar(title: Text(localizedText(context).trash)),
-        body: StreamBuilder<QuerySnapshot<ThingFS>>(
-            stream: ThingFS.thingsInGroupStream(groupId: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup!),
-            builder: (context, thingsSnapshot) {
-              if (thingsSnapshot.hasError) {
-                return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
-              }
+      pageTitle: localizedText(context).trash,
+      appBar: AppBar(title: Text(localizedText(context).trash)),
+      body: StreamBuilder<QuerySnapshot<ThingFS>>(
+        stream: ThingFS.thingsInGroupStream(groupId: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup!),
+        builder: (context, thingsSnapshot) {
+          if (thingsSnapshot.hasError) {
+            return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
+          }
 
-              if (thingsSnapshot.connectionState == ConnectionState.waiting && !thingsSnapshot.hasData) {
-                return Center(child: Text(localizedText(context).loading(localizedText(context).thing(2))));
-              }
+          if (thingsSnapshot.connectionState == ConnectionState.waiting && !thingsSnapshot.hasData) {
+            return Center(child: Text(localizedText(context).loading(localizedText(context).thing(2))));
+          }
 
-              List<ThingFS> thingsFS = [];
-              if (thingsSnapshot.data?.docs.isNotEmpty ?? false) {
-                thingsFS = thingsSnapshot.data?.docs.map((DocumentSnapshot document) => document.data()! as ThingFS).toList() ?? [];
-                thingsFS.removeWhere((ThingFS thing) => thing.deletionDate == null);
-                thingsFS.sort((b, a) => (a.deletionDate ?? DateTime.now()).compareTo(b.deletionDate ?? DateTime.now()));
-              }
+          List<ThingFS> thingsFS = [];
+          if (thingsSnapshot.data?.docs.isNotEmpty ?? false) {
+            thingsFS = thingsSnapshot.data?.docs.map((DocumentSnapshot document) => document.data()! as ThingFS).toList() ?? [];
+            thingsFS.removeWhere((ThingFS thing) => thing.deletionDate == null);
+            thingsFS.sort((b, a) => (a.deletionDate ?? DateTime.now()).compareTo(b.deletionDate ?? DateTime.now()));
+          }
 
-              return Column(
-                children: [
-                  AreaCard(child: Text(localizedText(context).reminderToRecreateDependenciesAndRequirements)),
-                  const Gap.verticalNewSection(),
-                  const GroupSelectedView(),
-                  const SizedBox(height: ThemeCustom.spaceVertical / 2),
-                  if (thingsFS.isNotEmpty)
-                    ...thingsFS
-                        .map((ThingFS thing) => ThingPreview(
-                              thing: thing,
-                            ))
-                        .toList(),
-                ],
-              );
-            }));
+          return Column(
+            children: [
+              AreaCard(child: Text(localizedText(context).reminderToRecreateDependenciesAndRequirements)),
+              const Gap.verticalNewSection(),
+              const GroupSelectedView(),
+              const SizedBox(height: ThemeCustom.spaceVertical / 2),
+              if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingPreview(thing: thing)).toList(),
+            ],
+          );
+        },
+      ),
+    );
   }
 }

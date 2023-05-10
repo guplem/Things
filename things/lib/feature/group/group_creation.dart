@@ -7,21 +7,21 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/feature/group/model/group_fs.dart";
 
-class GroupCreationEditor extends StatefulWidget {
-  const GroupCreationEditor({Key? key, required this.onCreation, required this.onCancel}) : super(key: key);
+class GroupCreation extends StatefulWidget {
+  const GroupCreation({Key? key, required this.onCreation, required this.onCancel}) : super(key: key);
 
   final void Function(Future<GroupFS>) onCreation;
   final void Function() onCancel;
 
   @override
-  State<GroupCreationEditor> createState() => _GroupCreationEditorState();
+  State<GroupCreation> createState() => _GroupCreationState();
 
   static void openInDialog(BuildContext context) {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(localizedText(context).createNew(localizedText(context).group(1))),
-        content: GroupCreationEditor(
+        content: GroupCreation(
           onCancel: () => context.router.pop(),
           onCreation: (Future<GroupFS> groupFuture) async {
             GroupFS group = await groupFuture;
@@ -34,7 +34,7 @@ class GroupCreationEditor extends StatefulWidget {
   }
 }
 
-class _GroupCreationEditorState extends State<GroupCreationEditor> {
+class _GroupCreationState extends State<GroupCreation> {
   String? name;
   bool creating = false;
 
@@ -45,19 +45,15 @@ class _GroupCreationEditorState extends State<GroupCreationEditor> {
 
   @override
   Widget build(BuildContext context) {
-    String? group = LoggedUserProvider.instance.user.selectedGroup;
-    bool missingGroup = group == null;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        missingGroup
-            ? Text(localizedText(context).noSomethingHasBeenSelected(localizedText(context).group(1)))
-            : TextFormFieldCustom(
-                enabled: !creating,
-                onUpdate: (text) => setState(() => name = text),
-                label: localizedText(context).name,
-              ),
+        TextFormFieldCustom(
+          initialValue: null,
+          enabled: !creating,
+          onUpdate: (text) => setState(() => name = text),
+          label: localizedText(context).name,
+        ),
         const Gap.verticalNewSection(),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
@@ -65,13 +61,13 @@ class _GroupCreationEditorState extends State<GroupCreationEditor> {
             TextButton(onPressed: creating ? null : () => widget.onCancel(), child: Text(localizedText(context).cancel)),
             const Gap.horizontal(),
             FilledButton(
-              onPressed: (missingGroup || creating || name.isNullOrEmpty)
+              onPressed: (creating || name.isNullOrEmpty)
                   ? null
                   : () {
                       setState(() => creating = true);
                       widget.onCreation(GroupFS.create(group: GroupFS(name: (name ?? "").trim(), members: {LoggedUserProvider.instance.user.id!})));
                     },
-              child: Text(localizedText(context).createNew(localizedText(context).thing(1))),
+              child: Text(localizedText(context).createNew(localizedText(context).group(1))),
             ),
           ],
         ),
