@@ -15,7 +15,6 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_editor.dart";
-import "package:things/feature/priority/old_priority_selector.dart";
 import "package:things/flutter_essentials/library.dart";
 
 enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority, delete, completed, other }
@@ -538,16 +537,17 @@ class _RejectionScreenState extends State<RejectionScreen> {
         showDialog(
             context: context,
             builder: (BuildContext context) {
-              return AlertDialog(
-                content: OldPrioritySelector(
-                  initialValue: thingRejection.priority,
-                  onSave: (value) async {
-                    ThingFS.overrideData(thing: thingRejection.copyWith(priority: value));
-                    await context.router.pop(); // Pop the dialog
-                    rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-                  },
-                ),
-              );
+              // return AlertDialog(
+              //   content: OldPrioritySelector(
+              //     initialValue: thingRejection.priority,
+              //     onSave: (value) async {
+              //       ThingFS.overrideData(thing: thingRejection.copyWith(priority: value));
+              //       await context.router.pop(); // Pop the dialog
+              //       rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
+              //     },
+              //   ),
+              // );
+              return const SizedBox.shrink();
             });
         break;
 

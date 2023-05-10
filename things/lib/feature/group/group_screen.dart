@@ -7,7 +7,7 @@ import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/feature/members/members_editor.dart";
+import "package:things/feature/user/user_members_editor.dart";
 import "package:things/router/app_router.gr.dart";
 
 @RoutePage()
@@ -117,7 +117,7 @@ class _GroupScreenState extends State<GroupScreen> {
             const Gap.vertical(),
             DataWidget.inCard(title: null, editor: TextFormFieldCustom(onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
             const Gap.vertical(),
-            DataWidget.inCard(title: localizedText(context).member(2), editor: MembersEditor(initialValue: members, onUpdate: (newMembers) => members = newMembers)),
+            DataWidget.inCard(title: localizedText(context).member(2), editor: UserMembersEditor(initialValue: members, onUpdate: (newMembers) => members = newMembers)),
             const Gap.vertical(),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

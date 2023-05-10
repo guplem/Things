@@ -64,30 +64,5 @@ class _RejectionReasonState extends State<RejectionReason> {
         ],
       ),
     );
-
-    // return ElevatedCard(
-    //     //padding: EdgeInsets.all(0),
-    //     child: Padding(
-    //   padding: CustomTheme.paddingInnerCard,
-    //   // const EdgeInsets.fromLTRB(CustomTheme.spaceHorizontal / 2, 0, CustomTheme.spaceHorizontal / 2, CustomTheme.spaceVertical / 2),
-    //   child: SizedBox(
-    //     width: MediaQuery.of(context).size.width / 3.5,
-    //     child: Column(
-    //       crossAxisAlignment: CrossAxisAlignment.center,
-    //       children: [
-    //         Padding(
-    //           padding: CustomTheme.paddingHorizontal.copyWith(bottom: CustomTheme.spaceVertical / 2),
-    //           child: Image(image: image.image),
-    //         ),
-    //         Text(
-    //           title,
-    //           textAlign: TextAlign.center,
-    //         ),
-    //         const SizedBox(height: CustomTheme.spaceVertical / 2.5),
-    //         OutlinedButton(onPressed: () => onButtonPressed(), child: Text(explanation)),
-    //       ],
-    //     ),
-    //   ),
-    // ));
   }
 }

@@ -3,14 +3,14 @@ import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
 import "package:things/data_widget.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/user/users_selector_searcher.dart";
+import "package:things/feature/user/users_selector.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
 
-class MembersEditor extends DataWidget {
-  const MembersEditor({
+class UserMembersEditor extends DataWidget {
+  const UserMembersEditor({
     required Set<String>? initialValue,
     required Function(Set<String> finalSelectedUsers) onUpdate,
     Key? key,
@@ -21,10 +21,10 @@ class MembersEditor extends DataWidget {
         );
 
   @override
-  State<MembersEditor> createState() => _GroupMembersAreaState();
+  State<UserMembersEditor> createState() => _GroupMembersAreaState();
 }
 
-class _GroupMembersAreaState extends State<MembersEditor> {
+class _GroupMembersAreaState extends State<UserMembersEditor> {
   late Set<String> members;
   final Set<UserFS> dummyUsers = {const UserFS(id: "1"), const UserFS(id: "2"), const UserFS(id: "3")};
 
@@ -77,23 +77,6 @@ class _GroupMembersAreaState extends State<MembersEditor> {
                               excludeFromSearch: {LoggedUserProvider.instance.user.id ?? ""},
                             ),
                           ),
-                  // showDialog(
-                  //     context: context,
-                  //     builder: (BuildContext context) {
-                  // return AlertDialog(
-                  //   content: OldSearcher(
-                  //     excludedFromSearch: {LoggedUserProvider.instance.user.id ?? ""},
-                  //     alreadySelectedUsers: snapshot.data?.toSet() ?? dummyUsers,
-                  //     onSave: (finalSelectedUsers) {
-                  //       // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
-                  //       setState(() => members = finalSelectedUsers.map((e) => e.id!).toSet());
-                  //       widget.onUpdate(finalSelectedUsers);
-                  //       // context.router.pop(); // Pop the dialog
-                  //     },
-                  //   ),
-                  // );
-                  // });
-
                   icon: const Icon(Icons.add_rounded)),
             ],
           ),

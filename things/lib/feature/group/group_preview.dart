@@ -1,6 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/members/members_editor.dart";
+import "package:things/feature/user/user_members_editor.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
@@ -8,25 +8,10 @@ import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
 
-//WARNING: [GroupPreview] should only be used directly under streams (Check other warning in file) // I don't remember wtf this is about
-class GroupPreview extends StatefulWidget {
+class GroupPreview extends StatelessWidget {
   const GroupPreview({required this.group, Key? key}) : super(key: key);
 
   final GroupFS group;
-
-  @override
-  State<GroupPreview> createState() => _GroupPreviewState();
-}
-
-class _GroupPreviewState extends State<GroupPreview> {
-
-  late GroupFS group;
-
-  @override
-  void initState() {
-    super.initState();
-    group = widget.group;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,26 +19,31 @@ class _GroupPreviewState extends State<GroupPreview> {
       onTap: () => context.router.push(GroupRoute(groupId: group.id!, group: group)),
       child: ListTile(
         mouseCursor: SystemMouseCursors.click,
-        horizontalTitleGap: ThemeCustom.spaceHorizontal, // Space between leading and title/subtitle
-        minVerticalPadding: 0, // Space between title/subtitle and top/bottom edges
-        minLeadingWidth: 0, // Minimum size of the leading widget
-        contentPadding: ThemeCustom.paddingInnerCard, // Padding around the card ListTile
+        horizontalTitleGap: ThemeCustom.spaceHorizontal,
+        // Space between leading and title/subtitle
+        minVerticalPadding: 0,
+        // Space between title/subtitle and top/bottom edges
+        minLeadingWidth: 0,
+        // Minimum size of the leading widget
+        contentPadding: ThemeCustom.paddingInnerCard,
+        // Padding around the card ListTile
         title: group.name != null ? Text(group.name!.capitalizeFirstLetter()!) : null,
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!group.description.isNullOrEmpty) Text(group.description!.capitalizeFirstLetter()!),
             const SizedBox(height: 12),
-            MembersEditor(initialValue: group.members, onUpdate: (newMembers) {
-              GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);
-            })
+            UserMembersEditor(
+                initialValue: group.members,
+                onUpdate: (newMembers) {
+                  GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);
+                })
           ],
         ),
         leading: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Radio<String>(
-              // activeColor: ThemeCustom.colorScheme(context).primary, //TODO: Check if necessary, is the color not properly set???
               value: group.id!,
               groupValue: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup,
               onChanged: (String? value) {
@@ -65,7 +55,4 @@ class _GroupPreviewState extends State<GroupPreview> {
       ),
     );
   }
-
-
-
 }

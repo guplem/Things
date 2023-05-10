@@ -68,8 +68,7 @@ class GroupFS with _$GroupFS {
   static void overrideData({required GroupFS group}) async {
     if (group.id == null) {
       // If it is a new group
-      _collection.add(group);
-      Debug.logSuccessUpload("Group Added: ${group.toJson()}");
+      Debug.logError("Group creation must be handled by the [create] method");
     } else {
       // If it is an already existing group
       _collection

@@ -2,7 +2,7 @@ import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/group/group_creation_editor.dart";
+import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/group_preview.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -25,7 +25,7 @@ class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
       floatingActionButton: (!getProvider<LoggedUserProvider>(context, listen: true).userIsLogged || getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-              onPressed: () => GroupCreationEditor.openInDialog(context),
+              onPressed: () => GroupCreation.openInDialog(context),
               label: Text(localizedText(context).newSomething(localizedText(context).group(1))),
               icon: const Icon(Icons.add_rounded),
             ),
@@ -59,7 +59,7 @@ class _GroupSelectorScreenState extends State<GroupSelectorScreen> {
               const Gap.vertical(),
               Align(
                 child: FilledButton.tonal(
-                  onPressed: () => GroupCreationEditor.openInDialog(context),
+                  onPressed: () => GroupCreation.openInDialog(context),
                   child: Text(localizedText(context).createNew(localizedText(context).group(1).toLowerCase())),
                 ),
               ),

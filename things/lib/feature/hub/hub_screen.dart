@@ -1,11 +1,11 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/thing/thing_creation_editor.dart";
+import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/feature/hub/things_list.dart";
+import "package:things/feature/hub/feed.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:auto_route/auto_route.dart";
 
@@ -31,11 +31,11 @@ class HubScreen extends StatelessWidget {
       floatingActionButton: (!getProvider<LoggedUserProvider>(context, listen: true).userIsLogged || getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup.isNullOrEmpty)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-              onPressed: () => ThingCreationEditor.openInDialog(context),
+              onPressed: () => ThingCreation.openInDialog(context),
               label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
               icon: const Icon(Icons.add_rounded),
             ),
-      body: getProvider<LoggedUserProvider>(context, listen: true).userIsLogged ? const ThingsList() : const SizedBox.shrink(),
+      body: getProvider<LoggedUserProvider>(context, listen: true).userIsLogged ? const Feed() : const SizedBox.shrink(),
     );
   }
 }

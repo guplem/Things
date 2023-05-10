@@ -84,17 +84,10 @@ class _MembersSearcherState extends State<UsersSelector> {
             FocusManager.instance.primaryFocus?.unfocus();
           },
         ),
-        // const Gap.verticalNewSection(),
-        // FilledButton(
-        //     child: Text(localizedText(context).save),
-        //     onPressed: () {
-        //       widget.onUpdate(selectedUsers);
-        //     }),
       ],
     );
   }
 }
-/////////
 
 class UserInList extends StatelessWidget {
   final UserFS user;
