@@ -11,12 +11,12 @@ abstract class DataWidget extends StatefulWidget {
 
   const DataWidget({Key? key, required this.onUpdate, required this.initialValue}) : super(key: key);
 
-  static void inPopup(BuildContext context, {required String? title, required DataWidget searcher}) {
+  static void inPopup(BuildContext context, {required String? title, required DataWidget editor}) {
     showDialog(
       context: context,
       builder: (BuildContext context) => AlertDialog(
         title: title != null ? Text(title) : null,
-        content: searcher,
+        content: editor,
         actions: [TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).close))],
       ),
     );

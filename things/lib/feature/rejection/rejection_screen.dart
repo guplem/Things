@@ -8,7 +8,7 @@ import "package:things/feature/priority/priority_editor.dart";
 import "package:things/feature/thing/status_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
-import "package:things/feature/thing/things_selection_editor.dart";
+import "package:things/feature/thing/things_selector.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
@@ -464,12 +464,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             if (snapshotThings.connectionState != ConnectionState.done && !snapshotThings.hasData) {
                               return const Text("Loading things in dependencies... ");
                             }
-                            return ThingsSelectionEditor(
-                              excludedFromSearch: [thingRejection.id!],
-                              alreadySelectedThings: requiredDependencies.map((e) => e.required).toList(),
-                              onSave: (finalSelectedThings) async {
+                            return ThingsSelector(
+                              excludeFromSearch: {thingRejection.id!},
+                              initialValue: requiredDependencies.map((e) => e.required).toSet(),
+                              onUpdate: (Set<ThingFS> finalSelectedThings) async {
                                 // GroupFS.updateMembers(groupId: widget.thingRejection.groupId, newMembers: finalSelectedUsers);
-                                List<DependencyFS> finalSelectedDependencies = finalSelectedThings.map((e) {
+                                List<DependencyFS> finalSelectedDependencies = finalSelectedThings.map((ThingFS e) {
                                   return DependencyFS(
                                     dependent: ThingReference(thingId: thingRejection.id!, groupId: thingRejection.groupId),
                                     required: ThingReference(thingId: e.id!, groupId: e.groupId),

@@ -11,7 +11,7 @@ class UsersSelector extends DataWidget {
 
   const UsersSelector({
     Key? key,
-    required Set<UserFS>? initialValue,
+    required Set<UserFS> initialValue,
     required this.excludeFromSearch,
     required Function(Set<UserFS> newValue) onUpdate,
   }) : super(
@@ -21,18 +21,18 @@ class UsersSelector extends DataWidget {
         );
 
   @override
-  State<UsersSelector> createState() => _MembersSearcherState();
+  State<UsersSelector> createState() => _UsersSelectorState();
 }
 
-class _MembersSearcherState extends State<UsersSelector> {
+class _UsersSelectorState extends State<UsersSelector> {
   final TextEditingController searchTextController = TextEditingController();
-  late Set<UserFS> selectedUsers;
+  late Set<UserFS>? selected;
   Set<UserFS> resultOfSearch = {};
 
   @override
   void initState() {
     super.initState();
-    selectedUsers = widget.initialValue ?? /* Placeholder */ {};
+    selected = widget.initialValue;
   }
 
   @override
@@ -50,27 +50,35 @@ class _MembersSearcherState extends State<UsersSelector> {
       children: [
         const Gap.verticalNewSection(),
         ...[
-          ...selectedUsers,
-          ...resultOfSearch.where((element) => !selectedUsers.contains(element)),
-        ].map((user) => UserInList(
+          ...selected ?? {},
+          ...resultOfSearch.where((element) => !(selected ?? {}).contains(element)),
+        ].map((user) => UserInListPreview(
               user: user,
-              selected: selectedUsers.contains(user),
-              onButtonPressed: () => setState(() {
-                selectedUsers.contains(user) ? selectedUsers.remove(user) : selectedUsers.add(user);
-                widget.onUpdate(selectedUsers);
-              }),
+              selected: (selected ?? {}).contains(user),
+              canBeAltered: user.id! != LoggedUserProvider.instance.user.id,
+              onButtonPressed: selected == null
+                  ? null
+                  : () => setState(() {
+                        selected!.contains(user) ? selected!.remove(user) : selected!.add(user);
+                        widget.onUpdate(selected);
+                      }),
             )),
+        if (selected == null)
+          ...List.generate(widget.initialValue.length, (index) {
+            return const ShimmerEffect(enabled: true, fill: true, child: Text("dummy"));
+          }),
         TextField(
           controller: searchTextController,
           decoration: InputDecoration(
             // border: OutlineInputBorder(),
             hintText: localizedText(context).selectA(localizedText(context).user(1)),
           ),
+          enabled: selected != null,
           onChanged: (newSearchText) async {
             // Debug.log("Search text changed. New text: '$newSearchText'");
-            if (newSearchText.isNotEmpty) {
+            if (selected != null && newSearchText.isNotEmpty) {
               List<UserFS> users = await UserFS.usersSearchFuture(newSearchText);
-              users.removeWhere((element) => selectedUsers.contains(element));
+              users.removeWhere((element) => selected!.contains(element));
               setState(() {
                 resultOfSearch = users.where((element) => !widget.excludeFromSearch.contains(element.id)).toSet();
               });
@@ -89,12 +97,14 @@ class _MembersSearcherState extends State<UsersSelector> {
   }
 }
 
-class UserInList extends StatelessWidget {
+// TODO: Move to separate file
+class UserInListPreview extends StatelessWidget {
   final UserFS user;
   final bool selected;
-  final Function onButtonPressed;
+  final Function? onButtonPressed;
+  final bool canBeAltered;
 
-  const UserInList({required this.user, Key? key, required this.selected, required this.onButtonPressed}) : super(key: key);
+  const UserInListPreview({required this.user, Key? key, required this.selected, required this.onButtonPressed, this.canBeAltered = true}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -106,8 +116,9 @@ class UserInList extends StatelessWidget {
           Text(user.displayName ?? "${localizedText(context).no} ${localizedText(context).user(1).toLowerCase()} ${localizedText(context).name.toLowerCase()}"),
           const Spacer(),
           IconButton(
-              onPressed: user.id! == LoggedUserProvider.instance.user.id ? null : () => onButtonPressed(),
-              icon: selected ? const Icon(Icons.check_box_rounded) : const Icon(Icons.check_box_outline_blank_rounded)),
+            onPressed: !canBeAltered || onButtonPressed == null ? null : () => onButtonPressed!(),
+            icon: selected ? const Icon(Icons.check_box_rounded) : const Icon(Icons.check_box_outline_blank_rounded),
+          ),
         ],
       ),
     );
