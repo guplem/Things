@@ -2,133 +2,205 @@ import "package:auto_route/auto_route.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/data_widget.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/group/group_members_area.dart";
+import "package:things/router/app_router.gr.dart";
 
 @RoutePage()
 class GroupScreen extends StatefulWidget {
-  // TODO: FIX WARNING:
-  // WARNING => Because [GroupDetailsScreen] has required parameters (user, groupOriginal) that can not be parsed from path,
-  // @PathParam() and @QueryParam() annotations will be ignored.
-  const GroupScreen({@PathParam("groupId") required this.groupId, required this.group, Key? key}) : super(key: key);
+  const GroupScreen({@PathParam("groupId") required this.groupId, this.group, Key? key}) : super(key: key);
 
   final GroupFS? group;
-  final String? groupId;
+  final String groupId;
 
   @override
   State<GroupScreen> createState() => _GroupScreenState();
 }
 
 class _GroupScreenState extends State<GroupScreen> {
-  late bool isGroupCreation;
-  late GroupFS originalGroup;
+  // WHAT IS CURRENTLY STORED IN THE DATABASE (theoretically)
+  GroupFS? savedGroup;
 
-  late String? name, description;
-  late Set<String> membersUpdated;
+  //ALL THE VALUES OF THE GROUP THAT WILL BE EDITED AND LATER, SAVED:
+  String? name;
+  String? description;
+  late Set<String> members;
+
+  // PAGE CONFIGURATION VARIABLES
+  bool saving = false;
+
+  // late GroupFS originalGroup;
+  // late String? name, description;
+  // late Set<String> membersUpdated;
 
   @override
   void initState() {
-    isGroupCreation = widget.group == null;
-    originalGroup = isGroupCreation
-        ? GroupFS(members: {
-            /* UserProfileBasicData(id: */ FirebaseAuth.instance.currentUser!.uid /* ) */
-          })
-        : widget.group!;
-    // _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    name = originalGroup.name ?? "";
-    // _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
-    description = originalGroup.description ?? "";
-    membersUpdated = originalGroup.members;
-
     super.initState();
+
+    // Load resources
+    FlutterShortcuts.ensureResourceLoaded<GroupFS?>(
+      resourceOriginal: widget.group,
+      loadFunction: () => GroupFS.groupFuture(groupId: widget.groupId),
+      onceLoaded: (groupLoaded) {
+        setState(() {
+          savedGroup = groupLoaded!;
+          name = savedGroup?.name;
+          description = savedGroup?.description;
+          members = savedGroup?.members ?? {};
+          Debug.logSuccessDownload("Group loaded: ${savedGroup?.id}");
+        });
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldCustom(
-      pageTitle: getTitle(isGroupCreation),
-      appBar: AppBar(
-        title: Text(getTitle(isGroupCreation)),
-        actions: [
-          if (!isGroupCreation && getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup != originalGroup.id)
-            IconButton(
+    return SaveBeforeExitWarning(
+      showWarning: hasModifications && !saving,
+      allowSave: allowSave,
+      onSave: _save,
+      currentRouteName: GroupRoute.name,
+      scaffold: ScaffoldCustom(
+        pageTitle: "${localizedText(context).group(1)} ${localizedText(context).details}",
+        appBar: AppBar(
+          title: Text("${localizedText(context).group(1)} ${localizedText(context).details}"),
+          actions: [
+            if (savedGroup != null)
+              IconButton(
+                tooltip: localizedText(context).delete,
                 icon: const Icon(Icons.delete_rounded),
-                onPressed: () {
-                  GroupFS.delete(groupId: widget.group!.id!);
-                  context.router.pop();
-                }),
-        ],
-      ),
-      floatingActionButton: Visibility(
-        visible: isGroupValidated(),
-        child: FloatingActionButton.extended(
-          onPressed: () => _saveGroup(),
-          tooltip: localizedText(context).saveThe(localizedText(context).group(1).toLowerCase()),
-          label: Row(
-            children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
-          ),
-        ),
-      ),
-      body: Column(
-        children: [
-          const Gap.vertical(),
-          TextFormFieldCustom(onUpdate: (text) => setState(() => name = text), label: localizedText(context).name),
-          const Gap.vertical(),
-          TextFormFieldCustom(onUpdate: (text) => setState(() => description = text), label: localizedText(context).description),
-          const Gap.vertical(),
-          GroupMembersArea(originalGroup: originalGroup, onMembersUpdated: (newMembers) => membersUpdated = newMembers),
-          const Gap.vertical(),
-          Visibility(
-            visible: isGroupValidated(),
-            child: Align(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  FilledButton(
-                      onPressed: () {
-                        _saveGroup();
+                onPressed: savedGroup == null
+                    ? null
+                    : () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: Text(localizedText(context).warning),
+                            content: Text(localizedText(context).deleteWarning(savedGroup?.name ?? savedGroup?.description ?? localizedText(context).group(1))),
+                            actions: [
+                              TextButton(
+                                onPressed: () => context.router.pop(),
+                                child: Text(localizedText(context).cancel),
+                              ),
+                              FilledButton(
+                                onPressed: () => _delete(),
+                                child: Text(localizedText(context).delete),
+                              ),
+                            ],
+                          ),
+                        );
                       },
-                      child: Text(localizedText(context).saveSomething(localizedText(context).group(1).toLowerCase()))),
-                  Visibility(visible: !originalGroup.id.isNullOrEmpty, child: const Gap.horizontal()),
-                  Visibility(
-                    visible: !originalGroup.id.isNullOrEmpty,
-                    child: OutlinedButton(
-                        onPressed: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup == originalGroup.id
-                            ? null
-                            : () {
-                                UserFS.updateSelectedGroup(newSelectedGroupId: originalGroup.id!);
-                              },
-                        child: Text(localizedText(context).selectSomething(localizedText(context).group(1).toLowerCase()))),
-                  ),
-                ],
               ),
+          ],
+        ),
+        floatingActionButton: Visibility(
+          visible: allowSave,
+          child: FloatingActionButton.extended(
+            enableFeedback: !saving,
+            onPressed: saving ? null : () => _save(),
+            tooltip: localizedText(context).saveThe(localizedText(context).group(1).toLowerCase()),
+            label: Row(
+              children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
             ),
           ),
-          const Gap.vertical(),
-        ],
+        ),
+        body: Column(
+          children: [
+            const Gap.vertical(),
+            Hero(
+                tag: "group-${widget.groupId}",
+                child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(text: name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
+            const Gap.vertical(),
+            DataWidget.inCard(title: null, editor: TextFormFieldCustom(onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
+            const Gap.vertical(),
+            GroupMembersArea(originalGroup: originalGroup, onMembersUpdated: (newMembers) => members = newMembers),
+            const Gap.vertical(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FilledButton(
+                  onPressed: saving || !allowSave ? null : () => _save(),
+                  child: Text(localizedText(context).saveThe(localizedText(context).thing(1))),
+                ),
+                const Gap.horizontal(),
+                OutlinedButton(
+                    onPressed:
+                        getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup == widget.groupId ? null : () => UserFS.updateSelectedGroup(newSelectedGroupId: widget.groupId),
+                    child: Text(localizedText(context).selectSomething(localizedText(context).group(1).toLowerCase()))),
+              ],
+            ),
+            const Gap.vertical(),
+          ],
+        ),
       ),
     );
   }
 
-  void _saveGroup() {
-    GroupFS newGroup = originalGroup.copyWith(
-      name: name.trimAndSetNullIfEmpty(),
-      description: description.trimAndSetNullIfEmpty(),
-      members: membersUpdated,
+// ----------------------------------- //
+// -------------- LOGIC -------------- //
+// ----------------------------------- //
+
+  /// Saves the group with the modifications to the database
+  Future<void> _save() async {
+    if (!canBeSaved) {
+      Debug.logWarning("Group data is invalid, can not be saved.");
+      return;
+    }
+    if (!hasModifications) {
+      Debug.logWarning("Group has not been modified, no need to save.");
+      return;
+    }
+
+    setState(() {
+      saving = true;
+    });
+
+    GroupFS newGroup = getUpdatedGroup()!;
+    if (newGroup != savedGroup) GroupFS.overrideData(group: newGroup);
+
+    setState(() {
+      saving = false;
+      savedGroup = newGroup;
+    });
+  }
+
+  /// Returns a group with all the modifications applied to it
+  GroupFS? getUpdatedGroup() {
+    if (savedGroup == null) return null;
+
+    return savedGroup!.copyWith(
+      name: name ?? "",
+      description: description ?? "",
+      members: members,
     );
-    GroupFS.overrideData(group: newGroup);
-    context.router.pop();
   }
 
-  bool isGroupValidated() {
-    return !name.isNullOrEmpty || !description.isNullOrEmpty;
+  /// Mostly used to enable the click on "save buttons", for example, to determining if the floating action button (FAB) should be visible or not
+  bool get allowSave => canBeSaved && hasModifications;
+
+  /// Validation, Checks if a base thing exists and if the data to be saved is valid
+  bool get canBeSaved {
+    return savedGroup != null && (!name.isNullOrEmpty || !description.isNullOrEmpty);
   }
 
-  String getTitle(bool isGroupCreation) {
-    return isGroupCreation ? localizedText(context).createNew(localizedText(context).group(1)) : "${localizedText(context).group(1)} ${localizedText(context).details}";
+  /// Check if anything has been modified since the last save
+  bool get hasModifications {
+    // This condition won't work perfectly if the user is accessing the screen using only the group ids (without a GroupFS object).
+    // If so, it will be interpreted as the group having modifications, even if the user didn't change anything.
+    GroupFS? newGroup = getUpdatedGroup();
+    if (newGroup == null) return false;
+
+    return savedGroup != newGroup;
+  }
+
+  /// Soft deletes the thing and pops the page
+  void _delete() {
+    GroupFS.delete(groupId: widget.groupId);
+    context.router.popUntilPoppedRouteWithName(ThingRoute.name);
   }
 }
