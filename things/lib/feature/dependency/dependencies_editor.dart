@@ -1,4 +1,3 @@
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/data_widget.dart";
 import "package:things/feature/dependency/dependency_preview.dart";
