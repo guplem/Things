@@ -7,9 +7,9 @@ import "package:things/l10n/wrapper.dart";
 
 abstract class DataWidget extends StatefulWidget {
   final Function onUpdate;
-  // final dynamic initialValue;
+  final dynamic initialValue;
 
-  const DataWidget({Key? key, required this.onUpdate}) : super(key: key);
+  const DataWidget({Key? key, required this.onUpdate, required this.initialValue}) : super(key: key);
 
   static void inPopup(BuildContext context, {required String? title, required DataWidget searcher}) {
     showDialog(

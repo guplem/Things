@@ -4,10 +4,19 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme.dart";
 
 class TextFormFieldCustom extends DataWidget {
-  const TextFormFieldCustom({this.text, required this.label, Key? key, this.enabled = true, required Function(String? text) onUpdate}) : super(key: key, onUpdate: onUpdate);
+  const TextFormFieldCustom({
+    String? initialValue,
+    required this.label,
+    Key? key,
+    this.enabled = true,
+    required Function(String? text) onUpdate,
+  }) : super(
+          key: key,
+          onUpdate: onUpdate,
+          initialValue: initialValue,
+        );
 
   final String label;
-  final String? text;
   final bool enabled;
 
   @override
@@ -23,7 +32,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
 
   @override
   void initState() {
-    controller = TextEditingController(text: widget.text);
+    controller = TextEditingController(text: widget.initialValue);
     topPadding = controller.text.isNotEmpty ? maxTopPadding : 0;
     controller.addListener(_onControllerTextChangedNotifyUpdate);
     controller.addListener(updatePadding);
@@ -38,9 +47,9 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
   void didUpdateWidget(covariant TextFormFieldCustom oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.text != widget.text && controller.text != widget.text) {
+    if (oldWidget.initialValue != widget.initialValue && controller.text != widget.initialValue) {
       controller.removeListener(_onControllerTextChangedNotifyUpdate);
-      controller.text = widget.text ?? "";
+      controller.text = widget.initialValue ?? "";
       controller.addListener(_onControllerTextChangedNotifyUpdate);
     }
   }

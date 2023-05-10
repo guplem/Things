@@ -9,10 +9,9 @@ import "package:things/feature/thing/things_selection_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class DependenciesEditor extends DataWidget {
-  const DependenciesEditor({required this.dependencies, required this.manages, required this.thingId, required this.groupId, required Function(List<DependencyFS> selected) onUpdate, Key? key})
-      : super(key: key, onUpdate: onUpdate);
+  const DependenciesEditor({required List<DependencyFS>? initialValue, required this.manages, required this.thingId, required this.groupId, required Function(List<DependencyFS> selected) onUpdate, Key? key})
+      : super(key: key, onUpdate: onUpdate, initialValue: initialValue);
 
-  final List<DependencyFS>? dependencies;
   final String? thingId, groupId;
   final DependencyManagement manages;
 
@@ -26,15 +25,15 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
   @override
   void initState() {
     super.initState();
-    dependencies = widget.dependencies;
+    dependencies = widget.initialValue;
   }
 
   @override
   void didUpdateWidget(covariant DependenciesEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.dependencies != widget.dependencies) {
-      dependencies = widget.dependencies;
+    if (oldWidget.initialValue != widget.initialValue) {
+      dependencies = widget.initialValue;
     }
   }
 

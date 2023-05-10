@@ -15,12 +15,19 @@ class DurationEditor extends DataWidget {
 
   static List<int> minDurations = [0, 5, 30, 90];
   static List<int> maxDurations = [5, 30, 90, minutesInADay];
-
-  final Duration? initialValueMin, initialValueMax;
   final bool emptySelectionAllowed;
 
-  const DurationEditor({Key? key, required this.emptySelectionAllowed, required this.initialValueMin, required this.initialValueMax, required Function(Duration? minDuration, Duration? maxDuration) onUpdate})
-      : super(key: key, onUpdate: onUpdate);
+  // initialValue is the initialValueMax, the initialValueMin is calculated automatically
+  const DurationEditor({
+    Key? key,
+    required this.emptySelectionAllowed,
+    required Duration? initialValue,
+    required Function(Duration? minDuration, Duration? maxDuration) onUpdate,
+  }) : super(
+          key: key,
+          onUpdate: onUpdate,
+          initialValue: initialValue,
+        );
 
   @override
   State<DurationEditor> createState() => _DurationEditorState();
@@ -30,14 +37,14 @@ class _DurationEditorState extends State<DurationEditor> {
   DurationOption? durationOptionSelected;
 
   bool get validInitialValues {
-    return widget.initialValueMax != null;
+    return widget.initialValue != null;
   }
 
   @override
   Widget build(BuildContext context) {
     if (validInitialValues && durationOptionSelected == null) {
-      Duration minDur = widget.initialValueMin ?? (widget.initialValueMax! - const Duration(minutes: 1));
-      Duration maxDur = widget.initialValueMax!;
+      Duration minDur = widget.initialValue! - const Duration(minutes: 1);
+      Duration maxDur = widget.initialValue!;
 
       double avgInitialDur = (minDur.inMinutes + maxDur.inMinutes) / 2.0;
 

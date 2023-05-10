@@ -1,5 +1,4 @@
 import "package:auto_route/auto_route.dart";
-import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/data_widget.dart";
@@ -8,7 +7,7 @@ import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
-import 'package:things/feature/members/members_editor.dart';
+import "package:things/feature/members/members_editor.dart";
 import "package:things/router/app_router.gr.dart";
 
 @RoutePage()
@@ -114,7 +113,7 @@ class _GroupScreenState extends State<GroupScreen> {
             const Gap.vertical(),
             Hero(
                 tag: "group-${widget.groupId}",
-                child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(text: name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
+                child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
             const Gap.vertical(),
             DataWidget.inCard(title: null, editor: TextFormFieldCustom(onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
             const Gap.vertical(),

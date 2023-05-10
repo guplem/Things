@@ -164,7 +164,7 @@ class _ThingScreenState extends State<ThingScreen> {
                   const Gap.vertical(),
                   Hero(
                       tag: "thing-${widget.thingId}",
-                      child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(text: name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
+                      child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
                   const Gap.vertical(),
                   DataWidget.inCard(title: null, editor: TextFormFieldCustom(onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                   const Gap.vertical(),
@@ -177,8 +177,8 @@ class _ThingScreenState extends State<ThingScreen> {
                     title: localizedText(context).duration,
                     editor: DurationEditor(
                       emptySelectionAllowed: false,
-                      initialValueMin: savedThing?.durationMin,
-                      initialValueMax: savedThing?.durationMax,
+                      // initialValueMin: savedThing?.durationMin,
+                      initialValue: savedThing?.durationMax,
                       onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
                     ),
                   ),
@@ -189,7 +189,7 @@ class _ThingScreenState extends State<ThingScreen> {
                         manages: DependencyManagement.required,
                         thingId: savedThing?.id,
                         groupId: savedThing?.groupId,
-                        dependencies: requiredDependencies,
+                        initialValue: requiredDependencies,
                         onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
                       )),
                   const Gap.vertical(),
@@ -199,7 +199,7 @@ class _ThingScreenState extends State<ThingScreen> {
                           manages: DependencyManagement.dependents,
                           thingId: savedThing?.id,
                           groupId: savedThing?.groupId,
-                          dependencies: dependentDependencies,
+                          initialValue: dependentDependencies,
                           onUpdate: (newValue) => setState(() => dependentDependencies = newValue))),
                   const Gap.vertical(),
                   Align(

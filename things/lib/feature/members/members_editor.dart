@@ -10,9 +10,15 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
 
 class MembersEditor extends DataWidget {
-  final Set<String>? initialValue;
-
-  const MembersEditor({required this.initialValue, required Function(Set<String> finalSelectedUsers) onUpdate, Key? key}) : super(key: key, onUpdate: onUpdate);
+  const MembersEditor({
+    required Set<String>? initialValue,
+    required Function(Set<String> finalSelectedUsers) onUpdate,
+    Key? key,
+  }) : super(
+          key: key,
+          onUpdate: onUpdate,
+          initialValue: initialValue,
+        );
 
   @override
   State<MembersEditor> createState() => _GroupMembersAreaState();
