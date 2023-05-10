@@ -13,9 +13,9 @@ enum ThingStatus { delete, complete }
 
 class StatusEditor extends DataWidget {
   final ThingStatus? initialStatus;
-  final bool allowToggleInitialValue;
+  final bool disableCompleteOption, disableDeleteOption, allowDeselectComplete, allowDeselectDelete;
 
-  const StatusEditor({Key? key, required this.initialStatus, required Function(ThingStatus? newStatus) onUpdate, this.allowToggleInitialValue = true}) : super(key: key, onUpdate: onUpdate);
+  const StatusEditor({Key? key, required this.initialStatus, required Function(ThingStatus? newStatus) onUpdate, this.disableCompleteOption = false, this.disableDeleteOption = false, this.allowDeselectComplete = true, this.allowDeselectDelete = true}) : super(key: key, onUpdate: onUpdate);
 
   @override
   State<StatusEditor> createState() => _ThingCreationEditorState();
@@ -32,12 +32,13 @@ class _ThingCreationEditorState extends State<StatusEditor> {
 
   @override
   Widget build(BuildContext context) {
+    Debug.logDev("widget.initialStatus: ${widget.initialStatus}");
     return Column(
       children: <Widget>[
-        RadioListTile<ThingStatus>(
+        if (!widget.disableCompleteOption) RadioListTile<ThingStatus>(
           title: Text(localizedText(context).markAsCompleted),
           value: ThingStatus.complete,
-          toggleable: widget.initialStatus != ThingStatus.complete || widget.allowToggleInitialValue,
+          toggleable: widget.allowDeselectComplete,
           groupValue: _selectedOption,
           secondary: Icon(Icons.check_circle_rounded, color: _selectedOption == ThingStatus.complete ? Theme.of(context).colorScheme.primary : null),
           onChanged: (value) => setState(() {
@@ -45,11 +46,11 @@ class _ThingCreationEditorState extends State<StatusEditor> {
             widget.onUpdate(value);
           }),
         ),
-        RadioListTile<ThingStatus>(
+        if (!widget.disableDeleteOption) RadioListTile<ThingStatus>(
           title: Text(localizedText(context).delete),
           // subtitle: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
           value: ThingStatus.delete,
-          toggleable: widget.initialStatus != ThingStatus.delete || widget.allowToggleInitialValue,
+          toggleable: widget.allowDeselectDelete,
           groupValue: _selectedOption,
           secondary: Icon(Icons.delete_rounded, color: _selectedOption == ThingStatus.delete ? Theme.of(context).colorScheme.error : null),
           onChanged: (value) => setState(() {
