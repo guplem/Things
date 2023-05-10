@@ -52,13 +52,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
   final DateTime timeOfLoadingScreen = DateTime.now();
-  Duration userSessionRemainingTime = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user);
 
   @override
   void initState() {
     super.initState();
-
-    userSessionDuration = LoggedUserProvider.instance.user.sessionDuration;
 
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
@@ -152,7 +149,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       DataWidget.inRejection(
                         context,
                         //editor: MembersEditor(), // TODO: Replaced by dummy: DurationEditor
-                        editor: DurationEditor(initialValueMin: null, initialValueMax: null, onUpdate: (_, __) => setState(() {})),
+                        editor: DurationEditor(emptySelectionAllowed: true, initialValueMin: null, initialValueMax: null, onUpdate: (_, __) => setState(() {})),
                         image: Image.asset("assets/images/friends.png"),
                         title: "Somebody else is required",
                         // Localize
@@ -170,22 +167,25 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         context,
                         editor: DurationEditor(
                           initialValueMin: null,
-                          initialValueMax: userSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationEditor.maxDurations[DurationEditor.maxDurations.length - 1]) : userSessionRemainingTime,
-                          onUpdate: (Duration newMin, Duration newMax) {
+                          initialValueMax: userSessionDuration,
+                          emptySelectionAllowed: true,
+                          onUpdate: (Duration? newMin, Duration? newMax) {
                             {
                               int thingDuration = 0;
-                              for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
-                                if (newMax.inMinutes >= DurationEditor.maxDurations[i]) {
-                                  thingDuration = i;
-                                } else {
-                                  break;
+                              if (newMin != null && newMax != null) {
+                                for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
+                                  if (newMax.inMinutes >= DurationEditor.maxDurations[i]) {
+                                    thingDuration = i;
+                                  } else {
+                                    break;
+                                  }
                                 }
                               }
                               thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
                               setState(() {
                                 userSessionDuration = newMax;
-                                durationMin = Duration(minutes: DurationEditor.minDurations[thingDuration]);
-                                durationMax = Duration(minutes: DurationEditor.maxDurations[thingDuration]);
+                                durationMin = newMin == null ? savedThing!.durationMin : Duration(minutes: DurationEditor.minDurations[thingDuration]);
+                                durationMax = newMax == null ? savedThing!.durationMax : Duration(minutes: DurationEditor.maxDurations[thingDuration]);
                               });
                               // await context.router.pop(); // Pop the dialog
                               // rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
@@ -225,10 +225,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
                               : isCompleted ?? false
                                   ? ThingStatus.complete
                                   : null,
-                          disableCompleteOption: savedThing!.completionDate != null,
-                          disableDeleteOption: savedThing!.deletionDate != null,
-                          allowDeselectComplete: savedThing!.completionDate == null,
-                          allowDeselectDelete: savedThing!.deletionDate == null,
+                          disableCompleteOption: savedThing?.completionDate != null,
+                          disableDeleteOption: savedThing?.deletionDate != null,
+                          allowDeselectComplete: savedThing?.completionDate == null,
+                          allowDeselectDelete: savedThing?.deletionDate == null,
                           onUpdate: (newValue) => setState(() {
                             isDeleted = newValue == ThingStatus.delete;
                             isCompleted = newValue == ThingStatus.complete;

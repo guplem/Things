@@ -39,11 +39,12 @@ class _OldDurationSelectorState extends State<OldDurationSelector> {
         children: [
           Row(children: [TitleOfCard(title: widget.title), const Spacer()]),
           DurationEditor(
+            emptySelectionAllowed: false,
             initialValueMax: durationMax,
             initialValueMin: durationMin,
             onUpdate: (min, max) => setState(() {
-              durationMin = min;
-              durationMax = max;
+              durationMin = min!;
+              durationMax = max!;
             }),
           ),
           Row(
