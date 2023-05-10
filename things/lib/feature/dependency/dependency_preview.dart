@@ -14,7 +14,7 @@ class DependencyPreview extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return FutureBuilder<ThingFS?>(
-        future: ThingFS.thingFuture(thingId: thingToDisplay.thingId, groupId: thingToDisplay.groupId),
+        future: ThingFS.thingFuture(thingReference: thingToDisplay),
         builder: (context, snapshot) {
           return ShimmerEffect(
             enabled: !snapshot.hasData && snapshot.connectionState == ConnectionState.waiting,

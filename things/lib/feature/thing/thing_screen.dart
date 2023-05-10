@@ -6,6 +6,7 @@ import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/priority/priority_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -47,7 +48,7 @@ class _ThingScreenState extends State<ThingScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingFS.thingFuture(thingId: widget.thingId, groupId: widget.groupId),
+      loadFunction: () => ThingFS.thingFuture(thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId)),
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;

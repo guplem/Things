@@ -56,7 +56,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingFS.thingFuture(thingId: widget.thingId, groupId: widget.groupId),
+      loadFunction: () => ThingFS.thingFuture(thingReference: ThingReference(groupId: widget.groupId, thingId: widget.thingId)),
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
@@ -282,8 +282,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       //AVOID OVERRIDING THE FULL THING: ThingFS.overrideData(thing: newThing);
       if (durationMin != null && durationMax != null && (durationMin != savedThing!.durationMin || durationMin != savedThing!.durationMin)) {
         ThingFS.durationChange(
-          thingId: savedThing!.id!,
-          groupId: savedThing!.groupId,
+          thingReference: ThingReference(thingId: savedThing!.id!, groupId: savedThing!.groupId),
           durationMin: durationMin!,
           durationMax: durationMax!,
         );
@@ -584,7 +583,7 @@ void rejectThing({required String groupId, required String thingId, required Rea
   Debug.log("Thing rejection started (after thing properties alteration)");
 
   if (reason != Reason.delete) {
-    ThingFS.reject(groupId: groupId, thingId: thingId);
+    ThingFS.reject(thingReference: ThingReference(groupId: groupId, thingId: thingId));
   }
   if (LoggedUserProvider.instance.user.activeThing == thingId) {
     UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);

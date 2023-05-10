@@ -994,6 +994,7 @@ class _NavigationBarsState extends State<NavigationBars> {
   @override
   void didUpdateWidget(covariant NavigationBars oldWidget) {
     super.didUpdateWidget(oldWidget);
+    
     if (widget.selectedIndex != oldWidget.selectedIndex) {
       selectedIndex = widget.selectedIndex;
     }
