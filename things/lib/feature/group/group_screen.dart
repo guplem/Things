@@ -2,6 +2,7 @@ import "package:auto_route/auto_route.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
@@ -13,10 +14,9 @@ class GroupScreen extends StatefulWidget {
   // TODO: FIX WARNING:
   // WARNING => Because [GroupDetailsScreen] has required parameters (user, groupOriginal) that can not be parsed from path,
   // @PathParam() and @QueryParam() annotations will be ignored.
-  const GroupScreen({required this.user, @PathParam("groupId") required this.groupId, required this.groupOriginal, Key? key}) : super(key: key);
+  const GroupScreen({@PathParam("groupId") required this.groupId, required this.group, Key? key}) : super(key: key);
 
-  final GroupFS? groupOriginal;
-  final UserFS user; // TODO: Remove, use provider instead
+  final GroupFS? group;
   final String? groupId;
 
   @override
@@ -28,18 +28,16 @@ class _GroupScreenState extends State<GroupScreen> {
   late GroupFS originalGroup;
 
   late String? name, description;
-  late UserFS user;
   late Set<String> membersUpdated;
 
   @override
   void initState() {
-    user = widget.user;
-    isGroupCreation = widget.groupOriginal == null;
+    isGroupCreation = widget.group == null;
     originalGroup = isGroupCreation
         ? GroupFS(members: {
             /* UserProfileBasicData(id: */ FirebaseAuth.instance.currentUser!.uid /* ) */
           })
-        : widget.groupOriginal!;
+        : widget.group!;
     // _nameController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
     name = originalGroup.name ?? "";
     // _descriptionController.addListener(() => setState(() {})); // Para que el botón de guardar se actualice con cualquier actualización del controlador
@@ -56,11 +54,11 @@ class _GroupScreenState extends State<GroupScreen> {
       appBar: AppBar(
         title: Text(getTitle(isGroupCreation)),
         actions: [
-          if (!isGroupCreation && user.selectedGroup != originalGroup.id)
+          if (!isGroupCreation && getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup != originalGroup.id)
             IconButton(
                 icon: const Icon(Icons.delete_rounded),
                 onPressed: () {
-                  GroupFS.delete(groupId: widget.groupOriginal!.id!);
+                  GroupFS.delete(groupId: widget.group!.id!);
                   context.router.pop();
                 }),
         ],
@@ -99,7 +97,7 @@ class _GroupScreenState extends State<GroupScreen> {
                   Visibility(
                     visible: !originalGroup.id.isNullOrEmpty,
                     child: OutlinedButton(
-                        onPressed: user.selectedGroup == originalGroup.id
+                        onPressed: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup == originalGroup.id
                             ? null
                             : () {
                                 UserFS.updateSelectedGroup(newSelectedGroupId: originalGroup.id!);

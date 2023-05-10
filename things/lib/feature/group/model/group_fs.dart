@@ -5,6 +5,7 @@ import "package:things/flutter_essentials/library.dart";
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
 import "package:freezed_annotation/freezed_annotation.dart";
+import "package:uuid/uuid.dart";
 
 // MANDATORY PARTS (rename each line for each model)
 part "group_fs.freezed.dart";
@@ -21,6 +22,7 @@ class GroupFS with _$GroupFS {
 
   const factory GroupFS({
     String? id,
+    @Default("") String creationId,
     String? name,
     String? description,
     required Set<String> members,
@@ -43,6 +45,25 @@ class GroupFS with _$GroupFS {
   //#endregion
 
   //#region Update
+
+  static Future<GroupFS> create({required GroupFS group}) async {
+    if (group.id != null) {
+      Debug.logWarning("The group already exists: ${group.toJson()}");
+      return group;
+    }
+
+    var uuid = const Uuid();
+    String creationId = uuid.v1(); // Generate a v1 (time-based) id
+
+    GroupFS groupWithCreationId = group.copyWith(creationId: creationId);
+    _collection.add(groupWithCreationId);
+    Debug.logSuccessUpload("Group created (added): ${group.toJson()}");
+
+    // Get the reference to the created group
+    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
+    List<GroupFS> createdGroupList = await _groupsOfUserQuery(userId: group.members.first).where("creationId", isEqualTo: creationId).limit(1).future();
+    return createdGroupList.first;
+  }
 
   static void overrideData({required GroupFS group}) async {
     if (group.id == null) {
