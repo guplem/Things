@@ -1,5 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/custom_widgets/library.dart";
 import "package:things/feature/user/user_members_editor.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
@@ -15,10 +16,21 @@ class GroupPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    String? selectedGroup = getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup;
+    bool isSelectedGroup = selectedGroup == group.id;
     return Hero(
       tag: "group-${group.id ?? group.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
-      child: FilledCard(
-        onTap: () => context.router.push(GroupRoute(groupId: group.id!, group: group)),
+      child: CustomCard(
+        color: ThemeCustom.colorScheme(context).surfaceVariant,
+        // Like filled card
+        elevation: isSelectedGroup ? 1 : 0,
+        // Like filled card
+        borderSide: isSelectedGroup ? BorderSide(color: ThemeCustom.colorScheme(context).outline) : null,
+        // Like OutlinedCard
+        onTap: () {
+          UserFS.updateSelectedGroup(newSelectedGroupId: group.id!);
+          context.router.pop();
+        },
         child: ListTile(
           mouseCursor: SystemMouseCursors.click,
           horizontalTitleGap: ThemeCustom.spaceHorizontal,
@@ -29,7 +41,16 @@ class GroupPreview extends StatelessWidget {
           // Minimum size of the leading widget
           contentPadding: ThemeCustom.paddingInnerCard,
           // Padding around the card ListTile
-          title: group.name != null ? Text(group.name!.capitalizeFirstLetter()!) : null,
+          title: Row(
+            children: [
+              if (group.name != null) TitleSection(group.name!.capitalizeFirstLetter()!, padded: false),
+              const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.edit_rounded),
+                onPressed: () => context.router.push(GroupRoute(groupId: group.id!, group: group)),
+              )
+            ],
+          ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -40,18 +61,6 @@ class GroupPreview extends StatelessWidget {
                   onUpdate: (newMembers) {
                     GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);
                   })
-            ],
-          ),
-          leading: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Radio<String>(
-                value: group.id!,
-                groupValue: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup,
-                onChanged: (String? value) {
-                  UserFS.updateSelectedGroup(newSelectedGroupId: group.id!);
-                },
-              ),
             ],
           ),
         ),
