@@ -1,39 +1,37 @@
 import "dart:math";
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
-import "package:things/feature/group/model/group_fs.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/data_widget.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/user/users_selection_editor.dart";
+import "package:things/feature/user/users_selector_searcher.dart";
+import "package:things/feature/user/model/user_fs.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
-import "package:things/flutter_essentials/library.dart";
 
-class GroupMembersView extends StatefulWidget {
-  const GroupMembersView({required this.group, required this.onUpdateUsers, Key? key}) : super(key: key);
+class MembersEditor extends DataWidget {
+  final Set<String>? initialValue;
 
-  final GroupFS group;
-  final void Function(Set<String> finalSelectedUsers) onUpdateUsers;
+  const MembersEditor({required this.initialValue, required Function(Set<String> finalSelectedUsers) onUpdate, Key? key}) : super(key: key, onUpdate: onUpdate);
 
   @override
-  State<GroupMembersView> createState() => _GroupMembersViewState();
+  State<MembersEditor> createState() => _GroupMembersAreaState();
 }
 
-class _GroupMembersViewState extends State<GroupMembersView> {
-  late GroupFS group;
-  final List<UserFS> dummyUsers = [const UserFS(), const UserFS(), const UserFS()];
+class _GroupMembersAreaState extends State<MembersEditor> {
+  late Set<String> members;
+  final Set<UserFS> dummyUsers = {const UserFS(id: "1"), const UserFS(id: "2"), const UserFS(id: "3")};
 
   @override
   void initState() {
+    members = widget.initialValue ?? /* Placeholder */ {};
     super.initState();
-    group = widget.group;
   }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<UserFS>>(
-      future: UserFS.usersFuture(userIDs: group.members),
+      future: UserFS.usersFuture(userIDs: members),
       builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
         // if (snapshot.hasError) {
         //   Text("${localizedText(context).error}: ${snapshot.error}");
@@ -41,7 +39,7 @@ class _GroupMembersViewState extends State<GroupMembersView> {
 
         // PACKAGE: https://pub.dev/packages/image_stack
         return ShimmerEffect(
-          enabled: !snapshot.hasData,
+          enabled: !snapshot.hasData || widget.initialValue == null,
           color: ThemeCustom.colorScheme(context).onSurfaceVariant, // Not the ideal way, since the stack of images might be on top of the "GroupCard" or not, it looks weird on "MembersOfGroupField"
           child: Row(
             //mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -54,30 +52,42 @@ class _GroupMembersViewState extends State<GroupMembersView> {
                 backgroundColor: Colors.transparent,
                 widgetBorderWidth: 0,
                 widgetBorderColor: Colors.transparent,
-                children: getImagesOfUsers(snapshot.data ?? dummyUsers, context),
+                children: getImagesOfUsers((snapshot.data ?? dummyUsers).toList(), context),
               ),
               IconButton(
                   tooltip: localizedText(context).addSomethingToThe(localizedText(context).user(1), localizedText(context).group(1)),
                   onPressed: !snapshot.hasData
                       ? null
-                      : () {
-                          showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                return AlertDialog(
-                                  content: UsersSelectionEditor(
-                                    excludedFromSearch: [LoggedUserProvider.instance.user.id ?? ""],
-                                    alreadySelectedUsers: snapshot.data ?? dummyUsers,
-                                    onSave: (finalSelectedUsers) {
-                                      // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
-                                      setState(() => group = group.copyWith(members: finalSelectedUsers.map((e) => e.id!).toSet()));
-                                      widget.onUpdateUsers(group.members);
-                                      context.router.pop();
-                                    },
-                                  ),
-                                );
-                              });
-                        },
+                      : () => DataWidget.inPopup(
+                            context,
+                            title: localizedText(context).whoAreYouMissing,
+                            searcher: UsersSelector(
+                              initialValue: snapshot.data?.toSet() ?? dummyUsers,
+                              onUpdate: (selectedUsers) {
+                                // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
+                                setState(() => members = selectedUsers.map((e) => e.id!).toSet());
+                                widget.onUpdate(members);
+                              },
+                              excludeFromSearch: {LoggedUserProvider.instance.user.id ?? ""},
+                            ),
+                          ),
+                  // showDialog(
+                  //     context: context,
+                  //     builder: (BuildContext context) {
+                  // return AlertDialog(
+                  //   content: OldSearcher(
+                  //     excludedFromSearch: {LoggedUserProvider.instance.user.id ?? ""},
+                  //     alreadySelectedUsers: snapshot.data?.toSet() ?? dummyUsers,
+                  //     onSave: (finalSelectedUsers) {
+                  //       // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
+                  //       setState(() => members = finalSelectedUsers.map((e) => e.id!).toSet());
+                  //       widget.onUpdate(finalSelectedUsers);
+                  //       // context.router.pop(); // Pop the dialog
+                  //     },
+                  //   ),
+                  // );
+                  // });
+
                   icon: const Icon(Icons.add_rounded)),
             ],
           ),
@@ -108,6 +118,8 @@ class _GroupMembersViewState extends State<GroupMembersView> {
     return toReturn;
   }
 }
+
+/////////////////////////
 
 class UserImage extends StatefulWidget {
   const UserImage({required this.user, Key? key}) : super(key: key);

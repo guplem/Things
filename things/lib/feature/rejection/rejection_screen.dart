@@ -18,7 +18,6 @@ import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/duration/old_duration_selector.dart";
 import "package:things/feature/priority/old_priority_selector.dart";
-import "package:things/feature/user/users_selection_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 
 enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority, delete, completed, other }
@@ -432,15 +431,16 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       if (snapshotUsers.data == null && snapshotUsers.connectionState != ConnectionState.done) {
                         return const Center(child: LoadingSpinnerIndicator(text: "Loading group members"));
                       }
-                      return UsersSelectionEditor(
-                        excludedFromSearch: [LoggedUserProvider.instance.user.id ?? ""],
-                        alreadySelectedUsers: snapshotUsers.data ?? [],
-                        onSave: (finalSelectedUsers) async {
-                          GroupFS.updateMembers(groupId: thingRejection.groupId, newMembers: finalSelectedUsers.map((e) => e.id!));
-                          await context.router.pop(); // Pop the dialog
-                          rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-                        },
-                      );
+                      // return OldSearcher(
+                      //   excludedFromSearch: {LoggedUserProvider.instance.user.id ?? ""},
+                      //   alreadySelectedUsers: snapshotUsers.data?.toSet() ?? {},
+                      //   onSave: (finalSelectedUsers) async {
+                      //     GroupFS.updateMembers(groupId: thingRejection.groupId, newMembers: finalSelectedUsers.map((e) => e.id!));
+                      //     await context.router.pop(); // Pop the dialog
+                      //     rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
+                      //   },
+                      // );
+                      return const SizedBox.shrink();
                     }),
               );
             });

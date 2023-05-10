@@ -113,7 +113,10 @@ abstract class $AppRouter extends _i14.RootStackRouter {
       );
     },
     GroupRoute.name: (routeData) {
-      final args = routeData.argsAs<GroupRouteArgs>();
+      final pathParams = routeData.inheritedPathParams;
+      final args = routeData.argsAs<GroupRouteArgs>(
+          orElse: () =>
+              GroupRouteArgs(groupId: pathParams.getString('groupId')));
       return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i11.GroupScreen(
@@ -376,8 +379,8 @@ class Material3DemoRoute extends _i14.PageRouteInfo<void> {
 /// [_i11.GroupScreen]
 class GroupRoute extends _i14.PageRouteInfo<GroupRouteArgs> {
   GroupRoute({
-    required String? groupId,
-    required _i19.GroupFS? group,
+    required String groupId,
+    _i19.GroupFS? group,
     _i16.Key? key,
     List<_i14.PageRouteInfo>? children,
   }) : super(
@@ -400,11 +403,11 @@ class GroupRoute extends _i14.PageRouteInfo<GroupRouteArgs> {
 class GroupRouteArgs {
   const GroupRouteArgs({
     required this.groupId,
-    required this.group,
+    this.group,
     this.key,
   });
 
-  final String? groupId;
+  final String groupId;
 
   final _i19.GroupFS? group;
 

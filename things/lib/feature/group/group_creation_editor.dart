@@ -26,7 +26,7 @@ class GroupCreationEditor extends StatefulWidget {
           onCreation: (Future<GroupFS> groupFuture) async {
             GroupFS group = await groupFuture;
             context.router.pop();
-            context.router.push(GroupRoute(groupId: group.id, group: group));
+            context.router.push(GroupRoute(groupId: group.id!, group: group));
           },
         ),
       ),

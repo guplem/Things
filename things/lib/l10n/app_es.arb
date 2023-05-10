@@ -104,5 +104,7 @@
   "proceed": "proceder",
   "understood": "entendido",
   "goBack": "Retroceder",
-  "reminderToRecreateDependenciesAndRequirements": "Al restaurar una cosa, sus dependencias y requisitos no se restauran automáticamente. Debe volver a añadirlos manualmente."
+  "reminderToRecreateDependenciesAndRequirements": "Al restaurar una cosa, sus dependencias y requisitos no se restauran automáticamente. Debe volver a añadirlos manualmente.",
+  "open": "Open",
+  "close": "Close"
 }
