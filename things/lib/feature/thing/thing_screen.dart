@@ -110,7 +110,7 @@ class _ThingScreenState extends State<ThingScreen> {
         appBar: AppBar(
           title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
           actions: [
-            if (savedThing != null && getProvider<LoggedUserProvider>(context, listen: true).user.activeThing != savedThing!.id)
+            if (savedThing != null /*&& getProvider<LoggedUserProvider>(context, listen: true).user.activeThing != savedThing!.id*/)
               IconButton(
                 tooltip: localizedText(context).delete,
                 icon: const Icon(Icons.delete_rounded),
