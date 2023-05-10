@@ -2,7 +2,7 @@ import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/feature/group/groups_selected_view.dart";
+import "package:things/feature/group/groups_selected_preview.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
@@ -40,7 +40,7 @@ class TrashScreen extends StatelessWidget {
             children: [
               AreaCard(child: Text(localizedText(context).reminderToRecreateDependenciesAndRequirements)),
               const Gap.verticalNewSection(),
-              const GroupSelectedView(),
+              const GroupSelectedPreview(),
               const SizedBox(height: ThemeCustom.spaceVertical / 2),
               if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingPreview(thing: thing)).toList(),
             ],

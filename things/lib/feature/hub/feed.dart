@@ -10,7 +10,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme.dart";
-import "package:things/feature/group/groups_selected_view.dart";
+import "package:things/feature/group/groups_selected_preview.dart";
 import "package:things/feature/thing/thing_preview.dart";
 
 class Feed extends StatelessWidget {
@@ -79,7 +79,7 @@ class Feed extends StatelessWidget {
                       const Gap.vertical(),
                       Row(
                         children: [
-                          const GroupSelectedView(),
+                          const GroupSelectedPreview(),
                           const Spacer(),
                           getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.wifi_rounded) : const Icon(Icons.wifi_off_rounded),
                         ],
