@@ -32,7 +32,6 @@ class HubScreen extends StatelessWidget {
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
               onPressed: () => ThingCreationEditor.openInDialog(context),
-              tooltip: localizedText(context).newSomething(localizedText(context).thing(1)),
               label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
               icon: const Icon(Icons.add_rounded),
             ),

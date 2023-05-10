@@ -18,14 +18,13 @@ import 'package:things/feature/error/page_not_found_screen.dart' as _i3;
 import 'package:things/feature/error/unauthorized_screen.dart' as _i4;
 import 'package:things/feature/group/group_screen.dart' as _i11;
 import 'package:things/feature/group/group_selector_screen.dart' as _i5;
-import 'package:things/feature/group/model/group_fs.dart' as _i20;
+import 'package:things/feature/group/model/group_fs.dart' as _i19;
 import 'package:things/feature/hub/hub_screen.dart' as _i6;
 import 'package:things/feature/rejection/rejection_screen.dart' as _i7;
 import 'package:things/feature/settings/settings_screen.dart' as _i8;
 import 'package:things/feature/thing/model/thing_fs.dart' as _i17;
 import 'package:things/feature/thing/thing_screen.dart' as _i12;
 import 'package:things/feature/trash/trash_screen.dart' as _i9;
-import 'package:things/feature/user/model/user_fs.dart' as _i19;
 import 'package:things/sandbox/sandbox_screen.dart' as _i13;
 import 'package:things/theme/m3_demo/main.dart' as _i10;
 
@@ -118,9 +117,8 @@ abstract class $AppRouter extends _i14.RootStackRouter {
       return _i14.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i11.GroupScreen(
-          user: args.user,
           groupId: args.groupId,
-          groupOriginal: args.groupOriginal,
+          group: args.group,
           key: args.key,
         ),
       );
@@ -378,17 +376,15 @@ class Material3DemoRoute extends _i14.PageRouteInfo<void> {
 /// [_i11.GroupScreen]
 class GroupRoute extends _i14.PageRouteInfo<GroupRouteArgs> {
   GroupRoute({
-    required _i19.UserFS user,
     required String? groupId,
-    required _i20.GroupFS? groupOriginal,
+    required _i19.GroupFS? group,
     _i16.Key? key,
     List<_i14.PageRouteInfo>? children,
   }) : super(
           GroupRoute.name,
           args: GroupRouteArgs(
-            user: user,
             groupId: groupId,
-            groupOriginal: groupOriginal,
+            group: group,
             key: key,
           ),
           rawPathParams: {'groupId': groupId},
@@ -403,23 +399,20 @@ class GroupRoute extends _i14.PageRouteInfo<GroupRouteArgs> {
 
 class GroupRouteArgs {
   const GroupRouteArgs({
-    required this.user,
     required this.groupId,
-    required this.groupOriginal,
+    required this.group,
     this.key,
   });
 
-  final _i19.UserFS user;
-
   final String? groupId;
 
-  final _i20.GroupFS? groupOriginal;
+  final _i19.GroupFS? group;
 
   final _i16.Key? key;
 
   @override
   String toString() {
-    return 'GroupRouteArgs{user: $user, groupId: $groupId, groupOriginal: $groupOriginal, key: $key}';
+    return 'GroupRouteArgs{groupId: $groupId, group: $group, key: $key}';
   }
 }
 

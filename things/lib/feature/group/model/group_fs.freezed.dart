@@ -21,6 +21,7 @@ GroupFS _$GroupFSFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$GroupFS {
   String? get id => throw _privateConstructorUsedError;
+  String get creationId => throw _privateConstructorUsedError;
   String? get name => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
   Set<String> get members => throw _privateConstructorUsedError;
@@ -36,7 +37,11 @@ abstract class $GroupFSCopyWith<$Res> {
       _$GroupFSCopyWithImpl<$Res, GroupFS>;
   @useResult
   $Res call(
-      {String? id, String? name, String? description, Set<String> members});
+      {String? id,
+      String creationId,
+      String? name,
+      String? description,
+      Set<String> members});
 }
 
 /// @nodoc
@@ -53,6 +58,7 @@ class _$GroupFSCopyWithImpl<$Res, $Val extends GroupFS>
   @override
   $Res call({
     Object? id = freezed,
+    Object? creationId = null,
     Object? name = freezed,
     Object? description = freezed,
     Object? members = null,
@@ -62,6 +68,10 @@ class _$GroupFSCopyWithImpl<$Res, $Val extends GroupFS>
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
               as String?,
+      creationId: null == creationId
+          ? _value.creationId
+          : creationId // ignore: cast_nullable_to_non_nullable
+              as String,
       name: freezed == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -86,7 +96,11 @@ abstract class _$$_GroupFSCopyWith<$Res> implements $GroupFSCopyWith<$Res> {
   @override
   @useResult
   $Res call(
-      {String? id, String? name, String? description, Set<String> members});
+      {String? id,
+      String creationId,
+      String? name,
+      String? description,
+      Set<String> members});
 }
 
 /// @nodoc
@@ -100,6 +114,7 @@ class __$$_GroupFSCopyWithImpl<$Res>
   @override
   $Res call({
     Object? id = freezed,
+    Object? creationId = null,
     Object? name = freezed,
     Object? description = freezed,
     Object? members = null,
@@ -109,6 +124,10 @@ class __$$_GroupFSCopyWithImpl<$Res>
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
               as String?,
+      creationId: null == creationId
+          ? _value.creationId
+          : creationId // ignore: cast_nullable_to_non_nullable
+              as String,
       name: freezed == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -130,6 +149,7 @@ class __$$_GroupFSCopyWithImpl<$Res>
 class _$_GroupFS implements _GroupFS {
   const _$_GroupFS(
       {this.id,
+      this.creationId = "",
       this.name,
       this.description,
       required final Set<String> members})
@@ -140,6 +160,9 @@ class _$_GroupFS implements _GroupFS {
 
   @override
   final String? id;
+  @override
+  @JsonKey()
+  final String creationId;
   @override
   final String? name;
   @override
@@ -154,7 +177,7 @@ class _$_GroupFS implements _GroupFS {
 
   @override
   String toString() {
-    return 'GroupFS(id: $id, name: $name, description: $description, members: $members)';
+    return 'GroupFS(id: $id, creationId: $creationId, name: $name, description: $description, members: $members)';
   }
 
   @override
@@ -163,6 +186,8 @@ class _$_GroupFS implements _GroupFS {
         (other.runtimeType == runtimeType &&
             other is _$_GroupFS &&
             (identical(other.id, id) || other.id == id) &&
+            (identical(other.creationId, creationId) ||
+                other.creationId == creationId) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.description, description) ||
                 other.description == description) &&
@@ -171,8 +196,8 @@ class _$_GroupFS implements _GroupFS {
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, description,
-      const DeepCollectionEquality().hash(_members));
+  int get hashCode => Object.hash(runtimeType, id, creationId, name,
+      description, const DeepCollectionEquality().hash(_members));
 
   @JsonKey(ignore: true)
   @override
@@ -191,6 +216,7 @@ class _$_GroupFS implements _GroupFS {
 abstract class _GroupFS implements GroupFS {
   const factory _GroupFS(
       {final String? id,
+      final String creationId,
       final String? name,
       final String? description,
       required final Set<String> members}) = _$_GroupFS;
@@ -199,6 +225,8 @@ abstract class _GroupFS implements GroupFS {
 
   @override
   String? get id;
+  @override
+  String get creationId;
   @override
   String? get name;
   @override

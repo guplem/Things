@@ -31,7 +31,7 @@ class _GroupPreviewState extends State<GroupPreview> {
   @override
   Widget build(BuildContext context) {
     return FilledCard(
-      onTap: () => context.router.push(GroupRoute(user: LoggedUserProvider.instance.user, groupId: group.id, groupOriginal: group)),
+      onTap: () => context.router.push(GroupRoute(groupId: group.id, group: group)),
       child: ListTile(
         mouseCursor: SystemMouseCursors.click,
         horizontalTitleGap: ThemeCustom.spaceHorizontal, // Space between leading and title/subtitle
