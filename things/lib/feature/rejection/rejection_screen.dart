@@ -537,10 +537,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
       /// DELETE
       case Reason.delete:
-        FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${thingRejection.name}"?', actions: {
-          "Cancel": null,
-          "Ok": () => ThingFS.deleteSoftSwitch(thing: thingRejection, forceDeleted: true),
-        });
+        // FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${thingRejection.name}"?', actions: {
+        //   "Cancel": null,
+        //   "Ok": () => ThingFS.deleteSoftSwitch(thing: thingRejection, forceDeleted: true),
+        // });
         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
 
