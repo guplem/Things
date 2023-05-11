@@ -5,7 +5,6 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/group/groups_selected_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
 
