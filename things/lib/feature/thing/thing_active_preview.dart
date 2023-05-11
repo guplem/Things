@@ -62,7 +62,6 @@ class ThingActivePreview extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      FilledButton(onPressed: null, child: Text(localizedText(context).start)), // TODO: implement
                       TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)), child: Text(localizedText(context).reject))
                     ],
                   )
