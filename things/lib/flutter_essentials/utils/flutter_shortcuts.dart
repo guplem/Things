@@ -61,32 +61,31 @@ class FlutterShortcuts {
     );
   }
 
-  static void showSimpleAlertDialog(BuildContext context, String message, {/*BorderRadius? borderRadius, */ String title = "", required Map<String, VoidCallback?> actions}) {
-    // TODO: Make this work directly with FullScreenGlassMorphismDialog (or imitating it to the maximum)
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: title == "" ? const SizedBox.shrink() : Text(title),
-          content: Text(message),
-          actions: [
-            ...actions.entries.map((e) {
-              return TextButton(
-                child: Text(e.key),
-                onPressed: () {
-                  context.router.pop();
-                  if (e.value != null) {
-                    e.value!();
-                  }
-                },
-              );
-            })
-          ],
-          // shape: RoundedRectangleBorder(borderRadius: borderRadius ?? CustomTheme.borderRadius /*BorderRadius.circular(20)*/ ),
-        );
-      },
-    );
-  }
+  // static void showSimpleAlertDialog(BuildContext context, String message, {/*BorderRadius? borderRadius, */ String title = "", required Map<String, VoidCallback?> actions}) {
+  //   showDialog(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return AlertDialog(
+  //         title: title == "" ? const SizedBox.shrink() : Text(title),
+  //         content: Text(message),
+  //         actions: [
+  //           ...actions.entries.map((e) {
+  //             return TextButton(
+  //               child: Text(e.key),
+  //               onPressed: () {
+  //                 context.router.pop();
+  //                 if (e.value != null) {
+  //                   e.value!();
+  //                 }
+  //               },
+  //             );
+  //           })
+  //         ],
+  //         // shape: RoundedRectangleBorder(borderRadius: borderRadius ?? CustomTheme.borderRadius /*BorderRadius.circular(20)*/ ),
+  //       );
+  //     },
+  //   );
+  // }
 
   /// This will load the resource with the given loadFunction and then call the afterLoad with the result.
   static Future<T?> ensureResourceLoaded<T>({required T? resourceOriginal, required Function loadFunction, Function(T?)? onceLoaded}) async {
