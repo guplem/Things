@@ -108,5 +108,17 @@
   "open": "Open",
   "close": "Close",
   "searchSomething": "Search {name}",
-  "search": "Search"
+  "search": "Search",
+  "other": "Other",
+  "thingStatusRejectionTitle": "This Thing is no longer required",
+  "thingStatusRejectionExplanation": "Mark this things as completed or delete it",
+  "time": "Time",
+  "thingDependencyRejectionTitle": "Another Thing must be completed before",
+  "thingDependencyRejectionExplanation": "Add a requirement for this Thing",
+  "thingTimeRejectionTitle": "Not enough time",
+  "thingTimeRejectionExplanation": "Select the time that you have available right now",
+  "thingTimeRejectionSelected": "How much time do you have?",
+  "propertiesOfSomethingSomething": "{name} properties",
+  "thingPriorityRejectionTitle": "Not a priority",
+  "thingPriorityRejectionExplanation": "Set the priority level for this Thing"
 }

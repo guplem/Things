@@ -139,24 +139,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
                         ),
                         image: Image.asset("assets/images/list.png"),
-                        title: "Another Thing must be completed before", // Localize
-                        explanation: "Add a requirement for this Thing", // Localize
+                        title: localizedText(context).thingDependencyRejectionTitle,
+                        explanation: localizedText(context).thingDependencyRejectionExplanation,
                       ),
-                      // DataWidget.inRejection(
-                      //   context,
-                      //   //editor: MembersEditor(),
-                      //   editor: /*some editor*/ ,
-                      //   image: Image.asset("assets/images/friends.png"),
-                      //   title: "Somebody else is required",
-                      //   // Localize
-                      //   explanation: "Add a member to this Thing's group",
-                      //   // Localize
-                      //   selectedText: "Set the group members", // Localize
-                      // ),
                       const Gap.horizontal(),
                     ]),
-                    const TitleSection("Time", padded: true),
-                    // Localize
+                    TitleSection(localizedText(context).time, padded: true),
                     Column(children: [
                       const Gap.horizontal(),
                       DataWidget.inRejection(
@@ -188,18 +176,14 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           },
                         ),
                         // onButtonPressed: thing == null ? null : () => updateThing(Reason.lackOfTime, thing!),
-                        explanation: "Select the time that you have available right now",
-                        // Localize
-                        title: "Not enough time",
-                        // Localize
+                        title: localizedText(context).thingTimeRejectionTitle,
+                        explanation: localizedText(context).thingTimeRejectionExplanation,
                         image: Image.asset("assets/images/hourglass.png"),
-                        selectedText: "How much time do you have?",
-                        // Localize
+                        selectedText: localizedText(context).thingTimeRejectionSelected,
                       ),
                       const Gap.horizontal(),
                     ]),
-                    const TitleSection("Thing Properties", padded: true),
-                    // Localize
+                    TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
                     Column(children: [
                       const Gap.horizontal(),
                       DataWidget.inRejection(
@@ -209,8 +193,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           onUpdate: (newValue) => setState(() => priority = newValue),
                         ),
                         image: Image.asset("assets/images/bring.png"),
-                        title: "Not a priority", // Localize
-                        explanation: "Set the priority level for this Thing", // Localize
+                        title: localizedText(context).thingPriorityRejectionTitle,
+                        explanation: localizedText(context).thingPriorityRejectionExplanation,
                       ),
                       DataWidget.inRejection(
                         context,
@@ -230,8 +214,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           }),
                         ),
                         image: Image.asset("assets/images/delete.png"),
-                        title: "This Thing is no longer required", // Localize
-                        explanation: "Mark this things as completed or delete it", // Localize
+                        title: localizedText(context).thingStatusRejectionTitle,
+                        explanation: localizedText(context).thingStatusRejectionExplanation,
                       ),
                       const Gap.horizontal(),
                     ]),
@@ -243,7 +227,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       //padding: CustomTheme.spaceHorizontal,
                       child: TextButton(
                         onPressed: savedThing == null ? null : () => updateThing(Reason.other, savedThing!),
-                        child: const Text("Other"), // Localize
+                        child: Text(localizedText(context).other),
                       ),
                     ),
                     const SizedBox(
@@ -410,7 +394,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     switch (reason) {
       /// LOCATION
       case Reason.location:
-        // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
+        // Not done: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
 
@@ -528,7 +512,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
       /// SCHEDULE
       case Reason.schedule:
-        // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
+        // Not done: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
 
@@ -568,7 +552,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
       /// OTHER
       case Reason.other:
-        // TODO: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
+        // Not done: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
         break;
 
