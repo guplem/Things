@@ -2,12 +2,12 @@ import "package:flutter/material.dart";
 import "package:things/theme/theme.dart";
 
 class CustomCard extends StatelessWidget {
-  const CustomCard({Key? key, required this.child, this.onTap, this.padding, this.color, this.elevation, this.borderSide}) : super(key: key);
+  const CustomCard({Key? key, required this.child, this.onTap, this.padding, this.color, this.textColor, this.elevation, this.borderSide}) : super(key: key);
 
   final Widget? child;
   final void Function()? onTap;
   final EdgeInsets? padding;
-  final Color? color;
+  final Color? color, textColor;
   final double? elevation;
   final BorderSide? borderSide;
 
@@ -23,9 +23,12 @@ class CustomCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: ThemeCustom.borderRadiusStandard,
-          child: Padding(
-            padding: padding ?? ThemeCustom.paddingInnerCard,
-            child: child,
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: textColor),
+            child: Padding(
+              padding: padding ?? ThemeCustom.paddingInnerCard,
+              child: child,
+            ),
           ),
         ),
       ),

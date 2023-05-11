@@ -1,9 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/router/app_router.gr.dart";
-import "package:things/data_widget.dart";
-import "package:things/sandbox/widget_a.dart";
-import "package:things/sandbox/widget_b.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -58,70 +55,25 @@ class _SandboxScreenState extends State<SandboxScreen> {
           const Gap.horizontal(),
         ],
       ),
-      // body: Column(
-      //   children: [
-      //     DependenciesArea(
-      //       dependencies: null,
-      //       // dependencies: const [
-      //       //   DependencyFS(
-      //       //     dependent: ThingReference(thingId: "CQ7hfDnveKavYpaZ4yo3", groupId: "Rv4c950ej1T8hJGZLN2Z"),
-      //       //     required: ThingReference(thingId: "PyYL2ssMAfNtI4TC5zFD", groupId: "Rv4c950ej1T8hJGZLN2Z"),
-      //       //   )
-      //       // ],
-      //       fieldManages: DependencyManagement.required,
-      //       thingId: "CQ7hfDnveKavYpaZ4yo3",
-      //       groupId: "Rv4c950ej1T8hJGZLN2Z",
-      //       onUpdate: (dependencies) {},
-      //     ),
-      //     const Card(
-      //       child: Text("DEFAULT"),
-      //     ),
-      //     const CustomCard(
-      //       child: Text("CUSTOM"),
-      //     ),
-      //     const AreaCard(
-      //       child: Text("AREA"),
-      //     ),
-      //     const ElevatedCard(
-      //       child: Text("ELEVATED"),
-      //     ),
-      //     const FilledCard(
-      //       child: Text("FILLED"),
-      //     ),
-      //   ],
-      // ),
-      body: Column(children: [
-        WidgetA(
-          initialValue: "INITIAL VALUE",
-          onUpdate: (String str) {
-            Debug.logDev("STRING RECEIVED = $str");
-          },
-        ),
-        WidgetB(
-          initialValue: 42,
-          onUpdate: (int int) {
-            Debug.logDev("INT RECEIVED = $int");
-          },
-        ),
-        DataWidget.inCard(
-          title: "TITLE",
-          editor: WidgetA(
-            initialValue: "INITIAL VALUE",
-            onUpdate: (String str) {
-              Debug.logDev("STRING RECEIVED = $str");
-            },
+      body: Column(
+        children: const [
+          Card(
+            child: Text("DEFAULT"),
           ),
-        ),
-        DataWidget.inCard(
-          title: "TITLE",
-          editor: WidgetB(
-            initialValue: 42,
-            onUpdate: (int int) {
-              Debug.logDev("INT RECEIVED = $int");
-            },
+          CustomCard(
+            child: Text("CUSTOM"),
           ),
-        ),
-      ]),
+          AreaCard(
+            child: Text("AREA"),
+          ),
+          ElevatedCard(
+            child: Text("ELEVATED"),
+          ),
+          FilledCard(
+            child: Text("FILLED"),
+          ),
+        ],
+      ),
     );
   }
 }

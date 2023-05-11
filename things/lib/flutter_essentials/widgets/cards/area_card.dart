@@ -16,6 +16,7 @@ class AreaCard extends StatelessWidget {
       onTap: onTap,
       padding: padding,
       color: ThemeCustom.colorScheme(context).surface,
+      textColor: ThemeCustom.colorScheme(context).onSurface,
       elevation: 0,
       child: child,
     );

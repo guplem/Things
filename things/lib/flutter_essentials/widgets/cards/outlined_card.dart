@@ -18,6 +18,7 @@ class OutlinedCard extends StatelessWidget {
       padding: padding,
       borderSide: BorderSide(color: borderColor ?? ThemeCustom.colorScheme(context).outline),
       elevation: 0,
+      // textColor: ThemeCustom.colorScheme(context).onSomething, // Should it be defined? The card uses the default card color with the 0 elevation, so I do not know what color it should be used for the text
       child: child,
     );
   }
