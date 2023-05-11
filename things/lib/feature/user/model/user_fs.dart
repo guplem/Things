@@ -140,9 +140,13 @@ class UserFS with _$UserFS {
     return ThingReference(thingId: user.activeThing!, groupId: user.activeThingGroup!);
   }
 
+  /// Try ti use LoggedUserProvider instead
   static Stream<DocumentSnapshot<UserFS>> loggedUserStream() => _loggedUserDocReference().stream();
 
-  static Future<DocumentSnapshot<UserFS>> loggedUserFuture() async => await _loggedUserDocReference().future();
+  // Should not be used, use LoggedUserProvider instead
+  // static Future<UserFS?> loggedUserFuture() async {
+  //   return (await _loggedUserDocReference().future()).data();
+  // }
 
   static Future<List<UserFS>> usersFuture({required Set<String> userIDs}) async {
     //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE: getStreamThings
