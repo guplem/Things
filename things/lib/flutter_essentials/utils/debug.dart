@@ -92,6 +92,9 @@ class Debug {
   }
 
   /// Used to log errors. Things that didn't go as expected and the app might not continue working properly.
+  static void logError(String message, {String signature = "‼️", int maxStackTraceRows = 5, bool showFullStackTrace = false, bool asException = true}) {
+    String msg = "${signature}ERROR: ${_getMessageWithStackTrace(message, maxStackTraceRows: asException ? 0 : maxStackTraceRows)}";
+    asException ? throw Exception(msg) : debugPrint("\x1B[31m$msg\x1B[0m");
   }
 
   static String _getMessageWithStackTrace(String message, {int ignoredFirstStackTraceRows = 2, int maxStackTraceRows = 2, bool showFullStackTrace = false}) {
