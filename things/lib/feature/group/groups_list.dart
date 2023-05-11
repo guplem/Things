@@ -11,9 +11,9 @@ class GroupsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<QuerySnapshot<GroupFS>>(
+    return StreamBuilder<List<GroupFS>>(
       stream: GroupFS.groupsOfUserStream(),
-      builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<GroupFS>> groupsSnapshot) {
+      builder: (BuildContext context, AsyncSnapshot<List<GroupFS>> groupsSnapshot) {
         if (groupsSnapshot.hasError) {
           return Text('${localizedText(context).somethingWentWrongWith("groups stream: ")} ${groupsSnapshot.error}');
         }
@@ -28,8 +28,8 @@ class GroupsList extends StatelessWidget {
           );
         }
         List<GroupFS> groupsFS = [];
-        if (groupsSnapshot.data?.docs.isNotEmpty ?? false) {
-          groupsFS = groupsSnapshot.data!.docs.map((DocumentSnapshot document) => document.data()! as GroupFS).toList();
+        if (groupsSnapshot.data?.isNotEmpty ?? false) {
+          groupsFS = groupsSnapshot.data!;
         }
 
         return Column(

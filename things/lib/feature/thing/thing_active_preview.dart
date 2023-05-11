@@ -15,10 +15,10 @@ class ThingActivePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<DocumentSnapshot<ThingFS>?>(
+    return StreamBuilder<ThingFS?>(
         stream: ThingFS.activeThingOfUserStream(user: getProvider<LoggedUserProvider>(context, listen: true).user),
         builder: (context, thingSnapshot) {
-          ThingFS? thing = thingSnapshot.data?.data();
+          ThingFS? thing = thingSnapshot.data;
           return CustomCard(
             elevation: 0,
             color: ThemeCustom.colorScheme(context).primaryContainer,

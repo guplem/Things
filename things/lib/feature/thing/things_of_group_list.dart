@@ -15,7 +15,7 @@ class ThingsOfGroupLIst extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<QuerySnapshot<ThingFS>>(
+    return StreamBuilder<List<ThingFS>>(
       stream: ThingFS.thingsInGroupStream(groupId: groupId),
       builder: (context, thingsSnapshot) {
         if (thingsSnapshot.hasError) {
@@ -27,9 +27,9 @@ class ThingsOfGroupLIst extends StatelessWidget {
         }
 
         List<ThingFS> thingsFS = [];
-        if (thingsSnapshot.data?.docs.isNotEmpty ?? false) {
+        if (thingsSnapshot.data?.isNotEmpty ?? false) {
           // setState(() {
-          thingsFS = thingsSnapshot.data?.docs.map((DocumentSnapshot document) => document.data()! as ThingFS).toList() ?? [];
+          thingsFS = thingsSnapshot.data ?? [];
           thingsFS.removeWhere((ThingFS thing) => thing.deletionDate != null);
           thingsFS.sort((b, a) => (a.completionDate ?? DateTime.now()).compareTo(b.completionDate ?? DateTime.now()));
           // });
@@ -44,7 +44,7 @@ class ThingsOfGroupLIst extends StatelessWidget {
             // Data has been loaded
             StreamBuilder(
                 stream: DependencyFS.dependenciesOfGroupStream(groupId: groupId),
-                builder: (context, AsyncSnapshot<List<QuerySnapshot<DependencyFS>>> snapshotDependencies) {
+                builder: (context, AsyncSnapshot<List<List<DependencyFS>>> snapshotDependencies) {
                   if (snapshotDependencies.hasError) {
                     return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshotDependencies.error}"));
                   }
@@ -55,12 +55,12 @@ class ThingsOfGroupLIst extends StatelessWidget {
 
                   Set<DependencyFS> groupBidirectionalDependencies = {};
                   if (snapshotDependencies.connectionState != ConnectionState.done && snapshotDependencies.hasData) {
-                    List<QuerySnapshot<DependencyFS>> querySnapshotData = snapshotDependencies.data!.toList();
-                    if (querySnapshotData[0].docs.isNotEmpty) {
-                      groupBidirectionalDependencies.addAll(querySnapshotData[0].docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList());
+                    List<List<DependencyFS>> querySnapshotData = snapshotDependencies.data!.toList();
+                    if (querySnapshotData[0].isNotEmpty) {
+                      groupBidirectionalDependencies.addAll(querySnapshotData[0]);
                     }
-                    if (querySnapshotData[1].docs.isNotEmpty) {
-                      groupBidirectionalDependencies.addAll(querySnapshotData[1].docs.map((DocumentSnapshot document) => document.data()! as DependencyFS).toList());
+                    if (querySnapshotData[1].isNotEmpty) {
+                      groupBidirectionalDependencies.addAll(querySnapshotData[1]);
                     }
                   }
 

@@ -40,7 +40,7 @@ class _TrashScreenState extends State<TrashScreen> {
           GroupSelectedEditor(onUpdate: (String newId) => setState(() => selectedGroupId = newId), initialValue: selectedGroupId),
           const SizedBox(height: ThemeCustom.spaceVertical / 2),
           if (selectedGroupId != null)
-            StreamBuilder<QuerySnapshot<ThingFS>>(
+            StreamBuilder<List<ThingFS>>(
               stream: ThingFS.thingsInGroupStream(groupId: selectedGroupId!),
               builder: (context, thingsSnapshot) {
                 if (thingsSnapshot.hasError) {
@@ -52,8 +52,8 @@ class _TrashScreenState extends State<TrashScreen> {
                 }
 
                 List<ThingFS> thingsFS = [];
-                if (thingsSnapshot.data?.docs.isNotEmpty ?? false) {
-                  thingsFS = thingsSnapshot.data?.docs.map((DocumentSnapshot document) => document.data()! as ThingFS).toList() ?? [];
+                if (thingsSnapshot.data?.isNotEmpty ?? false) {
+                  thingsFS = thingsSnapshot.data ?? [];
                   thingsFS.removeWhere((ThingFS thing) => thing.deletionDate == null);
                   thingsFS.sort((b, a) => (a.deletionDate ?? DateTime.now()).compareTo(b.deletionDate ?? DateTime.now()));
                 }
