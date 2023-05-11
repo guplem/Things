@@ -164,7 +164,7 @@ class UserFS with _$UserFS {
   static Future<List<UserFS>> usersSearchFuture(String searchText) async {
     String filteredSearchText = searchText.trim();
     if (filteredSearchText.isNullOrEmpty) return [];
-    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429 // TODO: Use proper full text search
+    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
     return await _collection.where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();
   }
 

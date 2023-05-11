@@ -108,7 +108,7 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
 
     if (isBeingDeleted && thing.id != null) {
-      // TODO: Soft delete dependencies instead of hard delete
+      // Dependencies are "hard" deleted (can not be recovered), it would be nice to have them soft deleted instead
       DependencyFS.deleteAllFromThing(thingId: thing.id!);
     }
   }
@@ -176,7 +176,7 @@ class ThingFS with _$ThingFS {
     String filteredSearchText = searchText.trim();
     if (filteredSearchText.isNullOrEmpty) return [];
 
-    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429 // TODO: Use proper full text search
+    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
     return await _thingsInGroupQuery(groupId: groupId)
         // .where("deletionDate", isNull: true)
         .where("name", isGreaterThanOrEqualTo: filteredSearchText)
