@@ -1,7 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/data_widget.dart";
 import "package:things/feature/group/model/group_fs.dart";
-import "package:things/feature/group/selectable_group_in_list_preview.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -59,11 +58,13 @@ class _ThingsSelectorState extends State<GroupSelector> {
         ...(options ?? {})
             .where((element) => !widget.excludeFromResults.contains(element.id))
             .where((element) => searchTextController.text.isNullOrEmpty || (element.name ?? "").toLowerCase().contains(searchTextController.text.toLowerCase()))
-            .map((GroupFS group) => SelectableGroupInListPreview(
-                  group: group,
+            .map((GroupFS group) => RadioListTile<String>(
+                  title: Text(group.name ?? group.description ?? localizedText(context).noSomethingExist(localizedText(context).name)),
                   selected: selected == group.id,
-                  onButtonPressed: () => setState(() {
-                    selected = group.id;
+                  value: group.id??group.creationId,
+                  groupValue: selected,
+                  onChanged: (value) => setState(() {
+                    selected = value;
                     widget.onUpdate(group);
                   }),
                 )),
