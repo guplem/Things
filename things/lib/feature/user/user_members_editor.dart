@@ -108,8 +108,6 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
   }
 }
 
-/////////////////////////
-
 class UserImage extends StatefulWidget {
   const UserImage({required this.user, Key? key}) : super(key: key);
   final UserFS user;
