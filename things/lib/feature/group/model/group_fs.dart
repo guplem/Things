@@ -106,7 +106,10 @@ class GroupFS with _$GroupFS {
 
   static Stream<DocumentSnapshot<GroupFS>> groupStream({required String groupId}) => _groupDocReference(groupId: groupId).stream();
 
-  static Future<DocumentSnapshot<GroupFS>> groupFuture({required String groupId}) => _groupDocReference(groupId: groupId).future();
+  static Future<GroupFS?> groupFuture({required String groupId}) async {
+    GroupFS? fetched = (await _groupDocReference(groupId: groupId).future()).data();
+    return fetched;
+  }
 
 //#endregion
 }

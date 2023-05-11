@@ -21,7 +21,6 @@ UserFS _$UserFSFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$UserFS {
   String? get id => throw _privateConstructorUsedError;
-  String? get selectedGroup => throw _privateConstructorUsedError;
   String? get activeThing =>
       throw _privateConstructorUsedError; // ID of the active thing
   String? get activeThingGroup =>
@@ -48,7 +47,6 @@ abstract class $UserFSCopyWith<$Res> {
   @useResult
   $Res call(
       {String? id,
-      String? selectedGroup,
       String? activeThing,
       String? activeThingGroup,
       String? displayName,
@@ -75,7 +73,6 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
   @override
   $Res call({
     Object? id = freezed,
-    Object? selectedGroup = freezed,
     Object? activeThing = freezed,
     Object? activeThingGroup = freezed,
     Object? displayName = freezed,
@@ -91,10 +88,6 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as String?,
-      selectedGroup: freezed == selectedGroup
-          ? _value.selectedGroup
-          : selectedGroup // ignore: cast_nullable_to_non_nullable
               as String?,
       activeThing: freezed == activeThing
           ? _value.activeThing
@@ -148,7 +141,6 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
   @useResult
   $Res call(
       {String? id,
-      String? selectedGroup,
       String? activeThing,
       String? activeThingGroup,
       String? displayName,
@@ -172,7 +164,6 @@ class __$$_UserFSCopyWithImpl<$Res>
   @override
   $Res call({
     Object? id = freezed,
-    Object? selectedGroup = freezed,
     Object? activeThing = freezed,
     Object? activeThingGroup = freezed,
     Object? displayName = freezed,
@@ -188,10 +179,6 @@ class __$$_UserFSCopyWithImpl<$Res>
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as String?,
-      selectedGroup: freezed == selectedGroup
-          ? _value.selectedGroup
-          : selectedGroup // ignore: cast_nullable_to_non_nullable
               as String?,
       activeThing: freezed == activeThing
           ? _value.activeThing
@@ -242,7 +229,6 @@ class __$$_UserFSCopyWithImpl<$Res>
 class _$_UserFS implements _UserFS {
   const _$_UserFS(
       {this.id,
-      this.selectedGroup,
       this.activeThing,
       this.activeThingGroup,
       this.displayName,
@@ -259,8 +245,6 @@ class _$_UserFS implements _UserFS {
 
   @override
   final String? id;
-  @override
-  final String? selectedGroup;
   @override
   final String? activeThing;
 // ID of the active thing
@@ -289,7 +273,7 @@ class _$_UserFS implements _UserFS {
 
   @override
   String toString() {
-    return 'UserFS(id: $id, selectedGroup: $selectedGroup, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, sessionDuration: $sessionDuration)';
+    return 'UserFS(id: $id, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, sessionDuration: $sessionDuration)';
   }
 
   @override
@@ -298,8 +282,6 @@ class _$_UserFS implements _UserFS {
         (other.runtimeType == runtimeType &&
             other is _$_UserFS &&
             (identical(other.id, id) || other.id == id) &&
-            (identical(other.selectedGroup, selectedGroup) ||
-                other.selectedGroup == selectedGroup) &&
             (identical(other.activeThing, activeThing) ||
                 other.activeThing == activeThing) &&
             (identical(other.activeThingGroup, activeThingGroup) ||
@@ -326,7 +308,6 @@ class _$_UserFS implements _UserFS {
   int get hashCode => Object.hash(
       runtimeType,
       id,
-      selectedGroup,
       activeThing,
       activeThingGroup,
       displayName,
@@ -355,7 +336,6 @@ class _$_UserFS implements _UserFS {
 abstract class _UserFS implements UserFS {
   const factory _UserFS(
       {final String? id,
-      final String? selectedGroup,
       final String? activeThing,
       final String? activeThingGroup,
       final String? displayName,
@@ -371,8 +351,6 @@ abstract class _UserFS implements UserFS {
 
   @override
   String? get id;
-  @override
-  String? get selectedGroup;
   @override
   String? get activeThing;
   @override // ID of the active thing

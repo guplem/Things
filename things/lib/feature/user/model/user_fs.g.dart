@@ -8,7 +8,6 @@ part of 'user_fs.dart';
 
 _$_UserFS _$$_UserFSFromJson(Map<String, dynamic> json) => _$_UserFS(
       id: json['id'] as String?,
-      selectedGroup: json['selectedGroup'] as String?,
       activeThing: json['activeThing'] as String?,
       activeThingGroup: json['activeThingGroup'] as String?,
       displayName: json['displayName'] as String?,
@@ -27,7 +26,6 @@ _$_UserFS _$$_UserFSFromJson(Map<String, dynamic> json) => _$_UserFS(
 
 Map<String, dynamic> _$$_UserFSToJson(_$_UserFS instance) => <String, dynamic>{
       'id': instance.id,
-      'selectedGroup': instance.selectedGroup,
       'activeThing': instance.activeThing,
       'activeThingGroup': instance.activeThingGroup,
       'displayName': instance.displayName,

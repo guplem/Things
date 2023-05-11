@@ -4,17 +4,18 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ThingsSelector extends DataWidget {
-  final Set<String> excludeFromSearch;
+  final Set<String> excludeFromResults;
+  final String groupOfSearch;
 
   const ThingsSelector({
     Key? key,
     required Set<ThingReference> initialValue,
-    required this.excludeFromSearch,
     required Function(Set<ThingFS> newValue) onUpdate,
+    required this.excludeFromResults,
+    required this.groupOfSearch,
   }) : super(
           key: key,
           onUpdate: onUpdate,
@@ -71,10 +72,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                         widget.onUpdate(selected);
                       }),
             )),
-        if (selected == null)
-          ...List.generate(widget.initialValue.length, (index) {
-            return const ShimmerEffect(enabled: true, fill: true, child: Text("dummy"));
-          }),
+        ShimmerEffect.lines(enabled: selected == null, lines: widget.initialValue.length),
         TextField(
           controller: searchTextController,
           decoration: InputDecoration(
@@ -85,10 +83,10 @@ class _ThingsSelectorState extends State<ThingsSelector> {
           onChanged: (newSearchText) async {
             // Debug.log("Search text changed. New text: '$newSearchText'");
             if (selected != null && newSearchText.isNotEmpty) {
-              List<ThingFS> things = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: LoggedUserProvider.instance.user.selectedGroup!);
+              List<ThingFS> things = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: widget.groupOfSearch);
               things.removeWhere((element) => selected!.contains(element));
               setState(() {
-                resultOfSearch = things.where((element) => !widget.excludeFromSearch.contains(element.id)).toSet();
+                resultOfSearch = things.where((element) => !widget.excludeFromResults.contains(element.id)).toSet();
               });
             } else {
               setState(() {

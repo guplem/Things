@@ -1,7 +1,9 @@
 import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
+import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/thing_active_preview.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -10,24 +12,19 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme.dart";
-import "package:things/feature/group/groups_selected_preview.dart";
+import "package:things/feature/group/groups_selected_editor.dart";
 import "package:things/feature/thing/thing_preview.dart";
 
-class Feed extends StatelessWidget {
-  const Feed({Key? key}) : super(key: key);
+class ThingsOfGroupLIst extends StatelessWidget {
+  final String groupId;
+  final GroupFS? group;
+
+  const ThingsOfGroupLIst({Key? key, required this.groupId, this.group}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    if (getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup.isNullOrEmpty) {
-      return Center(
-          child: FilledButton(
-        onPressed: () => context.router.push(const GroupSelectorRoute()),
-        child: Text(localizedText(context).selectA(localizedText(context).group(1))),
-      ));
-    }
-
     return StreamBuilder<QuerySnapshot<ThingFS>>(
-      stream: ThingFS.thingsInGroupStream(groupId: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup!),
+      stream: ThingFS.thingsInGroupStream(groupId: groupId),
       builder: (context, thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
@@ -48,11 +45,13 @@ class Feed extends StatelessWidget {
 
         return Column(
           children: [
+            if (group != null) TitleSection(group!.name ?? group!.description ?? localizedText(context).withoutName),
+
             if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
 
             // Data has been loaded
             StreamBuilder(
-                stream: DependencyFS.dependenciesOfGroupStream(groupId: getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup), // "Weird" stream with 2 integrated streams inside
+                stream: DependencyFS.dependenciesOfGroupStream(groupId: groupId),
                 builder: (context, AsyncSnapshot<List<QuerySnapshot<DependencyFS>>> snapshotDependencies) {
                   if (snapshotDependencies.hasError) {
                     return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshotDependencies.error}"));
@@ -75,16 +74,6 @@ class Feed extends StatelessWidget {
 
                   return Column(
                     children: [
-                      if (thingsFS.isNotEmpty) const ThingActivePreview(),
-                      const Gap.vertical(),
-                      Row(
-                        children: [
-                          const GroupSelectedPreview(),
-                          const Spacer(),
-                          getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.wifi_rounded) : const Icon(Icons.wifi_off_rounded),
-                        ],
-                      ),
-                      const SizedBox(height: ThemeCustom.spaceVertical / 2),
                       if (thingsFS.isNotEmpty)
                         ...thingsFS
                             .map((ThingFS thing) => ThingPreview(

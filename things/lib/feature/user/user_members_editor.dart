@@ -74,7 +74,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                                 setState(() => members = selectedUsers.map((e) => e.id!).toSet());
                                 widget.onUpdate(members);
                               },
-                              excludeFromSearch: {LoggedUserProvider.instance.user.id ?? ""},
+                              excludeFromResults: {LoggedUserProvider.instance.user.id ?? ""},
                             ),
                           ),
                   icon: const Icon(Icons.add_rounded)),

@@ -118,7 +118,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     FilledButton.tonalIcon(
                       icon: const Icon(Icons.navigate_next_rounded),
                       label: Text(localizedText(context).restore),
-                      onPressed: () => context.router.replace(const TrashRoute()),
+                      onPressed: () => context.router.replace(TrashRoute()),
                     )
                   ],
                 )
@@ -464,7 +464,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                               return const Text("Loading things in dependencies... ");
                             }
                             return ThingsSelector(
-                              excludeFromSearch: {thingRejection.id!},
+                              groupOfSearch: thingRejection.groupId,
+                              excludeFromResults: {thingRejection.id!},
                               initialValue: requiredDependencies.map((e) => e.required).toSet(),
                               onUpdate: (Set<ThingFS> finalSelectedThings) async {
                                 // GroupFS.updateMembers(groupId: widget.thingRejection.groupId, newMembers: finalSelectedUsers);

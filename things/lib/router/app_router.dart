@@ -19,7 +19,7 @@ class AppRouter extends $AppRouter {
   List<AutoRoute> get routes =>
       [
         AutoRoute(page: HubRoute.page, path: "/", guards: [AuthGuard()]),
-        AutoRoute(page: GroupSelectorRoute.page, path: "/group/select", guards: [AuthGuard()]),
+        AutoRoute(page: ThingsOfGroupRoute.page, path: "/group/:groupId/things", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: GroupRoute.page, path: "/group/:groupId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: ThingRoute.page, path: "/thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: RejectionRoute.page, path: "/reject-thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),

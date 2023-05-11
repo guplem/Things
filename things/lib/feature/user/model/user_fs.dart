@@ -25,7 +25,6 @@ class UserFS with _$UserFS {
 
   const factory UserFS(
       {String? id,
-      String? selectedGroup,
       String? activeThing, // ID of the active thing
       String? activeThingGroup, // ID of the group of the active thing
       String? displayName,
@@ -123,22 +122,12 @@ class UserFS with _$UserFS {
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
   }
 
-  static void updateSelectedGroup({required String newSelectedGroupId}) {
-    Map<String, dynamic> userJson = UserFS(selectedGroup: newSelectedGroupId).toJson();
-    _loggedUserDocReference()
-        .update({
-          "selectedGroup": userJson["selectedGroup"],
-        })
-        .then((_) => Debug.logSuccessUpload("Group selected of logged user updated to '$newSelectedGroupId'"))
-        .catchError((error) => Debug.logError("Failed to update group selected of logged user to '$newSelectedGroupId': $error"));
-  }
-
   static void create({required String userId}) {
     if (userId != FirebaseAuth.instance.currentUser!.uid) {
       Debug.logError("Trying to create a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | User to create: $userId");
       return;
     }
-    _collection.doc(userId).set(const UserFS(selectedGroup: ""));
+    _collection.doc(userId).set(const UserFS());
     Debug.logSuccessUpload("User created: $userId");
   }
 
@@ -169,7 +158,7 @@ class UserFS with _$UserFS {
   }
 
   static Future<List<UserFS>> membersOfGroupFuture({required String groupId}) async {
-    return await usersFuture(userIDs: (await GroupFS.groupFuture(groupId: groupId)).data()!.members);
+    return await usersFuture(userIDs: (await GroupFS.groupFuture(groupId: groupId))!.members);
   }
 
   static Duration getRemainingSessionTime({required UserFS user}) {

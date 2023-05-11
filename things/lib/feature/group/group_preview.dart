@@ -16,20 +16,11 @@ class GroupPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String? selectedGroup = getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup;
-    bool isSelectedGroup = selectedGroup == group.id;
     return Hero(
       tag: "group-${group.id ?? group.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
-      child: CustomCard(
-        color: ThemeCustom.colorScheme(context).surfaceVariant,
-        // Like filled card
-        elevation: isSelectedGroup ? 1 : 0,
-        // Like filled card
-        borderSide: isSelectedGroup ? BorderSide(color: ThemeCustom.colorScheme(context).outline) : null,
-        // Like OutlinedCard
+      child: FilledCard(
         onTap: () {
-          UserFS.updateSelectedGroup(newSelectedGroupId: group.id!);
-          context.router.pop();
+          if (group.id != null) context.router.push(ThingsOfGroupRoute(groupId: group.id!, group: group));
         },
         child: ListTile(
           mouseCursor: SystemMouseCursors.click,
