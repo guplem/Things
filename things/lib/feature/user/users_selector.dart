@@ -52,14 +52,15 @@ class _UsersSelectorState extends State<UsersSelector> {
         ...[
           ...selected ?? {},
           ...resultOfSearch.where((element) => !(selected ?? {}).contains(element)),
-        ].map((user) => UserInListPreview(
-              user: user,
-              selected: (selected ?? {}).contains(user),
-              canBeAltered: user.id! != LoggedUserProvider.instance.user.id,
-              onButtonPressed: selected == null
+        ].map((user) => CheckboxListTile(
+              value: selected?.contains(user) ?? false,
+              selected: selected?.contains(user) ?? false,
+              title: Text(user.displayName ?? localizedText(context).noSomethingExist(localizedText(context).name)),
+              enabled: user.id! != LoggedUserProvider.instance.user.id,
+              onChanged: selected == null
                   ? null
-                  : () => setState(() {
-                        selected!.contains(user) ? selected!.remove(user) : selected!.add(user);
+                  : (state) => setState(() {
+                        (state ?? false) ? selected!.add(user) : selected!.remove(user);
                         widget.onUpdate(selected);
                       }),
             )),
@@ -90,34 +91,6 @@ class _UsersSelectorState extends State<UsersSelector> {
           },
         ),
       ],
-    );
-  }
-}
-
-// TODO: Move to separate file
-class UserInListPreview extends StatelessWidget {
-  final UserFS user;
-  final bool selected;
-  final Function? onButtonPressed;
-  final bool canBeAltered;
-
-  const UserInListPreview({required this.user, Key? key, required this.selected, required this.onButtonPressed, this.canBeAltered = true}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal, right: ThemeCustom.spaceHorizontal * 0.2, top: ThemeCustom.spaceVertical, bottom: 0),
-      child: Row(
-        children: [
-          //TODO: Add user profile image leading it. Also, Instead of row with padding this could be a ListTile (with leading, trail, padding, ...)
-          Text(user.displayName ?? "${localizedText(context).no} ${localizedText(context).user(1).toLowerCase()} ${localizedText(context).name.toLowerCase()}"),
-          const Spacer(),
-          IconButton(
-            onPressed: !canBeAltered || onButtonPressed == null ? null : () => onButtonPressed!(),
-            icon: selected ? const Icon(Icons.check_box_rounded) : const Icon(Icons.check_box_outline_blank_rounded),
-          ),
-        ],
-      ),
     );
   }
 }
