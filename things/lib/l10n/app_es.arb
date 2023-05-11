@@ -106,5 +106,7 @@
   "goBack": "Retroceder",
   "reminderToRecreateDependenciesAndRequirements": "Al restaurar una cosa, sus dependencias y requisitos no se restauran automáticamente. Debe volver a añadirlos manualmente.",
   "open": "Open",
-  "close": "Close"
+  "close": "Close",
+  "searchSomething": "Busca {name}",
+  "search": "Buscar"
 }
