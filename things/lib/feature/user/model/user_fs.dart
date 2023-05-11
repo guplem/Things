@@ -71,18 +71,25 @@ class UserFS with _$UserFS {
   static void saveLocalUpdatesOfLoggedUser() {
     UserFS loggedUser = LoggedUserProvider.instance.user;
 
-    //TODO: Instead of overriding all data, apply only the changes that are necessary
+    Map<Object, Object?> changes = {};
 
-    // if anything has changed, update the logged user
-    if (loggedUser.displayName != FirebaseAuth.instance.currentUser!.displayName ||
-        loggedUser.email != FirebaseAuth.instance.currentUser!.email ||
-        loggedUser.photoURL != FirebaseAuth.instance.currentUser!.photoURL) {
-      loggedUser = loggedUser.copyWith(
-        displayName: FirebaseAuth.instance.currentUser!.displayName,
-        email: FirebaseAuth.instance.currentUser!.email,
-        photoURL: FirebaseAuth.instance.currentUser!.photoURL,
-      );
-      overrideData(loggedUser);
+    if (loggedUser.displayName != FirebaseAuth.instance.currentUser!.displayName) {
+      changes.addAll({"displayName": FirebaseAuth.instance.currentUser!.displayName});
+    }
+
+    if (loggedUser.email != FirebaseAuth.instance.currentUser!.email) {
+      changes.addAll({"email": FirebaseAuth.instance.currentUser!.email});
+    }
+
+    if (loggedUser.photoURL != FirebaseAuth.instance.currentUser!.photoURL) {
+      changes.addAll({"photoURL": FirebaseAuth.instance.currentUser!.photoURL});
+    }
+
+    if (changes.isNotEmpty) {
+      _loggedUserDocReference()
+        .update(changes)
+        .then((_) => Debug.logSuccessUpload("Logged user updated in FS with the local data: ${changes.toString()}"))
+        .catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
     }
   }
 
