@@ -49,40 +49,49 @@ class Debug {
   }
 
   /// Used to log successful general operations that are not directly related to the upload or download of resources.
-  static void logSuccess(String message, {String signature = "✔ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.green}) {
+  static void logSuccess(String message,
+      {String signature = "✔ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.green}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log successful upload operations.
-  static void logSuccessUpload(String message, {String signature = "⬆️", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.blue}) {
+  static void logSuccessUpload(String message,
+      {String signature = "⬆️", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.blue}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log successful download operations.
-  static void logSuccessDownload(String message, {String signature = "⬇ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.cyan}) {
+  static void logSuccessDownload(String message,
+      {String signature = "⬇ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.cyan}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log updates on the state/configuration of the app.
-  static void logUpdate(String message, {String signature = "🔄 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.white}) {
+  static void logUpdate(String message,
+      {String signature = "🔄 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.white}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to quickly debug things during development, this messages won't be printed in release mode.
-  static void logDev(String message, {String signature = "🟥 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.magenta}) {
+  static void logDev(String message,
+      {String signature = "🟥 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.magenta}) {
     if (kDebugMode) log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log warnings. Things that didn't go as expected, but the app can still continue working properly.
-  static void logWarning(String message, {String signature = "⚠️", int maxStackTraceRows = 4}) {
-    String msg = "${signature}Warning: ${_getMessageWithStackTrace(message, maxStackTraceRows: maxStackTraceRows)}";
-    debugPrint("\x1B[33m$msg\x1B[0m");
+  static void logWarning(bool showIf, String message, {String signature = "⚠️", int maxStackTraceRows = 4, bool asAssertion = true}) {
+    bool useAssertion = asAssertion && kDebugMode;
+    if ((useAssertion && showIf) || showIf) {
+      String msg = "${signature}Warning: ${_getMessageWithStackTrace(message, maxStackTraceRows: useAssertion ? 0 : maxStackTraceRows)}";
+      if (useAssertion) {
+        assert(!showIf, msg);
+      } else if (showIf) {
+        debugPrint("\x1B[33m$msg\x1B[0m");
+      }
+    }
   }
 
   /// Used to log errors. Things that didn't go as expected and the app might not continue working properly.
-  static void logError(String message, {String signature = "‼️", int maxStackTraceRows = 5, bool showFullStackTrace = false}) {
-    String msg = "${signature}ERROR: ${_getMessageWithStackTrace(message, maxStackTraceRows: maxStackTraceRows)}";
-    debugPrint("\x1B[31m$msg\x1B[0m");
   }
 
   static String _getMessageWithStackTrace(String message, {int ignoredFirstStackTraceRows = 2, int maxStackTraceRows = 2, bool showFullStackTrace = false}) {

@@ -26,7 +26,7 @@ Future<void> main() async {
   try {
     await FirebaseFirestore.instance.enablePersistence(); //https://firebase.flutter.dev/docs/firestore/usage/#access-data-offline
   } catch (e) {
-    Debug.logWarning("Expected Error: ${e.toString()}");
+    Debug.logWarning(true, "Expected Error: ${e.toString()}", asAssertion: false);
   }
   FirebaseFirestore.instance.settings = const Settings(
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,

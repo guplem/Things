@@ -139,14 +139,8 @@ class _GroupScreenState extends State<GroupScreen> {
 
   /// Saves the group with the modifications to the database
   Future<void> _save() async {
-    if (!canBeSaved) {
-      Debug.logWarning("Group data is invalid, can not be saved.");
-      return;
-    }
-    if (!hasModifications) {
-      Debug.logWarning("Group has not been modified, no need to save.");
-      return;
-    }
+    Debug.logWarning(!canBeSaved, "Group data is invalid, can not be saved.");
+    Debug.logWarning(!hasModifications, "Group has not been modified, no need to save.");
 
     setState(() {
       saving = true;
