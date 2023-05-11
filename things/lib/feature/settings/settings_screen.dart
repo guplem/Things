@@ -126,7 +126,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: FilledButton.icon(
             icon: const Icon(Icons.delete_rounded),
             label: Text(localizedText(context).trash),
-            onPressed: () => context.router.push(const TrashRoute()),
+            onPressed: () => context.router.push(TrashRoute()),
           ),
         ),
         Padding(

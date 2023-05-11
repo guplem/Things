@@ -156,7 +156,7 @@ class _ThingScreenState extends State<ThingScreen> {
                   FilledButton.tonalIcon(
                     icon: const Icon(Icons.navigate_next_rounded),
                     label: Text(localizedText(context).restore),
-                    onPressed: () => context.router.replace(const TrashRoute()),
+                    onPressed: () => context.router.replace(TrashRoute()),
                   )
                 ],
               )

@@ -7,12 +7,12 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme.dart";
 
 class UsersSelector extends DataWidget {
-  final Set<String> excludeFromSearch;
+  final Set<String> excludeFromResults;
 
   const UsersSelector({
     Key? key,
     required Set<UserFS> initialValue,
-    required this.excludeFromSearch,
+    required this.excludeFromResults,
     required Function(Set<UserFS> newValue) onUpdate,
   }) : super(
           key: key,
@@ -63,10 +63,7 @@ class _UsersSelectorState extends State<UsersSelector> {
                         widget.onUpdate(selected);
                       }),
             )),
-        if (selected == null)
-          ...List.generate(widget.initialValue.length, (index) {
-            return const ShimmerEffect(enabled: true, fill: true, child: Text("dummy"));
-          }),
+        ShimmerEffect.lines(enabled: selected == null, lines: widget.initialValue.length),
         TextField(
           controller: searchTextController,
           decoration: InputDecoration(
@@ -80,7 +77,7 @@ class _UsersSelectorState extends State<UsersSelector> {
               List<UserFS> users = await UserFS.usersSearchFuture(newSearchText);
               users.removeWhere((element) => selected!.contains(element));
               setState(() {
-                resultOfSearch = users.where((element) => !widget.excludeFromSearch.contains(element.id)).toSet();
+                resultOfSearch = users.where((element) => !widget.excludeFromResults.contains(element.id)).toSet();
               });
             } else {
               setState(() {

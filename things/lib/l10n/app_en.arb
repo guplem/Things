@@ -15,7 +15,7 @@
   "requiredThings": "Required Things",
   "dependantThings": "Dependant Things",
   "addRequirement": "Add a requirement for this Thing",
-  "setAsDependency": "Set this Things as  a dependency for another Thing",
+  "setAsDependency": "Set this Things as a dependency for another Thing",
   "thingNotFound": "Thing {thingId} not found",
   "duration": "Duration",
   "save": "Save",

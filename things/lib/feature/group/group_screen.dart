@@ -45,7 +45,7 @@ class _GroupScreenState extends State<GroupScreen> {
     FlutterShortcuts.ensureResourceLoaded<GroupFS?>(
       resourceOriginal: widget.group,
       loadFunction: () => GroupFS.groupFuture(groupId: widget.groupId),
-      onceLoaded: (groupLoaded) {
+      onceLoaded: (GroupFS? groupLoaded) {
         setState(() {
           savedGroup = groupLoaded!;
           name = savedGroup?.name;
@@ -126,11 +126,6 @@ class _GroupScreenState extends State<GroupScreen> {
                   onPressed: saving || !allowSave ? null : () => _save(),
                   child: Text(localizedText(context).saveThe(localizedText(context).thing(1))),
                 ),
-                const Gap.horizontal(),
-                OutlinedButton(
-                    onPressed:
-                        getProvider<LoggedUserProvider>(context, listen: true).user.selectedGroup == widget.groupId ? null : () => UserFS.updateSelectedGroup(newSelectedGroupId: widget.groupId),
-                    child: Text(localizedText(context).selectSomething(localizedText(context).group(1).toLowerCase()))),
               ],
             ),
             const Gap.vertical(),

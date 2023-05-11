@@ -52,7 +52,8 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
                       context,
                       title: localizedText(context).selectSomething(localizedText(context).thing(2)),
                       editor: ThingsSelector(
-                        excludeFromSearch: {widget.thingId!},
+                        groupOfSearch: widget.groupId!,
+                        excludeFromResults: {widget.thingId!},
                         initialValue: dependencies!.map((e) => e.required).toSet(),
                         onUpdate: (Set<ThingFS> selectedThings) {
                           List<DependencyFS> newDependencies = selectedThings

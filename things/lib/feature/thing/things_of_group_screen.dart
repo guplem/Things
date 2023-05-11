@@ -1,0 +1,51 @@
+import "package:auto_route/auto_route.dart";
+import "package:flutter/material.dart";
+import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/thing/thing_creation.dart";
+import "package:things/feature/thing/things_of_group_list.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
+
+@RoutePage()
+class ThingsOfGroupScreen extends StatefulWidget {
+  const ThingsOfGroupScreen({Key? key, @PathParam("groupId") required this.groupId, this.group}) : super(key: key);
+
+  final String groupId;
+  final GroupFS? group;
+
+  @override
+  State<ThingsOfGroupScreen> createState() => _ThingsOfGroupScreenState();
+}
+
+class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
+  GroupFS? group;
+
+  @override
+  void initState() {
+    super.initState();
+    FlutterShortcuts.ensureResourceLoaded(
+      resourceOriginal: widget.group,
+      loadFunction: () => GroupFS.groupFuture(groupId: widget.groupId),
+      onceLoaded: (GroupFS? groupLoaded) {
+        setState(() {
+          group = groupLoaded!;
+          Debug.logSuccessDownload("Group loaded: ${group?.id}");
+        });
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaffoldCustom(
+      pageTitle: localizedText(context).thing(2),
+      appBar: AppBar(title: Text(localizedText(context).thing(2))),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => ThingCreation.openInDialog(context, widget.groupId),
+        label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
+        icon: const Icon(Icons.add_rounded),
+      ),
+      body: ThingsOfGroupLIst(groupId: widget.groupId, group: group),
+    );
+  }
+}
