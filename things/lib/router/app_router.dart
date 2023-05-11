@@ -16,8 +16,7 @@ class AppRouter extends $AppRouter {
   RouteType get defaultRouteType => const RouteType.material(); //.cupertino, .adaptive ..etc
 
   @override
-  List<AutoRoute> get routes =>
-      [
+  List<AutoRoute> get routes => [
         AutoRoute(page: HubRoute.page, path: "/", guards: [AuthGuard()]),
         AutoRoute(page: ThingsOfGroupRoute.page, path: "/group/:groupId/things", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: GroupRoute.page, path: "/group/:groupId", guards: [AuthGuard(), AccessGuard()]),
@@ -29,7 +28,7 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: SandboxRoute.page, path: "/sandbox", guards: [DebugGuard()]),
         AutoRoute(page: Material3DemoRoute.page, path: "/m3demo", guards: [DebugGuard()]),
         AutoRoute(page: UnauthorizedRoute.page, path: "/unauthorized", guards: [DebugGuard()]),
-        AutoRoute(page: LogoutRoute.page, path: "/logout", guards: [DebugGuard()]),
+        AutoRoute(page: LogoutRoute.page, path: "/logout"),
         AutoRoute(page: PageNotFoundRoute.page, path: "*"), // https://github.com/Milad-Akarie/auto_route_library#wildcards
       ];
 }

@@ -29,27 +29,23 @@ class HubScreen extends StatelessWidget {
         title: Text(localizedText(context).appSlogan),
         actions: [
           getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.wifi_rounded) : const Icon(Icons.wifi_off_rounded),
-          if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
+          IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
         ],
       ),
-      floatingActionButton: (!getProvider<LoggedUserProvider>(context, listen: true).userIsLogged)
-          ? const SizedBox.shrink()
-          : FloatingActionButton.extended(
-              onPressed: () => GroupCreation.openInDialog(context),
-              label: Text(localizedText(context).newSomething(localizedText(context).group(1))),
-              icon: const Icon(Icons.add_rounded),
-            ),
-      body: getProvider<LoggedUserProvider>(context, listen: true).userIsLogged
-          ? Column(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => GroupCreation.openInDialog(context),
+        label: Text(localizedText(context).newSomething(localizedText(context).group(1))),
+        icon: const Icon(Icons.add_rounded),
+      ),
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const ThingActivePreview(),
-                const Gap.vertical(),
-                TitleSection(localizedText(context).group(2)),
-                const GroupsList(),
-              ],
-            )
-          : const SizedBox.shrink(),
+        children: [
+          const ThingActivePreview(),
+          const Gap.vertical(),
+          TitleSection(localizedText(context).group(2)),
+          const GroupsList(),
+        ],
+      ),
     );
   }
 }
