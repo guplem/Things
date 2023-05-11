@@ -21,6 +21,7 @@ class DependencyPreview extends StatelessWidget {
             child: CustomCard(
               elevation: 0,
               color: ThemeCustom.colorScheme(context).secondaryContainer,
+              textColor: ThemeCustom.colorScheme(context).onSecondaryContainer,
               child: Builder(builder: (BuildContext context) {
                 //if (!snapshot.hasData && snapshot.connectionState == ConnectionState.waiting) return Text(localizedText(context).loading(localizedText(context).thing(1).toLowerCase()));
                 if (snapshot.data == null) {

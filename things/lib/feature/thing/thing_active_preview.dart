@@ -22,6 +22,7 @@ class ThingActivePreview extends StatelessWidget {
           return CustomCard(
             elevation: 0,
             color: ThemeCustom.colorScheme(context).primaryContainer,
+            textColor: ThemeCustom.colorScheme(context).onPrimaryContainer,
             onTap: thing != null ? () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
             child: Builder(builder: (context) {
               if (thingSnapshot.hasError) {

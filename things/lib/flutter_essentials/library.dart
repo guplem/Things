@@ -19,7 +19,7 @@ export "package:things/flutter_essentials/widgets/gap.dart";
 export "package:things/flutter_essentials/widgets/loading_spinner_indicator.dart";
 export "package:things/flutter_essentials/widgets/scaffold.dart";
 export "package:things/flutter_essentials/widgets/shimmer.dart";
-export "package:things/flutter_essentials/widgets/cards/card.dart";
+export "package:things/flutter_essentials/widgets/cards/custom_card.dart";
 export "package:things/flutter_essentials/widgets/cards/elevated_card.dart";
 export "package:things/flutter_essentials/widgets/cards/filled_card.dart";
 export "package:things/flutter_essentials/widgets/cards/outlined_card.dart";
