@@ -62,13 +62,14 @@ class _ThingsSelectorState extends State<ThingsSelector> {
         ...[
           ...selected ?? {},
           ...resultOfSearch.where((element) => !(selected ?? {}).contains(element)),
-        ].map((thing) => ThingInListPreview(
-              thing: thing,
-              selected: (selected ?? {}).contains(thing),
-              onButtonPressed: selected == null
+        ].map((thing) => CheckboxListTile(
+              value: selected?.contains(thing) ?? false,
+              selected: selected?.contains(thing) ?? false,
+              title: Text(thing.name ?? thing.description ?? localizedText(context).noSomethingExist(localizedText(context).name)),
+              onChanged: selected == null
                   ? null
-                  : () => setState(() {
-                        selected!.contains(thing) ? selected!.remove(thing) : selected!.add(thing);
+                  : (state) => setState(() {
+                        (state ?? false) ? selected!.add(thing) : selected!.remove(thing);
                         widget.onUpdate(selected);
                       }),
             )),
@@ -81,7 +82,6 @@ class _ThingsSelectorState extends State<ThingsSelector> {
           ),
           enabled: selected != null,
           onChanged: (newSearchText) async {
-            // Debug.log("Search text changed. New text: '$newSearchText'");
             if (selected != null && newSearchText.isNotEmpty) {
               List<ThingFS> things = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: widget.groupOfSearch);
               things.removeWhere((element) => selected!.contains(element));
@@ -99,89 +99,6 @@ class _ThingsSelectorState extends State<ThingsSelector> {
           },
         ),
       ],
-    );
-    // return ElevatedCard(
-    //   child: Column(
-    //     mainAxisSize: MainAxisSize.min,
-    //     crossAxisAlignment: CrossAxisAlignment.center,
-    //     mainAxisAlignment: MainAxisAlignment.center,
-    //     children: [
-    //       TitleOfCard(title: localizedText(context).selectA(localizedText(context).thing(1))),
-    //       const Gap.verticalNewSection(),
-    //       ShimmerEffect.lines(enabled: initialSelectedThings == null || finalSelectedThings == null, lines: 3),
-    //       if (initialSelectedThings != null && finalSelectedThings != null)
-    //         ...initialSelectedThings!.map((thing) => ThingInList(
-    //               thing: thing,
-    //               isMissing: finalSelectedThings!.contains(thing),
-    //               onButtonPressed: () => setState(() => finalSelectedThings!.contains(thing) ? finalSelectedThings!.remove(thing) : finalSelectedThings!.add(thing)),
-    //             )),
-    //       if (initialSelectedThings != null && finalSelectedThings != null)
-    //         ...finalSelectedThings!.where((element) => !initialSelectedThings!.contains(element) && !resultOfSearch.contains(element)).map((thing) => ThingInList(
-    //               thing: thing,
-    //               isMissing: finalSelectedThings!.contains(thing),
-    //               onButtonPressed: () => setState(() => finalSelectedThings!.contains(thing) ? finalSelectedThings!.remove(thing) : finalSelectedThings!.add(thing)),
-    //             )),
-    //       if (initialSelectedThings != null && finalSelectedThings != null)
-    //         ...resultOfSearch.where((element) => !finalSelectedThings!.contains(element)).map((thing) => ThingInList(
-    //               thing: thing,
-    //               isMissing: finalSelectedThings!.contains(thing),
-    //               onButtonPressed: () => setState(() => finalSelectedThings!.contains(thing) ? finalSelectedThings!.remove(thing) : finalSelectedThings!.add(thing)),
-    //             )),
-    //       TextField(
-    //         controller: searchThingsController,
-    //         decoration: const InputDecoration(
-    //           hintText: "Search things", // Localize
-    //         ),
-    //         onChanged: (newSearchText) async {
-    //           // Debug.log("Search text changed. New text: '$newSearchText'");
-    //           if (newSearchText.isNotEmpty) {
-    //             // TODO: be bale to switch groups in the "search thing" popup. So... avoid using "LoggedUserProvider.instance.user.selectedGroup"
-    //             List<ThingFS> searchResults = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: LoggedUserProvider.instance.user.selectedGroup!);
-    //             searchResults.removeWhere((element) => (finalSelectedThings ?? []).contains(element));
-    //             setState(() => resultOfSearch = searchResults.where((element) => !widget.excludedFromSearch.contains(element.id)).toSet());
-    //           } else {
-    //             setState(() => resultOfSearch = {});
-    //           }
-    //         },
-    //         onEditingComplete: () {
-    //           FocusManager.instance.primaryFocus?.unfocus();
-    //         },
-    //       ),
-    //       const Gap.verticalNewSection(),
-    //       FilledButton(
-    //         onPressed: finalSelectedThings == null ? null : () => widget.onSave(finalSelectedThings!),
-    //         child: Text(localizedText(context).save),
-    //       ),
-    //     ],
-    //   ),
-    // );
-  }
-}
-
-// TODO: Move to separate file
-class ThingInListPreview extends StatelessWidget {
-  final ThingFS thing;
-  final bool selected;
-  final Function? onButtonPressed;
-  final bool canBeAltered;
-
-  const ThingInListPreview({required this.thing, Key? key, required this.selected, required this.onButtonPressed, this.canBeAltered = true}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal, right: ThemeCustom.spaceHorizontal * 0.2, top: ThemeCustom.spaceVertical, bottom: 0),
-      child: Row(
-        children: [
-          //TODO: Instead of row with padding this could be a ListTile (with leading, trail, padding, ...)
-          Text((thing.name ?? thing.description) ?? "${localizedText(context).no} ${localizedText(context).thing(1).toLowerCase()} ${localizedText(context).name.toLowerCase()}"),
-          const Spacer(),
-          IconButton(
-            onPressed: !canBeAltered || onButtonPressed == null ? null : () => onButtonPressed!(),
-            icon: selected ? const Icon(Icons.check_box_rounded) : const Icon(Icons.check_box_outline_blank_rounded),
-          ),
-        ],
-      ),
     );
   }
 }

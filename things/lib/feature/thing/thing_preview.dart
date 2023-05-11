@@ -17,7 +17,6 @@ class ThingPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     if (thing.deletionDate != null) {
       Debug.logWarning("Showing a ThingPreview of a thing that has been deleted: '${thing.id}', ThingTrashPreview should be used instead.");
     }
@@ -39,7 +38,7 @@ class ThingPreview extends StatelessWidget {
           ////isThreeLine: true, // Won't work without "subtitle"
           title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
           // TODO: The subtitle is causing overflow. The solutions is probably going to be creating a fully custom "list tile" to accommodate all the needs of the Thing card
-         // subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
+          // subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
           leading: Tooltip(
             message: thing.completionDate == null ? localizedText(context).markAsCompleted : '${localizedText(context).completedOn} "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
             child: IconButton(
