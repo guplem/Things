@@ -56,21 +56,25 @@ class _ThingsSelectorState extends State<GroupSelector> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Gap.verticalNewSection(),
-        ...(options ?? {}).where((element) => !widget.excludeFromResults.contains(element.id)).map((GroupFS group) => GroupInListPreview(
-              group: group,
-              selected: selected == group.id,
-              onButtonPressed: () => setState(() {
-                        selected = group.id;
-                        widget.onUpdate(group);
-                      }),
-            )),
+        ...(options ?? {})
+            .where((element) => !widget.excludeFromResults.contains(element.id))
+            .where((element) => searchTextController.text.isNullOrEmpty || (element.name ?? "").toLowerCase().contains(searchTextController.text.toLowerCase()))
+            .map((GroupFS group) => GroupInListPreview(
+                  group: group,
+                  selected: selected == group.id,
+                  onButtonPressed: () => setState(() {
+                    selected = group.id;
+                    widget.onUpdate(group);
+                  }),
+                )),
         ShimmerEffect.lines(enabled: options == null, lines: 3),
         TextField(
           controller: searchTextController,
           decoration: InputDecoration(
-            hintText: localizedText(context).selectA(localizedText(context).thing(1)),
+            hintText: localizedText(context).searchSomething(localizedText(context).group(2)),
           ),
           onEditingComplete: () => FocusManager.instance.primaryFocus?.unfocus(),
+          onChanged: (text) => setState(() {}), // To update the displayed options
         ),
       ],
     );

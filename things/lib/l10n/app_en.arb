@@ -106,5 +106,7 @@
   "goBack": "Go back",
   "reminderToRecreateDependenciesAndRequirements": "When you restore a Thing, its dependencies and requirements are not automatically restored. You must manually add them back.",
   "open": "Open",
-  "close": "Close"
+  "close": "Close",
+  "searchSomething": "Search {name}",
+  "search": "Search"
 }
