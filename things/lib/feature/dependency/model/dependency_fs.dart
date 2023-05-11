@@ -71,7 +71,6 @@ class DependencyFS with _$DependencyFS {
       }
       switch (editMode) {
         case EditMode.update:
-          // Throw not implemented
           throw UnimplementedError();
           // batch.update(docRef, dependency.toJson()); ??
           // ignore: dead_code

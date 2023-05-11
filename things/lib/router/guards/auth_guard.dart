@@ -17,7 +17,7 @@ class AuthGuard extends AutoRouteGuard {
     try {
       userIsLogged = LoggedUserProvider.instance.userIsLogged;
     } catch (e) {
-      Debug.logWarning("AuthGuard: userIsLogged error: ${e.toString()}\nIt might be expected if the app is starting for the first time.\n");
+      Debug.logWarning(true, "AuthGuard: userIsLogged error: ${e.toString()}\nIt might be expected if the app is starting for the first time.\n", asAssertion: false);
     }
 
     if (userIsLogged) {

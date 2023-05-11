@@ -41,7 +41,6 @@ class ThingFS with _$ThingFS {
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
 
   static CollectionReference<ThingFS> _collection({required String groupId}) {
-    if (groupId.isEmpty) throw Exception("groupId is empty while trying to access the collection");
     return FirebaseFirestore.instance.collection("groups").doc(groupId).collection("things").withConverter<ThingFS>(
           fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}),
           // Because they are not stored as a property in the database, it is the document "name" and collection "name"
@@ -62,7 +61,7 @@ class ThingFS with _$ThingFS {
 
   static Future<ThingFS> create({required ThingFS thing}) async {
     if (thing.id != null) {
-      Debug.logWarning("The thing already exists: ${thing.toJson()}");
+      Debug.logWarning(true, "The thing already exists: ${thing.toJson()}");
       return thing;
     }
 
@@ -174,7 +173,6 @@ class ThingFS with _$ThingFS {
   }
 
   static Future<List<ThingFS>> thingsSearchFuture({required String searchText, required String groupId}) async {
-    if (groupId.isNullOrEmpty) throw Exception("groupId is empty while trying to search things");
     String filteredSearchText = searchText.trim();
     if (filteredSearchText.isNullOrEmpty) return [];
 
@@ -201,7 +199,7 @@ class ThingFS with _$ThingFS {
   static Future<ThingFS?> thingFuture({required ThingReference thingReference}) async {
     List<ThingFS> allData = await _thingsInGroupQuery(groupId: thingReference.groupId).where(FieldPath.documentId, isEqualTo: thingReference.thingId).future();
     if (allData.isEmpty) return null;
-    if (allData.length > 1) throw Exception("More than one thing with the same ID retrieved from FS");
+    if (allData.length > 1) Debug.logError("More than one thing with the same ID retrieved from FS");
     return allData[0];
   }
 

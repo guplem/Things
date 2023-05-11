@@ -246,14 +246,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
   /// Saves the thing with the modifications to the database
   Future<void> _save() async {
-    if (!canBeSaved) {
-      Debug.logWarning("Thing data is invalid, can not be saved.");
-      return;
-    }
-    if (!hasModifications) {
-      Debug.logWarning("Thing has not been modified, no need to save.");
-      return;
-    }
+    Debug.logWarning(!canBeSaved, "Thing data is invalid, can not be saved.");
+    Debug.logWarning(!hasModifications, "Thing has not been modified, no need to save.");
 
     setState(() {
       saving = true;

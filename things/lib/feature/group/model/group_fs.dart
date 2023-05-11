@@ -48,7 +48,7 @@ class GroupFS with _$GroupFS {
 
   static Future<GroupFS> create({required GroupFS group}) async {
     if (group.id != null) {
-      Debug.logWarning("The group already exists: ${group.toJson()}");
+      Debug.logWarning(true, "The group already exists: ${group.toJson()}");
       return group;
     }
 

@@ -21,8 +21,7 @@ class LoggedUserProvider extends ChangeNotifier {
 
   /// A way to share the state of the provider without allowing direct modifications.
   UserFS get user {
-    assert(_user != null,
-        "No LoggedUser in LoggedUserProvider. LoggedUser is null in provider."); // TODO: Change all "if(sth == null) throw Exception" to assert https://dart.dev/guides/language/language-tour#assert
+    if (_user == null) Debug.logError("No LoggedUser in LoggedUserProvider. LoggedUser is null in provider.");
     return _user!; // Should never be asked if null
   }
 
@@ -106,12 +105,8 @@ class LoggedUserProvider extends ChangeNotifier {
   }
 
   static bool hasAccessToGroup(String groupId) {
-    if (instance._user == null) {
-      Debug.logWarning("The user is null in LoggedUserProvider. Denied access to group '$groupId'.");
-      return false;
-    }
-    if (instance.groups.isEmpty) Debug.logWarning("Groups stream is empty");
+    Debug.logWarning(instance._user == null, "The user is null in LoggedUserProvider. Denied access to group '$groupId'.");
+    Debug.logWarning(instance.groups.isEmpty, "Groups stream is empty");
     return instance.groups.map((group) => group.id).contains(groupId);
   }
-
 }

@@ -7,7 +7,7 @@ extension BuildContextExtensions on BuildContext {
     if (mounted) {
       execute.call();
     } else {
-      Debug.logWarning("Context is not mounted, skipping execution of ${execute.toString()}");
+      Debug.logWarning(true, "Context is not mounted, skipping execution of ${execute.toString()}", asAssertion: false);
     }
   }
 }
