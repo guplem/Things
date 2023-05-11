@@ -26,17 +26,16 @@ class _SwitchButtonState extends State<SwitchButton> {
   @override
   Widget build(BuildContext context) {
     if (widget.selected) {
-      // TODO: This style of button should be kept and standaried in the "poy" widgets. The widget must be named "FilledButton"
-      return ElevatedButton(
+      return FilledButton( //ElevatedButton(
         onPressed: widget.onUpdate == null ? null : switchState,
-        style: ElevatedButton.styleFrom(
-          // Foreground color
-          // ignore: deprecated_member_use
-          onPrimary: ThemeCustom.colorScheme(context).onPrimary,
-          // Background color
-          // ignore: deprecated_member_use
-          primary: ThemeCustom.colorScheme(context).primary,
-        ).copyWith(elevation: ButtonStyleButton.allOrNull(0.0)),
+        // style: ElevatedButton.styleFrom(
+        //   // Foreground color
+        //   // ignore: deprecated_member_use
+        //   onPrimary: ThemeCustom.colorScheme(context).onPrimary,
+        //   // Background color
+        //   // ignore: deprecated_member_use
+        //   primary: ThemeCustom.colorScheme(context).primary,
+        // ).copyWith(elevation: ButtonStyleButton.allOrNull(0.0)),
         child: widget.child,
       );
     }
