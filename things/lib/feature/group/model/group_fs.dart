@@ -100,14 +100,14 @@ class GroupFS with _$GroupFS {
 
   static Query<GroupFS> _groupsOfUserQuery({String? userId}) => _collection.where("members", arrayContains: userId ?? FirebaseAuth.instance.currentUser?.uid ?? "userNotSignedIn");
 
-  static Stream<QuerySnapshot<GroupFS>> groupsOfUserStream({String? userId}) => _groupsOfUserQuery(userId: userId).stream();
+  static Stream<List<GroupFS>> groupsOfUserStream({String? userId}) => _groupsOfUserQuery(userId: userId).stream();
 
   static Future<List<GroupFS>> groupsOfUserFuture({String? userId}) async => await _groupsOfUserQuery(userId: userId).future();
 
-  static Stream<DocumentSnapshot<GroupFS>> groupStream({required String groupId}) => _groupDocReference(groupId: groupId).stream();
+  static Stream<GroupFS?> groupStream({required String groupId}) => _groupDocReference(groupId: groupId).stream();
 
   static Future<GroupFS?> groupFuture({required String groupId}) async {
-    GroupFS? fetched = (await _groupDocReference(groupId: groupId).future()).data();
+    GroupFS? fetched = await _groupDocReference(groupId: groupId).future();
     return fetched;
   }
 

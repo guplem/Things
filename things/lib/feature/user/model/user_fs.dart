@@ -148,7 +148,7 @@ class UserFS with _$UserFS {
   }
 
   /// Try ti use LoggedUserProvider instead
-  static Stream<DocumentSnapshot<UserFS>> loggedUserStream() => _loggedUserDocReference().stream();
+  static Stream<UserFS?> loggedUserStream() => _loggedUserDocReference().stream();
 
   // Should not be used, use LoggedUserProvider instead
   // static Future<UserFS?> loggedUserFuture() async {

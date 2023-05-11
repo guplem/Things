@@ -1,8 +1,8 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 
 extension QueryExtensions on Query {
-  Stream<QuerySnapshot<T>> stream<T>() { // TODO: Can it return directly Stream<List<T>> ?
-    return snapshots() as Stream<QuerySnapshot<T>>;
+  Stream<List<T>> stream<T>() {
+    return (snapshots() as Stream<QuerySnapshot<T>>).map((event) => event.docs.map((doc) => doc.data()).toList());
   }
 
   Future<List<T>> future<T>() async {
