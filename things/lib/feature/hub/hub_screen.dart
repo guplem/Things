@@ -35,17 +35,21 @@ class HubScreen extends StatelessWidget {
       floatingActionButton: (!getProvider<LoggedUserProvider>(context, listen: true).userIsLogged)
           ? const SizedBox.shrink()
           : FloatingActionButton.extended(
-        onPressed: () => GroupCreation.openInDialog(context),
-        label: Text(localizedText(context).newSomething(localizedText(context).group(1))),
-        icon: const Icon(Icons.add_rounded),
-      ),
-      body: getProvider<LoggedUserProvider>(context, listen: true).userIsLogged ? Column(
-        children: [
-          const ThingActivePreview(),
-          TitleSection(localizedText(context).group(2)),
-          const GroupsList(),
-        ],
-      ) : const SizedBox.shrink(),
+              onPressed: () => GroupCreation.openInDialog(context),
+              label: Text(localizedText(context).newSomething(localizedText(context).group(1))),
+              icon: const Icon(Icons.add_rounded),
+            ),
+      body: getProvider<LoggedUserProvider>(context, listen: true).userIsLogged
+          ? Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const ThingActivePreview(),
+                const Gap.vertical(),
+                TitleSection(localizedText(context).group(2)),
+                const GroupsList(),
+              ],
+            )
+          : const SizedBox.shrink(),
     );
   }
 }
