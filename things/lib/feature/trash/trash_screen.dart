@@ -1,10 +1,10 @@
 import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
+import "package:things/feature/thing/thing_trash_preview.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/group/groups_selected_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/thing/thing_preview.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
 
@@ -60,7 +60,7 @@ class _TrashScreenState extends State<TrashScreen> {
 
                 return Column(
                   children: [
-                    if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingPreview(thing: thing)).toList(),
+                    if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingTrashPreview(thing: thing)).toList(),
                   ],
                 );
               },
