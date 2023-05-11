@@ -25,7 +25,6 @@ class LoggedUserProvider extends ChangeNotifier {
     return _user!; // Should never be asked if null
   }
 
-  // TODO: Remove the check of userIsLogged in most places thanks to the AuthGuard
   bool get userIsLogged => _user != null;
 
   Stream<UserFS?> _userStream = const Stream.empty();
