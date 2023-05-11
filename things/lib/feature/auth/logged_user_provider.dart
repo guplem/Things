@@ -42,9 +42,7 @@ class LoggedUserProvider extends ChangeNotifier {
 
   void setAndNotifyIfUpdated(UserFS? user) {
     if (_user != user) {
-      if (_user?.id != FirebaseAuth.instance.currentUser?.uid) {
-        Debug.logError("Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${_user?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
-      }
+      Debug.logWarning(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${_user?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
       Debug.logUpdate("User has been updated. Notifying listeners.");
       _setupGroupsStream(user);
