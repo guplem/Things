@@ -8,7 +8,6 @@ import "package:things/feature/priority/priority_editor.dart";
 import "package:things/feature/thing/status_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
-import "package:things/feature/thing/things_selector.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
@@ -93,21 +92,36 @@ class _RejectionScreenState extends State<RejectionScreen> {
       scaffold: ScaffoldCustom(
         pageTitle: localizedText(context).reject,
         appBar: AppBar(title: Text(localizedText(context).reject)),
-        floatingActionButton: FloatingButtonVisibility(
-          visible: allowSave,
-          child: FloatingActionButton.extended(
-            enableFeedback: !saving,
-            onPressed: saving ? null : () => _save(),
-            tooltip: localizedText(context).reject + localizedText(context).thing(1),
-            label: Row(
-              children: [
-                (saving || !allowSave) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.save_rounded),
-                if (saving) const Gap.horizontal(),
-                Text("  ${localizedText(context).save} ")
-              ], // Spaces for proper positioning of icon-text inside the button
-            ),
-          ),
-        ),
+        floatingActionButton: hasModifications
+            ? FloatingActionButton.extended(
+                enableFeedback: !saving,
+                onPressed: saving
+                    ? null
+                    : () {
+                        _save();
+                        _rejectThing(context: context, thingReference: ThingReference(groupId: widget.groupId, thingId: widget.thingId));
+                      },
+                tooltip: "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).getANewActiveThing}",
+                label: Row(
+                  children: [
+                    (saving || !allowSave) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.published_with_changes_rounded),
+                    if (saving) const Gap.horizontal(),
+                    Text("  ${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject}   ")
+                  ], // Spaces for proper positioning of icon-text inside the button
+                ),
+              )
+            : FloatingActionButton.extended(
+                enableFeedback: !saving,
+                onPressed: saving ? null : () => _rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId)),
+                tooltip: localizedText(context).getANewActiveThing,
+                label: Row(
+                  children: [
+                    (saving) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.autorenew_rounded),
+                    if (saving) const Gap.horizontal(),
+                    Text("  ${localizedText(context).reject} ")
+                  ], // Spaces for proper positioning of icon-text inside the button
+                ),
+              ),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           child: savedThing?.deletionDate != null
@@ -262,10 +276,22 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     Align(
                       alignment: Alignment.center,
                       //padding: CustomTheme.spaceHorizontal,
-                      child: TextButton(
-                        onPressed: savedThing == null ? null : () => rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId)),
-                        child: Text(localizedText(context).other),
-                      ),
+                      child: hasModifications
+                          ? FilledButton.tonalIcon(
+                              onPressed: (savedThing == null || saving || !allowSave)
+                                  ? null
+                                  : () {
+                                      _save();
+                                      _rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId));
+                                    },
+                              icon: const Icon(Icons.published_with_changes_rounded),
+                              label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
+                            )
+                          : FilledButton.tonalIcon(
+                              onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId)),
+                              icon: const Icon(Icons.autorenew_rounded),
+                              label: Text(localizedText(context).reject),
+                            ),
                     ),
                     const SizedBox(
                       height: ThemeCustom.spaceVertical,
@@ -429,13 +455,40 @@ class _RejectionScreenState extends State<RejectionScreen> {
     context.router.popUntilPoppedRouteWithName(RejectionRoute.name);
   }
 
-  void rejectThing({required BuildContext context, required ThingReference thingReference}) {
-    ThingFS.reject(thingReference: ThingReference(groupId: thingReference.groupId, thingId: thingReference.thingId));
-    if (LoggedUserProvider.instance.user.activeThing == thingReference.thingId) {
-      UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
-    }
+  void _rejectThing({required BuildContext context, required ThingReference thingReference, lackOfModificationsWarning = true}) {
+    bool wasModified = hasModifications;
 
-    context.router.pop(); // Pop the page
+    // Add next frame callback
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!wasModified && lackOfModificationsWarning) {
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(localizedText(context).reject),
+            content: Text(localizedText(context).rejectWarningWithoutUpdate),
+            actions: [
+              FilledButton(
+                onPressed: () => context.router.pop(),
+                child: Text(localizedText(context).cancel),
+              ),
+              TextButton(
+                onPressed: () {
+                  // context.router.pop();
+                  _rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId), lackOfModificationsWarning: false);
+                },
+                child: Text(localizedText(context).reject),
+              ),
+            ],
+          ),
+        );
+      } else {
+        ThingFS.reject(thingReference: thingReference);
+        if (LoggedUserProvider.instance.user.activeThing == thingReference.thingId) {
+          UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
+        }
+        context.router.popUntilPoppedRouteWithName(RejectionRoute.name);
+      }
+    });
   }
 }
 

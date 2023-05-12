@@ -120,5 +120,7 @@
   "thingTimeRejectionSelected": "How much time do you have?",
   "propertiesOfSomethingSomething": "{name} properties",
   "thingPriorityRejectionTitle": "Not a priority",
-  "thingPriorityRejectionExplanation": "Set the priority level for this Thing"
+  "thingPriorityRejectionExplanation": "Set the priority level for this Thing",
+  "getANewActiveThing": "Get a new active Thing",
+  "rejectWarningWithoutUpdate": "If there are no modifications to this Thing, you should be able to complete it.\nIf you are sure you want to reject it, click on the button below."
 }
