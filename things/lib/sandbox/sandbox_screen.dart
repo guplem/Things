@@ -1,5 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/RFPS.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -56,20 +58,21 @@ class _SandboxScreenState extends State<SandboxScreen> {
         ],
       ),
       body: Column(
-        children: const [
-          Card(
+        children: [
+          const Gap.verticalNewSection(),
+          const Card(
             child: Text("DEFAULT"),
           ),
-          CustomCard(
+          const CustomCard(
             child: Text("CUSTOM"),
           ),
-          AreaCard(
+          const AreaCard(
             child: Text("AREA"),
           ),
-          ElevatedCard(
+          const ElevatedCard(
             child: Text("ELEVATED"),
           ),
-          FilledCard(
+          const FilledCard(
             child: Text("FILLED"),
           ),
         ],

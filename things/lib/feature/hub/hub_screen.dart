@@ -40,6 +40,43 @@ class HubScreen extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              const Text("TESTS: "),
+              ElevatedButton(
+                  onPressed: () => showDialog(
+                      context: context,
+                      builder: (context) {
+                        return AlertDialog(
+                          title: Text("All Things (${LoggedUserProvider.instance.things.length})"),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: LoggedUserProvider.instance.things.map((e) => Text(e.name ?? e.description ?? "NO NAME")).toList(),
+                          ),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                          ],
+                        );
+                      }),
+                  child: const Text("See all things")),
+              ElevatedButton(
+                  onPressed: () => showDialog(
+                      context: context,
+                      builder: (context) {
+                        return AlertDialog(
+                          title: Text("All groups (${LoggedUserProvider.instance.groups.length})"),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: LoggedUserProvider.instance.groups.map((e) => Text(e.name ?? e.description ?? "NO NAME")).toList(),
+                          ),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                          ],
+                        );
+                      }),
+                  child: const Text("See all groups")),
+            ],
+          ),
           const ThingActivePreview(),
           const Gap.vertical(),
           TitleSection(localizedText(context).group(2)),

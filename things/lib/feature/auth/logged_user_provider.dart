@@ -1,7 +1,9 @@
 import "dart:async";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
+import "package:things/RFPS.dart";
 import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/dynamic_theme.dart";
@@ -27,27 +29,15 @@ class LoggedUserProvider extends ChangeNotifier {
 
   bool get userIsLogged => _user != null;
 
-  Stream<UserFS?> _userStream = const Stream.empty();
-
-  Stream<UserFS?> get userStream => _userStream;
-  StreamSubscription<UserFS?>? _userStreamSubscription;
-
-  Stream<List<GroupFS>> _groupsStream = const Stream.empty();
-
-  Stream<List<GroupFS>> get groupsStream => _groupsStream;
-  StreamSubscription<List<GroupFS>>? _groupsStreamSubscription;
-
-  List<GroupFS> get groups => [..._groups];
-  List<GroupFS> _groups = [];
-
   void setAndNotifyIfUpdated(UserFS? user) {
     if (_user != user) {
       Debug.logWarning(user?.id != FirebaseAuth.instance.currentUser?.uid,
           "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${_user?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
       if (user?.id != _user?.id) {
+        Debug.logUpdate("User streams have been updated");
+        _setupUserStream(user);
         _setupGroupsStream(user);
-        _setupUserStream(user == null);
       }
 
       _user = user;
@@ -56,12 +46,28 @@ class LoggedUserProvider extends ChangeNotifier {
     }
   }
 
-  void _setupUserStream(bool isNull) {
+  static bool hasAccessToGroup(String groupId) {
+    Debug.logWarning(instance._user == null, "The user is null in LoggedUserProvider. Denied access to group '$groupId'.");
+    Debug.logWarning(instance.groups.isEmpty, "Groups stream is empty");
+    return instance.groups.map((group) => group.id).contains(groupId);
+  }
+
+// ----------------------------------- //
+// ------------- STREAMS ------------- //
+// ----------------------------------- //
+
+//#region User Stream
+
+  Stream<UserFS?> get userStream => _userStream;
+  Stream<UserFS?> _userStream = const Stream.empty();
+  StreamSubscription<UserFS?>? _userStreamSubscription;
+
+  void _setupUserStream(UserFS? user) {
     // Cancel previous stream subscription
     instance._userStreamSubscription?.cancel();
 
     // Disable stream if user is null
-    if (isNull) {
+    if (user == null) {
       instance._userStream = Stream.value(null);
       return;
     }
@@ -87,27 +93,76 @@ class LoggedUserProvider extends ChangeNotifier {
     });
   }
 
-  static void _setupGroupsStream(UserFS? user) {
+//#endregion
+
+//#region Groups Stream
+
+  List<GroupFS> get groups => [..._groups];
+  List<GroupFS> _groups = [];
+
+  Stream<List<GroupFS>> get groupsStream => _groupsStream;
+  Stream<List<GroupFS>> _groupsStream = const Stream.empty();
+  StreamSubscription<List<GroupFS>>? _groupsStreamSubscription;
+
+  void _setupGroupsStream(UserFS? user) {
     // Cancel previous stream subscription
-    instance._groupsStreamSubscription?.cancel();
-    // instance._groups = [];
+    _groupsStreamSubscription?.cancel();
 
     // Disable stream if user is null
     if (user == null) {
-      instance._groupsStream = Stream.value([]);
+      _groupsStream = Stream.value([]);
       return;
     }
 
     // Setup new stream and subscription if user is not null
-    instance._groupsStream = GroupFS.groupsOfUserStream(userId: user.id);
-    instance._groupsStreamSubscription = instance._groupsStream.listen((data) {
-      instance._groups = data;
+    _groupsStream = GroupFS.groupsOfUserStream(userId: user.id);
+    Debug.logDev("Setup Groups stream");
+    _groupsStreamSubscription = _groupsStream.listen((data) {
+      Debug.logDev("Received update in Groups stream");
+      if (data.length != _groups.length || data.any((element) => !_groups.contains(element))) {
+        Debug.logDev("Setup Things stream");
+        _setupThingsStream(data);
+      }
+      _groups = data;
     });
   }
 
-  static bool hasAccessToGroup(String groupId) {
-    Debug.logWarning(instance._user == null, "The user is null in LoggedUserProvider. Denied access to group '$groupId'.");
-    Debug.logWarning(instance.groups.isEmpty, "Groups stream is empty");
-    return instance.groups.map((group) => group.id).contains(groupId);
+//#endregion
+
+//#region Things Stream
+
+  Stream<List<ThingFS>> get thingsStream => _thingsStream;
+  Stream<List<ThingFS>> _thingsStream = const Stream.empty();
+  StreamSubscription<List<ThingFS>>? _thingsStreamSubscription;
+
+  List<ThingFS> get things => [..._things];
+  List<ThingFS> _things = [];
+
+  void _setupThingsStream(List<GroupFS>? groups) {
+    // Cancel previous stream subscription
+    _thingsStreamSubscription?.cancel();
+
+    // Disable stream if user is null
+    if (groups == null || groups.isEmpty) {
+      _thingsStream = Stream.value([]);
+      return;
+    }
+
+    // Setup new stream and subscription if user is not null
+    _thingsStream = ThingFS.thingsOfGroupsStream(groups);
+    _thingsStreamSubscription = _thingsStream.listen((List<ThingFS> data) {
+      // int totalLength = 0;
+      // for (var element in data) {
+      //   totalLength += element.length;
+      // }
+      Debug.logDev("Received update in Things stream. Length: ${data.length}");
+      // List<ThingFS> things = [];
+      // for (var element in data) {
+      //   things.addAll(element);
+      // }
+      _things = data;
+    });
   }
+
+//#endregion
 }

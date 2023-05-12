@@ -1,4 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:rxdart/rxdart.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
@@ -211,6 +212,15 @@ class ThingFS with _$ThingFS {
       things.addAll(await _thingsInGroupQuery(groupId: group.id!).future());
     }
     return things;
+  }
+
+  static Stream<List<ThingFS>> thingsOfGroupsStream(List<GroupFS>? groups) {
+    if (groups == null || groups.isEmpty) return Stream.value([]);
+
+    return CombineLatestStream(
+      List.generate(groups.length, (index) => thingsInGroupStream(groupId: groups.elementAt(index).id!)),
+      (List<List<ThingFS>> allGroups) => allGroups.expand((groupThings) => groupThings).toList(),
+    );
   }
 
 //#endregion

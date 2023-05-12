@@ -33,30 +33,31 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.2
+  cupertino_icons: ^1.0.2 # To use Cupertino icons (not really in use, but can be handy)
   firebase_core: ^2.10.0
   firebase_auth: ^4.1.0
   flutterfire_ui: '>=0.4.3+4 <2.0.0' # Allows the given version or any greater one (until 2.0.0)
   google_sign_in: ^5.4.1
   cloud_firestore: ^4.5.3
-  freezed: ^2.1.0+1
-  freezed_annotation: any
-  json_annotation: ^4.7.0
-  url_launcher: ^6.1.6
-  provider: ^6.0.3
-  image_stack: ^2.1.1
-  async: ^2.10.0
+  freezed: ^2.1.0+1 # To generate models easily and effectively for Firestore objects (documents)
+  freezed_annotation: any # To generate models easily and effectively for Firestore objects (documents)
+  json_annotation: ^4.7.0 # To generate models easily and effectively for Firestore objects (documents)
+  url_launcher: ^6.1.6 # To launch URLs in browsers
+  provider: ^6.0.3 # To manage state
+  image_stack: ^2.1.1 # To show a stack of images like for users of the group
+  async: ^2.10.0 # To work with asynchronous computations
   http: ^0.13.5
   universal_io: ^2.0.4
-  internet_connection_checker_plus: ^1.0.1
-  visibility_detector: ^0.4.0
-  animate_do: ^3.0.2
-  shimmer: ^2.0.0
-  intl: any
-  flutter_localizations:
-    sdk: flutter
-  auto_route: ^6.4.0
-  uuid: ^3.0.7
+  internet_connection_checker_plus: ^1.0.1 # To check if the user has internet connection
+  visibility_detector: ^0.4.0 # To detect if a widget is visible on the screen
+  animate_do: ^3.0.2 # To animate widgets
+  shimmer: ^2.0.0 # To show a shimmer effect when loading
+  intl: any # To have app localizations
+  flutter_localizations: # To have app localizations
+    sdk: flutter # To have app localizations
+  auto_route: ^6.4.0 # To navigate
+  uuid: ^3.0.7 # To generate unique IDs (like for Creation IDs)
+  rxdart: ^0.27.7 # To be able to merge Streams
 
 dev_dependencies:
   flutter_test:
