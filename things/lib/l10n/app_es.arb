@@ -110,5 +110,12 @@
   "searchSomething": "Busca {name}",
   "search": "Buscar",
   "getANewActiveThing": "Obtén una nueva Cosa activa",
-  "rejectWarningWithoutUpdate": "Si no hay modificaciones para hacer a esta Cosa, deberías poder completarla.\nSi está seguro de que desea rechazarla, haga clic en el botón de abajo."
+  "rejectWarningWithoutUpdate": "Si no hay modificaciones para hacer a esta Cosa, deberías poder completarla.\nSi está seguro de que desea rechazarla, haga clic en el botón de abajo.",
+  "stats": "Estadísticas",
+  "urgent": "Urgente",
+  "mandatory": "Obligatorio",
+  "optional": "Opcional",
+  "lessThan": "< {quantity}",
+  "moreThan": "> {quantity}",
+  "between": "{min} - {max}"
 }
