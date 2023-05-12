@@ -30,8 +30,8 @@ mixin _$ThingFS {
   DateTime? get deletionDate => throw _privateConstructorUsedError;
   double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
-  Duration get durationMin => throw _privateConstructorUsedError;
-  Duration get durationMax => throw _privateConstructorUsedError;
+  Duration? get durationMin => throw _privateConstructorUsedError;
+  Duration? get durationMax => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -53,8 +53,8 @@ abstract class $ThingFSCopyWith<$Res> {
       DateTime? deletionDate,
       double priority,
       DateTime? lastRejection,
-      Duration durationMin,
-      Duration durationMax});
+      Duration? durationMin,
+      Duration? durationMax});
 }
 
 /// @nodoc
@@ -79,8 +79,8 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? deletionDate = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
-    Object? durationMin = null,
-    Object? durationMax = null,
+    Object? durationMin = freezed,
+    Object? durationMax = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -119,14 +119,14 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
           ? _value.lastRejection
           : lastRejection // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      durationMin: null == durationMin
+      durationMin: freezed == durationMin
           ? _value.durationMin
           : durationMin // ignore: cast_nullable_to_non_nullable
-              as Duration,
-      durationMax: null == durationMax
+              as Duration?,
+      durationMax: freezed == durationMax
           ? _value.durationMax
           : durationMax // ignore: cast_nullable_to_non_nullable
-              as Duration,
+              as Duration?,
     ) as $Val);
   }
 }
@@ -148,8 +148,8 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       DateTime? deletionDate,
       double priority,
       DateTime? lastRejection,
-      Duration durationMin,
-      Duration durationMax});
+      Duration? durationMin,
+      Duration? durationMax});
 }
 
 /// @nodoc
@@ -171,8 +171,8 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? deletionDate = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
-    Object? durationMin = null,
-    Object? durationMax = null,
+    Object? durationMin = freezed,
+    Object? durationMax = freezed,
   }) {
     return _then(_$_ThingFS(
       id: freezed == id
@@ -211,14 +211,14 @@ class __$$_ThingFSCopyWithImpl<$Res>
           ? _value.lastRejection
           : lastRejection // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      durationMin: null == durationMin
+      durationMin: freezed == durationMin
           ? _value.durationMin
           : durationMin // ignore: cast_nullable_to_non_nullable
-              as Duration,
-      durationMax: null == durationMax
+              as Duration?,
+      durationMax: freezed == durationMax
           ? _value.durationMax
           : durationMax // ignore: cast_nullable_to_non_nullable
-              as Duration,
+              as Duration?,
     ));
   }
 }
@@ -265,10 +265,10 @@ class _$_ThingFS implements _ThingFS {
   final DateTime? lastRejection;
   @override
   @JsonKey()
-  final Duration durationMin;
+  final Duration? durationMin;
   @override
   @JsonKey()
-  final Duration durationMax;
+  final Duration? durationMax;
 
   @override
   String toString() {
@@ -342,8 +342,8 @@ abstract class _ThingFS implements ThingFS {
       final DateTime? deletionDate,
       final double priority,
       final DateTime? lastRejection,
-      final Duration durationMin,
-      final Duration durationMax}) = _$_ThingFS;
+      final Duration? durationMin,
+      final Duration? durationMax}) = _$_ThingFS;
 
   factory _ThingFS.fromJson(Map<String, dynamic> json) = _$_ThingFS.fromJson;
 
@@ -366,9 +366,9 @@ abstract class _ThingFS implements ThingFS {
   @override
   DateTime? get lastRejection;
   @override
-  Duration get durationMin;
+  Duration? get durationMin;
   @override
-  Duration get durationMax;
+  Duration? get durationMax;
   @override
   @JsonKey(ignore: true)
   _$$_ThingFSCopyWith<_$_ThingFS> get copyWith =>

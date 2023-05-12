@@ -53,6 +53,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
   void initState() {
     super.initState();
 
+    userSessionDuration = LoggedUserProvider.instance.user.sessionDuration;
+
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
@@ -72,12 +74,11 @@ class _RejectionScreenState extends State<RejectionScreen> {
       FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
         resourceOriginal: widget.requiredDependencies?.toList(),
         loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id),
-        onceLoaded: (dependenciesLoaded) =>
-            setState(() {
-              requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: savedThing!.id);
-              savedRequiredDependencies = requiredDependencies?.toSet() ?? {};
-              Debug.logSuccessDownload("Loaded requirements (dependencies) of thing: ${savedRequiredDependencies?.length ?? -1} ");
-            }),
+        onceLoaded: (dependenciesLoaded) => setState(() {
+          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: savedThing!.id);
+          savedRequiredDependencies = requiredDependencies?.toSet() ?? {};
+          Debug.logSuccessDownload("Loaded requirements (dependencies) of thing: ${savedRequiredDependencies?.length ?? -1} ");
+        }),
       );
     });
   }
@@ -111,132 +112,166 @@ class _RejectionScreenState extends State<RejectionScreen> {
           physics: const BouncingScrollPhysics(),
           child: savedThing?.deletionDate != null
               ? Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
-              const Gap.verticalNewSection(),
-              FilledButton.tonalIcon(
-                icon: const Icon(Icons.navigate_next_rounded),
-                label: Text(localizedText(context).restore),
-                onPressed: () => context.router.replace(TrashRoute()),
-              )
-            ],
-          )
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
+                    const Gap.verticalNewSection(),
+                    FilledButton.tonalIcon(
+                      icon: const Icon(Icons.navigate_next_rounded),
+                      label: Text(localizedText(context).restore),
+                      onPressed: () => context.router.replace(TrashRoute()),
+                    )
+                  ],
+                )
               : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Gap.vertical(),
-              TitleSection(localizedText(context).dependency(1), padded: true),
-              Column(children: [
-                const Gap.horizontal(),
-                DataWidget.inRejection(
-                  context,
-                  editor: DependenciesEditor(
-                    manages: DependencyManagement.required,
-                    thingId: savedThing?.id,
-                    groupId: savedThing?.groupId,
-                    initialValue: requiredDependencies,
-                    onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
-                  ),
-                  image: Image.asset("assets/images/list.png"),
-                  title: localizedText(context).thingDependencyRejectionTitle,
-                  explanation: localizedText(context).thingDependencyRejectionExplanation,
-                ),
-                const Gap.horizontal(),
-              ]),
-              TitleSection(localizedText(context).time, padded: true),
-              Column(children: [
-                const Gap.horizontal(),
-                DataWidget.inRejection(
-                  context,
-                  editor: DurationEditor(
-                    initialValue: userSessionDuration,
-                    emptySelectionAllowed: true,
-                    onUpdate: (Duration? newMin, Duration? newMax) {
-                      {
-                        int thingDuration = 0;
-                        if (newMin != null && newMax != null) {
-                          for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
-                            if (newMax.inMinutes >= DurationEditor.maxDurations[i]) {
-                              thingDuration = i;
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Gap.vertical(),
+                    TitleSection(localizedText(context).dependency(1), padded: true),
+                    Column(children: [
+                      const Gap.horizontal(),
+
+//// THING REQUIREMENTS ////
+
+                      DataWidget.inRejection(
+                        context,
+                        editor: DependenciesEditor(
+                          manages: DependencyManagement.required,
+                          thingId: savedThing?.id,
+                          groupId: savedThing?.groupId,
+                          initialValue: requiredDependencies,
+                          onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+                        ),
+                        image: Image.asset("assets/images/list.png"),
+                        title: localizedText(context).thingDependencyRejectionTitle,
+                        explanation: localizedText(context).thingDependencyRejectionExplanation,
+                      ),
+
+//// --- end --- ////
+
+                      const Gap.horizontal(),
+                    ]),
+                    TitleSection(localizedText(context).time, padded: true),
+                    Column(children: [
+                      const Gap.horizontal(),
+
+//// SESSION DURATION ////
+
+                      DataWidget.inRejection(
+                        context,
+                        editor: DurationEditor(
+                          initialValue: userSessionDuration,
+                          emptySelectionAllowed: userSessionDuration == null,
+                          onUpdate: (Duration? newMin, Duration? newMax) {
+                            if (newMin != null || newMax != null) {
+                              int thingDuration = 0;
+                              if (newMax == null) {
+                                thingDuration = DurationEditor.maxDurations.length - 1;
+                              } else {
+                                for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
+                                  if (newMax.inMinutes >= (DurationEditor.maxDurations[i] ?? double.infinity)) {
+                                    thingDuration = i;
+                                  } else {
+                                    break;
+                                  }
+                                }
+                                thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
+                              }
+
+                              setState(() {
+                                // Arbitrary. In case the user selects that has > 1:30h, how much time should it really have? --> Maybe should be a configuration in settings
+                                userSessionDuration = newMax ?? const Duration(hours: 4);
+                                durationMin = Duration(minutes: DurationEditor.minDurations[thingDuration]);
+                                int? thingMinMax = DurationEditor.maxDurations[thingDuration];
+                                durationMax = thingMinMax == null ? null : Duration(minutes: thingMinMax);
+                                Debug.logDev("userSessionDuration: $userSessionDuration, durationMin: $durationMin, durationMax: $durationMax");
+                              });
+                              // await context.router.pop(); // Pop the dialog
+                              // rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
                             } else {
-                              break;
+                              setState(() {
+                                userSessionDuration = LoggedUserProvider.instance.user.sessionDuration;
+                                durationMin = savedThing?.durationMin;
+                                durationMax = savedThing?.durationMax;
+                              });
                             }
-                          }
-                        }
-                        thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
-                        setState(() {
-                          userSessionDuration = newMax;
-                          durationMin = newMin == null ? savedThing!.durationMin : Duration(minutes: DurationEditor.minDurations[thingDuration]);
-                          durationMax = newMax == null ? savedThing!.durationMax : Duration(minutes: DurationEditor.maxDurations[thingDuration]);
-                        });
-                        // await context.router.pop(); // Pop the dialog
-                        // rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-                      }
-                    },
-                  ),
-                  // onButtonPressed: thing == null ? null : () => updateThing(Reason.lackOfTime, thing!),
-                  title: localizedText(context).thingTimeRejectionTitle,
-                  explanation: localizedText(context).thingTimeRejectionExplanation,
-                  image: Image.asset("assets/images/hourglass.png"),
-                  selectedText: localizedText(context).thingTimeRejectionSelected,
+                          },
+                        ),
+                        // onButtonPressed: thing == null ? null : () => updateThing(Reason.lackOfTime, thing!),
+                        title: localizedText(context).thingTimeRejectionTitle,
+                        explanation: localizedText(context).thingTimeRejectionExplanation,
+                        image: Image.asset("assets/images/hourglass.png"),
+                        selectedText: localizedText(context).thingTimeRejectionSelected,
+                      ),
+
+//// --- end --- ////
+
+                      const Gap.horizontal(),
+                    ]),
+                    TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
+                    Column(children: [
+                      const Gap.horizontal(),
+
+//// PRIORITY ////
+
+                      DataWidget.inRejection(
+                        context,
+                        editor: PriorityEditor(
+                          initialValue: priority,
+                          onUpdate: (newValue) => setState(() => priority = newValue),
+                        ),
+                        image: Image.asset("assets/images/bring.png"),
+                        title: localizedText(context).thingPriorityRejectionTitle,
+                        explanation: localizedText(context).thingPriorityRejectionExplanation,
+                      ),
+
+//// --- end --- ////
+
+//// STATUS (complete, delete, ...) ////
+
+                      DataWidget.inRejection(
+                        context,
+                        editor: StatusEditor(
+                          initialValue: isDeleted ?? false
+                              ? ThingStatus.delete
+                              : isCompleted ?? false
+                                  ? ThingStatus.complete
+                                  : null,
+                          disableCompleteOption: savedThing?.completionDate != null,
+                          disableDeleteOption: savedThing?.deletionDate != null,
+                          allowDeselectComplete: savedThing?.completionDate == null,
+                          allowDeselectDelete: savedThing?.deletionDate == null,
+                          onUpdate: (newValue) => setState(() {
+                            isDeleted = newValue == ThingStatus.delete;
+                            isCompleted = newValue == ThingStatus.complete;
+                          }),
+                        ),
+                        image: Image.asset("assets/images/delete.png"),
+                        title: localizedText(context).thingStatusRejectionTitle,
+                        explanation: localizedText(context).thingStatusRejectionExplanation,
+                      ),
+
+//// --- end --- ////
+
+                      const Gap.horizontal(),
+                    ]),
+                    const SizedBox(
+                      height: ThemeCustom.spaceVertical,
+                    ),
+                    Align(
+                      alignment: Alignment.center,
+                      //padding: CustomTheme.spaceHorizontal,
+                      child: TextButton(
+                        onPressed: savedThing == null ? null : () => rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId)),
+                        child: Text(localizedText(context).other),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: ThemeCustom.spaceVertical,
+                    ),
+                  ],
                 ),
-                const Gap.horizontal(),
-              ]),
-              TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
-              Column(children: [
-                const Gap.horizontal(),
-                DataWidget.inRejection(
-                  context,
-                  editor: PriorityEditor(
-                    initialValue: priority,
-                    onUpdate: (newValue) => setState(() => priority = newValue),
-                  ),
-                  image: Image.asset("assets/images/bring.png"),
-                  title: localizedText(context).thingPriorityRejectionTitle,
-                  explanation: localizedText(context).thingPriorityRejectionExplanation,
-                ),
-                DataWidget.inRejection(
-                  context,
-                  editor: StatusEditor(
-                    initialValue: isDeleted ?? false
-                        ? ThingStatus.delete
-                        : isCompleted ?? false
-                        ? ThingStatus.complete
-                        : null,
-                    disableCompleteOption: savedThing?.completionDate != null,
-                    disableDeleteOption: savedThing?.deletionDate != null,
-                    allowDeselectComplete: savedThing?.completionDate == null,
-                    allowDeselectDelete: savedThing?.deletionDate == null,
-                    onUpdate: (newValue) =>
-                        setState(() {
-                          isDeleted = newValue == ThingStatus.delete;
-                          isCompleted = newValue == ThingStatus.complete;
-                        }),
-                  ),
-                  image: Image.asset("assets/images/delete.png"),
-                  title: localizedText(context).thingStatusRejectionTitle,
-                  explanation: localizedText(context).thingStatusRejectionExplanation,
-                ),
-                const Gap.horizontal(),
-              ]),
-              const SizedBox(
-                height: ThemeCustom.spaceVertical,
-              ),
-              Align(
-                alignment: Alignment.center,
-                //padding: CustomTheme.spaceHorizontal,
-                child: TextButton(
-                  onPressed: savedThing == null ? null : () => rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId)),
-                  child: Text(localizedText(context).other),
-                ),
-              ),
-              const SizedBox(
-                height: ThemeCustom.spaceVertical,
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -259,12 +294,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     ThingFS newThing = getUpdatedThing()!;
     if (newThing != savedThing) {
-      //AVOID OVERRIDING THE FULL THING: ThingFS.overrideData(thing: newThing);
-      if (durationMin != null && durationMax != null && (durationMin != savedThing!.durationMin || durationMin != savedThing!.durationMin)) {
+      //AVOID OVERRIDING the full THING with ThingFS.overrideData(thing: newThing)
+      if ((durationMin != null || durationMax != null) && (durationMin != savedThing!.durationMin || durationMax != savedThing!.durationMax)) {
         ThingFS.durationChange(
           thingReference: ThingReference(thingId: savedThing!.id!, groupId: savedThing!.groupId),
-          durationMin: durationMin!,
-          durationMax: durationMax!,
+          durationMin: durationMin,
+          durationMax: durationMax,
         );
       }
       if ((isCompleted ?? false) && savedThing!.completionDate == null) ThingFS.completed(thing: savedThing!, forceCompletedStateTo: true);
@@ -295,8 +330,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     ThingFS newThing = savedThing!.copyWith(
       priority: priority!,
-      durationMin: durationMin!,
-      durationMax: durationMax!,
+      durationMin: durationMin,
+      durationMax: durationMax,
     );
 
     // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.
@@ -321,60 +356,70 @@ class _RejectionScreenState extends State<RejectionScreen> {
     ThingFS? newThing = getUpdatedThing();
     if (newThing == null) return false;
 
+    if (savedRequiredDependencies == null) return false;
     List<DependencyFS> finalDependenciesBidirectional = requiredDependencies ?? [];
-
-    bool dependenciesHaveBeenModified = (savedRequiredDependencies == null) ||
-        (finalDependenciesBidirectional.length != savedRequiredDependencies?.length) ||
+    bool dependenciesHaveBeenModified = (finalDependenciesBidirectional.length != savedRequiredDependencies!.length) ||
         (finalDependenciesBidirectional.any((dep) => !savedRequiredDependencies!.contains(dep))) ||
         (savedRequiredDependencies!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
 
     UserFS user = LoggedUserProvider.instance.user;
-    bool userSessionDurationUpdated = userSessionDuration != user.sessionDuration && (user.sessionStart
-        ?.difference(timeOfLoadingScreen)
-        .inSeconds ?? -1) < 0;
-    return savedThing != newThing || dependenciesHaveBeenModified || userSessionDurationUpdated;
+    bool userSessionDurationUpdated = userSessionDuration != user.sessionDuration && (user.sessionStart?.difference(timeOfLoadingScreen).inSeconds ?? -1) < 0;
+
+    if (userSessionDurationUpdated) {
+      Debug.logDev(
+          "userSessionDurationUpdated: $userSessionDurationUpdated. sessionDuration: ${user.sessionDuration} vs $userSessionDuration, Session has not been updated after loading screen (rarely should be false): ${(user.sessionStart?.difference(timeOfLoadingScreen).inSeconds ?? -1) < 0}");
+    }
+    if (dependenciesHaveBeenModified) {
+      Debug.logDev(
+          "dependenciesHaveBeenModified: $dependenciesHaveBeenModified.\n\nfinalDependenciesBidirectional:\n$finalDependenciesBidirectional\n\nvs\n\nsavedRequiredDependencies:\n$savedRequiredDependencies");
+    }
+    if (newThing != savedThing) Debug.logDev("newThing != savedThing: ${newThing != savedThing}\n\n${newThing.toJson().toString()}\n\n${savedThing?.toJson().toString()}");
+
+    bool hasBeenModified = savedThing != newThing || dependenciesHaveBeenModified || userSessionDurationUpdated;
+
+    if (!hasBeenModified) Debug.logDev("Rejection screen has NO modifications");
+
+    return hasBeenModified;
   }
 
   void _deleteWarning() {
     showDialog(
       context: context,
-      builder: (context) =>
-          AlertDialog(
-            title: Text(localizedText(context).warning),
-            content: Text(localizedText(context).deleteWarning(savedThing?.name ?? savedThing?.description ?? localizedText(context).thing(1))),
-            actions: [
-              TextButton(
-                onPressed: () => context.router.pop(),
-                child: Text(localizedText(context).cancel),
-              ),
-              FilledButton(
-                onPressed: () {
-                  if ((savedRequiredDependencies ?? {}).isNotEmpty || (requiredDependencies ?? []).isNotEmpty) {
-                    showDialog(
-                        context: context,
-                        builder: (context) =>
-                            AlertDialog(
-                              title: Text(localizedText(context).warning),
-                              content: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
-                              actions: [
-                                FilledButton(
-                                  onPressed: () => context.router.pop(),
-                                  child: Text(localizedText(context).cancel),
-                                ),
-                                TextButton(
-                                  onPressed: () => _delete(),
-                                  child: Text(localizedText(context).understood),
-                                ),
-                              ],
-                            ));
-                  } else {
-                    _delete();
-                  }
-                },
-                child: Text(localizedText(context).delete),
-              ),
-            ],
+      builder: (context) => AlertDialog(
+        title: Text(localizedText(context).warning),
+        content: Text(localizedText(context).deleteWarning(savedThing?.name ?? savedThing?.description ?? localizedText(context).thing(1))),
+        actions: [
+          TextButton(
+            onPressed: () => context.router.pop(),
+            child: Text(localizedText(context).cancel),
           ),
+          FilledButton(
+            onPressed: () {
+              if ((savedRequiredDependencies ?? {}).isNotEmpty || (requiredDependencies ?? []).isNotEmpty) {
+                showDialog(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                          title: Text(localizedText(context).warning),
+                          content: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
+                          actions: [
+                            FilledButton(
+                              onPressed: () => context.router.pop(),
+                              child: Text(localizedText(context).cancel),
+                            ),
+                            TextButton(
+                              onPressed: () => _delete(),
+                              child: Text(localizedText(context).understood),
+                            ),
+                          ],
+                        ));
+              } else {
+                _delete();
+              }
+            },
+            child: Text(localizedText(context).delete),
+          ),
+        ],
+      ),
     );
   }
 
@@ -392,7 +437,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     context.router.pop(); // Pop the page
   }
-
 }
 
 //=========// OLD //=========// Kept for reference
