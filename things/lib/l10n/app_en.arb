@@ -122,5 +122,12 @@
   "thingPriorityRejectionTitle": "Not a priority",
   "thingPriorityRejectionExplanation": "Set the priority level for this Thing",
   "getANewActiveThing": "Get a new active Thing",
-  "rejectWarningWithoutUpdate": "If there are no modifications to this Thing, you should be able to complete it.\nIf you are sure you want to reject it, click on the button below."
+  "rejectWarningWithoutUpdate": "If there are no modifications to this Thing, you should be able to complete it.\nIf you are sure you want to reject it, click on the button below.",
+  "stats": "Stats",
+  "urgent": "Urgent",
+  "mandatory": "Mandatory",
+  "optional": "Optional",
+  "lessThan": "< {quantity}",
+  "moreThan": "> {quantity}",
+  "between": "{min} - {max}"
 }
