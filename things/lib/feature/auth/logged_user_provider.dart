@@ -42,12 +42,16 @@ class LoggedUserProvider extends ChangeNotifier {
 
   void setAndNotifyIfUpdated(UserFS? user) {
     if (_user != user) {
-      Debug.logWarning(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${_user?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
+      Debug.logWarning(user?.id != FirebaseAuth.instance.currentUser?.uid,
+          "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${_user?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
-      Debug.logUpdate("User has been updated. Notifying listeners.");
-      _setupGroupsStream(user);
-      _setupUserStream(user == null);
+      if (user?.id != _user?.id) {
+        _setupGroupsStream(user);
+        _setupUserStream(user == null);
+      }
+
       _user = user;
+      Debug.logUpdate("User has been updated. Notifying listeners.");
       notifyListeners(); // This call tells the widgets that are listening to this model to rebuild.
     }
   }
