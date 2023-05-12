@@ -41,6 +41,6 @@ Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
       'deletionDate': instance.deletionDate?.toIso8601String(),
       'priority': instance.priority,
       'lastRejection': instance.lastRejection?.toIso8601String(),
-      'durationMin': instance.durationMin.inMicroseconds,
-      'durationMax': instance.durationMax.inMicroseconds,
+      'durationMin': instance.durationMin?.inMicroseconds,
+      'durationMax': instance.durationMax?.inMicroseconds,
     };

@@ -11,10 +11,10 @@ enum DurationOption {
 }
 
 class DurationEditor extends DataWidget {
-  static int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
+  // static int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
 
   static List<int> minDurations = [0, 5, 30, 90];
-  static List<int> maxDurations = [5, 30, 90, minutesInADay];
+  static List<int?> maxDurations = [5, 30, 90, null];
   final bool emptySelectionAllowed;
 
   // initialValue is the initialValueMax, the initialValueMin is calculated automatically
@@ -43,21 +43,25 @@ class _DurationEditorState extends State<DurationEditor> {
   @override
   Widget build(BuildContext context) {
     if (validInitialValues && durationOptionSelected == null) {
-      Duration minDur = widget.initialValue! - const Duration(minutes: 1);
-      Duration maxDur = widget.initialValue!;
+      Duration? maxDur = widget.initialValue;
 
-      double avgInitialDur = (minDur.inMinutes + maxDur.inMinutes) / 2.0;
-
-      if (DurationEditor.minDurations[0] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[0]) {
-        durationOptionSelected = DurationOption.fewMinutes;
-      } else if (DurationEditor.minDurations[1] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[1]) {
-        durationOptionSelected = DurationOption.halfHour;
-      } else if (DurationEditor.minDurations[2] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[2]) {
-        durationOptionSelected = DurationOption.moreThanAnHour;
-      } else if (DurationEditor.minDurations[3] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[3]) {
+      if (maxDur == null) {
         durationOptionSelected = DurationOption.multipleHours;
-      } else {
-        Debug.logWarning(true, "Unexpected duration of thing. Average at $avgInitialDur minutes");
+      }
+
+      if (durationOptionSelected == null) {
+        double avgInitialDur = ((maxDur! - const Duration(minutes: 1)) + maxDur).inMinutes / 2.0;
+        if (DurationEditor.minDurations[0] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[0]!) {
+          durationOptionSelected = DurationOption.fewMinutes;
+        } else if (DurationEditor.minDurations[1] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[1]!) {
+          durationOptionSelected = DurationOption.halfHour;
+        } else if (DurationEditor.minDurations[2] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[2]!) {
+          durationOptionSelected = DurationOption.moreThanAnHour;
+        } else if (DurationEditor.minDurations[3] <= avgInitialDur) {
+          durationOptionSelected = DurationOption.multipleHours;
+        } else {
+          Debug.logWarning(true, "Unexpected duration of thing. Average at $avgInitialDur minutes");
+        }
       }
     }
 
@@ -93,7 +97,8 @@ class _DurationEditorState extends State<DurationEditor> {
               }
 
               Duration? minDuration = durationsOption == null ? null : Duration(minutes: DurationEditor.minDurations[durationsOption]);
-              Duration? maxDuration = durationsOption == null ? null : Duration(minutes: DurationEditor.maxDurations[durationsOption]);
+              int? minutesMax = durationsOption == null ? null : DurationEditor.maxDurations[durationsOption];
+              Duration? maxDuration = minutesMax == null ? null : Duration(minutes: minutesMax);
 
               setState(() {
                 durationOptionSelected = newSelection.isNotEmpty ? newSelection.first : null;

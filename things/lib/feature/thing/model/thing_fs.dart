@@ -34,8 +34,8 @@ class ThingFS with _$ThingFS {
     DateTime? deletionDate,
     @Default(0.5) double priority,
     DateTime? lastRejection,
-    @Default(Duration(minutes: 0)) Duration durationMin,
-    @Default(Duration(minutes: 5)) Duration durationMax,
+    @Default(Duration(minutes: 0)) Duration? durationMin,
+    @Default(Duration(minutes: 5)) Duration? durationMax,
   }) = _ThingFS;
 
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
@@ -146,15 +146,15 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
   }
 
-  static void durationChange({required ThingReference thingReference, required Duration durationMin, required Duration durationMax}) {
+  static void durationChange({required ThingReference thingReference, required Duration? durationMin, required Duration? durationMax}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, durationMin: durationMin, durationMax: durationMax).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
           "durationMin": thingJson["durationMin"],
           "durationMax": thingJson["durationMax"],
         })
-        .then((_) => Debug.logSuccessUpload("Updated thing to have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min"))
-        .catchError((error) => Debug.logError("Failed to update thing have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min: $error"));
+        .then((_) => Debug.logSuccessUpload("Updated thing to have min duration of '${durationMin?.inMinutes}'min and a max duration of '${durationMax?.inMinutes}'min"))
+        .catchError((error) => Debug.logError("Failed to update thing have min duration of '${durationMin?.inMinutes}'min and a max duration of '${durationMax?.inMinutes}'min: $error"));
   }
 
   //#endregion
