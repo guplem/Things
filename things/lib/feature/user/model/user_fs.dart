@@ -155,20 +155,20 @@ class UserFS with _$UserFS {
   //   return (await _loggedUserDocReference().future()).data();
   // }
 
-  static Future<List<UserFS>> usersFuture({required Set<String> userIDs}) async {
+  static Future<Set<UserFS>> usersFuture({required Set<String> userIDs}) async {
     //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE: getStreamThings
     Set<String> sublist = userIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? userIDs.skip(0).take(10).toSet() : userIDs;
     return await _collection.where(FieldPath.documentId, whereIn: sublist).future();
   }
 
-  static Future<List<UserFS>> usersSearchFuture(String searchText) async {
+  static Future<Set<UserFS>> usersSearchFuture(String searchText) async {
     String filteredSearchText = searchText.trim();
-    if (filteredSearchText.isNullOrEmpty) return [];
+    if (filteredSearchText.isNullOrEmpty) return {};
     // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
     return await _collection.where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();
   }
 
-  static Future<List<UserFS>> membersOfGroupFuture({required String groupId}) async {
+  static Future<Set<UserFS>> membersOfGroupFuture({required String groupId}) async {
     return await usersFuture(userIDs: (await GroupFS.groupFuture(groupId: groupId))!.members);
   }
 

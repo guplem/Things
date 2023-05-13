@@ -38,7 +38,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   //Duration? savedUserSessionDuration; // Not requried since the data is obtained from the provider
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
-  List<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
+  Set<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   double? priority;
   Duration? durationMin, durationMax, userSessionDuration;
   bool? isCompleted, isDeleted;
@@ -69,11 +69,11 @@ class _RejectionScreenState extends State<RejectionScreen> {
         });
       },
     ).then((_) {
-      FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
-        resourceOriginal: widget.requiredDependencies?.toList(),
+      FlutterShortcuts.ensureResourceLoaded<Set<DependencyFS>>(
+        resourceOriginal: widget.requiredDependencies?.toSet(),
         loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id),
         onceLoaded: (dependenciesLoaded) => setState(() {
-          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: savedThing!.id);
+          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           savedRequiredDependencies = requiredDependencies?.toSet() ?? {};
           Debug.logSuccessDownload("Loaded requirements (dependencies) of thing: ${savedRequiredDependencies?.length ?? -1} ");
         }),
@@ -330,10 +330,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
       if ((isCompleted ?? false) && savedThing!.completionDate == null) ThingFS.completed(thing: savedThing!, forceCompletedStateTo: true);
     }
 
-    List<DependencyFS> requiredDependenciesToSave = requiredDependencies ?? [];
-    List<DependencyFS> dependenciesBidirectionalInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);
-    List<DependencyFS> dependenciesRequiredInDatabase = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesBidirectionalInDatabase, thingId: widget.thingId);
-    List<DependencyFS> removedDependencies = dependenciesRequiredInDatabase.where((element) => !requiredDependenciesToSave.contains(element)).toList();
+    Set<DependencyFS> requiredDependenciesToSave = requiredDependencies ?? {};
+    Set<DependencyFS> dependenciesBidirectionalInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);
+    Set<DependencyFS> dependenciesRequiredInDatabase = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesBidirectionalInDatabase, thingId: widget.thingId);
+    Set<DependencyFS> removedDependencies = dependenciesRequiredInDatabase.where((element) => !requiredDependenciesToSave.contains(element)).toSet();
 
     if (requiredDependenciesToSave.any((dep) => !savedRequiredDependencies!.contains(dep))) {
       DependencyFS.overrideMany(dependencies: requiredDependenciesToSave);
@@ -382,7 +382,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     if (newThing == null) return false;
 
     if (savedRequiredDependencies == null) return false;
-    List<DependencyFS> finalDependenciesBidirectional = requiredDependencies ?? [];
+    Set<DependencyFS> finalDependenciesBidirectional = requiredDependencies ?? {};
     bool dependenciesHaveBeenModified = (finalDependenciesBidirectional.length != savedRequiredDependencies!.length) ||
         (finalDependenciesBidirectional.any((dep) => !savedRequiredDependencies!.contains(dep))) ||
         (savedRequiredDependencies!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
@@ -420,7 +420,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
           ),
           FilledButton(
             onPressed: () {
-              if ((savedRequiredDependencies ?? {}).isNotEmpty || (requiredDependencies ?? []).isNotEmpty) {
+              if ((savedRequiredDependencies ?? {}).isNotEmpty || (requiredDependencies ?? {}).isNotEmpty) {
                 showDialog(
                     context: context,
                     builder: (context) => AlertDialog(

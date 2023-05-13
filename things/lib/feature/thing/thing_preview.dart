@@ -51,7 +51,7 @@ class ThingPreview extends StatelessWidget {
   }
 
   Widget getTrailingIcon(BuildContext context) {
-    var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toList() : [], thingId: thing.id);
+    var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toSet() : {}, thingId: thing.id);
 
     return thing.completionDate == null
         ? IconButton(

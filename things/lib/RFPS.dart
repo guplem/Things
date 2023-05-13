@@ -6,10 +6,10 @@ import "package:things/feature/thing/model/thing_fs.dart";
 class RFPS {
 
 
-  static List<ThingFS> getSortedThings({required List<ThingFS> things}) {
+  static List<ThingFS> getSortedThings({required Set<ThingFS> things}) {
     List<DependencyFS> dependencies = []; // TODO: DependencyFS.getAllDependenciesOfUserGroups();
     List<String> dependentThings = dependencies.map((e) => e.dependent.thingId).toList(); // Things that are dependent on other things
-    List<ThingFS> filteredThings = things;
+    List<ThingFS> filteredThings = things.toList();
     filteredThings.removeWhere((thing) {
       return (thing.completionDate != null) || (dependentThings.contains(thing.id)) || (thing.deletionDate != null);
     });

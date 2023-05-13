@@ -10,7 +10,7 @@ import "package:things/flutter_essentials/library.dart";
 
 class DependenciesEditor extends DataWidget {
   const DependenciesEditor(
-      {required List<DependencyFS>? initialValue, required this.manages, required this.thingId, required this.groupId, required Function(List<DependencyFS> selected) onUpdate, Key? key})
+      {required Set<DependencyFS>? initialValue, required this.manages, required this.thingId, required this.groupId, required Function(Set<DependencyFS> selected) onUpdate, Key? key})
       : super(key: key, onUpdate: onUpdate, initialValue: initialValue);
 
   final String? thingId, groupId;

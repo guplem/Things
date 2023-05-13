@@ -14,7 +14,7 @@ class ThingsOfGroupLIst extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<ThingFS>>(
+    return StreamBuilder<Set<ThingFS>>(
       stream: ThingFS.thingsInGroupStream(groupId: groupId),
       builder: (context, thingsSnapshot) {
         if (thingsSnapshot.hasError) {
@@ -28,7 +28,7 @@ class ThingsOfGroupLIst extends StatelessWidget {
         List<ThingFS> thingsFS = [];
         if (thingsSnapshot.data?.isNotEmpty ?? false) {
           // setState(() {
-          thingsFS = thingsSnapshot.data ?? [];
+          thingsFS = thingsSnapshot.data?.toList() ?? [];
           thingsFS.removeWhere((ThingFS thing) => thing.deletionDate != null);
           thingsFS.sort((b, a) => (a.completionDate ?? DateTime.now()).compareTo(b.completionDate ?? DateTime.now()));
           // });

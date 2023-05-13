@@ -97,12 +97,12 @@ class LoggedUserProvider extends ChangeNotifier {
 
 //#region Groups Stream
 
-  List<GroupFS> get groups => [..._groups];
-  List<GroupFS> _groups = [];
+  Set<GroupFS> get groups => {..._groups};
+  Set<GroupFS> _groups = {};
 
-  Stream<List<GroupFS>> get groupsStream => _groupsStream;
-  Stream<List<GroupFS>> _groupsStream = const Stream.empty();
-  StreamSubscription<List<GroupFS>>? _groupsStreamSubscription;
+  Stream<Set<GroupFS>> get groupsStream => _groupsStream;
+  Stream<Set<GroupFS>> _groupsStream = const Stream.empty();
+  StreamSubscription<Set<GroupFS>>? _groupsStreamSubscription;
 
   void _setupGroupsStream(UserFS? user) {
     // Cancel previous stream subscription
@@ -110,7 +110,7 @@ class LoggedUserProvider extends ChangeNotifier {
 
     // Disable stream if user is null
     if (user == null) {
-      _groupsStream = Stream.value([]);
+      _groupsStream = Stream.value({});
       return;
     }
 
@@ -132,26 +132,26 @@ class LoggedUserProvider extends ChangeNotifier {
 
 //#region Things Stream
 
-  Stream<List<ThingFS>> get thingsStream => _thingsStream;
-  Stream<List<ThingFS>> _thingsStream = const Stream.empty();
-  StreamSubscription<List<ThingFS>>? _thingsStreamSubscription;
+  Stream<Set<ThingFS>> get thingsStream => _thingsStream;
+  Stream<Set<ThingFS>> _thingsStream = const Stream.empty();
+  StreamSubscription<Set<ThingFS>>? _thingsStreamSubscription;
 
-  List<ThingFS> get things => [..._things];
-  List<ThingFS> _things = [];
+  Set<ThingFS> get things => {..._things};
+  Set<ThingFS> _things = {};
 
-  void _setupThingsStream(List<GroupFS>? groups) {
+  void _setupThingsStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription
     _thingsStreamSubscription?.cancel();
 
     // Disable stream if user is null
     if (groups == null || groups.isEmpty) {
-      _thingsStream = Stream.value([]);
+      _thingsStream = Stream.value({});
       return;
     }
 
     // Setup new stream and subscription if user is not null
     _thingsStream = ThingFS.thingsOfGroupsStream(groups: groups);
-    _thingsStreamSubscription = _thingsStream.listen((List<ThingFS> data) {
+    _thingsStreamSubscription = _thingsStream.listen((Set<ThingFS> data) {
       Debug.logDev("Received update in Things stream. Length: ${data.length}");
       _things = data;
     });
@@ -169,7 +169,7 @@ class LoggedUserProvider extends ChangeNotifier {
   Set<DependencyFS> get dependencies => {..._dependencies};
   Set<DependencyFS> _dependencies = {};
 
-  void _setupDependenciesStream(List<GroupFS>? groups) {
+  void _setupDependenciesStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription
     _dependenciesStreamSubscription?.cancel();
 

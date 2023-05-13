@@ -75,8 +75,8 @@ class ThingFS with _$ThingFS {
 
     // Get the reference to the created thing
     // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    List<ThingFS> createdThingList = await _thingsInGroupQuery(groupId: thing.groupId).where("creationId", isEqualTo: creationId).limit(1).future();
-    return createdThingList.first;
+    Set<ThingFS> fetchedCreatedThings = await _thingsInGroupQuery(groupId: thing.groupId).where("creationId", isEqualTo: creationId).limit(1).future();
+    return fetchedCreatedThings.first;
   }
 
   static void overrideData({required ThingFS thing}) {
@@ -164,18 +164,18 @@ class ThingFS with _$ThingFS {
 
   static Query<ThingFS> _thingsInGroupQuery({required String groupId}) => _collection(groupId: groupId);
 
-  static Stream<List<ThingFS>> thingsInGroupStream({required String groupId}) => _thingsInGroupQuery(groupId: groupId).stream();
+  static Stream<Set<ThingFS>> thingsInGroupStream({required String groupId}) => _thingsInGroupQuery(groupId: groupId).stream();
 
-  static Future<List<ThingFS>> thingsInGroupFuture({required String groupId}) async => await _thingsInGroupQuery(groupId: groupId).future();
+  static Future<Set<ThingFS>> thingsInGroupFuture({required String groupId}) async => await _thingsInGroupQuery(groupId: groupId).future();
 
   static Stream<ThingFS?> activeThingOfUserStream({required UserFS user}) {
     if (user.activeThingGroup.isNullOrEmpty || user.activeThing.isNullOrEmpty) return Stream.value(null);
     return _collection(groupId: user.activeThingGroup!).doc(user.activeThing!).stream();
   }
 
-  static Future<List<ThingFS>> thingsSearchFuture({required String searchText, required String groupId}) async {
+  static Future<Set<ThingFS>> thingsSearchFuture({required String searchText, required String groupId}) async {
     String filteredSearchText = searchText.trim();
-    if (filteredSearchText.isNullOrEmpty) return [];
+    if (filteredSearchText.isNullOrEmpty) return {};
 
     // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
     return await _thingsInGroupQuery(groupId: groupId)
@@ -185,8 +185,8 @@ class ThingFS with _$ThingFS {
         .future();
   }
 
-  static Future<List<ThingFS>> thingsFuture({required List<ThingReference> thingReferences}) async {
-    if (thingReferences.isEmpty) return [];
+  static Future<Set<ThingFS>> thingsFuture({required Set<ThingReference> thingReferences}) async {
+    if (thingReferences.isEmpty) return {};
     String firstGroupId = thingReferences.elementAt(0).groupId;
     if (thingReferences.map((e) => e.groupId).firstWhereOrNull((value) => value != firstGroupId) != null) {
       throw UnimplementedError("The fetching of things from multiple groups is not implemented yet");
@@ -198,29 +198,18 @@ class ThingFS with _$ThingFS {
   }
 
   static Future<ThingFS?> thingFuture({required ThingReference thingReference}) async {
-    List<ThingFS> allData = await _thingsInGroupQuery(groupId: thingReference.groupId).where(FieldPath.documentId, isEqualTo: thingReference.thingId).future();
+    Set<ThingFS> allData = await _thingsInGroupQuery(groupId: thingReference.groupId).where(FieldPath.documentId, isEqualTo: thingReference.thingId).future();
     if (allData.isEmpty) return null;
     if (allData.length > 1) Debug.logError("More than one thing with the same ID retrieved from FS");
-    return allData[0];
+    return allData.first;
   }
 
-  // Shouldn't be used anymore, use [thingsOfGroupsStream] instead
-  // static Future<List<ThingFS>> thingsOfAllGroupsOfLoggedUserFuture() async {
-  //   List<GroupFS> allUserGroups = await GroupFS.groupsOfUserFuture();
-  //   List<ThingFS> things = [];
-  //   for (GroupFS group in allUserGroups) {
-  //     // Nice to have: Think of a way to avoid waiting for the first group to finish downloading its tasks to start loading the next groups tasks
-  //     things.addAll(await _thingsInGroupQuery(groupId: group.id!).future());
-  //   }
-  //   return things;
-  // }
-
-  static Stream<List<ThingFS>> thingsOfGroupsStream({required List<GroupFS>? groups}) {
-    if (groups == null || groups.isEmpty) return Stream.value([]);
+  static Stream<Set<ThingFS>> thingsOfGroupsStream({required Set<GroupFS>? groups}) {
+    if (groups == null || groups.isEmpty) return Stream.value({});
 
     return CombineLatestStream(
       List.generate(groups.length, (index) => thingsInGroupStream(groupId: groups.elementAt(index).id!)),
-      (List<List<ThingFS>> allGroups) => allGroups.expand((groupThings) => groupThings).toList(),
+      (List<Set<ThingFS>> streamResult) => streamResult.expand((thingsOfGroup) => thingsOfGroup).toSet(),
     );
   }
 
