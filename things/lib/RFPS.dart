@@ -11,8 +11,7 @@ import "package:things/flutter_essentials/library.dart";
 class RFPS {
 
 
-  static Future<List<ThingFS>> getSortedThings() async {
-    List<ThingFS> things = await ThingFS.thingsOfAllGroupsOfLoggedUserFuture(); // TODO: Cache this data (?)
+  static List<ThingFS> getSortedThings({required List<ThingFS> things}) {
     List<DependencyFS> dependencies = []; // TODO: DependencyFS.getAllDependenciesOfUserGroups();
     List<String> dependentThings = dependencies.map((e) => e.dependent.thingId).toList(); // Things that are dependent on other things
     List<ThingFS> filteredThings = things;
@@ -20,7 +19,7 @@ class RFPS {
       return (thing.completionDate != null) || (dependentThings.contains(thing.id)) || (thing.deletionDate != null);
     });
     // TODO: Use score system (each thing does have a score that is set depending on its priority, its dependencies, etc.)
-    // TODO: take into account the current session's limitations
+    // TODO: take into account the current session's limitations such as duration
     filteredThings.sort((a, b) => a.priority.compareTo(b.priority));
     return filteredThings;
   }

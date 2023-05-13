@@ -63,15 +63,18 @@ class ActiveThing extends StatelessWidget {
         Center(
             child:
                 Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).no} ${localizedText(context).active} ${localizedText(context).thing(1)}")),
-        const SizedBox(height: 8),
+        const Gap.verticalNewSection(),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.15),
-          child: FilledButton(
-            onPressed: () async {
-              ThingFS selectedThing = (await RFPS.getSortedThings()).first;
-              UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
-            },
-            child: Text(localizedText(context).getNewActiveThing),
+          padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal*5),
+          child: Tooltip(
+            message: localizedText(context).getNewActiveThingExplanation,
+            child: FilledButton(
+              onPressed: () {
+                ThingFS selectedThing = (RFPS.getSortedThings(things: LoggedUserProvider.instance.things)).first;
+                UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
+              },
+              child: Text(localizedText(context).getNewActiveThing),
+            ),
           ),
         ),
       ],

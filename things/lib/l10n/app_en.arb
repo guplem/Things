@@ -59,6 +59,7 @@
   "newSomething": "New {name}",
   "appSlogan": "What is next?",
   "getNewActiveThing": "What is next?",
+  "getNewActiveThingExplanation": "Get a new recommended Thing to do right now",
   "dependency": "{count, plural, =1{Dependency} other{Dependencies}}",
   "requirement": "{count, plural, =1{Requirement} other{Requirements}}",
   "priority": "{count, plural, =1{Priority} other{Priorities}}",
