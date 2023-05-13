@@ -1,4 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/group/group_creation.dart";
@@ -40,65 +41,75 @@ class HubScreen extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Text("TESTS: "),
-              ElevatedButton(
-                  onPressed: () => showDialog(
-                      context: context,
-                      builder: (context) {
-                        return AlertDialog(
-                          title: Text("All Things (${LoggedUserProvider.instance.things.length})"),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: LoggedUserProvider.instance.things.map((e) => Text(e.name ?? e.description ?? "NO NAME")).toList(),
-                          ),
-                          actions: [
-                            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
-                          ],
-                        );
-                      }),
-                  child: const Text("See all things")),
-              ElevatedButton(
-                  onPressed: () => showDialog(
-                      context: context,
-                      builder: (context) {
-                        return AlertDialog(
-                          title: Text("All groups (${LoggedUserProvider.instance.groups.length})"),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: LoggedUserProvider.instance.groups.map((e) => Text(e.name ?? e.description ?? "NO NAME")).toList(),
-                          ),
-                          actions: [
-                            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
-                          ],
-                        );
-                      }),
-                  child: const Text("See all groups")),
-              ElevatedButton(
-                  onPressed: () => showDialog(
-                      context: context,
-                      builder: (context) {
-                        return AlertDialog(
-                          title: Text("All dependencies (${LoggedUserProvider.instance.dependencies.length})"),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: LoggedUserProvider.instance.dependencies.map((e) => Text(e.id ?? "NO ID")).toList(),
-                          ),
-                          actions: [
-                            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
-                          ],
-                        );
-                      }),
-                  child: const Text("See all dependencies")),
-            ],
-          ),
+          debugWidget(context),
           const SmartPanel(),
           const Gap.vertical(),
           TitleSection(localizedText(context).group(2)),
           const GroupsList(),
         ],
       ),
+    );
+  }
+
+  Widget debugWidget(BuildContext context) {
+    if (!kDebugMode) return const SizedBox.shrink();
+    return Row(
+      children: [
+        ElevatedButton(
+            onPressed: () => showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    title: Text("All Things (${LoggedUserProvider.instance.things.length})"),
+                    content: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: LoggedUserProvider.instance.things.map((e) => Text(e.name ?? e.description ?? "NO NAME")).toList(),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                    ],
+                  );
+                }),
+            child: const Text("Things")),
+        ElevatedButton(
+            onPressed: () => showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    title: Text("All groups (${LoggedUserProvider.instance.groups.length})"),
+                    content: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: LoggedUserProvider.instance.groups.map((e) => Text(e.name ?? e.description ?? "NO NAME")).toList(),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                    ],
+                  );
+                }),
+            child: const Text("Groups")),
+        ElevatedButton(
+            onPressed: () => showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    title: Text("All dependencies (${LoggedUserProvider.instance.dependencies.length})"),
+                    content: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: LoggedUserProvider.instance.dependencies.map((e) => Text(e.id ?? "NO ID")).toList(),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                    ],
+                  );
+                }),
+            child: const Text("Dependencies")),
+      ],
     );
   }
 }

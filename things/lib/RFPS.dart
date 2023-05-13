@@ -6,8 +6,7 @@ import "package:things/feature/thing/model/thing_fs.dart";
 class RFPS {
 
 
-  static List<ThingFS> getSortedThings({required Set<ThingFS> things}) {
-    List<DependencyFS> dependencies = []; // TODO: DependencyFS.getAllDependenciesOfUserGroups();
+  static List<ThingFS> getSortedThings({required Set<ThingFS> things, required Set<DependencyFS> dependencies}) {
     List<String> dependentThings = dependencies.map((e) => e.dependent.thingId).toList(); // Things that are dependent on other things
     List<ThingFS> filteredThings = things.toList();
     filteredThings.removeWhere((thing) {
