@@ -204,15 +204,16 @@ class ThingFS with _$ThingFS {
     return allData[0];
   }
 
-  static Future<List<ThingFS>> thingsOfAllGroupsOfLoggedUserFuture() async {
-    List<GroupFS> allUserGroups = await GroupFS.groupsOfUserFuture();
-    List<ThingFS> things = [];
-    for (GroupFS group in allUserGroups) {
-      // TODO: Think of a way to avoid waiting for the first group to finish downloading its tasks to start loading the next groups tasks
-      things.addAll(await _thingsInGroupQuery(groupId: group.id!).future());
-    }
-    return things;
-  }
+  // Shouldn't be used anymore, use [thingsOfGroupsStream] instead
+  // static Future<List<ThingFS>> thingsOfAllGroupsOfLoggedUserFuture() async {
+  //   List<GroupFS> allUserGroups = await GroupFS.groupsOfUserFuture();
+  //   List<ThingFS> things = [];
+  //   for (GroupFS group in allUserGroups) {
+  //     // Nice to have: Think of a way to avoid waiting for the first group to finish downloading its tasks to start loading the next groups tasks
+  //     things.addAll(await _thingsInGroupQuery(groupId: group.id!).future());
+  //   }
+  //   return things;
+  // }
 
   static Stream<List<ThingFS>> thingsOfGroupsStream(List<GroupFS>? groups) {
     if (groups == null || groups.isEmpty) return Stream.value([]);

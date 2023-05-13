@@ -59,6 +59,7 @@
   "newSomething": "Nuevoa {name}",
   "appSlogan": "¿Qué toca ahora?",
   "getNewActiveThing": "¿Qué toca ahora?",
+  "getNewActiveThingExplanation": "Obtén una nueva Cosa recomendada para hacer ahora mismo",
   "dependency": "{count, plural, =1{Dependencia} other{Dependencias}}",
   "requirement": "{count, plural, =1{Requisito} other{Requisitos}}",
   "priority": "{count, plural, =1{Prioridad} other{Prioridades}}",
