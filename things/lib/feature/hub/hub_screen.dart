@@ -75,6 +75,22 @@ class HubScreen extends StatelessWidget {
                         );
                       }),
                   child: const Text("See all groups")),
+              ElevatedButton(
+                  onPressed: () => showDialog(
+                      context: context,
+                      builder: (context) {
+                        return AlertDialog(
+                          title: Text("All dependencies (${LoggedUserProvider.instance.dependencies.length})"),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: LoggedUserProvider.instance.dependencies.map((e) => Text(e.id ?? "NO ID")).toList(),
+                          ),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                          ],
+                        );
+                      }),
+                  child: const Text("See all dependencies")),
             ],
           ),
           const SmartPanel(),

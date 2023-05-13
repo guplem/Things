@@ -1,5 +1,7 @@
 import "package:async/async.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:rxdart/rxdart.dart";
+import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -152,16 +154,26 @@ class DependencyFS with _$DependencyFS {
   /// Get the DependencyFSs where things of the given group depend on other things
   static Query<DependencyFS> _dependenciesWhereGroupIsDependentQuery({required String? groupId}) => _collection.where("dependent.groupId", isEqualTo: groupId);
 
+  static Stream<List<DependencyFS>> _dependenciesWhereGroupIsDependentStream({required String? groupId}) => _dependenciesWhereGroupIsDependentQuery(groupId: groupId).stream();
+
   /// Get the DependencyFSs where things of the the given group are required by another things
   static Query<DependencyFS> _dependenciesWhereGroupIsRequiredQuery({required String? groupId}) => _collection.where("required.groupId", isEqualTo: groupId);
 
-  static Stream<List<List<DependencyFS>>> dependenciesOfGroupStream({required String? groupId}) {
-    if (groupId == null) return StreamZip([const Stream<List<DependencyFS>>.empty()]);
-    // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
-    return StreamZip<List<DependencyFS>>([
-      _dependenciesWhereGroupIsDependentQuery(groupId: groupId).stream(),
-      _dependenciesWhereGroupIsRequiredQuery(groupId: groupId).stream(),
-    ]);
+  static Stream<List<DependencyFS>> _dependenciesWhereGroupIsRequiredStream({required String? groupId}) => _dependenciesWhereGroupIsRequiredQuery(groupId: groupId).stream();
+
+  // There is no support for "or" queries, so merging two is required:
+  // https://firebase.flutter.dev/docs/firestore/usage/#:~:text=the%20previous%20section.-,Logical%20OR%20queries,-.%20In%20this%20case
+  // https://stackoverflow.com/a/58192843/7927429
+  static Stream<Set<DependencyFS>> dependenciesOfGroupStream({required String? groupId}) {
+    if (groupId.isNullOrEmpty) return Stream.value({});
+
+    return CombineLatestStream(
+      [
+        _dependenciesWhereGroupIsDependentStream(groupId: groupId),
+        _dependenciesWhereGroupIsRequiredStream(groupId: groupId),
+      ],
+      (List<List<DependencyFS>> allGroups) => allGroups.expand((groupDependencies) => groupDependencies).toSet(),
+    );
   }
 
   /// Returns the DependencyFSs that mean that another things *depend* upon the given thing to be able to be completed (in other words, the things that require the given thing)
@@ -172,6 +184,15 @@ class DependencyFS with _$DependencyFS {
   /// Returns the DependencyFSs that mean that the given thing *requires* (depends) upon to be able to be completed (in other words, the things that are required)
   static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS> dependenciesBidirectional, required String? thingId}) {
     return dependenciesBidirectional.where((dependency) => dependency.dependent.thingId == thingId).toList();
+  }
+
+  static Stream<Set<DependencyFS>> dependenciesOfGroupsStream({required List<GroupFS>? groups}) {
+    if (groups == null || groups.isEmpty) return Stream.value({});
+
+    return CombineLatestStream(
+      List.generate(groups.length, (index) => dependenciesOfGroupStream(groupId: groups.elementAt(index).id!)),
+      (List<Set<DependencyFS>> allGroups) => allGroups.expand((groupDependencies) => groupDependencies).toSet(),
+    );
   }
 }
 

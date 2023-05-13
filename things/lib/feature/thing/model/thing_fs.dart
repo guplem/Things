@@ -215,7 +215,7 @@ class ThingFS with _$ThingFS {
   //   return things;
   // }
 
-  static Stream<List<ThingFS>> thingsOfGroupsStream(List<GroupFS>? groups) {
+  static Stream<List<ThingFS>> thingsOfGroupsStream({required List<GroupFS>? groups}) {
     if (groups == null || groups.isEmpty) return Stream.value([]);
 
     return CombineLatestStream(

@@ -1,6 +1,7 @@
 import "dart:async";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
+import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
@@ -121,6 +122,7 @@ class LoggedUserProvider extends ChangeNotifier {
       if (data.length != _groups.length || data.any((element) => !_groups.contains(element))) {
         Debug.logDev("Setup Things stream");
         _setupThingsStream(data);
+        _setupDependenciesStream(data);
       }
       _groups = data;
     });
@@ -148,18 +150,40 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if user is not null
-    _thingsStream = ThingFS.thingsOfGroupsStream(groups);
+    _thingsStream = ThingFS.thingsOfGroupsStream(groups: groups);
     _thingsStreamSubscription = _thingsStream.listen((List<ThingFS> data) {
-      // int totalLength = 0;
-      // for (var element in data) {
-      //   totalLength += element.length;
-      // }
       Debug.logDev("Received update in Things stream. Length: ${data.length}");
-      // List<ThingFS> things = [];
-      // for (var element in data) {
-      //   things.addAll(element);
-      // }
       _things = data;
+    });
+  }
+
+//#endregion
+
+
+//#region Dependencies Stream
+
+  Stream<Set<DependencyFS>> get dependenciesStream => _dependenciesStream;
+  Stream<Set<DependencyFS>> _dependenciesStream = const Stream.empty();
+  StreamSubscription<Set<DependencyFS>>? _dependenciesStreamSubscription;
+
+  Set<DependencyFS> get dependencies => {..._dependencies};
+  Set<DependencyFS> _dependencies = {};
+
+  void _setupDependenciesStream(List<GroupFS>? groups) {
+    // Cancel previous stream subscription
+    _dependenciesStreamSubscription?.cancel();
+
+    // Disable stream if user is null
+    if (groups == null || groups.isEmpty) {
+      _dependenciesStream = Stream.value({});
+      return;
+    }
+
+    // Setup new stream and subscription if user is not null
+    _dependenciesStream = DependencyFS.dependenciesOfGroupsStream(groups: groups);
+    _dependenciesStreamSubscription = _dependenciesStream.listen((Set<DependencyFS> data) {
+      Debug.logDev("Received update in Dependencies stream. Length: ${data.length}");
+      _dependencies = data;
     });
   }
 
