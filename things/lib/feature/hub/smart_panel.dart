@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import 'package:things/feature/hub/active_thing.dart';
 import "package:things/feature/hub/global_stats.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -41,7 +42,7 @@ class _SmartPanelState extends State<SmartPanel> with TickerProviderStateMixin {
             onTap: (value) => setState(() => _tabController.index = value),
             tabs: <Widget>[
               Tab(
-                icon: const Icon(Icons.task_alt_rounded), // Icons.auto_awesome_rounded
+                icon: Badge(isLabelVisible: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == null, child: const Icon(Icons.task_alt_rounded)), // Icons.auto_awesome_rounded
                 text: localizedText(context).active,
                 iconMargin: const EdgeInsets.only(bottom: 0.0),
               ),

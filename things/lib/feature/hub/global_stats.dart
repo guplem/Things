@@ -54,7 +54,7 @@ class _GlobalStatsState extends State<GlobalStats> {
         Row(
           children: [
             Text("${localizedText(context).sessionRemainingTime}: "),
-            Text(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).toStringFormatted()),
+            Text(UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user).toStringFormatted()),
           ],
         )
       ]),
