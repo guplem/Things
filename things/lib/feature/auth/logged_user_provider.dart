@@ -116,11 +116,8 @@ class LoggedUserProvider extends ChangeNotifier {
 
     // Setup new stream and subscription if user is not null
     _groupsStream = GroupFS.groupsOfUserStream(userId: user.id);
-    Debug.logDev("Setup Groups stream");
     _groupsStreamSubscription = _groupsStream.listen((data) {
-      Debug.logDev("Received update in Groups stream");
       if (data.length != _groups.length || data.any((element) => !_groups.contains(element))) {
-        Debug.logDev("Setup Things stream");
         _setupThingsStream(data);
         _setupDependenciesStream(data);
       }
@@ -152,7 +149,6 @@ class LoggedUserProvider extends ChangeNotifier {
     // Setup new stream and subscription if user is not null
     _thingsStream = ThingFS.thingsOfGroupsStream(groups: groups);
     _thingsStreamSubscription = _thingsStream.listen((Set<ThingFS> data) {
-      Debug.logDev("Received update in Things stream. Length: ${data.length}");
       _things = data;
     });
   }
@@ -182,7 +178,6 @@ class LoggedUserProvider extends ChangeNotifier {
     // Setup new stream and subscription if user is not null
     _dependenciesStream = DependencyFS.dependenciesOfGroupsStream(groups: groups);
     _dependenciesStreamSubscription = _dependenciesStream.listen((Set<DependencyFS> data) {
-      Debug.logDev("Received update in Dependencies stream. Length: ${data.length}");
       _dependencies = data;
     });
   }
