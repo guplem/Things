@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:things/data_widget.dart";
+import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/dependency/dependency_preview.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";

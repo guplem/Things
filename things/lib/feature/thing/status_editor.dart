@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:things/data_widget.dart";
+import "package:things/custom_widgets/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
 
 enum ThingStatus { delete, complete }
