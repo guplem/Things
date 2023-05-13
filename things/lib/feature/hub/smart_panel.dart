@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import 'package:things/feature/hub/active_thing.dart';
+import "package:things/feature/hub/active_thing.dart";
 import "package:things/feature/hub/global_stats.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";

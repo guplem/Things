@@ -3,7 +3,6 @@ import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
 import "package:things/data_widget.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/users_selector.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
