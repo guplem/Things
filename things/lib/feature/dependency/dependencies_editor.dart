@@ -21,7 +21,7 @@ class DependenciesEditor extends DataWidget {
 }
 
 class _DependenciesAreaState extends State<DependenciesEditor> {
-  List<DependencyFS>? dependencies;
+  Set<DependencyFS>? dependencies;
 
   @override
   void initState() {
@@ -56,7 +56,7 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
                         excludeFromResults: {widget.thingId!},
                         initialValue: dependencies!.map((e) => e.required).toSet(),
                         onUpdate: (Set<ThingFS> selectedThings) {
-                          List<DependencyFS> newDependencies = selectedThings
+                          Set<DependencyFS> newDependencies = selectedThings
                               .map((ThingFS e) => DependencyFS(
                                     dependent: ThingReference(
                                       thingId: widget.manages == DependencyManagement.dependents ? e.id! : widget.thingId!,
@@ -67,7 +67,7 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
                                       groupId: widget.manages == DependencyManagement.dependents ? widget.groupId! : e.groupId,
                                     ),
                                   ))
-                              .toList();
+                              .toSet();
                           setState(() {
                             dependencies = newDependencies;
                             widget.onUpdate(newDependencies);
@@ -87,11 +87,11 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
             fullyRoundedBorder: false,
           ),
         if (dependencies != null && widget.thingId != null && widget.groupId != null)
-          ...(dependencies ?? []).map((DependencyFS dependency) {
+          ...(dependencies ?? {}).map((DependencyFS dependency) {
             return DependencyPreview(
               thingToDisplay: widget.manages == DependencyManagement.dependents ? dependency.dependent : dependency.required,
               onDelete: () {
-                dependencies = dependencies!.where((element) => element != dependency).toList();
+                dependencies = dependencies!.where((element) => element != dependency).toSet();
                 widget.onUpdate(dependencies);
               },
             );

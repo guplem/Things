@@ -34,10 +34,10 @@ class _ThingsSelectorState extends State<ThingsSelector> {
   void initState() {
     super.initState();
 
-    FlutterShortcuts.ensureResourceLoaded<List<ThingFS>>(
+    FlutterShortcuts.ensureResourceLoaded<Set<ThingFS>>(
         resourceOriginal: null,
-        loadFunction: () => ThingFS.thingsFuture(thingReferences: widget.initialValue.toList()),
-        onceLoaded: (List<ThingFS>? things) {
+        loadFunction: () => ThingFS.thingsFuture(thingReferences: widget.initialValue),
+        onceLoaded: (Set<ThingFS>? things) {
           setState(() {
             selected = things?.toSet() ?? /* Placeholder */ {};
           });
