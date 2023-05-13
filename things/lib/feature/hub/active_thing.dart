@@ -50,20 +50,6 @@ class ActiveThing extends StatelessWidget {
 
               // The user does have an active thing now
               return yesActiveThing(context, thing);
-
-              return Column(
-                children: [
-                  Center(
-                    child:
-                        Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).active} ${localizedText(context).thing(1)}: ${thing.name ?? ""}"),
-                  ),
-                  const Gap.vertical(),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [TextButton(onPressed: () => context.router.push(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)), child: Text(localizedText(context).reject))],
-                  )
-                ],
-              );
             }),
           );
         });
@@ -79,21 +65,20 @@ class ActiveThing extends StatelessWidget {
                 Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).no} ${localizedText(context).active} ${localizedText(context).thing(1)}")),
         const SizedBox(height: 8),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.1),
+          padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.15),
           child: FilledButton(
             onPressed: () async {
               ThingFS selectedThing = (await RFPS.getSortedThings()).first;
               UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
             },
-            child: Text(localizedText(context).getARandom(localizedText(context).thing(1))),
+            child: Text(localizedText(context).getNewActiveThing),
           ),
         ),
       ],
     );
   }
 
-  // TODO: REMOVE STATIC FROM METHOD
-  static Widget yesActiveThing(BuildContext context, ThingFS thing) {
+  Widget yesActiveThing(BuildContext context, ThingFS thing) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -162,12 +147,12 @@ class ActiveThing extends StatelessWidget {
   static String getDurationText(BuildContext context, Duration? minDuration, Duration? maxDuration) {
     if (minDuration == null && maxDuration == null) {
       return localizedText(context).noSomethingExist(localizedText(context).duration);
-    } else if (minDuration == null && maxDuration != null) {
-      return localizedText(context).lessThan(maxDuration.inMinutes)+localizedText(context).minuteShort(maxDuration.inMinutes);
+    } else if ((minDuration == null || minDuration.inMinutes == 0) && maxDuration != null) {
+      return "${localizedText(context).lessThan(maxDuration.inMinutes)} ${localizedText(context).minuteShort(maxDuration.inMinutes)}";
     } else if (maxDuration == null && minDuration != null) {
-      return localizedText(context).moreThan(minDuration.inMinutes)+localizedText(context).minuteShort(minDuration.inMinutes);
+      return "${localizedText(context).moreThan(minDuration.inMinutes)} ${localizedText(context).minuteShort(minDuration.inMinutes)}";
     } else {
-      return localizedText(context).between(maxDuration!.inMinutes, minDuration!.inMinutes)+localizedText(context).minuteShort(maxDuration.inMinutes);
+      return "${minDuration!.inMinutes} - ${maxDuration!.inMinutes} ${localizedText(context).minuteShort(maxDuration.inMinutes)}";
     }
   }
 }

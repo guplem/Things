@@ -58,6 +58,7 @@
   "loggedIn": "Logged",
   "newSomething": "New {name}",
   "appSlogan": "What is next?",
+  "getNewActiveThing": "What is next?",
   "dependency": "{count, plural, =1{Dependency} other{Dependencies}}",
   "requirement": "{count, plural, =1{Requirement} other{Requirements}}",
   "priority": "{count, plural, =1{Priority} other{Priorities}}",
@@ -129,6 +130,5 @@
   "optional": "Optional",
   "lessThan": "< {quantity}",
   "moreThan": "> {quantity}",
-  "between": "{min} - {max}",
   "sessionRemainingTime": "Session remaining time"
 }

@@ -60,35 +60,21 @@ class _SandboxScreenState extends State<SandboxScreen> {
         ],
       ),
       body: Column(
-        children: [
-          Container(
-            color: Colors.green.withOpacity(0.2),
-            child: ActiveThing.yesActiveThing(
-                context,
-                const ThingFS(
-                  name: "Test name of the thing that can be very very long liek this name of the thing that can be very very long liek this",
-                  description: "Test description of the thing that can be very very long liek this name of the thing that can be very very long liek this name of the thing that can be very very long liek this",
-                  id: "test",
-                  groupId: "Rv4c950ej1T8hJGZLN2Z",
-                  durationMax: Duration(minutes: 90),
-                  durationMin: Duration(minutes: 30),
-                  priority: 1,
-                )),
-          ),
-          const Gap.verticalNewSection(),
-          const Card(
+        children: const [
+          Gap.verticalNewSection(),
+          Card(
             child: Text("DEFAULT"),
           ),
-          const CustomCard(
+          CustomCard(
             child: Text("CUSTOM"),
           ),
-          const AreaCard(
+          AreaCard(
             child: Text("AREA"),
           ),
-          const ElevatedCard(
+          ElevatedCard(
             child: Text("ELEVATED"),
           ),
-          const FilledCard(
+          FilledCard(
             child: Text("FILLED"),
           ),
         ],

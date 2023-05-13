@@ -58,6 +58,7 @@
   "loggedIn": "Autenticado",
   "newSomething": "Nuevoa {name}",
   "appSlogan": "¿Qué toca ahora?",
+  "getNewActiveThing": "¿Qué toca ahora?",
   "dependency": "{count, plural, =1{Dependencia} other{Dependencias}}",
   "requirement": "{count, plural, =1{Requisito} other{Requisitos}}",
   "priority": "{count, plural, =1{Prioridad} other{Prioridades}}",
@@ -117,6 +118,5 @@
   "optional": "Opcional",
   "lessThan": "< {quantity}",
   "moreThan": "> {quantity}",
-  "between": "{min} - {max}",
   "sessionRemainingTime": "Tiempo restante de la sesión"
 }
