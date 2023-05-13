@@ -32,8 +32,8 @@ class _ThingScreenState extends State<ThingScreen> {
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   String? name;
   String? description;
-  List<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
-  List<DependencyFS>? dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
+  Set<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
+  Set<DependencyFS>? dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
   double? priority;
   Duration? durationMin, durationMax;
 
@@ -60,13 +60,13 @@ class _ThingScreenState extends State<ThingScreen> {
         });
       },
     ).then((_) {
-      FlutterShortcuts.ensureResourceLoaded<List<DependencyFS>>(
-        resourceOriginal: widget.dependenciesBidirectional?.toList(),
+      FlutterShortcuts.ensureResourceLoaded<Set<DependencyFS>>(
+        resourceOriginal: widget.dependenciesBidirectional?.toSet(),
         loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id),
         onceLoaded: (dependenciesLoaded) => setState(() {
           savedDependenciesBidirectional = dependenciesLoaded?.toSet() ?? {};
-          dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: savedThing!.id);
-          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? [], thingId: savedThing!.id);
+          dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
+          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
         }),
       );
@@ -231,9 +231,9 @@ class _ThingScreenState extends State<ThingScreen> {
     ThingFS newThing = getUpdatedThing()!;
     if (newThing != savedThing) ThingFS.overrideData(thing: newThing);
 
-    List<DependencyFS> allDependenciesBidirectional = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
-    List<DependencyFS> dependenciesInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);
-    List<DependencyFS> removedDependencies = dependenciesInDatabase.where((element) => !allDependenciesBidirectional.contains(element)).toList();
+    Set<DependencyFS> allDependenciesBidirectional = {...dependentDependencies ?? [], ...requiredDependencies ?? []};
+    Set<DependencyFS> dependenciesInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);
+    Set<DependencyFS> removedDependencies = dependenciesInDatabase.where((element) => !allDependenciesBidirectional.contains(element)).toSet();
 
     if (allDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) {
       DependencyFS.overrideMany(dependencies: allDependenciesBidirectional);

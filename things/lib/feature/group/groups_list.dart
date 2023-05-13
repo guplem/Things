@@ -10,9 +10,9 @@ class GroupsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<GroupFS>>(
+    return StreamBuilder<Set<GroupFS>>(
       stream: GroupFS.groupsOfUserStream(),
-      builder: (BuildContext context, AsyncSnapshot<List<GroupFS>> groupsSnapshot) {
+      builder: (BuildContext context, AsyncSnapshot<Set<GroupFS>> groupsSnapshot) {
         if (groupsSnapshot.hasError) {
           return Text('${localizedText(context).somethingWentWrongWith("groups stream: ")} ${groupsSnapshot.error}');
         }
@@ -26,7 +26,7 @@ class GroupsList extends StatelessWidget {
             ),
           );
         }
-        List<GroupFS> groupsFS = [];
+        Set<GroupFS> groupsFS = {};
         if (groupsSnapshot.data?.isNotEmpty ?? false) {
           groupsFS = groupsSnapshot.data!;
         }

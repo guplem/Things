@@ -36,9 +36,9 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<UserFS>>(
+    return FutureBuilder<Set<UserFS>>(
       future: UserFS.usersFuture(userIDs: members),
-      builder: ((BuildContext context, AsyncSnapshot<List<UserFS>> snapshot) {
+      builder: ((BuildContext context, AsyncSnapshot<Set<UserFS>> snapshot) {
         return ShimmerEffect(
           enabled: !snapshot.hasData || widget.initialValue == null,
           color: ThemeCustom.colorScheme(context).onSurfaceVariant, // Not the ideal way, since the stack of images might be on top of the "GroupCard" or not, it looks weird on "MembersOfGroupField"

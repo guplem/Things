@@ -61,8 +61,8 @@ class GroupFS with _$GroupFS {
 
     // Get the reference to the created group
     // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    List<GroupFS> createdGroupList = await _groupsOfUserQuery(userId: group.members.first).where("creationId", isEqualTo: creationId).limit(1).future();
-    return createdGroupList.first;
+    Set<GroupFS> fetchedCreatedGroups = await _groupsOfUserQuery(userId: group.members.first).where("creationId", isEqualTo: creationId).limit(1).future();
+    return fetchedCreatedGroups.first;
   }
 
   static void overrideData({required GroupFS group}) async {
@@ -100,9 +100,9 @@ class GroupFS with _$GroupFS {
 
   static Query<GroupFS> _groupsOfUserQuery({String? userId}) => _collection.where("members", arrayContains: userId ?? FirebaseAuth.instance.currentUser?.uid ?? "userNotSignedIn");
 
-  static Stream<List<GroupFS>> groupsOfUserStream({String? userId}) => _groupsOfUserQuery(userId: userId).stream();
+  static Stream<Set<GroupFS>> groupsOfUserStream({String? userId}) => _groupsOfUserQuery(userId: userId).stream();
 
-  static Future<List<GroupFS>> groupsOfUserFuture({String? userId}) async => await _groupsOfUserQuery(userId: userId).future();
+  static Future<Set<GroupFS>> groupsOfUserFuture({String? userId}) async => await _groupsOfUserQuery(userId: userId).future();
 
   static Stream<GroupFS?> groupStream({required String groupId}) => _groupDocReference(groupId: groupId).stream();
 

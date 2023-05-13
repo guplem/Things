@@ -59,7 +59,7 @@ class DependencyFS with _$DependencyFS {
 
   //#region Update
 
-  static void _batchEdit(EditMode editMode, {required List<DependencyFS> dependencies}) {
+  static void _batchEdit(EditMode editMode, {required Set<DependencyFS> dependencies}) {
     if (dependencies.isEmpty) return;
 
     WriteBatch batch = FirebaseFirestore.instance.batch();
@@ -92,12 +92,12 @@ class DependencyFS with _$DependencyFS {
         .then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done"));
   }
 
-  static void overrideMany({required List<DependencyFS> dependencies}) {
+  static void overrideMany({required Set<DependencyFS> dependencies}) {
     _batchEdit(EditMode.set, dependencies: dependencies);
   }
 
-  static void deleteMany({required List<DependencyFS> dependencies}) {
-    _batchEdit(EditMode.delete, dependencies: dependencies);
+  static void deleteMany({required Set<DependencyFS> dependencies}) {
+    _batchEdit(EditMode.delete, dependencies: dependencies.toSet());
   }
 
   static void overrideData({required DependencyFS dependency}) {
@@ -134,32 +134,38 @@ class DependencyFS with _$DependencyFS {
   /// Get the DependencyFSs where the given thing depends on other things
   static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required String? thingId}) => _collection.where("dependent.thingId", isEqualTo: thingId);
 
+  static Stream<Set<DependencyFS>> _dependenciesWhereThingIsDependentStream({required String? thingId}) => _dependenciesWhereThingIsDependentQuery(thingId: thingId).stream();
+
   /// Get the DependencyFSs where the given thing is the required for another one
   static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required String? thingId}) => _collection.where("required.thingId", isEqualTo: thingId);
 
-  static Stream<List<List<DependencyFS>>> dependenciesOfThingStream({required String? thingId}) {
-    if (thingId == null) return StreamZip([const Stream<List<DependencyFS>>.empty()]);
-    // Returns 2 streams // Package: https://pub.dev/packages/async // Info: https://stackoverflow.com/a/53398215/7927429
+  static Stream<Set<DependencyFS>> _dependenciesWhereThingIsRequiredStream({required String? thingId}) => _dependenciesWhereThingIsRequiredQuery(thingId: thingId).stream();
 
-    return StreamZip<List<DependencyFS>>([
-      _dependenciesWhereThingIsDependentQuery(thingId: thingId).stream(),
-      _dependenciesWhereThingIsRequiredQuery(thingId: thingId).stream(),
-    ]);
+  static Stream<Set<DependencyFS>> dependenciesOfThingStream({required String? thingId}) {
+    if (thingId.isNullOrEmpty) return Stream.value({});
+
+    return CombineLatestStream(
+      [
+        _dependenciesWhereThingIsDependentStream(thingId: thingId),
+        _dependenciesWhereThingIsRequiredStream(thingId: thingId),
+      ],
+      (List<Set<DependencyFS>> streamResult) => streamResult.expand((dependencies) => dependencies).toSet(),
+    );
   }
 
-  static Future<List<DependencyFS>> dependenciesOfThingFuture({required String? thingId}) async {
-    return [...(await _dependenciesWhereThingIsDependentQuery(thingId: thingId).future()), ...(await _dependenciesWhereThingIsRequiredQuery(thingId: thingId).future())];
+  static Future<Set<DependencyFS>> dependenciesOfThingFuture({required String? thingId}) async {
+    return {...(await _dependenciesWhereThingIsDependentQuery(thingId: thingId).future()), ...(await _dependenciesWhereThingIsRequiredQuery(thingId: thingId).future())};
   }
 
   /// Get the DependencyFSs where things of the given group depend on other things
   static Query<DependencyFS> _dependenciesWhereGroupIsDependentQuery({required String? groupId}) => _collection.where("dependent.groupId", isEqualTo: groupId);
 
-  static Stream<List<DependencyFS>> _dependenciesWhereGroupIsDependentStream({required String? groupId}) => _dependenciesWhereGroupIsDependentQuery(groupId: groupId).stream();
+  static Stream<Set<DependencyFS>> _dependenciesWhereGroupIsDependentStream({required String? groupId}) => _dependenciesWhereGroupIsDependentQuery(groupId: groupId).stream();
 
   /// Get the DependencyFSs where things of the the given group are required by another things
   static Query<DependencyFS> _dependenciesWhereGroupIsRequiredQuery({required String? groupId}) => _collection.where("required.groupId", isEqualTo: groupId);
 
-  static Stream<List<DependencyFS>> _dependenciesWhereGroupIsRequiredStream({required String? groupId}) => _dependenciesWhereGroupIsRequiredQuery(groupId: groupId).stream();
+  static Stream<Set<DependencyFS>> _dependenciesWhereGroupIsRequiredStream({required String? groupId}) => _dependenciesWhereGroupIsRequiredQuery(groupId: groupId).stream();
 
   // There is no support for "or" queries, so merging two is required:
   // https://firebase.flutter.dev/docs/firestore/usage/#:~:text=the%20previous%20section.-,Logical%20OR%20queries,-.%20In%20this%20case
@@ -172,26 +178,26 @@ class DependencyFS with _$DependencyFS {
         _dependenciesWhereGroupIsDependentStream(groupId: groupId),
         _dependenciesWhereGroupIsRequiredStream(groupId: groupId),
       ],
-      (List<List<DependencyFS>> allGroups) => allGroups.expand((groupDependencies) => groupDependencies).toSet(),
+      (List<Set<DependencyFS>> streamResult) => streamResult.expand((dependencies) => dependencies).toSet(),
     );
   }
 
   /// Returns the DependencyFSs that mean that another things *depend* upon the given thing to be able to be completed (in other words, the things that require the given thing)
-  static List<DependencyFS> getDependentDependenciesOf({required List<DependencyFS> dependenciesBidirectional, required String? thingId}) {
-    return dependenciesBidirectional.where((dependency) => dependency.required.thingId == thingId).toList();
+  static Set<DependencyFS> getDependentDependenciesOf({required Set<DependencyFS> dependenciesBidirectional, required String? thingId}) {
+    return dependenciesBidirectional.where((dependency) => dependency.required.thingId == thingId).toSet();
   }
 
   /// Returns the DependencyFSs that mean that the given thing *requires* (depends) upon to be able to be completed (in other words, the things that are required)
-  static List<DependencyFS> getRequiredDependenciesOf({required List<DependencyFS> dependenciesBidirectional, required String? thingId}) {
-    return dependenciesBidirectional.where((dependency) => dependency.dependent.thingId == thingId).toList();
+  static Set<DependencyFS> getRequiredDependenciesOf({required Set<DependencyFS> dependenciesBidirectional, required String? thingId}) {
+    return dependenciesBidirectional.where((dependency) => dependency.dependent.thingId == thingId).toSet();
   }
 
-  static Stream<Set<DependencyFS>> dependenciesOfGroupsStream({required List<GroupFS>? groups}) {
+  static Stream<Set<DependencyFS>> dependenciesOfGroupsStream({required Set<GroupFS>? groups}) {
     if (groups == null || groups.isEmpty) return Stream.value({});
 
     return CombineLatestStream(
       List.generate(groups.length, (index) => dependenciesOfGroupStream(groupId: groups.elementAt(index).id!)),
-      (List<Set<DependencyFS>> allGroups) => allGroups.expand((groupDependencies) => groupDependencies).toSet(),
+      (List<Set<DependencyFS>> streamResult) => streamResult.expand((groupDependencies) => groupDependencies).toSet(),
     );
   }
 }
