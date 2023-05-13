@@ -166,7 +166,7 @@ class _ThingScreenState extends State<ThingScreen> {
                       tag: "thing-${widget.thingId}",
                       child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
                   const Gap.vertical(),
-                  DataWidget.inCard(title: null, editor: TextFormFieldCustom(onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
+                  DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                   const Gap.vertical(),
                   DataWidget.inCard(
                     title: localizedText(context).priority(1),
@@ -177,7 +177,6 @@ class _ThingScreenState extends State<ThingScreen> {
                     title: localizedText(context).duration,
                     editor: DurationEditor(
                       emptySelectionAllowed: false,
-                      // initialValueMin: savedThing?.durationMin,
                       initialValue: savedThing?.durationMax,
                       onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
                     ),
