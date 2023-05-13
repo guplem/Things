@@ -6,6 +6,7 @@ import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/groups_list.dart";
 import "package:things/feature/hub/smart_panel.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/utils/internet_connectivity_provider.dart";
 import "package:things/l10n/wrapper.dart";
@@ -34,8 +35,8 @@ class HubScreen extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => GroupCreation.openInDialog(context),
-        label: Text(localizedText(context).newSomething(localizedText(context).group(1))),
+        onPressed: () => ThingCreation.openInDialog(context, groupOfThing: null),
+        label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
         icon: const Icon(Icons.add_rounded),
       ),
       body: Column(
@@ -44,7 +45,16 @@ class HubScreen extends StatelessWidget {
           debugWidget(context),
           const SmartPanel(),
           const Gap.vertical(),
-          TitleSection(localizedText(context).group(2)),
+          Row(
+            children: [
+              TitleSection(localizedText(context).group(2)),
+              IconButton(
+                onPressed: () => GroupCreation.openInDialog(context),
+                tooltip: localizedText(context).newSomething(localizedText(context).group(1)),
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ],
+          ),
           const GroupsList(),
         ],
       ),

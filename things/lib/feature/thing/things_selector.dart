@@ -39,7 +39,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
         loadFunction: () => ThingFS.thingsFuture(thingReferences: widget.initialValue),
         onceLoaded: (Set<ThingFS>? things) {
           setState(() {
-            selected = things?.toSet() ?? /* Placeholder */ {};
+            selected = things?? /* Placeholder */ {};
           });
         });
   }
