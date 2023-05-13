@@ -117,5 +117,6 @@
   "optional": "Opcional",
   "lessThan": "< {quantity}",
   "moreThan": "> {quantity}",
-  "between": "{min} - {max}"
+  "between": "{min} - {max}",
+  "sessionRemainingTime": "Tiempo restante de la sesión"
 }
