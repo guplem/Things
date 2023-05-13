@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import 'package:things/feature/hub/active_thing.dart';
+import "package:things/feature/hub/global_stats.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme.dart";
@@ -56,9 +57,7 @@ class _SmartPanelState extends State<SmartPanel> with TickerProviderStateMixin {
               duration: kThemeAnimationDuration,
               child: _tabController.index == 0
                   ? const ActiveThing()
-                  : Center(
-                      child: Text("Stats"),
-                    )),
+                  : const GlobalStats()),
         ],
       ),
     );
