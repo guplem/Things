@@ -340,7 +340,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     }
     DependencyFS.deleteMany(dependencies: removedDependencies);
 
-    if ((isDeleted ?? false) && savedThing!.completionDate == null) _deleteWarning();
+    if (_willBeDeleted) _deleteWarning();
 
     setState(() {
       saving = false;
@@ -407,6 +407,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
     return hasBeenModified;
   }
 
+  bool get _willBeDeleted => (isDeleted ?? false) && savedThing!.completionDate == null;
+
   void _deleteWarning() {
     showDialog(
       context: context,
@@ -454,12 +456,14 @@ class _RejectionScreenState extends State<RejectionScreen> {
     context.router.popUntilPoppedRouteWithName(RejectionRoute.name);
   }
 
-  void _rejectThing({required BuildContext context, required ThingReference thingReference, lackOfModificationsWarning = true}) {
+  void _rejectThing({required BuildContext context, required ThingReference thingReference, rejectingWithoutModificationsWarning = true}) {
+    if (_willBeDeleted) return;
+
     bool wasModified = hasModifications;
 
     // Add next frame callback
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!wasModified && lackOfModificationsWarning) {
+      if (!wasModified && rejectingWithoutModificationsWarning) {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
@@ -473,7 +477,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
               TextButton(
                 onPressed: () {
                   // context.router.pop();
-                  _rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId), lackOfModificationsWarning: false);
+                  _rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId), rejectingWithoutModificationsWarning: false);
                 },
                 child: Text(localizedText(context).reject),
               ),
