@@ -21,8 +21,8 @@ class ActiveThing extends StatelessWidget {
           ThingFS? thing = thingSnapshot.data;
           return CustomCard(
             elevation: 0,
-            color: ThemeCustom.colorScheme(context).primaryContainer,
-            textColor: ThemeCustom.colorScheme(context).onPrimaryContainer,
+            color: ThemeCustom.colorScheme(context).background,
+            textColor: ThemeCustom.colorScheme(context).onBackground,
             onTap: thing != null ? () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
             child: Builder(builder: (context) {
               if (thingSnapshot.hasError) {
@@ -85,57 +85,74 @@ class ActiveThing extends StatelessWidget {
   }
 
   Widget yesActiveThing(BuildContext context, ThingFS thing) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
       children: [
-        Flexible(
-          flex: 3,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                thing.name?.capitalizeFirstLetter() ?? "",
-                style: ThemeCustom.textTheme(context).headlineSmall,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Flexible(
+              flex: 3,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FutureBuilder<GroupFS?>(
+                      future: GroupFS.groupFuture(groupId: thing.groupId),
+                      builder: (BuildContext context, AsyncSnapshot<GroupFS?> snapshot) {
+                        GroupFS? group = snapshot.data;
+                        return ShimmerEffect(
+                          enabled: group == null,
+                          child: ActionChip(
+                            avatar: const Icon(Icons.groups_rounded),
+                            label: Text(group?.name?.capitalizeFirstLetter() ?? group?.description?.capitalizeFirstLetter() ?? "Loading..."),
+                            onPressed: () => context.router.push(ThingsOfGroupRoute(groupId: thing.groupId, group: group)),
+                          ),
+                        );
+                      }),
+                  const Gap.verticalNewSection(),
+                  Text(
+                    thing.name?.capitalizeFirstLetter() ?? "",
+                    style: ThemeCustom.textTheme(context).headlineSmall,
+                  ),
+                  const Gap.verticalNewSection(),
+                  Text(
+                    thing.description?.capitalizeFirstLetter() ?? "",
+                    style: ThemeCustom.textTheme(context).bodyLarge,
+                  ),
+                ],
               ),
-              const Gap.vertical(),
-              FutureBuilder<GroupFS?>(
-                  future: GroupFS.groupFuture(groupId: thing.groupId),
-                  builder: (BuildContext context, AsyncSnapshot<GroupFS?> snapshot) {
-                    GroupFS? group = snapshot.data;
-                    return ShimmerEffect(
-                      enabled: group == null,
-                      child: ActionChip(
-                        label: Text(group?.name?.capitalizeFirstLetter() ?? group?.description?.capitalizeFirstLetter() ?? "Loading..."),
-                        onPressed: () => context.router.push(ThingsOfGroupRoute(groupId: thing.groupId, group: group)),
-                      ),
-                    );
-                  }),
-              const Gap.verticalNewSection(),
-              Text(
-                thing.description?.capitalizeFirstLetter() ?? "",
-                style: ThemeCustom.textTheme(context).bodyLarge,
+            ),
+            Flexible(
+              flex: 1,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, thing.durationMin, thing.durationMax)),
+                  const Gap.vertical(),
+                  thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getPriorityText(context, thing.priority)),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        Flexible(
-          flex: 1,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              FilledCard(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(getPriorityText(context, thing.priority))])),
-              FilledCard(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(getDurationText(context, thing.durationMin, thing.durationMax))])),
-              const Gap.verticalNewSection(),
-              TextButton.icon(
-                icon: const Icon(Icons.cancel_rounded),
-                onPressed: () => context.router.push(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)),
-                label: Text(localizedText(context).reject),
-              )
-            ],
-          ),
-        ),
+        const Gap.verticalNewSection(),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.cancel_rounded),
+              onPressed: () => context.router.push(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)),
+              label: Text(localizedText(context).reject),
+            ),
+            FilledButton.icon(
+              icon: const Icon(Icons.check_circle_rounded),
+              onPressed: () => ThingFS.completed(thing: thing),
+              label: Text(localizedText(context).markAsCompleted),
+            ),
+          ],
+        )
       ],
     );
   }
@@ -146,7 +163,7 @@ class ActiveThing extends StatelessWidget {
     } else if (priority == 1) {
       return localizedText(context).urgent;
     } else {
-      return localizedText(context).optional;
+      return localizedText(context).mandatory;
     }
   }
 
@@ -154,11 +171,21 @@ class ActiveThing extends StatelessWidget {
     if (minDuration == null && maxDuration == null) {
       return localizedText(context).noSomethingExist(localizedText(context).duration);
     } else if ((minDuration == null || minDuration.inMinutes == 0) && maxDuration != null) {
-      return "${localizedText(context).lessThan(maxDuration.inMinutes)} ${localizedText(context).minuteShort(maxDuration.inMinutes)}";
+      return "${maxDuration.inMinutes} ${localizedText(context).minuteShort(maxDuration.inMinutes)}";
     } else if (maxDuration == null && minDuration != null) {
       return "${localizedText(context).moreThan(minDuration.inMinutes)} ${localizedText(context).minuteShort(minDuration.inMinutes)}";
     } else {
       return "${minDuration!.inMinutes} - ${maxDuration!.inMinutes} ${localizedText(context).minuteShort(maxDuration.inMinutes)}";
     }
+  }
+
+  Widget thingPropertyChip(BuildContext context, {required IconData icon, required String text}) {
+    return RawChip(
+      avatar: Icon(icon, color: ThemeCustom.colorScheme(context).onSecondaryContainer),
+      label: Text(text),
+      onSelected: (_) {},
+      backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+      side: const BorderSide(color: Colors.transparent),
+    );
   }
 }
