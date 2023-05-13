@@ -1,7 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-import "package:things/data_widget.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/priority/priority_editor.dart";
