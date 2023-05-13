@@ -64,7 +64,7 @@ class _ThingScreenState extends State<ThingScreen> {
         resourceOriginal: widget.dependenciesBidirectional?.toSet(),
         loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id),
         onceLoaded: (dependenciesLoaded) => setState(() {
-          savedDependenciesBidirectional = dependenciesLoaded?.toSet() ?? {};
+          savedDependenciesBidirectional = dependenciesLoaded ?? {};
           dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");

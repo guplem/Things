@@ -74,7 +74,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id),
         onceLoaded: (dependenciesLoaded) => setState(() {
           requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
-          savedRequiredDependencies = requiredDependencies?.toSet() ?? {};
+          savedRequiredDependencies = requiredDependencies ?? {};
           Debug.logSuccessDownload("Loaded requirements (dependencies) of thing: ${savedRequiredDependencies?.length ?? -1} ");
         }),
       );

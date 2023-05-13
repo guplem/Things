@@ -41,7 +41,7 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
       pageTitle: localizedText(context).thing(2),
       appBar: AppBar(title: Text(localizedText(context).thing(2))),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => ThingCreation.openInDialog(context, widget.groupId),
+        onPressed: () => ThingCreation.openInDialog(context, groupOfThing: widget.groupId),
         label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
         icon: const Icon(Icons.add_rounded),
       ),

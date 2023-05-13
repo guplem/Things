@@ -33,11 +33,11 @@ class _ThingsSelectorState extends State<GroupSelector> {
 
     selected = widget.initialValue;
 
-    FlutterShortcuts.ensureResourceLoaded<List<GroupFS>>(
+    FlutterShortcuts.ensureResourceLoaded<Set<GroupFS>>(
         resourceOriginal: null,
         loadFunction: () => GroupFS.groupsOfUserFuture(),
-        onceLoaded: (List<GroupFS>? groups) {
-          setState(() => options = groups?.toSet() ?? /* Placeholder */ {});
+        onceLoaded: (Set<GroupFS>? groups) {
+          setState(() => options = groups ?? /* Placeholder */ {});
         });
   }
 
@@ -61,7 +61,7 @@ class _ThingsSelectorState extends State<GroupSelector> {
             .map((GroupFS group) => RadioListTile<String>(
                   title: Text(group.name ?? group.description ?? localizedText(context).noSomethingExist(localizedText(context).name)),
                   selected: selected == group.id,
-                  value: group.id??group.creationId,
+                  value: group.id ?? group.creationId,
                   groupValue: selected,
                   onChanged: (value) => setState(() {
                     selected = value;

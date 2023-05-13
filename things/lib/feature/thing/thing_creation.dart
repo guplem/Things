@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/fields/text_form_field_custom.dart";
+import "package:things/feature/group/groups_selected_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
@@ -11,12 +12,12 @@ class ThingCreation extends StatefulWidget {
 
   final void Function(Future<ThingFS>) onCreation;
   final void Function() onCancel;
-  final String groupOfThing;
+  final String? groupOfThing;
 
   @override
   State<ThingCreation> createState() => _ThingCreationState();
 
-  static void openInDialog(BuildContext context, String groupOfThing) {
+  static void openInDialog(BuildContext context, {String? groupOfThing}) {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -38,9 +39,11 @@ class ThingCreation extends StatefulWidget {
 class _ThingCreationState extends State<ThingCreation> {
   String? name;
   bool creating = false;
+  String? selectedGroupId;
 
   @override
   void initState() {
+    selectedGroupId = widget.groupOfThing;
     super.initState();
   }
 
@@ -49,6 +52,8 @@ class _ThingCreationState extends State<ThingCreation> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        GroupSelectedEditor(onUpdate: (String newId) => setState(() => selectedGroupId = newId), initialValue: selectedGroupId),
+        const Gap.vertical(),
         TextFormFieldCustom(
           initialValue: null,
           enabled: !creating,
@@ -56,22 +61,22 @@ class _ThingCreationState extends State<ThingCreation> {
           label: localizedText(context).name,
         ),
         const Gap.verticalNewSection(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(onPressed: creating ? null : () => widget.onCancel(), child: Text(localizedText(context).cancel)),
-            const Gap.horizontal(),
-            FilledButton(
-              onPressed: (creating || name.isNullOrEmpty)
-                  ? null
-                  : () {
-                      setState(() => creating = true);
-                      widget.onCreation(ThingFS.create(thing: ThingFS(groupId: widget.groupOfThing, name: (name ?? "").trim())));
-                    },
-              child: Text(localizedText(context).createNew(localizedText(context).thing(1))),
-            ),
-          ],
-        ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(onPressed: creating ? null : () => widget.onCancel(), child: Text(localizedText(context).cancel)),
+              const Gap.horizontal(),
+              FilledButton(
+                onPressed: (creating || name.isNullOrEmpty || selectedGroupId == null)
+                    ? null
+                    : () {
+                        setState(() => creating = true);
+                        widget.onCreation(ThingFS.create(thing: ThingFS(groupId: selectedGroupId!, name: (name ?? "").trim())));
+                      },
+                child: Text(localizedText(context).createNew(localizedText(context).thing(1))),
+              ),
+            ],
+          ),
       ],
     );
   }
