@@ -3,7 +3,6 @@ import "package:things/data_widget.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/theme/theme.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ThingsSelector extends DataWidget {
