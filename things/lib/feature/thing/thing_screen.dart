@@ -176,7 +176,7 @@ class _ThingScreenState extends State<ThingScreen> {
                   DataWidget.inCard(
                     title: localizedText(context).duration,
                     editor: DurationEditor(
-                      emptySelectionAllowed: false,
+                      emptySelectionAllowed: true,
                       initialValue: savedThing?.durationMax,
                       onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
                     ),
@@ -254,8 +254,8 @@ class _ThingScreenState extends State<ThingScreen> {
       name: name,
       description: description,
       priority: priority!,
-      durationMin: durationMin!,
-      durationMax: durationMax!,
+      durationMin: durationMin,
+      durationMax: durationMax,
     );
   }
 
