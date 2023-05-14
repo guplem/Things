@@ -11,7 +11,6 @@ enum DurationOption {
 }
 
 class DurationEditor extends DataWidget {
-  // static int get minutesInADay => 1440 /*Minutes in a day*/ - 5 /*Safety threshold*/;
 
   static List<int> minDurations = [0, 5, 30, 90];
   static List<int?> maxDurations = [5, 30, 90, null];
