@@ -10,11 +10,13 @@ import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/user/user_icon.dart";
 import "package:things/flutter_essentials/utils/internet_connectivity_provider.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:auto_route/auto_route.dart";
+import "package:things/theme/theme.dart";
 
 @RoutePage()
 class HubScreen extends StatelessWidget {
@@ -32,8 +34,16 @@ class HubScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(localizedText(context).appSlogan),
         actions: [
-          getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.wifi_rounded) : const Icon(Icons.wifi_off_rounded),
-          IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
+          getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.cloud_done_rounded) : const Icon(Icons.cloud_off_rounded),
+          // IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
+          Padding(
+            padding: const EdgeInsets.all(ThemeCustom.spaceVertical),
+            child: UserIcon(
+              onPressed: () => context.router.push(const SettingsRoute()),
+              user: getProvider<LoggedUserProvider>(context, listen: true).user,
+              showTooltip: false,
+            ),
+          )
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
