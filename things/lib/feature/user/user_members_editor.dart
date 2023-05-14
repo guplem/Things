@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/user/user_icon.dart";
 import "package:things/feature/user/users_selector.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -83,32 +84,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
 
   List<Widget> getImagesOfUsers(List<UserFS> users, BuildContext context) {
     users.sort((a, b) => a.id == LoggedUserProvider.instance.user.id ? -1 : 1);
-    List<Widget> toReturn = users.map((user) {
-      bool isLoggedUser = (user.id == LoggedUserProvider.instance.user.id);
-      return MouseRegion(
-        cursor: SystemMouseCursors.basic, // To disable clicking on the widget with the same effect as if the widget underneath was clicked
-        child: GestureDetector(
-          onTap: () {}, // To disable clicking on the widget with the same effect as if the widget underneath was clicked
-          child: Tooltip(
-            message: user.displayName ?? "",
-            child: Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Theme.of(context).colorScheme.surfaceVariant,
-                border: Border.all(
-                  color: !isLoggedUser ? Color(user.colorSelected) : ThemeCustom.colorScheme(context).primary,
-                  width: 2.5,
-                ),
-              ),
-              child: CircleAvatar(
-                backgroundColor: user.photoURL != null ? null : ThemeCustom.colorScheme(context).primary,
-                backgroundImage: user.photoURL == null ? null : Image.network(user.photoURL!, fit: BoxFit.fill).image,
-              ),
-            ),
-          ),
-        ),
-      );
-    }).toList();
+    List<Widget> toReturn = users.map((user) => UserIcon(user: user)).toList();
     return toReturn;
   }
 }
