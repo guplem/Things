@@ -80,7 +80,7 @@ class HubScreen extends StatelessWidget {
                         children: LoggedUserProvider.instance.things
                             .map((e) => Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 2),
-                                  child: Text(e.name ?? e.description ?? "NO NAME"),
+                                  child: FilledCard(child: Text(e.name ?? e.description ?? "NO NAME")),
                                 ))
                             .toList(),
                       ),
@@ -104,7 +104,7 @@ class HubScreen extends StatelessWidget {
                         children: LoggedUserProvider.instance.groups
                             .map((e) => Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 2),
-                                  child: Text(e.name ?? e.description ?? "NO NAME"),
+                                  child: FilledCard(child: Text(e.name ?? e.description ?? "NO NAME")),
                                 ))
                             .toList(),
                       ),
@@ -128,7 +128,7 @@ class HubScreen extends StatelessWidget {
                         children: LoggedUserProvider.instance.dependencies
                             .map((e) => Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 2),
-                                  child: Text(e.id ?? "NO ID"),
+                                  child: FilledCard(child: Text(e.id ?? "NO ID")),
                                 ))
                             .toList(),
                       ),
@@ -154,7 +154,7 @@ class HubScreen extends StatelessWidget {
                           children: things
                               .map((e) => Padding(
                                     padding: const EdgeInsets.symmetric(vertical: 2),
-                                    child: Text(e.toJson().toString()),
+                                    child: FilledCard(child: Text(e.toJson().toString())),
                                   ))
                               .toList(),
                         ),
