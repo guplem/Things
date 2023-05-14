@@ -145,7 +145,7 @@ class ThingFS with _$ThingFS {
 
   static void reject({required ThingRef thingReference}) {
     DateTime rejectionDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, completionDate: rejectionDate).toJson();
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, lastRejection: rejectionDate).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
           "lastRejection": thingJson["lastRejection"],
