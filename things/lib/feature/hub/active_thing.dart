@@ -180,8 +180,10 @@ class ActiveThing extends StatelessWidget {
     }
   }
 
-  Widget thingPropertyChip(BuildContext context, {required IconData icon, required String text}) {
+  Widget thingPropertyChip(BuildContext context, {required IconData icon, required String text, String? tooltip}) {
     return RawChip(
+      tapEnabled: false,
+      tooltip: tooltip,
       avatar: Icon(icon, color: ThemeCustom.colorScheme(context).onSecondaryContainer),
       label: Text(text),
       onSelected: (_) {},

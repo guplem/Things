@@ -86,9 +86,9 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
     List<Widget> toReturn = users.map((user) {
       bool isLoggedUser = (user.id == LoggedUserProvider.instance.user.id);
       return MouseRegion(
-        cursor: SystemMouseCursors.basic, // To disable clicking on the image with the same effect as if the thing underneath was clicked
+        cursor: SystemMouseCursors.basic, // To disable clicking on the widget with the same effect as if the widget underneath was clicked
         child: GestureDetector(
-          onTap: () {}, // To disable clicking on the image with the same effect as if the thing underneath was clicked
+          onTap: () {}, // To disable clicking on the widget with the same effect as if the widget underneath was clicked
           child: Tooltip(
             message: user.displayName ?? "",
             child: Container(
