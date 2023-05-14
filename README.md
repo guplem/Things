@@ -1,6 +1,12 @@
+
+
 <!-- toc -->
 
 - [Things (Time Manager)](#things-time-manager)
+  * [Overview of the projects](#overview-of-the-projects)
+  * [GitHub conventions](#github-conventions)
+    + [Branches](#branches)
+    + [Implementing new features](#implementing-new-features)
 
 <!-- tocstop -->
 
