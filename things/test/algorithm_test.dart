@@ -46,7 +46,6 @@ void main() {
       List<ThingFS> things = [noDuration, shortToMedium, mediumToLong, longToLong, shortAndNull, nullAndLong];
       List<ThingFS> result = RFPS.getPrioritizedThings(things: things.toSet(), dependencies: {}, user: const UserFS());
 
-      expect(result.contains(noDuration), true);
       expect(result[0], noDuration);
       expect(result[1], longToLong);
       expect(result[2], mediumToLong);
