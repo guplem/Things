@@ -29,7 +29,7 @@ class UserIcon extends StatelessWidget {
               ),
             ),
             child: CircleAvatar(
-              backgroundColor: user.photoURL != null ? null : ThemeCustom.colorScheme(context).primary,
+              backgroundColor: user.photoURL != null ? ThemeCustom.colorScheme(context).surfaceVariant : ThemeCustom.colorScheme(context).primary,
               backgroundImage: user.photoURL == null ? null : Image.network(user.photoURL!, fit: BoxFit.fill).image,
               child: user.photoURL == null ? Icon(Icons.person_rounded, color: ThemeCustom.colorScheme(context).onPrimary) : const SizedBox.shrink(),
             ),
