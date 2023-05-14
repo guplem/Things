@@ -35,13 +35,17 @@ class HubScreen extends StatelessWidget {
         title: Text(localizedText(context).appSlogan),
         actions: [
           getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.cloud_done_rounded) : const Icon(Icons.cloud_off_rounded),
+          const Gap.horizontal(),
           // IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
           Padding(
             padding: const EdgeInsets.all(ThemeCustom.spaceVertical),
-            child: UserIcon(
-              onPressed: () => context.router.push(const SettingsRoute()),
-              user: getProvider<LoggedUserProvider>(context, listen: true).user,
-              showTooltip: false,
+            child: Tooltip(
+              message: localizedText(context).settings,
+              child: UserIcon(
+                onPressed: () => context.router.push(const SettingsRoute()),
+                user: getProvider<LoggedUserProvider>(context, listen: true).user,
+                showTooltip: false,
+              ),
             ),
           )
         ],
