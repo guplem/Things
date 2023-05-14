@@ -251,8 +251,8 @@ class _ThingScreenState extends State<ThingScreen> {
     if (savedThing == null) return null;
 
     return savedThing!.copyWith(
-      name: name ?? "",
-      description: description ?? "",
+      name: name,
+      description: description,
       priority: priority!,
       durationMin: durationMin!,
       durationMax: durationMax!,
