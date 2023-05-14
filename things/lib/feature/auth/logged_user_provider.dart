@@ -1,6 +1,7 @@
 import "dart:async";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
+import "package:things/RFPS.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -136,6 +137,8 @@ class LoggedUserProvider extends ChangeNotifier {
   Set<ThingFS> get things => {..._things};
   Set<ThingFS> _things = {};
 
+  List<ThingFS> get thingsPrioritized => RFPS.getPrioritizedThings(things: instance.things, dependencies: instance.dependencies, user: instance.user);
+
   void _setupThingsStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription
     _thingsStreamSubscription?.cancel();
@@ -154,7 +157,6 @@ class LoggedUserProvider extends ChangeNotifier {
   }
 
 //#endregion
-
 
 //#region Dependencies Stream
 

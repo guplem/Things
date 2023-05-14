@@ -73,6 +73,7 @@ class ActiveThing extends StatelessWidget {
                 ThingFS selectedThing = (RFPS.getPrioritizedThings(
                   things: LoggedUserProvider.instance.things,
                   dependencies: LoggedUserProvider.instance.dependencies,
+                  user: LoggedUserProvider.instance.user
                 )).first;
                 UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
               },
