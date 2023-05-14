@@ -70,11 +70,7 @@ class ActiveThing extends StatelessWidget {
             message: localizedText(context).getNewActiveThingExplanation,
             child: FilledButton(
               onPressed: () {
-                ThingFS selectedThing = (RFPS.getPrioritizedThings(
-                  things: LoggedUserProvider.instance.things,
-                  dependencies: LoggedUserProvider.instance.dependencies,
-                  user: LoggedUserProvider.instance.user
-                )).first;
+                ThingFS selectedThing = (LoggedUserProvider.instance.thingsPrioritized).first;
                 UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
               },
               child: Text(localizedText(context).getNewActiveThing),

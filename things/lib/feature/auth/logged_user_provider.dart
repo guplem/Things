@@ -138,6 +138,8 @@ class LoggedUserProvider extends ChangeNotifier {
   Set<ThingFS> _things = {};
 
   List<ThingFS> get thingsPrioritized => RFPS.getPrioritizedThings(things: instance.things, dependencies: instance.dependencies, user: instance.user);
+  Set<ThingFS> get thingsNotDeleted => things.where((element) => element.deletionDate == null).toSet();
+  Set<ThingFS> get thingsToDo => thingsNotDeleted.where((element) => element.completionDate == null).toSet();
 
   void _setupThingsStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription
