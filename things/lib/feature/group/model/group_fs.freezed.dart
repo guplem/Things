@@ -146,14 +146,15 @@ class __$$_GroupFSCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_GroupFS implements _GroupFS {
+class _$_GroupFS extends _GroupFS {
   const _$_GroupFS(
       {this.id,
       this.creationId = "",
       this.name,
       this.description,
       required final Set<String> members})
-      : _members = members;
+      : _members = members,
+        super._();
 
   factory _$_GroupFS.fromJson(Map<String, dynamic> json) =>
       _$$_GroupFSFromJson(json);
@@ -213,13 +214,14 @@ class _$_GroupFS implements _GroupFS {
   }
 }
 
-abstract class _GroupFS implements GroupFS {
+abstract class _GroupFS extends GroupFS {
   const factory _GroupFS(
       {final String? id,
       final String creationId,
       final String? name,
       final String? description,
       required final Set<String> members}) = _$_GroupFS;
+  const _GroupFS._() : super._();
 
   factory _GroupFS.fromJson(Map<String, dynamic> json) = _$_GroupFS.fromJson;
 

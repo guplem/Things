@@ -11,7 +11,7 @@ class ThingsSelector extends DataWidget {
 
   const ThingsSelector({
     Key? key,
-    required Set<ThingReference> initialValue,
+    required Set<ThingRef> initialValue,
     required Function(Set<ThingFS> newValue) onUpdate,
     required this.excludeFromResults,
     required this.groupOfSearch,

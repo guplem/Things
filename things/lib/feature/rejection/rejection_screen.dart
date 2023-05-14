@@ -56,7 +56,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingFS.thingFuture(thingReference: ThingReference(groupId: widget.groupId, thingId: widget.thingId)),
+      loadFunction: () => ThingFS.thingFuture(thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId)),
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
@@ -98,7 +98,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     ? null
                     : () {
                         _save();
-                        _rejectThing(context: context, thingReference: ThingReference(groupId: widget.groupId, thingId: widget.thingId));
+                        _rejectThing(context: context, thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId));
                       },
                 tooltip: "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).getANewActiveThing}",
                 label: Row(
@@ -111,7 +111,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
               )
             : FloatingActionButton.extended(
                 enableFeedback: !saving,
-                onPressed: saving ? null : () => _rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId)),
+                onPressed: saving ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
                 tooltip: localizedText(context).getANewActiveThing,
                 label: Row(
                   children: [
@@ -281,13 +281,13 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                   ? null
                                   : () {
                                       _save();
-                                      _rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId));
+                                      _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId));
                                     },
                               icon: const Icon(Icons.published_with_changes_rounded),
                               label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
                             )
                           : FilledButton.tonalIcon(
-                              onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId)),
+                              onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
                               icon: const Icon(Icons.autorenew_rounded),
                               label: Text(localizedText(context).reject),
                             ),
@@ -322,7 +322,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       //AVOID OVERRIDING the full THING with ThingFS.overrideData(thing: newThing)
       if ((durationMin != null || durationMax != null) && (durationMin != savedThing!.durationMin || durationMax != savedThing!.durationMax)) {
         ThingFS.durationChange(
-          thingReference: ThingReference(thingId: savedThing!.id!, groupId: savedThing!.groupId),
+          thingReference: savedThing!.asRef(),
           durationMin: durationMin,
           durationMax: durationMax,
         );
@@ -456,7 +456,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     context.router.popUntilPoppedRouteWithName(RejectionRoute.name);
   }
 
-  void _rejectThing({required BuildContext context, required ThingReference thingReference, rejectingWithoutModificationsWarning = true}) {
+  void _rejectThing({required BuildContext context, required ThingRef thingReference, rejectingWithoutModificationsWarning = true}) {
     if (_willBeDeleted) return;
 
     bool wasModified = hasModifications;
@@ -477,7 +477,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
               TextButton(
                 onPressed: () {
                   // context.router.pop();
-                  _rejectThing(context: context, thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId), rejectingWithoutModificationsWarning: false);
+                  _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), rejectingWithoutModificationsWarning: false);
                 },
                 child: Text(localizedText(context).reject),
               ),
@@ -566,8 +566,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
 //                                 // GroupFS.updateMembers(groupId: widget.thingRejection.groupId, newMembers: finalSelectedUsers);
 //                                 List<DependencyFS> finalSelectedDependencies = finalSelectedThings.map((ThingFS e) {
 //                                   return DependencyFS(
-//                                     dependent: ThingReference(thingId: thingRejection.id!, groupId: thingRejection.groupId),
-//                                     required: ThingReference(thingId: e.id!, groupId: e.groupId),
+//                                     dependent: ThingRef(thingId: thingRejection.id!, groupId: thingRejection.groupId),
+//                                     required: ThingRef(thingId: e.id!, groupId: e.groupId),
 //                                   );
 //                                 }).toList();
 //                                 DependencyFS.deleteMany(dependencies: requiredDependencies);

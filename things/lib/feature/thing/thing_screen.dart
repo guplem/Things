@@ -47,7 +47,7 @@ class _ThingScreenState extends State<ThingScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingFS.thingFuture(thingReference: ThingReference(thingId: widget.thingId, groupId: widget.groupId)),
+      loadFunction: () => ThingFS.thingFuture(thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;

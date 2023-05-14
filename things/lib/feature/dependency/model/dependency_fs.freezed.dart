@@ -24,12 +24,12 @@ mixin _$DependencyFS {
   @JsonKey(
       fromJson: DependencyFS.thingReferenceFromJson,
       toJson: DependencyFS.thingReferenceToJson)
-  ThingReference get dependent =>
+  ThingRef get dependent =>
       throw _privateConstructorUsedError; // ignore: invalid_annotation_target
   @JsonKey(
       fromJson: DependencyFS.thingReferenceFromJson,
       toJson: DependencyFS.thingReferenceToJson)
-  ThingReference get required => throw _privateConstructorUsedError;
+  ThingRef get required => throw _privateConstructorUsedError;
   String? get id => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -46,13 +46,13 @@ abstract class $DependencyFSCopyWith<$Res> {
   @useResult
   $Res call(
       {@JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson)
-          ThingReference dependent,
+          ThingRef dependent,
       @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson)
-          ThingReference required,
+          ThingRef required,
       String? id});
 
-  $ThingReferenceCopyWith<$Res> get dependent;
-  $ThingReferenceCopyWith<$Res> get required;
+  $ThingRefCopyWith<$Res> get dependent;
+  $ThingRefCopyWith<$Res> get required;
 }
 
 /// @nodoc
@@ -76,11 +76,11 @@ class _$DependencyFSCopyWithImpl<$Res, $Val extends DependencyFS>
       dependent: null == dependent
           ? _value.dependent
           : dependent // ignore: cast_nullable_to_non_nullable
-              as ThingReference,
+              as ThingRef,
       required: null == required
           ? _value.required
           : required // ignore: cast_nullable_to_non_nullable
-              as ThingReference,
+              as ThingRef,
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
@@ -90,16 +90,16 @@ class _$DependencyFSCopyWithImpl<$Res, $Val extends DependencyFS>
 
   @override
   @pragma('vm:prefer-inline')
-  $ThingReferenceCopyWith<$Res> get dependent {
-    return $ThingReferenceCopyWith<$Res>(_value.dependent, (value) {
+  $ThingRefCopyWith<$Res> get dependent {
+    return $ThingRefCopyWith<$Res>(_value.dependent, (value) {
       return _then(_value.copyWith(dependent: value) as $Val);
     });
   }
 
   @override
   @pragma('vm:prefer-inline')
-  $ThingReferenceCopyWith<$Res> get required {
-    return $ThingReferenceCopyWith<$Res>(_value.required, (value) {
+  $ThingRefCopyWith<$Res> get required {
+    return $ThingRefCopyWith<$Res>(_value.required, (value) {
       return _then(_value.copyWith(required: value) as $Val);
     });
   }
@@ -115,15 +115,15 @@ abstract class _$$_DependencyFSCopyWith<$Res>
   @useResult
   $Res call(
       {@JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson)
-          ThingReference dependent,
+          ThingRef dependent,
       @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson)
-          ThingReference required,
+          ThingRef required,
       String? id});
 
   @override
-  $ThingReferenceCopyWith<$Res> get dependent;
+  $ThingRefCopyWith<$Res> get dependent;
   @override
-  $ThingReferenceCopyWith<$Res> get required;
+  $ThingRefCopyWith<$Res> get required;
 }
 
 /// @nodoc
@@ -145,11 +145,11 @@ class __$$_DependencyFSCopyWithImpl<$Res>
       dependent: null == dependent
           ? _value.dependent
           : dependent // ignore: cast_nullable_to_non_nullable
-              as ThingReference,
+              as ThingRef,
       required: null == required
           ? _value.required
           : required // ignore: cast_nullable_to_non_nullable
-              as ThingReference,
+              as ThingRef,
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
@@ -176,13 +176,13 @@ class _$_DependencyFS implements _DependencyFS {
   @JsonKey(
       fromJson: DependencyFS.thingReferenceFromJson,
       toJson: DependencyFS.thingReferenceToJson)
-  final ThingReference dependent;
+  final ThingRef dependent;
 // ignore: invalid_annotation_target
   @override
   @JsonKey(
       fromJson: DependencyFS.thingReferenceFromJson,
       toJson: DependencyFS.thingReferenceToJson)
-  final ThingReference required;
+  final ThingRef required;
   @override
   final String? id;
 
@@ -224,9 +224,9 @@ class _$_DependencyFS implements _DependencyFS {
 abstract class _DependencyFS implements DependencyFS {
   const factory _DependencyFS(
       {@JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson)
-          required final ThingReference dependent,
+          required final ThingRef dependent,
       @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson)
-          required final ThingReference required,
+          required final ThingRef required,
       final String? id}) = _$_DependencyFS;
 
   factory _DependencyFS.fromJson(Map<String, dynamic> json) =
@@ -236,12 +236,12 @@ abstract class _DependencyFS implements DependencyFS {
   @JsonKey(
       fromJson: DependencyFS.thingReferenceFromJson,
       toJson: DependencyFS.thingReferenceToJson)
-  ThingReference get dependent;
+  ThingRef get dependent;
   @override // ignore: invalid_annotation_target
   @JsonKey(
       fromJson: DependencyFS.thingReferenceFromJson,
       toJson: DependencyFS.thingReferenceToJson)
-  ThingReference get required;
+  ThingRef get required;
   @override
   String? get id;
   @override

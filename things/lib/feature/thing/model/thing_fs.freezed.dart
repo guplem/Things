@@ -225,7 +225,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_ThingFS implements _ThingFS {
+class _$_ThingFS extends _ThingFS {
   const _$_ThingFS(
       {this.id,
       this.creationId = "",
@@ -236,8 +236,9 @@ class _$_ThingFS implements _ThingFS {
       this.deletionDate,
       this.priority = 0.5,
       this.lastRejection,
-      this.durationMin = const Duration(minutes: 0),
-      this.durationMax = const Duration(minutes: 5)});
+      this.durationMin,
+      this.durationMax})
+      : super._();
 
   factory _$_ThingFS.fromJson(Map<String, dynamic> json) =>
       _$$_ThingFSFromJson(json);
@@ -264,10 +265,8 @@ class _$_ThingFS implements _ThingFS {
   @override
   final DateTime? lastRejection;
   @override
-  @JsonKey()
   final Duration? durationMin;
   @override
-  @JsonKey()
   final Duration? durationMax;
 
   @override
@@ -331,7 +330,7 @@ class _$_ThingFS implements _ThingFS {
   }
 }
 
-abstract class _ThingFS implements ThingFS {
+abstract class _ThingFS extends ThingFS {
   const factory _ThingFS(
       {final String? id,
       final String creationId,
@@ -344,6 +343,7 @@ abstract class _ThingFS implements ThingFS {
       final DateTime? lastRejection,
       final Duration? durationMin,
       final Duration? durationMax}) = _$_ThingFS;
+  const _ThingFS._() : super._();
 
   factory _ThingFS.fromJson(Map<String, dynamic> json) = _$_ThingFS.fromJson;
 

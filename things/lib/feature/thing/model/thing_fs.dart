@@ -25,6 +25,9 @@ part "thing_fs.g.dart";
 class ThingFS with _$ThingFS {
   //#region Definition
 
+  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
+  const ThingFS._();
+
   const factory ThingFS({
     String? id,
     @Default("") String creationId,
@@ -35,8 +38,8 @@ class ThingFS with _$ThingFS {
     DateTime? deletionDate,
     @Default(0.5) double priority,
     DateTime? lastRejection,
-    @Default(Duration(minutes: 0)) Duration? durationMin,
-    @Default(Duration(minutes: 5)) Duration? durationMax,
+    Duration? durationMin,
+    Duration? durationMax,
   }) = _ThingFS;
 
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
@@ -54,7 +57,11 @@ class ThingFS with _$ThingFS {
         );
   }
 
-  static DocumentReference<ThingFS> _thingDocReference({required ThingReference thingReference}) => _collection(groupId: thingReference.groupId).doc(thingReference.thingId);
+  ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
+
+  static DocumentReference<ThingFS> _thingDocReference({required ThingRef thingReference}) => _collection(groupId: thingReference.groupId).doc(thingReference.thingId);
+
+  Duration? get durationMinSpeculated => durationMax == null ? null : durationMax! * 0.5;
 
   //#endregion
 
@@ -66,7 +73,7 @@ class ThingFS with _$ThingFS {
       return thing;
     }
 
-    var uuid = const Uuid();
+    Uuid uuid = const Uuid();
     String creationId = uuid.v1(); // Generate a v1 (time-based) id
 
     ThingFS thingWithCreationId = thing.copyWith(creationId: creationId);
@@ -101,7 +108,7 @@ class ThingFS with _$ThingFS {
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now() : null;
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, deletionDate: resultDeletionDate).toJson();
-    _thingDocReference(thingReference: ThingReference(groupId: thing.groupId, thingId: thing.id!))
+    _thingDocReference(thingReference: thing.asRef())
         .update({
           "deletionDate": thingJson["deletionDate"],
         })
@@ -116,7 +123,7 @@ class ThingFS with _$ThingFS {
 
   /// Deletes it from the database
   static void deleteHard({required ThingFS thing}) {
-    _thingDocReference(thingReference: ThingReference(groupId: thing.groupId, thingId: thing.id!)).delete();
+    _thingDocReference(thingReference: thing.asRef()).delete();
     if (thing.id != null) DependencyFS.deleteAllFromThing(thingId: thing.id!);
   }
 
@@ -128,7 +135,7 @@ class ThingFS with _$ThingFS {
     }
     DateTime? resultCompletionDate = isThingCompleted ? DateTime.now() : null;
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDate: resultCompletionDate).toJson();
-    _thingDocReference(thingReference: ThingReference(groupId: thing.groupId, thingId: thing.id!))
+    _thingDocReference(thingReference: thing.asRef())
         .update({
           "completionDate": thingJson["completionDate"],
         })
@@ -136,7 +143,7 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to be completed with date '$resultCompletionDate': $error"));
   }
 
-  static void reject({required ThingReference thingReference}) {
+  static void reject({required ThingRef thingReference}) {
     DateTime rejectionDate = DateTime.now();
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, completionDate: rejectionDate).toJson();
     _thingDocReference(thingReference: thingReference)
@@ -147,7 +154,7 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
   }
 
-  static void durationChange({required ThingReference thingReference, required Duration? durationMin, required Duration? durationMax}) {
+  static void durationChange({required ThingRef thingReference, required Duration? durationMin, required Duration? durationMax}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, durationMin: durationMin, durationMax: durationMax).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
@@ -185,7 +192,7 @@ class ThingFS with _$ThingFS {
         .future();
   }
 
-  static Future<Set<ThingFS>> thingsFuture({required Set<ThingReference> thingReferences}) async {
+  static Future<Set<ThingFS>> thingsFuture({required Set<ThingRef> thingReferences}) async {
     if (thingReferences.isEmpty) return {};
     String firstGroupId = thingReferences.elementAt(0).groupId;
     if (thingReferences.map((e) => e.groupId).firstWhereOrNull((value) => value != firstGroupId) != null) {
@@ -197,7 +204,7 @@ class ThingFS with _$ThingFS {
     return await _thingsInGroupQuery(groupId: firstGroupId).where(FieldPath.documentId, whereIn: sublist).future();
   }
 
-  static Future<ThingFS?> thingFuture({required ThingReference thingReference}) async {
+  static Future<ThingFS?> thingFuture({required ThingRef thingReference}) async {
     Set<ThingFS> allData = await _thingsInGroupQuery(groupId: thingReference.groupId).where(FieldPath.documentId, isEqualTo: thingReference.thingId).future();
     if (allData.isEmpty) return null;
     if (allData.length > 1) Debug.logError("More than one thing with the same ID retrieved from FS");
