@@ -62,10 +62,10 @@ class _GlobalStatsState extends State<GlobalStats> {
   }
 
   List<int> getThingsQuantityByPriority() {
-    Set<ThingFS> things = LoggedUserProvider.instance.things;
+    Set<ThingFS> thingsToDo = LoggedUserProvider.instance.thingsToDo;
 
     int urgent = 0, mandatory = 0, optional = 0;
-    for (var thing in things) {
+    for (var thing in thingsToDo) {
       if (thing.priority == 0) {
         optional++;
       } else if (thing.priority == 1) {
