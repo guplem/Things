@@ -4,6 +4,7 @@ import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:uuid/uuid.dart";
 
 void main() {
@@ -27,6 +28,48 @@ void main() {
       expect(result[0], urgent);
       expect(result[1], mandatory);
       expect(result[2], optional);
+    });
+
+    test("Longer Things go first", () {
+      const int interval = 5;
+      Duration short = const Duration(minutes: interval * 0); // 0
+      Duration medium = const Duration(minutes: interval * 2); // 10
+      Duration long = const Duration(minutes: interval * 4); // 20
+
+      ThingFS noDuration = ThingFS(id: uuid.v1(), groupId: uuid.v1());
+
+      // ThingFS a = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "a", durationMin: short, durationMax: short);
+      ThingFS b = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "b", durationMin: short, durationMax: medium); // 5
+      // ThingFS c = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "c", durationMin: short, durationMax: long);
+
+      // ThingFS d = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "d", durationMin: medium, durationMax: short);
+      // ThingFS e = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "e", durationMin: medium, durationMax: medium);
+      ThingFS f = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "f", durationMin: medium, durationMax: long); // 15
+
+      // ThingFS g = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "g", durationMin: long, durationMax: short);
+      // ThingFS h = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "h", durationMin: long, durationMax: medium);
+      ThingFS i = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "i", durationMin: long, durationMax: long); // 20
+
+      ThingFS j = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "j", durationMin: short, durationMax: null); // 0
+      // ThingFS k = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "k", durationMin: medium, durationMax: null);
+      // ThingFS l = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "l", durationMin: long, durationMax: null);
+
+      // ThingFS m = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "m", durationMin: null, durationMax: short);
+      // ThingFS n = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "n", durationMin: null, durationMax: medium);
+      ThingFS o = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "o", durationMin: null, durationMax: long); // 10
+
+      List<ThingFS> things = [noDuration, b, f, i, j, o];
+      List<ThingFS> result = RFPS.getPrioritizedThings(things: things.toSet(), dependencies: {}, user: const UserFS());
+
+      expect(result.contains(noDuration), true);
+      // Debug.logDev("${result.indexOf(noDuration)}/${result.length-1}");
+      // Debug.logDev(noDuration.toJson().toString());
+      expect(result[0], noDuration);
+      expect(result[1], i);
+      expect(result[2], f);
+      expect(result[3], o);
+      expect(result[4], b);
+      expect(result[5], j);
     });
 
     test("Exclude deleted Things", () {
@@ -96,14 +139,12 @@ void main() {
       }
       assert(tempMaxDuration.compareTo(sessionDuration) > 0, "The max duration should be greater than the session duration");
 
-
       ThingFS minSpeculatedAboveMaxAbove = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMax: sessionAbove);
       tempMaxDuration = minSpeculatedAboveMaxAbove.durationMax!;
       while (minSpeculatedAboveMaxAbove.durationMinSpeculated!.compareTo(sessionDuration) < 0) {
         tempMaxDuration = tempMaxDuration + const Duration(minutes: 1);
         minSpeculatedAboveMaxAbove = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMax: tempMaxDuration);
       }
-
 
       Set<ThingFS> things = {minUnder, minAbove, minUnderMaxUnder, minUnderMaxAbove, minAboveMaxAbove, maxUnder, minSpeculatedUnderMaxAbove, minSpeculatedAboveMaxAbove, noDuration};
       List<ThingFS> result = RFPS.getPrioritizedThings(

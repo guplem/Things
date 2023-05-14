@@ -23,18 +23,25 @@ class RFPS {
             thing: thing,
           ));
     });
-    // filteredThings.sort((a, b) => -a.priority.compareTo(b.priority));
 
     filteredThings.sort((a, b) {
+      // PRIORITY
       int prioritySort = -a.priority.compareTo(b.priority);
-      if (prioritySort == 0) {
-        final int dateRejectionSort = (a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo((b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)));
-        if (dateRejectionSort == 0) {
-          return (a.durationMin ?? const Duration(minutes: 0)).compareTo((b.durationMin ?? const Duration(minutes: 0)));
-        }
-        return dateRejectionSort;
-      }
-      return prioritySort;
+      if (prioritySort != 0) return prioritySort;
+
+      // DURATION
+      if (a.durationMin == null && a.durationMax == null) return -1;
+      double averageA = ((a.durationMin?.inMinutes ?? 0) + (a.durationMax?.inMinutes ?? (a.durationMin?.inMinutes ?? 0))) / 2;
+      double averageB = ((b.durationMin?.inMinutes ?? 0) + (b.durationMax?.inMinutes ?? (b.durationMin?.inMinutes ?? 0))) / 2;
+      int durationSort = -averageA.compareTo(averageB);
+      if (durationSort != 0) return durationSort;
+
+      // DATE REJECTION
+      final int dateRejectionSort = -(a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo((b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)));
+      if (dateRejectionSort != 0) return dateRejectionSort;
+
+      // They are equally important, wow!
+      return 0;
     });
 
     return filteredThings;
@@ -44,8 +51,7 @@ class RFPS {
     if (remainingSessionDuration == null) return true;
     bool? enough = thing.durationMin == null ? null : thing.durationMin!.compareTo(remainingSessionDuration) <= 0;
     enough ??= thing.durationMax == null ? true : thing.durationMinSpeculated!.compareTo(remainingSessionDuration) <= 0;
-    Debug.logDev(
-        "Enough=$enough\nDuration min: ${thing.durationMin.toString()}\nDuration max: ${thing.durationMax.toString()}\nDuration min speculated:${thing.durationMinSpeculated.toString()}\nRemaining session duration: ${remainingSessionDuration.toString()}");
+    // Debug.logDev("Enough=$enough\nDuration min: ${thing.durationMin.toString()}\nDuration max: ${thing.durationMax.toString()}\nDuration min speculated:${thing.durationMinSpeculated.toString()}\nRemaining session duration: ${remainingSessionDuration.toString()}");
     return enough;
   }
 }
