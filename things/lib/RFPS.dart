@@ -30,14 +30,14 @@ class RFPS {
       if (prioritySort != 0) return prioritySort;
 
       // DURATION
-      if (a.durationMin == null && a.durationMax == null) return -1;
+      if (a.durationMin == null && a.durationMax == null && a.durationMin != b.durationMin && a.durationMax != b.durationMax) return -1;
       double averageA = ((a.durationMin?.inMinutes ?? 0) + (a.durationMax?.inMinutes ?? (a.durationMin?.inMinutes ?? 0))) / 2;
       double averageB = ((b.durationMin?.inMinutes ?? 0) + (b.durationMax?.inMinutes ?? (b.durationMin?.inMinutes ?? 0))) / 2;
       int durationSort = -averageA.compareTo(averageB);
       if (durationSort != 0) return durationSort;
 
       // DATE REJECTION
-      final int dateRejectionSort = -(a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo((b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)));
+      final int dateRejectionSort = (a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0));
       if (dateRejectionSort != 0) return dateRejectionSort;
 
       // They are equally important, wow!
