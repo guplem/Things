@@ -14,34 +14,33 @@ T _$identity<T>(T value) => value;
 final _privateConstructorUsedError = UnsupportedError(
     'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
 
-ThingReference _$ThingReferenceFromJson(Map<String, dynamic> json) {
-  return _ThingReference.fromJson(json);
+ThingRef _$ThingRefFromJson(Map<String, dynamic> json) {
+  return _ThingRef.fromJson(json);
 }
 
 /// @nodoc
-mixin _$ThingReference {
+mixin _$ThingRef {
   String get thingId => throw _privateConstructorUsedError;
   String get groupId => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
-  $ThingReferenceCopyWith<ThingReference> get copyWith =>
+  $ThingRefCopyWith<ThingRef> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class $ThingReferenceCopyWith<$Res> {
-  factory $ThingReferenceCopyWith(
-          ThingReference value, $Res Function(ThingReference) then) =
-      _$ThingReferenceCopyWithImpl<$Res, ThingReference>;
+abstract class $ThingRefCopyWith<$Res> {
+  factory $ThingRefCopyWith(ThingRef value, $Res Function(ThingRef) then) =
+      _$ThingRefCopyWithImpl<$Res, ThingRef>;
   @useResult
   $Res call({String thingId, String groupId});
 }
 
 /// @nodoc
-class _$ThingReferenceCopyWithImpl<$Res, $Val extends ThingReference>
-    implements $ThingReferenceCopyWith<$Res> {
-  _$ThingReferenceCopyWithImpl(this._value, this._then);
+class _$ThingRefCopyWithImpl<$Res, $Val extends ThingRef>
+    implements $ThingRefCopyWith<$Res> {
+  _$ThingRefCopyWithImpl(this._value, this._then);
 
   // ignore: unused_field
   final $Val _value;
@@ -68,22 +67,21 @@ class _$ThingReferenceCopyWithImpl<$Res, $Val extends ThingReference>
 }
 
 /// @nodoc
-abstract class _$$_ThingReferenceCopyWith<$Res>
-    implements $ThingReferenceCopyWith<$Res> {
-  factory _$$_ThingReferenceCopyWith(
-          _$_ThingReference value, $Res Function(_$_ThingReference) then) =
-      __$$_ThingReferenceCopyWithImpl<$Res>;
+abstract class _$$_ThingRefCopyWith<$Res> implements $ThingRefCopyWith<$Res> {
+  factory _$$_ThingRefCopyWith(
+          _$_ThingRef value, $Res Function(_$_ThingRef) then) =
+      __$$_ThingRefCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call({String thingId, String groupId});
 }
 
 /// @nodoc
-class __$$_ThingReferenceCopyWithImpl<$Res>
-    extends _$ThingReferenceCopyWithImpl<$Res, _$_ThingReference>
-    implements _$$_ThingReferenceCopyWith<$Res> {
-  __$$_ThingReferenceCopyWithImpl(
-      _$_ThingReference _value, $Res Function(_$_ThingReference) _then)
+class __$$_ThingRefCopyWithImpl<$Res>
+    extends _$ThingRefCopyWithImpl<$Res, _$_ThingRef>
+    implements _$$_ThingRefCopyWith<$Res> {
+  __$$_ThingRefCopyWithImpl(
+      _$_ThingRef _value, $Res Function(_$_ThingRef) _then)
       : super(_value, _then);
 
   @pragma('vm:prefer-inline')
@@ -92,7 +90,7 @@ class __$$_ThingReferenceCopyWithImpl<$Res>
     Object? thingId = null,
     Object? groupId = null,
   }) {
-    return _then(_$_ThingReference(
+    return _then(_$_ThingRef(
       thingId: null == thingId
           ? _value.thingId
           : thingId // ignore: cast_nullable_to_non_nullable
@@ -107,11 +105,11 @@ class __$$_ThingReferenceCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_ThingReference implements _ThingReference {
-  const _$_ThingReference({required this.thingId, required this.groupId});
+class _$_ThingRef extends _ThingRef {
+  const _$_ThingRef({required this.thingId, required this.groupId}) : super._();
 
-  factory _$_ThingReference.fromJson(Map<String, dynamic> json) =>
-      _$$_ThingReferenceFromJson(json);
+  factory _$_ThingRef.fromJson(Map<String, dynamic> json) =>
+      _$$_ThingRefFromJson(json);
 
   @override
   final String thingId;
@@ -122,7 +120,7 @@ class _$_ThingReference implements _ThingReference {
   bool operator ==(dynamic other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$_ThingReference &&
+            other is _$_ThingRef &&
             (identical(other.thingId, thingId) || other.thingId == thingId) &&
             (identical(other.groupId, groupId) || other.groupId == groupId));
   }
@@ -134,24 +132,24 @@ class _$_ThingReference implements _ThingReference {
   @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
-  _$$_ThingReferenceCopyWith<_$_ThingReference> get copyWith =>
-      __$$_ThingReferenceCopyWithImpl<_$_ThingReference>(this, _$identity);
+  _$$_ThingRefCopyWith<_$_ThingRef> get copyWith =>
+      __$$_ThingRefCopyWithImpl<_$_ThingRef>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_ThingReferenceToJson(
+    return _$$_ThingRefToJson(
       this,
     );
   }
 }
 
-abstract class _ThingReference implements ThingReference {
-  const factory _ThingReference(
+abstract class _ThingRef extends ThingRef {
+  const factory _ThingRef(
       {required final String thingId,
-      required final String groupId}) = _$_ThingReference;
+      required final String groupId}) = _$_ThingRef;
+  const _ThingRef._() : super._();
 
-  factory _ThingReference.fromJson(Map<String, dynamic> json) =
-      _$_ThingReference.fromJson;
+  factory _ThingRef.fromJson(Map<String, dynamic> json) = _$_ThingRef.fromJson;
 
   @override
   String get thingId;
@@ -159,6 +157,6 @@ abstract class _ThingReference implements ThingReference {
   String get groupId;
   @override
   @JsonKey(ignore: true)
-  _$$_ThingReferenceCopyWith<_$_ThingReference> get copyWith =>
+  _$$_ThingRefCopyWith<_$_ThingRef> get copyWith =>
       throw _privateConstructorUsedError;
 }

@@ -226,7 +226,7 @@ class __$$_UserFSCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_UserFS implements _UserFS {
+class _$_UserFS extends _UserFS {
   const _$_UserFS(
       {this.id,
       this.activeThing,
@@ -238,7 +238,8 @@ class _$_UserFS implements _UserFS {
       this.useLightMode,
       this.colorSelected = 0xFF009688,
       this.sessionStart,
-      this.sessionDuration});
+      this.sessionDuration})
+      : super._();
 
   factory _$_UserFS.fromJson(Map<String, dynamic> json) =>
       _$$_UserFSFromJson(json);
@@ -333,7 +334,7 @@ class _$_UserFS implements _UserFS {
   }
 }
 
-abstract class _UserFS implements UserFS {
+abstract class _UserFS extends UserFS {
   const factory _UserFS(
       {final String? id,
       final String? activeThing,
@@ -346,6 +347,7 @@ abstract class _UserFS implements UserFS {
       final int colorSelected,
       final DateTime? sessionStart,
       final Duration? sessionDuration}) = _$_UserFS;
+  const _UserFS._() : super._();
 
   factory _UserFS.fromJson(Map<String, dynamic> json) = _$_UserFS.fromJson;
 

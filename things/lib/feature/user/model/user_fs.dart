@@ -23,6 +23,9 @@ part "user_fs.g.dart";
 class UserFS with _$UserFS {
   //#region Definition
 
+  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
+  const UserFS._();
+
   const factory UserFS(
       {String? id,
       String? activeThing, // ID of the active thing
@@ -48,6 +51,8 @@ class UserFS with _$UserFS {
       );
 
   static DocumentReference<UserFS> _loggedUserDocReference() => _collection.doc(FirebaseAuth.instance.currentUser!.uid);
+
+  ThingRef? get activeThingRef => activeThing != null && activeThingGroup != null ? ThingRef(thingId: activeThing!, groupId: activeThingGroup!) : null;
 
   //#endregion
 
@@ -141,11 +146,6 @@ class UserFS with _$UserFS {
   //#endregion
 
   //#region Fetching
-
-  static ThingReference? activeThingReference(UserFS? user) {
-    if (user == null || user.activeThing == null || user.activeThingGroup == null) return null;
-    return ThingReference(thingId: user.activeThing!, groupId: user.activeThingGroup!);
-  }
 
   /// Try ti use LoggedUserProvider instead
   static Stream<UserFS?> loggedUserStream() => _loggedUserDocReference().stream();

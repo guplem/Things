@@ -57,14 +57,14 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
                         initialValue: dependencies!.map((e) => e.required).toSet(),
                         onUpdate: (Set<ThingFS> selectedThings) {
                           Set<DependencyFS> newDependencies = selectedThings
-                              .map((ThingFS e) => DependencyFS(
-                                    dependent: ThingReference(
-                                      thingId: widget.manages == DependencyManagement.dependents ? e.id! : widget.thingId!,
-                                      groupId: widget.manages == DependencyManagement.dependents ? e.groupId : widget.groupId!,
+                              .map((ThingFS thing) => DependencyFS(
+                                    dependent: ThingRef(
+                                      thingId: widget.manages == DependencyManagement.dependents ? thing.id! : widget.thingId!,
+                                      groupId: widget.manages == DependencyManagement.dependents ? thing.groupId : widget.groupId!,
                                     ),
-                                    required: ThingReference(
-                                      thingId: widget.manages == DependencyManagement.dependents ? widget.thingId! : e.id!,
-                                      groupId: widget.manages == DependencyManagement.dependents ? widget.groupId! : e.groupId,
+                                    required: ThingRef(
+                                      thingId: widget.manages == DependencyManagement.dependents ? widget.thingId! : thing.id!,
+                                      groupId: widget.manages == DependencyManagement.dependents ? widget.groupId! : thing.groupId,
                                     ),
                                   ))
                               .toSet();

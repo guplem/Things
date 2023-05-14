@@ -8,7 +8,7 @@ import "package:things/flutter_essentials/library.dart";
 class DependencyPreview extends StatelessWidget {
   const DependencyPreview({required this.onDelete, required this.thingToDisplay, Key? key}) : super(key: key);
   final Function onDelete;
-  final ThingReference thingToDisplay;
+  final ThingRef thingToDisplay;
 
   @override
   Widget build(BuildContext context) {

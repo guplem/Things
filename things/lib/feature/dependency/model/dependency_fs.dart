@@ -28,19 +28,21 @@ enum DependencyManagement {
 class DependencyFS with _$DependencyFS {
   //#region Definition
 
+  /// The [required] field points to things that should be completed
+  /// before the [dependent] thing can be completed.
   const factory DependencyFS({
     // ignore: invalid_annotation_target
-    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson) required ThingReference dependent,
+    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson) required ThingRef dependent,
     // ignore: invalid_annotation_target
-    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson) required ThingReference required,
+    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson) required ThingRef required,
     String? id,
   }) = _DependencyFS;
 
   factory DependencyFS.fromJson(Map<String, Object?> json) => _$DependencyFSFromJson(json);
 
-  static ThingReference thingReferenceFromJson(dynamic item) => ThingReference.fromJson(item);
+  static ThingRef thingReferenceFromJson(dynamic item) => ThingRef.fromJson(item);
 
-  static Map<String, dynamic> thingReferenceToJson(ThingReference item) => item.toJson();
+  static Map<String, dynamic> thingReferenceToJson(ThingRef item) => item.toJson();
 
   static final CollectionReference<DependencyFS> _collection = FirebaseFirestore.instance.collection("dependencies").withConverter<DependencyFS>(
         fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"

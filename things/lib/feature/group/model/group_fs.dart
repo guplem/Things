@@ -20,6 +20,9 @@ part "group_fs.g.dart";
 class GroupFS with _$GroupFS {
   //#region Definition
 
+  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
+  const GroupFS._();
+
   const factory GroupFS({
     String? id,
     @Default("") String creationId,
@@ -52,7 +55,7 @@ class GroupFS with _$GroupFS {
       return group;
     }
 
-    var uuid = const Uuid();
+    Uuid uuid = const Uuid();
     String creationId = uuid.v1(); // Generate a v1 (time-based) id
 
     GroupFS groupWithCreationId = group.copyWith(creationId: creationId);

@@ -23,10 +23,10 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
           ? null
           : DateTime.parse(json['lastRejection'] as String),
       durationMin: json['durationMin'] == null
-          ? const Duration(minutes: 0)
+          ? null
           : Duration(microseconds: json['durationMin'] as int),
       durationMax: json['durationMax'] == null
-          ? const Duration(minutes: 5)
+          ? null
           : Duration(microseconds: json['durationMax'] as int),
     );
 
