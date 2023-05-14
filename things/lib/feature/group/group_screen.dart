@@ -159,8 +159,8 @@ class _GroupScreenState extends State<GroupScreen> {
     if (savedGroup == null) return null;
 
     return savedGroup!.copyWith(
-      name: name ?? "",
-      description: description ?? "",
+      name: name,
+      description: description,
       members: members,
     );
   }
