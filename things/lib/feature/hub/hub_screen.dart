@@ -1,11 +1,13 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
+import "package:things/RFPS.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/groups_list.dart";
 import "package:things/feature/hub/smart_panel.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/utils/internet_connectivity_provider.dart";
@@ -73,8 +75,14 @@ class HubScreen extends StatelessWidget {
                     title: Text("All Things (${LoggedUserProvider.instance.things.length})"),
                     content: SingleChildScrollView(
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
-                        children: LoggedUserProvider.instance.things.map((e) => Text(e.name ?? e.description ?? "NO NAME")).toList(),
+                        children: LoggedUserProvider.instance.things
+                            .map((e) => Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                  child: Text(e.name ?? e.description ?? "NO NAME"),
+                                ))
+                            .toList(),
                       ),
                     ),
                     actions: [
@@ -91,8 +99,14 @@ class HubScreen extends StatelessWidget {
                     title: Text("All groups (${LoggedUserProvider.instance.groups.length})"),
                     content: SingleChildScrollView(
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
-                        children: LoggedUserProvider.instance.groups.map((e) => Text(e.name ?? e.description ?? "NO NAME")).toList(),
+                        children: LoggedUserProvider.instance.groups
+                            .map((e) => Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                  child: Text(e.name ?? e.description ?? "NO NAME"),
+                                ))
+                            .toList(),
                       ),
                     ),
                     actions: [
@@ -109,8 +123,14 @@ class HubScreen extends StatelessWidget {
                     title: Text("All dependencies (${LoggedUserProvider.instance.dependencies.length})"),
                     content: SingleChildScrollView(
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
-                        children: LoggedUserProvider.instance.dependencies.map((e) => Text(e.id ?? "NO ID")).toList(),
+                        children: LoggedUserProvider.instance.dependencies
+                            .map((e) => Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                  child: Text(e.id ?? "NO ID"),
+                                ))
+                            .toList(),
                       ),
                     ),
                     actions: [
@@ -119,6 +139,33 @@ class HubScreen extends StatelessWidget {
                   );
                 }),
             child: const Text("Dependencies")),
+        ElevatedButton(
+            onPressed: () {
+              showDialog(
+                  context: context,
+                  builder: (context) {
+                    List<ThingFS> things = LoggedUserProvider.instance.thingsPrioritized;
+                    return AlertDialog(
+                      title: Text("Prioritized list of Things (${things.length}/${LoggedUserProvider.instance.things.length})"),
+                      content: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: things
+                              .map((e) => Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 2),
+                                    child: Text(e.toJson().toString()),
+                                  ))
+                              .toList(),
+                        ),
+                      ),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                      ],
+                    );
+                  });
+            },
+            child: const Text("Prioritized")),
       ],
     );
   }

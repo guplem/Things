@@ -7,18 +7,32 @@ import "package:things/feature/user/model/user_fs.dart";
 // Stands for Rejection Feed Prioritization System
 
 class RFPS {
-  static List<ThingFS> getPrioritizedThings({required Set<ThingFS> things, required Set<DependencyFS> dependencies}) {
+  static List<ThingFS> getPrioritizedThings({required Set<ThingFS> things, required Set<DependencyFS> dependencies, required UserFS user}) {
     List<String> dependentThings = dependencies.map((e) => e.dependent.thingId).toList(); // Things that are dependent on other things
     List<ThingFS> filteredThings = things.toList();
-    UserFS loggedUser = LoggedUserProvider.instance.user;
+    // UserFS loggedUser = LoggedUserProvider.instance.user;
 
     filteredThings.removeWhere((thing) {
       return (thing.completionDate != null) ||
           (dependentThings.contains(thing.id)) ||
           (thing.deletionDate != null) ||
-          (!_isThereEnoughTime(thing: thing, remainingSessionDuration: loggedUser.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: loggedUser)));
+          (!_isThereEnoughTime(thing: thing, remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user)));
     });
-    filteredThings.sort((a, b) => a.priority.compareTo(b.priority));
+    // filteredThings.sort((a, b) => a.priority.compareTo(b.priority));
+    filteredThings.sort((a, b) => -a.priority.compareTo(b.priority));
+
+    // filteredThings.sort((a, b) {
+    //   int prioritySort = a.priority.compareTo(b.priority);
+    //   if (prioritySort == 0) {
+    //     final int dateRejectionSort = (a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo((b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)));
+    //     if (dateRejectionSort == 0) {
+    //       return (a.durationMin ?? const Duration(minutes: 0)).compareTo((b.durationMin ?? const Duration(minutes: 0)));
+    //     }
+    //     return dateRejectionSort;
+    //   }
+    //   return prioritySort;
+    // });
+
     return filteredThings;
   }
 
