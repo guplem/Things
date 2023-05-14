@@ -198,10 +198,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                 durationMin = Duration(minutes: DurationEditor.minDurations[thingDuration]);
                                 int? thingMinMax = DurationEditor.maxDurations[thingDuration];
                                 durationMax = thingMinMax == null ? null : Duration(minutes: thingMinMax);
-                                Debug.logDev("userSessionDuration: $userSessionDuration, durationMin: $durationMin, durationMax: $durationMax");
+                                // Debug.logDev("userSessionDuration: $userSessionDuration, durationMin: $durationMin, durationMax: $durationMax");
                               });
-                              // await context.router.pop(); // Pop the dialog
-                              // rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
                             } else {
                               setState(() {
                                 userSessionDuration = LoggedUserProvider.instance.user.sessionDuration;
@@ -211,7 +209,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             }
                           },
                         ),
-                        // onButtonPressed: thing == null ? null : () => updateThing(Reason.lackOfTime, thing!),
                         title: localizedText(context).thingTimeRejectionTitle,
                         explanation: localizedText(context).thingTimeRejectionExplanation,
                         image: Image.asset("assets/images/hourglass.png"),
@@ -328,6 +325,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         );
       }
       if ((isCompleted ?? false) && savedThing!.completionDate == null) ThingFS.completed(thing: savedThing!, forceCompletedStateTo: true);
+      if (priority != null && priority != savedThing!.priority) ThingFS.priorityChange(thingReference: savedThing!.asRef(), priority: priority!);
     }
 
     Set<DependencyFS> requiredDependenciesToSave = requiredDependencies ?? {};
@@ -390,19 +388,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     UserFS user = LoggedUserProvider.instance.user;
     bool userSessionDurationUpdated = userSessionDuration != user.sessionDuration && (user.sessionStart?.difference(timeOfLoadingScreen).inSeconds ?? -1) < 0;
 
-    if (userSessionDurationUpdated) {
-      Debug.logDev(
-          "userSessionDurationUpdated: $userSessionDurationUpdated. sessionDuration: ${user.sessionDuration} vs $userSessionDuration, Session has not been updated after loading screen (rarely should be false): ${(user.sessionStart?.difference(timeOfLoadingScreen).inSeconds ?? -1) < 0}");
-    }
-    if (dependenciesHaveBeenModified) {
-      Debug.logDev(
-          "dependenciesHaveBeenModified: $dependenciesHaveBeenModified.\n\nfinalDependenciesBidirectional:\n$finalDependenciesBidirectional\n\nvs\n\nsavedRequiredDependencies:\n$savedRequiredDependencies");
-    }
-    if (newThing != savedThing) Debug.logDev("newThing != savedThing: ${newThing != savedThing}\n\n${newThing.toJson().toString()}\n\n${savedThing?.toJson().toString()}");
-
     bool hasBeenModified = savedThing != newThing || dependenciesHaveBeenModified || userSessionDurationUpdated;
-
-    if (!hasBeenModified) Debug.logDev("Rejection screen has NO modifications");
 
     return hasBeenModified;
   }

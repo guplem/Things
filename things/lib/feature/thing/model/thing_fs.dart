@@ -165,6 +165,16 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing have min duration of '${durationMin?.inMinutes}'min and a max duration of '${durationMax?.inMinutes}'min: $error"));
   }
 
+  static void priorityChange({required ThingRef thingReference, required double priority}) {
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, priority: priority).toJson();
+    _thingDocReference(thingReference: thingReference)
+        .update({
+      "priority": thingJson["priority"],
+    })
+        .then((_) => Debug.logSuccessUpload("Updated thing to have a priority of '$priority'"))
+        .catchError((error) => Debug.logError("Failed to update thing to have a priority of '$priority': $error"));
+  }
+
   //#endregion
 
   //#region Fetching
