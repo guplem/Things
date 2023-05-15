@@ -32,9 +32,9 @@ class DependencyFS with _$DependencyFS {
   /// before the [dependent] thing can be completed.
   const factory DependencyFS({
     // ignore: invalid_annotation_target
-    @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson) required ThingRef dependent,
+    @JsonKey(fromJson: DependencyFS._thingReferenceFromJson, toJson: DependencyFS._thingReferenceToJson) required ThingRef dependent,
     // ignore: invalid_annotation_target
-    @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson) required ThingRef required,
+    @JsonKey(fromJson: DependencyFS._thingReferenceFromJson, toJson: DependencyFS._thingReferenceToJson) required ThingRef required,
     String? id,
   }) = _DependencyFS;
 

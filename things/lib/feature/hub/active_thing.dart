@@ -18,38 +18,55 @@ class ActiveThing extends StatelessWidget {
         stream: ThingFS.activeThingOfUserStream(user: getProvider<LoggedUserProvider>(context, listen: true).user),
         builder: (context, thingSnapshot) {
           ThingFS? thing = thingSnapshot.data;
-          return CustomCard(
-            elevation: 0,
-            color: ThemeCustom.colorScheme(context).background,
-            textColor: ThemeCustom.colorScheme(context).onBackground,
-            onTap: thing != null ? () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
-            child: Builder(builder: (context) {
-              if (thingSnapshot.hasError) {
-                return Text(localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}"));
-              }
+          return Column(
+            children: [
+              CustomCard(
+                elevation: 0,
+                color: ThemeCustom.colorScheme(context).background,
+                textColor: ThemeCustom.colorScheme(context).onBackground,
+                onTap: thing != null ? () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
+                child: Builder(builder: (context) {
+                  if (thingSnapshot.hasError) {
+                    return Text(localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}"));
+                  }
 
-              if (thingSnapshot.connectionState == ConnectionState.waiting) {
-                return Center(
-                    child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical * 2),
-                  child: Text(
-                      style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer),
-                      localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")),
-                ));
-              }
+                  if (thingSnapshot.connectionState == ConnectionState.waiting) {
+                    return Center(
+                        child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical * 2),
+                      child: Text(
+                          style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer),
+                          localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")),
+                    ));
+                  }
 
-              if (thing == null) {
-                // The user does not have an active thing right now
-                return noActiveThing(context);
-              }
+                  if (thing == null) {
+                    // The user does not have an active thing right now
+                    return noActiveThing(context);
+                  }
 
-              if (thing.id == null) {
-                return const Text("How did this happen? A thing without ID is the active one");
-              }
+                  if (thing.id == null) {
+                    return const Text("How did this happen? A thing without ID is the active one");
+                  }
 
-              // The user does have an active thing now
-              return yesActiveThing(context, thing);
-            }),
+                  // The user does have an active thing now
+                  return yesActiveThing(context, thing);
+                }),
+              ),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text("${localizedText(context).sessionRemainingTime}: "),
+                  OutlinedButton(
+                      onPressed: () {},
+                      child: Builder(builder: (context) {
+                        Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
+                        if (remainingTime.inSeconds <= 0) return Text(localizedText(context).selectSomething(""));
+                        return Text(remainingTime.toStringFormatted());
+                      })),
+                ],
+              )
+            ],
           );
         });
   }
