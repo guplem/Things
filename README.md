@@ -10,11 +10,11 @@
 
 <!-- tocstop -->
 
-# Things (Time Manager)
+# Things (old Time Manager)
 Let's manage your things so you don't have to.
 
 ## Overview of the projects
- - [Flutter App](time_manager/README.md)
+ - [Flutter App](things/README.md)
  - Firebase
  	- Firestore
 

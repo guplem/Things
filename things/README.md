@@ -101,11 +101,17 @@ For testing, the following credentials can be used:
 
 ## Project Guidelines
 
-// TODO: Everything from here on must be re-written
+// TODO: --- Everything from here on must be re-written ---
 
 ### Code Architecture
 
-Architecture should be explained here 
+The architecture separates the application into two main components: `Models` and `Views` (Widgets).
+
+- The Model represents the data and business logic of the application
+- The View represents the user interface (UI) of the application
+
+> The architecture is inspired in MVP (Model-View-Presenter) and MVVM (Model-View-ViewModel), but it is not a strict implementation of them since the Presenter/ViewModel are ignored and the View communicates directly with the Model.
+
 
 #### App Flow
 
