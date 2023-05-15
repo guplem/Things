@@ -21,10 +21,14 @@ DependencyFS _$DependencyFSFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$DependencyFS {
 // ignore: invalid_annotation_target
-  @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+  @JsonKey(
+      fromJson: DependencyFS._thingReferenceFromJson,
+      toJson: DependencyFS._thingReferenceToJson)
   ThingRef get dependent =>
       throw _privateConstructorUsedError; // ignore: invalid_annotation_target
-  @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+  @JsonKey(
+      fromJson: DependencyFS._thingReferenceFromJson,
+      toJson: DependencyFS._thingReferenceToJson)
   ThingRef get required => throw _privateConstructorUsedError;
   String? get id => throw _privateConstructorUsedError;
 
@@ -41,9 +45,9 @@ abstract class $DependencyFSCopyWith<$Res> {
       _$DependencyFSCopyWithImpl<$Res, DependencyFS>;
   @useResult
   $Res call(
-      {@JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+      {@JsonKey(fromJson: DependencyFS._thingReferenceFromJson, toJson: DependencyFS._thingReferenceToJson)
           ThingRef dependent,
-      @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+      @JsonKey(fromJson: DependencyFS._thingReferenceFromJson, toJson: DependencyFS._thingReferenceToJson)
           ThingRef required,
       String? id});
 
@@ -110,9 +114,9 @@ abstract class _$$_DependencyFSCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+      {@JsonKey(fromJson: DependencyFS._thingReferenceFromJson, toJson: DependencyFS._thingReferenceToJson)
           ThingRef dependent,
-      @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+      @JsonKey(fromJson: DependencyFS._thingReferenceFromJson, toJson: DependencyFS._thingReferenceToJson)
           ThingRef required,
       String? id});
 
@@ -158,9 +162,9 @@ class __$$_DependencyFSCopyWithImpl<$Res>
 @JsonSerializable()
 class _$_DependencyFS implements _DependencyFS {
   const _$_DependencyFS(
-      {@JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+      {@JsonKey(fromJson: DependencyFS._thingReferenceFromJson, toJson: DependencyFS._thingReferenceToJson)
           required this.dependent,
-      @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+      @JsonKey(fromJson: DependencyFS._thingReferenceFromJson, toJson: DependencyFS._thingReferenceToJson)
           required this.required,
       this.id});
 
@@ -169,11 +173,15 @@ class _$_DependencyFS implements _DependencyFS {
 
 // ignore: invalid_annotation_target
   @override
-  @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+  @JsonKey(
+      fromJson: DependencyFS._thingReferenceFromJson,
+      toJson: DependencyFS._thingReferenceToJson)
   final ThingRef dependent;
 // ignore: invalid_annotation_target
   @override
-  @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+  @JsonKey(
+      fromJson: DependencyFS._thingReferenceFromJson,
+      toJson: DependencyFS._thingReferenceToJson)
   final ThingRef required;
   @override
   final String? id;
@@ -215,9 +223,9 @@ class _$_DependencyFS implements _DependencyFS {
 
 abstract class _DependencyFS implements DependencyFS {
   const factory _DependencyFS(
-      {@JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+      {@JsonKey(fromJson: DependencyFS._thingReferenceFromJson, toJson: DependencyFS._thingReferenceToJson)
           required final ThingRef dependent,
-      @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+      @JsonKey(fromJson: DependencyFS._thingReferenceFromJson, toJson: DependencyFS._thingReferenceToJson)
           required final ThingRef required,
       final String? id}) = _$_DependencyFS;
 
@@ -225,10 +233,14 @@ abstract class _DependencyFS implements DependencyFS {
       _$_DependencyFS.fromJson;
 
   @override // ignore: invalid_annotation_target
-  @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+  @JsonKey(
+      fromJson: DependencyFS._thingReferenceFromJson,
+      toJson: DependencyFS._thingReferenceToJson)
   ThingRef get dependent;
   @override // ignore: invalid_annotation_target
-  @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson)
+  @JsonKey(
+      fromJson: DependencyFS._thingReferenceFromJson,
+      toJson: DependencyFS._thingReferenceToJson)
   ThingRef get required;
   @override
   String? get id;
