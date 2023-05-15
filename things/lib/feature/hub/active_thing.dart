@@ -210,8 +210,8 @@ class _SessionDurationState extends State<SessionDuration> {
             if (selected != null) {
               TimeOfDay t = selected; // The given TimeOfDay object
               final now = DateTime.now();
-              final durationToday = DateTime(now.year, now.month, now.day, t.hour, t.minute).difference(now);
-              final durationTomorrow = DateTime(now.year, now.month, now.day + 1, t.hour, t.minute).difference(now);
+              final durationToday = DateTime(now.year, now.month, now.day, t.hour, t.minute, now.second, now.millisecond, now.microsecond).difference(now);
+              final durationTomorrow = DateTime(now.year, now.month, now.day + 1, t.hour, t.minute, now.second, now.millisecond, now.microsecond).difference(now);
               UserFS.updateSessionDuration(newSessionDuration: durationToday.isNegative ? durationTomorrow : durationToday);
             }
           });
