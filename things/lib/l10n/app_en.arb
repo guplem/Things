@@ -131,5 +131,6 @@
   "optional": "Optional",
   "lessThan": "< {quantity}",
   "moreThan": "> {quantity}",
-  "sessionRemainingTime": "Session remaining time"
+  "sessionRemainingTime": "Session remaining time",
+  "sessionEndTimeQuestion": "Until when are you available?"
 }

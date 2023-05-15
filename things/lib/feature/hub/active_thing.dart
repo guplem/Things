@@ -1,7 +1,11 @@
+import "dart:async";
+
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/priority/priority_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/router/app_router.gr.dart";
@@ -53,19 +57,7 @@ class ActiveThing extends StatelessWidget {
                   return yesActiveThing(context, thing);
                 }),
               ),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text("${localizedText(context).sessionRemainingTime}: "),
-                  OutlinedButton(
-                      onPressed: () {},
-                      child: Builder(builder: (context) {
-                        Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
-                        if (remainingTime.inSeconds <= 0) return Text(localizedText(context).selectSomething(""));
-                        return Text(remainingTime.toStringFormatted());
-                      })),
-                ],
-              )
+              const SessionDuration(),
             ],
           );
         });
@@ -142,9 +134,9 @@ class ActiveThing extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, thing.durationMin, thing.durationMax)),
+                  thingPropertyChip(context, icon: Icons.timer_rounded, text: DurationHelper.getDurationText(context, thing.durationMin, thing.durationMax)),
                   const Gap.vertical(),
-                  thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getPriorityText(context, thing.priority)),
+                  thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: PriorityHelper.getPriorityText(context, thing.priority)),
                 ],
               ),
             ),
@@ -170,28 +162,6 @@ class ActiveThing extends StatelessWidget {
     );
   }
 
-  static String getPriorityText(BuildContext context, double priority) {
-    if (priority == 0) {
-      return localizedText(context).optional;
-    } else if (priority == 1) {
-      return localizedText(context).urgent;
-    } else {
-      return localizedText(context).mandatory;
-    }
-  }
-
-  static String getDurationText(BuildContext context, Duration? minDuration, Duration? maxDuration) {
-    if (minDuration == null && maxDuration == null) {
-      return localizedText(context).noSomethingExist(localizedText(context).duration);
-    } else if ((minDuration == null || minDuration.inMinutes == 0) && maxDuration != null) {
-      return "${maxDuration.inMinutes} ${localizedText(context).minuteShort(maxDuration.inMinutes)}";
-    } else if (maxDuration == null && minDuration != null) {
-      return "${localizedText(context).moreThan(minDuration.inMinutes)} ${localizedText(context).minuteShort(minDuration.inMinutes)}";
-    } else {
-      return "${minDuration!.inMinutes} - ${maxDuration!.inMinutes} ${localizedText(context).minuteShort(maxDuration.inMinutes)}";
-    }
-  }
-
   Widget thingPropertyChip(BuildContext context, {required IconData icon, required String text, String? tooltip}) {
     return RawChip(
       tapEnabled: false,
@@ -201,6 +171,56 @@ class ActiveThing extends StatelessWidget {
       onSelected: (_) {},
       backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
       side: const BorderSide(color: Colors.transparent),
+    );
+  }
+}
+
+class SessionDuration extends StatefulWidget {
+  const SessionDuration({
+    super.key,
+  });
+
+  @override
+  State<SessionDuration> createState() => _SessionDurationState();
+}
+
+class _SessionDurationState extends State<SessionDuration> {
+  late Timer timer;
+
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() {}); // To update session timer (and maybe others)
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text("${localizedText(context).sessionRemainingTime}: "),
+        OutlinedButton(onPressed: () {
+          showTimePicker(
+            initialTime: TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+            helpText: localizedText(context).sessionEndTimeQuestion,
+            context: context,
+          ).then((TimeOfDay? selected) {
+            if (selected != null) {
+              TimeOfDay t = selected; // The given TimeOfDay object
+              final now = DateTime.now();
+              final durationToday = DateTime(now.year, now.month, now.day, t.hour, t.minute).difference(now);
+              final durationTomorrow = DateTime(now.year, now.month, now.day + 1, t.hour, t.minute).difference(now);
+              UserFS.updateSessionDuration(newSessionDuration: durationToday.isNegative ? durationTomorrow : durationToday);
+            }
+          });
+        }, child: Builder(builder: (context) {
+          Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
+          if (remainingTime.inSeconds <= 0) return Text(localizedText(context).selectSomething(""));
+          return Text(remainingTime.toStringFormatted());
+        })),
+      ],
     );
   }
 }
