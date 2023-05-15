@@ -116,13 +116,23 @@ The architecture separates the application into two main components: `Models` an
 #### App Flow
 
 `main()` → `runApp(MyApp())` → `build()`:
-  1. MultiProvider → Creates and adds the global Providers to the widget tree
-  1. MaterialApp
-    1. Set up the localization ...
-    1. Set up the theme.
-    1. Set up the route configuration.
-    1. Wrap the app with ConfigurationHandler → Configures the app’s session.
-  1. Navigation class checks the route. If none, it goes to the “homeRoute” (HomeScreen).
+1. Start → `main()`
+   1. Configure Firebase
+   2. Run App → `runApp(MyApp())`
+2. Run App
+   1. Init State
+      1. Setup dynamic theme (listening to updates)
+      2. Detect system language
+   2. Build app
+      1. Setup providers
+      2. **Start** app (with router variant)
+         1. Router Configuration
+         2. Theme Setup
+         3. Localization Setup
+         4. Setup localization
+         5. Etc.
+3. AppRouter class checks the route. If none, it goes to the “HubRoute” (HubScreen).
+   1. Navigation uses guards like `AuthGuard` and `AccessGuard`
 
 
 #### Directory and files structure
