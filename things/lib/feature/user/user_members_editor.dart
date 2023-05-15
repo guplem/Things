@@ -8,7 +8,7 @@ import "package:things/feature/user/users_selector.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 
 class UserMembersEditor extends DataWidget {
   const UserMembersEditor({

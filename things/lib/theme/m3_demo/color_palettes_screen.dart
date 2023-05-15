@@ -5,7 +5,7 @@
 // https://flutter.github.io/samples/material_3.html
 
 import "package:flutter/material.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 
 const Widget divider = SizedBox(height: 10);
 

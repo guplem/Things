@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 
 // WaitingForUpdate: Once this issue is completed, delete this class. https://github.com/flutter/flutter/issues/119401
 class ElevatedCard extends StatelessWidget {

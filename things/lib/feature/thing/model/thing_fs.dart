@@ -23,10 +23,6 @@ part "thing_fs.g.dart";
 
 @freezed
 class ThingFS with _$ThingFS {
-  //#region Definition
-
-  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const ThingFS._();
 
   const factory ThingFS({
     String? id,
@@ -41,6 +37,10 @@ class ThingFS with _$ThingFS {
     Duration? durationMin,
     Duration? durationMax,
   }) = _ThingFS;
+  //#region Definition
+
+  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
+  const ThingFS._();
 
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
 

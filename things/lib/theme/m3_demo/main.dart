@@ -7,7 +7,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:flutter/scheduler.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 import "package:things/theme/m3_demo/color_palettes_screen.dart";
 import "package:things/theme/m3_demo/component_screen.dart";
 import "package:things/theme/m3_demo/elevation_screen.dart";

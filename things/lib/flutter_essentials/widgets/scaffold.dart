@@ -4,7 +4,7 @@ import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
 import "package:flutter/services.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 import "package:visibility_detector/visibility_detector.dart";
 
 //A wrap of the AppBar widget that exposes all parameters

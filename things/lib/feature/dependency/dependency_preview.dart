@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class DependencyPreview extends StatelessWidget {
