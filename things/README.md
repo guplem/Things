@@ -198,48 +198,47 @@ If there is anything that requires of BuildContext to complete, use:
 WidgetsBinding.instance.addPostFrameCallback((_) => … )
 ```
 
-### Local Storage
-It is managed using the `LocalStorageManager` class *that uses the [SharedPreferences package](https://pub.dev/packages/shared_preferences/example)*.
-
-#### Loading Data on Startup
-The data is loaded on startup by the `ConfigurationHandler` widget.
-
-If there is any data that is wanted to be persistent in a state/store between app runs: 
-  1. Save the data to the local storage
-  1. Modify the method `loadConfigurationFromLocalStorage` in the `ConfigurationHandler` class to fetch that data and save it to the appropriate provider.
+### Update of Data
 
 ### Navigation
 The navigation of the app is managed using the [auto_route library/package](https://github.com/Milad-Akarie/auto_route_library). It generates the required code to have a straightforward and consistent cross-platform navigation.
 
 #### Creation of new screens
-1. *Recommended:* Start by copy-pasting the `lib/z-demos_and_templates/feature_template/screen.dart` and use it as a template. If you don’t copy-paste the screen template, ensure the following:
+1. *Recommended:* Start by copy-pasting an existing screenand use it as a template. If you don’t copy-paste the screen template, ensure the following:
     - The screen is using the ScaffoldCustom, not the default Scaffold.
-    - The screen should be in a file named screen.dart.
-1. Add the  route information in the `lib/router/app_router.dart` following the same pattern (Adding an AutoRoute with the appropriate name, linking it to the new page and using a newly created route constant as the path).
+    - The screen should be in a file named *feature*_screen.dart.
+1. Add the  route information in the `lib/router/app_router.dart` following the same pattern and using the appropriate guards.
 1. Generate the routing code. [To generate the code](https://github.com/Milad-Akarie/auto_route_library#now-simply-run-the-generator), you should run the following command: `flutter packages pub run build_runner build --delete-conflicting-outputs`. 
-1. Create a way to access the new screen. Probably by using some code like: `AutoRouter.of(context).push(const NewScreenRoute())`.
-An example of the process can be found in a commit [here](https://github.com/Tunzaa/MarketplaceApp/commit/94475eed6f5e8efd7a3dcd50162308f3f131bad1). *Note that the auto-generated code is not part of that commit.*
+1. Create a way to access the new screen. Probably by using some code like: `context.router.push(const NewScreenRoute())`.
 
 ### Forms
-Use the [default form logic included in flutter](https://docs.flutter.dev/cookbook/forms).
+Forms are handled by widgets that inherit DataWidget (like Editors and Selectors).
 
-You can see an example of a form in the `AuthenticationScreen` that uses the `LoginForm` and the `RegisterForm`
+The widget containing the form should be stateful. The initial values should be provided in a `const` constructor.
+
+Any values that should be updates should be handled in the state.
+
+> If traditional forms (with default text fields, ...) are needed Use the [default form logic included in flutter](https://docs.flutter.dev/cookbook/forms).
 
 ### Aesthetics / UI / Theme
-The standard [guidelines for Material 3](https://m3.material.io/) are used.
+The standard [guidelines for Material 3](https://m3.material.io/) are mostly used.
 
-Demos of components can be found in the `lib/theme` folder.
+Demos of components, typography, colors, ... can be found in the `lib/theme/m3_demo` folder.
 
 #### ThemeCustom
-A wrapper and helper class for anything related to the theme of the app. It defines spacing, colors, typography, border radius…
+A wrapper and helper class to fetch anything related to the theme of the app. It defines spacing, colors, typography, border radius…
 
 This should be used instead of the default theme in flutter. **Do NOT use `Theme.of(context)`**. Instead, use `ThemeCustom.of(context)`. 
 It provides access to the *text theme* with `ThemeCustom.textTheme(context)` and *color scheme* with `ThemeCustom.colorScheme(context)` among others.
 
+> To update the color while the app is running use the `DynamicTheme` class.
+
 ### Web SEO
 Flutter has a hard time creating webpages that can actually perform decently in search engines such as Google.
 
-To mitigate this issue, creating a machine-readable HTML for the search engines and meta documentation, the package [seo](https://pub.dev/packages/seo) is used.
+To mitigate this issue, creating a machine-readable HTML for the search engines and meta documentation, the package [seo](https://pub.dev/packages/seo) can be used.
+
+> This is not currently in use
 
 ### Localization
 The app uses the [default/advised way of localizing in Flutter](https://docs.flutter.dev/development/accessibility-and-localization/internationalization). 
@@ -258,22 +257,13 @@ The configuration of l10n can be found in the file `l10n.yaml`. *Because this fi
 
 To use the localizations, you should always use the method localizedText in the wrapper file. That same file also provides easy access to the current language with the method currentLanguage and to the country of the language with the method currentCountryOfLanguage.
 
-### API usage
-The communication with the API is done using the [UNO package](https://pub.dev/packages/uno). 
-
-Each feature should have an `api.dart` file within its folder containing all API calls related to that feature. All the methods in those files/classes should be direct calls to the API and should return a “uno” Response or the simplest dart object related to the request (like Product, Order, …).
-
-All calls to the API should use the `TunzaaAPI` class, it handles the authentication (header) token and makes it straightforward to select the API version and dynamically selects the endpoint depending on the run/build configuration.
-
-To select a specific API endpoint (dev, test or prod) the run option can be selected in Android Studio or the following arguments can be used while running or building the app:
-  - DEV: `--dart-define=API_ENDPOINT=dev`
-  - TEST: `--dart-define=API_ENDPOINT=test`
-  - PROD: `--dart-define=API_ENDPOINT=prod`
-
-If no endpoint is selected, the default one for the “development” version of the app is DEV, while for the “release” version of the app is PROD.
+### DataBase (Firebase) communication
+The communication with the // TODO: explain further
 
 ### Standards
-Use the default [dart codding standards and best practices](https://dart.dev/guides/language/effective-dart) whenever prossible.
+Use the default [dart codding standards and best practices](https://dart.dev/guides/language/effective-dart) whenever possible.
+
+Follow the Dart Analysis recommendations. They have been personalized in the `analysis_options.yaml` file.
 
 #### Code Comments
 - `//TODO`: To inform of something that should change in the future, but it is not an error nor a new feature (new features should be proposed and tracked in the backlog). Example: “Call the actual API endpoint once it is deployed”.
@@ -296,7 +286,7 @@ The recommended configuration to work with the same settings as the teammates ca
 In order to use the settings from the repository:
   1. Create a [GitHub token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token) [here](https://github.com/settings/tokens). The token should have permissions to `write:packages` and `read:packages`.
   1. In Android Studio: `File` > `Manage IDE Settings` > `Settings Repository`
-  1. Add `https://github.com/Tunzaa/AndroidStudioSettings.git` as the `UpstreamURL`
+  1. Add `https://github.com/Tunzaa/AndroidStudioSettings.git` as the `UpstreamURL` // TODO: Replace Tunzaa repo
   1. Add the *token key*.
   1. To apply/update the settings in Android Studio, go to `File` > `Manage IDE Settings` > `Sync with Settings Repository` > `Overwrite Local (or Merge)`
 
@@ -320,66 +310,3 @@ mklink /D "jre" "jbr"
 Also, it might be necessary to update the `JAVA_HOME` system variable from `C:\Program Files\Android\Android Studio\jre` to `C:\Program Files\Android\Android Studio\jbr`
 
 Resolving this issue might generate new issues related to updating Android Studio. To fix them, [this](https://stackoverflow.com/a/50187359/7927429) has worked on the past.
-
-## Custom Widgets
-They are widgets created to improve those available by default in flutter or in other packages.
-
-### Text `ShimmerEffect`
-Wrapper around the default Text widget to integrate SEO for the web.
-It has an alternative constructor `TextCustom.linK` that should be used for buttons that link to new pages or sites.
-
-### Slider Thumb `CustomSliderThumbRect`
-A custom shape for the thumb of the sliders to display the amount on top of them while the user slides. Used in the sliders of the installments screen.
-
-### Shimmer `ShimmerEffect`
-A shimmer effect that is applied to the widget that wraps. This effect will be only applied to the opaque zones of the widget (considering the opacity percentage, so less opaque areas will have a lesser opaque shimmer effect).
-If the shimmer effect is desired to ignore the opacity of the child (like while trying to shimmer a TextCustom wiget), the constructor `ShimmerEffect.filledChild` should be used.
-It is possible to need multiple lines of a shimmer effect to represent a long text loading. This can be easily achieved with the constructor `ShimmerEffect.lines`. 
-
-### Scaffold `ScaffoldCustom`
-A custom scaffold meant to handle all typical needs of a page/screen. All screens should be wrapped in one.
-Integrates the option to enable/disable the default horizontal padding, big margins for horizontal screens, automatic scroll, floating action button, a popup warning the user if leaving without saving, … 
-
-### Loading Spinner Indicator: `LoadingSpinnerIndicator` and `LoadingSpinnerIndicatorFullscreen`
-A normalized way of  displaying a Loading Spinner indicator.
-If the loading spinner indicator is intended to go inside a button, a parameter named small in the constructor can be used.
-If the loading indicator is the only thing in the page, so it should be full screen, an alternative widget `LoadingSpinnerIndicatorFullscreen` can be used.
-
-### Image Network `ImageNetworkCustom`
-A simple way of catching images at the same time of integrating SEO data and introducing a shimmer effect while loading.
-
-### Gap `Gap`
-A standard way of creating vertical and horizontal gaps (usually in columns and rows) to separate widgets.
-If the intended separation goes before creating a new section (like in a column you have first top products and then recommended products), the gap between those sections should use the constructor `Gap.verticalNewSection`. 
-
-### Clickable Surface `ClickableSurface`
-A simple way of creating a surface that can be clicked. It displays the “clickable” mouse while hovering over it (if using a device that supports a mouse).
-
-### Center Column Dynamic Padding `CenterColumnDynamicPadding`
-A simple way of creating the big horizontal margins for horizontal screens.
-It should rarely be used since it is used by the `ScaffoldCustom`.
-
-### Forms
-A set of widgets meant to make it easier and consistent to create forms (or simply fields).
-#### Text form field `TextFormFieldCustom`
-A basic text field used to enter a String. Almost all string-based fields (such as the phone, currency, … form fields use it)
-#### Phone form field `PhoneFormFieldCustom`
-#### Password form field `PasswordFormFieldCustom`
-#### Email form field `EmailFormFieldCustom`
-#### Dropdown form field `DropdownFormFieldCustom`
-#### Currency form field `CurrencyFormFieldCustom`
-#### Country form field `CountryPickerFieldCustom`
-#### Checkbox form field `CheckboxFormFieldCustom`
-
-### Cards
-Widgets to imitate material 3 cards that are not yet supported by Flutter. Probably all of them should be removed or simplified at some point.
-#### Card `CardCustom`
-The default Card, but with an `onTap` parameter and a consistent inner padding. It is used by all the other cards (elevated, filled and outlined).
-#### Elevated Card `ElevatedCard`
-#### Filled Card `FilledCard`
-#### Outlined Card `OutlinedCard`
-
-### Buttons
-Widgets to imitate material 3 buttons that are not yet supported by Flutter. Probably all of them should be removed at some point.
-#### Icon Button Filled `IconButtonFilled`
-#### Icon Button Filled Tonal `IconButtonFilledTonal`
