@@ -32,17 +32,17 @@ class DependencyFS with _$DependencyFS {
   /// before the [dependent] thing can be completed.
   const factory DependencyFS({
     // ignore: invalid_annotation_target
-    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson) required ThingRef dependent,
+    @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson) required ThingRef dependent,
     // ignore: invalid_annotation_target
-    @JsonKey(fromJson: DependencyFS.thingReferenceFromJson, toJson: DependencyFS.thingReferenceToJson) required ThingRef required,
+    @JsonKey(fromJson: _thingReferenceFromJson, toJson: _thingReferenceToJson) required ThingRef required,
     String? id,
   }) = _DependencyFS;
 
   factory DependencyFS.fromJson(Map<String, Object?> json) => _$DependencyFSFromJson(json);
 
-  static ThingRef thingReferenceFromJson(dynamic item) => ThingRef.fromJson(item);
+  static ThingRef _thingReferenceFromJson(dynamic item) => ThingRef.fromJson(item);
 
-  static Map<String, dynamic> thingReferenceToJson(ThingRef item) => item.toJson();
+  static Map<String, dynamic> _thingReferenceToJson(ThingRef item) => item.toJson();
 
   static final CollectionReference<DependencyFS> _collection = FirebaseFirestore.instance.collection("dependencies").withConverter<DependencyFS>(
         fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
