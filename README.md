@@ -2,7 +2,7 @@
 
 <!-- toc -->
 
-- [Things (Time Manager)](#things-time-manager)
+- [Things (old Time Manager)](#things-old-time-manager)
   * [Overview of the projects](#overview-of-the-projects)
   * [GitHub conventions](#github-conventions)
     + [Branches](#branches)
