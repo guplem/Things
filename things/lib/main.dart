@@ -20,6 +20,7 @@ import "package:flutter_gen/gen_l10n/app_localizations.dart";
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Configure firebase
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
@@ -37,6 +38,7 @@ Future<void> main() async {
     const GoogleProviderConfiguration(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
   ]);
 
+  //
   runApp(const MyApp());
 }
 
@@ -87,12 +89,13 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => InternetConnectivityProvider()),
       ],
       child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
+        // ROUTER
+        routerConfig: _appRouter.config(),
+        // THEME
         theme: themeData,
         themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
-        routerConfig: _appRouter.config(),
+        // LOCALES SETUP
         locale: Locale.fromSubtags(languageCode: systemLocale),
-        onGenerateTitle: (context) => localizedText(context).appName,
         localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
@@ -103,6 +106,9 @@ class _MyAppState extends State<MyApp> {
           Locale("en"), // English
           Locale("es"), // Spanish
         ],
+        // OTHER
+        debugShowCheckedModeBanner: false,
+        onGenerateTitle: (context) => localizedText(context).appName,
       ),
     );
   }
