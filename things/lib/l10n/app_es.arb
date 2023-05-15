@@ -119,5 +119,6 @@
   "optional": "Opcional",
   "lessThan": "< {quantity}",
   "moreThan": "> {quantity}",
-  "sessionRemainingTime": "Tiempo restante de la sesión"
+  "sessionRemainingTime": "Tiempo restante de la sesión",
+  "sessionEndTimeQuestion": "¿Hasta cuándo estás libre?"
 }
