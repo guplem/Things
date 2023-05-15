@@ -1,3 +1,4 @@
+import "package:things/constants.dart";
 import "package:universal_io/io.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
@@ -8,7 +9,7 @@ import "package:things/flutter_essentials/utils/internet_connectivity_provider.d
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:flutterfire_ui/auth.dart";
 import "package:things/router/app_router.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/firebase_options.dart";
 import "package:things/l10n/wrapper.dart";
@@ -51,7 +52,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   ThemeData themeData = ThemeCustom.defaultTheme;
-  String systemLocale = "en";
+  String systemLocale = english;
 
   @override
   void initState() {
@@ -67,12 +68,12 @@ class _MyAppState extends State<MyApp> {
     try {
       systemLocale = Platform.localeName.split("_")[0];
       // Treat Catalan (ca), Galician (gl) and Basque (eu) as Spanish (es).
-      if (systemLocale == "ca" || systemLocale == "gl" || systemLocale == "eu") {
-        Debug.log("Detected system language = '$systemLocale'. Switching to 'es'.", signature: "💱 ", maxStackTraceRows: 0);
-        systemLocale = "es";
+      if (systemLocale == catalan || systemLocale == galician || systemLocale == basque) {
+        Debug.log("Detected system language = '$systemLocale'. Switching to '$spanish'.", signature: "💱 ", maxStackTraceRows: 0);
+        systemLocale = spanish;
       }
     } catch (e) {
-      systemLocale = "en";
+      systemLocale = english;
     }
     Debug.logUpdate("Language set = '$systemLocale'", signature: "🗣️ ", maxStackTraceRows: 0);
   }
@@ -103,8 +104,8 @@ class _MyAppState extends State<MyApp> {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: const [
-          Locale("en"), // English
-          Locale("es"), // Spanish
+          Locale(english),
+          Locale(spanish),
         ],
         // OTHER
         debugShowCheckedModeBanner: false,

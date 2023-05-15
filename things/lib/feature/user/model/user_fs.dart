@@ -21,10 +21,6 @@ part "user_fs.g.dart";
 
 @freezed
 class UserFS with _$UserFS {
-  //#region Definition
-
-  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const UserFS._();
 
   const factory UserFS(
       {String? id,
@@ -38,6 +34,10 @@ class UserFS with _$UserFS {
       @Default(0xFF009688) /*teal*/ int colorSelected,
       DateTime? sessionStart,
       Duration? sessionDuration}) = _UserFS;
+  //#region Definition
+
+  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
+  const UserFS._();
 
   factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
 

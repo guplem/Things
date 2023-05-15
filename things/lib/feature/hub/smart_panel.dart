@@ -4,7 +4,7 @@ import "package:things/feature/hub/active_thing.dart";
 import "package:things/feature/hub/global_stats.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 
 class SmartPanel extends StatefulWidget {
   const SmartPanel({Key? key}) : super(key: key);

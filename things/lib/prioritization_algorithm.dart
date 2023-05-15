@@ -1,15 +1,13 @@
-import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/model/user_fs.dart";
-import "package:things/flutter_essentials/library.dart";
 
 // ignore_for_file: file_names
 // Stands for Rejection Feed Prioritization System
 
-class RFPS {
-  static List<ThingFS> getPrioritizedThings({required Set<ThingFS> things, required Set<DependencyFS> dependencies, required UserFS user}) {
+class PrioritizationAlgorithm {
+  static List<ThingFS> getSorted({required Set<ThingFS> things, required Set<DependencyFS> dependencies, required UserFS user}) {
     List<ThingRef> dependentThings = dependencies.map((e) => ThingRef(thingId: e.dependent.thingId, groupId: e.dependent.groupId)).toList(); // Things that are dependent on other things
     List<ThingFS> filteredThings = things.toList();
     // UserFS loggedUser = LoggedUserProvider.instance.user;

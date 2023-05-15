@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 
 class CenterColumnDynamicPadding extends StatelessWidget {
   final Widget? child;

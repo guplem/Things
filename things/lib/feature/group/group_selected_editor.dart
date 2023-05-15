@@ -4,7 +4,7 @@ import "package:things/feature/group/group_selector.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 
 class GroupSelectedEditor extends DataWidget {
   const GroupSelectedEditor({Key? key, required Function(String newGroup) onUpdate, required String? initialValue}) : super(key: key, initialValue: initialValue, onUpdate: onUpdate);

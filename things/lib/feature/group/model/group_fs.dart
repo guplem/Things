@@ -18,10 +18,6 @@ part "group_fs.g.dart";
 
 @freezed
 class GroupFS with _$GroupFS {
-  //#region Definition
-
-  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const GroupFS._();
 
   const factory GroupFS({
     String? id,
@@ -30,6 +26,10 @@ class GroupFS with _$GroupFS {
     String? description,
     required Set<String> members,
   }) = _GroupFS;
+  //#region Definition
+
+  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
+  const GroupFS._();
 
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
 

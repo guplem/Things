@@ -16,13 +16,13 @@ part "thing_reference.g.dart";
 
 class ThingRef with _$ThingRef {
 
-  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const ThingRef._();
-
   const factory ThingRef({
     required String thingId,
     required String groupId,
   }) = _ThingRef;
+
+  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
+  const ThingRef._();
 
   factory ThingRef.fromJson(Map<String, Object?> json) => _$ThingRefFromJson(json);
 

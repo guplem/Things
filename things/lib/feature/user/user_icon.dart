@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
-import "package:things/theme/theme.dart";
+import "package:things/theme/theme_custom.dart";
 
 class UserIcon extends StatelessWidget {
   final UserFS user;
