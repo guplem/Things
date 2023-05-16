@@ -397,7 +397,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(localizedText(context).warning),
-        content: Text(localizedText(context).deleteWarning(savedThing?.name ?? savedThing?.description ?? localizedText(context).thing(1))),
+        content: Text(localizedText(context).deleteWarning(savedThing?.nameFormatted ?? localizedText(context).thing(1))),
         actions: [
           TextButton(
             onPressed: () => context.router.pop(),

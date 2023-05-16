@@ -59,7 +59,7 @@ class _ThingsSelectorState extends State<GroupSelector> {
             .where((element) => !widget.excludeFromResults.contains(element.id))
             .where((element) => searchTextController.text.isNullOrEmpty || (element.name ?? "").toLowerCase().contains(searchTextController.text.toLowerCase()))
             .map((GroupFS group) => RadioListTile<String>(
-                  title: Text(group.name ?? group.description ?? localizedText(context).noSomethingExist(localizedText(context).name)),
+                  title: Text(group.nameFormatted),
                   selected: selected == group.id,
                   value: group.id ?? group.creationId,
                   groupValue: selected,

@@ -23,7 +23,6 @@ part "thing_fs.g.dart";
 
 @freezed
 class ThingFS with _$ThingFS {
-
   const factory ThingFS({
     String? id,
     @Default("") String creationId,
@@ -37,6 +36,7 @@ class ThingFS with _$ThingFS {
     Duration? durationMin,
     Duration? durationMax,
   }) = _ThingFS;
+
   //#region Definition
 
   // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
@@ -57,9 +57,21 @@ class ThingFS with _$ThingFS {
         );
   }
 
+  static DocumentReference<ThingFS> _thingDocReference({required ThingRef thingReference}) => _collection(groupId: thingReference.groupId).doc(thingReference.thingId);
+
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
-  static DocumentReference<ThingFS> _thingDocReference({required ThingRef thingReference}) => _collection(groupId: thingReference.groupId).doc(thingReference.thingId);
+  String get nameFormatted {
+    String? retName = name?.trimAndSetNullIfEmpty().capitalizeFirstLetter();
+    retName ??= description?.trimAndSetNullIfEmpty().capitalizeFirstLetter();
+
+    const maxLength = 30;
+    if (retName != null && retName.length > maxLength) {
+      retName = "${retName.substring(0, maxLength)}...";
+    }
+
+    return retName ?? (id == null ? "CreationID: $creationId" : "ID: $id");
+  }
 
   Duration? get durationMinSpeculated => durationMax == null ? null : durationMax! * 0.5;
 
@@ -169,8 +181,8 @@ class ThingFS with _$ThingFS {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, priority: priority).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
-      "priority": thingJson["priority"],
-    })
+          "priority": thingJson["priority"],
+        })
         .then((_) => Debug.logSuccessUpload("Updated thing to have a priority of '$priority'"))
         .catchError((error) => Debug.logError("Failed to update thing to have a priority of '$priority': $error"));
   }

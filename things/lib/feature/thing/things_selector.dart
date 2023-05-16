@@ -64,7 +64,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
         ].map((thing) => CheckboxListTile(
               value: selected?.contains(thing) ?? false,
               selected: selected?.contains(thing) ?? false,
-              title: Text(thing.name ?? thing.description ?? localizedText(context).noSomethingExist(localizedText(context).name)),
+              title: Text(thing.nameFormatted),
               onChanged: selected == null
                   ? null
                   : (state) => setState(() {

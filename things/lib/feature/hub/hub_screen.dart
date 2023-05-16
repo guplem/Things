@@ -93,7 +93,7 @@ class HubScreen extends StatelessWidget {
                         children: LoggedUserProvider.instance.things
                             .map((e) => Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 2),
-                                  child: FilledCard(child: Text(e.name ?? e.description ?? "NO NAME")),
+                                  child: FilledCard(child: Text(e.nameFormatted)),
                                 ))
                             .toList(),
                       ),
@@ -117,7 +117,7 @@ class HubScreen extends StatelessWidget {
                         children: LoggedUserProvider.instance.groups
                             .map((e) => Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 2),
-                                  child: FilledCard(child: Text(e.name ?? e.description ?? "NO NAME")),
+                                  child: FilledCard(child: Text(e.nameFormatted)),
                                 ))
                             .toList(),
                       ),

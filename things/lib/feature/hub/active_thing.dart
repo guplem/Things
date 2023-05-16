@@ -110,7 +110,7 @@ class ActiveThing extends StatelessWidget {
                           enabled: group == null,
                           child: ActionChip(
                             avatar: const Icon(Icons.groups_rounded),
-                            label: Text(group?.name?.capitalizeFirstLetter() ?? group?.description?.capitalizeFirstLetter() ?? "Loading..."),
+                            label: Text(group?.nameFormatted ?? "Loading..."),
                             onPressed: () => context.router.push(ThingsOfGroupRoute(groupId: thing.groupId, group: group)),
                           ),
                         );
