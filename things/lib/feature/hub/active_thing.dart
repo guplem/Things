@@ -92,15 +92,17 @@ class ActiveThing extends StatelessWidget {
   Widget yesActiveThing(BuildContext context, ThingFS thing) {
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Flexible(
-              flex: 3,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                runAlignment: WrapAlignment.spaceBetween,
+                spacing: ThemeCustom.spaceHorizontal * 2,
+                runSpacing: ThemeCustom.spaceVertical,
                 children: [
                   FutureBuilder<GroupFS?>(
                       future: GroupFS.groupFuture(groupId: thing.groupId),
@@ -115,36 +117,36 @@ class ActiveThing extends StatelessWidget {
                           ),
                         );
                       }),
-                  const Gap.verticalNewSection(),
-                  Text(
-                    thing.name?.capitalizeFirstLetter() ?? "",
-                    style: ThemeCustom.textTheme(context).headlineSmall,
-                  ),
-                  const Gap.verticalNewSection(),
-                  Text(
-                    thing.description?.capitalizeFirstLetter() ?? "",
-                    style: ThemeCustom.textTheme(context).bodyLarge,
-                  ),
+                  Wrap(
+                    spacing: ThemeCustom.spaceHorizontal,
+                    runSpacing: ThemeCustom.spaceVertical,
+                    children: [
+                      thingPropertyChip(context, icon: Icons.timer_rounded, text: DurationHelper.getDurationText(context, thing.durationMin, thing.durationMax)),
+                      thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: PriorityHelper.getPriorityText(context, thing.priority)),
+                    ],
+                  )
                 ],
               ),
             ),
-            Flexible(
-              flex: 1,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  thingPropertyChip(context, icon: Icons.timer_rounded, text: DurationHelper.getDurationText(context, thing.durationMin, thing.durationMax)),
-                  const Gap.vertical(),
-                  thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: PriorityHelper.getPriorityText(context, thing.priority)),
-                ],
-              ),
+            const Gap.verticalNewSection(),
+            Text(
+              thing.name?.capitalizeFirstLetter() ?? "",
+              style: ThemeCustom.textTheme(context).headlineSmall,
+            ),
+            const Gap.verticalNewSection(),
+            Text(
+              thing.description?.capitalizeFirstLetter() ?? "",
+              style: ThemeCustom.textTheme(context).bodyLarge,
             ),
           ],
         ),
         const Gap.verticalNewSection(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.center,
+          runAlignment: WrapAlignment.center,
+          spacing: ThemeCustom.spaceSquared,
+          runSpacing: ThemeCustom.spaceSquared,
           children: [
             OutlinedButton.icon(
               icon: const Icon(Icons.cancel_rounded),
@@ -154,7 +156,7 @@ class ActiveThing extends StatelessWidget {
             FilledButton.icon(
               icon: const Icon(Icons.check_circle_rounded),
               onPressed: () => ThingFS.completed(thing: thing),
-              label: Text(localizedText(context).markAsCompleted),
+              label: Text(localizedText(context).done),
             ),
           ],
         )
@@ -199,6 +201,8 @@ class _SessionDurationState extends State<SessionDuration> {
   Widget build(BuildContext context) {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: WrapAlignment.center,
+      runAlignment: WrapAlignment.center,
       children: [
         Text("${localizedText(context).sessionRemainingTime}: "),
         OutlinedButton(onPressed: () {
@@ -217,7 +221,7 @@ class _SessionDurationState extends State<SessionDuration> {
           });
         }, child: Builder(builder: (context) {
           Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
-          if (remainingTime.inSeconds <= 0) return Text(localizedText(context).selectSomething(""));
+          if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
           return Text(remainingTime.toStringFormatted());
         })),
       ],
