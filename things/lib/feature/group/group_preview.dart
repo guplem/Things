@@ -1,8 +1,10 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/user_members_editor.dart";
 import "package:things/feature/group/model/group_fs.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
@@ -30,26 +32,45 @@ class GroupPreview extends StatelessWidget {
           // Minimum size of the leading widget
           contentPadding: ThemeCustom.paddingInnerCard,
           // Padding around the card ListTile
-          title: Row(
-            children: [
-              TitleSection(group.nameFormatted, padded: false),
-              const Spacer(),
-              IconButton(
-                icon: const Icon(Icons.edit_rounded),
-                onPressed: () => context.router.push(GroupRoute(groupId: group.id!, group: group)),
-              )
-            ],
+          title: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                TitleSection(group.nameFormatted, padded: false),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.edit_rounded),
+                  onPressed: () => context.router.push(GroupRoute(groupId: group.id!, group: group)),
+                  tooltip: "${localizedText(context).edit} ${localizedText(context).group(1).toLowerCase()}",
+                )
+              ],
+            ),
           ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (!group.description.isNullOrEmpty) Text(group.description!.capitalizeFirstLetter()!),
               const SizedBox(height: 12),
-              UserMembersEditor(
-                  initialValue: group.members,
-                  onUpdate: (newMembers) {
-                    GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);
-                  })
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  direction: Axis.horizontal,
+                  children: [
+                    UserMembersEditor(
+                        initialValue: group.members,
+                        onUpdate: (newMembers) {
+                          GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);
+                        }),
+                    IconButton(
+                      onPressed: () => ThingCreation.openInDialog(context, groupOfThing: group.id),
+                      icon: const Icon(Icons.add_circle_rounded),//const Icon(Icons.add_task_rounded),
+                      tooltip: localizedText(context).createNew(localizedText(context).thing(1)),
+                    )
+                  ],
+                ),
+              )
             ],
           ),
         ),

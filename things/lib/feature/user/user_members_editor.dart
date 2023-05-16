@@ -45,6 +45,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
           color: ThemeCustom.colorScheme(context).onSurfaceVariant, // Not the ideal way, since the stack of images might be on top of the "GroupCard" or not, it looks weird on "MembersOfGroupField"
           child: Row(
             //mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.min,
             children: [
               // PACKAGE: https://pub.dev/packages/image_stack
               ImageStack.widgets(

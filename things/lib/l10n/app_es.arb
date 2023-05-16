@@ -134,5 +134,6 @@
   "propertiesOfSomethingSomething": "Propiedades de {name}",
   "thingPriorityRejectionTitle": "No es una prioridad",
   "thingPriorityRejectionExplanation": "Establecer la prioridad de esta Cosa",
-  "done": "Hecho"
+  "done": "Hecho",
+  "edit": "Editar"
 }

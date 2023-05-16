@@ -5,6 +5,7 @@ import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/things_of_group_list.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.gr.dart";
 
 @RoutePage()
 class ThingsOfGroupScreen extends StatefulWidget {
@@ -39,7 +40,17 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
   Widget build(BuildContext context) {
     return ScaffoldCustom(
       pageTitle: localizedText(context).thing(2),
-      appBar: AppBar(title: Text(localizedText(context).thing(2))),
+      appBar: AppBar(
+        title: Text("${localizedText(context).group(1)}: ${group?.nameFormatted??""}"),
+        actions: [
+          if (group != null)
+            IconButton(
+              tooltip: localizedText(context).edit,
+              icon: const Icon(Icons.edit_rounded),
+              onPressed: () => context.router.push(GroupRoute(groupId: group!.id!, group: group)),
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => ThingCreation.openInDialog(context, groupOfThing: widget.groupId),
         label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
