@@ -1,16 +1,1 @@
-{
-  "es": [
-    "other",
-    "thingStatusRejectionTitle",
-    "thingStatusRejectionExplanation",
-    "time",
-    "thingDependencyRejectionTitle",
-    "thingDependencyRejectionExplanation",
-    "thingTimeRejectionTitle",
-    "thingTimeRejectionExplanation",
-    "thingTimeRejectionSelected",
-    "propertiesOfSomethingSomething",
-    "thingPriorityRejectionTitle",
-    "thingPriorityRejectionExplanation"
-  ]
-}
+{}
