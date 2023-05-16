@@ -127,13 +127,15 @@
   "getANewActiveThing": "Get a new active Thing",
   "rejectWarningWithoutUpdate": "If there are no modifications to this Thing, you should be able to complete it.\nIf you are sure you want to reject it, click on the button below.",
   "stats": "Stats",
-  "urgent": "Urgent",
-  "mandatory": "Mandatory",
-  "optional": "Optional",
+  "urgentThings": "{count, plural, =1{Urgent} other{Urgent}}",
+  "mandatoryThings": "{count, plural, =1{Mandatory} other{Mandatory}}",
+  "optionalThings": "{count, plural, =1{Optional} other{Optional}}",
   "lessThan": "< {quantity}",
   "moreThan": "> {quantity}",
   "sessionRemainingTime": "Session remaining time",
   "sessionEndTimeQuestion": "Until when are you available?",
   "done": "Done",
-  "edit": "Edit"
+  "edit": "Edit",
+  "cloudConnected": "Connected to the cloud",
+  "cloudDisconnected": "No internet connexion"
 }

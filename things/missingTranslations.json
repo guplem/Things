@@ -1,1 +1,7 @@
-{}
+{
+  "es": [
+    "urgentThings",
+    "mandatoryThings",
+    "optionalThings"
+  ]
+}

@@ -77,7 +77,7 @@ class _GroupScreenState extends State<GroupScreen> {
                           context: context,
                           builder: (context) => AlertDialog(
                             title: Text(localizedText(context).warning),
-                            content: Text(localizedText(context).deleteWarning(savedGroup?.nameFormatted ?? localizedText(context).group(1))),
+                            content: Text(localizedText(context).deleteWarning(savedGroup?.nameFormatted ?? localizedText(context).group(1).toLowerCase())),
                             actions: [
                               TextButton(
                                 onPressed: () => context.router.pop(),
@@ -121,7 +121,7 @@ class _GroupScreenState extends State<GroupScreen> {
               children: [
                 FilledButton(
                   onPressed: saving || !allowSave ? null : () => _save(),
-                  child: Text(localizedText(context).saveThe(localizedText(context).thing(1))),
+                  child: Text(localizedText(context).saveThe(localizedText(context).group(1).toLowerCase())),
                 ),
               ],
             ),

@@ -68,10 +68,10 @@ class ActiveThing extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-            child:
-                Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).no} ${localizedText(context).active} ${localizedText(context).thing(1)}")),
-        const Gap.verticalNewSection(),
+        // Center(
+        //     child:
+        //         Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).no} ${localizedText(context).active} ${localizedText(context).thing(1)}")),
+        // const Gap.verticalNewSection(),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal * 5),
           child: Tooltip(

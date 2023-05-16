@@ -33,7 +33,7 @@ class HubScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(localizedText(context).appSlogan),
         actions: [
-          getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? const Icon(Icons.cloud_done_rounded) : const Icon(Icons.cloud_off_rounded),
+          getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? Tooltip(message: localizedText(context).cloudConnected,child: const Icon(Icons.cloud_done_rounded,)) : Tooltip(message: localizedText(context).cloudDisconnected,child: const Icon(Icons.cloud_off_rounded,)),
           const Gap.horizontal(),
           // IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
           Padding(
