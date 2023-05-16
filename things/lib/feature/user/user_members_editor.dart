@@ -44,7 +44,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
           enabled: !snapshot.hasData || widget.initialValue == null,
           color: ThemeCustom.colorScheme(context).onSurfaceVariant, // Not the ideal way, since the stack of images might be on top of the "GroupCard" or not, it looks weird on "MembersOfGroupField"
           child: Row(
-            //mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               // PACKAGE: https://pub.dev/packages/image_stack

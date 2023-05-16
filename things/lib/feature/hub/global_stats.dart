@@ -44,9 +44,9 @@ class _GlobalStatsState extends State<GlobalStats> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            thingQuantity(context, quantity: thingsByPriority[2], title: localizedText(context).urgent),
-            thingQuantity(context, quantity: thingsByPriority[1], title: localizedText(context).mandatory),
-            thingQuantity(context, quantity: thingsByPriority[0], title: localizedText(context).optional),
+            thingQuantity(context, quantity: thingsByPriority[2], title: localizedText(context).urgentThings(thingsByPriority[2])),
+            thingQuantity(context, quantity: thingsByPriority[1], title: localizedText(context).mandatoryThings(thingsByPriority[1])),
+            thingQuantity(context, quantity: thingsByPriority[0], title: localizedText(context).optionalThings(thingsByPriority[0])),
           ],
         ),
         const Divider(),

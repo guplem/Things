@@ -115,9 +115,9 @@
   "getANewActiveThing": "Obtén una nueva Cosa activa",
   "rejectWarningWithoutUpdate": "Si no hay modificaciones para hacer a esta Cosa, deberías poder completarla.\nSi está seguro de que desea rechazarla, haga clic en el botón de abajo.",
   "stats": "Estadísticas",
-  "urgent": "Urgente",
-  "mandatory": "Obligatorio",
-  "optional": "Opcional",
+  "urgent":  "{count, plural, =1{Urgente} other{Urgentes}}",
+  "mandatory":  "{count, plural, =1{Obligatoria} other{Obligatorias}}",
+  "optional":  "{count, plural, =1{Opcional} other{Opcionales}}",
   "lessThan": "< {quantity}",
   "moreThan": "> {quantity}",
   "sessionRemainingTime": "Tiempo restante de la sesión",
@@ -135,5 +135,7 @@
   "thingPriorityRejectionTitle": "No es una prioridad",
   "thingPriorityRejectionExplanation": "Establecer la prioridad de esta Cosa",
   "done": "Hecho",
-  "edit": "Editar"
+  "edit": "Editar",
+  "cloudConnected": "Conectado a la nube",
+  "cloudDisconnected": "Sin conexión a internet"
 }
