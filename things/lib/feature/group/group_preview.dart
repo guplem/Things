@@ -38,7 +38,6 @@ class GroupPreview extends StatelessWidget {
               alignment: WrapAlignment.spaceBetween,
               children: [
                 TitleSection(group.nameFormatted, padded: false),
-                const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.edit_rounded),
                   onPressed: () => context.router.push(GroupRoute(groupId: group.id!, group: group)),
