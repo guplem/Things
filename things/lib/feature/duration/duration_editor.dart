@@ -72,6 +72,7 @@ class _DurationEditorState extends State<DurationEditor> {
       ],
       emptySelectionAllowed: widget.emptySelectionAllowed || durationOptionSelected == null,
       selected: durationOptionSelected != null ? <DurationOption>{durationOptionSelected!} : <DurationOption>{},
+      showSelectedIcon: false,
       onSelectionChanged: !validInitialValues && !widget.emptySelectionAllowed
           ? null
           : (newSelection) {
