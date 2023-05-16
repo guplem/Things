@@ -2,6 +2,8 @@ import "dart:async";
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/duration/duration_editor.dart";
+import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/router/app_router.gr.dart";
@@ -36,6 +38,7 @@ class _GlobalStatsState extends State<GlobalStats> {
   @override
   Widget build(BuildContext context) {
     List<Set<ThingFS>> thingsByPriority = getThingsQuantityByPriority();
+    List<Set<ThingFS>> thingsByDuration = getThingsQuantityByDuration();
 
     return CustomCard(
       elevation: 0,
@@ -65,14 +68,40 @@ class _GlobalStatsState extends State<GlobalStats> {
             ),
           ],
         ),
-        const Divider(),
         const Gap.verticalNewSection(),
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Text("${localizedText(context).sessionRemainingTime}: "),
-            Text(UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user).toStringFormatted()),
+            thingQuantity(
+              context,
+              onTap: () => context.router.push(ThingsRoute(things: thingsByDuration[3])),
+              quantity: thingsByDuration[3].length,
+              title: DurationHelper.getDurationText(
+                  context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
+            ),
+            thingQuantity(
+              context,
+              onTap: () => context.router.push(ThingsRoute(things: thingsByDuration[2])),
+              quantity: thingsByDuration[2].length,
+              title: DurationHelper.getDurationText(
+                  context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
+            ),
+            thingQuantity(
+              context,
+              onTap: () => context.router.push(ThingsRoute(things: thingsByDuration[1])),
+              quantity: thingsByDuration[1].length,
+              title: DurationHelper.getDurationText(
+                  context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
+            ),
+            thingQuantity(
+              context,
+              onTap: () => context.router.push(ThingsRoute(things: thingsByDuration[0])),
+              quantity: thingsByDuration[0].length,
+              title: DurationHelper.getDurationText(
+                  context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
+            ),
           ],
-        )
+        ),
       ]),
     );
   }
@@ -92,6 +121,25 @@ class _GlobalStatsState extends State<GlobalStats> {
     }
 
     return [optional, mandatory, urgent];
+  }
+
+  List<Set<ThingFS>> getThingsQuantityByDuration() {
+    Set<ThingFS> thingsToDo = LoggedUserProvider.instance.thingsToDo;
+
+    Set<ThingFS> short = {}, medium = {}, long = {}, eternal = {};
+    for (var thing in thingsToDo) {
+      if ((thing.durationMinSpeculated?.inMinutes ?? double.negativeInfinity) < DurationEditor.minDurations[1]) {
+        short.add(thing);
+      } else if ((thing.durationMinSpeculated?.inMinutes ?? double.infinity) < DurationEditor.minDurations[2]) {
+        medium.add(thing);
+      } else if ((thing.durationMinSpeculated?.inMinutes ?? double.infinity) < DurationEditor.minDurations[3]) {
+        long.add(thing);
+      } else {
+        eternal.add(thing);
+      }
+    }
+
+    return [short, medium, long, eternal];
   }
 
   Widget thingQuantity(BuildContext context, {required int quantity, required String title, Function? onTap}) {
