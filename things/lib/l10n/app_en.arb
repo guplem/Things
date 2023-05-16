@@ -134,5 +134,6 @@
   "moreThan": "> {quantity}",
   "sessionRemainingTime": "Session remaining time",
   "sessionEndTimeQuestion": "Until when are you available?",
-  "done": "Done"
+  "done": "Done",
+  "edit": "Edit"
 }
