@@ -11,7 +11,6 @@ enum DurationOption {
 }
 
 class DurationEditor extends DataWidget {
-
   static List<int> minDurations = [0, 5, 30, 90];
   static List<int?> maxDurations = [5, 30, 90, null];
   final bool emptySelectionAllowed;
@@ -65,11 +64,11 @@ class _DurationEditorState extends State<DurationEditor> {
     }
 
     return SegmentedButton<DurationOption>(
-      segments: <ButtonSegment<DurationOption>>[
-        ButtonSegment<DurationOption>(value: DurationOption.fewMinutes, label: Text("< 5 ${localizedText(context).minuteShort(5)}."), icon: const Icon(Icons.timer_rounded)),
-        ButtonSegment<DurationOption>(value: DurationOption.halfHour, label: Text("< 30 ${localizedText(context).minuteShort(30)}."), icon: const Icon(Icons.access_time_rounded)),
-        ButtonSegment<DurationOption>(value: DurationOption.moreThanAnHour, label: Text("< 1:30 ${localizedText(context).hoursShort(1.5)}."), icon: const Icon(Icons.calendar_today_rounded)),
-        ButtonSegment<DurationOption>(value: DurationOption.multipleHours, label: Text("> 1:30 ${localizedText(context).minuteShort(1.5)}."), icon: const Icon(Icons.calendar_month_rounded)),
+      segments: const <ButtonSegment<DurationOption>>[
+        ButtonSegment<DurationOption>(value: DurationOption.fewMinutes, label: Text("< 5'")),
+        ButtonSegment<DurationOption>(value: DurationOption.halfHour, label: Text("< 30'")),
+        ButtonSegment<DurationOption>(value: DurationOption.moreThanAnHour, label: Text("< 1:30h")),
+        ButtonSegment<DurationOption>(value: DurationOption.multipleHours, label: Text("> 1:30h")),
       ],
       emptySelectionAllowed: widget.emptySelectionAllowed || durationOptionSelected == null,
       selected: durationOptionSelected != null ? <DurationOption>{durationOptionSelected!} : <DurationOption>{},
