@@ -45,8 +45,8 @@ class _GlobalStatsState extends State<GlobalStats> {
       color: ThemeCustom.colorScheme(context).primaryContainer,
       textColor: ThemeCustom.colorScheme(context).onPrimaryContainer,
       child: Column(children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        Wrap(
+          // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             thingQuantity(
               context,
@@ -69,8 +69,8 @@ class _GlobalStatsState extends State<GlobalStats> {
           ],
         ),
         const Gap.verticalNewSection(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        Wrap(
+          // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             thingQuantity(
               context,
