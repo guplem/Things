@@ -1,9 +1,10 @@
 import "dart:async";
-
+import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
@@ -34,7 +35,7 @@ class _GlobalStatsState extends State<GlobalStats> {
 
   @override
   Widget build(BuildContext context) {
-    List<int> thingsByPriority = getThingsQuantityByPriority();
+    List<Set<ThingFS>> thingsByPriority = getThingsQuantityByPriority();
 
     return CustomCard(
       elevation: 0,
@@ -44,9 +45,24 @@ class _GlobalStatsState extends State<GlobalStats> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            thingQuantity(context, quantity: thingsByPriority[2], title: localizedText(context).urgentThings(thingsByPriority[2])),
-            thingQuantity(context, quantity: thingsByPriority[1], title: localizedText(context).mandatoryThings(thingsByPriority[1])),
-            thingQuantity(context, quantity: thingsByPriority[0], title: localizedText(context).optionalThings(thingsByPriority[0])),
+            thingQuantity(
+              context,
+              onTap: () => context.router.push(ThingsRoute(things: thingsByPriority[2])),
+              quantity: thingsByPriority[2].length,
+              title: localizedText(context).urgentThings(thingsByPriority[2].length),
+            ),
+            thingQuantity(
+              context,
+              onTap: () => context.router.push(ThingsRoute(things: thingsByPriority[1])),
+              quantity: thingsByPriority[1].length,
+              title: localizedText(context).mandatoryThings(thingsByPriority[1].length),
+            ),
+            thingQuantity(
+              context,
+              onTap: () => context.router.push(ThingsRoute(things: thingsByPriority[0])),
+              quantity: thingsByPriority[0].length,
+              title: localizedText(context).optionalThings(thingsByPriority[0].length),
+            ),
           ],
         ),
         const Divider(),
@@ -61,30 +77,38 @@ class _GlobalStatsState extends State<GlobalStats> {
     );
   }
 
-  List<int> getThingsQuantityByPriority() {
+  List<Set<ThingFS>> getThingsQuantityByPriority() {
     Set<ThingFS> thingsToDo = LoggedUserProvider.instance.thingsToDo;
 
-    int urgent = 0, mandatory = 0, optional = 0;
+    Set<ThingFS> urgent = {}, mandatory = {}, optional = {};
     for (var thing in thingsToDo) {
       if (thing.priority == 0) {
-        optional++;
+        optional.add(thing);
       } else if (thing.priority == 1) {
-        urgent++;
+        urgent.add(thing);
       } else {
-        mandatory++;
+        mandatory.add(thing);
       }
     }
 
     return [optional, mandatory, urgent];
   }
 
-  Widget thingQuantity(BuildContext context, {required int quantity, required String title}) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(quantity.toString(), style: ThemeCustom.textTheme(context).headlineMedium),
-        Text(title, style: ThemeCustom.textTheme(context).bodyLarge),
-      ],
+  Widget thingQuantity(BuildContext context, {required int quantity, required String title, Function? onTap}) {
+    return Expanded(
+      child: CustomCard(
+        elevation: 0,
+        color: ThemeCustom.colorScheme(context).background,
+        textColor: ThemeCustom.colorScheme(context).onBackground,
+        onTap: onTap == null ? null : () => onTap(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(quantity.toString(), style: ThemeCustom.textTheme(context).headlineMedium),
+            Text(title, style: ThemeCustom.textTheme(context).bodyLarge),
+          ],
+        ),
+      ),
     );
   }
 }
