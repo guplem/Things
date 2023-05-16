@@ -36,7 +36,7 @@ class ThingsOfGroupLIst extends StatelessWidget {
 
         return Column(
           children: [
-            if (group != null) TitleSection(group!.name ?? group!.description ?? localizedText(context).withoutName),
+            if (group != null) TitleSection(group!.nameFormatted),
 
             if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
 

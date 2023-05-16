@@ -33,7 +33,8 @@ class ThingPreview extends StatelessWidget {
           minLeadingWidth: 0,
           // Padding around the card ListTile
           contentPadding: ThemeCustom.paddingInnerCard,
-          title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
+          // title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
+          title: Text(thing.nameFormatted),
           // The subtitle is causing overflow. The solutions is probably going to be creating a fully custom "list tile" to accommodate all the needs of the Thing card
           // subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
           ////isThreeLine: true, // Won't work without "subtitle"

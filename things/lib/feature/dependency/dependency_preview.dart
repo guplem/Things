@@ -40,16 +40,19 @@ class DependencyPreview extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).titleMedium),
-                        if (!thing.description.isNullOrEmpty)
-                          Text(thing.description!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.textTheme(context).bodySmall!.color)),
-                      ],
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (!thing.name.isNullOrEmpty)if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).titleMedium),
+                          if (!thing.name.isNullOrEmpty) const Gap.vertical(),
+                          if (!thing.description.isNullOrEmpty)
+                            Text(thing.description!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.textTheme(context).bodySmall!.color)),
+                        ],
+                      ),
                     ),
-                    const Spacer(),
+                    // const Spacer(),
                     IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove)
                   ],
                 );

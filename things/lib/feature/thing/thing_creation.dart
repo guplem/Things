@@ -71,7 +71,7 @@ class _ThingCreationState extends State<ThingCreation> {
                     ? null
                     : () {
                         setState(() => creating = true);
-                        widget.onCreation(ThingFS.create(thing: ThingFS(groupId: selectedGroupId!, name: (name ?? "").trim())));
+                        widget.onCreation(ThingFS.create(thing: ThingFS(groupId: selectedGroupId!, name: name?.trimAndSetNullIfEmpty())));
                       },
                 child: Text(localizedText(context).createNew(localizedText(context).thing(1))),
               ),

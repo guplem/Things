@@ -36,13 +36,7 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
                 return ShimmerEffect(
                   enabled: group == null,
                   fill: true,
-                  child: Text(
-                      group?.name?.capitalizeFirstLetter() ??
-                          (group?.description ??
-                              (group == null
-                                  ? "Null ${localizedText(context).group(1)}"
-                                  : "${localizedText(context).group(1)} ${localizedText(context).withoutName.toLowerCase()} ${localizedText(context).nor} ${localizedText(context).description.toLowerCase()}")),
-                      style: ThemeCustom.textTheme(context).titleLarge),
+                  child: Text((group == null ? "Null ${localizedText(context).group(1)}" : group.nameFormatted), style: ThemeCustom.textTheme(context).titleLarge),
                 );
               }),
         if (groupId == null)

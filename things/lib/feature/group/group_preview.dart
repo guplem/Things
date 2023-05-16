@@ -32,7 +32,7 @@ class GroupPreview extends StatelessWidget {
           // Padding around the card ListTile
           title: Row(
             children: [
-              if (group.name != null) TitleSection(group.name!.capitalizeFirstLetter()!, padded: false),
+              TitleSection(group.nameFormatted, padded: false),
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.edit_rounded),
