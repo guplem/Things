@@ -120,5 +120,17 @@
   "lessThan": "< {quantity}",
   "moreThan": "> {quantity}",
   "sessionRemainingTime": "Tiempo restante de la sesión",
-  "sessionEndTimeQuestion": "¿Hasta cuándo estás libre?"
+  "sessionEndTimeQuestion": "¿Hasta cuándo estás libre?",
+  "other": "Otro",
+  "thingStatusRejectionTitle": "Esta Cosa ya no es requerida",
+  "thingStatusRejectionExplanation": "Marcar como completado o aliminar",
+  "time": "Tiempo",
+  "thingDependencyRejectionTitle": "Otra Cosa se debe completar antes",
+  "thingDependencyRejectionExplanation": "Añadir un requisito para esta Cosa",
+  "thingTimeRejectionTitle": "No hay suficiente tiempo",
+  "thingTimeRejectionExplanation": "Selecciona el tiempo que tú tienes disponible ahora mismo",
+  "thingTimeRejectionSelected": "¿Cuánto tiempo tienes libre?",
+  "propertiesOfSomethingSomething": "Propiedades de {name}",
+  "thingPriorityRejectionTitle": "No es una prioridad",
+  "thingPriorityRejectionExplanation": "Establecer la prioridad de esta Cosa"
 }
