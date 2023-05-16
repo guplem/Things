@@ -49,7 +49,7 @@ class GroupFS with _$GroupFS {
     String? retName = name?.trimAndSetNullIfEmpty().capitalizeFirstLetter();
     retName ??= description?.trimAndSetNullIfEmpty().capitalizeFirstLetter();
 
-    const maxLength = 30;
+    const maxLength = 40;
     if (retName != null && retName.length > maxLength) {
       retName = "${retName.substring(0, maxLength)}...";
     }
