@@ -26,6 +26,27 @@ class _SandboxScreenState extends State<SandboxScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // return Scaffold(
+    //   body: Container(
+    //     color: Colors.red,
+    //     child: SizedBox(
+    //       width: double.infinity,
+    //       child: Wrap(
+    //         alignment: WrapAlignment.spaceBetween,
+    //         runAlignment: WrapAlignment.spaceBetween,
+    //         children: [
+    //           Container(
+    //             color: Colors.blue,
+    //             child: const Text('bbbbbbbbbbb bbbbbbbbbbb'),
+    //           ),
+    //           Container(
+    //               color: Colors.green, child: const Text('cccccccc')),
+    //         ],
+    //       ),
+    //     ),
+    //   ),
+    // );
+
     return ScaffoldCustom(
       pageTitle: "Sandbox",
       appBar: AppBar(

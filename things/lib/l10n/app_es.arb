@@ -24,6 +24,7 @@
   "selectThe": "Seleccionar la {name}",
   "selectA": "Seleccionar un {name}",
   "selectSomething": "Seleccionar {name}",
+  "select": "Seleccionar",
   "group": "{count, plural, =1{Grupo} other{Grupos}}",
   "name": "Nombre",
   "description": "Descripción",
@@ -132,5 +133,6 @@
   "thingTimeRejectionSelected": "¿Cuánto tiempo tienes libre?",
   "propertiesOfSomethingSomething": "Propiedades de {name}",
   "thingPriorityRejectionTitle": "No es una prioridad",
-  "thingPriorityRejectionExplanation": "Establecer la prioridad de esta Cosa"
+  "thingPriorityRejectionExplanation": "Establecer la prioridad de esta Cosa",
+  "done": "Hecho"
 }

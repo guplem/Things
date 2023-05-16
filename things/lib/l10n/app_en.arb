@@ -24,6 +24,7 @@
   "selectThe": "Select the {name}",
   "selectA": "Select a {name}",
   "selectSomething": "Select {name}",
+  "select": "Select",
   "group": "{count, plural, =1{Group} other{Groups}}",
   "name": "Name",
   "description": "Description",
@@ -132,5 +133,6 @@
   "lessThan": "< {quantity}",
   "moreThan": "> {quantity}",
   "sessionRemainingTime": "Session remaining time",
-  "sessionEndTimeQuestion": "Until when are you available?"
+  "sessionEndTimeQuestion": "Until when are you available?",
+  "done": "Done"
 }
