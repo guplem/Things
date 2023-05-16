@@ -46,7 +46,8 @@ class _GlobalStatsState extends State<GlobalStats> {
       textColor: ThemeCustom.colorScheme(context).onPrimaryContainer,
       child: Column(children: [
         Wrap(
-          // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          alignment: WrapAlignment.spaceEvenly,
+          runAlignment: WrapAlignment.spaceEvenly,
           children: [
             thingQuantity(
               context,
@@ -70,7 +71,8 @@ class _GlobalStatsState extends State<GlobalStats> {
         ),
         const Gap.verticalNewSection(),
         Wrap(
-          // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          alignment: WrapAlignment.spaceEvenly,
+          runAlignment: WrapAlignment.spaceEvenly,
           children: [
             thingQuantity(
               context,
@@ -143,19 +145,17 @@ class _GlobalStatsState extends State<GlobalStats> {
   }
 
   Widget thingQuantity(BuildContext context, {required int quantity, required String title, Function? onTap}) {
-    return Expanded(
-      child: CustomCard(
-        elevation: 0,
-        color: ThemeCustom.colorScheme(context).background,
-        textColor: ThemeCustom.colorScheme(context).onBackground,
-        onTap: onTap == null ? null : () => onTap(),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(quantity.toString(), style: ThemeCustom.textTheme(context).headlineMedium),
-            Text(title, style: ThemeCustom.textTheme(context).bodyLarge),
-          ],
-        ),
+    return CustomCard(
+      elevation: 0,
+      color: ThemeCustom.colorScheme(context).background,
+      textColor: ThemeCustom.colorScheme(context).onBackground,
+      onTap: onTap == null ? null : () => onTap(),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(quantity.toString(), style: ThemeCustom.textTheme(context).headlineMedium),
+          Text(title, style: ThemeCustom.textTheme(context).bodyLarge),
+        ],
       ),
     );
   }
