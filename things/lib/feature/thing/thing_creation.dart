@@ -21,7 +21,7 @@ class ThingCreation extends StatefulWidget {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(localizedText(context).createNew(localizedText(context).thing(1))),
+        title: Text(localizedText(context).createNewFem(localizedText(context).thing(1))),
         content: ThingCreation(
           groupOfThing: groupOfThing,
           onCancel: () => context.router.pop(),
@@ -73,7 +73,7 @@ class _ThingCreationState extends State<ThingCreation> {
                         setState(() => creating = true);
                         widget.onCreation(ThingFS.create(thing: ThingFS(groupId: selectedGroupId!, name: name?.trimAndSetNullIfEmpty())));
                       },
-                child: Text(localizedText(context).createNew(localizedText(context).thing(1))),
+                child: Text(localizedText(context).createNewFem(localizedText(context).thing(1))),
               ),
             ],
           ),

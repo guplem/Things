@@ -53,7 +53,7 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => ThingCreation.openInDialog(context, groupOfThing: widget.groupId),
-        label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
+        label: Text(localizedText(context).newFem(localizedText(context).thing(1))),
         icon: const Icon(Icons.add_rounded),
       ),
       body: ThingsOfGroupLIst(groupId: widget.groupId, group: group),

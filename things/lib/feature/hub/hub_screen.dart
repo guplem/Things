@@ -51,7 +51,7 @@ class HubScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => ThingCreation.openInDialog(context, groupOfThing: null),
-        label: Text(localizedText(context).newSomething(localizedText(context).thing(1))),
+        label: Text(localizedText(context).newFem(localizedText(context).thing(1))),
         icon: const Icon(Icons.add_rounded),
       ),
       body: Column(
@@ -65,7 +65,7 @@ class HubScreen extends StatelessWidget {
               TitleSection(localizedText(context).group(2)),
               IconButton(
                 onPressed: () => GroupCreation.openInDialog(context),
-                tooltip: localizedText(context).newSomething(localizedText(context).group(1)),
+                tooltip: localizedText(context).newMasc(localizedText(context).group(1)),
                 icon: const Icon(Icons.add_rounded),
               ),
             ],

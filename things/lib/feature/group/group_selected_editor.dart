@@ -42,7 +42,7 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
         if (groupId == null)
           FilledButton(
             onPressed: openGroupSelector,
-            child: Text(localizedText(context).selectA(localizedText(context).group(1))),
+            child: Text(localizedText(context).selectTheMasc(localizedText(context).group(1))),
           ),
         if (groupId != null) IconButton(onPressed: openGroupSelector, icon: const Icon(Icons.compare_arrows_rounded)),
       ],
@@ -52,7 +52,7 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
   void openGroupSelector() {
     DataWidget.inPopup(
       context,
-      title: localizedText(context).selectA(localizedText(context).group(1)),
+      title: localizedText(context).selectTheMasc(localizedText(context).group(1)),
       editor: GroupSelector(
         initialValue: groupId,
         excludeFromResults: const {},

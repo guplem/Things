@@ -68,7 +68,7 @@ class _UsersSelectorState extends State<UsersSelector> {
           controller: searchTextController,
           decoration: InputDecoration(
             // border: OutlineInputBorder(),
-            hintText: localizedText(context).selectA(localizedText(context).user(1)),
+            hintText: localizedText(context).selectAMasc(localizedText(context).user(1)),
           ),
           enabled: selected != null,
           onChanged: (newSearchText) async {

@@ -68,18 +68,29 @@ class ActiveThing extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Center(
-        //     child:
-        //         Text(style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer), "${localizedText(context).no} ${localizedText(context).active} ${localizedText(context).thing(1)}")),
-        // const Gap.verticalNewSection(),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal * 5),
           child: Tooltip(
             message: localizedText(context).getNewActiveThingExplanation,
             child: FilledButton(
               onPressed: () {
-                ThingFS selectedThing = (LoggedUserProvider.instance.thingsPrioritized).first;
-                UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
+                List<ThingFS> prioritizedThings = LoggedUserProvider.instance.thingsPrioritized;
+                if (prioritizedThings.isNotEmpty) {
+                  ThingFS selectedThing = (LoggedUserProvider.instance.thingsPrioritized).first;
+                  UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
+                } else {
+                  showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                            title: Text(localizedText(context).noThingToActivateFound),
+                            content: Text(localizedText(context).noThingToActivateFoundExplanation),
+                            actions: [
+                              TextButton(
+                                  onPressed: () => context.router.pop(),
+                                  child: Text(localizedText(context).close)),
+                            ],
+                          ));
+                }
               },
               child: Text(localizedText(context).getNewActiveThing),
             ),
