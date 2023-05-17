@@ -58,6 +58,7 @@ dependencies:
   auto_route: ^6.4.0 # To navigate
   uuid: ^3.0.7 # To generate unique IDs (like for Creation IDs)
   rxdart: ^0.27.7 # To be able to merge Streams
+  package_info_plus: ^4.0.0
 
 dev_dependencies:
   flutter_test:

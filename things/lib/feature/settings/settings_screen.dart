@@ -1,4 +1,5 @@
 import "package:auto_route/auto_route.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutterfire_ui/auth.dart";
 import "package:things/l10n/wrapper.dart";
@@ -7,6 +8,7 @@ import "package:things/feature/user/model/user_fs.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/dynamic_theme.dart";
+import "package:package_info_plus/package_info_plus.dart";
 
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
@@ -136,9 +138,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.4),
-          child: Text("0.4.2"), // TODO: https://stackoverflow.com/a/73882989/7927429
+        Padding(
+          padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.4),
+          child: FutureBuilder(
+              future: PackageInfo.fromPlatform(),
+              builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
+                PackageInfo? packageInfo = snapshot.data;
+                String appName = packageInfo?.appName ?? "AppName";
+                String packageName = packageInfo?.packageName ?? "PackageName";
+                String version = packageInfo?.version ?? "VersionNumber";
+                String buildNumber = packageInfo?.buildNumber ?? "BuildNumber";
+                return kDebugMode ? Text("$appName ($packageName)\nv$version build $buildNumber", textAlign: TextAlign.center) : Text("v$version ($buildNumber)");
+              }),
         ), // VERSION
         const SizedBox(height: 20),
       ],
@@ -183,10 +194,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void saveUserSettingsInFS() {
     UserFS.overrideData(LoggedUserProvider.instance.user.copyWith(
-          colorSelected: colorSelected.value,
-          useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
-          materialVersion: materialVersion,
-        ));
+      colorSelected: colorSelected.value,
+      useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
+      materialVersion: materialVersion,
+    ));
   }
 
   RelativeRect getColorPickerMenuPosition(BuildContext context) {
