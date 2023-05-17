@@ -20,7 +20,7 @@ class GroupCreation extends StatefulWidget {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(localizedText(context).createNew(localizedText(context).group(1))),
+        title: Text(localizedText(context).createNewMasc(localizedText(context).group(1))),
         content: GroupCreation(
           onCancel: () => context.router.pop(),
           onCreation: (Future<GroupFS> groupFuture) async {
@@ -67,7 +67,7 @@ class _GroupCreationState extends State<GroupCreation> {
                       setState(() => creating = true);
                       widget.onCreation(GroupFS.create(group: GroupFS(name: name?.trimAndSetNullIfEmpty(), members: {LoggedUserProvider.instance.user.id!})));
                     },
-              child: Text(localizedText(context).createNew(localizedText(context).group(1))),
+              child: Text(localizedText(context).createNewMasc(localizedText(context).group(1))),
             ),
           ],
         ),

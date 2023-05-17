@@ -41,7 +41,7 @@ class GroupsList extends StatelessWidget {
             Align(
               child: FilledButton.tonal(
                 onPressed: () => GroupCreation.openInDialog(context),
-                child: Text(localizedText(context).createNew(localizedText(context).group(1).toLowerCase())),
+                child: Text(localizedText(context).createNewMasc(localizedText(context).group(1).toLowerCase())),
               ),
             ),
             const Gap.vertical(),

@@ -139,7 +139,7 @@ class _ThingScreenState extends State<ThingScreen> {
           child: FloatingActionButton.extended(
             enableFeedback: !saving,
             onPressed: saving ? null : () => _save(),
-            tooltip: localizedText(context).saveThe(localizedText(context).thing(1)),
+            tooltip: localizedText(context).saveTheFem(localizedText(context).thing(1)),
             label: Row(
               children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
             ),
@@ -204,7 +204,7 @@ class _ThingScreenState extends State<ThingScreen> {
                   Align(
                     child: FilledButton(
                       onPressed: saving || !allowSave ? null : () => _save(),
-                      child: Text(localizedText(context).saveThe(localizedText(context).thing(1))),
+                      child: Text(localizedText(context).saveTheFem(localizedText(context).thing(1))),
                     ),
                   ),
                   const Gap.vertical(),

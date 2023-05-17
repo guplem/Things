@@ -65,7 +65,7 @@ class GroupPreview extends StatelessWidget {
                     IconButton(
                       onPressed: () => ThingCreation.openInDialog(context, groupOfThing: group.id),
                       icon: const Icon(Icons.add_circle_rounded),//const Icon(Icons.add_task_rounded),
-                      tooltip: localizedText(context).createNew(localizedText(context).thing(1)),
+                      tooltip: localizedText(context).createNewFem(localizedText(context).thing(1)),
                     )
                   ],
                 ),

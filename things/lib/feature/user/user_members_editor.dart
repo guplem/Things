@@ -59,7 +59,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                 children: getImagesOfUsers((snapshot.data ?? dummyUsers).toList(), context),
               ),
               IconButton(
-                  tooltip: localizedText(context).addSomethingToThe(localizedText(context).user(1), localizedText(context).group(1)),
+                  tooltip: localizedText(context).addSomethingToTheGroup("", localizedText(context).user(1).toLowerCase()).trim(),
                   onPressed: !snapshot.hasData
                       ? null
                       : () => DataWidget.inPopup(

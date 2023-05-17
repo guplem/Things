@@ -77,7 +77,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
           controller: searchTextController,
           decoration: InputDecoration(
             // border: OutlineInputBorder(),
-            hintText: localizedText(context).selectA(localizedText(context).thing(1)),
+            hintText: localizedText(context).selectAFem(localizedText(context).thing(1)),
           ),
           enabled: selected != null,
           onChanged: (newSearchText) async {
