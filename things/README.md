@@ -23,7 +23,7 @@ By providing developers with a reliable and easy-to-use codebase, they can focus
 1. Clone the GitHub repository
 1. Install packages running `flutter pub get` from the project's directory
 
-#### Executing the project
+#### How to run the project
 
 Different "Run Configurations" are bundled with the source code
 > If using Android Studio as the IDE, the run configurations are available in the top bar
