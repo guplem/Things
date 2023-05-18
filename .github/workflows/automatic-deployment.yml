@@ -26,8 +26,9 @@ jobs:
         version=$(grep 'version: ' pubspec.yaml | awk '{print $2}')
         year=$(date +'%Y')
         month_day=$(date +'%m%d')
+        version_month_day=$(echo $version | awk -F. '{print $2}')
         a=$(echo $version | awk -F. '{print $3}' | awk -F+ '{print $1}')
-        if [ "${version%%.*}" != "$year" ] || [ "${version#*.}" != "$month_day" ]; then
+        if [ "${version%%.*}" != "$year" ] || [ "$version_month_day" != "$month_day" ]; then
           a=0
         else
           a=$((a+1))
