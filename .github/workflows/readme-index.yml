@@ -21,6 +21,9 @@ jobs:
       - name: Generate Index
         run: markdown-toc -i README.md
 
+      - name: Generate Index
+        run: markdown-toc -i things/README.md
+
       - name: Commit Changes
         run: |
           git config --global user.name "GitHub Actions"
