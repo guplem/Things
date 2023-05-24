@@ -22,12 +22,12 @@ import 'package:things/feature/hub/hub_screen.dart' as _i6;
 import 'package:things/feature/rejection/rejection_screen.dart' as _i7;
 import 'package:things/feature/settings/settings_screen.dart' as _i8;
 import 'package:things/feature/thing/model/thing_fs.dart' as _i19;
-import 'package:things/feature/thing/thing_screen.dart' as _i10;
+import 'package:things/feature/thing/thing_screen.dart' as _i11;
 import 'package:things/feature/thing/things_of_group_screen.dart' as _i9;
-import 'package:things/feature/thing/things_screen.dart' as _i14;
-import 'package:things/feature/trash/trash_screen.dart' as _i11;
-import 'package:things/sandbox/sandbox_screen.dart' as _i12;
-import 'package:things/theme/m3_demo/main.dart' as _i13;
+import 'package:things/feature/thing/things_screen.dart' as _i10;
+import 'package:things/feature/trash/trash_screen.dart' as _i12;
+import 'package:things/sandbox/sandbox_screen.dart' as _i13;
+import 'package:things/theme/m3_demo/main.dart' as _i14;
 
 abstract class $AppRouter extends _i15.RootStackRouter {
   $AppRouter({super.navigatorKey});
@@ -123,6 +123,20 @@ abstract class $AppRouter extends _i15.RootStackRouter {
         ),
       );
     },
+    ThingsRoute.name: (routeData) {
+      final args = routeData.argsAs<ThingsRouteArgs>(
+          orElse: () => const ThingsRouteArgs());
+      return _i15.AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: _i10.ThingsScreen(
+          key: args.key,
+          durationMin: args.durationMin,
+          durationMax: args.durationMax,
+          priorityMin: args.priorityMin,
+          priorityMax: args.priorityMax,
+        ),
+      );
+    },
     ThingRoute.name: (routeData) {
       final pathParams = routeData.inheritedPathParams;
       final args = routeData.argsAs<ThingRouteArgs>(
@@ -132,7 +146,7 @@ abstract class $AppRouter extends _i15.RootStackRouter {
               ));
       return _i15.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i10.ThingScreen(
+        child: _i11.ThingScreen(
           thingId: args.thingId,
           groupId: args.groupId,
           thing: args.thing,
@@ -146,7 +160,7 @@ abstract class $AppRouter extends _i15.RootStackRouter {
           orElse: () => const TrashRouteArgs());
       return _i15.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i11.TrashScreen(
+        child: _i12.TrashScreen(
           key: args.key,
           selectedGroupId: args.selectedGroupId,
         ),
@@ -155,24 +169,13 @@ abstract class $AppRouter extends _i15.RootStackRouter {
     SandboxRoute.name: (routeData) {
       return _i15.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i12.SandboxScreen(),
+        child: const _i13.SandboxScreen(),
       );
     },
     Material3DemoRoute.name: (routeData) {
       return _i15.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i13.Material3DemoScreen(),
-      );
-    },
-    ThingsRoute.name: (routeData) {
-      final args = routeData.argsAs<ThingsRouteArgs>(
-          orElse: () => const ThingsRouteArgs());
-      return _i15.AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: _i14.ThingsScreen(
-          key: args.key,
-          things: args.things,
-        ),
+        child: const _i14.Material3DemoScreen(),
       );
     },
   };
@@ -447,7 +450,60 @@ class ThingsOfGroupRouteArgs {
 }
 
 /// generated route for
-/// [_i10.ThingScreen]
+/// [_i10.ThingsScreen]
+class ThingsRoute extends _i15.PageRouteInfo<ThingsRouteArgs> {
+  ThingsRoute({
+    _i18.Key? key,
+    Duration? durationMin,
+    Duration? durationMax,
+    double? priorityMin,
+    double? priorityMax,
+    List<_i15.PageRouteInfo>? children,
+  }) : super(
+          ThingsRoute.name,
+          args: ThingsRouteArgs(
+            key: key,
+            durationMin: durationMin,
+            durationMax: durationMax,
+            priorityMin: priorityMin,
+            priorityMax: priorityMax,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'ThingsRoute';
+
+  static const _i15.PageInfo<ThingsRouteArgs> page =
+      _i15.PageInfo<ThingsRouteArgs>(name);
+}
+
+class ThingsRouteArgs {
+  const ThingsRouteArgs({
+    this.key,
+    this.durationMin,
+    this.durationMax,
+    this.priorityMin,
+    this.priorityMax,
+  });
+
+  final _i18.Key? key;
+
+  final Duration? durationMin;
+
+  final Duration? durationMax;
+
+  final double? priorityMin;
+
+  final double? priorityMax;
+
+  @override
+  String toString() {
+    return 'ThingsRouteArgs{key: $key, durationMin: $durationMin, durationMax: $durationMax, priorityMin: $priorityMin, priorityMax: $priorityMax}';
+  }
+}
+
+/// generated route for
+/// [_i11.ThingScreen]
 class ThingRoute extends _i15.PageRouteInfo<ThingRouteArgs> {
   ThingRoute({
     required String thingId,
@@ -504,7 +560,7 @@ class ThingRouteArgs {
 }
 
 /// generated route for
-/// [_i11.TrashScreen]
+/// [_i12.TrashScreen]
 class TrashRoute extends _i15.PageRouteInfo<TrashRouteArgs> {
   TrashRoute({
     _i18.Key? key,
@@ -542,7 +598,7 @@ class TrashRouteArgs {
 }
 
 /// generated route for
-/// [_i12.SandboxScreen]
+/// [_i13.SandboxScreen]
 class SandboxRoute extends _i15.PageRouteInfo<void> {
   const SandboxRoute({List<_i15.PageRouteInfo>? children})
       : super(
@@ -556,7 +612,7 @@ class SandboxRoute extends _i15.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i13.Material3DemoScreen]
+/// [_i14.Material3DemoScreen]
 class Material3DemoRoute extends _i15.PageRouteInfo<void> {
   const Material3DemoRoute({List<_i15.PageRouteInfo>? children})
       : super(
@@ -567,42 +623,4 @@ class Material3DemoRoute extends _i15.PageRouteInfo<void> {
   static const String name = 'Material3DemoRoute';
 
   static const _i15.PageInfo<void> page = _i15.PageInfo<void>(name);
-}
-
-/// generated route for
-/// [_i14.ThingsScreen]
-class ThingsRoute extends _i15.PageRouteInfo<ThingsRouteArgs> {
-  ThingsRoute({
-    _i18.Key? key,
-    Set<_i19.ThingFS>? things,
-    List<_i15.PageRouteInfo>? children,
-  }) : super(
-          ThingsRoute.name,
-          args: ThingsRouteArgs(
-            key: key,
-            things: things,
-          ),
-          initialChildren: children,
-        );
-
-  static const String name = 'ThingsRoute';
-
-  static const _i15.PageInfo<ThingsRouteArgs> page =
-      _i15.PageInfo<ThingsRouteArgs>(name);
-}
-
-class ThingsRouteArgs {
-  const ThingsRouteArgs({
-    this.key,
-    this.things,
-  });
-
-  final _i18.Key? key;
-
-  final Set<_i19.ThingFS>? things;
-
-  @override
-  String toString() {
-    return 'ThingsRouteArgs{key: $key, things: $things}';
-  }
 }
