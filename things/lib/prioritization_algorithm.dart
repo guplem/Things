@@ -46,7 +46,7 @@ class PrioritizationAlgorithm {
   }
 
   static bool _isThereEnoughTime({required ThingFS thing, required Duration? remainingSessionDuration}) {
-    if (remainingSessionDuration == null) return true;
+    if (remainingSessionDuration == null || remainingSessionDuration.inSeconds < 1) return true;
     bool? enough = thing.durationMin == null ? null : thing.durationMin!.compareTo(remainingSessionDuration) <= 0;
     enough ??= thing.durationMax == null ? true : thing.durationMinSpeculated!.compareTo(remainingSessionDuration) <= 0;
     // Debug.logDev("Enough=$enough\nDuration min: ${thing.durationMin.toString()}\nDuration max: ${thing.durationMax.toString()}\nDuration min speculated:${thing.durationMinSpeculated.toString()}\nRemaining session duration: ${remainingSessionDuration.toString()}");
