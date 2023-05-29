@@ -145,5 +145,6 @@
   "cloudConnected": "Connected to the cloud",
   "cloudDisconnected": "No internet connexion",
   "noThingToActivateFound": "No things can be done now",
-  "noThingToActivateFoundExplanation": "There are no Things that can be done right now.\nYou can create a new Thing or update your session configuration\n\nIf your session configuration is correct, you can rest 😉"
+  "noThingToActivateFoundExplanation": "There are no Things that can be done right now.\nYou can create a new Thing or update your session configuration\n\nIf your session configuration is correct, you can rest 😉",
+  "refresh": "Refresh"
 }
