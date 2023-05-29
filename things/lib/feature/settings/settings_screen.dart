@@ -148,7 +148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 String packageName = packageInfo?.packageName ?? "PackageName";
                 String version = packageInfo?.version ?? "VersionNumber";
                 String buildNumber = packageInfo?.buildNumber ?? "BuildNumber";
-                return kDebugMode ? Text("$appName ($packageName)\nv$version build $buildNumber", textAlign: TextAlign.center) : Text("v$version ($buildNumber)");
+                return kDebugMode ? Text("DevMode\n$appName ($packageName)\nLatest published version: $version build $buildNumber", textAlign: TextAlign.center) : Text("v$version ($buildNumber)");
               }),
         ), // VERSION
         const SizedBox(height: 20),
