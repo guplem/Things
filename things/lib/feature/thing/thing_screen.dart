@@ -166,7 +166,8 @@ class _ThingScreenState extends State<ThingScreen> {
                       tag: "thing-${widget.thingId}",
                       child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
                   const Gap.vertical(),
-                  DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
+                  DataWidget.inCard(
+                      title: null, editor: TextFormFieldCustom(initialValue: description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                   const Gap.vertical(),
                   DataWidget.inCard(
                     title: localizedText(context).priority(1),
@@ -276,10 +277,21 @@ class _ThingScreenState extends State<ThingScreen> {
 
     List<DependencyFS> finalDependenciesBidirectional = [...dependentDependencies ?? [], ...requiredDependencies ?? []];
 
-    bool dependenciesHaveBeenModified = (savedDependenciesBidirectional == null) ||
+    bool dependenciesHaveBeenModified = savedDependenciesBidirectional == null
+        ? false
+        : /*(savedDependenciesBidirectional == null) ||*/
         (finalDependenciesBidirectional.length != savedDependenciesBidirectional?.length) ||
-        (finalDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) ||
-        (savedDependenciesBidirectional!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
+            (finalDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) ||
+            (savedDependenciesBidirectional!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
+
+    // Debug.logDev("savedThing != newThing: ${(savedThing != newThing)}");
+    // if (dependenciesHaveBeenModified) {
+    //   Debug.logDev("dependenciesHaveBeenModified: $dependenciesHaveBeenModified"
+    //       "\nsavedDependenciesBidirectional == null: ${(savedDependenciesBidirectional == null)}"
+    //       "\nfinalDependenciesBidirectional.length != savedDependenciesBidirectional?.length: ${(finalDependenciesBidirectional.length != savedDependenciesBidirectional?.length)}"
+    //       "\nfinalDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep)): ${(finalDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep)))}"
+    //       "\nsavedDependenciesBidirectional!.any((dep) => !finalDependenciesBidirectional.contains(dep)): ${savedDependenciesBidirectional == null ? "-" : (savedDependenciesBidirectional!.any((dep) => !finalDependenciesBidirectional.contains(dep)))}");
+    // }
 
     return savedThing != newThing || dependenciesHaveBeenModified;
   }

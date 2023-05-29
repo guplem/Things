@@ -7,28 +7,48 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 
 @RoutePage()
-class ThingsScreen extends StatelessWidget {
+class ThingsScreen extends StatefulWidget {
   final Duration? durationMin, durationMax;
   final double? priorityMin, priorityMax;
 
   const ThingsScreen({Key? key, this.durationMin, this.durationMax, this.priorityMin, this.priorityMax}) : super(key: key);
 
   @override
+  State<ThingsScreen> createState() => _ThingsScreenState();
+}
+
+class _ThingsScreenState extends State<ThingsScreen> {
+  @override
   Widget build(BuildContext context) {
-    Iterable<ThingFS> thingsToDisplay = getProvider<LoggedUserProvider>(context, listen: true).things.where((thing) {
-      if (durationMin != null && thing.durationMinSpeculated != null && thing.durationMinSpeculated! < durationMin!) return false;
-      if (durationMax != null && thing.durationMax != null && thing.durationMax! > durationMax!) return false;
-      if (priorityMin != null && thing.priority < priorityMin!) return false;
-      if (priorityMax != null && thing.priority > priorityMax!) return false;
+    Iterable<ThingFS> thingsToDisplay = getThingsToDisplay();
+
+    return Builder(builder: (context) {
+      return ScaffoldCustom(
+        pageTitle: localizedText(context).thing(2),
+        appBar: AppBar(title: Text("${localizedText(context).thing(2)} (${thingsToDisplay.length})"), actions: [
+          IconButton(
+            onPressed: () => setState(() {
+              thingsToDisplay = getThingsToDisplay();
+            }),
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: localizedText(context).refresh,
+          )
+        ]),
+        body: Column(
+          children: thingsToDisplay.map((e) => ThingPreview(thing: e)).toList(),
+        ),
+      );
+    });
+  }
+
+  Iterable<ThingFS> getThingsToDisplay() {
+    return LoggedUserProvider.instance.things.where((thing) {
+      if (thing.deletionDate != null || thing.completionDate != null) return false;
+      if (widget.durationMin != null && thing.durationMinSpeculated != null && thing.durationMinSpeculated! < widget.durationMin!) return false;
+      if (widget.durationMax != null && thing.durationMax != null && thing.durationMax! > widget.durationMax!) return false;
+      if (widget.priorityMin != null && thing.priority < widget.priorityMin!) return false;
+      if (widget.priorityMax != null && thing.priority > widget.priorityMax!) return false;
       return true;
     });
-
-    return ScaffoldCustom(
-      pageTitle: localizedText(context).thing(2),
-      appBar: AppBar(title: Text("${localizedText(context).thing(2)} (${thingsToDisplay.length})")),
-      body: Column(
-        children: thingsToDisplay.map((e) => ThingPreview(thing: e)).toList(),
-      ),
-    );
   }
 }
