@@ -1,6 +1,10 @@
+import "dart:convert";
+
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:json_table/json_table.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/groups_list.dart";
@@ -33,7 +37,17 @@ class HubScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(localizedText(context).appSlogan),
         actions: [
-          getProvider<InternetConnectivityProvider>(context, listen: true).isConnected ? Tooltip(message: localizedText(context).cloudConnected,child: const Icon(Icons.cloud_done_rounded,)) : Tooltip(message: localizedText(context).cloudDisconnected,child: const Icon(Icons.cloud_off_rounded,)),
+          getProvider<InternetConnectivityProvider>(context, listen: true).isConnected
+              ? Tooltip(
+                  message: localizedText(context).cloudConnected,
+                  child: const Icon(
+                    Icons.cloud_done_rounded,
+                  ))
+              : Tooltip(
+                  message: localizedText(context).cloudDisconnected,
+                  child: const Icon(
+                    Icons.cloud_off_rounded,
+                  )),
           const Gap.horizontal(),
           // IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
           Padding(
@@ -85,17 +99,35 @@ class HubScreen extends StatelessWidget {
                 context: context,
                 builder: (context) {
                   return AlertDialog(
-                    title: Text("All Things (${LoggedUserProvider.instance.things.length})"),
+                    title: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("All Things (${LoggedUserProvider.instance.things.length})"),
+                        IconButton(
+                            onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserProvider.instance.things.map((e) => json.encode(e.toJson())).toList().toString())),
+                            icon: const Icon(Icons.copy_rounded),
+                            tooltip: localizedText(context).copy),
+                      ],
+                    ),
                     content: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: LoggedUserProvider.instance.things
-                            .map((e) => Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 2),
-                                  child: FilledCard(child: Text(e.nameFormatted)),
-                                ))
-                            .toList(),
+                      child: JsonTable(
+                        LoggedUserProvider.instance.things.map((e) => e.toJson()).toList(),
+                        showColumnToggle: true,
+                        rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
+                        allowRowHighlight: true,
+                        filterTitle: "Filter",
+                        columns: [
+                          JsonTableColumn("id", label: "id", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          JsonTableColumn("groupId", label: "groupId", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          JsonTableColumn("name", label: "name", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          JsonTableColumn("completionDate", label: "completionDate", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          JsonTableColumn("deletionDate", label: "deletionDate", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          JsonTableColumn("priority", label: "priority", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          JsonTableColumn("lastRejection", label: "lastRejection", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          JsonTableColumn("durationMin", label: "durationMin", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          JsonTableColumn("durationMax", label: "durationMax", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          JsonTableColumn("description", label: "description", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                        ],
                       ),
                     ),
                     actions: [

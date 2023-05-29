@@ -146,5 +146,14 @@
   "cloudDisconnected": "Sin conexión a internet",
   "noThingToActivateFound": "Ninguna Cosa se puede hacer ahora",
   "noThingToActivateFoundExplanation": "No hay ninguna cosa que se pueda hacer ahora mismo.\nPuedes crear una nueva cosa o actualizar la configuración de tu sesión.\n\nSi tu sesión está correctamente configurada, puedes tomarte un descanso 😉",
-  "refresh": "Actualizar"
+  "refresh": "Actualizar",
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "copiedToClipboard": "Copiado al portapapeles",
+  "paste": "Pegar",
+  "pasteHere": "Pegar aquí",
+  "cut": "Cortar",
+  "cutToClipboard": "Cortado al portapapeles",
+  "duplicate": "Duplicar",
+  "duplicateSomething": "Duplicar {name}"
 }
