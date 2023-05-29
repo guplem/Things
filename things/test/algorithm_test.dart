@@ -147,11 +147,33 @@ void main() {
       result = PrioritizationAlgorithm.getSorted(
         things: things,
         dependencies: {},
-        user: UserFS(sessionStart: DateTime.now().subtract(sessionDuration * 2), sessionDuration: sessionDuration),
+        user: UserFS(sessionStart: DateTime.now().subtract(sessionDuration * 0.99 /* about to finish */), sessionDuration: sessionDuration),
       );
 
       expect(result.length, 1);
       expect(result.contains(noDuration), true);
+    });
+
+    test("Don't exclude any if session duration is not set", () {
+      ThingFS a = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMax: const Duration(days: 400), durationMin: const Duration(minutes: 1));
+      ThingFS b = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMax: const Duration(hours: 3));
+      ThingFS c = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMin: const Duration(minutes: 35));
+
+      Set<ThingFS> things = {b, c, a};
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: const UserFS(sessionDuration: null));
+
+      expect(result.length, 3);
+    });
+
+    test("Don't exclude any if session finished", () {
+      ThingFS a = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMax: const Duration(days: 400), durationMin: const Duration(minutes: 1));
+      ThingFS b = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMax: const Duration(hours: 3));
+      ThingFS c = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMin: const Duration(minutes: 35));
+
+      Set<ThingFS> things = {b, c, a};
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
+
+      expect(result.length, 3);
     });
 
     test("Longest time since last rejection go first", () {
