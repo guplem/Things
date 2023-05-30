@@ -75,6 +75,42 @@ void main() {
       expect(result.first, notCompleted);
     });
 
+    test("Exclude Things that have been rejected during this session", () {
+      Duration session = const Duration(minutes: 10);
+      ThingFS rejectedDuringSession = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: DateTime.now().subtract((session * 0.5)));
+      ThingFS notRejected = ThingFS(id: uuid.v1(), groupId: uuid.v1());
+      ThingFS rejectedBeforeSession = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: DateTime.now().subtract((session * 1.5)));
+
+      Set<ThingFS> things = {rejectedDuringSession, notRejected, rejectedBeforeSession};
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now().subtract((session * 0.8)), sessionDuration: session));
+      expect(result.contains(notRejected), true);
+      expect(result.contains(rejectedBeforeSession), true);
+      expect(result.contains(rejectedDuringSession), false);
+      expect(result.length, 2);
+    });
+
+    test("Exclude Things that have been rejected less than 15 minutes ago if the session is null or finished", () {
+      Duration limit = const Duration(minutes: 15);
+      ThingFS rejectedWithinLimit = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: DateTime.now().subtract((limit * 0.95)));
+      ThingFS notRejected = ThingFS(id: uuid.v1(), groupId: uuid.v1());
+      ThingFS rejectedBeforeLimit = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: DateTime.now().subtract((limit * 1.05)));
+
+      // Session finished
+      Set<ThingFS> things = {rejectedWithinLimit, notRejected, rejectedBeforeLimit};
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(minutes: 10)));
+      expect(result.contains(notRejected), true);
+      expect(result.contains(rejectedBeforeLimit), true);
+      expect(result.contains(rejectedWithinLimit), false);
+      expect(result.length, 2);
+
+      // Null session
+      result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: const UserFS());
+      expect(result.contains(notRejected), true);
+      expect(result.contains(rejectedBeforeLimit), true);
+      expect(result.contains(rejectedWithinLimit), false);
+      expect(result.length, 2);
+    });
+
     test("Exclude Things with requirements", () {
       ThingFS withDependency1 = ThingFS(id: uuid.v1(), groupId: uuid.v1());
       ThingFS withDependency2 = ThingFS(id: uuid.v1(), groupId: uuid.v1());
@@ -171,7 +207,8 @@ void main() {
       ThingFS c = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMin: const Duration(minutes: 35));
 
       Set<ThingFS> things = {b, c, a};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
+      List<ThingFS> result =
+          PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
 
       expect(result.length, 3);
     });
