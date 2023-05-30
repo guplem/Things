@@ -19,7 +19,11 @@ class PrioritizationAlgorithm {
           (!_isThereEnoughTime(
             remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user),
             thing: thing,
-          ));
+          )) ||
+          _hasBeenRejectedRecently(
+            user: user,
+            thing: thing,
+          );
     });
 
     filteredThings.sort((a, b) {
@@ -51,5 +55,23 @@ class PrioritizationAlgorithm {
     enough ??= thing.durationMax == null ? true : thing.durationMinSpeculated!.compareTo(remainingSessionDuration) <= 0;
     // Debug.logDev("Enough=$enough\nDuration min: ${thing.durationMin.toString()}\nDuration max: ${thing.durationMax.toString()}\nDuration min speculated:${thing.durationMinSpeculated.toString()}\nRemaining session duration: ${remainingSessionDuration.toString()}");
     return enough;
+  }
+
+  static bool _hasBeenRejectedRecently({required UserFS user, required ThingFS thing}) {
+    if (thing.lastRejection == null) {
+      return false;
+    }
+
+    DateTime limitDateTime = DateTime.now().subtract(const Duration(minutes: 15));
+
+    if (thing.lastRejection!.isAfter(limitDateTime)) {
+      return true;
+    }
+
+    if (UserFS.getRemainingSessionTime(user: user).inSeconds > 0 && thing.lastRejection!.isAfter(user.sessionStart ?? limitDateTime)) {
+      return true;
+    }
+
+    return false;
   }
 }
