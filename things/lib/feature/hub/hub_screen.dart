@@ -1,5 +1,4 @@
 import "dart:convert";
-
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
@@ -235,16 +234,6 @@ class HubScreen extends StatelessWidget {
                             JsonTableColumn("creationId", label: "creationId", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
                           ],
                         ),
-                        // child: Column(
-                        //   crossAxisAlignment: CrossAxisAlignment.start,
-                        //   mainAxisSize: MainAxisSize.min,
-                        //   children: things
-                        //       .map((e) => Padding(
-                        //             padding: const EdgeInsets.symmetric(vertical: 2),
-                        //             child: FilledCard(child: Text(e.toJson().toString())),
-                        //           ))
-                        //       .toList(),
-                        // ),
                       ),
                       actions: [
                         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
