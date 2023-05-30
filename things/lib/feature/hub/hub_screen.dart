@@ -127,6 +127,7 @@ class HubScreen extends StatelessWidget {
                           JsonTableColumn("durationMin", label: "durationMin", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
                           JsonTableColumn("durationMax", label: "durationMax", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
                           JsonTableColumn("description", label: "description", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          JsonTableColumn("creationId", label: "creationId", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
                         ],
                       ),
                     ),
@@ -141,17 +142,23 @@ class HubScreen extends StatelessWidget {
                 context: context,
                 builder: (context) {
                   return AlertDialog(
-                    title: Text("All groups (${LoggedUserProvider.instance.groups.length})"),
+                    title: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("All groups (${LoggedUserProvider.instance.groups.length})"),
+                        IconButton(
+                            onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserProvider.instance.groups.map((e) => json.encode(e.toJson())).toList().toString())),
+                            icon: const Icon(Icons.copy_rounded),
+                            tooltip: localizedText(context).copy),
+                      ],
+                    ),
                     content: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: LoggedUserProvider.instance.groups
-                            .map((e) => Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 2),
-                                  child: FilledCard(child: Text(e.nameFormatted)),
-                                ))
-                            .toList(),
+                      child: JsonTable(
+                        LoggedUserProvider.instance.groups.map((e) => e.toJson()).toList(),
+                        showColumnToggle: true,
+                        rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
+                        allowRowHighlight: true,
+                        filterTitle: "Filter",
                       ),
                     ),
                     actions: [
@@ -165,17 +172,23 @@ class HubScreen extends StatelessWidget {
                 context: context,
                 builder: (context) {
                   return AlertDialog(
-                    title: Text("All dependencies (${LoggedUserProvider.instance.dependencies.length})"),
+                    title: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("All dependencies (${LoggedUserProvider.instance.dependencies.length})"),
+                        IconButton(
+                            onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserProvider.instance.dependencies.map((e) => json.encode(e.toJson())).toList().toString())),
+                            icon: const Icon(Icons.copy_rounded),
+                            tooltip: localizedText(context).copy)
+                      ],
+                    ),
                     content: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: LoggedUserProvider.instance.dependencies
-                            .map((e) => Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 2),
-                                  child: FilledCard(child: Text(e.id ?? "NO ID")),
-                                ))
-                            .toList(),
+                      child: JsonTable(
+                        LoggedUserProvider.instance.dependencies.map((e) => e.toJson()).toList(),
+                        showColumnToggle: true,
+                        rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
+                        allowRowHighlight: true,
+                        filterTitle: "Filter",
                       ),
                     ),
                     actions: [
@@ -191,18 +204,47 @@ class HubScreen extends StatelessWidget {
                   builder: (context) {
                     List<ThingFS> things = LoggedUserProvider.instance.thingsPrioritized;
                     return AlertDialog(
-                      title: Text("Prioritized list of Things (${things.length}/${LoggedUserProvider.instance.things.length})"),
+                      title: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text("Prioritized list of Things (${things.length}/${LoggedUserProvider.instance.things.length})"),
+                          IconButton(
+                              onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())),
+                              icon: const Icon(Icons.copy_rounded),
+                              tooltip: localizedText(context).copy),
+                        ],
+                      ),
                       content: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: things
-                              .map((e) => Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 2),
-                                    child: FilledCard(child: Text(e.toJson().toString())),
-                                  ))
-                              .toList(),
+                        child: JsonTable(
+                          things.map((e) => e.toJson()).toList(),
+                          showColumnToggle: true,
+                          rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
+                          allowRowHighlight: true,
+                          filterTitle: "Filter",
+                          columns: [
+                            JsonTableColumn("id", label: "id", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                            JsonTableColumn("groupId", label: "groupId", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                            JsonTableColumn("name", label: "name", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                            JsonTableColumn("priority", label: "priority", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                            JsonTableColumn("lastRejection", label: "lastRejection", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                            JsonTableColumn("durationMin", label: "durationMin", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                            JsonTableColumn("durationMax", label: "durationMax", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                            JsonTableColumn("completionDate", label: "completionDate", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                            JsonTableColumn("deletionDate", label: "deletionDate", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                            JsonTableColumn("description", label: "description", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                            JsonTableColumn("creationId", label: "creationId", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+                          ],
                         ),
+                        // child: Column(
+                        //   crossAxisAlignment: CrossAxisAlignment.start,
+                        //   mainAxisSize: MainAxisSize.min,
+                        //   children: things
+                        //       .map((e) => Padding(
+                        //             padding: const EdgeInsets.symmetric(vertical: 2),
+                        //             child: FilledCard(child: Text(e.toJson().toString())),
+                        //           ))
+                        //       .toList(),
+                        // ),
                       ),
                       actions: [
                         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
