@@ -89,7 +89,7 @@ void main() {
       expect(result.length, 2);
     });
 
-    test("Exclude Things that have been rejected less than 15 minutes ago if the session is null or finished", () {
+    test("Exclude Things that have been rejected less than 15 minutes ago", () {
       Duration limit = const Duration(minutes: 15);
       ThingFS rejectedWithinLimit = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: DateTime.now().subtract((limit * 0.95)));
       ThingFS notRejected = ThingFS(id: uuid.v1(), groupId: uuid.v1());
@@ -98,6 +98,15 @@ void main() {
       // Session finished
       Set<ThingFS> things = {rejectedWithinLimit, notRejected, rejectedBeforeLimit};
       List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(minutes: 10)));
+      expect(result.contains(notRejected), true);
+      expect(result.contains(rejectedBeforeLimit), true);
+      expect(result.contains(rejectedWithinLimit), false);
+      expect(result.length, 2);
+
+      // Ongoing session
+      Duration session = limit * 0.8;
+      things = {rejectedWithinLimit, notRejected, rejectedBeforeLimit};
+      result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now().subtract((session * 0.8)), sessionDuration: session));
       expect(result.contains(notRejected), true);
       expect(result.contains(rejectedBeforeLimit), true);
       expect(result.contains(rejectedWithinLimit), false);
