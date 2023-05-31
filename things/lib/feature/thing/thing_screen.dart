@@ -164,10 +164,10 @@ class _ThingScreenState extends State<ThingScreen> {
                   const Gap.vertical(),
                   Hero(
                       tag: "thing-${widget.thingId}",
-                      child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
+                      child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: savedThing?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
                   const Gap.vertical(),
                   DataWidget.inCard(
-                      title: null, editor: TextFormFieldCustom(initialValue: description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
+                      title: null, editor: TextFormFieldCustom(initialValue: savedThing?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                   const Gap.vertical(),
                   DataWidget.inCard(
                     title: localizedText(context).priority(1),
