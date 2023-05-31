@@ -1,7 +1,9 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/custom_widgets/fields/text_form_field_custom.dart";
 import "package:things/feature/dependency/dependency_preview.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -17,6 +19,7 @@ class SandboxScreen extends StatefulWidget {
 
 class _SandboxScreenState extends State<SandboxScreen> {
   late TextEditingController textEditingController;
+  String? text;
 
   @override
   void initState() {
@@ -96,6 +99,11 @@ class _SandboxScreenState extends State<SandboxScreen> {
           ),
           const FilledCard(
             child: Text("FILLED"),
+          ),
+          TextFormFieldCustom(
+            initialValue: "ABC",
+            onUpdate: (newText) => setState(() => text = newText),
+            label: localizedText(context).name,
           ),
         ],
       ),
