@@ -34,15 +34,15 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.2 # To use Cupertino icons (not really in use, but can be handy)
-  firebase_core: ^2.10.0 # To have access to Firebase (base package)
+  firebase_core: ^2.13.1 # To have access to Firebase (base package)
 
-  firebase_auth: ^4.1.0 # To have authentication
+  firebase_auth: ^4.6.2 # To have authentication
   firebase_ui_auth: ^1.4.2 # To have UI for authentication
   firebase_ui_oauth: ^1.4.2 # To have UI for authentication using any oauth (base package)
   firebase_ui_oauth_google: ^1.0.21 # To have UI for authentication using Google
   #google_sign_in: ^5.4.1 # I think it is no longer needed
 
-  cloud_firestore: ^4.5.3 # To have access to (Firebase) Firestore (base package)
+  cloud_firestore: ^4.8.0 # To have access to (Firebase) Firestore (base package)
   firebase_ui_firestore: ^1.5.2 # To have UI related to (Firebase) Firestore common operations (like paginated infinite scroll, ...)
 
   freezed: ^2.1.0+1 # To generate models easily and effectively for Firestore objects (documents)
