@@ -43,11 +43,19 @@ class _ThingsScreenState extends State<ThingsScreen> {
 
   Iterable<ThingFS> getThingsToDisplay() {
     return LoggedUserProvider.instance.things.where((thing) {
+      // Remove deleted and completed Things
       if (thing.deletionDate != null || thing.completionDate != null) return false;
+      // Remove those without a value in the filtered property
+      if (widget.durationMin != null && thing.durationMinSpeculated == null) return false;
+      if (widget.durationMax != null && thing.durationMax == null) return false;
+      // Filter duration
       if (widget.durationMin != null && thing.durationMinSpeculated != null && thing.durationMinSpeculated! < widget.durationMin!) return false;
       if (widget.durationMax != null && thing.durationMax != null && thing.durationMax! > widget.durationMax!) return false;
+      // Filter priority
       if (widget.priorityMin != null && thing.priority < widget.priorityMin!) return false;
       if (widget.priorityMax != null && thing.priority > widget.priorityMax!) return false;
+      if (widget.priorityMax != null && thing.priority > widget.priorityMax!) return false;
+      // All OK
       return true;
     });
   }
