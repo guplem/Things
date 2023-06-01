@@ -73,7 +73,7 @@ class ThingFS with _$ThingFS {
     return retName ?? (id == null ? "CreationID: $creationId" : "ID: $id");
   }
 
-  Duration? get durationMinSpeculated => durationMax == null ? null : durationMax! * 0.5;
+  Duration? get durationMinSpeculated => durationMin ?? (durationMax == null ? null : durationMax! * 0.5);
 
   //#endregion
 

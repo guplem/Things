@@ -99,7 +99,8 @@ class _GlobalStatsState extends State<GlobalStats> {
             ),
             thingQuantity(
               context,
-              onTap: () => context.router.push(ThingsRoute(durationMin: Duration(minutes: DurationEditor.minDurations[0]), durationMax: DurationEditor.maxDurations[0] == null ? null : Duration(minutes: DurationEditor.maxDurations[0]!))),
+              onTap: () => context.router.push(ThingsRoute(
+                  durationMin: Duration(minutes: DurationEditor.minDurations[0]), durationMax: DurationEditor.maxDurations[0] == null ? null : Duration(minutes: DurationEditor.maxDurations[0]!))),
               quantity: thingsByDuration[0].length,
               title: DurationHelper.getDurationText(
                   context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
@@ -138,7 +139,7 @@ class _GlobalStatsState extends State<GlobalStats> {
         medium.add(thing);
       } else if ((thing.durationMinSpeculated?.inMinutes ?? double.infinity) < DurationEditor.minDurations[3]) {
         long.add(thing);
-      } else {
+      } else if (thing.durationMinSpeculated?.inMinutes != null) {
         eternal.add(thing);
       }
     }
