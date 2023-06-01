@@ -7,7 +7,8 @@ import "package:provider/provider.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/flutter_essentials/utils/internet_connectivity_provider.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:flutterfire_ui/auth.dart";
+import "package:firebase_ui_auth/firebase_ui_auth.dart";
+import "package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart";
 import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/dynamic_theme.dart";
@@ -34,9 +35,10 @@ Future<void> main() async {
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
     persistenceEnabled: true,
   ); // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
-  FlutterFireUIAuth.configureProviders([
-    const EmailProviderConfiguration(),
-    const GoogleProviderConfiguration(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
+  FirebaseUIAuth.configureProviders([
+    EmailAuthProvider(),
+    // UniversalEmailSignInProvider(), // Used to allow sign in to the same account even if the user has never signed in with that provider before. Like if they don't remember it. However, it is causing issue sin the profile screen (settings)
+    GoogleProvider(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
   ]);
 
   //
