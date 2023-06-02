@@ -21,7 +21,6 @@ part "user_fs.g.dart";
 
 @freezed
 class UserFS with _$UserFS {
-
   const factory UserFS(
       {String? id,
       String? activeThing, // ID of the active thing
@@ -34,6 +33,7 @@ class UserFS with _$UserFS {
       @Default(0xFF009688) /*teal*/ int colorSelected,
       DateTime? sessionStart,
       Duration? sessionDuration}) = _UserFS;
+
   //#region Definition
 
   // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
@@ -92,9 +92,9 @@ class UserFS with _$UserFS {
 
     if (changes.isNotEmpty) {
       _loggedUserDocReference()
-        .update(changes)
-        .then((_) => Debug.logSuccessUpload("Logged user updated in FS with the local data: ${changes.toString()}"))
-        .catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
+          .update(changes)
+          .then((_) => Debug.logSuccessUpload("Logged user updated in FS with the local data: ${changes.toString()}"))
+          .catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
     }
   }
 
@@ -134,13 +134,15 @@ class UserFS with _$UserFS {
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
   }
 
-  static void create({required String userId}) {
-    if (userId != FirebaseAuth.instance.currentUser!.uid) {
-      Debug.logError("Trying to create a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | User to create: $userId");
-      return;
-    }
-    _collection.doc(userId).set(const UserFS());
-    Debug.logSuccessUpload("User created: $userId");
+  static void create() {
+    String userId = FirebaseAuth.instance.currentUser!.uid;
+    _collection.doc(userId).future<UserFS>().then((UserFS? value) {
+      Debug.logWarning(value != null, "Trying to recreate user that already exists: $userId");
+      if (value == null) {
+        _collection.doc(userId).set(const UserFS());
+        Debug.logSuccessUpload("User created: $userId");
+      }
+    });
   }
 
   //#endregion

@@ -137,12 +137,15 @@ class _AuthScreenState extends State<AuthScreen> {
         return StreamBuilder<UserFS?>(
           stream: UserFS.loggedUserStream(),
           builder: (BuildContext context, AsyncSnapshot<UserFS?> snapshot) {
-            if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData && snapshot.data != null) {
+            if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData) {
               UserFS loggedUser = snapshot.data!;
               // Post frame callback
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 LoggedUserProvider.instance.setAndNotifyIfUpdated(loggedUser);
               });
+            } else if (snapshot.connectionState != ConnectionState.waiting && !snapshot.hasData) {
+              // User does not exist
+              UserFS.create();
             }
             if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) {
               if (widget.onResult != null) {
