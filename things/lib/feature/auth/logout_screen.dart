@@ -11,19 +11,21 @@ class LogoutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScaffoldCustom(
       pageTitle: localizedText(context).logoutSuccessful,
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(localizedText(context).logoutSuccessful),
-          const Gap.vertical(),
-          FilledButton.tonalIcon(
-            onPressed: () {
-              context.router.replaceNamed("/");
-            },
-            icon: const Icon(Icons.arrow_back_rounded),
-            label: Text(localizedText(context).goBackHome),
-          ),
-        ],
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(localizedText(context).logoutSuccessful),
+            const Gap.vertical(),
+            FilledButton.tonalIcon(
+              onPressed: () {
+                context.router.replaceNamed("/");
+              },
+              icon: const Icon(Icons.arrow_back_rounded),
+              label: Text(localizedText(context).goBackHome),
+            ),
+          ],
+        ),
       ),
     );
   }

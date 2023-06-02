@@ -98,7 +98,7 @@ class _GroupScreenState extends State<GroupScreen> {
           visible: allowSave,
           child: FloatingActionButton.extended(
             enableFeedback: !saving,
-            onPressed: saving ? null : () => _save(),
+            onPressed: saving ? null : () => _save().then((_) => context.router.pop()),
             tooltip: localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase()),
             label: Row(
               children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
@@ -126,7 +126,7 @@ class _GroupScreenState extends State<GroupScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       FilledButton(
-                        onPressed: saving || !allowSave ? null : () => _save(),
+                        onPressed: saving || !allowSave ? null : () => _save().then((_) => context.router.pop()),
                         child: Text(localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase())),
                       ),
                     ],
