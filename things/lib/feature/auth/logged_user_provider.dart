@@ -77,12 +77,13 @@ class LoggedUserProvider extends ChangeNotifier {
     instance._userStream = UserFS.loggedUserStream();
     instance._userStreamSubscription = instance._userStream.listen((data) {
       UserFS? userFS;
-      if (data != null) {
-        userFS = data;
-        Debug.logSuccessDownload("Fetched update of logged user via stream: ${userFS.toJson()}");
-      } else {
-        UserFS.create(userId: FirebaseAuth.instance.currentUser!.uid);
-      }
+      // if (data != null) {
+      userFS = data;
+      Debug.logSuccessDownload("Fetched update of logged user via stream: ${userFS?.toJson() ?? "null"}");
+      // }
+      // else {
+      //   UserFS.create(userId: FirebaseAuth.instance.currentUser!.uid);
+      // }
       setAndNotifyIfUpdated(userFS);
       if (userFS != null) {
         UserFS.saveLocalUpdatesOfLoggedUser();
@@ -138,7 +139,9 @@ class LoggedUserProvider extends ChangeNotifier {
   Set<ThingFS> _things = {};
 
   List<ThingFS> get thingsPrioritized => PrioritizationAlgorithm.getSorted(things: instance.things, dependencies: instance.dependencies, user: instance.user);
+
   Set<ThingFS> get thingsNotDeleted => things.where((element) => element.deletionDate == null).toSet();
+
   Set<ThingFS> get thingsToDo => thingsNotDeleted.where((element) => element.completionDate == null).toSet();
 
   void _setupThingsStream(Set<GroupFS>? groups) {
