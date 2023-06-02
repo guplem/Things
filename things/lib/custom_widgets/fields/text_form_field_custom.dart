@@ -4,11 +4,13 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme_custom.dart";
 
 class TextFormFieldCustom extends DataWidget {
+
   const TextFormFieldCustom({
     String? initialValue,
     required this.label,
     Key? key,
     this.enabled = true,
+    this.autofocus = false,
     required Function(String? text) onUpdate,
   }) : super(
           key: key,
@@ -17,7 +19,7 @@ class TextFormFieldCustom extends DataWidget {
         );
 
   final String label;
-  final bool enabled;
+  final bool enabled, autofocus;
 
   @override
   State<TextFormFieldCustom> createState() => _TextFormFieldCustomState();
@@ -80,6 +82,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
                   onFocusChange: (newFocus) => updatePadding(isNowFocused: newFocus),
                   child: TextFormField(
                     // focusNode: _focus,
+                    autofocus: widget.autofocus,
                     enabled: widget.enabled,
                     controller: controller,
                     style: ThemeCustom.textTheme(context).bodyLarge,

@@ -53,6 +53,7 @@ class _GroupCreationState extends State<GroupCreation> {
           enabled: !creating,
           onUpdate: (text) => setState(() => name = text),
           label: localizedText(context).name,
+          autofocus: true,
         ),
         const Gap.verticalNewSection(),
         Row(
