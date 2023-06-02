@@ -1,12 +1,12 @@
 import "package:flutter/material.dart";
 import "package:things/theme/theme_custom.dart";
 
-class CenterColumnDynamicPadding extends StatelessWidget {
+class SmartPaddingCenterColumn extends StatelessWidget {
   final Widget? child;
   final int elevation;
   final bool padding;
 
-  const CenterColumnDynamicPadding({this.elevation = 0, Key? key, this.child, this.padding = true}) : super(key: key);
+  const SmartPaddingCenterColumn({this.elevation = 0, Key? key, this.child, this.padding = true}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

@@ -18,22 +18,35 @@ class ScaffoldCustom extends StatefulWidget {
   /// The scaffold will build a scrollable body if true.
   /// If not true it is advised to add additional padding/sized box at the bottom of the body in order to avoid the bottom (native) navigation bar.
   /// The amount of space will Deprecated, probably be: this: MediaQuery.of(context).viewPadding.bottom
-  final bool scrollable, contentFillFullWidth, surroundingPadding, isInBottomSheet, showFloatingActionButtonIfNoScrollableContent;
+  final bool showFloatingActionButtonIfNoScrollableContent, isInBottomSheet;
   final String pageTitle;
+  final Widget Function(BuildContext context, ScrollController scrollController)? bodyBuilder;
 
   const ScaffoldCustom({
     required this.pageTitle,
     this.body,
     this.appBar,
     this.showAppBarInWeb = true,
-    this.scrollable = true,
-    this.contentFillFullWidth = false,
     Key? key,
-    this.surroundingPadding = true,
     this.isInBottomSheet = false,
     this.floatingActionButton,
     this.showFloatingActionButtonIfNoScrollableContent = true,
-  }) : super(key: key);
+  })  : bodyBuilder = null,
+        assert(body != null),
+        super(key: key);
+
+  const ScaffoldCustom.scrollable({
+    required this.pageTitle,
+    this.appBar,
+    this.showAppBarInWeb = true,
+    Key? key,
+    this.isInBottomSheet = false,
+    this.floatingActionButton,
+    this.showFloatingActionButtonIfNoScrollableContent = true,
+    required this.bodyBuilder,
+  })  : body = null,
+        assert(bodyBuilder != null),
+        super(key: key);
 
   @override
   State<ScaffoldCustom> createState() => _ScaffoldCustomState();
@@ -125,56 +138,11 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
   }
 
   Widget getBody(BuildContext context) {
+    Debug.logDev(".body: ${widget.body != null}, .bodyBuilder: ${widget.bodyBuilder != null}", maxStackTraceRows: 10);
     return SafeArea(
       maintainBottomViewPadding: true,
       bottom: false,
-      child: (widget.scrollable && !widget.isInBottomSheet) // BottomSheet handles scroll on its own
-          ? CustomScrollView(
-              controller: _scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: getVerticalPadding().copyWith(bottom: MediaQuery.of(context).viewPadding.bottom), // Added so the contents of the page are not hidden behind bottom (native) navigation bar
-                    child: widget.contentFillFullWidth
-                        ? Padding(
-                            padding: getHorizontalPadding(),
-                            child: widget.body,
-                          )
-                        : CenterColumnDynamicPadding(padding: widget.surroundingPadding, child: widget.body),
-                  ),
-                ),
-              ],
-            )
-          : Padding(
-              padding: getVerticalPadding().copyWith(bottom: 0), // Removed to avoid a "white area/bar" appearing at the bottom
-              child: widget.contentFillFullWidth
-                  ? Padding(
-                      padding: getHorizontalPadding(),
-                      child: widget.body,
-                    )
-                  : CenterColumnDynamicPadding(padding: widget.surroundingPadding, child: widget.body),
-            ),
+      child: widget.body ?? widget.bodyBuilder!(context, _scrollController),
     );
-  }
-
-  EdgeInsets getVerticalPadding() {
-    // return EdgeInsets.symmetric(vertical: 0);
-    return EdgeInsets.symmetric(vertical: getVerticalPaddingValue());
-    // return EdgeInsets.only(top: getVerticalPaddingValue());
-  }
-
-  EdgeInsets getHorizontalPadding() {
-    // return EdgeInsets.symmetric(horizontal: 0);
-    return EdgeInsets.symmetric(horizontal: getHorizontalPaddingValue());
-  }
-
-  double getVerticalPaddingValue() {
-    return widget.surroundingPadding ? ThemeCustom.paddingFullPage.vertical / 2 : 0; //  divided by 2 because .vertical is the TOTAL displacement (top+bottom)
-  }
-
-  double getHorizontalPaddingValue() {
-    return widget.surroundingPadding ? ThemeCustom.paddingFullPage.horizontal / 2 : 0; //  divided by 2 because .horizontal is the TOTAL displacement (left+right)
   }
 }

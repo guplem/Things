@@ -28,44 +28,50 @@ class _TrashScreenState extends State<TrashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldCustom(
-      pageTitle: localizedText(context).trash,
-      appBar: AppBar(title: Text(localizedText(context).trash)),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AreaCard(child: Text(localizedText(context).reminderToRecreateDependenciesAndRequirements)),
-          const Gap.verticalNewSection(),
-          GroupSelectedEditor(onUpdate: (String newId) => setState(() => selectedGroupId = newId), initialValue: selectedGroupId),
-          const SizedBox(height: ThemeCustom.spaceVertical / 2),
-          if (selectedGroupId != null)
-            StreamBuilder<Set<ThingFS>>(
-              stream: ThingFS.thingsInGroupStream(groupId: selectedGroupId!),
-              builder: (context, thingsSnapshot) {
-                if (thingsSnapshot.hasError) {
-                  return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
-                }
+    return ScaffoldCustom.scrollable(
+        pageTitle: localizedText(context).trash,
+        appBar: AppBar(title: Text(localizedText(context).trash)),
+        bodyBuilder: (BuildContext context, ScrollController scrollController) {
+          return SingleChildScrollView(
+            controller: scrollController,
+            child: SmartPaddingCenterColumn(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AreaCard(child: Text(localizedText(context).reminderToRecreateDependenciesAndRequirements)),
+                  const Gap.verticalNewSection(),
+                  GroupSelectedEditor(onUpdate: (String newId) => setState(() => selectedGroupId = newId), initialValue: selectedGroupId),
+                  const SizedBox(height: ThemeCustom.spaceVertical / 2),
+                  if (selectedGroupId != null)
+                    StreamBuilder<Set<ThingFS>>(
+                      stream: ThingFS.thingsInGroupStream(groupId: selectedGroupId!),
+                      builder: (context, thingsSnapshot) {
+                        if (thingsSnapshot.hasError) {
+                          return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
+                        }
 
-                if (thingsSnapshot.connectionState == ConnectionState.waiting && !thingsSnapshot.hasData) {
-                  return Center(child: Text(localizedText(context).loading(localizedText(context).thing(2))));
-                }
+                        if (thingsSnapshot.connectionState == ConnectionState.waiting && !thingsSnapshot.hasData) {
+                          return Center(child: Text(localizedText(context).loading(localizedText(context).thing(2))));
+                        }
 
-                List<ThingFS> thingsFS = [];
-                if (thingsSnapshot.data?.isNotEmpty ?? false) {
-                  thingsFS = thingsSnapshot.data?.toList() ?? [];
-                  thingsFS.removeWhere((ThingFS thing) => thing.deletionDate == null);
-                  thingsFS.sort((b, a) => (a.deletionDate ?? DateTime.now()).compareTo(b.deletionDate ?? DateTime.now()));
-                }
+                        List<ThingFS> thingsFS = [];
+                        if (thingsSnapshot.data?.isNotEmpty ?? false) {
+                          thingsFS = thingsSnapshot.data?.toList() ?? [];
+                          thingsFS.removeWhere((ThingFS thing) => thing.deletionDate == null);
+                          thingsFS.sort((b, a) => (a.deletionDate ?? DateTime.now()).compareTo(b.deletionDate ?? DateTime.now()));
+                        }
 
-                return Column(
-                  children: [
-                    if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingTrashPreview(thing: thing)).toList(),
-                  ],
-                );
-              },
+                        return Column(
+                          children: [
+                            if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingTrashPreview(thing: thing)).toList(),
+                          ],
+                        );
+                      },
+                    ),
+                ],
+              ),
             ),
-        ],
-      ),
-    );
+          );
+        });
   }
 }
