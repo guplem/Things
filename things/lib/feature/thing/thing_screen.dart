@@ -254,6 +254,9 @@ class _ThingScreenState extends State<ThingScreen> {
       savedThing = newThing;
       savedDependenciesBidirectional = allDependenciesBidirectional.toSet();
     });
+
+    // await for next frame to ensure that the setState has been completed
+    await Future.delayed(Duration.zero);
   }
 
   /// Returns a thing with all the modifications applied to it
