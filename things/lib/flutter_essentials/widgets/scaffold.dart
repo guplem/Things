@@ -138,7 +138,6 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
   }
 
   Widget getBody(BuildContext context) {
-    Debug.logDev(".body: ${widget.body != null}, .bodyBuilder: ${widget.bodyBuilder != null}", maxStackTraceRows: 10);
     return SafeArea(
       maintainBottomViewPadding: true,
       bottom: false,
