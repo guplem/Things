@@ -39,17 +39,9 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
   @override
   Widget build(BuildContext context) {
     return ScaffoldCustom.scrollable(
-      pageTitle: localizedText(context).thing(2),
+      pageTitle: "${group?.nameFormatted ?? ""} - ${localizedText(context).group(1)}",
       appBar: AppBar(
-        title: Text("${localizedText(context).group(1)}: ${group?.nameFormatted ?? ""}"),
-        actions: [
-          if (group != null)
-            IconButton(
-              tooltip: localizedText(context).edit,
-              icon: const Icon(Icons.edit_rounded),
-              onPressed: () => context.router.push(GroupRoute(groupId: group!.id!, group: group)),
-            ),
-        ],
+        title: Text(localizedText(context).thing(2)),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => ThingCreation.openInDialog(context, groupOfThing: widget.groupId),

@@ -1,10 +1,13 @@
+import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/flutter_essentials/widgets/gap.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/thing_preview.dart";
+import "package:things/router/app_router.gr.dart";
 
 class ThingsOfGroupLIst extends StatelessWidget {
   final String groupId;
@@ -16,7 +19,7 @@ class ThingsOfGroupLIst extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamBuilder<Set<ThingFS>>(
       stream: ThingFS.thingsInGroupStream(groupId: groupId),
-      builder: (context, thingsSnapshot) {
+      builder: (BuildContext context, AsyncSnapshot<Set<ThingFS>> thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
         }
@@ -36,7 +39,21 @@ class ThingsOfGroupLIst extends StatelessWidget {
 
         return Column(
           children: [
-            if (group != null) TitleSection(group!.nameFormatted),
+            StreamBuilder<GroupFS?>(
+                stream: GroupFS.groupStream(groupId: groupId),
+                builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
+                  return Row(
+                    children: [
+                      TitleSection(groupSnapshot.data?.nameFormatted ?? group?.nameFormatted ?? ""),
+                      const Gap.horizontal(),
+                      IconButton(
+                        tooltip: localizedText(context).edit,
+                        icon: const Icon(Icons.edit_rounded),
+                        onPressed: () => context.router.push(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
+                      ),
+                    ],
+                  );
+                }),
 
             if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
 
