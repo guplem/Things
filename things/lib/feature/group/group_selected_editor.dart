@@ -1,3 +1,4 @@
+import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/group/group_selector.dart";
@@ -59,6 +60,7 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
         onUpdate: (newValue) => setState(() {
           groupId = newValue.id;
           widget.onUpdate(newValue.id);
+          context.router.pop();
         }),
       ),
     );
