@@ -161,6 +161,9 @@ class _GroupScreenState extends State<GroupScreen> {
       saving = false;
       savedGroup = newGroup;
     });
+
+    // await for next frame to ensure that the setState has been completed
+    await Future.delayed(Duration.zero);
   }
 
   /// Returns a group with all the modifications applied to it
