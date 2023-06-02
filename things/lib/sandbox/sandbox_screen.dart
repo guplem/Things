@@ -29,28 +29,8 @@ class _SandboxScreenState extends State<SandboxScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // return Scaffold(
-    //   body: Container(
-    //     color: Colors.red,
-    //     child: SizedBox(
-    //       width: double.infinity,
-    //       child: Wrap(
-    //         alignment: WrapAlignment.spaceBetween,
-    //         runAlignment: WrapAlignment.spaceBetween,
-    //         children: [
-    //           Container(
-    //             color: Colors.blue,
-    //             child: const Text('bbbbbbbbbbb bbbbbbbbbbb'),
-    //           ),
-    //           Container(
-    //               color: Colors.green, child: const Text('cccccccc')),
-    //         ],
-    //       ),
-    //     ),
-    //   ),
-    // );
 
-    return ScaffoldCustom(
+    return ScaffoldCustom.scrollable(
       pageTitle: "Sandbox",
       appBar: AppBar(
         title: const Text("Sandbox"),
@@ -81,32 +61,40 @@ class _SandboxScreenState extends State<SandboxScreen> {
           const Gap.horizontal(),
         ],
       ),
-      body: Column(
-        children: [
-          DependencyPreview(onDelete: () {}, thingToDisplay: const ThingRef(thingId: "sNhBmelj24MYO4VE6JUR", groupId: "W19DILHbmBMNaneA89oM")),
-          const Gap.verticalNewSection(),
-          const Card(
-            child: Text("DEFAULT"),
+      bodyBuilder: (BuildContext context, ScrollController scrollController) {
+        return SingleChildScrollView(
+          controller: scrollController,
+          child: SmartPaddingCenterColumn(
+            child: Column(
+              children: [
+                DependencyPreview(onDelete: () {}, thingToDisplay: const ThingRef(thingId: "sNhBmelj24MYO4VE6JUR", groupId: "W19DILHbmBMNaneA89oM")),
+                const Gap.verticalNewSection(),
+                const Card(
+                  child: Text("DEFAULT"),
+                ),
+                const CustomCard(
+                  child: Text("CUSTOM"),
+                ),
+                const AreaCard(
+                  child: Text("AREA"),
+                ),
+                const ElevatedCard(
+                  child: Text("ELEVATED"),
+                ),
+                const FilledCard(
+                  child: Text("FILLED"),
+                ),
+                TextFormFieldCustom(
+                  initialValue: "ABC",
+                  onUpdate: (newText) => setState(() => text = newText),
+                  label: localizedText(context).name,
+                ),
+                ...List.generate(50, (index) => const Placeholder(fallbackHeight: 50, fallbackWidth: 200)),
+              ],
+            ),
           ),
-          const CustomCard(
-            child: Text("CUSTOM"),
-          ),
-          const AreaCard(
-            child: Text("AREA"),
-          ),
-          const ElevatedCard(
-            child: Text("ELEVATED"),
-          ),
-          const FilledCard(
-            child: Text("FILLED"),
-          ),
-          TextFormFieldCustom(
-            initialValue: "ABC",
-            onUpdate: (newText) => setState(() => text = newText),
-            label: localizedText(context).name,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

@@ -38,10 +38,10 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldCustom(
+    return ScaffoldCustom.scrollable(
       pageTitle: localizedText(context).thing(2),
       appBar: AppBar(
-        title: Text("${localizedText(context).group(1)}: ${group?.nameFormatted??""}"),
+        title: Text("${localizedText(context).group(1)}: ${group?.nameFormatted ?? ""}"),
         actions: [
           if (group != null)
             IconButton(
@@ -56,7 +56,14 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
         label: Text(localizedText(context).newFem(localizedText(context).thing(1))),
         icon: const Icon(Icons.add_rounded),
       ),
-      body: ThingsOfGroupLIst(groupId: widget.groupId, group: group),
+      bodyBuilder: (BuildContext context, ScrollController scrollController) {
+        return SingleChildScrollView(
+          controller: scrollController,
+          child: SmartPaddingCenterColumn(
+            child: ThingsOfGroupLIst(groupId: widget.groupId, group: group),
+          ),
+        );
+      },
     );
   }
 }

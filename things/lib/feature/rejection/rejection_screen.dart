@@ -88,7 +88,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       allowSave: allowSave,
       onSave: _save,
       currentRouteName: RejectionRoute.name,
-      scaffold: ScaffoldCustom(
+      scaffold: ScaffoldCustom.scrollable(
         pageTitle: localizedText(context).reject,
         appBar: AppBar(title: Text(localizedText(context).reject)),
         floatingActionButton: hasModifications
@@ -121,8 +121,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
                   ], // Spaces for proper positioning of icon-text inside the button
                 ),
               ),
-        body: savedThing?.deletionDate != null
-            ? Column(
+        bodyBuilder: (BuildContext context, ScrollController scrollController) {
+          return SingleChildScrollView(
+            controller: scrollController,
+            child: SmartPaddingCenterColumn(
+              child: savedThing?.deletionDate != null
+                  ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -135,7 +139,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                   )
                 ],
               )
-            : Column(
+                  : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Gap.vertical(),
@@ -244,8 +248,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         initialValue: isDeleted ?? false
                             ? ThingStatus.delete
                             : isCompleted ?? false
-                                ? ThingStatus.complete
-                                : null,
+                            ? ThingStatus.complete
+                            : null,
                         disableCompleteOption: savedThing?.completionDate != null,
                         disableDeleteOption: savedThing?.deletionDate != null,
                         allowDeselectComplete: savedThing?.completionDate == null,
@@ -272,26 +276,29 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     //padding: CustomTheme.spaceHorizontal,
                     child: hasModifications
                         ? FilledButton.tonalIcon(
-                            onPressed: (savedThing == null || saving || !allowSave)
-                                ? null
-                                : () {
-                                    _save();
-                                    _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId));
-                                  },
-                            icon: const Icon(Icons.published_with_changes_rounded),
-                            label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
-                          )
+                      onPressed: (savedThing == null || saving || !allowSave)
+                          ? null
+                          : () {
+                        _save();
+                        _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId));
+                      },
+                      icon: const Icon(Icons.published_with_changes_rounded),
+                      label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
+                    )
                         : FilledButton.tonalIcon(
-                            onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
-                            icon: const Icon(Icons.autorenew_rounded),
-                            label: Text(localizedText(context).reject),
-                          ),
+                      onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
+                      icon: const Icon(Icons.autorenew_rounded),
+                      label: Text(localizedText(context).reject),
+                    ),
                   ),
                   const SizedBox(
                     height: ThemeCustom.spaceVertical,
                   ),
                 ],
               ),
+            ),
+          );
+        },
       ),
     );
   }

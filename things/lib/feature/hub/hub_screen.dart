@@ -31,7 +31,7 @@ class HubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldCustom(
+    return ScaffoldCustom.scrollable(
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(
         title: Text(localizedText(context).appSlogan),
@@ -67,25 +67,32 @@ class HubScreen extends StatelessWidget {
         label: Text(localizedText(context).newFem(localizedText(context).thing(1))),
         icon: const Icon(Icons.add_rounded),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          debugWidget(context),
-          const SmartPanel(),
-          const Gap.vertical(),
-          Row(
-            children: [
-              TitleSection(localizedText(context).group(2)),
-              IconButton(
-                onPressed: () => GroupCreation.openInDialog(context),
-                tooltip: localizedText(context).newMasc(localizedText(context).group(1)),
-                icon: const Icon(Icons.add_rounded),
-              ),
-            ],
+      bodyBuilder: (BuildContext context, ScrollController scrollController) {
+        return SingleChildScrollView(
+          controller: scrollController,
+          child: SmartPaddingCenterColumn(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                debugWidget(context),
+                const SmartPanel(),
+                const Gap.vertical(),
+                Row(
+                  children: [
+                    TitleSection(localizedText(context).group(2)),
+                    IconButton(
+                      onPressed: () => GroupCreation.openInDialog(context),
+                      tooltip: localizedText(context).newMasc(localizedText(context).group(1)),
+                      icon: const Icon(Icons.add_rounded),
+                    ),
+                  ],
+                ),
+                const GroupsList(),
+              ],
+            ),
           ),
-          const GroupsList(),
-        ],
-      ),
+        );
+      },
     );
   }
 

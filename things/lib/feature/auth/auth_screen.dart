@@ -161,7 +161,6 @@ class _AuthScreenState extends State<AuthScreen> {
             }
             // This message should not be visible (for long). Route should have be accessed immediately using the widget.onResult in the AuthGuard.
             return ScaffoldCustom(
-              contentFillFullWidth: true,
               body: LoadingSpinnerIndicatorFullscreen(text: localizedText(context).loginSuccessful),
               pageTitle: localizedText(context).loginSuccessful,
             );

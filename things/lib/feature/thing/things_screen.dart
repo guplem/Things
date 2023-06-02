@@ -20,29 +20,37 @@ class ThingsScreen extends StatefulWidget {
 class _ThingsScreenState extends State<ThingsScreen> {
   @override
   Widget build(BuildContext context) {
-    Iterable<ThingFS> thingsToDisplay = getThingsToDisplay();
+    List<ThingFS> thingsToDisplay = getThingsToDisplay();
 
     return Builder(builder: (context) {
-      return ScaffoldCustom(
+      return ScaffoldCustom.scrollable(
         pageTitle: localizedText(context).thing(2),
         appBar: AppBar(title: Text("${localizedText(context).thing(2)} (${thingsToDisplay.length})"), actions: [
           IconButton(
-            onPressed: () => setState(() {
-              thingsToDisplay = getThingsToDisplay();
-            }),
+            onPressed: () =>
+                setState(() {
+                  thingsToDisplay = getThingsToDisplay();
+                }),
             icon: const Icon(Icons.refresh_rounded),
             tooltip: localizedText(context).refresh,
           )
         ]),
-        body: Column(
-          children: thingsToDisplay.map((e) => ThingPreview(thing: e)).toList(),
-        ),
+        bodyBuilder: (BuildContext context, ScrollController scrollController) {
+          return SingleChildScrollView(
+            controller: scrollController,
+            child: SmartPaddingCenterColumn(
+              child: Column(
+                children: thingsToDisplay.map((e) => ThingPreview(thing: e)).toList(),
+              ),
+            ),
+          );
+        },
       );
     });
   }
 
-  Iterable<ThingFS> getThingsToDisplay() {
-    return LoggedUserProvider.instance.things.where((thing) {
+  List<ThingFS> getThingsToDisplay() {
+    List<ThingFS> filtered = LoggedUserProvider.instance.things.where((thing) {
       // Remove deleted and completed Things
       if (thing.deletionDate != null || thing.completionDate != null) return false;
       // Remove those without a value in the filtered property
@@ -57,6 +65,11 @@ class _ThingsScreenState extends State<ThingsScreen> {
       if (widget.priorityMax != null && thing.priority > widget.priorityMax!) return false;
       // All OK
       return true;
-    });
+    }).toList();
+
+    // Sort here
+    // ...
+
+    return filtered;
   }
 }

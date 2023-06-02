@@ -61,7 +61,7 @@ class _GroupScreenState extends State<GroupScreen> {
       allowSave: allowSave,
       onSave: _save,
       currentRouteName: GroupRoute.name,
-      scaffold: ScaffoldCustom(
+      scaffold: ScaffoldCustom.scrollable(
         pageTitle: "${localizedText(context).group(1)} ${localizedText(context).details}",
         appBar: AppBar(
           title: Text("${localizedText(context).group(1)} ${localizedText(context).details}"),
@@ -105,29 +105,38 @@ class _GroupScreenState extends State<GroupScreen> {
             ),
           ),
         ),
-        body: Column(
-          children: [
-            const Gap.vertical(),
-            Hero(
-                tag: "group-${widget.groupId}",
-                child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: savedGroup?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
-            const Gap.vertical(),
-            DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: savedGroup?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
-            const Gap.vertical(),
-            DataWidget.inCard(title: localizedText(context).member(2), editor: UserMembersEditor(initialValue: members, onUpdate: (newMembers) => members = newMembers)),
-            const Gap.vertical(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                FilledButton(
-                  onPressed: saving || !allowSave ? null : () => _save(),
-                  child: Text(localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase())),
-                ),
-              ],
+        bodyBuilder: (BuildContext context, ScrollController scrollController) {
+          return SingleChildScrollView(
+            controller: scrollController,
+            child: SmartPaddingCenterColumn(
+              child: Column(
+                children: [
+                  const Gap.vertical(),
+                  Hero(
+                      tag: "group-${widget.groupId}",
+                      child: DataWidget.inCard(
+                          title: null, editor: TextFormFieldCustom(initialValue: savedGroup?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
+                  const Gap.vertical(),
+                  DataWidget.inCard(
+                      title: null, editor: TextFormFieldCustom(initialValue: savedGroup?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
+                  const Gap.vertical(),
+                  DataWidget.inCard(title: localizedText(context).member(2), editor: UserMembersEditor(initialValue: members, onUpdate: (newMembers) => members = newMembers)),
+                  const Gap.vertical(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      FilledButton(
+                        onPressed: saving || !allowSave ? null : () => _save(),
+                        child: Text(localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase())),
+                      ),
+                    ],
+                  ),
+                  const Gap.vertical(),
+                ],
+              ),
             ),
-            const Gap.vertical(),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

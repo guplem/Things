@@ -80,7 +80,7 @@ class _ThingScreenState extends State<ThingScreen> {
       allowSave: allowSave,
       onSave: _save,
       currentRouteName: ThingRoute.name,
-      scaffold: ScaffoldCustom(
+      scaffold: ScaffoldCustom.scrollable(
         pageTitle: "${localizedText(context).thing(1)} ${localizedText(context).details}",
         appBar: AppBar(
           title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
@@ -145,8 +145,12 @@ class _ThingScreenState extends State<ThingScreen> {
             ),
           ),
         ),
-        body: savedThing?.deletionDate != null
-            ? Column(
+        bodyBuilder: (BuildContext context, ScrollController scrollController) {
+          return SingleChildScrollView(
+            controller: scrollController,
+            child: SmartPaddingCenterColumn(
+              child: savedThing?.deletionDate != null
+                  ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -159,15 +163,17 @@ class _ThingScreenState extends State<ThingScreen> {
                   )
                 ],
               )
-            : Column(
+                  : Column(
                 children: [
                   const Gap.vertical(),
                   Hero(
                       tag: "thing-${widget.thingId}",
-                      child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: savedThing?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
+                      child: DataWidget.inCard(
+                          title: null, editor: TextFormFieldCustom(initialValue: savedThing?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
                   const Gap.vertical(),
                   DataWidget.inCard(
-                      title: null, editor: TextFormFieldCustom(initialValue: savedThing?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
+                      title: null,
+                      editor: TextFormFieldCustom(initialValue: savedThing?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                   const Gap.vertical(),
                   DataWidget.inCard(
                     title: localizedText(context).priority(1),
@@ -211,6 +217,9 @@ class _ThingScreenState extends State<ThingScreen> {
                   const Gap.vertical(),
                 ],
               ),
+            ),
+          );
+        },
       ),
     );
   }
