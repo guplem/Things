@@ -27,22 +27,21 @@ class _ThingsScreenState extends State<ThingsScreen> {
         pageTitle: localizedText(context).thing(2),
         appBar: AppBar(title: Text("${localizedText(context).thing(2)} (${thingsToDisplay.length})"), actions: [
           IconButton(
-            onPressed: () =>
-                setState(() {
-                  thingsToDisplay = getThingsToDisplay();
-                }),
+            onPressed: () => setState(() {
+              thingsToDisplay = getThingsToDisplay();
+            }),
             icon: const Icon(Icons.refresh_rounded),
             tooltip: localizedText(context).refresh,
           )
         ]),
         bodyBuilder: (BuildContext context, ScrollController scrollController) {
-          return SingleChildScrollView(
-            controller: scrollController,
-            child: SmartPaddingCenterColumn(
-              child: Column(
-                children: thingsToDisplay.map((e) => ThingPreview(thing: e)).toList(),
-              ),
-            ),
+          return ListView.builder(
+            itemCount: thingsToDisplay.length,
+            itemBuilder: (BuildContext context, int index) {
+              return SmartPaddingCenterColumn(
+                child: ThingPreview(thing: thingsToDisplay[index]),
+              );
+            },
           );
         },
       );
