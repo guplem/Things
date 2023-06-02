@@ -59,6 +59,7 @@ class _ThingCreationState extends State<ThingCreation> {
           enabled: !creating,
           onUpdate: (text) => setState(() => name = text),
           label: localizedText(context).name,
+          autofocus: selectedGroupId != null,
         ),
         const Gap.verticalNewSection(),
           Row(
