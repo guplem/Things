@@ -308,21 +308,21 @@ class _ThingScreenState extends State<ThingScreen> {
     // Used to avoid having to fetch multiple times the same data from the database
     Set<ThingRef> alreadyScanned = {};
 
-    Future<bool?> recursiveCheck({required ThingRef thingWithDependencies}) async {
-      if (alreadyScanned.contains(thingWithDependencies)) return null;
-      alreadyScanned.add(thingWithDependencies);
-      var dependencies = await DependencyFS.dependenciesOfThingFuture(thingRef: thingWithDependencies);
+    Future<bool?> recursiveCheck({required Set<DependencyFS> dependencies}) async {
       for (DependencyFS dep in dependencies) {
         if (dep.required.thingId == savedThing!.id) return true;
-        bool? ret = await recursiveCheck(thingWithDependencies: dep.required);
+        if (alreadyScanned.contains(dep.required)) continue; // Avoids fetching the same data multiple times from the database
+        alreadyScanned.add(dep.required);
+        bool? ret = await recursiveCheck(dependencies: await DependencyFS.dependenciesOfThingFuture(thingRef: dep.required));
         if (ret != null) return ret;
       }
       return null;
     }
 
-    bool? ret = await recursiveCheck(thingWithDependencies: savedThing!.asRef());
+    bool? ret = await recursiveCheck(dependencies: requiredDependencies ?? {});
     if (ret != null) return ret;
 
+    // No circular dependencies found
     return false;
   }
 
