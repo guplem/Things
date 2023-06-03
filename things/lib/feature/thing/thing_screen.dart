@@ -196,7 +196,10 @@ class _ThingScreenState extends State<ThingScreen> {
                               thingId: savedThing?.id,
                               groupId: savedThing?.groupId,
                               initialValue: requiredDependencies,
-                              onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+                              onUpdate: (newValue) {
+                                setState(() => requiredDependencies = newValue);
+                                updateHasCircularDependencies();
+                              },
                             )),
                         const Gap.vertical(),
                         DataWidget.inCard(
@@ -206,7 +209,10 @@ class _ThingScreenState extends State<ThingScreen> {
                                 thingId: savedThing?.id,
                                 groupId: savedThing?.groupId,
                                 initialValue: dependentDependencies,
-                                onUpdate: (newValue) => setState(() => dependentDependencies = newValue))),
+                                onUpdate: (newValue) {
+                                  setState(() => dependentDependencies = newValue);
+                                  updateHasCircularDependencies();
+                                })),
                         const Gap.vertical(),
                         Align(
                           child: FilledButton(
@@ -230,9 +236,9 @@ class _ThingScreenState extends State<ThingScreen> {
 
   /// Saves the thing with the modifications to the database
   Future<void> _save() async {
-    Debug.logWarning(!canBeSaved, "Thing data is invalid, can not be saved.");
+    Debug.logWarning(!(canBeSaved), "Thing data is invalid, can not be saved.");
     Debug.logWarning(!hasModifications, "Thing has not been modified, no need to save.");
-    // Debug.logWarning(await hasCircularDependencies, "Thing has a circular dependency.");
+    Debug.logWarning(hasCircularDependencies, "Thing has a circular dependency.");
 
     setState(() {
       saving = true;
@@ -273,23 +279,32 @@ class _ThingScreenState extends State<ThingScreen> {
   /// Mostly used to enable the click on "save buttons", for example, to determining if the floating action button (FAB) should be visible or not
   bool get allowSave => canBeSaved && hasModifications;
 
-  Future<bool> get hasCircularDependencies async {
+  bool hasCircularDependencies = false;
+
+  Future<bool> updateHasCircularDependencies() async {
+    setState(() => this.hasCircularDependencies = true); // To ensure no option to save the Thing before the check is completed
+    bool hasCircularDependencies = await _checkAreDependenciesCircular();
+    setState(() => this.hasCircularDependencies = hasCircularDependencies);
+    return hasCircularDependencies;
+  }
+
+  Future<bool> _checkAreDependenciesCircular() async {
     // Used to avoid having to fetch multiple times the same data from the database
     Set<ThingRef> alreadyScanned = {};
 
-    Future<bool?> hasCircularDependenciesRecursive({required ThingRef thingWithDependencies}) async {
+    Future<bool?> recursiveCheck({required ThingRef thingWithDependencies}) async {
       if (alreadyScanned.contains(thingWithDependencies)) return null;
       alreadyScanned.add(thingWithDependencies);
       var dependencies = await DependencyFS.dependenciesOfThingFuture(thingRef: thingWithDependencies);
       for (DependencyFS dep in dependencies) {
         if (dep.required.thingId == savedThing!.id) return true;
-        bool? ret = await hasCircularDependenciesRecursive(thingWithDependencies: dep.required);
+        bool? ret = await recursiveCheck(thingWithDependencies: dep.required);
         if (ret != null) return ret;
       }
       return null;
     }
 
-    bool? ret = await hasCircularDependenciesRecursive(thingWithDependencies: savedThing!.asRef());
+    bool? ret = await recursiveCheck(thingWithDependencies: savedThing!.asRef());
     if (ret != null) return ret;
 
     return false;
