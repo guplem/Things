@@ -195,6 +195,7 @@ class _GroupScreenState extends State<GroupScreen> {
   /// Soft deletes the thing and pops the page
   void _delete() {
     GroupFS.delete(groupId: widget.groupId);
-    context.router.popUntilPoppedRouteWithName(ThingRoute.name);
+    context.router.popUntilPoppedRouteWithName(GroupRoute.name);
+    // Maybe an extra pop is needed, but might not always be needed (Only when this page is accessed form another group-related screen like ThingsOfGroupScreen)
   }
 }
