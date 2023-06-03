@@ -62,7 +62,7 @@ class _ThingScreenState extends State<ThingScreen> {
     ).then((_) {
       FlutterShortcuts.ensureResourceLoaded<Set<DependencyFS>>(
         resourceOriginal: widget.dependenciesBidirectional?.toSet(),
-        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id),
+        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingRef: savedThing!.asRef()),
         onceLoaded: (dependenciesLoaded) => setState(() {
           savedDependenciesBidirectional = dependenciesLoaded ?? {};
           dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
@@ -151,72 +151,72 @@ class _ThingScreenState extends State<ThingScreen> {
             child: SmartPaddingCenterColumn(
               child: savedThing?.deletionDate != null
                   ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
-                  const Gap.verticalNewSection(),
-                  FilledButton.tonalIcon(
-                    icon: const Icon(Icons.navigate_next_rounded),
-                    label: Text(localizedText(context).restore),
-                    onPressed: () => context.router.replace(TrashRoute()),
-                  )
-                ],
-              )
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
+                        const Gap.verticalNewSection(),
+                        FilledButton.tonalIcon(
+                          icon: const Icon(Icons.navigate_next_rounded),
+                          label: Text(localizedText(context).restore),
+                          onPressed: () => context.router.replace(TrashRoute()),
+                        )
+                      ],
+                    )
                   : Column(
-                children: [
-                  const Gap.vertical(),
-                  Hero(
-                      tag: "thing-${widget.thingId}",
-                      child: DataWidget.inCard(
-                          title: null, editor: TextFormFieldCustom(initialValue: savedThing?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
-                  const Gap.vertical(),
-                  DataWidget.inCard(
-                      title: null,
-                      editor: TextFormFieldCustom(initialValue: savedThing?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
-                  const Gap.vertical(),
-                  DataWidget.inCard(
-                    title: localizedText(context).priority(1),
-                    editor: PriorityEditor(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
-                  ),
-                  const Gap.vertical(),
-                  DataWidget.inCard(
-                    title: localizedText(context).duration,
-                    editor: DurationEditor(
-                      emptySelectionAllowed: true,
-                      initialValue: savedThing?.durationMax,
-                      onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+                      children: [
+                        const Gap.vertical(),
+                        Hero(
+                            tag: "thing-${widget.thingId}",
+                            child: DataWidget.inCard(
+                                title: null, editor: TextFormFieldCustom(initialValue: savedThing?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
+                        const Gap.vertical(),
+                        DataWidget.inCard(
+                            title: null,
+                            editor: TextFormFieldCustom(initialValue: savedThing?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
+                        const Gap.vertical(),
+                        DataWidget.inCard(
+                          title: localizedText(context).priority(1),
+                          editor: PriorityEditor(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+                        ),
+                        const Gap.vertical(),
+                        DataWidget.inCard(
+                          title: localizedText(context).duration,
+                          editor: DurationEditor(
+                            emptySelectionAllowed: true,
+                            initialValue: savedThing?.durationMax,
+                            onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+                          ),
+                        ),
+                        const Gap.vertical(),
+                        DataWidget.inCard(
+                            title: localizedText(context).requiredThings,
+                            editor: DependenciesEditor(
+                              manages: DependencyManagement.required,
+                              thingId: savedThing?.id,
+                              groupId: savedThing?.groupId,
+                              initialValue: requiredDependencies,
+                              onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+                            )),
+                        const Gap.vertical(),
+                        DataWidget.inCard(
+                            title: localizedText(context).dependantThings,
+                            editor: DependenciesEditor(
+                                manages: DependencyManagement.dependents,
+                                thingId: savedThing?.id,
+                                groupId: savedThing?.groupId,
+                                initialValue: dependentDependencies,
+                                onUpdate: (newValue) => setState(() => dependentDependencies = newValue))),
+                        const Gap.vertical(),
+                        Align(
+                          child: FilledButton(
+                            onPressed: saving || !allowSave ? null : () => _save().then((_) => context.router.popNextFrame()),
+                            child: Text(localizedText(context).saveTheFem(localizedText(context).thing(1))),
+                          ),
+                        ),
+                        const Gap.vertical(),
+                      ],
                     ),
-                  ),
-                  const Gap.vertical(),
-                  DataWidget.inCard(
-                      title: localizedText(context).requiredThings,
-                      editor: DependenciesEditor(
-                        manages: DependencyManagement.required,
-                        thingId: savedThing?.id,
-                        groupId: savedThing?.groupId,
-                        initialValue: requiredDependencies,
-                        onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
-                      )),
-                  const Gap.vertical(),
-                  DataWidget.inCard(
-                      title: localizedText(context).dependantThings,
-                      editor: DependenciesEditor(
-                          manages: DependencyManagement.dependents,
-                          thingId: savedThing?.id,
-                          groupId: savedThing?.groupId,
-                          initialValue: dependentDependencies,
-                          onUpdate: (newValue) => setState(() => dependentDependencies = newValue))),
-                  const Gap.vertical(),
-                  Align(
-                    child: FilledButton(
-                      onPressed: saving || !allowSave ? null : () => _save().then((_) => context.router.popNextFrame()),
-                      child: Text(localizedText(context).saveTheFem(localizedText(context).thing(1))),
-                    ),
-                  ),
-                  const Gap.vertical(),
-                ],
-              ),
             ),
           );
         },
@@ -232,6 +232,7 @@ class _ThingScreenState extends State<ThingScreen> {
   Future<void> _save() async {
     Debug.logWarning(!canBeSaved, "Thing data is invalid, can not be saved.");
     Debug.logWarning(!hasModifications, "Thing has not been modified, no need to save.");
+    // Debug.logWarning(await hasCircularDependencies, "Thing has a circular dependency.");
 
     setState(() {
       saving = true;
@@ -241,7 +242,7 @@ class _ThingScreenState extends State<ThingScreen> {
     if (newThing != savedThing) ThingFS.overrideData(thing: newThing);
 
     Set<DependencyFS> allDependenciesBidirectional = {...dependentDependencies ?? [], ...requiredDependencies ?? []};
-    Set<DependencyFS> dependenciesInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);
+    Set<DependencyFS> dependenciesInDatabase = await DependencyFS.dependenciesOfThingFuture(thingRef: savedThing!.asRef());
     Set<DependencyFS> removedDependencies = dependenciesInDatabase.where((element) => !allDependenciesBidirectional.contains(element)).toSet();
 
     if (allDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) {
@@ -272,9 +273,26 @@ class _ThingScreenState extends State<ThingScreen> {
   /// Mostly used to enable the click on "save buttons", for example, to determining if the floating action button (FAB) should be visible or not
   bool get allowSave => canBeSaved && hasModifications;
 
+  Future<bool> get hasCircularDependencies async {
+    Future<bool?> hasCircularDependenciesRecursive({required ThingRef thingWithDependencies}) async {
+      var dependencies = await DependencyFS.dependenciesOfThingFuture(thingRef: thingWithDependencies);
+      for (DependencyFS dep in dependencies ?? []) {
+        if (dep.required.thingId == savedThing!.id) return true;
+        bool? ret = await hasCircularDependenciesRecursive(thingWithDependencies: dep.required);
+        if (ret != null) return ret;
+      }
+      return null;
+    }
+
+    bool? ret = await hasCircularDependenciesRecursive(thingWithDependencies: savedThing!.asRef());
+    if (ret != null) return ret;
+
+    return false;
+  }
+
   /// Validation, Checks if a base thing exists and if the data to be saved is valid
   bool get canBeSaved {
-    return savedThing != null && savedDependenciesBidirectional != null && (!name.isNullOrEmpty || !description.isNullOrEmpty);
+    return savedThing != null && savedDependenciesBidirectional != null && (!name.isNullOrEmpty || !description.isNullOrEmpty) && !hasCircularDependencies;
   }
 
   /// Check if anything has been modified since the last save

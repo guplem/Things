@@ -129,14 +129,14 @@ class ThingFS with _$ThingFS {
 
     if (isBeingDeleted && thing.id != null) {
       // Dependencies are "hard" deleted (can not be recovered), it would be nice to have them soft deleted instead
-      DependencyFS.deleteAllFromThing(thingId: thing.id!);
+      DependencyFS.deleteAllFromThing(thingRef: thing.asRef());
     }
   }
 
   /// Deletes it from the database
   static void deleteHard({required ThingFS thing}) {
     _thingDocReference(thingReference: thing.asRef()).delete();
-    if (thing.id != null) DependencyFS.deleteAllFromThing(thingId: thing.id!);
+    if (thing.id != null) DependencyFS.deleteAllFromThing(thingRef: thing.asRef());
   }
 
   /// Switched the competition state of the task, unless the [forceCompletedStateTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
