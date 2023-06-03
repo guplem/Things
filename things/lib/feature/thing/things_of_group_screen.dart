@@ -49,11 +49,8 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
         icon: const Icon(Icons.add_rounded),
       ),
       bodyBuilder: (BuildContext context, ScrollController scrollController) {
-        return SingleChildScrollView(
-          controller: scrollController,
-          child: SmartPaddingCenterColumn(
-            child: ThingsOfGroupLIst(groupId: widget.groupId, group: group),
-          ),
+        return SmartPaddingCenterColumn(
+          child: ThingsOfGroupList(groupId: widget.groupId, group: group, scrollController: scrollController),
         );
       },
     );

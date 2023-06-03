@@ -9,11 +9,12 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/router/app_router.gr.dart";
 
-class ThingsOfGroupLIst extends StatelessWidget {
+class ThingsOfGroupList extends StatelessWidget {
   final String groupId;
   final GroupFS? group;
+  final ScrollController scrollController;
 
-  const ThingsOfGroupLIst({Key? key, required this.groupId, this.group}) : super(key: key);
+  const ThingsOfGroupList({Key? key, required this.groupId, this.group, required this.scrollController}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -37,57 +38,56 @@ class ThingsOfGroupLIst extends StatelessWidget {
           // });
         }
 
-        return Column(
-          children: [
-            StreamBuilder<GroupFS?>(
-                stream: GroupFS.groupStream(groupId: groupId),
-                builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
-                  return Row(
-                    children: [
-                      TitleSection(groupSnapshot.data?.nameFormatted ?? group?.nameFormatted ?? ""),
-                      const Gap.horizontal(),
-                      IconButton(
-                        tooltip: localizedText(context).edit,
-                        icon: const Icon(Icons.edit_rounded),
-                        onPressed: () => context.router.push(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
-                      ),
-                    ],
-                  );
-                }),
+        return StreamBuilder(
+            stream: DependencyFS.dependenciesOfGroupStream(groupId: groupId),
+            builder: (context, AsyncSnapshot<Set<DependencyFS>> snapshotDependencies) {
+              if (snapshotDependencies.hasError) {
+                return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshotDependencies.error}"));
+              }
 
-            if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
+              if (snapshotDependencies.connectionState == ConnectionState.waiting && !snapshotDependencies.hasData) {
+                return Text(localizedText(context).loading(localizedText(context).dependency(2)));
+              }
 
-            // Data has been loaded
-            StreamBuilder(
-                stream: DependencyFS.dependenciesOfGroupStream(groupId: groupId),
-                builder: (context, AsyncSnapshot<Set<DependencyFS>> snapshotDependencies) {
-                  if (snapshotDependencies.hasError) {
-                    return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshotDependencies.error}"));
-                  }
+              Set<DependencyFS> groupBidirectionalDependencies = {};
+              if (snapshotDependencies.connectionState != ConnectionState.done && snapshotDependencies.hasData) {
+                groupBidirectionalDependencies = snapshotDependencies.data!.toSet();
+              }
 
-                  if (snapshotDependencies.connectionState == ConnectionState.waiting && !snapshotDependencies.hasData) {
-                    return Text(localizedText(context).loading(localizedText(context).dependency(2)));
-                  }
-
-                  Set<DependencyFS> groupBidirectionalDependencies = {};
-                  if (snapshotDependencies.connectionState != ConnectionState.done && snapshotDependencies.hasData) {
-                    groupBidirectionalDependencies = snapshotDependencies.data!.toSet();
-                  }
-
-                  return Column(
-                    children: [
-                      if (thingsFS.isNotEmpty)
-                        ...thingsFS
-                            .map((ThingFS thing) => ThingPreview(
-                                  thing: thing,
-                                  bidirectionalDependencies: groupBidirectionalDependencies.where((element) => element.dependent.thingId == thing.id || element.required.thingId == thing.id).toSet(),
-                                ))
-                            .toList(),
-                    ],
-                  );
-                }),
-          ],
-        );
+              return ListView.builder(
+                  controller: scrollController,
+                  itemCount: thingsFS.isEmpty ? 1 : thingsFS.length,
+                  itemBuilder: (context, index) {
+                    return Column(
+                      children: [
+                        if (index == 0)
+                          StreamBuilder<GroupFS?>(
+                              stream: GroupFS.groupStream(groupId: groupId),
+                              builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
+                                return Row(
+                                  children: [
+                                    TitleSection(groupSnapshot.data?.nameFormatted ?? group?.nameFormatted ?? ""),
+                                    const Gap.horizontal(),
+                                    IconButton(
+                                      tooltip: localizedText(context).edit,
+                                      icon: const Icon(Icons.edit_rounded),
+                                      onPressed: () => context.router.push(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
+                                    ),
+                                  ],
+                                );
+                              }),
+                        if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
+                        if (thingsFS.isNotEmpty) // To avoid creation of preview if there is no things, but still display the title
+                          ThingPreview(
+                            thing: thingsFS[index],
+                            bidirectionalDependencies: groupBidirectionalDependencies
+                                .where((element) => DependencyFS.isThingRequired(element, thingsFS[index].asRef()) || DependencyFS.isThingDependent(element, thingsFS[index].asRef()))
+                                .toSet(),
+                          ),
+                      ],
+                    );
+                  });
+            });
       },
     );
   }

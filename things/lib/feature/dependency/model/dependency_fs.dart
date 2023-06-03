@@ -56,6 +56,10 @@ class DependencyFS with _$DependencyFS {
   // ignore: unused_element
   static DocumentReference<DependencyFS> _dependencyDocReference({required String dependencyId}) => _collection.doc(dependencyId);
 
+  static bool isThingDependent(DependencyFS dependency, ThingRef thingRef) => dependency.dependent.thingId == thingRef.thingId && dependency.dependent.groupId == thingRef.groupId;
+
+  static bool isThingRequired(DependencyFS dependency, ThingRef thingRef) => dependency.required.thingId == thingRef.thingId && dependency.required.groupId == thingRef.groupId;
+
   //#endregion
 
   //#region Update
