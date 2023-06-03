@@ -274,9 +274,14 @@ class _ThingScreenState extends State<ThingScreen> {
   bool get allowSave => canBeSaved && hasModifications;
 
   Future<bool> get hasCircularDependencies async {
+    // Used to avoid having to fetch multiple times the same data from the database
+    Set<ThingRef> alreadyScanned = {};
+
     Future<bool?> hasCircularDependenciesRecursive({required ThingRef thingWithDependencies}) async {
+      if (alreadyScanned.contains(thingWithDependencies)) return null;
+      alreadyScanned.add(thingWithDependencies);
       var dependencies = await DependencyFS.dependenciesOfThingFuture(thingRef: thingWithDependencies);
-      for (DependencyFS dep in dependencies ?? []) {
+      for (DependencyFS dep in dependencies) {
         if (dep.required.thingId == savedThing!.id) return true;
         bool? ret = await hasCircularDependenciesRecursive(thingWithDependencies: dep.required);
         if (ret != null) return ret;
