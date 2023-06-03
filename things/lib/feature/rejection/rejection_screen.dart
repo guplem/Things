@@ -71,7 +71,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     ).then((_) {
       FlutterShortcuts.ensureResourceLoaded<Set<DependencyFS>>(
         resourceOriginal: widget.requiredDependencies?.toSet(),
-        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id),
+        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingRef: savedThing!.asRef()),
         onceLoaded: (dependenciesLoaded) => setState(() {
           requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           savedRequiredDependencies = requiredDependencies ?? {};
@@ -333,7 +333,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     }
 
     Set<DependencyFS> requiredDependenciesToSave = requiredDependencies ?? {};
-    Set<DependencyFS> dependenciesBidirectionalInDatabase = await DependencyFS.dependenciesOfThingFuture(thingId: savedThing!.id);
+    Set<DependencyFS> dependenciesBidirectionalInDatabase = await DependencyFS.dependenciesOfThingFuture(thingRef: savedThing!.asRef());
     Set<DependencyFS> dependenciesRequiredInDatabase = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesBidirectionalInDatabase, thingId: widget.thingId);
     Set<DependencyFS> removedDependencies = dependenciesRequiredInDatabase.where((element) => !requiredDependenciesToSave.contains(element)).toSet();
 

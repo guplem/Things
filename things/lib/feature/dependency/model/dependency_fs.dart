@@ -124,8 +124,8 @@ class DependencyFS with _$DependencyFS {
         .catchError((error) => Debug.logError("Failed to delete dependency '$dependencyId': $error"));
   }
 
-  static void deleteAllFromThing({required String thingId}) {
-    dependenciesOfThingFuture(thingId: thingId).then((dependencies) => deleteMany(dependencies: dependencies));
+  static void deleteAllFromThing({required ThingRef? thingRef}) {
+    dependenciesOfThingFuture(thingRef: thingRef).then((dependencies) => deleteMany(dependencies: dependencies));
   }
 
   //#endregion
@@ -133,29 +133,31 @@ class DependencyFS with _$DependencyFS {
   //#region Fetching
 
   /// Get the DependencyFSs where the given thing depends on other things
-  static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required String? thingId}) => _collection.where("dependent.thingId", isEqualTo: thingId);
+  static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required ThingRef? thingRef}) =>
+      _collection.where("dependent.thingId", isEqualTo: thingRef?.thingId).where("dependent.groupId", isEqualTo: thingRef?.groupId);
 
-  static Stream<Set<DependencyFS>> _dependenciesWhereThingIsDependentStream({required String? thingId}) => _dependenciesWhereThingIsDependentQuery(thingId: thingId).stream();
+  static Stream<Set<DependencyFS>> _dependenciesWhereThingIsDependentStream({required ThingRef? thingRef}) => _dependenciesWhereThingIsDependentQuery(thingRef: thingRef).stream();
 
   /// Get the DependencyFSs where the given thing is the required for another one
-  static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required String? thingId}) => _collection.where("required.thingId", isEqualTo: thingId);
+  static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required ThingRef? thingRef}) =>
+      _collection.where("required.thingId", isEqualTo: thingRef?.thingId).where("required.groupId", isEqualTo: thingRef?.groupId);
 
-  static Stream<Set<DependencyFS>> _dependenciesWhereThingIsRequiredStream({required String? thingId}) => _dependenciesWhereThingIsRequiredQuery(thingId: thingId).stream();
+  static Stream<Set<DependencyFS>> _dependenciesWhereThingIsRequiredStream({required ThingRef? thingRef}) => _dependenciesWhereThingIsRequiredQuery(thingRef: thingRef).stream();
 
-  static Stream<Set<DependencyFS>> dependenciesOfThingStream({required String? thingId}) {
-    if (thingId.isNullOrEmpty) return Stream.value({});
+  static Stream<Set<DependencyFS>> dependenciesOfThingStream({required ThingRef? thingRef}) {
+    if (thingRef == null) return Stream.value({});
 
     return CombineLatestStream(
       [
-        _dependenciesWhereThingIsDependentStream(thingId: thingId),
-        _dependenciesWhereThingIsRequiredStream(thingId: thingId),
+        _dependenciesWhereThingIsDependentStream(thingRef: thingRef),
+        _dependenciesWhereThingIsRequiredStream(thingRef: thingRef),
       ],
       (List<Set<DependencyFS>> streamResult) => streamResult.expand((dependencies) => dependencies).toSet(),
     );
   }
 
-  static Future<Set<DependencyFS>> dependenciesOfThingFuture({required String? thingId}) async {
-    return {...(await _dependenciesWhereThingIsDependentQuery(thingId: thingId).future()), ...(await _dependenciesWhereThingIsRequiredQuery(thingId: thingId).future())};
+  static Future<Set<DependencyFS>> dependenciesOfThingFuture({required ThingRef? thingRef}) async {
+    return {...(await _dependenciesWhereThingIsDependentQuery(thingRef: thingRef).future()), ...(await _dependenciesWhereThingIsRequiredQuery(thingRef: thingRef).future())};
   }
 
   /// Get the DependencyFSs where things of the given group depend on other things
