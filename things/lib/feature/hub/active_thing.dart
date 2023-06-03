@@ -69,7 +69,7 @@ class ActiveThing extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal * 5),
+          padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal * 5, vertical: ThemeCustom.spaceVertical * 2),
           child: Tooltip(
             message: localizedText(context).getNewActiveThingExplanation,
             child: FilledButton(
