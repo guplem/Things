@@ -133,7 +133,7 @@ class _GlobalStatsState extends State<GlobalStats> {
 
     Set<ThingFS> short = {}, medium = {}, long = {}, eternal = {};
     for (var thing in thingsToDo) {
-      if ((thing.durationMinSpeculated?.inMinutes ?? double.negativeInfinity) < DurationEditor.minDurations[1]) {
+      if ((thing.durationMinSpeculated?.inMinutes ?? double.infinity) < DurationEditor.minDurations[1]) {
         short.add(thing);
       } else if ((thing.durationMinSpeculated?.inMinutes ?? double.infinity) < DurationEditor.minDurations[2]) {
         medium.add(thing);
