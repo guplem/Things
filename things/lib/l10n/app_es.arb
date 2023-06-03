@@ -155,5 +155,6 @@
   "cut": "Cortar",
   "cutToClipboard": "Cortado al portapapeles",
   "duplicate": "Duplicar",
-  "duplicateSomething": "Duplicar {name}"
+  "duplicateSomething": "Duplicar {name}",
+  "circularDependenciesHaveBeenCreated": "Se han creado dependencias circulares. Esto significa que una Cosa depende de sí misma. Por favor, elimina las dependencias circulares."
 }

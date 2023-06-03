@@ -285,6 +285,22 @@ class _ThingScreenState extends State<ThingScreen> {
     setState(() => this.hasCircularDependencies = true); // To ensure no option to save the Thing before the check is completed
     bool hasCircularDependencies = await _checkAreDependenciesCircular();
     setState(() => this.hasCircularDependencies = hasCircularDependencies);
+    if (hasCircularDependencies) {
+      // Show alert dialog alerting of the issue
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(localizedText(context).warning),
+          content: Text(localizedText(context).circularDependenciesHaveBeenCreated),
+          actions: [
+            TextButton(
+              onPressed: () => context.router.pop(),
+              child: Text(localizedText(context).accept),
+            ),
+          ],
+        ),
+      );
+    }
     return hasCircularDependencies;
   }
 
