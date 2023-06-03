@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -39,7 +40,12 @@ class _ThingsScreenState extends State<ThingsScreen> {
             itemCount: thingsToDisplay.length,
             itemBuilder: (BuildContext context, int index) {
               return SmartPaddingCenterColumn(
-                child: ThingPreview(thing: thingsToDisplay[index]),
+                child: ThingPreview(
+                  thing: thingsToDisplay[index],
+                  bidirectionalDependencies: LoggedUserProvider.instance.dependencies
+                      .where((element) => DependencyFS.isThingRequired(element, thingsToDisplay[index].asRef()) || DependencyFS.isThingDependent(element, thingsToDisplay[index].asRef()))
+                      .toSet(),
+                ),
               );
             },
           );

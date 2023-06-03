@@ -66,4 +66,5 @@ class ThingPreview extends StatelessWidget {
             onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: true))
         : const SizedBox.shrink();
   }
+
 }
