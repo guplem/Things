@@ -246,17 +246,17 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       context,
                       editor: StatusEditor(
                         initialValue: isDeleted ?? false
-                            ? ThingStatus.delete
+                            ? Status.delete
                             : isCompleted ?? false
-                            ? ThingStatus.complete
+                            ? Status.complete
                             : null,
                         disableCompleteOption: savedThing?.completionDate != null,
                         disableDeleteOption: savedThing?.deletionDate != null,
                         allowDeselectComplete: savedThing?.completionDate == null,
                         allowDeselectDelete: savedThing?.deletionDate == null,
                         onUpdate: (newValue) => setState(() {
-                          isDeleted = newValue == ThingStatus.delete;
-                          isCompleted = newValue == ThingStatus.complete;
+                          isDeleted = newValue == Status.delete;
+                          isCompleted = newValue == Status.complete;
                         }),
                       ),
                       image: Image.asset("assets/images/delete.png"),

@@ -68,6 +68,7 @@ dependencies:
   rxdart: ^0.27.7 # To be able to merge Streams
   package_info_plus: ^4.0.0 # To get app version info (like version, name, ...)
   json_table: ^2.0.1 # Used for debugging purposes, like showing a table with information related to Things, etc
+  fuzzywuzzy: ^0.2.0 # To do proper text search (like for searching for Things)
 
 dev_dependencies:
   flutter_test:

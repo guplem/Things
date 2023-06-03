@@ -39,7 +39,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
         loadFunction: () => ThingFS.thingsFuture(thingReferences: widget.initialValue),
         onceLoaded: (Set<ThingFS>? things) {
           setState(() {
-            selected = things?? /* Placeholder */ {};
+            selected = things ?? /* Placeholder */ {};
           });
         });
   }
@@ -52,52 +52,62 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Gap.verticalNewSection(),
-        ...[
-          ...selected ?? {},
-          ...resultOfSearch.where((element) => !(selected ?? {}).contains(element)),
-        ].map((thing) => CheckboxListTile(
-              value: selected?.contains(thing) ?? false,
-              selected: selected?.contains(thing) ?? false,
-              title: Text(thing.nameFormatted),
-              onChanged: selected == null
-                  ? null
-                  : (state) => setState(() {
-                        (state ?? false) ? selected!.add(thing) : selected!.remove(thing);
-                        widget.onUpdate(selected);
-                      }),
-            )),
-        ShimmerEffect.lines(enabled: selected == null, lines: widget.initialValue.length),
-        TextField(
-          controller: searchTextController,
-          decoration: InputDecoration(
-            // border: OutlineInputBorder(),
-            hintText: localizedText(context).selectAFem(localizedText(context).thing(1)),
+    return AnimatedSize(
+      duration: kThemeAnimationDuration,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Gap.verticalNewSection(),
+          if (resultOfSearch.isNotEmpty)
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                    children: [
+                  ...selected ?? {},
+                  ...resultOfSearch.where((element) => !(selected ?? {}).contains(element)),
+                ]
+                        .map((thing) => CheckboxListTile(
+                            value: selected?.contains(thing) ?? false,
+                            selected: selected?.contains(thing) ?? false,
+                            title: Text(thing.nameFormatted),
+                            onChanged: selected == null
+                                ? null
+                                : (state) => setState(() {
+                                      (state ?? false) ? selected!.add(thing) : selected!.remove(thing);
+                                      widget.onUpdate(selected);
+                                    })))
+                        .toList()),
+              ),
+            ),
+          ShimmerEffect.lines(enabled: selected == null, lines: widget.initialValue.length),
+          TextField(
+            controller: searchTextController,
+            decoration: InputDecoration(
+              // border: OutlineInputBorder(),
+              hintText: localizedText(context).selectAFem(localizedText(context).thing(1)),
+            ),
+            enabled: selected != null,
+            onChanged: (newSearchText) async {
+              if (selected != null && newSearchText.isNotEmpty) {
+                List<ThingFS> things = ThingFS.thingsSearch(searchText: newSearchText, groupId: widget.groupOfSearch);
+                things.removeWhere((element) => selected!.contains(element));
+                setState(() {
+                  resultOfSearch = things.where((element) => !widget.excludeFromResults.contains(element.id)).toSet();
+                });
+              } else {
+                setState(() {
+                  resultOfSearch = {};
+                });
+              }
+            },
+            onEditingComplete: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+            },
           ),
-          enabled: selected != null,
-          onChanged: (newSearchText) async {
-            if (selected != null && newSearchText.isNotEmpty) {
-              Set<ThingFS> things = await ThingFS.thingsSearchFuture(searchText: newSearchText, groupId: widget.groupOfSearch);
-              things.removeWhere((element) => selected!.contains(element));
-              setState(() {
-                resultOfSearch = things.where((element) => !widget.excludeFromResults.contains(element.id)).toSet();
-              });
-            } else {
-              setState(() {
-                resultOfSearch = {};
-              });
-            }
-          },
-          onEditingComplete: () {
-            FocusManager.instance.primaryFocus?.unfocus();
-          },
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

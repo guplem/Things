@@ -1,4 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:fuzzywuzzy/model/extracted_result.dart";
 import "package:rxdart/rxdart.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
@@ -7,6 +8,7 @@ import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:uuid/uuid.dart";
+import "package:fuzzywuzzy/fuzzywuzzy.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
@@ -202,16 +204,29 @@ class ThingFS with _$ThingFS {
     return _collection(groupId: user.activeThingGroup!).doc(user.activeThing!).stream();
   }
 
-  static Future<Set<ThingFS>> thingsSearchFuture({required String searchText, required String groupId}) async {
-    String filteredSearchText = searchText.trim();
-    if (filteredSearchText.isNullOrEmpty) return {};
+  static List<ThingFS> thingsSearch({required String searchText, required String groupId, ThingStatus include = ThingStatus.active, int limit = 20}) {
+    // Old: when things were searched in the database
+    // // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
+    // String filteredSearchText = searchText.trim();
+    // if (filteredSearchText.isNullOrEmpty) return {};
+    // return await _thingsInGroupQuery(groupId: groupId)
+    //     // .where("deletionDate", isNull: true)
+    //     .where("name", isGreaterThanOrEqualTo: filteredSearchText)
+    //     .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
+    //     .future();
 
-    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    return await _thingsInGroupQuery(groupId: groupId)
-        // .where("deletionDate", isNull: true)
-        .where("name", isGreaterThanOrEqualTo: filteredSearchText)
-        .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
-        .future();
+    Set<ThingFS> choicesThings =
+        include == ThingStatus.active ? LoggedUserProvider.instance.thingsToDo : (include == ThingStatus.completed ? LoggedUserProvider.instance.thingsNotDeleted : LoggedUserProvider.instance.things);
+
+    List<ExtractedResult<ThingFS>> results = extractTop<ThingFS>(
+      query: searchText,
+      limit: limit,
+      choices: choicesThings.toList(growable: false),
+      getter: (thing) => "${thing.name?.toLowerCase()} ${thing.description?.toLowerCase()}",
+      cutoff: 30, // out of 100 (?) - the higher the more accurate but less results
+    );
+
+    return results.map((e) => e.choice).toList();
   }
 
   static Future<Set<ThingFS>> thingsFuture({required Set<ThingRef> thingReferences}) async {
@@ -244,3 +259,8 @@ class ThingFS with _$ThingFS {
 
 //#endregion
 }
+
+// active: nor completed nor deleted
+// completed: completed (but NOT deleted)
+// deleted: deleted
+enum ThingStatus { active, completed, deleted }
