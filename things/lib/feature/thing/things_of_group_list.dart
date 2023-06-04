@@ -4,6 +4,7 @@ import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/flutter_essentials/widgets/gap.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/thing_preview.dart";
@@ -58,33 +59,35 @@ class ThingsOfGroupList extends StatelessWidget {
                   controller: scrollController,
                   itemCount: thingsFS.isEmpty ? 1 : thingsFS.length,
                   itemBuilder: (context, index) {
-                    return Column(
-                      children: [
-                        if (index == 0)
-                          StreamBuilder<GroupFS?>(
-                              stream: GroupFS.groupStream(groupId: groupId),
-                              builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
-                                return Row(
-                                  children: [
-                                    TitleSection(groupSnapshot.data?.nameFormatted ?? group?.nameFormatted ?? ""),
-                                    const Gap.horizontal(),
-                                    IconButton(
-                                      tooltip: localizedText(context).edit,
-                                      icon: const Icon(Icons.edit_rounded),
-                                      onPressed: () => context.router.push(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
-                                    ),
-                                  ],
-                                );
-                              }),
-                        if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
-                        if (thingsFS.isNotEmpty) // To avoid creation of preview if there is no things, but still display the title
-                          ThingPreview(
-                            thing: thingsFS[index],
-                            bidirectionalDependencies: groupBidirectionalDependencies
-                                .where((element) => DependencyFS.isThingRequired(element, thingsFS[index].asRef()) || DependencyFS.isThingDependent(element, thingsFS[index].asRef()))
-                                .toSet(),
-                          ),
-                      ],
+                    return SmartPaddingCenterColumn(
+                      child: Column(
+                        children: [
+                          if (index == 0)
+                            StreamBuilder<GroupFS?>(
+                                stream: GroupFS.groupStream(groupId: groupId),
+                                builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
+                                  return Row(
+                                    children: [
+                                      TitleSection(groupSnapshot.data?.nameFormatted ?? group?.nameFormatted ?? ""),
+                                      const Gap.horizontal(),
+                                      IconButton(
+                                        tooltip: localizedText(context).edit,
+                                        icon: const Icon(Icons.edit_rounded),
+                                        onPressed: () => context.router.push(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
+                                      ),
+                                    ],
+                                  );
+                                }),
+                          if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
+                          if (thingsFS.isNotEmpty) // To avoid creation of preview if there is no things, but still display the title
+                            ThingPreview(
+                              thing: thingsFS[index],
+                              bidirectionalDependencies: groupBidirectionalDependencies
+                                  .where((element) => DependencyFS.isThingRequired(element, thingsFS[index].asRef()) || DependencyFS.isThingDependent(element, thingsFS[index].asRef()))
+                                  .toSet(),
+                            ),
+                        ],
+                      ),
                     );
                   });
             });
