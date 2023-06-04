@@ -49,7 +49,7 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
         icon: const Icon(Icons.add_rounded),
       ),
       bodyBuilder: (BuildContext context, ScrollController scrollController) {
-        return ThingsOfGroupList(groupId: widget.groupId, group: group, scrollController: scrollController)
+        return ThingsOfGroupList(groupId: widget.groupId, group: group, scrollController: scrollController);
       },
     );
   }
