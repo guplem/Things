@@ -285,6 +285,7 @@ class _ThingScreenState extends State<ThingScreen> {
       priority: priority!,
       durationMin: durationMin,
       durationMax: durationMax,
+      startDate: startDate,
     );
   }
 
