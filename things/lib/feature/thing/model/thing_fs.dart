@@ -190,6 +190,16 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to have a priority of '$priority': $error"));
   }
 
+  static void startDateChange({required ThingRef thingReference, required DateTime? startDate}) {
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: startDate).toJson();
+    _thingDocReference(thingReference: thingReference)
+        .update({
+          "startDate": thingJson["startDate"],
+        })
+        .then((_) => Debug.logSuccessUpload("Updated thing to have a startDate of '$startDate'"))
+        .catchError((error) => Debug.logError("Failed to update thing to have a startDate of '$startDate': $error"));
+  }
+
   //#endregion
 
   //#region Fetching

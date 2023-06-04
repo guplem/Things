@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/feature/date/date_editor.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/priority/priority_editor.dart";
@@ -42,6 +43,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   double? priority;
   Duration? durationMin, durationMax, userSessionDuration;
   bool? isCompleted, isDeleted;
+  DateTime? startDate;
 
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
@@ -61,6 +63,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         setState(() {
           savedThing = thingLoaded!;
           priority = savedThing?.priority;
+          startDate = savedThing?.startDate;
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
           isCompleted = savedThing?.completionDate != null;
@@ -219,6 +222,22 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
 //// --- end --- ////
 
+//// START DATE ////
+
+                    DataWidget.inRejection(
+                      context,
+                      editor: DateEditor(
+                        initialValue: startDate,
+                        onUpdate: (newValue) => setState(() => startDate = newValue),
+                      ),
+                      image: Image.asset("assets/images/hourglass.png"),
+                      title: "Can't be done yet",
+                      explanation: "The Thing can not be done yet, set a date",
+                    ),
+
+//// --- end --- ////
+
+
                     const Gap.horizontal(),
                   ]),
                   TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
@@ -329,6 +348,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         );
       }
       if ((isCompleted ?? false) && savedThing!.completionDate == null) ThingFS.completed(thing: savedThing!, forceCompletedStateTo: true);
+      if (startDate != savedThing!.startDate) ThingFS.startDateChange(thingReference: savedThing!.asRef(), startDate: startDate);
       if (priority != null && priority != savedThing!.priority) ThingFS.priorityChange(thingReference: savedThing!.asRef(), priority: priority!);
     }
 
