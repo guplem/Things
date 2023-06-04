@@ -23,7 +23,8 @@ class PrioritizationAlgorithm {
           _hasBeenRejectedRecently(
             user: user,
             thing: thing,
-          );
+          ) ||
+          thing.startDate != null && thing.startDate!.isAfter(DateTime.now());
     });
 
     filteredThings.sort((a, b) {
