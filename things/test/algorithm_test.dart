@@ -144,6 +144,18 @@ void main() {
       expect(result.first, withoutDependency);
     });
 
+    test("Exclude Things with a startDate after now", () {
+      ThingFS dateBefore = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().subtract(const Duration(seconds: 1)));
+      ThingFS dateAfter = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().add(const Duration(seconds: 1)));
+      ThingFS noDate = ThingFS(id: uuid.v1(), groupId: uuid.v1());
+
+      Set<ThingFS> things = {dateBefore, dateAfter, noDate};
+
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: const UserFS());
+      expect(result.contains(dateAfter), false);
+      expect(result.length, 2);
+    });
+
     test("Exclude Things with duration that exceeds the session duration", () {
       const Duration sessionDuration = Duration(minutes: 25);
       Duration sessionUnder = sessionDuration * 0.5;
@@ -234,5 +246,6 @@ void main() {
       expect(result[1], b);
       expect(result[2], c);
     });
+
   });
 }
