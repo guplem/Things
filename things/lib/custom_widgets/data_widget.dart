@@ -32,12 +32,26 @@ abstract class DataWidget extends StatefulWidget {
     );
   }
 
-  static Widget inCard({required String? title, required DataWidget editor}) {
+  static Widget inCard({required String? title, required DataWidget editor, String? helpMessage}) {
     return AreaCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (title != null) TitleOfCard(title: title),
+          if (title != null)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                TitleOfCard(title: title),
+                if (helpMessage != null)
+                  Tooltip(
+                      triggerMode: TooltipTriggerMode.tap,
+                      message: helpMessage,
+                      child: const Padding(
+                        padding: EdgeInsets.only(bottom: 5),
+                        child: Icon(Icons.info_outline_rounded, size: 18),
+                      )),
+              ],
+            ),
           Center(child: editor),
         ],
       ),

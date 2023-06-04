@@ -33,6 +33,7 @@ class ThingFS with _$ThingFS {
     String? description,
     DateTime? completionDate,
     DateTime? deletionDate,
+    DateTime? startDate,
     @Default(0.5) double priority,
     DateTime? lastRejection,
     Duration? durationMin,
