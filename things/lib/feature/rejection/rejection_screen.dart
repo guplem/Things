@@ -130,191 +130,190 @@ class _RejectionScreenState extends State<RejectionScreen> {
             child: SmartPaddingCenterColumn(
               child: savedThing?.deletionDate != null
                   ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
-                  const Gap.verticalNewSection(),
-                  FilledButton.tonalIcon(
-                    icon: const Icon(Icons.navigate_next_rounded),
-                    label: Text(localizedText(context).restore),
-                    onPressed: () => context.router.replace(TrashRoute()),
-                  )
-                ],
-              )
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
+                        const Gap.verticalNewSection(),
+                        FilledButton.tonalIcon(
+                          icon: const Icon(Icons.navigate_next_rounded),
+                          label: Text(localizedText(context).restore),
+                          onPressed: () => context.router.replace(TrashRoute()),
+                        )
+                      ],
+                    )
                   : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Gap.vertical(),
-                  TitleSection(localizedText(context).dependency(1), padded: true),
-                  Column(children: [
-                    const Gap.horizontal(),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Gap.vertical(),
+                        TitleSection(localizedText(context).dependency(1), padded: true),
+                        Column(children: [
+                          const Gap.horizontal(),
 
 //// THING REQUIREMENTS ////
 
-                    DataWidget.inRejection(
-                      context,
-                      editor: DependenciesEditor(
-                        manages: DependencyManagement.required,
-                        thingId: savedThing?.id,
-                        groupId: savedThing?.groupId,
-                        initialValue: requiredDependencies,
-                        onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
-                      ),
-                      image: Image.asset("assets/images/list.png"),
-                      title: localizedText(context).thingDependencyRejectionTitle,
-                      explanation: localizedText(context).thingDependencyRejectionExplanation,
-                    ),
+                          DataWidget.inRejection(
+                            context,
+                            editor: DependenciesEditor(
+                              manages: DependencyManagement.required,
+                              thingId: savedThing?.id,
+                              groupId: savedThing?.groupId,
+                              initialValue: requiredDependencies,
+                              onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
+                            ),
+                            image: Image.asset("assets/images/list.png"),
+                            title: localizedText(context).thingDependencyRejectionTitle,
+                            explanation: localizedText(context).thingDependencyRejectionExplanation,
+                          ),
 
 //// --- end --- ////
 
-                    const Gap.horizontal(),
-                  ]),
-                  TitleSection(localizedText(context).time, padded: true),
-                  Column(children: [
-                    const Gap.horizontal(),
+                          const Gap.horizontal(),
+                        ]),
+                        TitleSection(localizedText(context).time, padded: true),
+                        Column(children: [
+                          const Gap.horizontal(),
 
 //// SESSION DURATION ////
 
-                    DataWidget.inRejection(
-                      context,
-                      editor: DurationEditor(
-                        initialValue: userSessionDuration,
-                        emptySelectionAllowed: userSessionDuration == null,
-                        onUpdate: (Duration? newMin, Duration? newMax) {
-                          if (newMin != null || newMax != null) {
-                            int thingDuration = 0;
-                            if (newMax == null) {
-                              thingDuration = DurationEditor.maxDurations.length - 1;
-                            } else {
-                              for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
-                                if (newMax.inMinutes >= (DurationEditor.maxDurations[i] ?? double.infinity)) {
-                                  thingDuration = i;
-                                } else {
-                                  break;
-                                }
-                              }
-                              thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
-                            }
+                          DataWidget.inRejection(
+                            context,
+                            editor: DurationEditor(
+                              initialValue: userSessionDuration,
+                              emptySelectionAllowed: userSessionDuration == null,
+                              onUpdate: (Duration? newMin, Duration? newMax) {
+                                if (newMin != null || newMax != null) {
+                                  int thingDuration = 0;
+                                  if (newMax == null) {
+                                    thingDuration = DurationEditor.maxDurations.length - 1;
+                                  } else {
+                                    for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
+                                      if (newMax.inMinutes >= (DurationEditor.maxDurations[i] ?? double.infinity)) {
+                                        thingDuration = i;
+                                      } else {
+                                        break;
+                                      }
+                                    }
+                                    thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
+                                  }
 
-                            setState(() {
-                              // Arbitrary. In case the user selects that has > 1:30h, how much time should it really have? --> Maybe should be a configuration in settings
-                              userSessionDuration = newMax ?? const Duration(hours: 4);
-                              durationMin = Duration(minutes: DurationEditor.minDurations[thingDuration]);
-                              int? thingMinMax = DurationEditor.maxDurations[thingDuration];
-                              durationMax = thingMinMax == null ? null : Duration(minutes: thingMinMax);
-                              // Debug.logDev("userSessionDuration: $userSessionDuration, durationMin: $durationMin, durationMax: $durationMax");
-                            });
-                          } else {
-                            setState(() {
-                              userSessionDuration = LoggedUserProvider.instance.user.sessionDuration;
-                              durationMin = savedThing?.durationMin;
-                              durationMax = savedThing?.durationMax;
-                            });
-                          }
-                        },
-                      ),
-                      title: localizedText(context).thingTimeRejectionTitle,
-                      explanation: localizedText(context).thingTimeRejectionExplanation,
-                      image: Image.asset("assets/images/hourglass.png"),
-                      selectedText: localizedText(context).thingTimeRejectionSelected,
-                    ),
+                                  setState(() {
+                                    // Arbitrary. In case the user selects that has > 1:30h, how much time should it really have? --> Maybe should be a configuration in settings
+                                    userSessionDuration = newMax ?? const Duration(hours: 4);
+                                    durationMin = Duration(minutes: DurationEditor.minDurations[thingDuration]);
+                                    int? thingMinMax = DurationEditor.maxDurations[thingDuration];
+                                    durationMax = thingMinMax == null ? null : Duration(minutes: thingMinMax);
+                                    // Debug.logDev("userSessionDuration: $userSessionDuration, durationMin: $durationMin, durationMax: $durationMax");
+                                  });
+                                } else {
+                                  setState(() {
+                                    userSessionDuration = LoggedUserProvider.instance.user.sessionDuration;
+                                    durationMin = savedThing?.durationMin;
+                                    durationMax = savedThing?.durationMax;
+                                  });
+                                }
+                              },
+                            ),
+                            title: localizedText(context).thingTimeRejectionTitle,
+                            explanation: localizedText(context).thingTimeRejectionExplanation,
+                            image: Image.asset("assets/images/hourglass.png"),
+                            selectedText: localizedText(context).thingTimeRejectionSelected,
+                          ),
 
 //// --- end --- ////
 
 //// START DATE ////
 
-                    DataWidget.inRejection(
-                      context,
-                      editor: DateEditor(
-                        initialValue: startDate,
-                        onUpdate: (newValue) => setState(() => startDate = newValue),
-                      ),
-                      image: Image.asset("assets/images/hourglass.png"),
-                      title: "Can't be done yet",
-                      explanation: "The Thing can not be done yet, set a date",
-                    ),
+                          DataWidget.inRejection(
+                            context,
+                            editor: DateEditor(
+                              initialValue: startDate,
+                              onUpdate: (newValue) => setState(() => startDate = newValue),
+                            ),
+                            image: Image.asset("assets/images/hourglass.png"),
+                            title: "Can't be done yet",
+                            explanation: "The Thing can not be done yet, set a date",
+                          ),
 
 //// --- end --- ////
 
-
-                    const Gap.horizontal(),
-                  ]),
-                  TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
-                  Column(children: [
-                    const Gap.horizontal(),
+                          const Gap.horizontal(),
+                        ]),
+                        TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
+                        Column(children: [
+                          const Gap.horizontal(),
 
 //// PRIORITY ////
 
-                    DataWidget.inRejection(
-                      context,
-                      editor: PriorityEditor(
-                        initialValue: priority,
-                        onUpdate: (newValue) => setState(() => priority = newValue),
-                      ),
-                      image: Image.asset("assets/images/bring.png"),
-                      title: localizedText(context).thingPriorityRejectionTitle,
-                      explanation: localizedText(context).thingPriorityRejectionExplanation,
-                    ),
+                          DataWidget.inRejection(
+                            context,
+                            editor: PriorityEditor(
+                              initialValue: priority,
+                              onUpdate: (newValue) => setState(() => priority = newValue),
+                            ),
+                            image: Image.asset("assets/images/bring.png"),
+                            title: localizedText(context).thingPriorityRejectionTitle,
+                            explanation: localizedText(context).thingPriorityRejectionExplanation,
+                          ),
 
 //// --- end --- ////
 
 //// STATUS (complete, delete, ...) ////
 
-                    DataWidget.inRejection(
-                      context,
-                      editor: StatusEditor(
-                        initialValue: isDeleted ?? false
-                            ? Status.delete
-                            : isCompleted ?? false
-                            ? Status.complete
-                            : null,
-                        disableCompleteOption: savedThing?.completionDate != null,
-                        disableDeleteOption: savedThing?.deletionDate != null,
-                        allowDeselectComplete: savedThing?.completionDate == null,
-                        allowDeselectDelete: savedThing?.deletionDate == null,
-                        onUpdate: (newValue) => setState(() {
-                          isDeleted = newValue == Status.delete;
-                          isCompleted = newValue == Status.complete;
-                        }),
-                      ),
-                      image: Image.asset("assets/images/delete.png"),
-                      title: localizedText(context).thingStatusRejectionTitle,
-                      explanation: localizedText(context).thingStatusRejectionExplanation,
-                    ),
+                          DataWidget.inRejection(
+                            context,
+                            editor: StatusEditor(
+                              initialValue: isDeleted ?? false
+                                  ? Status.delete
+                                  : isCompleted ?? false
+                                      ? Status.complete
+                                      : null,
+                              disableCompleteOption: savedThing?.completionDate != null,
+                              disableDeleteOption: savedThing?.deletionDate != null,
+                              allowDeselectComplete: savedThing?.completionDate == null,
+                              allowDeselectDelete: savedThing?.deletionDate == null,
+                              onUpdate: (newValue) => setState(() {
+                                isDeleted = newValue == Status.delete;
+                                isCompleted = newValue == Status.complete;
+                              }),
+                            ),
+                            image: Image.asset("assets/images/delete.png"),
+                            title: localizedText(context).thingStatusRejectionTitle,
+                            explanation: localizedText(context).thingStatusRejectionExplanation,
+                          ),
 
 //// --- end --- ////
 
-                    const Gap.horizontal(),
-                  ]),
-                  const SizedBox(
-                    height: ThemeCustom.spaceVertical,
-                  ),
-                  Align(
-                    alignment: Alignment.center,
-                    //padding: CustomTheme.spaceHorizontal,
-                    child: hasModifications
-                        ? FilledButton.tonalIcon(
-                      onPressed: (savedThing == null || saving || !allowSave)
-                          ? null
-                          : () {
-                        _save();
-                        _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId));
-                      },
-                      icon: const Icon(Icons.published_with_changes_rounded),
-                      label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
-                    )
-                        : FilledButton.tonalIcon(
-                      onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
-                      icon: const Icon(Icons.autorenew_rounded),
-                      label: Text(localizedText(context).reject),
+                          const Gap.horizontal(),
+                        ]),
+                        const SizedBox(
+                          height: ThemeCustom.spaceVertical,
+                        ),
+                        Align(
+                          alignment: Alignment.center,
+                          //padding: CustomTheme.spaceHorizontal,
+                          child: hasModifications
+                              ? FilledButton.tonalIcon(
+                                  onPressed: (savedThing == null || saving || !allowSave)
+                                      ? null
+                                      : () {
+                                          _save();
+                                          _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId));
+                                        },
+                                  icon: const Icon(Icons.published_with_changes_rounded),
+                                  label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
+                                )
+                              : FilledButton.tonalIcon(
+                                  onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
+                                  icon: const Icon(Icons.autorenew_rounded),
+                                  label: Text(localizedText(context).reject),
+                                ),
+                        ),
+                        const SizedBox(
+                          height: ThemeCustom.spaceVertical,
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(
-                    height: ThemeCustom.spaceVertical,
-                  ),
-                ],
-              ),
             ),
           );
         },
@@ -379,6 +378,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       priority: priority!,
       durationMin: durationMin,
       durationMax: durationMax,
+      startDate: startDate,
     );
 
     // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.
