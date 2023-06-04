@@ -40,24 +40,20 @@ class _DurationEditorState extends State<DurationEditor> {
   @override
   Widget build(BuildContext context) {
     if (validInitialValues && durationOptionSelected == null) {
-      Duration? maxDur = widget.initialValue;
-
-      if (maxDur == null) {
-        durationOptionSelected = DurationOption.multipleHours;
-      }
+      Duration maxDur = widget.initialValue;
 
       if (durationOptionSelected == null) {
-        double avgInitialDur = ((maxDur! - const Duration(minutes: 1)) + maxDur).inMinutes / 2.0;
-        if (DurationEditor.minDurations[0] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[0]!) {
+        double minutes = maxDur.inMinutes as double; //average = ((maxDur - const Duration(minutes: 1)) + maxDur).inMinutes / 2.0;
+        if (DurationEditor.minDurations[0] <= minutes && minutes <= DurationEditor.maxDurations[0]!) {
           durationOptionSelected = DurationOption.fewMinutes;
-        } else if (DurationEditor.minDurations[1] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[1]!) {
+        } else if (DurationEditor.minDurations[1] <= minutes && minutes <= DurationEditor.maxDurations[1]!) {
           durationOptionSelected = DurationOption.halfHour;
-        } else if (DurationEditor.minDurations[2] <= avgInitialDur && avgInitialDur <= DurationEditor.maxDurations[2]!) {
+        } else if (DurationEditor.minDurations[2] <= minutes && minutes <= DurationEditor.maxDurations[2]!) {
           durationOptionSelected = DurationOption.moreThanAnHour;
-        } else if (DurationEditor.minDurations[3] <= avgInitialDur) {
+        } else if (DurationEditor.minDurations[3] <= minutes) {
           durationOptionSelected = DurationOption.multipleHours;
         } else {
-          Debug.logWarning(true, "Unexpected duration of thing. Average at $avgInitialDur minutes");
+          Debug.logWarning(true, "Unexpected duration of thing. Average at $minutes minutes. MaxDuration = $maxDur");
         }
       }
     }
