@@ -156,5 +156,6 @@
   "cutToClipboard": "Cut to clipboard",
   "duplicate": "Duplicate",
   "duplicateSomething": "Duplicate {name}",
-  "circularDependenciesHaveBeenCreated": "Circular dependencies have been created. This means that a Thing depends on itself. Please remove the circular dependencies."
+  "circularDependenciesHaveBeenCreated": "Circular dependencies have been created. This means that a Thing depends on itself. Please remove the circular dependencies.",
+  "startDate": "Start date"
 }

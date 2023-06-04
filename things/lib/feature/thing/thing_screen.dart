@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/feature/date/date_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/priority/priority_editor.dart";
@@ -36,6 +37,7 @@ class _ThingScreenState extends State<ThingScreen> {
   Set<DependencyFS>? dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
   double? priority;
   Duration? durationMin, durationMax;
+  DateTime? startDate;
 
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
@@ -56,6 +58,7 @@ class _ThingScreenState extends State<ThingScreen> {
           priority = savedThing?.priority;
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
+          startDate = savedThing?.startDate;
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
       },
@@ -186,6 +189,15 @@ class _ThingScreenState extends State<ThingScreen> {
                             emptySelectionAllowed: true,
                             initialValue: savedThing?.durationMax,
                             onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+                          ),
+                        ),
+                        const Gap.vertical(),
+                        DataWidget.inCard(
+                          title: localizedText(context).startDate,
+                          helpMessage: "Set a date you want to start seeing this Thing as a recommended thing to do", // Localize
+                          editor: DateEditor(
+                            initialValue: savedThing?.startDate,
+                            onUpdate: (newValue) => setState(() => {startDate = newValue}),
                           ),
                         ),
                         const Gap.vertical(),
