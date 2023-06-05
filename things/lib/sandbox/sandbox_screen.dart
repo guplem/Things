@@ -54,7 +54,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
           ),
           const Gap.horizontal(),
           OutlinedButton.icon(
-            onPressed: () => context.router.push(const Material3DemoRoute()),
+            onPressed: () => context.router.navigate(const Material3DemoRoute()),
             icon: const Icon(Icons.palette_rounded),
             label: const Text("M3 demo"),
           ),

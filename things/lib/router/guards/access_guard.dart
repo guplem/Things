@@ -24,7 +24,7 @@ class AccessGuard extends AutoRouteGuard {
     bool hasAccess = LoggedUserProvider.hasAccessToGroup(groupId);
 
     if (!hasAccess) {
-      router.push(const UnauthorizedRoute());
+      router.navigate(const UnauthorizedRoute());
     }
 
     resolver.next(hasAccess);

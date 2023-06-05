@@ -27,7 +27,7 @@ class AuthGuard extends AutoRouteGuard {
     } else {
       // we redirect the user to our login page
       Debug.log("Authentication is required. Navigating to AuthRoute");
-      router.push(AuthRoute(onResult: (didLogin) {
+      router.navigate(AuthRoute(onResult: (didLogin) {
         if (didLogin) {
           Debug.logSuccess("Authentication successful");
         } else {

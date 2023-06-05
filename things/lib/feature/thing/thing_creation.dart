@@ -28,7 +28,7 @@ class ThingCreation extends StatefulWidget {
           onCreation: (Future<ThingFS> thingFuture) async {
             ThingFS thing = await thingFuture;
             context.router.pop();
-            context.router.push(ThingRoute(thingId: thing.id!, groupId: thing.groupId, thing: thing));
+            context.router.navigate(ThingRoute(thingId: thing.id!, groupId: thing.groupId, thing: thing));
           },
         ),
       ),

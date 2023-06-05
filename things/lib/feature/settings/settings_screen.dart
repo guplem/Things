@@ -130,7 +130,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: FilledButton.tonalIcon(
             icon: const Icon(Icons.delete_rounded),
             label: Text(localizedText(context).trash),
-            onPressed: () => context.router.push(TrashRoute()),
+            onPressed: () => context.router.navigate(TrashRoute()),
           ),
         ),
         Padding(
