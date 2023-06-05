@@ -22,7 +22,7 @@ void main() {
       ThingFS urgent = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 1);
 
       Set<ThingFS> things = {mandatory, optional, urgent};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
 
       expect(result[0], urgent);
       expect(result[1], mandatory);
@@ -43,7 +43,7 @@ void main() {
       ThingFS nullAndLong = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "o", durationMin: null, durationMax: long); // Avg. 10
 
       List<ThingFS> things = [noDuration, shortToMedium, mediumToLong, longToLong, shortAndNull, nullAndLong];
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things.toSet(), dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things.toSet(), dependencies: {}, user: const UserFS());
 
       expect(result[0], noDuration);
       expect(result[1], longToLong);
@@ -59,7 +59,7 @@ void main() {
       ThingFS deleted2 = ThingFS(id: uuid.v1(), groupId: uuid.v1(), deletionDate: DateTime.now());
 
       Set<ThingFS> things = {deleted1, notDeleted, deleted2};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
       expect(result.length, 1);
       expect(result.first, notDeleted);
     });
@@ -70,7 +70,7 @@ void main() {
       ThingFS completed2 = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDate: DateTime.now());
 
       Set<ThingFS> things = {completed1, notCompleted, completed2};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
       expect(result.length, 1);
       expect(result.first, notCompleted);
     });
@@ -82,7 +82,7 @@ void main() {
       ThingFS rejectedBeforeSession = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: DateTime.now().subtract((session * 1.5)));
 
       Set<ThingFS> things = {rejectedDuringSession, notRejected, rejectedBeforeSession};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now().subtract((session * 0.8)), sessionDuration: session));
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now().subtract((session * 0.8)), sessionDuration: session));
       expect(result.contains(notRejected), true);
       expect(result.contains(rejectedBeforeSession), true);
       expect(result.contains(rejectedDuringSession), false);
@@ -98,7 +98,7 @@ void main() {
       // Session finished
       Set<ThingFS> things = {rejectedWithinLimit, notRejected, rejectedBeforeLimit};
       List<ThingFS> result =
-          PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(minutes: 10)));
+          PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(minutes: 10)));
       expect(result.contains(notRejected), true);
       expect(result.contains(rejectedBeforeLimit), true);
       expect(result.contains(rejectedWithinLimit), false);
@@ -107,42 +107,62 @@ void main() {
       // Ongoing session
       Duration session = limit * 0.8;
       things = {rejectedWithinLimit, notRejected, rejectedBeforeLimit};
-      result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now().subtract((session * 0.8)), sessionDuration: session));
+      result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now().subtract((session * 0.8)), sessionDuration: session));
       expect(result.contains(notRejected), true);
       expect(result.contains(rejectedBeforeLimit), true);
       expect(result.contains(rejectedWithinLimit), false);
       expect(result.length, 2);
 
       // Null session
-      result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: const UserFS());
+      result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
       expect(result.contains(notRejected), true);
       expect(result.contains(rejectedBeforeLimit), true);
       expect(result.contains(rejectedWithinLimit), false);
       expect(result.length, 2);
     });
 
-    test("Exclude Things with requirements", () {
+    test("Exclude Things with requirements that are not completed", () {
       ThingFS withDependency1 = ThingFS(id: uuid.v1(), groupId: uuid.v1());
       ThingFS withDependency2 = ThingFS(id: uuid.v1(), groupId: uuid.v1());
       ThingFS withoutDependency = ThingFS(id: uuid.v1(), groupId: uuid.v1());
-      ThingFS dummy() => ThingFS(id: uuid.v1(), groupId: uuid.v1());
+      ThingFS withCompletedDependency = ThingFS(id: uuid.v1(), groupId: uuid.v1());
+      ThingFS withDeletedDependency = ThingFS(id: uuid.v1(), groupId: uuid.v1());
+      ThingFS withMissingDependency = ThingFS(id: uuid.v1(), groupId: uuid.v1());
 
-      Set<ThingFS> things = {withDependency1, withDependency2, withoutDependency};
+      ThingFS dummy({DateTime? completedDate, DateTime? deletionDate}) => ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDate: completedDate, deletionDate: deletionDate);
+      ThingFS d1 = dummy();
+      ThingFS d2 = dummy();
+      ThingFS d3 = dummy();
+      ThingFS d4 = dummy();
+      ThingFS dCompleted = dummy(completedDate: DateTime.now());
+      ThingFS dDeleted = dummy(deletionDate: DateTime.now());
+      // ThingFS dMissing = dummy(); // Should not be included in Things Set
+
+      Set<ThingFS> things = {d1, d2, d3, d4, dCompleted, dDeleted, withDependency1, withDependency2, withoutDependency, withCompletedDependency, withDeletedDependency, withMissingDependency};
       Set<DependencyFS> dependencies = {
-        DependencyFS(dependent: withDependency1.asRef(), required: dummy().asRef()),
-        DependencyFS(dependent: withDependency2.asRef(), required: dummy().asRef()),
+        DependencyFS(dependent: withDependency1.asRef(), required: d1.asRef()),
+        DependencyFS(dependent: withDependency2.asRef(), required: d2.asRef()),
+        DependencyFS(dependent: withMissingDependency.asRef(), required: dummy().asRef()),
+        DependencyFS(dependent: withCompletedDependency.asRef(), required: dCompleted.asRef()),
+        DependencyFS(dependent: withDeletedDependency.asRef(), required: dDeleted.asRef()),
         DependencyFS(
           dependent: ThingRef(thingId: withoutDependency.id!, groupId: uuid.v1()), // Wrong group, so [withoutDependency] should be included
-          required: dummy().asRef(),
+          required: d3.asRef(),
         ),
         DependencyFS(
-          dependent: dummy().asRef(),
+          dependent: d4.asRef(),
           required: withoutDependency.asRef(), // Thing is required for another thing, so [withoutDependency] should be included
         ),
       };
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: dependencies, user: const UserFS());
-      expect(result.length, 1);
-      expect(result.first, withoutDependency);
+
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: dependencies, user: const UserFS());
+
+      expect(result.contains(withoutDependency), true);
+      expect(result.contains(withDependency1), false);
+      expect(result.contains(withDependency2), false);
+      expect(result.contains(withCompletedDependency), true);
+      expect(result.contains(withDeletedDependency), true);
+      expect(result.contains(withMissingDependency), true);
     });
 
     test("Exclude Things with a startDate after now", () {
@@ -152,7 +172,7 @@ void main() {
 
       Set<ThingFS> things = {dateBefore, dateAfter, noDate};
 
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
       expect(result.contains(dateAfter), false);
       expect(result.length, 2);
     });
@@ -187,7 +207,7 @@ void main() {
 
       Set<ThingFS> things = {minUnder, minAbove, minUnderMaxUnder, minUnderMaxAbove, minAboveMaxAbove, maxUnder, minSpeculatedUnderMaxAbove, minSpeculatedAboveMaxAbove, noDuration};
       List<ThingFS> result = PrioritizationAlgorithm.getSorted(
-        things: things,
+        allThings: things,
         dependencies: {},
         user: UserFS(sessionStart: DateTime.now(), sessionDuration: sessionDuration),
       );
@@ -203,7 +223,7 @@ void main() {
       expect(result.contains(noDuration), true);
 
       result = PrioritizationAlgorithm.getSorted(
-        things: things,
+        allThings: things,
         dependencies: {},
         user: UserFS(sessionStart: DateTime.now().subtract(sessionDuration * 0.99 /* about to finish */), sessionDuration: sessionDuration),
       );
@@ -218,7 +238,7 @@ void main() {
       ThingFS c = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMin: const Duration(minutes: 35));
 
       Set<ThingFS> things = {b, c, a};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: const UserFS(sessionDuration: null));
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS(sessionDuration: null));
 
       expect(result.length, 3);
     });
@@ -230,7 +250,7 @@ void main() {
 
       Set<ThingFS> things = {b, c, a};
       List<ThingFS> result =
-          PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
+          PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
 
       expect(result.length, 3);
     });
@@ -241,7 +261,7 @@ void main() {
       ThingFS c = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: DateTime.now().subtract(const Duration(days: 1)));
 
       Set<ThingFS> things = {b, c, a};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
 
       expect(result[0], a);
       expect(result[1], b);
@@ -272,10 +292,29 @@ void main() {
 
     test("Take into account the time at which a Thing will finish to get the next thing", () {
       Duration sessionDuration = const Duration(days: 1);
-      ThingFS notPossible = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().add(sessionDuration*2), priority: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
-      ThingFS veryDelayed = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().add(const Duration(hours: 2, minutes: 4)), priority: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
-      ThingFS aBitDelayed = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().add(const Duration(hours: 1, minutes: 4)), priority: 0.5, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
-      ThingFS lowPriority = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().add(const Duration(minutes: 5)), priority: 0, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+      ThingFS notPossible = ThingFS(
+          id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().add(sessionDuration * 2), priority: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+      ThingFS veryDelayed = ThingFS(
+          id: uuid.v1(),
+          groupId: uuid.v1(),
+          startDate: DateTime.now().add(const Duration(hours: 2, minutes: 4)),
+          priority: 1,
+          durationMin: const Duration(minutes: 30),
+          durationMax: const Duration(minutes: 90));
+      ThingFS aBitDelayed = ThingFS(
+          id: uuid.v1(),
+          groupId: uuid.v1(),
+          startDate: DateTime.now().add(const Duration(hours: 1, minutes: 4)),
+          priority: 0.5,
+          durationMin: const Duration(minutes: 30),
+          durationMax: const Duration(minutes: 90));
+      ThingFS lowPriority = ThingFS(
+          id: uuid.v1(),
+          groupId: uuid.v1(),
+          startDate: DateTime.now().add(const Duration(minutes: 5)),
+          priority: 0,
+          durationMin: const Duration(minutes: 30),
+          durationMax: const Duration(minutes: 90));
       ThingFS instant = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: null, priority: 0, durationMin: const Duration(seconds: 1), durationMax: const Duration(seconds: 2));
 
       Set<ThingFS> things = {instant, lowPriority, aBitDelayed, veryDelayed, notPossible};
