@@ -146,6 +146,22 @@ class _RejectionScreenState extends State<RejectionScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Gap.vertical(),
+                        OutlinedCard(
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                TitleOfCard(title: localizedText(context).thing(1)),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal),
+                                  child: ShimmerEffect.lines(enabled: savedThing == null, lines: 2, child: Text(savedThing?.nameFormatted ?? "")),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Gap.vertical(),
                         TitleSection(localizedText(context).dependency(1), padded: true),
                         Column(children: [
                           const Gap.horizontal(),
