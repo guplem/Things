@@ -134,7 +134,7 @@ class _GroupScreenState extends State<GroupScreen> {
                       title: null,
                       editor: TextFormFieldCustom(initialValue: savedGroup?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                   const Gap.vertical(),
-                  DataWidget.inCard(title: localizedText(context).member(2), editor: UserMembersEditor(initialValue: members, onUpdate: (newMembers) => members = newMembers)),
+                  DataWidget.inCard(title: localizedText(context).member(2), editor: UserMembersEditor(initialValue: members, onUpdate: (newMembers) => setState(() => members = newMembers))),
                   const Gap.vertical(),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
