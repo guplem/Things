@@ -138,7 +138,7 @@ class LoggedUserProvider extends ChangeNotifier {
   Set<ThingFS> get things => {..._things};
   Set<ThingFS> _things = {};
 
-  List<ThingFS> get thingsPrioritized => PrioritizationAlgorithm.getSorted(allThings: instance.things, dependencies: instance.dependencies, user: instance.user);
+  List<ThingFS> get thingsPrioritized => PrioritizationAlgorithm.getSorted(allThings: instance.things, allDependencies: instance.dependencies, user: instance.user);
 
   Set<ThingFS> get thingsNotDeleted => things.where((element) => element.deletionDate == null).toSet();
 
