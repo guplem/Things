@@ -16,8 +16,6 @@ import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 
-// enum Reason { location, collaborator, dependency, lackOfTime, schedule, priority, delete, completed, other }
-
 @RoutePage()
 class RejectionScreen extends StatefulWidget {
   const RejectionScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.requiredDependencies, Key? key}) : super(key: key);
@@ -211,9 +209,9 @@ class _RejectionScreenState extends State<RejectionScreen> {
                               initialValue: savedThing?.startDate,
                               onUpdate: (newValue) => setState(() => startDate = newValue),
                             ),
-                            image: Image.asset("assets/images/hourglass.png"),
-                            title: "Can't be done yet",
-                            explanation: "The Thing can not be done yet, set a date",
+                            image: Image.asset("assets/images/schedule.png"),
+                            title: localizedText(context).canNotBeDoneNowTitle,
+                            explanation: localizedText(context).canNotBeDoneNowExplanation,
                           ),
 
 //// --- end --- ////

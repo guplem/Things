@@ -168,5 +168,8 @@
   "selectStartTime": "Select a start time",
   "abandonGroup": "Abandon group",
   "about": "About",
-  "credits": "Made with ❤️ by Guillem Poy"
+  "credits": "Made with ❤️ by Guillem Poy",
+  "canNotBeDoneNowTitle": "Can’t be done now",
+  "canNotBeDoneNowExplanation": "The Thing can not be done now, set a schedule"
+
 }
