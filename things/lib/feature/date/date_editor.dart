@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:intl/intl.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 
 class DateEditor extends DataWidget {
   const DateEditor({
@@ -36,7 +37,7 @@ class _DateEditorState extends State<DateEditor> {
                 firstDate: DateTime.now(),
                 // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
                 lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
-                helpText: "Select start date",// Localize
+                helpText: localizedText(context).selectStartDate,
                 context: context,
               ).then((DateTime? selected) {
                 if (selected != null) {
@@ -46,13 +47,13 @@ class _DateEditorState extends State<DateEditor> {
                   });
                 }
               }),
-          child: Text(date == null ? "Set Date" : DateFormat.yMMMd().format(date!))), // Localize
+          child: Text(date == null ? localizedText(context).setDate : DateFormat.yMMMd().format(date!))),
       const Gap.horizontal(),
       if (date != null)
         TextButton(
             onPressed: () => showTimePicker(
                   initialTime: TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
-                  helpText: "Select start time", // Localize
+                  helpText: localizedText(context).selectStartTime,
                   context: context,
                 ).then((TimeOfDay? selected) {
                   if (selected != null) {
