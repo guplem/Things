@@ -101,7 +101,10 @@ class _GroupScreenState extends State<GroupScreen> {
                     icon: const Icon(Icons.group_remove_rounded),
                     onPressed: savedGroup == null
                         ? null
-                        : () => GroupFS.updateMembers(groupId: savedGroup!.id!, newMembers: savedGroup!.members.where((element) => element != LoggedUserProvider.instance.user.id)),
+                        : () {
+                          GroupFS.updateMembers(groupId: savedGroup!.id!, newMembers: savedGroup!.members.where((element) => element != LoggedUserProvider.instance.user.id));
+                          context.router.replaceAll([HubRoute()]);
+                        },
                   );
                 }
               })
@@ -209,7 +212,9 @@ class _GroupScreenState extends State<GroupScreen> {
   /// Soft deletes the thing and pops the page
   void _delete() {
     GroupFS.delete(groupId: widget.groupId);
-    context.router.popUntilPoppedRouteWithName(GroupRoute.name);
-    // Maybe an extra pop is needed, but might not always be needed (Only when this page is accessed form another group-related screen like ThingsOfGroupScreen)
+    // context.router.popUntilPoppedRouteWithName(GroupRoute.name);
+    // An extra pop is usually needed, but might not always be needed (Only when this page is accessed form another group-related screen like ThingsOfGroupScreen)
+    // So... pop all when deleting a group:
+    context.router.replaceAll([HubRoute()]);
   }
 }
