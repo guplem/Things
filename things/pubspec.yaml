@@ -43,7 +43,7 @@ dependencies:
   #google_sign_in: ^5.4.1 # I think it is no longer needed
 
   cloud_firestore: ^4.8.0 # To have access to (Firebase) Firestore (base package)
-  firebase_ui_firestore: 1.4.0 # TODO: upgaade once this is fixed https://stackoverflow.com/questions/76266412/no-named-parameter-with-the-name-datarowmaxheight-firebase-ui-firestore-f
+  firebase_ui_firestore: 1.4.0 # WaitingForUpdate: upgrade once this is fixed https://stackoverflow.com/questions/76266412/no-named-parameter-with-the-name-datarowmaxheight-firebase-ui-firestore-f
   # To have UI related to (Firebase) Firestore common operations (like paginated infinite scroll, ...)
 
   freezed: ^2.1.0+1 # To generate models easily and effectively for Firestore objects (documents)

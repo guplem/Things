@@ -98,8 +98,6 @@ class UserFS with _$UserFS {
     }
   }
 
-  //TODO: Add method "deleteLoggedUser" to delete the logged user from the database. Do it when the user deletes the account using the "ProfileScreen" in the "SettingsPage" widget.
-
   static void updateActiveThing({required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
     UserFS newUser = LoggedUserProvider.instance.user;
 

@@ -168,5 +168,7 @@
   "selectStartTime": "Seleccionar hora de inicio",
   "abandonGroup": "Abandonar grupo",
   "about": "Acerca de",
-  "credits": "Hecho con ❤️ por Guillem Poy"
+  "credits": "Hecho con ❤️ por Guillem Poy",
+  "canNotBeDoneNowTitle": "No se puede hacer ahora",
+  "canNotBeDoneNowExplanation": "Esta Cosa no se puede hacer ahora, configura un horario para hacerla"
 }
