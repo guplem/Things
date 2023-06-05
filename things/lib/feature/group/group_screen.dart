@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -67,31 +68,43 @@ class _GroupScreenState extends State<GroupScreen> {
           title: Text("${localizedText(context).group(1)} ${localizedText(context).details}"),
           actions: [
             if (savedGroup != null)
-              IconButton(
-                tooltip: localizedText(context).delete,
-                icon: const Icon(Icons.delete_rounded),
-                onPressed: savedGroup == null
-                    ? null
-                    : () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: Text(localizedText(context).warning),
-                            content: Text(localizedText(context).deleteWarning(savedGroup?.nameFormatted ?? localizedText(context).group(1).toLowerCase())),
-                            actions: [
-                              TextButton(
-                                onPressed: () => context.router.pop(),
-                                child: Text(localizedText(context).cancel),
+              Builder(builder: (context) {
+                if (savedGroup!.members.length <= 1) {
+                  return IconButton(
+                    tooltip: localizedText(context).delete,
+                    icon: const Icon(Icons.delete_rounded),
+                    onPressed: savedGroup == null
+                        ? null
+                        : () {
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: Text(localizedText(context).warning),
+                                content: Text(localizedText(context).deleteWarning(savedGroup?.nameFormatted ?? localizedText(context).group(1).toLowerCase())),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => context.router.pop(),
+                                    child: Text(localizedText(context).cancel),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () => _delete(),
+                                    child: Text(localizedText(context).delete),
+                                  ),
+                                ],
                               ),
-                              FilledButton(
-                                onPressed: () => _delete(),
-                                child: Text(localizedText(context).delete),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-              ),
+                            );
+                          },
+                  );
+                } else {
+                  return IconButton(
+                    tooltip: localizedText(context).abandonGroup,
+                    icon: const Icon(Icons.group_remove_rounded),
+                    onPressed: savedGroup == null
+                        ? null
+                        : () => GroupFS.updateMembers(groupId: savedGroup!.id!, newMembers: savedGroup!.members.where((element) => element != LoggedUserProvider.instance.user.id)),
+                  );
+                }
+              })
           ],
         ),
         floatingActionButton: Visibility(
@@ -118,7 +131,8 @@ class _GroupScreenState extends State<GroupScreen> {
                           title: null, editor: TextFormFieldCustom(initialValue: savedGroup?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
                   const Gap.vertical(),
                   DataWidget.inCard(
-                      title: null, editor: TextFormFieldCustom(initialValue: savedGroup?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
+                      title: null,
+                      editor: TextFormFieldCustom(initialValue: savedGroup?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                   const Gap.vertical(),
                   DataWidget.inCard(title: localizedText(context).member(2), editor: UserMembersEditor(initialValue: members, onUpdate: (newMembers) => members = newMembers)),
                   const Gap.vertical(),

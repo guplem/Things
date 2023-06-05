@@ -165,5 +165,6 @@
   "selectEndDate": "Select an end date",
   "endDate": "End date",
   "setDate": "Set date",
-  "selectStartTime": "Select a start time"
+  "selectStartTime": "Select a start time",
+  "abandonGroup": "Abandon group"
 }
