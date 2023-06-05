@@ -39,7 +39,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   Set<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   double? priority;
-  Duration? durationMin, durationMax, userSessionDuration;
+  Duration? durationMin, durationMax;
   bool? isCompleted, isDeleted;
   DateTime? startDate;
 
@@ -50,8 +50,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
   @override
   void initState() {
     super.initState();
-
-    userSessionDuration = LoggedUserProvider.instance.user.sessionDuration;
 
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
@@ -188,51 +186,14 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         Column(children: [
                           const Gap.horizontal(),
 
-//// SESSION DURATION ////
+//// THING DURATION ////
 
                           DataWidget.inRejection(
                             context,
                             editor: DurationEditor(
-                              initialValue: userSessionDuration,
-                              emptySelectionAllowed: userSessionDuration == null,
-                              onUpdate: (Duration? newMin, Duration? newMax) {
-                                if (newMin != null || newMax != null) {
-                                  int thingDuration = 0;
-                                  if (newMax == null) {
-                                    thingDuration = DurationEditor.maxDurations.length - 1;
-                                  } else {
-                                    for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
-                                      if (newMax.inMinutes >= (DurationEditor.maxDurations[i] ?? double.infinity)) {
-                                        thingDuration = i;
-                                      } else {
-                                        break;
-                                      }
-                                    }
-                                    thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
-                                  }
-
-                                  setState(() {
-                                    durationMin = Duration(minutes: DurationEditor.minDurations[thingDuration]);
-                                    int? thingMax = DurationEditor.maxDurations[thingDuration];
-                                    durationMax = thingMax == null ? null : Duration(minutes: thingMax);
-
-                                    // Arbitrary. In case the user selects that has > 1:30h, how much time should it really have? --> Maybe should be a configuration in settings
-                                    Duration speculatedMax = newMax ?? const Duration(hours: 3);
-                                    UserFS user = LoggedUserProvider.instance.user;
-                                    if (UserFS.getRemainingSessionTime(user: user) > speculatedMax) {
-                                      userSessionDuration = speculatedMax;
-                                    } else {
-                                      userSessionDuration = user.sessionDuration;
-                                    }
-                                  });
-                                } else {
-                                  setState(() {
-                                    userSessionDuration = LoggedUserProvider.instance.user.sessionDuration;
-                                    durationMin = savedThing?.durationMin;
-                                    durationMax = savedThing?.durationMax;
-                                  });
-                                }
-                              },
+                              initialValue: savedThing?.durationAverage,
+                              emptySelectionAllowed: true,
+                              onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
                             ),
                             title: localizedText(context).thingTimeRejectionTitle,
                             explanation: localizedText(context).thingTimeRejectionExplanation,
@@ -247,7 +208,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           DataWidget.inRejection(
                             context,
                             editor: DateEditor(
-                              initialValue: startDate,
+                              initialValue: savedThing?.startDate,
                               onUpdate: (newValue) => setState(() => startDate = newValue),
                             ),
                             image: Image.asset("assets/images/hourglass.png"),
@@ -268,7 +229,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           DataWidget.inRejection(
                             context,
                             editor: PriorityEditor(
-                              initialValue: priority,
+                              initialValue: savedThing?.priority,
                               onUpdate: (newValue) => setState(() => priority = newValue),
                             ),
                             image: Image.asset("assets/images/bring.png"),
@@ -283,9 +244,9 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           DataWidget.inRejection(
                             context,
                             editor: StatusEditor(
-                              initialValue: isDeleted ?? false
+                              initialValue: savedThing?.deletionDate != null
                                   ? Status.delete
-                                  : isCompleted ?? false
+                                  : savedThing?.completionDate != null
                                       ? Status.complete
                                       : null,
                               disableCompleteOption: savedThing?.completionDate != null,
@@ -354,17 +315,18 @@ class _RejectionScreenState extends State<RejectionScreen> {
       saving = true;
     });
 
-    if (userSessionDuration != LoggedUserProvider.instance.user.sessionDuration) UserFS.updateSessionDuration(newSessionDuration: userSessionDuration!);
-
     ThingFS newThing = getUpdatedThing()!;
     if (newThing != savedThing) {
       //AVOID OVERRIDING the full THING with ThingFS.overrideData(thing: newThing)
-      if ((durationMin != null || durationMax != null) && (durationMin != savedThing!.durationMin || durationMax != savedThing!.durationMax)) {
+      if (durationMin != savedThing!.durationMin || durationMax != savedThing!.durationMax) {
         ThingFS.durationChange(
           thingReference: savedThing!.asRef(),
           durationMin: durationMin,
           durationMax: durationMax,
         );
+        if (LoggedUserProvider.instance.user.sessionDuration == null || LoggedUserProvider.instance.user.sessionDuration! > newThing.durationAverage) {
+          UserFS.updateSessionDuration(newSessionDuration: newThing.durationAverage);
+        }
       }
       if ((isCompleted ?? false) && savedThing!.completionDate == null) ThingFS.completed(thing: savedThing!, forceCompletedStateTo: true);
       if (startDate != savedThing!.startDate) ThingFS.startDateChange(thingReference: savedThing!.asRef(), startDate: startDate);
@@ -429,10 +391,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         (finalDependenciesBidirectional.any((dep) => !savedRequiredDependencies!.contains(dep))) ||
         (savedRequiredDependencies!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
 
-    UserFS user = LoggedUserProvider.instance.user;
-    bool userSessionDurationUpdated = userSessionDuration != user.sessionDuration && (user.sessionStart?.isBefore(timeOfLoadingScreen) ?? true);
-
-    return savedThing != newThing || dependenciesHaveBeenModified || userSessionDurationUpdated;
+    return savedThing != newThing || dependenciesHaveBeenModified;
   }
 
   bool get _willBeDeleted => (isDeleted ?? false) && savedThing!.completionDate == null;
@@ -522,183 +481,3 @@ class _RejectionScreenState extends State<RejectionScreen> {
     });
   }
 }
-
-//=========// OLD //=========// Kept for reference
-//
-//   /// Handles the rejection logic depending on the reason
-//   Future<void> updateThing(Reason reason, ThingFS thingRejection) async {
-//     Debug.log("Initiating rejection of thing with reason: $reason");
-//
-//     // First, update the properties of the thing
-//     switch (reason) {
-//       /// LOCATION
-//       case Reason.location:
-//         // Not done: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-//         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-//         break;
-//
-//       /// COLLABORATOR
-//       case Reason.collaborator:
-//         showDialog(
-//             context: context,
-//             builder: (BuildContext context) {
-//               return AlertDialog(
-//                 content: FutureBuilder<List<UserFS>>(
-//                     future: UserFS.membersOfGroupFuture(groupId: thingRejection.groupId),
-//                     builder: (context, snapshotUsers) {
-//                       if (snapshotUsers.data == null && snapshotUsers.connectionState != ConnectionState.done) {
-//                         return const Center(child: LoadingSpinnerIndicator(text: "Loading group members"));
-//                       }
-//                       // return OldSearcher(
-//                       //   excludedFromSearch: {LoggedUserProvider.instance.user.id ?? ""},
-//                       //   alreadySelectedUsers: snapshotUsers.data?.toSet() ?? {},
-//                       //   onSave: (finalSelectedUsers) async {
-//                       //     GroupFS.updateMembers(groupId: thingRejection.groupId, newMembers: finalSelectedUsers.map((e) => e.id!));
-//                       //     await context.router.pop(); // Pop the dialog
-//                       //     rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-//                       //   },
-//                       // );
-//                       return const SizedBox.shrink();
-//                     }),
-//               );
-//             });
-//         break;
-//
-//       /// DEPENDENCY
-//       case Reason.dependency:
-//         showDialog(
-//             context: context,
-//             builder: (BuildContext context) {
-//               return AlertDialog(
-//                 content: FutureBuilder<List<DependencyFS>>(
-//                     future: DependencyFS.dependenciesOfThingFuture(thingId: thingRejection.id),
-//                     builder: (context, snapshotDependencies) {
-//                       List<DependencyFS> allDependencies = snapshotDependencies.data ?? [];
-//                       if (snapshotDependencies.data == null && snapshotDependencies.connectionState != ConnectionState.done) {
-//                         return const Text("Loading dependencies by rejection system...");
-//                       }
-//                       List<DependencyFS> requiredDependencies = (allDependencies).where((element) => element.required.thingId != thingRejection.id).toList();
-//                       return FutureBuilder<List<ThingFS>>(
-//                           future: ThingFS.thingsFuture(
-//                             thingReferences: requiredDependencies.map((e) => e.required).toList(),
-//                           ),
-//                           builder: (context, snapshotThings) {
-//                             if (snapshotThings.connectionState != ConnectionState.done && !snapshotThings.hasData) {
-//                               return const Text("Loading things in dependencies... ");
-//                             }
-//                             return ThingsSelector(
-//                               groupOfSearch: thingRejection.groupId,
-//                               excludeFromResults: {thingRejection.id!},
-//                               initialValue: requiredDependencies.map((e) => e.required).toSet(),
-//                               onUpdate: (Set<ThingFS> finalSelectedThings) async {
-//                                 // GroupFS.updateMembers(groupId: widget.thingRejection.groupId, newMembers: finalSelectedUsers);
-//                                 List<DependencyFS> finalSelectedDependencies = finalSelectedThings.map((ThingFS e) {
-//                                   return DependencyFS(
-//                                     dependent: ThingRef(thingId: thingRejection.id!, groupId: thingRejection.groupId),
-//                                     required: ThingRef(thingId: e.id!, groupId: e.groupId),
-//                                   );
-//                                 }).toList();
-//                                 DependencyFS.deleteMany(dependencies: requiredDependencies);
-//                                 DependencyFS.overrideMany(dependencies: finalSelectedDependencies);
-//                                 await context.router.pop(); // Pop the dialog
-//                                 rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-//                               },
-//                             );
-//                           });
-//                     }),
-//               );
-//             });
-//         break;
-//
-//       /// LACK OF TIME
-//       case Reason.lackOfTime:
-//         // ignore: unused_local_variable
-//         Duration userOriginalSessionRemainingTime = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user);
-//         showDialog(
-//             context: context,
-//             builder: (BuildContext context) {
-//               // return AlertDialog(
-//               //   content: OldDurationSelector(
-//               //     title: "How much time do you have?",
-//               //     initialMinDuration: null,
-//               //     initialMaxDuration:
-//               //         userOriginalSessionRemainingTime.inMinutes <= 0 ? Duration(minutes: DurationEditor.maxDurations[DurationEditor.maxDurations.length - 1]) : userOriginalSessionRemainingTime,
-//               //     onSave: (newMin, newMax) async {
-//               //       int thingDuration = 0; // convulated to DurationPicker.maxDuration[thingDuration] and DurationPicker.minDuration[thingDuration]
-//               //       for (int i = 0; i < DurationEditor.maxDurations.length; i++) {
-//               //         if (newMax.inMinutes >= DurationEditor.maxDurations[i]) {
-//               //           thingDuration = i;
-//               //         } else {
-//               //           break;
-//               //         }
-//               //       }
-//               //       thingDuration = (thingDuration + 1).clamp(0, DurationEditor.maxDurations.length - 1);
-//               //       UserFS.updateSessionDuration(newSessionDuration: newMax);
-//               //       ThingFS.durationChange(
-//               //         thingId: thingRejection.id!,
-//               //         groupId: thingRejection.groupId,
-//               //         durationMin: Duration(minutes: DurationEditor.minDurations[thingDuration]),
-//               //         durationMax: Duration(minutes: DurationEditor.maxDurations[thingDuration]),
-//               //       );
-//               //       await context.router.pop(); // Pop the dialog
-//               //       rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-//               //     },
-//               //   ),
-//               // );
-//               return const SizedBox.shrink();
-//             });
-//         break;
-//
-//       /// SCHEDULE
-//       case Reason.schedule:
-//         // Not done: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-//         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-//         break;
-//
-//       /// PRIORITY
-//       case Reason.priority:
-//         showDialog(
-//             context: context,
-//             builder: (BuildContext context) {
-//               // return AlertDialog(
-//               //   content: OldPrioritySelector(
-//               //     initialValue: thingRejection.priority,
-//               //     onSave: (value) async {
-//               //       ThingFS.overrideData(thing: thingRejection.copyWith(priority: value));
-//               //       await context.router.pop(); // Pop the dialog
-//               //       rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-//               //     },
-//               //   ),
-//               // );
-//               return const SizedBox.shrink();
-//             });
-//         break;
-//
-//       /// DELETE
-//       case Reason.delete:
-//         // FlutterShortcuts.showSimpleAlertDialog(context, 'Do you want to delete the Thing "${thingRejection.name}"?', actions: {
-//         //   "Cancel": null,
-//         //   "Ok": () => ThingFS.deleteSoftSwitch(thing: thingRejection, forceDeleted: true),
-//         // });
-//         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-//         break;
-//
-//       /// COMPLETED
-//       case Reason.completed:
-//         ThingFS.completed(thing: thingRejection, forceCompletedStateTo: true);
-//         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-//         break;
-//
-//       /// OTHER
-//       case Reason.other:
-//         // Not done: Handle this case. Do what is said in the explanation (used in RejectionReasonCard) for this case
-//         rejectThing(thingId: thingRejection.id!, groupId: thingRejection.groupId, reason: reason, context: context);
-//         break;
-//
-//       /// Unknown
-//       default:
-//         Debug.logError("Unknown reason to reject a Thing: $reason");
-//         break;
-//     }
-//   }
-// }
