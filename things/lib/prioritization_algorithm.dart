@@ -2,18 +2,23 @@ import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/flutter_essentials/utils/debug.dart";
 
 // ignore_for_file: file_names
 // Stands for Rejection Feed Prioritization System
 
 class PrioritizationAlgorithm {
-  static List<ThingFS> getSorted({required Set<ThingFS> things, required Set<DependencyFS> dependencies, required UserFS user}) {
-    List<ThingRef> dependentThings = dependencies.map((e) => ThingRef(thingId: e.dependent.thingId, groupId: e.dependent.groupId)).toList(); // Things that are dependent on other things
-    List<ThingFS> filteredThings = things.toList();
+  static List<ThingFS> getSorted({required Set<ThingFS> allThings, required Set<DependencyFS> dependencies, required UserFS user}) {
+    List<ThingRef> referenceToThingsThatAreRequiredByOtherThings =
+        dependencies.map((e) => ThingRef(thingId: e.required.thingId, groupId: e.required.groupId)).toList(); // Things that are dependent on other things
+    List<ThingFS> requiredThings = allThings.where((element) => referenceToThingsThatAreRequiredByOtherThings.contains(element.asRef())).toList(); // Things that are dependent on other things
+    requiredThings.removeWhere((thingDependency) => thingDependency.completionDate != null || thingDependency.deletionDate != null);
 
+    List<ThingFS> filteredThings = allThings.toList();
     filteredThings.removeWhere((thing) {
       return (thing.completionDate != null) ||
-          (dependentThings.contains(thing.asRef())) ||
+          (hasRequirement(requiredThings: requiredThings.map((e) => e.asRef()), dependencies: dependencies, thing: thing)) ||
           (thing.deletionDate != null) ||
           (!_isThereEnoughTime(
             remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user),
@@ -80,7 +85,7 @@ class PrioritizationAlgorithm {
     List<ThingFS> scheduledThings = [];
     DateTime thingStart = DateTime.now();
     while (remainingTime.inSeconds > 0 && things.isNotEmpty) {
-      List<ThingFS> sortedThings = getSorted(things: things, dependencies: dependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime));
+      List<ThingFS> sortedThings = getSorted(allThings: things, dependencies: dependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime));
       if (sortedThings.isEmpty) {
         DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: things, after: thingStart);
         if (newlyAvailableThingAt != null) {
@@ -115,5 +120,19 @@ class PrioritizationAlgorithm {
     }
 
     return thingThatCanStartTheSoonest?.startDate;
+  }
+
+  static bool hasRequirement({required Iterable<ThingRef> requiredThings, required Set<DependencyFS> dependencies, required ThingFS thing}) {
+    Iterable<DependencyFS> depUponThingDepends = dependencies.where((dependency) {
+      return dependency.dependent.thingId == thing.id && dependency.dependent.groupId == thing.groupId;
+    });
+    if (depUponThingDepends.isEmpty) return false;
+
+    for (var depOfThing in depUponThingDepends) {
+      if (requiredThings.contains(ThingRef(thingId: depOfThing.required.thingId, groupId: depOfThing.required.groupId))) {
+        return true;
+      }
+    }
+    return false;
   }
 }
