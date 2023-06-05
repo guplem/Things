@@ -22,7 +22,7 @@ void main() {
       ThingFS urgent = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 1);
 
       Set<ThingFS> things = {mandatory, optional, urgent};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS());
 
       expect(result[0], urgent);
       expect(result[1], mandatory);
@@ -43,7 +43,7 @@ void main() {
       ThingFS nullAndLong = ThingFS(id: uuid.v1(), groupId: uuid.v1(), name: "o", durationMin: null, durationMax: long); // Avg. 10
 
       List<ThingFS> things = [noDuration, shortToMedium, mediumToLong, longToLong, shortAndNull, nullAndLong];
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things.toSet(), dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things.toSet(), allDependencies: {}, user: const UserFS());
 
       expect(result[0], noDuration);
       expect(result[1], longToLong);
@@ -59,7 +59,7 @@ void main() {
       ThingFS deleted2 = ThingFS(id: uuid.v1(), groupId: uuid.v1(), deletionDate: DateTime.now());
 
       Set<ThingFS> things = {deleted1, notDeleted, deleted2};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS());
       expect(result.length, 1);
       expect(result.first, notDeleted);
     });
@@ -70,7 +70,7 @@ void main() {
       ThingFS completed2 = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDate: DateTime.now());
 
       Set<ThingFS> things = {completed1, notCompleted, completed2};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS());
       expect(result.length, 1);
       expect(result.first, notCompleted);
     });
@@ -82,7 +82,7 @@ void main() {
       ThingFS rejectedBeforeSession = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: DateTime.now().subtract((session * 1.5)));
 
       Set<ThingFS> things = {rejectedDuringSession, notRejected, rejectedBeforeSession};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now().subtract((session * 0.8)), sessionDuration: session));
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: UserFS(sessionStart: DateTime.now().subtract((session * 0.8)), sessionDuration: session));
       expect(result.contains(notRejected), true);
       expect(result.contains(rejectedBeforeSession), true);
       expect(result.contains(rejectedDuringSession), false);
@@ -98,7 +98,7 @@ void main() {
       // Session finished
       Set<ThingFS> things = {rejectedWithinLimit, notRejected, rejectedBeforeLimit};
       List<ThingFS> result =
-          PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(minutes: 10)));
+          PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(minutes: 10)));
       expect(result.contains(notRejected), true);
       expect(result.contains(rejectedBeforeLimit), true);
       expect(result.contains(rejectedWithinLimit), false);
@@ -107,14 +107,14 @@ void main() {
       // Ongoing session
       Duration session = limit * 0.8;
       things = {rejectedWithinLimit, notRejected, rejectedBeforeLimit};
-      result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now().subtract((session * 0.8)), sessionDuration: session));
+      result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: UserFS(sessionStart: DateTime.now().subtract((session * 0.8)), sessionDuration: session));
       expect(result.contains(notRejected), true);
       expect(result.contains(rejectedBeforeLimit), true);
       expect(result.contains(rejectedWithinLimit), false);
       expect(result.length, 2);
 
       // Null session
-      result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
+      result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS());
       expect(result.contains(notRejected), true);
       expect(result.contains(rejectedBeforeLimit), true);
       expect(result.contains(rejectedWithinLimit), false);
@@ -155,7 +155,7 @@ void main() {
         ),
       };
 
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: dependencies, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: dependencies, user: const UserFS());
 
       expect(result.contains(withoutDependency), true);
       expect(result.contains(withDependency1), false);
@@ -172,7 +172,7 @@ void main() {
 
       Set<ThingFS> things = {dateBefore, dateAfter, noDate};
 
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS());
       expect(result.contains(dateAfter), false);
       expect(result.length, 2);
     });
@@ -208,7 +208,7 @@ void main() {
       Set<ThingFS> things = {minUnder, minAbove, minUnderMaxUnder, minUnderMaxAbove, minAboveMaxAbove, maxUnder, minSpeculatedUnderMaxAbove, minSpeculatedAboveMaxAbove, noDuration};
       List<ThingFS> result = PrioritizationAlgorithm.getSorted(
         allThings: things,
-        dependencies: {},
+        allDependencies: {},
         user: UserFS(sessionStart: DateTime.now(), sessionDuration: sessionDuration),
       );
 
@@ -224,7 +224,7 @@ void main() {
 
       result = PrioritizationAlgorithm.getSorted(
         allThings: things,
-        dependencies: {},
+        allDependencies: {},
         user: UserFS(sessionStart: DateTime.now().subtract(sessionDuration * 0.99 /* about to finish */), sessionDuration: sessionDuration),
       );
 
@@ -238,7 +238,7 @@ void main() {
       ThingFS c = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMin: const Duration(minutes: 35));
 
       Set<ThingFS> things = {b, c, a};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS(sessionDuration: null));
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS(sessionDuration: null));
 
       expect(result.length, 3);
     });
@@ -250,7 +250,7 @@ void main() {
 
       Set<ThingFS> things = {b, c, a};
       List<ThingFS> result =
-          PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
+          PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
 
       expect(result.length, 3);
     });
@@ -261,7 +261,7 @@ void main() {
       ThingFS c = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: DateTime.now().subtract(const Duration(days: 1)));
 
       Set<ThingFS> things = {b, c, a};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, dependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS());
 
       expect(result[0], a);
       expect(result[1], b);
