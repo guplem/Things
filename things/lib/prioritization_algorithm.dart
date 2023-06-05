@@ -2,6 +2,7 @@ import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/flutter_essentials/utils/debug.dart";
 
 // ignore_for_file: file_names
 // Stands for Rejection Feed Prioritization System
@@ -10,7 +11,6 @@ class PrioritizationAlgorithm {
   static List<ThingFS> getSorted({required Set<ThingFS> things, required Set<DependencyFS> dependencies, required UserFS user}) {
     List<ThingRef> dependentThings = dependencies.map((e) => ThingRef(thingId: e.dependent.thingId, groupId: e.dependent.groupId)).toList(); // Things that are dependent on other things
     List<ThingFS> filteredThings = things.toList();
-    // UserFS loggedUser = LoggedUserProvider.instance.user;
 
     filteredThings.removeWhere((thing) {
       return (thing.completionDate != null) ||
@@ -34,9 +34,9 @@ class PrioritizationAlgorithm {
 
       // DURATION
       if (a.durationMin == null && a.durationMax == null && a.durationMin != b.durationMin && a.durationMax != b.durationMax) return -1;
-      double averageA = ((a.durationMin?.inMinutes ?? 0) + (a.durationMax?.inMinutes ?? (a.durationMin?.inMinutes ?? 0))) / 2;
-      double averageB = ((b.durationMin?.inMinutes ?? 0) + (b.durationMax?.inMinutes ?? (b.durationMin?.inMinutes ?? 0))) / 2;
-      int durationSort = -averageA.compareTo(averageB);
+      // double averageA = ((a.durationMin?.inMinutes ?? 0) + (a.durationMax?.inMinutes ?? (a.durationMin?.inMinutes ?? 0))) / 2;
+      // double averageB = ((b.durationMin?.inMinutes ?? 0) + (b.durationMax?.inMinutes ?? (b.durationMin?.inMinutes ?? 0))) / 2;
+      int durationSort = -a.durationAverage.compareTo(b.durationAverage);
       if (durationSort != 0) return durationSort;
 
       // DATE REJECTION
@@ -74,5 +74,26 @@ class PrioritizationAlgorithm {
     }
 
     return false;
+  }
+
+  static List<ThingFS> getScheduled({required Set<ThingFS> things, required Set<DependencyFS> dependencies, required UserFS user}) {
+    Duration remainingTime = UserFS.getRemainingSessionTime(user: user);
+    List<ThingFS> scheduledThings = [];
+    while (remainingTime.inSeconds > 0 && things.isNotEmpty) {
+      List<ThingFS> sortedThings = getSorted(things: things, dependencies: dependencies, user: user.copyWith(sessionStart: DateTime.now(), sessionDuration: remainingTime));
+      if (sortedThings.isEmpty) {
+        break;
+      }
+      ThingFS first = sortedThings.first;
+      if (first.durationAverage <= remainingTime) {
+        remainingTime -= first.durationAverage;
+        scheduledThings.add(first);
+        Debug.logDev("Including thing. New remaining time ${remainingTime.inMinutes}:\n${first.toString()}");
+      } else {
+        Debug.logDev("${first.durationAverage.inMinutes} Does not fit in ${remainingTime.inMinutes}:\n${first.toString()}");
+      }
+      things.remove(first);
+    }
+    return scheduledThings;
   }
 }

@@ -15,7 +15,7 @@ void main() {
     });
   });
 
-  group("Algorithm Sorting", () {
+  group("Prioritization and selection Algorithm", () {
     test("Higher priority go first", () {
       ThingFS mandatory = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0.5);
       ThingFS optional = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0);
@@ -97,7 +97,8 @@ void main() {
 
       // Session finished
       Set<ThingFS> things = {rejectedWithinLimit, notRejected, rejectedBeforeLimit};
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(minutes: 10)));
+      List<ThingFS> result =
+          PrioritizationAlgorithm.getSorted(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(minutes: 10)));
       expect(result.contains(notRejected), true);
       expect(result.contains(rejectedBeforeLimit), true);
       expect(result.contains(rejectedWithinLimit), false);
@@ -246,6 +247,27 @@ void main() {
       expect(result[1], b);
       expect(result[2], c);
     });
+  });
 
+  group("Schedule algorithm", () {
+    test("Higher priority go first. Things without enough time to be done are excluded.", () {
+      Duration sessionDuration = const Duration(minutes: 90);
+      Duration durShort = const Duration(minutes: 5);
+      ThingFS urgentLong = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 1, durationMin: sessionDuration * 0.6 - durShort, durationMax: sessionDuration * 0.6 + durShort);
+      ThingFS optionalLong = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0, durationMin: sessionDuration * 0.6 - durShort, durationMax: sessionDuration * 0.6 + durShort);
+      ThingFS mandatory = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0.5, durationMin: sessionDuration * 0.2 - durShort, durationMax: sessionDuration * 0.2 + durShort);
+      ThingFS urgentShort = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
+      ThingFS mandatoryShort = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
+      ThingFS optionalShort = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
+
+      Set<ThingFS> things = {urgentLong, optionalLong, mandatory, urgentShort, mandatoryShort, optionalShort};
+      List<ThingFS> result = PrioritizationAlgorithm.getScheduled(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now(), sessionDuration: sessionDuration));
+
+      expect(result.length, 4);
+      expect(result[0], urgentLong);
+      expect(result[1], mandatory);
+      expect(result[2], urgentShort);
+      expect(result[3], mandatoryShort);
+    });
   });
 }

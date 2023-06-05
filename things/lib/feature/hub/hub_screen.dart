@@ -11,26 +11,40 @@ import "package:things/feature/hub/smart_panel.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
+import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/user_icon.dart";
 import "package:things/flutter_essentials/utils/internet_connectivity_provider.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/prioritization_algorithm.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:auto_route/auto_route.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
-class HubScreen extends StatelessWidget {
+class HubScreen extends StatefulWidget {
   HubScreen({Key? key}) : super(key: key);
 
+  @override
+  State<HubScreen> createState() => _HubScreenState();
+}
+
+class _HubScreenState extends State<HubScreen> {
   final CollectionReference usersCollection = FirebaseFirestore.instance.collection("users").withConverter<UserFS>(
         fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
         toFirestore: (dataObj, _) => dataObj.toJson(),
       );
 
+  int selectedTab = 0;
+
+  List<ThingFS>? schedule;
+
   @override
   Widget build(BuildContext context) {
+    if (schedule == null && LoggedUserProvider.instance.thingsToDo.isNotEmpty) {
+      schedule ??= getSchedule();
+    }
     return ScaffoldCustom.scrollable(
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(
@@ -75,19 +89,36 @@ class HubScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 debugWidget(context),
-                const SmartPanel(),
+                SmartPanel(onTabUpdate: (value) => setState(() => selectedTab = value)),
                 const Gap.vertical(),
-                Row(
-                  children: [
+                if (selectedTab == 1) ...[
+                  Row(children: [
                     TitleSection(localizedText(context).group(2)),
                     IconButton(
                       onPressed: () => GroupCreation.openInDialog(context),
                       tooltip: localizedText(context).newMasc(localizedText(context).group(1)),
                       icon: const Icon(Icons.add_rounded),
                     ),
-                  ],
-                ),
-                const GroupsList(),
+                  ]),
+                  const GroupsList(),
+                ],
+                if (selectedTab == 0) ...[
+                  Row(children: [
+                    const TitleSection("Schedule"), // Localize
+                    IconButton(
+                      onPressed: () => setState(() => schedule = getSchedule()),
+                      tooltip: localizedText(context).refresh,
+                      icon: const Icon(Icons.refresh_rounded),
+                    ),
+                  ]),
+                  Column(
+                    children: (schedule ?? [])
+                        .map((e) => ThingPreview(
+                              thing: e,
+                            ))
+                        .toList(),
+                  ),
+                ]
               ],
             ),
           ),
@@ -250,6 +281,14 @@ class HubScreen extends StatelessWidget {
             },
             child: const Text("Prioritized")),
       ],
+    );
+  }
+
+  List<ThingFS> getSchedule() {
+    return PrioritizationAlgorithm.getScheduled(
+      things: LoggedUserProvider.instance.thingsToDo,
+      user: LoggedUserProvider.instance.user,
+      dependencies: LoggedUserProvider.instance.dependencies,
     );
   }
 }

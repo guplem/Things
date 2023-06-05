@@ -78,6 +78,8 @@ class ThingFS with _$ThingFS {
 
   Duration? get durationMinSpeculated => durationMin ?? (durationMax == null ? null : durationMax! * 0.5);
 
+  Duration get durationAverage => Duration(seconds: (((durationMinSpeculated?.inSeconds ?? 0) + (durationMax?.inSeconds ?? (durationMinSpeculated?.inSeconds ?? 0))) / 2).round());
+
   //#endregion
 
   //#region Update

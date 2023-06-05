@@ -7,7 +7,9 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
 class SmartPanel extends StatefulWidget {
-  const SmartPanel({Key? key}) : super(key: key);
+  final void Function(int value) onTabUpdate;
+
+  const SmartPanel({Key? key, required this.onTabUpdate}) : super(key: key);
 
   @override
   State<SmartPanel> createState() => _SmartPanelState();
@@ -39,7 +41,10 @@ class _SmartPanelState extends State<SmartPanel> with TickerProviderStateMixin {
         children: [
           TabBar(
             controller: _tabController,
-            onTap: (value) => setState(() => _tabController.index = value),
+            onTap: (value) => setState(() {
+              _tabController.index = value;
+              widget.onTabUpdate(value);
+            }),
             tabs: <Widget>[
               Tab(
                 icon: Badge(isLabelVisible: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == null, child: const Icon(Icons.task_alt_rounded)), // Icons.auto_awesome_rounded

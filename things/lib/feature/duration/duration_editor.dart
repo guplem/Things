@@ -53,7 +53,7 @@ class _DurationEditorState extends State<DurationEditor> {
         } else if (DurationEditor.minDurations[3] <= minutes) {
           durationOptionSelected = DurationOption.multipleHours;
         } else {
-          Debug.logWarning(true, "Unexpected duration of thing. Average at $minutes minutes. MaxDuration = $maxDur");
+          Debug.logWarning(true, "Unexpected duration of thing. minutes = $minutes. MaxDuration = $maxDur");
         }
       }
     }
