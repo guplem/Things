@@ -20,7 +20,7 @@ class GroupPreview extends StatelessWidget {
       tag: "group-${group.id ?? group.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
         onTap: () {
-          if (group.id != null) context.router.push(ThingsOfGroupRoute(groupId: group.id!, group: group));
+          if (group.id != null) context.router.navigate(ThingsOfGroupRoute(groupId: group.id!, group: group));
         },
         child: ListTile(
           mouseCursor: SystemMouseCursors.click,
@@ -40,7 +40,7 @@ class GroupPreview extends StatelessWidget {
                 TitleSection(group.nameFormatted, padded: false),
                 IconButton(
                   icon: const Icon(Icons.edit_rounded),
-                  onPressed: () => context.router.push(GroupRoute(groupId: group.id!, group: group)),
+                  onPressed: () => context.router.navigate(GroupRoute(groupId: group.id!, group: group)),
                   tooltip: "${localizedText(context).edit} ${localizedText(context).group(1).toLowerCase()}",
                 )
               ],

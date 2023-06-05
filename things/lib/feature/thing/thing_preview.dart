@@ -22,7 +22,7 @@ class ThingPreview extends StatelessWidget {
     return Hero(
       tag: "thing-${thing.id ?? thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
-        onTap: () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
+        onTap: () => context.router.navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
         child: ListTile(
           mouseCursor: SystemMouseCursors.click,
           // Space between leading and title/subtitle

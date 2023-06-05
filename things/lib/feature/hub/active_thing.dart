@@ -30,7 +30,7 @@ class ActiveThing extends StatelessWidget {
                 elevation: 0,
                 color: ThemeCustom.colorScheme(context).background,
                 textColor: ThemeCustom.colorScheme(context).onBackground,
-                onTap: thing != null ? () => context.router.push(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
+                onTap: thing != null ? () => context.router.navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
                 child: Builder(builder: (context) {
                   if (thingSnapshot.hasError) {
                     return Text(localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}"));
@@ -124,7 +124,7 @@ class ActiveThing extends StatelessWidget {
                           child: ActionChip(
                             avatar: const Icon(Icons.groups_rounded),
                             label: Text(group?.nameFormatted ?? "Loading..."),
-                            onPressed: () => context.router.push(ThingsOfGroupRoute(groupId: thing.groupId, group: group)),
+                            onPressed: () => context.router.navigate(ThingsOfGroupRoute(groupId: thing.groupId, group: group)),
                           ),
                         );
                       }),
@@ -165,7 +165,7 @@ class ActiveThing extends StatelessWidget {
           children: [
             OutlinedButton.icon(
               icon: const Icon(Icons.cancel_rounded),
-              onPressed: () => context.router.push(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)),
+              onPressed: () => context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)),
               label: Text(localizedText(context).reject),
             ),
             FilledButton.icon(

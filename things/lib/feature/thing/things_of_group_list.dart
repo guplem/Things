@@ -77,7 +77,7 @@ class ThingsOfGroupList extends StatelessWidget {
                                         IconButton(
                                           tooltip: localizedText(context).edit,
                                           icon: const Icon(Icons.edit_rounded),
-                                          onPressed: () => context.router.push(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
+                                          onPressed: () => context.router.navigate(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
                                         ),
                                       ],
                                     );

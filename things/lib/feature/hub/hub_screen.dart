@@ -62,13 +62,13 @@ class _HubScreenState extends State<HubScreen> {
                     Icons.cloud_off_rounded,
                   )),
           const Gap.horizontal(),
-          // IconButton(onPressed: () => context.router.push(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
+          // IconButton(onPressed: () => context.router.navigate(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
           Padding(
             padding: const EdgeInsets.all(ThemeCustom.spaceVertical),
             child: Tooltip(
               message: localizedText(context).settings,
               child: UserIcon(
-                onPressed: () => context.router.push(const SettingsRoute()),
+                onPressed: () => context.router.navigate(const SettingsRoute()),
                 user: getProvider<LoggedUserProvider>(context, listen: true).user,
                 showTooltip: false,
               ),
