@@ -36,8 +36,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
   ThingFS? savedThing;
   Set<DependencyFS>? savedRequiredDependencies;
 
-  //Duration? savedUserSessionDuration; // Not requried since the data is obtained from the provider
-
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   Set<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   double? priority;
@@ -214,12 +212,18 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                   }
 
                                   setState(() {
-                                    // Arbitrary. In case the user selects that has > 1:30h, how much time should it really have? --> Maybe should be a configuration in settings
-                                    userSessionDuration = newMax ?? const Duration(hours: 4);
                                     durationMin = Duration(minutes: DurationEditor.minDurations[thingDuration]);
-                                    int? thingMinMax = DurationEditor.maxDurations[thingDuration];
-                                    durationMax = thingMinMax == null ? null : Duration(minutes: thingMinMax);
-                                    // Debug.logDev("userSessionDuration: $userSessionDuration, durationMin: $durationMin, durationMax: $durationMax");
+                                    int? thingMax = DurationEditor.maxDurations[thingDuration];
+                                    durationMax = thingMax == null ? null : Duration(minutes: thingMax);
+
+                                    // Arbitrary. In case the user selects that has > 1:30h, how much time should it really have? --> Maybe should be a configuration in settings
+                                    Duration speculatedMax = newMax ?? const Duration(hours: 3);
+                                    UserFS user = LoggedUserProvider.instance.user;
+                                    if (UserFS.getRemainingSessionTime(user: user) > speculatedMax) {
+                                      userSessionDuration = speculatedMax;
+                                    } else {
+                                      userSessionDuration = user.sessionDuration;
+                                    }
                                   });
                                 } else {
                                   setState(() {
@@ -350,7 +354,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       saving = true;
     });
 
-    if (userSessionDuration != null) UserFS.updateSessionDuration(newSessionDuration: userSessionDuration!);
+    if (userSessionDuration != LoggedUserProvider.instance.user.sessionDuration) UserFS.updateSessionDuration(newSessionDuration: userSessionDuration!);
 
     ThingFS newThing = getUpdatedThing()!;
     if (newThing != savedThing) {
@@ -426,11 +430,9 @@ class _RejectionScreenState extends State<RejectionScreen> {
         (savedRequiredDependencies!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
 
     UserFS user = LoggedUserProvider.instance.user;
-    bool userSessionDurationUpdated = userSessionDuration != user.sessionDuration && (user.sessionStart?.difference(timeOfLoadingScreen).inSeconds ?? -1) < 0;
+    bool userSessionDurationUpdated = userSessionDuration != user.sessionDuration && (user.sessionStart?.isBefore(timeOfLoadingScreen) ?? true);
 
-    bool hasBeenModified = savedThing != newThing || dependenciesHaveBeenModified || userSessionDurationUpdated;
-
-    return hasBeenModified;
+    return savedThing != newThing || dependenciesHaveBeenModified || userSessionDurationUpdated;
   }
 
   bool get _willBeDeleted => (isDeleted ?? false) && savedThing!.completionDate == null;
