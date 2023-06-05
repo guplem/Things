@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:flutter_linkify/flutter_linkify.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/group/model/group_fs.dart";
@@ -12,6 +13,7 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:url_launcher/url_launcher.dart";
 
 class ActiveThing extends StatelessWidget {
   const ActiveThing({Key? key}) : super(key: key);
@@ -85,9 +87,7 @@ class ActiveThing extends StatelessWidget {
                             title: Text(localizedText(context).noThingToActivateFound),
                             content: Text(localizedText(context).noThingToActivateFoundExplanation),
                             actions: [
-                              TextButton(
-                                  onPressed: () => context.router.pop(),
-                                  child: Text(localizedText(context).close)),
+                              TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).close)),
                             ],
                           ));
                 }
@@ -140,14 +140,18 @@ class ActiveThing extends StatelessWidget {
               ),
             ),
             const Gap.verticalNewSection(),
-            Text(
-              thing.name?.capitalizeFirstLetter() ?? "",
+            Linkify(
+              text: thing.name?.capitalizeFirstLetter() ?? "",
               style: ThemeCustom.textTheme(context).headlineSmall,
+              linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+              onOpen: (link) async => launchUrl(Uri.parse(link.url)),
             ),
             const Gap.verticalNewSection(),
-            Text(
-              thing.description?.capitalizeFirstLetter() ?? "",
+            Linkify(
+              text: thing.description?.capitalizeFirstLetter() ?? "",
               style: ThemeCustom.textTheme(context).bodyLarge,
+              linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+              onOpen: (link) async => launchUrl(Uri.parse(link.url)),
             ),
           ],
         ),
