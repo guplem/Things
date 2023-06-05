@@ -2,6 +2,7 @@ import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/flutter_essentials/utils/debug.dart";
 
 // ignore_for_file: file_names
 // Stands for Rejection Feed Prioritization System
@@ -23,7 +24,7 @@ class PrioritizationAlgorithm {
             user: user,
             thing: thing,
           ) ||
-          thing.startDate != null && thing.startDate!.isAfter(DateTime.now());
+          thing.startDate != null && thing.startDate!.isAfter((user.sessionStart?.isAfter(DateTime.now()) ?? false) ? user.sessionStart! : DateTime.now());
     });
 
     filteredThings.sort((a, b) {
@@ -78,19 +79,43 @@ class PrioritizationAlgorithm {
   static List<ThingFS> getScheduled({required Set<ThingFS> things, required Set<DependencyFS> dependencies, required UserFS user}) {
     Duration remainingTime = UserFS.getRemainingSessionTime(user: user);
     List<ThingFS> scheduledThings = [];
+    DateTime thingStart = DateTime.now();
     while (remainingTime.inSeconds > 0 && things.isNotEmpty) {
-      List<ThingFS> sortedThings = getSorted(things: things, dependencies: dependencies, user: user.copyWith(sessionStart: DateTime.now(), sessionDuration: remainingTime));
+      List<ThingFS> sortedThings = getSorted(things: things, dependencies: dependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime));
       if (sortedThings.isEmpty) {
-        // Nothing else can be added to the schedule
-        break;
+        DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: things, after: thingStart);
+        if (newlyAvailableThingAt != null) {
+          // newlyAvailableThingAt = newlyAvailableThingAt.add(const Duration(milliseconds: 1)); // To ensure that the Thing can be done
+          thingStart = newlyAvailableThingAt;
+          remainingTime = UserFS.getRemainingSessionTime(user: user, at: thingStart);
+        } else {
+          // Nothing else can be added to the schedule
+          break;
+        }
+      } else {
+        ThingFS first = sortedThings.first;
+        if (first.durationAverage <= remainingTime) {
+          remainingTime -= first.durationAverage;
+          thingStart = thingStart.add(first.durationAverage);
+          scheduledThings.add(first);
+        }
+        things.remove(first);
       }
-      ThingFS first = sortedThings.first;
-      if (first.durationAverage <= remainingTime) {
-        remainingTime -= first.durationAverage;
-        scheduledThings.add(first);
-      }
-      things.remove(first);
     }
     return scheduledThings;
+  }
+
+  static DateTime? _momentAtWhichTheNextThingBecomesAvailable({required Set<ThingFS> things, required DateTime after}) {
+    ThingFS? thingThatCanStartTheSoonest;
+
+    for (ThingFS thing in things) {
+      if (thing.startDate?.isAfter(after) ?? false) {
+        if (thingThatCanStartTheSoonest?.startDate!.isAfter(thing.startDate!) ?? true) {
+          thingThatCanStartTheSoonest = thing;
+        }
+      }
+    }
+    
+    return thingThatCanStartTheSoonest?.startDate;
   }
 }
