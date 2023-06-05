@@ -11,9 +11,12 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
 class UserMembersEditor extends DataWidget {
+  final bool showEditButton;
+
   const UserMembersEditor({
     required Set<String>? initialValue,
     required Function(Set<String> finalSelectedUsers) onUpdate,
+    this.showEditButton = true,
     Key? key,
   }) : super(
           key: key,
@@ -58,24 +61,25 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                 widgetBorderColor: Colors.transparent,
                 children: getImagesOfUsers((snapshot.data ?? dummyUsers).toList(), context),
               ),
-              IconButton(
-                  tooltip: localizedText(context).addSomethingToTheGroup("", localizedText(context).user(1).toLowerCase()).trim(),
-                  onPressed: !snapshot.hasData
-                      ? null
-                      : () => DataWidget.inPopup(
-                            context,
-                            title: localizedText(context).whoAreYouMissing,
-                            editor: UsersSelector(
-                              initialValue: snapshot.data?.toSet() ?? dummyUsers,
-                              onUpdate: (selectedUsers) {
-                                // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
-                                setState(() => members = selectedUsers.map((e) => e.id!).toSet());
-                                widget.onUpdate(members);
-                              },
-                              excludeFromResults: {LoggedUserProvider.instance.user.id ?? ""},
+              if (widget.showEditButton)
+                IconButton(
+                    tooltip: localizedText(context).addSomethingToTheGroup("", localizedText(context).user(1).toLowerCase()).trim(),
+                    onPressed: !snapshot.hasData
+                        ? null
+                        : () => DataWidget.inPopup(
+                              context,
+                              title: localizedText(context).whoAreYouMissing,
+                              editor: UsersSelector(
+                                initialValue: snapshot.data?.toSet() ?? dummyUsers,
+                                onUpdate: (selectedUsers) {
+                                  // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
+                                  setState(() => members = selectedUsers.map((e) => e.id!).toSet());
+                                  widget.onUpdate(members);
+                                },
+                                excludeFromResults: {LoggedUserProvider.instance.user.id ?? ""},
+                              ),
                             ),
-                          ),
-                  icon: const Icon(Icons.group_add_rounded)),
+                    icon: const Icon(Icons.group_add_rounded)),
             ],
           ),
         );
