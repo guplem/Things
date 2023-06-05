@@ -5,7 +5,6 @@ import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/things_of_group_list.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/router/app_router.gr.dart";
 
 @RoutePage()
 class ThingsOfGroupScreen extends StatefulWidget {

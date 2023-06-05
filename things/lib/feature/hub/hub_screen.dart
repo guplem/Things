@@ -24,7 +24,7 @@ import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
 class HubScreen extends StatefulWidget {
-  HubScreen({Key? key}) : super(key: key);
+  const HubScreen({Key? key}) : super(key: key);
 
   @override
   State<HubScreen> createState() => _HubScreenState();

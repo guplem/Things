@@ -5,20 +5,15 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
-import "package:auto_route/auto_route.dart";
 import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:things/feature/auth/auth_screen.dart";
-
-import "package:things/main.dart";
 
 void main() {
 
   // FROM: https://github.com/Milad-Akarie/auto_route_library/issues/1138
   group("Auth Screen Test - ", () {
-    late final StackRouter mockStackRouter;
-
+    // late final StackRouter mockStackRouter;
     // setUpAll(() {
     //   mockStackRouter = MockStackRouter();
     // });

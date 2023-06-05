@@ -5,7 +5,6 @@ import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/flutter_essentials/widgets/gap.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/router/app_router.gr.dart";
