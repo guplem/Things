@@ -174,9 +174,9 @@ class UserFS with _$UserFS {
     return await usersFuture(userIDs: (await GroupFS.groupFuture(groupId: groupId))!.members);
   }
 
-  static Duration getRemainingSessionTime({required UserFS user}) {
+  static Duration getRemainingSessionTime({required UserFS user, DateTime? at}) {
     if (user.sessionDuration == null) return Duration.zero;
-    Duration remainingSessionTime = user.sessionDuration! - DateTime.now().difference(user.sessionStart!);
+    Duration remainingSessionTime = user.sessionDuration! - (at ?? DateTime.now()).difference(user.sessionStart!);
     return remainingSessionTime.isNegative ? Duration.zero : remainingSessionTime;
   }
 

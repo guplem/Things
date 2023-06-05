@@ -250,7 +250,7 @@ void main() {
   });
 
   group("Schedule algorithm", () {
-    test("Higher priority go first. Things without enough time to be done are excluded.", () {
+    test("Things without enough time to be done are excluded (while higher priority go first).", () {
       Duration sessionDuration = const Duration(minutes: 90);
       Duration durShort = const Duration(minutes: 5);
       ThingFS urgentLong = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 1, durationMin: sessionDuration * 0.6 - durShort, durationMax: sessionDuration * 0.6 + durShort);
@@ -268,6 +268,25 @@ void main() {
       expect(result[1], mandatory);
       expect(result[2], urgentShort);
       expect(result[3], mandatoryShort);
+    });
+
+    test("Take into account the time at which a Thing will finish to get the next thing", () {
+      Duration sessionDuration = const Duration(days: 1);
+      ThingFS notPossible = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().add(sessionDuration*2), priority: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+      ThingFS veryDelayed = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().add(const Duration(hours: 2, minutes: 4)), priority: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+      ThingFS aBitDelayed = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().add(const Duration(hours: 1, minutes: 4)), priority: 0.5, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+      ThingFS lowPriority = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: DateTime.now().add(const Duration(minutes: 5)), priority: 0, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+      ThingFS instant = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: null, priority: 0, durationMin: const Duration(seconds: 1), durationMax: const Duration(seconds: 2));
+
+      Set<ThingFS> things = {instant, lowPriority, aBitDelayed, veryDelayed, notPossible};
+      List<ThingFS> result = PrioritizationAlgorithm.getScheduled(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now(), sessionDuration: sessionDuration));
+
+      expect(result.length, 4);
+      expect(result[0], instant);
+      expect(result[1], lowPriority);
+      expect(result[2], aBitDelayed);
+      expect(result[3], veryDelayed);
+      expect(result.contains(notPossible), false);
     });
   });
 }
