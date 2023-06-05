@@ -4,10 +4,12 @@ import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/user/user_members_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/theme_custom.dart";
 
 class ThingsOfGroupList extends StatelessWidget {
   final String groupId;
@@ -62,21 +64,25 @@ class ThingsOfGroupList extends StatelessWidget {
                       child: Column(
                         children: [
                           if (index == 0)
-                            StreamBuilder<GroupFS?>(
-                                stream: GroupFS.groupStream(groupId: groupId),
-                                builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
-                                  return Row(
-                                    children: [
-                                      TitleSection(groupSnapshot.data?.nameFormatted ?? group?.nameFormatted ?? ""),
-                                      const Gap.horizontal(),
-                                      IconButton(
-                                        tooltip: localizedText(context).edit,
-                                        icon: const Icon(Icons.edit_rounded),
-                                        onPressed: () => context.router.push(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
-                                      ),
-                                    ],
-                                  );
-                                }),
+                            Padding(
+                              padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+                              child: StreamBuilder<GroupFS?>(
+                                  stream: GroupFS.groupStream(groupId: groupId),
+                                  builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
+                                    return Row(
+                                      children: [
+                                        UserMembersEditor(initialValue: groupSnapshot.data?.members ?? group?.members, showEditButton: false, onUpdate: (_) {}),
+                                        TitleSection(groupSnapshot.data?.nameFormatted ?? group?.nameFormatted ?? localizedText(context).thing(2)),
+                                        const Gap.horizontal(),
+                                        IconButton(
+                                          tooltip: localizedText(context).edit,
+                                          icon: const Icon(Icons.edit_rounded),
+                                          onPressed: () => context.router.push(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
+                                        ),
+                                      ],
+                                    );
+                                  }),
+                            ),
                           if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
                           if (thingsFS.isNotEmpty) // To avoid creation of preview if there is no things, but still display the title
                             ThingPreview(
