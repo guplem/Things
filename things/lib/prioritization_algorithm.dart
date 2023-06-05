@@ -2,7 +2,6 @@ import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/model/user_fs.dart";
-import "package:things/flutter_essentials/utils/debug.dart";
 
 // ignore_for_file: file_names
 // Stands for Rejection Feed Prioritization System
@@ -85,7 +84,6 @@ class PrioritizationAlgorithm {
       if (sortedThings.isEmpty) {
         DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: things, after: thingStart);
         if (newlyAvailableThingAt != null) {
-          // newlyAvailableThingAt = newlyAvailableThingAt.add(const Duration(milliseconds: 1)); // To ensure that the Thing can be done
           thingStart = newlyAvailableThingAt;
           remainingTime = UserFS.getRemainingSessionTime(user: user, at: thingStart);
         } else {
@@ -115,7 +113,7 @@ class PrioritizationAlgorithm {
         }
       }
     }
-    
+
     return thingThatCanStartTheSoonest?.startDate;
   }
 }
