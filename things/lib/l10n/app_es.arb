@@ -130,7 +130,7 @@
   "sessionEndTimeQuestion": "¿Hasta cuándo estás libre?",
   "other": "Otro",
   "thingStatusRejectionTitle": "Esta Cosa ya no es requerida",
-  "thingStatusRejectionExplanation": "Marcar como completado o aliminar",
+  "thingStatusRejectionExplanation": "Marcar como completado o eliminar",
   "time": "Tiempo",
   "thingDependencyRejectionTitle": "Otra Cosa se debe completar antes",
   "thingDependencyRejectionExplanation": "Añadir un requisito para esta Cosa",
