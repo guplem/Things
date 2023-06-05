@@ -165,5 +165,6 @@
   "selectEndDate": "Seleccionar fecha de finalización",
   "endDate": "Fecha de finalización",
   "setDate": "Establecer fecha",
-  "selectStartTime": "Seleccionar hora de inicio"
+  "selectStartTime": "Seleccionar hora de inicio",
+  "abandonGroup": "Abandonar grupo"
 }
