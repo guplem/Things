@@ -47,13 +47,15 @@ class _SmartPanelState extends State<SmartPanel> with TickerProviderStateMixin {
             }),
             tabs: <Widget>[
               Tab(
-                icon: Badge(isLabelVisible: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == null, child: const Icon(Icons.task_alt_rounded)), // Icons.auto_awesome_rounded
-                text: localizedText(context).active,
+                // icon: Badge(isLabelVisible: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == null, child: const Icon(Icons.task_alt_rounded)), // Icons.auto_awesome_rounded
+                icon: Badge(isLabelVisible: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == null, child: const Icon(Icons.schedule_rounded)), // Icons.auto_awesome_rounded
+                text: localizedText(context).session,
                 iconMargin: const EdgeInsets.only(bottom: 0.0),
               ),
               Tab(
-                icon: const Icon(Icons.bar_chart_rounded),
-                text: localizedText(context).stats,
+                //icon: const Icon(Icons.bar_chart_rounded),
+                icon: const Icon(Icons.sticky_note_2_rounded),
+                text: localizedText(context).thing(2),
                 iconMargin: const EdgeInsets.only(bottom: 0.0),
               ),
             ],

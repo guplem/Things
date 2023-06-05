@@ -157,5 +157,6 @@
   "duplicate": "Duplicar",
   "duplicateSomething": "Duplicar {name}",
   "circularDependenciesHaveBeenCreated": "Se han creado dependencias circulares. Esto significa que una Cosa depende de sí misma. Por favor, elimina las dependencias circulares.",
-  "startDate": "Fecha de inicio"
+  "startDate": "Fecha de inicio",
+  "session": "Sesión"
 }

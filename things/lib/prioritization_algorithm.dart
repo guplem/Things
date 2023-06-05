@@ -82,15 +82,13 @@ class PrioritizationAlgorithm {
     while (remainingTime.inSeconds > 0 && things.isNotEmpty) {
       List<ThingFS> sortedThings = getSorted(things: things, dependencies: dependencies, user: user.copyWith(sessionStart: DateTime.now(), sessionDuration: remainingTime));
       if (sortedThings.isEmpty) {
+        // Nothing else can be added to the schedule
         break;
       }
       ThingFS first = sortedThings.first;
       if (first.durationAverage <= remainingTime) {
         remainingTime -= first.durationAverage;
         scheduledThings.add(first);
-        Debug.logDev("Including thing. New remaining time ${remainingTime.inMinutes}:\n${first.toString()}");
-      } else {
-        Debug.logDev("${first.durationAverage.inMinutes} Does not fit in ${remainingTime.inMinutes}:\n${first.toString()}");
       }
       things.remove(first);
     }
