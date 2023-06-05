@@ -158,5 +158,12 @@
   "duplicateSomething": "Duplicar {name}",
   "circularDependenciesHaveBeenCreated": "Se han creado dependencias circulares. Esto significa que una Cosa depende de sí misma. Por favor, elimina las dependencias circulares.",
   "startDate": "Fecha de inicio",
-  "session": "Sesión"
+  "session": "Sesión",
+  "startDateDescription": "Establece una fecha en la que quieras empezar a ver esta Cosa como recomendación para hacer",
+  "schedule": "Programación",
+  "selectStartDate": "Seleccionar fecha de inicio",
+  "selectEndDate": "Seleccionar fecha de finalización",
+  "endDate": "Fecha de finalización",
+  "setDate": "Establecer fecha",
+  "selectStartTime": "Seleccionar hora de inicio"
 }

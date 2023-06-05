@@ -194,7 +194,7 @@ class _ThingScreenState extends State<ThingScreen> {
                         const Gap.vertical(),
                         DataWidget.inCard(
                           title: localizedText(context).startDate,
-                          helpMessage: "Set a date you want to start seeing this Thing as a recommended thing to do", // Localize
+                          helpMessage: localizedText(context).startDateDescription,
                           editor: DateEditor(
                             initialValue: savedThing?.startDate,
                             onUpdate: (newValue) => setState(() => {startDate = newValue}),

@@ -104,7 +104,7 @@ class _HubScreenState extends State<HubScreen> {
                 ],
                 if (selectedTab == 0) ...[
                   Row(children: [
-                    const TitleSection("Schedule"), // Localize
+                    TitleSection(localizedText(context).schedule),
                     IconButton(
                       onPressed: () => setState(() => schedule = getSchedule()),
                       tooltip: localizedText(context).refresh,

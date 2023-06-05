@@ -158,5 +158,12 @@
   "duplicateSomething": "Duplicate {name}",
   "circularDependenciesHaveBeenCreated": "Circular dependencies have been created. This means that a Thing depends on itself. Please remove the circular dependencies.",
   "startDate": "Start date",
-  "session": "Session"
+  "session": "Session",
+  "startDateDescription": "Set a date you want to start seeing this Thing as a recommendation to do",
+  "schedule": "Schedule",
+  "selectStartDate": "Select a start date",
+  "selectEndDate": "Select an end date",
+  "endDate": "End date",
+  "setDate": "Set date",
+  "selectStartTime": "Select a start time"
 }
