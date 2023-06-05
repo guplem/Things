@@ -127,7 +127,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
-          child: FilledButton.icon(
+          child: FilledButton.tonalIcon(
             icon: const Icon(Icons.delete_rounded),
             label: Text(localizedText(context).trash),
             onPressed: () => context.router.push(TrashRoute()),
