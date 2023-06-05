@@ -166,5 +166,7 @@
   "endDate": "End date",
   "setDate": "Set date",
   "selectStartTime": "Select a start time",
-  "abandonGroup": "Abandon group"
+  "abandonGroup": "Abandon group",
+  "about": "About",
+  "credits": "Made with ❤️ by Guillem Poy"
 }

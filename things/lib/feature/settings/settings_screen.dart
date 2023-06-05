@@ -9,6 +9,7 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:package_info_plus/package_info_plus.dart";
+import "package:url_launcher/url_launcher.dart";
 
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
@@ -152,6 +153,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return kDebugMode ? Text("DevMode\n$appName ($packageName)\nUpdate built on top of v $version build $buildNumber", textAlign: TextAlign.center) : Text("v$version ($buildNumber)");
               }),
         ), // VERSION
+        Padding(
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
+          child: Text(
+            localizedText(context).about,
+            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.4),
+          child: GestureDetector(child: Text(localizedText(context).credits, textAlign: TextAlign.center), onTap: () => launchUrl(Uri.parse("https://triunitystudios.com"))),
+        ),
         const SizedBox(height: 20),
       ],
     );

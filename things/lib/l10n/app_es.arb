@@ -166,5 +166,7 @@
   "endDate": "Fecha de finalización",
   "setDate": "Establecer fecha",
   "selectStartTime": "Seleccionar hora de inicio",
-  "abandonGroup": "Abandonar grupo"
+  "abandonGroup": "Abandonar grupo",
+  "about": "Acerca de",
+  "credits": "Hecho con ❤️ por Guillem Poy"
 }
