@@ -187,7 +187,7 @@ class _ThingScreenState extends State<ThingScreen> {
                           title: localizedText(context).duration,
                           editor: DurationEditor(
                             emptySelectionAllowed: true,
-                            initialValue: savedThing?.durationMax,
+                            initialValue: savedThing?.durationAverage,
                             onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
                           ),
                         ),

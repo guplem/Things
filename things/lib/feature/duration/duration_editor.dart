@@ -33,27 +33,22 @@ class DurationEditor extends DataWidget {
 class _DurationEditorState extends State<DurationEditor> {
   DurationOption? durationOptionSelected;
 
-  bool get validInitialValues {
-    return widget.initialValue != null;
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (validInitialValues && durationOptionSelected == null) {
-      Duration maxDur = widget.initialValue;
+    if (widget.initialValue != null && durationOptionSelected == null) {
 
       if (durationOptionSelected == null) {
-        double minutes = maxDur.inMinutes as double; //average = ((maxDur - const Duration(minutes: 1)) + maxDur).inMinutes / 2.0;
-        if (DurationEditor.minDurations[0] <= minutes && minutes <= DurationEditor.maxDurations[0]!) {
+        double minutes = widget.initialValue.inMinutes as double;
+        if (DurationEditor.minDurations[0] <= minutes && minutes < DurationEditor.maxDurations[0]!) {
           durationOptionSelected = DurationOption.fewMinutes;
-        } else if (DurationEditor.minDurations[1] <= minutes && minutes <= DurationEditor.maxDurations[1]!) {
+        } else if (DurationEditor.minDurations[1] <= minutes && minutes < DurationEditor.maxDurations[1]!) {
           durationOptionSelected = DurationOption.halfHour;
-        } else if (DurationEditor.minDurations[2] <= minutes && minutes <= DurationEditor.maxDurations[2]!) {
+        } else if (DurationEditor.minDurations[2] <= minutes && minutes < DurationEditor.maxDurations[2]!) {
           durationOptionSelected = DurationOption.moreThanAnHour;
         } else if (DurationEditor.minDurations[3] <= minutes) {
           durationOptionSelected = DurationOption.multipleHours;
         } else {
-          Debug.logWarning(true, "Unexpected duration of thing. minutes = $minutes. MaxDuration = $maxDur");
+          Debug.logWarning(true, "Unexpected duration of thing: $minutes minutes");
         }
       }
     }
@@ -68,7 +63,7 @@ class _DurationEditorState extends State<DurationEditor> {
       emptySelectionAllowed: widget.emptySelectionAllowed || durationOptionSelected == null,
       selected: durationOptionSelected != null ? <DurationOption>{durationOptionSelected!} : <DurationOption>{},
       showSelectedIcon: false,
-      onSelectionChanged: !validInitialValues && !widget.emptySelectionAllowed
+      onSelectionChanged: widget.initialValue == null && !widget.emptySelectionAllowed
           ? null
           : (newSelection) {
               int? durationsOption;
