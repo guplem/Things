@@ -185,7 +185,9 @@ class ThingFS with _$ThingFS {
         speculatedDate = lastDate.add(Duration(days: days));
       }
     } else if (waitUnit == TimePeriod.year) {
-      days += 365 * wait;
+      // days += 365 * wait;
+      // days += (wait / 4).round();
+      return DateTime(lastDate.year + wait, lastDate.month, lastDate.day);
     }
     return lastDate.add(Duration(hours: hours, minutes: minutes, days: days));
   }
