@@ -8,7 +8,8 @@ import "package:things/feature/user/model/user_fs.dart";
 
 class PrioritizationAlgorithm {
   /// The algorithm REQUIRES to have ALL things and ALL dependencies related to the user. They can be obtained from LoggedUserProvider.instance
-  static List<ThingFS> getSorted({required Set<ThingFS> allThings, required Set<DependencyFS> allDependencies, required UserFS user, DateTime? date}) {
+  /// If [removeLimited] the filtering will take into account the dependencies, session duration, recent rejections, ... If false, all Things that "require work" will be returned
+  static List<ThingFS> filter({required Set<ThingFS> allThings, required Set<DependencyFS> allDependencies, required UserFS user, DateTime? date, bool sort = true, bool removeRestricted = true}) {
     date ??= DateTime.now();
     List<ThingRef> referenceToThingsThatAreRequiredByOtherThings =
         allDependencies.map((e) => ThingRef(thingId: e.required.thingId, groupId: e.required.groupId)).toList(); // Things that are dependent on other things
@@ -17,35 +18,65 @@ class PrioritizationAlgorithm {
     List<ThingFS> filteredThings = allThings.toList();
     filteredThings.removeWhere((thing) {
       return (thing.isCompleted(date: date)) ||
-          (_hasRequirement(date: date!, thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies, thing: thing)) ||
+          (removeRestricted && (_hasRequirement(date: date!, thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies, thing: thing))) ||
           (thing.deletionDate != null) ||
-          (!_isThereEnoughTime(remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user), thing: thing)) ||
-          _hasBeenRejectedRecently(user: user, thing: thing) ||
-          thing.startDate != null && thing.startDate!.isAfter((user.sessionStart?.isAfter(date) ?? false) ? user.sessionStart! : date) ||
-          thing.endDate != null && thing.endDate!.isBefore((user.sessionStart?.isAfter(date) ?? false) ? user.sessionStart! : date) ||
+          (removeRestricted && (!_isThereEnoughTime(remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user), thing: thing))) ||
+          (removeRestricted && _hasBeenRejectedRecently(user: user, thing: thing)) ||
+          thing.startDate != null && thing.startDate!.isAfter((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
+          thing.endDate != null && thing.endDate!.isBefore((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
           // Next line is there just for code aesthetics
           false;
     });
 
-    filteredThings.sort((a, b) {
-      // PRIORITY
-      int prioritySort = -a.priority.compareTo(b.priority);
-      if (prioritySort != 0) return prioritySort;
+    if (sort) {
+      filteredThings.sort((a, b) {
+        // PRIORITY
+        int prioritySort = -a.priority.compareTo(b.priority);
+        if (prioritySort != 0) return prioritySort;
 
-      // DURATION
-      if (a.durationMin == null && a.durationMax == null && a.durationMin != b.durationMin && a.durationMax != b.durationMax) return -1;
-      int durationSort = -a.durationAverage.compareTo(b.durationAverage);
-      if (durationSort != 0) return durationSort;
+        // DURATION
+        if (a.durationMin == null && a.durationMax == null && a.durationMin != b.durationMin && a.durationMax != b.durationMax) return -1;
+        int durationSort = -a.durationAverage.compareTo(b.durationAverage);
+        if (durationSort != 0) return durationSort;
 
-      // DATE REJECTION
-      final int dateRejectionSort = (a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0));
-      if (dateRejectionSort != 0) return dateRejectionSort;
+        // DATE REJECTION
+        final int dateRejectionSort = (a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0));
+        if (dateRejectionSort != 0) return dateRejectionSort;
 
-      // They are equally important, wow!
-      return 0;
-    });
+        // They are equally important, wow!
+        return 0;
+      });
+    }
 
     return filteredThings;
+  }
+
+  static List<ThingFS> getScheduled({required Set<ThingFS> things, required Set<DependencyFS> dependencies, required UserFS user}) {
+    Duration remainingTime = UserFS.getRemainingSessionTime(user: user);
+    List<ThingFS> scheduledThings = [];
+    DateTime thingStart = DateTime.now();
+    while (remainingTime.inSeconds > 0 && things.isNotEmpty) {
+      List<ThingFS> sortedThings = filter(allThings: things, allDependencies: dependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
+      if (sortedThings.isEmpty) {
+        DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: things, after: thingStart);
+        if (newlyAvailableThingAt != null) {
+          thingStart = newlyAvailableThingAt;
+          remainingTime = UserFS.getRemainingSessionTime(user: user, at: thingStart);
+        } else {
+          // Nothing else can be added to the schedule
+          break;
+        }
+      } else {
+        ThingFS first = sortedThings.first;
+        if (first.durationAverage <= remainingTime) {
+          remainingTime -= first.durationAverage;
+          thingStart = thingStart.add(first.durationAverage);
+          scheduledThings.add(first);
+        }
+        things.remove(first);
+      }
+    }
+    return scheduledThings;
   }
 
   static bool _isThereEnoughTime({required ThingFS thing, required Duration? remainingSessionDuration}) {
@@ -71,34 +102,6 @@ class PrioritizationAlgorithm {
     }
 
     return false;
-  }
-
-  static List<ThingFS> getScheduled({required Set<ThingFS> things, required Set<DependencyFS> dependencies, required UserFS user}) {
-    Duration remainingTime = UserFS.getRemainingSessionTime(user: user);
-    List<ThingFS> scheduledThings = [];
-    DateTime thingStart = DateTime.now();
-    while (remainingTime.inSeconds > 0 && things.isNotEmpty) {
-      List<ThingFS> sortedThings = getSorted(allThings: things, allDependencies: dependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
-      if (sortedThings.isEmpty) {
-        DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: things, after: thingStart);
-        if (newlyAvailableThingAt != null) {
-          thingStart = newlyAvailableThingAt;
-          remainingTime = UserFS.getRemainingSessionTime(user: user, at: thingStart);
-        } else {
-          // Nothing else can be added to the schedule
-          break;
-        }
-      } else {
-        ThingFS first = sortedThings.first;
-        if (first.durationAverage <= remainingTime) {
-          remainingTime -= first.durationAverage;
-          thingStart = thingStart.add(first.durationAverage);
-          scheduledThings.add(first);
-        }
-        things.remove(first);
-      }
-    }
-    return scheduledThings;
   }
 
   static DateTime? _momentAtWhichTheNextThingBecomesAvailable({required Set<ThingFS> things, required DateTime after}) {
