@@ -237,13 +237,25 @@ void main() {
       expect(result.isEmpty, false);
 
       // Wait Month --> Waiting for the same day (month number) after +25 days from the completion date
-      DateTime feb = DateTime(2000, 02, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
+      DateTime feb = DateTime(2000, 02, 15, 0, 0, 0); // Year, Month, day, hour, min, sec
+      DateTime march = DateTime(2000, 03, 15, 1, 0, 0); // Year, Month, day, hour, min, sec
       thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 1, waitUnit: TimePeriod.month, completionDates: [feb.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
 
-      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: feb.add(const Duration(days: 28)));
+      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: feb.add(const Duration(days: 27)));
       expect(result.isEmpty, true);
 
-      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: feb.add(const Duration(days: 29)));
+      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: march);
+      expect(result.isEmpty, false);
+
+      // Wait Month full month
+      DateTime may = DateTime(2000, 05, 15, 0, 0, 0); // Year, Month, day, hour, min, sec
+      DateTime june = DateTime(2000, 06, 15, 1, 0, 0); // Year, Month, day, hour, min, sec
+      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 1, waitUnit: TimePeriod.month, completionDates: [may.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+
+      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: june.subtract(const Duration(days: 1)));
+      expect(result.isEmpty, true);
+
+      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: june);
       expect(result.isEmpty, false);
     });
 

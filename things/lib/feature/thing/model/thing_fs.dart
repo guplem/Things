@@ -142,41 +142,21 @@ class ThingFS with _$ThingFS {
     // Method core concept: Search for reasons for which the thing should be suggested to do, then return true.
     if (completionDates.isEmpty) return true;
 
-    date ??= DateTime.now();
     List<DateTime> completionsInTimeFrame = [];
-    DateTime nextDate = _getNextDate(lastDate: completionDates.last, wait: wait, waitUnit: waitUnit);
-
     if (repetitionsUnit == TimePeriod.total) {
       completionsInTimeFrame = completionDates;
-      if (completionsInTimeFrame.length >= repetitions) return false;
-      return nextDate.isBefore(date);
     } else if (repetitionsUnit == TimePeriod.day) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date)).toList();
-      if (completionsInTimeFrame.length >= repetitions) return false;
-      // DateTime nextDate = completionDates.last.add(Duration(hours: Duration.hoursPerDay * wait));
-      return nextDate.isBefore(date);
     } else if (repetitionsUnit == TimePeriod.week) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameWeek(date)).toList();
-      if (completionsInTimeFrame.length >= repetitions) return false;
-      // DateTime nextDate = completionDates.last.add(Duration(days: 7 * wait));
-      return nextDate.isBefore(date);
     } else if (repetitionsUnit == TimePeriod.month) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameMonth(date)).toList();
-      if (completionsInTimeFrame.length >= repetitions) return false;
-      // DateTime nextDate = completionDates.last.add(Duration(days: 28 * wait));
-      while (nextDate.day < date.day) {
-        nextDate = nextDate.add(const Duration(days: 1));
-      }
-      return nextDate.isBefore(date);
     } else if (repetitionsUnit == TimePeriod.year) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameYear(date)).toList();
-      if (completionsInTimeFrame.length >= repetitions) return false;
-      // DateTime nextDate = completionDates.last.add(Duration(days: 365 * wait));
-      return nextDate.isBefore(date);
     }
 
-    // Idk, just in case
-    return true;
+    if (completionsInTimeFrame.length >= repetitions) return false;
+    return _getNextDate(lastDate: completionDates.last, wait: wait, waitUnit: waitUnit).isBefore(date ?? DateTime.now());
   }
 
   bool isCompleted({DateTime? date}) {
