@@ -18,12 +18,15 @@ class ThingPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Debug.logWarning(thing.deletionDate != null, "Showing a ThingPreview of a thing that has been deleted: '${thing.id}', ThingTrashPreview should be used instead.");
-
+    bool isFinished = thing.isFinished(date: DateTime.now());
+    bool needsWork = thing.needsWork();
     return Hero(
       tag: "thing-${thing.id ?? thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
         onTap: () => context.router.navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId, dependenciesBidirectional: bidirectionalDependencies)),
         child: ListTile(
+          enabled: !isFinished,
+          leading: !isFinished ? (needsWork ? null : const Icon(Icons.check_rounded)) : const Icon(Icons.check_circle_rounded),
           mouseCursor: SystemMouseCursors.click,
           // Space between leading and title/subtitle
           horizontalTitleGap: ThemeCustom.spaceHorizontal,
@@ -47,16 +50,16 @@ class ThingPreview extends StatelessWidget {
           //       icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank_rounded) : const Icon(Icons.check_box_rounded),
           //       onPressed: () => ThingFS.completedNow(thing: thing)),
           // ),
-          trailing: getTrailingIcon(context),
+          trailing: getTrailingIcon(context, needsWork),
         ),
       ),
     );
   }
 
-  Widget getTrailingIcon(BuildContext context) {
+  Widget getTrailingIcon(BuildContext context, bool needsWork) {
     var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toSet() : {}, thingId: thing.id);
 
-    return thing.needsWork()
+    return needsWork
         ? IconButton(
             tooltip: requiredDependencies.isEmpty
                 ? (getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id ? localizedText(context).remove : localizedText(context).setAsActiveThing)
@@ -68,5 +71,4 @@ class ThingPreview extends StatelessWidget {
             onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: true))
         : const SizedBox.shrink();
   }
-
 }
