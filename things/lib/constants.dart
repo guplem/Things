@@ -7,6 +7,7 @@ const String basque = "eu";
 const String spanish = "es";
 
 enum TimePeriod {
+  minute,
   hour,
   day,
   week,

@@ -35,9 +35,9 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
       repetitionsUnit:
           $enumDecodeNullable(_$TimePeriodEnumMap, json['repetitionsUnit']) ??
               TimePeriod.total,
-      waitDuration: json['waitDuration'] == null
-          ? null
-          : Duration(microseconds: json['waitDuration'] as int),
+      waitPerUnit: json['waitPerUnit'] as int? ?? 1,
+      waitUnit: $enumDecodeNullable(_$TimePeriodEnumMap, json['waitUnit']) ??
+          TimePeriod.day,
     );
 
 Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
@@ -56,10 +56,12 @@ Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
       'durationMax': instance.durationMax?.inMicroseconds,
       'repetitionsPerUnit': instance.repetitionsPerUnit,
       'repetitionsUnit': _$TimePeriodEnumMap[instance.repetitionsUnit]!,
-      'waitDuration': instance.waitDuration?.inMicroseconds,
+      'waitPerUnit': instance.waitPerUnit,
+      'waitUnit': _$TimePeriodEnumMap[instance.waitUnit]!,
     };
 
 const _$TimePeriodEnumMap = {
+  TimePeriod.minute: 'minute',
   TimePeriod.hour: 'hour',
   TimePeriod.day: 'day',
   TimePeriod.week: 'week',
