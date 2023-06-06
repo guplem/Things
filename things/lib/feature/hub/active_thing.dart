@@ -9,6 +9,7 @@ import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/priority/priority_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/user/session_duration.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -75,23 +76,25 @@ class ActiveThing extends StatelessWidget {
           child: Tooltip(
             message: localizedText(context).getNewActiveThingExplanation,
             child: FilledButton(
-              onPressed: () {
-                List<ThingFS> prioritizedThings = LoggedUserProvider.instance.thingsPrioritized;
-                if (prioritizedThings.isNotEmpty) {
-                  ThingFS selectedThing = (LoggedUserProvider.instance.thingsPrioritized).first;
-                  UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
-                } else {
-                  showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                            title: Text(localizedText(context).noThingToActivateFound),
-                            content: Text(localizedText(context).noThingToActivateFoundExplanation),
-                            actions: [
-                              TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).close)),
-                            ],
-                          ));
-                }
-              },
+              onPressed: UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds <= 0
+                  ? () => showSessionDurationPicker(context)
+                  : () {
+                      List<ThingFS> prioritizedThings = LoggedUserProvider.instance.thingsPrioritized;
+                      if (prioritizedThings.isNotEmpty) {
+                        ThingFS selectedThing = (LoggedUserProvider.instance.thingsPrioritized).first;
+                        UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
+                      } else {
+                        showDialog(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                                  title: Text(localizedText(context).noThingToActivateFound),
+                                  content: Text(localizedText(context).noThingToActivateFoundExplanation),
+                                  actions: [
+                                    TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).close)),
+                                  ],
+                                ));
+                      }
+                    },
               child: Text(localizedText(context).getNewActiveThing),
             ),
           ),
@@ -226,25 +229,14 @@ class _SessionDurationState extends State<SessionDuration> {
       runAlignment: WrapAlignment.center,
       children: [
         Text("${localizedText(context).sessionRemainingTime}: "),
-        OutlinedButton(onPressed: () {
-          showTimePicker(
-            initialTime: TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
-            helpText: localizedText(context).sessionEndTimeQuestion,
-            context: context,
-          ).then((TimeOfDay? selected) {
-            if (selected != null) {
-              TimeOfDay t = selected; // The given TimeOfDay object
-              final now = DateTime.now();
-              final durationToday = DateTime(now.year, now.month, now.day, t.hour, t.minute, now.second, now.millisecond, now.microsecond).difference(now);
-              final durationTomorrow = DateTime(now.year, now.month, now.day + 1, t.hour, t.minute, now.second, now.millisecond, now.microsecond).difference(now);
-              UserFS.updateSessionDuration(newSessionDuration: durationToday.isNegative ? durationTomorrow : durationToday);
-            }
-          });
-        }, child: Builder(builder: (context) {
-          Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
-          if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
-          return Text(remainingTime.toStringFormatted());
-        })),
+        OutlinedButton(
+          onPressed: () => showSessionDurationPicker(context),
+          child: Builder(builder: (context) {
+            Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
+            if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
+            return Text(remainingTime.toStringFormatted());
+          }),
+        ),
       ],
     );
   }
