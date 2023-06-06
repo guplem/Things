@@ -37,7 +37,9 @@ mixin _$ThingFS {
       throw _privateConstructorUsedError; // How many times should be done
   TimePeriod get repetitionsUnit =>
       throw _privateConstructorUsedError; // The time period in which it should be done [repetitionsPerUnit] times
-  Duration? get waitDuration => throw _privateConstructorUsedError;
+  int get waitPerUnit =>
+      throw _privateConstructorUsedError; // Number of [repetitionsUnit] after it is completed before it can be recommended again
+  TimePeriod get waitUnit => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -64,7 +66,8 @@ abstract class $ThingFSCopyWith<$Res> {
       Duration? durationMax,
       int repetitionsPerUnit,
       TimePeriod repetitionsUnit,
-      Duration? waitDuration});
+      int waitPerUnit,
+      TimePeriod waitUnit});
 }
 
 /// @nodoc
@@ -94,7 +97,8 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? durationMax = freezed,
     Object? repetitionsPerUnit = null,
     Object? repetitionsUnit = null,
-    Object? waitDuration = freezed,
+    Object? waitPerUnit = null,
+    Object? waitUnit = null,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -153,10 +157,14 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
           ? _value.repetitionsUnit
           : repetitionsUnit // ignore: cast_nullable_to_non_nullable
               as TimePeriod,
-      waitDuration: freezed == waitDuration
-          ? _value.waitDuration
-          : waitDuration // ignore: cast_nullable_to_non_nullable
-              as Duration?,
+      waitPerUnit: null == waitPerUnit
+          ? _value.waitPerUnit
+          : waitPerUnit // ignore: cast_nullable_to_non_nullable
+              as int,
+      waitUnit: null == waitUnit
+          ? _value.waitUnit
+          : waitUnit // ignore: cast_nullable_to_non_nullable
+              as TimePeriod,
     ) as $Val);
   }
 }
@@ -183,7 +191,8 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       Duration? durationMax,
       int repetitionsPerUnit,
       TimePeriod repetitionsUnit,
-      Duration? waitDuration});
+      int waitPerUnit,
+      TimePeriod waitUnit});
 }
 
 /// @nodoc
@@ -210,7 +219,8 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? durationMax = freezed,
     Object? repetitionsPerUnit = null,
     Object? repetitionsUnit = null,
-    Object? waitDuration = freezed,
+    Object? waitPerUnit = null,
+    Object? waitUnit = null,
   }) {
     return _then(_$_ThingFS(
       id: freezed == id
@@ -269,10 +279,14 @@ class __$$_ThingFSCopyWithImpl<$Res>
           ? _value.repetitionsUnit
           : repetitionsUnit // ignore: cast_nullable_to_non_nullable
               as TimePeriod,
-      waitDuration: freezed == waitDuration
-          ? _value.waitDuration
-          : waitDuration // ignore: cast_nullable_to_non_nullable
-              as Duration?,
+      waitPerUnit: null == waitPerUnit
+          ? _value.waitPerUnit
+          : waitPerUnit // ignore: cast_nullable_to_non_nullable
+              as int,
+      waitUnit: null == waitUnit
+          ? _value.waitUnit
+          : waitUnit // ignore: cast_nullable_to_non_nullable
+              as TimePeriod,
     ));
   }
 }
@@ -295,7 +309,8 @@ class _$_ThingFS extends _ThingFS {
       this.durationMax,
       this.repetitionsPerUnit = 1,
       this.repetitionsUnit = TimePeriod.total,
-      this.waitDuration})
+      this.waitPerUnit = 1,
+      this.waitUnit = TimePeriod.day})
       : super._();
 
   factory _$_ThingFS.fromJson(Map<String, dynamic> json) =>
@@ -337,11 +352,16 @@ class _$_ThingFS extends _ThingFS {
   final TimePeriod repetitionsUnit;
 // The time period in which it should be done [repetitionsPerUnit] times
   @override
-  final Duration? waitDuration;
+  @JsonKey()
+  final int waitPerUnit;
+// Number of [repetitionsUnit] after it is completed before it can be recommended again
+  @override
+  @JsonKey()
+  final TimePeriod waitUnit;
 
   @override
   String toString() {
-    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDate: $completionDate, deletionDate: $deletionDate, startDate: $startDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitionsPerUnit: $repetitionsPerUnit, repetitionsUnit: $repetitionsUnit, waitDuration: $waitDuration)';
+    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDate: $completionDate, deletionDate: $deletionDate, startDate: $startDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitionsPerUnit: $repetitionsPerUnit, repetitionsUnit: $repetitionsUnit, waitPerUnit: $waitPerUnit, waitUnit: $waitUnit)';
   }
 
   @override
@@ -374,8 +394,10 @@ class _$_ThingFS extends _ThingFS {
                 other.repetitionsPerUnit == repetitionsPerUnit) &&
             (identical(other.repetitionsUnit, repetitionsUnit) ||
                 other.repetitionsUnit == repetitionsUnit) &&
-            (identical(other.waitDuration, waitDuration) ||
-                other.waitDuration == waitDuration));
+            (identical(other.waitPerUnit, waitPerUnit) ||
+                other.waitPerUnit == waitPerUnit) &&
+            (identical(other.waitUnit, waitUnit) ||
+                other.waitUnit == waitUnit));
   }
 
   @JsonKey(ignore: true)
@@ -396,7 +418,8 @@ class _$_ThingFS extends _ThingFS {
       durationMax,
       repetitionsPerUnit,
       repetitionsUnit,
-      waitDuration);
+      waitPerUnit,
+      waitUnit);
 
   @JsonKey(ignore: true)
   @override
@@ -428,7 +451,8 @@ abstract class _ThingFS extends ThingFS {
       final Duration? durationMax,
       final int repetitionsPerUnit,
       final TimePeriod repetitionsUnit,
-      final Duration? waitDuration}) = _$_ThingFS;
+      final int waitPerUnit,
+      final TimePeriod waitUnit}) = _$_ThingFS;
   const _ThingFS._() : super._();
 
   factory _ThingFS.fromJson(Map<String, dynamic> json) = _$_ThingFS.fromJson;
@@ -462,7 +486,9 @@ abstract class _ThingFS extends ThingFS {
   @override // How many times should be done
   TimePeriod get repetitionsUnit;
   @override // The time period in which it should be done [repetitionsPerUnit] times
-  Duration? get waitDuration;
+  int get waitPerUnit;
+  @override // Number of [repetitionsUnit] after it is completed before it can be recommended again
+  TimePeriod get waitUnit;
   @override
   @JsonKey(ignore: true)
   _$$_ThingFSCopyWith<_$_ThingFS> get copyWith =>

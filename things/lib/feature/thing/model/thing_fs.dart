@@ -41,7 +41,8 @@ class ThingFS with _$ThingFS {
     Duration? durationMax,
     @Default(1) int repetitionsPerUnit, // How many times should be done
     @Default(TimePeriod.total) TimePeriod repetitionsUnit, // The time period in which it should be done [repetitionsPerUnit] times
-    Duration? waitDuration, // Time after it is completed before it can be recommended again
+    @Default(1) int waitPerUnit, // Number of [repetitionsUnit] after it is completed before it can be recommended again
+    @Default(TimePeriod.day) TimePeriod waitUnit,
   }) = _ThingFS;
 
   //#region Definition
@@ -77,8 +78,8 @@ class ThingFS with _$ThingFS {
     switch (timePeriod) {
       case TimePeriod.total:
         return -1;
-      // case TimePeriod.minute:
-      //   return 0;
+      case TimePeriod.minute:
+        return 0;
       case TimePeriod.hour:
         return 1;
       case TimePeriod.day:
@@ -99,8 +100,8 @@ class ThingFS with _$ThingFS {
     switch (value) {
       case -1:
         return TimePeriod.total;
-      // case 0:
-      //   return TimePeriod.minute;
+      case 0:
+        return TimePeriod.minute;
       case 1:
         return TimePeriod.hour;
       case 2:
