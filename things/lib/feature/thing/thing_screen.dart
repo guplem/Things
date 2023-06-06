@@ -206,8 +206,8 @@ class _ThingScreenState extends State<ThingScreen> {
                         ),
                         const Gap.vertical(),
                         DataWidget.inCard(
-                          title: "Frequency", // Localize
-                          helpMessage: "How often fo you want this Thing to be recommended?", // Localize
+                          title: localizedText(context).frequency,
+                          helpMessage: localizedText(context).frequencyDescription,
                           editor: FrequencyEditor(
                             initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing!),
                             onUpdate: (newValue) => setState(() => {frequency = newValue}),

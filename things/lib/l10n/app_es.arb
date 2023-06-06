@@ -170,5 +170,20 @@
   "about": "Acerca de",
   "credits": "Hecho con ❤️ por Guillem Poy",
   "canNotBeDoneNowTitle": "No se puede hacer ahora",
-  "canNotBeDoneNowExplanation": "Esta Cosa no se puede hacer ahora, configura un horario para hacerla"
+  "canNotBeDoneNowExplanation": "Esta Cosa no se puede hacer ahora, configura un horario para hacerla",
+  "doIt": "Hacer",
+  "timesPer": "Veces por",
+  "timesIn": "Veces en",
+  "wait": "Esperar",
+  "afterCompleting": "Después de completar",
+  "minute": "{count, plural, =1{Minuto} other{Minutos}}",
+  "hour": "{count, plural, =1{Hora} other{Horas}}",
+  "day": "{count, plural, =1{Día} other{Días}}",
+  "week": "{count, plural, =1{Semana} other{Semanas}}",
+  "month": "{count, plural, =1{Mes} other{Meses}}",
+  "year": "{count, plural, =1{Año} other{Años}}",
+  "total": "Total",
+  "times": "{count, plural, =1{Vez} other{Veces}}",
+  "frequency": "Frecuencia",
+  "frequencyDescription": "¿Con qué frecuencia deseas que se recomiende esta Cosa?"
 }

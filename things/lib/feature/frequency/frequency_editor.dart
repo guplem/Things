@@ -4,6 +4,7 @@ import "package:things/constants.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/flutter_essentials/widgets/gap.dart";
+import "package:things/l10n/wrapper.dart";
 
 class FrequencyEditor extends DataWidget {
   const FrequencyEditor({
@@ -38,7 +39,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
           mainAxisAlignment: MainAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text("Do"), // Localize
+            Text(localizedText(context).doIt),
             const Gap.horizontal(),
             Flexible(
               flex: 1,
@@ -56,19 +57,19 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                         }),
             ),
             const Gap.horizontal(),
-            const Text("per"), // Localize
+            Text(frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn : localizedText(context).timesPer),
             const Gap.horizontal(),
             Flexible(
               flex: 2,
               child: DropdownButton<TimePeriod>(
                   value: frequencyData?.repetitionsUnit,
-                  items: const [
-                    DropdownMenuItem(value: TimePeriod.total, child: Text("Total")), // Localize
-                    DropdownMenuItem(value: TimePeriod.hour, child: Text("Hours")), // Localize
-                    DropdownMenuItem(value: TimePeriod.day, child: Text("Days")), // Localize
-                    DropdownMenuItem(value: TimePeriod.week, child: Text("Weeks")), // Localize
-                    DropdownMenuItem(value: TimePeriod.month, child: Text("Months")), // Localize
-                    DropdownMenuItem(value: TimePeriod.year, child: Text("Years")), // Localize
+                  items: [
+                    DropdownMenuItem(value: TimePeriod.total, child: Text(localizedText(context).total)),
+                    DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(1))),
+                    DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(1))),
+                    DropdownMenuItem(value: TimePeriod.week, child: Text(localizedText(context).week(1))),
+                    DropdownMenuItem(value: TimePeriod.month, child: Text(localizedText(context).month(1))),
+                    DropdownMenuItem(value: TimePeriod.year, child: Text(localizedText(context).year(1))),
                   ],
                   onChanged: frequencyData == null
                       ? null
@@ -86,12 +87,11 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
             mainAxisAlignment: MainAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text("Wait"), // Localize
+              Text(localizedText(context).wait),
               const Gap.horizontal(),
               Flexible(
                 flex: 1,
                 child: TextFormField(
-
                     initialValue: frequencyData?.waitPerUnit.toString(),
                     keyboardType: TextInputType.number,
                     inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
@@ -109,13 +109,13 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                 flex: 2,
                 child: DropdownButton<TimePeriod>(
                     value: frequencyData?.waitUnit,
-                    items: const [
-                      DropdownMenuItem(value: TimePeriod.minute, child: Text("Minutes")), // Localize
-                      DropdownMenuItem(value: TimePeriod.hour, child: Text("Hours")), // Localize
-                      DropdownMenuItem(value: TimePeriod.day, child: Text("Days")), // Localize
-                      DropdownMenuItem(value: TimePeriod.week, child: Text("Weeks")), // Localize
-                      DropdownMenuItem(value: TimePeriod.month, child: Text("Months")), // Localize
-                      DropdownMenuItem(value: TimePeriod.year, child: Text("Years")), // Localize
+                    items: [
+                      DropdownMenuItem(value: TimePeriod.minute, child: Text(localizedText(context).minute(frequencyData?.waitPerUnit ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(frequencyData?.waitPerUnit ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(frequencyData?.waitPerUnit ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.week, child: Text(localizedText(context).week(frequencyData?.waitPerUnit ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.month, child: Text(localizedText(context).month(frequencyData?.waitPerUnit ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.year, child: Text(localizedText(context).year(frequencyData?.waitPerUnit ?? -1))),
                     ],
                     onChanged: frequencyData == null
                         ? null
@@ -127,7 +127,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                           }),
               ),
               const Gap.horizontal(),
-              const Text("after completing"), // Localize
+              Text(localizedText(context).afterCompleting),
             ],
           )
       ],
