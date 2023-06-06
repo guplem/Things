@@ -67,7 +67,7 @@ class ThingFS with _$ThingFS {
           "groupId": groupId,
         });
 
-        // TODO: This should be deleted after a while, meant only for the transition from single completion to array of completion dates
+        // TODO: This should be deleted after a (long) while (ideally after automatic delete of completed things), meant only for compatibility during the transition from single completion to array of completion dates
         if (json["completionDate"] != null) {
           DateTime oldDate = DateTime.parse(json["completionDate"] as String);
           if (!ret.completionDates.contains(oldDate)) {
