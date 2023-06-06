@@ -145,7 +145,7 @@ class ThingFS with _$ThingFS {
     }
 
     date ??= DateTime.now();
-    
+
 
     return false;
   }
