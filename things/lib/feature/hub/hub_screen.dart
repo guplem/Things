@@ -13,6 +13,7 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/user/session_duration.dart";
 import "package:things/feature/user/user_icon.dart";
 import "package:things/flutter_essentials/utils/internet_connectivity_provider.dart";
 import "package:things/l10n/wrapper.dart";
@@ -106,7 +107,23 @@ class _HubScreenState extends State<HubScreen> {
                   Row(children: [
                     TitleSection(localizedText(context).schedule),
                     IconButton(
-                      onPressed: () => setState(() => schedule = getSchedule()),
+                      onPressed: UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds <= 0
+                          ? () => showSessionDurationPicker(context)
+                          : () {
+                              var plannedSchedule = getSchedule();
+                              setState(() => schedule = plannedSchedule);
+                              if (plannedSchedule.isEmpty) {
+                                final snackBar = SnackBar(
+                                  behavior: SnackBarBehavior.floating,
+                                  width: 400.0,
+                                  content: Text(localizedText(context).noThingToActivateFound),
+                                  action: SnackBarAction(label: localizedText(context).close, onPressed: () {}),
+                                );
+
+                                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                                ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                              }
+                            },
                       tooltip: localizedText(context).refresh,
                       icon: const Icon(Icons.refresh_rounded),
                     ),
