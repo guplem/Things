@@ -30,6 +30,7 @@ mixin _$ThingFS {
   List<DateTime> get completionDates => throw _privateConstructorUsedError;
   DateTime? get deletionDate => throw _privateConstructorUsedError;
   DateTime? get startDate => throw _privateConstructorUsedError;
+  DateTime? get endDate => throw _privateConstructorUsedError;
   double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
   Duration? get durationMin => throw _privateConstructorUsedError;
@@ -61,6 +62,7 @@ abstract class $ThingFSCopyWith<$Res> {
       List<DateTime> completionDates,
       DateTime? deletionDate,
       DateTime? startDate,
+      DateTime? endDate,
       double priority,
       DateTime? lastRejection,
       Duration? durationMin,
@@ -92,6 +94,7 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? completionDates = null,
     Object? deletionDate = freezed,
     Object? startDate = freezed,
+    Object? endDate = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
     Object? durationMin = freezed,
@@ -133,6 +136,10 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
       startDate: freezed == startDate
           ? _value.startDate
           : startDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      endDate: freezed == endDate
+          ? _value.endDate
+          : endDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       priority: null == priority
           ? _value.priority
@@ -186,6 +193,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       List<DateTime> completionDates,
       DateTime? deletionDate,
       DateTime? startDate,
+      DateTime? endDate,
       double priority,
       DateTime? lastRejection,
       Duration? durationMin,
@@ -214,6 +222,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? completionDates = null,
     Object? deletionDate = freezed,
     Object? startDate = freezed,
+    Object? endDate = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
     Object? durationMin = freezed,
@@ -255,6 +264,10 @@ class __$$_ThingFSCopyWithImpl<$Res>
       startDate: freezed == startDate
           ? _value.startDate
           : startDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      endDate: freezed == endDate
+          ? _value.endDate
+          : endDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       priority: null == priority
           ? _value.priority
@@ -304,6 +317,7 @@ class _$_ThingFS extends _ThingFS {
       final List<DateTime> completionDates = const [],
       this.deletionDate,
       this.startDate,
+      this.endDate,
       this.priority = 0.5,
       this.lastRejection,
       this.durationMin,
@@ -346,6 +360,8 @@ class _$_ThingFS extends _ThingFS {
   @override
   final DateTime? startDate;
   @override
+  final DateTime? endDate;
+  @override
   @JsonKey()
   final double priority;
   @override
@@ -372,7 +388,7 @@ class _$_ThingFS extends _ThingFS {
 
   @override
   String toString() {
-    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitions: $repetitions, repetitionsUnit: $repetitionsUnit, wait: $wait, waitUnit: $waitUnit)';
+    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, endDate: $endDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitions: $repetitions, repetitionsUnit: $repetitionsUnit, wait: $wait, waitUnit: $waitUnit)';
   }
 
   @override
@@ -393,6 +409,7 @@ class _$_ThingFS extends _ThingFS {
                 other.deletionDate == deletionDate) &&
             (identical(other.startDate, startDate) ||
                 other.startDate == startDate) &&
+            (identical(other.endDate, endDate) || other.endDate == endDate) &&
             (identical(other.priority, priority) ||
                 other.priority == priority) &&
             (identical(other.lastRejection, lastRejection) ||
@@ -422,6 +439,7 @@ class _$_ThingFS extends _ThingFS {
       const DeepCollectionEquality().hash(_completionDates),
       deletionDate,
       startDate,
+      endDate,
       priority,
       lastRejection,
       durationMin,
@@ -455,6 +473,7 @@ abstract class _ThingFS extends ThingFS {
       final List<DateTime> completionDates,
       final DateTime? deletionDate,
       final DateTime? startDate,
+      final DateTime? endDate,
       final double priority,
       final DateTime? lastRejection,
       final Duration? durationMin,
@@ -483,6 +502,8 @@ abstract class _ThingFS extends ThingFS {
   DateTime? get deletionDate;
   @override
   DateTime? get startDate;
+  @override
+  DateTime? get endDate;
   @override
   double get priority;
   @override

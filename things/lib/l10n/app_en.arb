@@ -160,12 +160,14 @@
   "startDate": "Start date",
   "session": "Session",
   "startDateDescription": "Set a date you want to start seeing this Thing as a recommendation to do",
+  "endDateDescription": "Set a date you want to stop seeing this Thing as a recommendation to do",
   "schedule": "Schedule",
   "selectStartDate": "Select a start date",
   "selectEndDate": "Select an end date",
   "endDate": "End date",
   "setDate": "Set date",
   "selectStartTime": "Select a start time",
+  "selectEndTime": "Select an end time",
   "abandonGroup": "Abandon group",
   "about": "About",
   "credits": "Made with ❤️ by Guillem Poy",
@@ -185,5 +187,7 @@
   "total": "Total",
   "times": "{count, plural, =1{Time} other{Times}}",
   "frequency": "Frequency",
-  "frequencyDescription": "How often do you want this Thing to be recommended?"
+  "frequencyDescription": "How often do you want this Thing to be recommended?",
+  "scheduleThing": "Schedule",
+  "scheduleThingDescription": "Set up the time configuration to do this Thing"
 }

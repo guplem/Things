@@ -22,6 +22,9 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
       startDate: json['startDate'] == null
           ? null
           : DateTime.parse(json['startDate'] as String),
+      endDate: json['endDate'] == null
+          ? null
+          : DateTime.parse(json['endDate'] as String),
       priority: (json['priority'] as num?)?.toDouble() ?? 0.5,
       lastRejection: json['lastRejection'] == null
           ? null
@@ -52,6 +55,7 @@ Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
           instance.completionDates.map((e) => e.toIso8601String()).toList(),
       'deletionDate': instance.deletionDate?.toIso8601String(),
       'startDate': instance.startDate?.toIso8601String(),
+      'endDate': instance.endDate?.toIso8601String(),
       'priority': instance.priority,
       'lastRejection': instance.lastRejection?.toIso8601String(),
       'durationMin': instance.durationMin?.inMicroseconds,

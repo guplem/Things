@@ -4,6 +4,7 @@ import "package:rxdart/rxdart.dart";
 import "package:things/constants.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
@@ -37,6 +38,7 @@ class ThingFS with _$ThingFS {
     @Default([]) List<DateTime> completionDates,
     DateTime? deletionDate,
     DateTime? startDate,
+    DateTime? endDate,
     @Default(0.5) double priority,
     DateTime? lastRejection,
     Duration? durationMin,
@@ -168,8 +170,7 @@ class ThingFS with _$ThingFS {
   bool isFinished({DateTime? date}){
     date ??= DateTime.now();
     if (repetitionsUnit != TimePeriod.total) {
-      //return dateEnd.isBefore(date); // TODO: Enable with DateEnd
-      return false;
+      return endDate?.isBefore(date) ?? false;
     }
     return repetitions <= completionDates.length;
   }
@@ -331,14 +332,15 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to have a priority of '$priority': $error"));
   }
 
-  static void startDateChange({required ThingRef thingReference, required DateTime? startDate}) {
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: startDate).toJson();
+  static void startScheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, endDate: schedule?.end).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
           "startDate": thingJson["startDate"],
+          "endDate": thingJson["endDate"],
         })
-        .then((_) => Debug.logSuccessUpload("Updated thing to have a startDate of '$startDate'"))
-        .catchError((error) => Debug.logError("Failed to update thing to have a startDate of '$startDate': $error"));
+        .then((_) => Debug.logSuccessUpload("Updated thing to have a schedule of '$schedule'"))
+        .catchError((error) => Debug.logError("Failed to update thing to have a schedule of '$schedule': $error"));
   }
 
   //#endregion
