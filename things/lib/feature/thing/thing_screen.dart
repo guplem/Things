@@ -62,7 +62,7 @@ class _ThingScreenState extends State<ThingScreen> {
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
           startDate = savedThing?.startDate;
-          frequency = FrequencyData.fromThing(savedThing);
+          frequency = FrequencyData.fromThing(savedThing!);
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
       },
