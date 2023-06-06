@@ -283,11 +283,11 @@ void main() {
       Set<ThingFS> things = {urgentLong, optionalLong, mandatory, urgentShort, mandatoryShort, optionalShort};
       List<ThingFS> result = PrioritizationAlgorithm.getScheduled(things: things, dependencies: {}, user: UserFS(sessionStart: DateTime.now(), sessionDuration: sessionDuration));
 
-      expect(result.length, 4);
       expect(result[0], urgentLong);
       expect(result[1], mandatory);
       expect(result[2], urgentShort);
       expect(result[3], mandatoryShort);
+      expect(result.length, 4);
     });
 
     test("Take into account the time at which a Thing will finish to get the next thing", () {
