@@ -165,6 +165,15 @@ class ThingFS with _$ThingFS {
     return !needsWork(date: date);
   }
 
+  bool isFinished({DateTime? date}){
+    date ??= DateTime.now();
+    if (repetitionsUnit != TimePeriod.total) {
+      //return dateEnd.isBefore(date); // TODO: Enable with DateEnd
+      return false;
+    }
+    return repetitions <= completionDates.length;
+  }
+
   DateTime _getNextDate({required DateTime lastDate, required int wait, required TimePeriod waitUnit}) {
     int hours = wait * (waitUnit == TimePeriod.hour ? 1 : 0);
     int minutes = wait * (waitUnit == TimePeriod.minute ? 1 : 0);
