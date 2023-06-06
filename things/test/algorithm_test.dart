@@ -292,6 +292,41 @@ void main() {
       expect(result.isEmpty, false);
     });
 
+    test("Exclude things that have routine dependencies", () {
+      DateTime today = DateTime(2000, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
+      late ThingFS main;
+      late ThingFS required;
+      late DependencyFS dependency;
+      late List<ThingFS> result;
+
+      // A requirement should be done first
+      main = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      required = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 2);
+      dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
+
+      result = PrioritizationAlgorithm.getSorted(allThings: {main, required}, allDependencies: {dependency}, user: const UserFS(), date: today.add(const Duration(minutes: 15)));
+      expect(result.contains(required), true);
+      expect(result.contains(main), false);
+
+      // All work needed for the requirement has been done
+      main = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      required = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 1);
+      dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
+
+      result = PrioritizationAlgorithm.getSorted(allThings: {main, required}, allDependencies: {dependency}, user: const UserFS(), date: today.add(const Duration(minutes: 15)));
+      expect(result.contains(required), false);
+      expect(result.contains(main), true);
+
+      // Requirement has to wait until next execution
+      main = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      required = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 3, waitUnit: TimePeriod.hour, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 3);
+      dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
+
+      result = PrioritizationAlgorithm.getSorted(allThings: {main, required}, allDependencies: {dependency}, user: const UserFS(), date: today.add(const Duration(minutes: 15)));
+      expect(result.contains(required), false);
+      expect(result.contains(main), true);
+    });
+
     test("Exclude Things that have been rejected during this session", () {
       Duration session = const Duration(minutes: 10);
       ThingFS rejectedDuringSession = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: now.subtract((session * 0.5)));

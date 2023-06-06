@@ -17,7 +17,7 @@ class PrioritizationAlgorithm {
     List<ThingFS> filteredThings = allThings.toList();
     filteredThings.removeWhere((thing) {
       return (thing.isCompleted(date: date)) ||
-          (_hasRequirement(thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies, thing: thing)) ||
+          (_hasRequirement(date: date!, thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies, thing: thing)) ||
           (thing.deletionDate != null) ||
           (!_isThereEnoughTime(
             remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user),
@@ -27,7 +27,7 @@ class PrioritizationAlgorithm {
             user: user,
             thing: thing,
           ) ||
-          thing.startDate != null && thing.startDate!.isAfter((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!);
+          thing.startDate != null && thing.startDate!.isAfter((user.sessionStart?.isAfter(date) ?? false) ? user.sessionStart! : date);
     });
 
     filteredThings.sort((a, b) {
@@ -118,8 +118,8 @@ class PrioritizationAlgorithm {
     return thingThatCanStartTheSoonest?.startDate;
   }
 
-  static bool _hasRequirement({required List<ThingFS> thingsThatAreRequiredByAny, required Set<DependencyFS> allDependencies, required ThingFS thing}) {
-    thingsThatAreRequiredByAny.removeWhere((thingDependency) => thingDependency.isCompleted() || thingDependency.deletionDate != null);
+  static bool _hasRequirement({required List<ThingFS> thingsThatAreRequiredByAny, required Set<DependencyFS> allDependencies, required ThingFS thing, required DateTime date}) {
+    thingsThatAreRequiredByAny.removeWhere((thingDependency) => !thingDependency.needsWork(date: date) || thingDependency.deletionDate != null);
     Iterable<ThingRef> filteredThingsRequiredByAny = thingsThatAreRequiredByAny.map((e) => e.asRef());
 
     Iterable<DependencyFS> depUponThingDepends = allDependencies.where((dependency) {
