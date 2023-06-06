@@ -1,4 +1,5 @@
 import "package:flutter_test/flutter_test.dart";
+import "package:things/constants.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -15,7 +16,6 @@ void main() {
       expect(1, 1);
     });
   });
-
 
   group("Prioritization and selection Algorithm", () {
     test("Higher priority go first", () {
@@ -77,6 +77,20 @@ void main() {
       expect(result.first, notCompleted);
     });
 
+    test("Repetitive things are included again after the repetition period ends", () {
+      DateTime today = DateTime(2000, 12, 31, 0, 0, 0); // Year, Month, day, hour, min, sec
+      ThingFS thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 1);
+
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: today.add(const Duration(minutes: 20)));
+      expect(result.isEmpty, true);
+
+      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: today.add(const Duration(hours: 23)));
+      expect(result.isEmpty, true);
+
+      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: today.add(const Duration(days: 1, minutes: 1)));
+      expect(result.isEmpty, false);
+    });
+
     test("Exclude Things that have been rejected during this session", () {
       Duration session = const Duration(minutes: 10);
       ThingFS rejectedDuringSession = ThingFS(id: uuid.v1(), groupId: uuid.v1(), lastRejection: now.subtract((session * 0.5)));
@@ -131,7 +145,8 @@ void main() {
       ThingFS withDeletedDependency = ThingFS(id: uuid.v1(), groupId: uuid.v1());
       ThingFS withMissingDependency = ThingFS(id: uuid.v1(), groupId: uuid.v1());
 
-      ThingFS dummy({DateTime? completedDate, DateTime? deletionDate}) => ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: completedDate != null ? [completedDate] : [], deletionDate: deletionDate);
+      ThingFS dummy({DateTime? completedDate, DateTime? deletionDate}) =>
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: completedDate != null ? [completedDate] : [], deletionDate: deletionDate);
       ThingFS d1 = dummy();
       ThingFS d2 = dummy();
       ThingFS d3 = dummy();
@@ -251,8 +266,8 @@ void main() {
       ThingFS c = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMin: const Duration(minutes: 35));
 
       Set<ThingFS> things = {b, c, a};
-      List<ThingFS> result =
-          PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(
+          allThings: things, allDependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
 
       expect(result.length, 3);
     });
@@ -294,15 +309,10 @@ void main() {
 
     test("Take into account the time at which a Thing will finish to get the next thing", () {
       Duration sessionDuration = const Duration(days: 1);
-      ThingFS notPossible = ThingFS(
-          id: uuid.v1(), groupId: uuid.v1(), startDate: now.add(sessionDuration * 2), priority: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+      ThingFS notPossible =
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: now.add(sessionDuration * 2), priority: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
       ThingFS veryDelayed = ThingFS(
-          id: uuid.v1(),
-          groupId: uuid.v1(),
-          startDate: now.add(const Duration(hours: 2, minutes: 4)),
-          priority: 1,
-          durationMin: const Duration(minutes: 30),
-          durationMax: const Duration(minutes: 90));
+          id: uuid.v1(), groupId: uuid.v1(), startDate: now.add(const Duration(hours: 2, minutes: 4)), priority: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
       ThingFS aBitDelayed = ThingFS(
           id: uuid.v1(),
           groupId: uuid.v1(),
@@ -310,13 +320,8 @@ void main() {
           priority: 0.5,
           durationMin: const Duration(minutes: 30),
           durationMax: const Duration(minutes: 90));
-      ThingFS lowPriority = ThingFS(
-          id: uuid.v1(),
-          groupId: uuid.v1(),
-          startDate: now.add(const Duration(minutes: 5)),
-          priority: 0,
-          durationMin: const Duration(minutes: 30),
-          durationMax: const Duration(minutes: 90));
+      ThingFS lowPriority =
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: now.add(const Duration(minutes: 5)), priority: 0, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
       ThingFS instant = ThingFS(id: uuid.v1(), groupId: uuid.v1(), startDate: null, priority: 0, durationMin: const Duration(seconds: 1), durationMax: const Duration(seconds: 2));
 
       Set<ThingFS> things = {instant, lowPriority, aBitDelayed, veryDelayed, notPossible};

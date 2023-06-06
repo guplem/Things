@@ -34,11 +34,11 @@ mixin _$ThingFS {
   DateTime? get lastRejection => throw _privateConstructorUsedError;
   Duration? get durationMin => throw _privateConstructorUsedError;
   Duration? get durationMax => throw _privateConstructorUsedError;
-  int get repetitionsPerUnit =>
+  int get repetitions =>
       throw _privateConstructorUsedError; // How many times should be done
   TimePeriod get repetitionsUnit =>
       throw _privateConstructorUsedError; // The time period in which it should be done [repetitionsPerUnit] times
-  int get waitPerUnit =>
+  int get wait =>
       throw _privateConstructorUsedError; // Number of [repetitionsUnit] after it is completed before it can be recommended again
   TimePeriod get waitUnit => throw _privateConstructorUsedError;
 
@@ -65,9 +65,9 @@ abstract class $ThingFSCopyWith<$Res> {
       DateTime? lastRejection,
       Duration? durationMin,
       Duration? durationMax,
-      int repetitionsPerUnit,
+      int repetitions,
       TimePeriod repetitionsUnit,
-      int waitPerUnit,
+      int wait,
       TimePeriod waitUnit});
 }
 
@@ -96,9 +96,9 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? lastRejection = freezed,
     Object? durationMin = freezed,
     Object? durationMax = freezed,
-    Object? repetitionsPerUnit = null,
+    Object? repetitions = null,
     Object? repetitionsUnit = null,
-    Object? waitPerUnit = null,
+    Object? wait = null,
     Object? waitUnit = null,
   }) {
     return _then(_value.copyWith(
@@ -150,17 +150,17 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
           ? _value.durationMax
           : durationMax // ignore: cast_nullable_to_non_nullable
               as Duration?,
-      repetitionsPerUnit: null == repetitionsPerUnit
-          ? _value.repetitionsPerUnit
-          : repetitionsPerUnit // ignore: cast_nullable_to_non_nullable
+      repetitions: null == repetitions
+          ? _value.repetitions
+          : repetitions // ignore: cast_nullable_to_non_nullable
               as int,
       repetitionsUnit: null == repetitionsUnit
           ? _value.repetitionsUnit
           : repetitionsUnit // ignore: cast_nullable_to_non_nullable
               as TimePeriod,
-      waitPerUnit: null == waitPerUnit
-          ? _value.waitPerUnit
-          : waitPerUnit // ignore: cast_nullable_to_non_nullable
+      wait: null == wait
+          ? _value.wait
+          : wait // ignore: cast_nullable_to_non_nullable
               as int,
       waitUnit: null == waitUnit
           ? _value.waitUnit
@@ -190,9 +190,9 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       DateTime? lastRejection,
       Duration? durationMin,
       Duration? durationMax,
-      int repetitionsPerUnit,
+      int repetitions,
       TimePeriod repetitionsUnit,
-      int waitPerUnit,
+      int wait,
       TimePeriod waitUnit});
 }
 
@@ -218,9 +218,9 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? lastRejection = freezed,
     Object? durationMin = freezed,
     Object? durationMax = freezed,
-    Object? repetitionsPerUnit = null,
+    Object? repetitions = null,
     Object? repetitionsUnit = null,
-    Object? waitPerUnit = null,
+    Object? wait = null,
     Object? waitUnit = null,
   }) {
     return _then(_$_ThingFS(
@@ -272,17 +272,17 @@ class __$$_ThingFSCopyWithImpl<$Res>
           ? _value.durationMax
           : durationMax // ignore: cast_nullable_to_non_nullable
               as Duration?,
-      repetitionsPerUnit: null == repetitionsPerUnit
-          ? _value.repetitionsPerUnit
-          : repetitionsPerUnit // ignore: cast_nullable_to_non_nullable
+      repetitions: null == repetitions
+          ? _value.repetitions
+          : repetitions // ignore: cast_nullable_to_non_nullable
               as int,
       repetitionsUnit: null == repetitionsUnit
           ? _value.repetitionsUnit
           : repetitionsUnit // ignore: cast_nullable_to_non_nullable
               as TimePeriod,
-      waitPerUnit: null == waitPerUnit
-          ? _value.waitPerUnit
-          : waitPerUnit // ignore: cast_nullable_to_non_nullable
+      wait: null == wait
+          ? _value.wait
+          : wait // ignore: cast_nullable_to_non_nullable
               as int,
       waitUnit: null == waitUnit
           ? _value.waitUnit
@@ -308,9 +308,9 @@ class _$_ThingFS extends _ThingFS {
       this.lastRejection,
       this.durationMin,
       this.durationMax,
-      this.repetitionsPerUnit = 1,
+      this.repetitions = 1,
       this.repetitionsUnit = TimePeriod.total,
-      this.waitPerUnit = 1,
+      this.wait = 1,
       this.waitUnit = TimePeriod.day})
       : _completionDates = completionDates,
         super._();
@@ -356,7 +356,7 @@ class _$_ThingFS extends _ThingFS {
   final Duration? durationMax;
   @override
   @JsonKey()
-  final int repetitionsPerUnit;
+  final int repetitions;
 // How many times should be done
   @override
   @JsonKey()
@@ -364,7 +364,7 @@ class _$_ThingFS extends _ThingFS {
 // The time period in which it should be done [repetitionsPerUnit] times
   @override
   @JsonKey()
-  final int waitPerUnit;
+  final int wait;
 // Number of [repetitionsUnit] after it is completed before it can be recommended again
   @override
   @JsonKey()
@@ -372,7 +372,7 @@ class _$_ThingFS extends _ThingFS {
 
   @override
   String toString() {
-    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitionsPerUnit: $repetitionsPerUnit, repetitionsUnit: $repetitionsUnit, waitPerUnit: $waitPerUnit, waitUnit: $waitUnit)';
+    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitions: $repetitions, repetitionsUnit: $repetitionsUnit, wait: $wait, waitUnit: $waitUnit)';
   }
 
   @override
@@ -401,12 +401,11 @@ class _$_ThingFS extends _ThingFS {
                 other.durationMin == durationMin) &&
             (identical(other.durationMax, durationMax) ||
                 other.durationMax == durationMax) &&
-            (identical(other.repetitionsPerUnit, repetitionsPerUnit) ||
-                other.repetitionsPerUnit == repetitionsPerUnit) &&
+            (identical(other.repetitions, repetitions) ||
+                other.repetitions == repetitions) &&
             (identical(other.repetitionsUnit, repetitionsUnit) ||
                 other.repetitionsUnit == repetitionsUnit) &&
-            (identical(other.waitPerUnit, waitPerUnit) ||
-                other.waitPerUnit == waitPerUnit) &&
+            (identical(other.wait, wait) || other.wait == wait) &&
             (identical(other.waitUnit, waitUnit) ||
                 other.waitUnit == waitUnit));
   }
@@ -427,9 +426,9 @@ class _$_ThingFS extends _ThingFS {
       lastRejection,
       durationMin,
       durationMax,
-      repetitionsPerUnit,
+      repetitions,
       repetitionsUnit,
-      waitPerUnit,
+      wait,
       waitUnit);
 
   @JsonKey(ignore: true)
@@ -460,9 +459,9 @@ abstract class _ThingFS extends ThingFS {
       final DateTime? lastRejection,
       final Duration? durationMin,
       final Duration? durationMax,
-      final int repetitionsPerUnit,
+      final int repetitions,
       final TimePeriod repetitionsUnit,
-      final int waitPerUnit,
+      final int wait,
       final TimePeriod waitUnit}) = _$_ThingFS;
   const _ThingFS._() : super._();
 
@@ -493,11 +492,11 @@ abstract class _ThingFS extends ThingFS {
   @override
   Duration? get durationMax;
   @override
-  int get repetitionsPerUnit;
+  int get repetitions;
   @override // How many times should be done
   TimePeriod get repetitionsUnit;
   @override // The time period in which it should be done [repetitionsPerUnit] times
-  int get waitPerUnit;
+  int get wait;
   @override // Number of [repetitionsUnit] after it is completed before it can be recommended again
   TimePeriod get waitUnit;
   @override

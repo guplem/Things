@@ -40,10 +40,10 @@ class ThingFS with _$ThingFS {
     DateTime? lastRejection,
     Duration? durationMin,
     Duration? durationMax,
-    @Default(1) int repetitionsPerUnit, // How many times should be done
-    @Default(TimePeriod.total) TimePeriod repetitionsUnit, // The time period in which it should be done [repetitionsPerUnit] times
-    @Default(1) int waitPerUnit, // Number of [repetitionsUnit] after it is completed before it can be recommended again
-    @Default(TimePeriod.day) TimePeriod waitUnit,
+    @Default(1) int repetitions, // How many times should be done (repetitions per given unit)
+    @Default(TimePeriod.total) TimePeriod repetitionsUnit, // The time period in which it should be done [repetitions] times
+    @Default(1) int wait, // How much time(s), after it is completed, must pass before it can be recommended again
+    @Default(TimePeriod.day) TimePeriod waitUnit, // The time period which should be waited [wait] times to recommend again
   }) = _ThingFS;
 
   //#region Definition
@@ -141,7 +141,7 @@ class ThingFS with _$ThingFS {
     // Method core concept: Search for reasons for which the thing should be suggested to do, then return true. False if no reason has been found
 
     if (repetitionsUnit == TimePeriod.total) {
-      return completionDates.length < repetitionsPerUnit;
+      return completionDates.length < repetitions;
     }
 
     date ??= DateTime.now();

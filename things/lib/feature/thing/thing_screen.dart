@@ -299,9 +299,9 @@ class _ThingScreenState extends State<ThingScreen> {
       durationMin: durationMin,
       durationMax: durationMax,
       startDate: startDate,
-      repetitionsPerUnit: frequency?.repetitionsPerUnit ?? savedThing!.repetitionsPerUnit,
+      repetitions: frequency?.repetitionsPerUnit ?? savedThing!.repetitions,
       repetitionsUnit: frequency?.repetitionsUnit ?? savedThing!.repetitionsUnit,
-      waitPerUnit: frequency?.waitPerUnit ?? savedThing!.waitPerUnit,
+      wait: frequency?.waitPerUnit ?? savedThing!.wait,
       waitUnit: frequency?.waitUnit ?? savedThing!.waitUnit,
     );
   }

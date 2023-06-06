@@ -32,11 +32,11 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
       durationMax: json['durationMax'] == null
           ? null
           : Duration(microseconds: json['durationMax'] as int),
-      repetitionsPerUnit: json['repetitionsPerUnit'] as int? ?? 1,
+      repetitions: json['repetitions'] as int? ?? 1,
       repetitionsUnit:
           $enumDecodeNullable(_$TimePeriodEnumMap, json['repetitionsUnit']) ??
               TimePeriod.total,
-      waitPerUnit: json['waitPerUnit'] as int? ?? 1,
+      wait: json['wait'] as int? ?? 1,
       waitUnit: $enumDecodeNullable(_$TimePeriodEnumMap, json['waitUnit']) ??
           TimePeriod.day,
     );
@@ -56,9 +56,9 @@ Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
       'lastRejection': instance.lastRejection?.toIso8601String(),
       'durationMin': instance.durationMin?.inMicroseconds,
       'durationMax': instance.durationMax?.inMicroseconds,
-      'repetitionsPerUnit': instance.repetitionsPerUnit,
+      'repetitions': instance.repetitions,
       'repetitionsUnit': _$TimePeriodEnumMap[instance.repetitionsUnit]!,
-      'waitPerUnit': instance.waitPerUnit,
+      'wait': instance.wait,
       'waitUnit': _$TimePeriodEnumMap[instance.waitUnit]!,
     };
 
