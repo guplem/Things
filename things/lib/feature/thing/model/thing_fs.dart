@@ -56,7 +56,8 @@ class ThingFS with _$ThingFS {
     return FirebaseFirestore.instance.collection("groups").doc(groupId).collection("things").withConverter<ThingFS>(
       fromFirestore: (snapshot, _) {
         var json = snapshot.data()!;
-        if (json["repetitionsUnit"] != null) json["repetitionsUnit"] = _timePeriodFromValue(json["repetitionsUnit"] as int);
+        if (json["repetitionsUnit"] != null) json["repetitionsUnit"] = _timePeriodFromValue(json["repetitionsUnit"]).toString().split(".").last;
+        if (json["waitUnit"] != null) json["waitUnit"] = _timePeriodFromValue(json["waitUnit"]).toString().split(".").last;
         return ThingFS.fromJson({
           ...json,
           "id": snapshot.id,
@@ -68,13 +69,15 @@ class ThingFS with _$ThingFS {
         Map<String, dynamic> json = dataObj.toJson();
         json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
         json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
-        json["repetitionsUnit"] = _valueOfTimePeriod(json["repetitionsUnit"] as TimePeriod);
+        json["repetitionsUnit"] = _valueOfTimePeriod(TimePeriod.values.asNameMap()[json["repetitionsUnit"].toString().split(".").last]);
+        json["waitUnit"] = _valueOfTimePeriod(TimePeriod.values.asNameMap()[json["waitUnit"].toString().split(".").last]);
         return json;
       },
     );
   }
 
-  static int _valueOfTimePeriod(TimePeriod timePeriod) {
+  static int? _valueOfTimePeriod(TimePeriod? timePeriod) {
+    if (timePeriod == null) return null;
     switch (timePeriod) {
       case TimePeriod.total:
         return -1;
