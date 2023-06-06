@@ -170,6 +170,20 @@
   "about": "About",
   "credits": "Made with ❤️ by Guillem Poy",
   "canNotBeDoneNowTitle": "Can’t be done now",
-  "canNotBeDoneNowExplanation": "The Thing can not be done now, set a schedule"
-
+  "canNotBeDoneNowExplanation": "The Thing can not be done now, set a schedule",
+  "doIt": "Do",
+  "timesPer": "Times per",
+  "timesIn": "Times in",
+  "wait": "Wait",
+  "afterCompleting": "After completing",
+  "minute": "{count, plural, =1{Minute} other{Minutes}}",
+  "hour": "{count, plural, =1{Hour} other{Hours}}",
+  "day": "{count, plural, =1{Day} other{Days}}",
+  "week": "{count, plural, =1{Week} other{Weeks}}",
+  "month": "{count, plural, =1{Month} other{Months}}",
+  "year": "{count, plural, =1{Year} other{Years}}",
+  "total": "Total",
+  "times": "{count, plural, =1{Time} other{Times}}",
+  "frequency": "Frequency",
+  "frequencyDescription": "How often do you want this Thing to be recommended?"
 }

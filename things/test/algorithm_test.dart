@@ -244,7 +244,7 @@ void main() {
       result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: feb.add(const Duration(days: 27)));
       expect(result.isEmpty, true);
 
-      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: march.add(Duration(minutes: 11)));
+      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: march.add(const Duration(minutes: 11)));
       expect(result.isEmpty, false);
 
       // Wait Month (full month)
