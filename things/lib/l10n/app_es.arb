@@ -160,12 +160,14 @@
   "startDate": "Fecha de inicio",
   "session": "Sesión",
   "startDateDescription": "Establece una fecha en la que quieras empezar a ver esta Cosa como recomendación para hacer",
+  "endDateDescription": "Establece una fecha en la que quieras dejar de ver esta Cosa como recomendación para hacer",
   "schedule": "Programación",
   "selectStartDate": "Seleccionar fecha de inicio",
   "selectEndDate": "Seleccionar fecha de finalización",
   "endDate": "Fecha de finalización",
   "setDate": "Establecer fecha",
   "selectStartTime": "Seleccionar hora de inicio",
+  "selectEndTime": "Seleccionar hora de finalización",
   "abandonGroup": "Abandonar grupo",
   "about": "Acerca de",
   "credits": "Hecho con ❤️ por Guillem Poy",
@@ -185,5 +187,7 @@
   "total": "Total",
   "times": "{count, plural, =1{Vez} other{Veces}}",
   "frequency": "Frecuencia",
-  "frequencyDescription": "¿Con qué frecuencia deseas que se recomiende esta Cosa?"
+  "frequencyDescription": "¿Con qué frecuencia deseas que se recomiende esta Cosa?",
+  "scheduleThing": "Horario",
+  "scheduleThingDescription": "Configura el horario en el que quieres hacer esta Cosa"
 }

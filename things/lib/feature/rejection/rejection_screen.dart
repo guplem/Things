@@ -1,10 +1,11 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-import "package:things/feature/date/date_editor.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/priority/priority_editor.dart";
+import "package:things/feature/schedule/schedule_data.dart";
+import "package:things/feature/schedule/schedule_editor.dart";
 import "package:things/feature/thing/status_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
@@ -39,7 +40,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   double? priority;
   Duration? durationMin, durationMax;
   bool? isCompleted, isDeleted;
-  DateTime? startDate;
+  DateTime? startDate, endDate;
 
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
@@ -58,6 +59,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
           savedThing = thingLoaded!;
           priority = savedThing?.priority;
           startDate = savedThing?.startDate;
+          endDate = savedThing?.endDate;
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
           isCompleted = savedThing?.isCompleted();
@@ -201,13 +203,16 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
 //// --- end --- ////
 
-//// START DATE ////
+//// SCHEDULE (now can't be done) ////
 
                           DataWidget.inRejection(
                             context,
-                            editor: DateEditor(
-                              initialValue: savedThing?.startDate,
-                              onUpdate: (newValue) => setState(() => startDate = newValue),
+                            editor: ScheduleEditor(
+                              initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing!),
+                              onUpdate: (newValue) => setState(() {
+                                startDate = newValue.start;
+                                endDate = newValue.end;
+                              }),
                             ),
                             image: Image.asset("assets/images/schedule.png"),
                             title: localizedText(context).canNotBeDoneNowTitle,
@@ -327,7 +332,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
         }
       }
       if ((isCompleted ?? false) && savedThing!.needsWork()) ThingFS.completed(thing: savedThing!);
-      if (startDate != savedThing!.startDate) ThingFS.startDateChange(thingReference: savedThing!.asRef(), startDate: startDate);
+      ScheduleData newSchedule = ScheduleData(start: startDate, end: endDate);
+      if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingFS.startScheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
       if (priority != null && priority != savedThing!.priority) ThingFS.priorityChange(thingReference: savedThing!.asRef(), priority: priority!);
     }
 

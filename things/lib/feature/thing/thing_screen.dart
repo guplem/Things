@@ -1,18 +1,19 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-import "package:things/feature/date/date_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/frequency/frequency_editor.dart";
 import "package:things/feature/priority/priority_editor.dart";
+import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/feature/schedule/schedule_editor.dart";
 
 @RoutePage()
 class ThingScreen extends StatefulWidget {
@@ -39,7 +40,7 @@ class _ThingScreenState extends State<ThingScreen> {
   Set<DependencyFS>? dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
   double? priority;
   Duration? durationMin, durationMax;
-  DateTime? startDate;
+  DateTime? startDate, endDate;
   FrequencyData? frequency;
 
   // PAGE CONFIGURATION VARIABLES
@@ -62,6 +63,7 @@ class _ThingScreenState extends State<ThingScreen> {
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
           startDate = savedThing?.startDate;
+          endDate = savedThing?.endDate;
           frequency = FrequencyData.fromThing(savedThing!);
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
@@ -197,11 +199,14 @@ class _ThingScreenState extends State<ThingScreen> {
                         ),
                         const Gap.vertical(),
                         DataWidget.inCard(
-                          title: localizedText(context).startDate,
-                          helpMessage: localizedText(context).startDateDescription,
-                          editor: DateEditor(
-                            initialValue: savedThing?.startDate,
-                            onUpdate: (newValue) => setState(() => {startDate = newValue}),
+                          title: localizedText(context).scheduleThing,
+                          helpMessage: localizedText(context).scheduleThingDescription,
+                          editor: ScheduleEditor(
+                            initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing!),
+                            onUpdate: (newValue) => setState(() {
+                              startDate = newValue.start;
+                              endDate = newValue.end;
+                            }),
                           ),
                         ),
                         const Gap.vertical(),
@@ -299,6 +304,7 @@ class _ThingScreenState extends State<ThingScreen> {
       durationMin: durationMin,
       durationMax: durationMax,
       startDate: startDate,
+      endDate: endDate,
       repetitions: frequency?.repetitionsPerUnit ?? savedThing!.repetitions,
       repetitionsUnit: frequency?.repetitionsUnit ?? savedThing!.repetitionsUnit,
       wait: frequency?.waitPerUnit ?? savedThing!.wait,

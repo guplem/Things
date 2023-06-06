@@ -37,7 +37,6 @@ class FrequencyData {
     );
   }
 
-  //equality comparer
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
