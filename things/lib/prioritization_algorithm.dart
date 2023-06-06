@@ -37,8 +37,6 @@ class PrioritizationAlgorithm {
 
       // DURATION
       if (a.durationMin == null && a.durationMax == null && a.durationMin != b.durationMin && a.durationMax != b.durationMax) return -1;
-      // double averageA = ((a.durationMin?.inMinutes ?? 0) + (a.durationMax?.inMinutes ?? (a.durationMin?.inMinutes ?? 0))) / 2;
-      // double averageB = ((b.durationMin?.inMinutes ?? 0) + (b.durationMax?.inMinutes ?? (b.durationMin?.inMinutes ?? 0))) / 2;
       int durationSort = -a.durationAverage.compareTo(b.durationAverage);
       if (durationSort != 0) return durationSort;
 
@@ -57,7 +55,6 @@ class PrioritizationAlgorithm {
     if (remainingSessionDuration == null || remainingSessionDuration.inSeconds < 1) return true;
     bool? enough = thing.durationMin == null ? null : thing.durationMin!.compareTo(remainingSessionDuration) <= 0;
     enough ??= thing.durationMax == null ? true : thing.durationMinSpeculated!.compareTo(remainingSessionDuration) <= 0;
-    // Debug.logDev("Enough=$enough\nDuration min: ${thing.durationMin.toString()}\nDuration max: ${thing.durationMax.toString()}\nDuration min speculated:${thing.durationMinSpeculated.toString()}\nRemaining session duration: ${remainingSessionDuration.toString()}");
     return enough;
   }
 
