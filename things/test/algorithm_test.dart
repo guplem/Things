@@ -425,8 +425,20 @@ void main() {
 
       Set<ThingFS> things = {dateBefore, dateAfter, noDate};
 
-      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS());
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS(), date: now);
       expect(result.contains(dateAfter), false);
+      expect(result.length, 2);
+    });
+
+    test("Exclude Things with a endDate before now", () {
+      ThingFS dateBefore = ThingFS(id: uuid.v1(), groupId: uuid.v1(), endDate: now.subtract(const Duration(seconds: 1)));
+      ThingFS dateAfter = ThingFS(id: uuid.v1(), groupId: uuid.v1(), endDate: now.add(const Duration(seconds: 1)));
+      ThingFS noDate = ThingFS(id: uuid.v1(), groupId: uuid.v1());
+
+      Set<ThingFS> things = {dateBefore, dateAfter, noDate};
+
+      List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS(), date: now);
+      expect(result.contains(dateBefore), false);
       expect(result.length, 2);
     });
 
