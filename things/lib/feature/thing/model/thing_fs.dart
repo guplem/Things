@@ -172,15 +172,17 @@ class ThingFS with _$ThingFS {
     } else if (waitUnit == TimePeriod.week) {
       days += 7 * wait;
     } else if (waitUnit == TimePeriod.month) {
-      int minimumMonthLength = 27;
-      while (wait * (31 - minimumMonthLength) >= minimumMonthLength) {
-        // This is done to avoid an issue, for example, while having to wait 10 months and wanting to have the recommendation on the same month day as the last completion
-        minimumMonthLength++;
+      int intendedMonth = 0;
+      int offYears = 0;
+      while (lastDate.month + wait - (offYears * 12) > 12) {
+        offYears++;
       }
-      days += minimumMonthLength * wait;
-
-      while (lastDate.add(Duration(days: days)).day < lastDate.day) {
+      intendedMonth = lastDate.month + wait - (offYears * 12);
+      days += 27 * wait;
+      DateTime speculatedDate = lastDate.add(Duration(days: days));
+      while (speculatedDate.month != intendedMonth || lastDate.add(Duration(days: days)).day < lastDate.day) {
         days++;
+        speculatedDate = lastDate.add(Duration(days: days));
       }
     } else if (waitUnit == TimePeriod.year) {
       days += 365 * wait;
