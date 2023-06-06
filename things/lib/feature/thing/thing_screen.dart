@@ -4,6 +4,7 @@ import "package:things/custom_widgets/library.dart";
 import "package:things/feature/date/date_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/duration/duration_editor.dart";
+import "package:things/feature/frequency/frequency_editor.dart";
 import "package:things/feature/priority/priority_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
@@ -38,6 +39,7 @@ class _ThingScreenState extends State<ThingScreen> {
   double? priority;
   Duration? durationMin, durationMax;
   DateTime? startDate;
+  FrequencyData? frequency;
 
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
@@ -59,6 +61,7 @@ class _ThingScreenState extends State<ThingScreen> {
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
           startDate = savedThing?.startDate;
+          frequency = FrequencyData.fromThing(savedThing);
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
       },
@@ -202,6 +205,15 @@ class _ThingScreenState extends State<ThingScreen> {
                         ),
                         const Gap.vertical(),
                         DataWidget.inCard(
+                          title: "Frequency", // Localize
+                          helpMessage: "How often fo you want this Thing to be recommended?", // Localize
+                          editor: FrequencyEditor(
+                            initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing!),
+                            onUpdate: (newValue) => setState(() => {frequency = newValue}),
+                          ),
+                        ),
+                        const Gap.vertical(),
+                        DataWidget.inCard(
                             title: localizedText(context).requiredThings,
                             editor: DependenciesEditor(
                               manages: DependencyManagement.required,
@@ -282,10 +294,14 @@ class _ThingScreenState extends State<ThingScreen> {
     return savedThing!.copyWith(
       name: name,
       description: description,
-      priority: priority!,
+      priority: priority ?? savedThing!.priority,
       durationMin: durationMin,
       durationMax: durationMax,
       startDate: startDate,
+      repetitionsPerUnit: frequency?.repetitionsPerUnit ?? savedThing!.repetitionsPerUnit,
+      repetitionsUnit: frequency?.repetitionsUnit ?? savedThing!.repetitionsUnit,
+      waitPerUnit: frequency?.waitPerUnit ?? savedThing!.waitPerUnit,
+      waitUnit: frequency?.waitUnit ?? savedThing!.waitUnit,
     );
   }
 
