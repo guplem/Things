@@ -57,7 +57,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                         }),
             ),
             const Gap.horizontal(),
-            Text(frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn : localizedText(context).timesPer),
+            Text((frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn : localizedText(context).timesPer).toLowerCase()),
             const Gap.horizontal(),
             Flexible(
               flex: 2,
@@ -127,7 +127,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                           }),
               ),
               const Gap.horizontal(),
-              Text(localizedText(context).afterCompleting),
+              Text(localizedText(context).afterCompleting.toLowerCase()),
             ],
           )
       ],
