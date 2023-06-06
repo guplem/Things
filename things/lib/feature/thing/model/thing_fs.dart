@@ -8,6 +8,7 @@ import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/flutter_essentials/utils/extensions/datetime.dart";
 import "package:uuid/uuid.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 
@@ -46,7 +47,7 @@ class ThingFS with _$ThingFS {
     @Default(TimePeriod.day) TimePeriod waitUnit, // The time period which should be waited [wait] times to recommend again
   }) = _ThingFS;
 
-  //#region Definition
+  //#region Definition and helper methods
 
   // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
   const ThingFS._();
@@ -138,16 +139,37 @@ class ThingFS with _$ThingFS {
 
   /// Returns true if Thing is NOT completed, false if all the "work" related to this Thing until the given date has been done
   bool needsWork({DateTime? date}) {
-    // Method core concept: Search for reasons for which the thing should be suggested to do, then return true. False if no reason has been found
+    // Method core concept: Search for reasons for which the thing should be suggested to do, then return true.
 
     if (repetitionsUnit == TimePeriod.total) {
       return completionDates.length < repetitions;
     }
 
     date ??= DateTime.now();
+    List<DateTime> completionsInTimeFrame = [];
 
+    if (repetitionsUnit == TimePeriod.day) {
+      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date)).toList();
+      return completionsInTimeFrame.length < repetitions;
+    }
 
-    return false;
+    if (repetitionsUnit == TimePeriod.week) {
+      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameWeek(date)).toList();
+      return completionsInTimeFrame.length < repetitions;
+    }
+
+    if (repetitionsUnit == TimePeriod.month) {
+      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameMonth(date)).toList();
+      return completionsInTimeFrame.length < repetitions;
+    }
+
+    if (repetitionsUnit == TimePeriod.year) {
+      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameYear(date)).toList();
+      return completionsInTimeFrame.length < repetitions;
+    }
+
+    // If nothing exempts it from being suggested, return true just in case
+    return true;
   }
 
   bool isCompleted({DateTime? date}) {
