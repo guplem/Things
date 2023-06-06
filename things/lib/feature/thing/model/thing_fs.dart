@@ -70,7 +70,9 @@ class ThingFS with _$ThingFS {
         // TODO: This should be deleted after a while, meant only for the transition from single completion to array of completion dates
         if (json["completionDate"] != null) {
           DateTime oldDate = DateTime.parse(json["completionDate"] as String);
-          if (!ret.completionDates.contains(oldDate)) ret.completionDates.add(oldDate);
+          if (!ret.completionDates.contains(oldDate)) {
+            ret = ret.copyWith(completionDates: [...ret.completionDates, oldDate]);
+          }
         }
         // delete until here
 
