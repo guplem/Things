@@ -1,6 +1,7 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:fuzzywuzzy/model/extracted_result.dart";
 import "package:rxdart/rxdart.dart";
+import "package:things/constants.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
@@ -38,6 +39,9 @@ class ThingFS with _$ThingFS {
     DateTime? lastRejection,
     Duration? durationMin,
     Duration? durationMax,
+    @Default(1) int repetitionsPerUnit, // How many times should be done
+    @Default(TimePeriod.total) TimePeriod repetitionsUnit, // The time period in which it should be done [repetitionsPerUnit] times
+    Duration? waitDuration, // Time after it is completed before it can be recommended again
   }) = _ThingFS;
 
   //#region Definition
@@ -49,15 +53,68 @@ class ThingFS with _$ThingFS {
 
   static CollectionReference<ThingFS> _collection({required String groupId}) {
     return FirebaseFirestore.instance.collection("groups").doc(groupId).collection("things").withConverter<ThingFS>(
-          fromFirestore: (snapshot, _) => ThingFS.fromJson({...snapshot.data()!, "id": snapshot.id, "groupId": groupId}),
-          // Because they are not stored as a property in the database, it is the document "name" and collection "name"
-          toFirestore: (dataObj, _) {
-            Map<String, dynamic> json = dataObj.toJson();
-            json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
-            json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
-            return json;
-          },
-        );
+      fromFirestore: (snapshot, _) {
+        var json = snapshot.data()!;
+        if (json["repetitionsUnit"] != null) json["repetitionsUnit"] = _timePeriodFromValue(json["repetitionsUnit"] as int);
+        return ThingFS.fromJson({
+          ...json,
+          "id": snapshot.id,
+          "groupId": groupId,
+        });
+      },
+      // Because they are not stored as a property in the database, it is the document "name" and collection "name"
+      toFirestore: (dataObj, _) {
+        Map<String, dynamic> json = dataObj.toJson();
+        json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
+        json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
+        json["repetitionsUnit"] = _valueOfTimePeriod(json["repetitionsUnit"] as TimePeriod);
+        return json;
+      },
+    );
+  }
+
+  static int _valueOfTimePeriod(TimePeriod timePeriod) {
+    switch (timePeriod) {
+      case TimePeriod.total:
+        return -1;
+      // case TimePeriod.minute:
+      //   return 0;
+      case TimePeriod.hour:
+        return 1;
+      case TimePeriod.day:
+        return 2;
+      case TimePeriod.week:
+        return 3;
+      case TimePeriod.month:
+        return 4;
+      case TimePeriod.year:
+        return 5;
+      default:
+        Debug.logError("Unexpected timePeriod: $timePeriod");
+        return -1;
+    }
+  }
+
+  static TimePeriod _timePeriodFromValue(int value) {
+    switch (value) {
+      case -1:
+        return TimePeriod.total;
+      // case 0:
+      //   return TimePeriod.minute;
+      case 1:
+        return TimePeriod.hour;
+      case 2:
+        return TimePeriod.day;
+      case 3:
+        return TimePeriod.week;
+      case 4:
+        return TimePeriod.month;
+      case 5:
+        return TimePeriod.year;
+      default:
+        Debug.logError("Unexpected value: $value");
+        return TimePeriod.total;
+    }
   }
 
   static DocumentReference<ThingFS> _thingDocReference({required ThingRef thingReference}) => _collection(groupId: thingReference.groupId).doc(thingReference.thingId);
