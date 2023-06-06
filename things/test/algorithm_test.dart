@@ -247,7 +247,7 @@ void main() {
       result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: march);
       expect(result.isEmpty, false);
 
-      // Wait Month full month
+      // Wait Month (full month)
       DateTime may = DateTime(2000, 05, 15, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime june = DateTime(2000, 06, 15, 1, 0, 0); // Year, Month, day, hour, min, sec
       thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 1, waitUnit: TimePeriod.month, completionDates: [may.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
@@ -256,6 +256,17 @@ void main() {
       expect(result.isEmpty, true);
 
       result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: june);
+      expect(result.isEmpty, false);
+
+      // Wait Month (8 year, long time)
+      DateTime dec1 = DateTime(2000, 12, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
+      DateTime dec2 = DateTime(2008, 12, 01, 1, 0, 0); // Year, Month, day, hour, min, sec
+      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 12*8, waitUnit: TimePeriod.month, completionDates: [dec1.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+
+      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: dec2.subtract(const Duration(days: 01)));
+      expect(result.isEmpty, true);
+
+      result = PrioritizationAlgorithm.getSorted(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: dec2);
       expect(result.isEmpty, false);
     });
 
