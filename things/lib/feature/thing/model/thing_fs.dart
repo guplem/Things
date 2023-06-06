@@ -43,8 +43,8 @@ class ThingFS with _$ThingFS {
     Duration? durationMax,
     @Default(1) int repetitions, // How many times should be done (repetitions per given unit)
     @Default(TimePeriod.total) TimePeriod repetitionsUnit, // The time period in which it should be done [repetitions] times
-    @Default(1) int wait, // How much time(s), after it is completed, must pass before it can be recommended again
-    @Default(TimePeriod.day) TimePeriod waitUnit, // The time period which should be waited [wait] times to recommend again
+    @Default(0) int wait, // How much time(s), after it is completed, must pass before it can be recommended again
+    @Default(TimePeriod.minute) TimePeriod waitUnit, // The time period which should be waited [wait] times to recommend again
   }) = _ThingFS;
 
   //#region Definition and helper methods
@@ -140,40 +140,72 @@ class ThingFS with _$ThingFS {
   /// Returns true if Thing is NOT completed, false if all the "work" related to this Thing until the given date has been done
   bool needsWork({DateTime? date}) {
     // Method core concept: Search for reasons for which the thing should be suggested to do, then return true.
-
-    if (repetitionsUnit == TimePeriod.total) {
-      return completionDates.length < repetitions;
-    }
+    if (completionDates.isEmpty) return true;
 
     date ??= DateTime.now();
     List<DateTime> completionsInTimeFrame = [];
+    DateTime nextDate = _getNextDate(lastDate: completionDates.last, wait: wait, waitUnit: waitUnit);
 
-    if (repetitionsUnit == TimePeriod.day) {
+    if (repetitionsUnit == TimePeriod.total) {
+      completionsInTimeFrame = completionDates;
+      if (completionsInTimeFrame.length >= repetitions) return false;
+      return nextDate.isBefore(date);
+    } else if (repetitionsUnit == TimePeriod.day) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date)).toList();
-      return completionsInTimeFrame.length < repetitions;
-    }
-
-    if (repetitionsUnit == TimePeriod.week) {
+      if (completionsInTimeFrame.length >= repetitions) return false;
+      // DateTime nextDate = completionDates.last.add(Duration(hours: Duration.hoursPerDay * wait));
+      return nextDate.isBefore(date);
+    } else if (repetitionsUnit == TimePeriod.week) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameWeek(date)).toList();
-      return completionsInTimeFrame.length < repetitions;
-    }
-
-    if (repetitionsUnit == TimePeriod.month) {
+      if (completionsInTimeFrame.length >= repetitions) return false;
+      // DateTime nextDate = completionDates.last.add(Duration(days: 7 * wait));
+      return nextDate.isBefore(date);
+    } else if (repetitionsUnit == TimePeriod.month) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameMonth(date)).toList();
-      return completionsInTimeFrame.length < repetitions;
-    }
-
-    if (repetitionsUnit == TimePeriod.year) {
+      if (completionsInTimeFrame.length >= repetitions) return false;
+      // DateTime nextDate = completionDates.last.add(Duration(days: 28 * wait));
+      while (nextDate.day < date.day) {
+        nextDate = nextDate.add(const Duration(days: 1));
+      }
+      return nextDate.isBefore(date);
+    } else if (repetitionsUnit == TimePeriod.year) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameYear(date)).toList();
-      return completionsInTimeFrame.length < repetitions;
+      if (completionsInTimeFrame.length >= repetitions) return false;
+      // DateTime nextDate = completionDates.last.add(Duration(days: 365 * wait));
+      return nextDate.isBefore(date);
     }
 
-    // If nothing exempts it from being suggested, return true just in case
+    // Idk, just in case
     return true;
   }
 
   bool isCompleted({DateTime? date}) {
     return !needsWork(date: date);
+  }
+
+  DateTime _getNextDate({required DateTime lastDate, required int wait, required TimePeriod waitUnit}) {
+    int hours = wait * (waitUnit == TimePeriod.hour ? 1 : 0);
+    int minutes = wait * (waitUnit == TimePeriod.minute ? 1 : 0);
+    int days = 0;
+    if (waitUnit == TimePeriod.day) {
+      days += wait;
+    } else if (waitUnit == TimePeriod.week) {
+      days += 7 * wait;
+    } else if (waitUnit == TimePeriod.month) {
+      int minimumMonthLength = 27;
+      while (wait * (31 - minimumMonthLength) >= minimumMonthLength) {
+        // This is done to avoid an issue, for example, while having to wait 10 months and wanting to have the recommendation on the same month day as the last completion
+        minimumMonthLength++;
+      }
+      days += minimumMonthLength * wait;
+
+      while (lastDate.add(Duration(days: days)).day < lastDate.day) {
+        days++;
+      }
+    } else if (waitUnit == TimePeriod.year) {
+      days += 365 * wait;
+    }
+    return lastDate.add(Duration(hours: hours, minutes: minutes, days: days));
   }
 
   String get nameFormatted {

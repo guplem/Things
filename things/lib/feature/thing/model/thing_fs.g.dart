@@ -36,9 +36,9 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
       repetitionsUnit:
           $enumDecodeNullable(_$TimePeriodEnumMap, json['repetitionsUnit']) ??
               TimePeriod.total,
-      wait: json['wait'] as int? ?? 1,
+      wait: json['wait'] as int? ?? 0,
       waitUnit: $enumDecodeNullable(_$TimePeriodEnumMap, json['waitUnit']) ??
-          TimePeriod.day,
+          TimePeriod.minute,
     );
 
 Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
