@@ -35,11 +35,11 @@ mixin _$ThingFS {
   Duration? get durationMin => throw _privateConstructorUsedError;
   Duration? get durationMax => throw _privateConstructorUsedError;
   int get repetitions =>
-      throw _privateConstructorUsedError; // How many times should be done
+      throw _privateConstructorUsedError; // How many times should be done (repetitions per given unit)
   TimePeriod get repetitionsUnit =>
-      throw _privateConstructorUsedError; // The time period in which it should be done [repetitionsPerUnit] times
+      throw _privateConstructorUsedError; // The time period in which it should be done [repetitions] times
   int get wait =>
-      throw _privateConstructorUsedError; // Number of [repetitionsUnit] after it is completed before it can be recommended again
+      throw _privateConstructorUsedError; // How much time(s), after it is completed, must pass before it can be recommended again
   TimePeriod get waitUnit => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -310,8 +310,8 @@ class _$_ThingFS extends _ThingFS {
       this.durationMax,
       this.repetitions = 1,
       this.repetitionsUnit = TimePeriod.total,
-      this.wait = 1,
-      this.waitUnit = TimePeriod.day})
+      this.wait = 0,
+      this.waitUnit = TimePeriod.minute})
       : _completionDates = completionDates,
         super._();
 
@@ -357,15 +357,15 @@ class _$_ThingFS extends _ThingFS {
   @override
   @JsonKey()
   final int repetitions;
-// How many times should be done
+// How many times should be done (repetitions per given unit)
   @override
   @JsonKey()
   final TimePeriod repetitionsUnit;
-// The time period in which it should be done [repetitionsPerUnit] times
+// The time period in which it should be done [repetitions] times
   @override
   @JsonKey()
   final int wait;
-// Number of [repetitionsUnit] after it is completed before it can be recommended again
+// How much time(s), after it is completed, must pass before it can be recommended again
   @override
   @JsonKey()
   final TimePeriod waitUnit;
@@ -493,11 +493,11 @@ abstract class _ThingFS extends ThingFS {
   Duration? get durationMax;
   @override
   int get repetitions;
-  @override // How many times should be done
+  @override // How many times should be done (repetitions per given unit)
   TimePeriod get repetitionsUnit;
-  @override // The time period in which it should be done [repetitionsPerUnit] times
+  @override // The time period in which it should be done [repetitions] times
   int get wait;
-  @override // Number of [repetitionsUnit] after it is completed before it can be recommended again
+  @override // How much time(s), after it is completed, must pass before it can be recommended again
   TimePeriod get waitUnit;
   @override
   @JsonKey(ignore: true)
