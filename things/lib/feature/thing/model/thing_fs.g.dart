@@ -12,9 +12,10 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
       groupId: json['groupId'] as String,
       name: json['name'] as String?,
       description: json['description'] as String?,
-      completionDate: json['completionDate'] == null
-          ? null
-          : DateTime.parse(json['completionDate'] as String),
+      completionDates: (json['completionDates'] as List<dynamic>?)
+              ?.map((e) => DateTime.parse(e as String))
+              .toList() ??
+          const [],
       deletionDate: json['deletionDate'] == null
           ? null
           : DateTime.parse(json['deletionDate'] as String),
@@ -47,7 +48,8 @@ Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
       'groupId': instance.groupId,
       'name': instance.name,
       'description': instance.description,
-      'completionDate': instance.completionDate?.toIso8601String(),
+      'completionDates':
+          instance.completionDates.map((e) => e.toIso8601String()).toList(),
       'deletionDate': instance.deletionDate?.toIso8601String(),
       'startDate': instance.startDate?.toIso8601String(),
       'priority': instance.priority,

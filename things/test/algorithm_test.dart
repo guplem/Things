@@ -65,9 +65,9 @@ void main() {
     });
 
     test("Exclude completed Things", () {
-      ThingFS completed1 = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDate: DateTime.now());
+      ThingFS completed1 = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: [DateTime.now()]);
       ThingFS notCompleted = ThingFS(id: uuid.v1(), groupId: uuid.v1());
-      ThingFS completed2 = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDate: DateTime.now());
+      ThingFS completed2 = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: [DateTime.now()]);
 
       Set<ThingFS> things = {completed1, notCompleted, completed2};
       List<ThingFS> result = PrioritizationAlgorithm.getSorted(allThings: things, allDependencies: {}, user: const UserFS());
@@ -129,7 +129,7 @@ void main() {
       ThingFS withDeletedDependency = ThingFS(id: uuid.v1(), groupId: uuid.v1());
       ThingFS withMissingDependency = ThingFS(id: uuid.v1(), groupId: uuid.v1());
 
-      ThingFS dummy({DateTime? completedDate, DateTime? deletionDate}) => ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDate: completedDate, deletionDate: deletionDate);
+      ThingFS dummy({DateTime? completedDate, DateTime? deletionDate}) => ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: completedDate != null ? [completedDate] : [], deletionDate: deletionDate);
       ThingFS d1 = dummy();
       ThingFS d2 = dummy();
       ThingFS d3 = dummy();

@@ -32,7 +32,8 @@ class ThingFS with _$ThingFS {
     required String groupId, // Not stored in database, only for use in the front-end
     String? name,
     String? description,
-    DateTime? completionDate,
+    // DateTime? completionDate,
+    @Default([]) List<DateTime> completionDates,
     DateTime? deletionDate,
     DateTime? startDate,
     @Default(0.5) double priority,
@@ -56,21 +57,31 @@ class ThingFS with _$ThingFS {
     return FirebaseFirestore.instance.collection("groups").doc(groupId).collection("things").withConverter<ThingFS>(
       fromFirestore: (snapshot, _) {
         var json = snapshot.data()!;
-        if (json["repetitionsUnit"] != null) json["repetitionsUnit"] = _timePeriodFromValue(json["repetitionsUnit"]).toString().split(".").last;
-        if (json["waitUnit"] != null) json["waitUnit"] = _timePeriodFromValue(json["waitUnit"]).toString().split(".").last;
-        return ThingFS.fromJson({
+        if (json["repetitionsUnit"] != null) json["repetitionsUnit"] = _timePeriodFromValue(json["repetitionsUnit"]).toString().split(".").lastOrNull();
+        if (json["waitUnit"] != null) json["waitUnit"] = _timePeriodFromValue(json["waitUnit"]).toString().split(".").lastOrNull();
+
+        ThingFS ret = ThingFS.fromJson({
           ...json,
           "id": snapshot.id,
           "groupId": groupId,
         });
+
+        // TODO: This should be deleted after a while, meant only for the transition from single completion to array of completion dates
+        if (json["completionDate"] != null) {
+          DateTime oldDate = DateTime.parse(json["completionDate"] as String);
+          if (!ret.completionDates.contains(oldDate)) ret.completionDates.add(oldDate);
+        }
+        // delete until here
+
+        return ret;
       },
       // Because they are not stored as a property in the database, it is the document "name" and collection "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toJson();
         json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
         json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
-        json["repetitionsUnit"] = _valueOfTimePeriod(TimePeriod.values.asNameMap()[json["repetitionsUnit"].toString().split(".").last]);
-        json["waitUnit"] = _valueOfTimePeriod(TimePeriod.values.asNameMap()[json["waitUnit"].toString().split(".").last]);
+        json["repetitionsUnit"] = _valueOfTimePeriod(TimePeriod.values.asNameMap()[json["repetitionsUnit"].toString().split(".").lastOrNull()]);
+        json["waitUnit"] = _valueOfTimePeriod(TimePeriod.values.asNameMap()[json["waitUnit"].toString().split(".").lastOrNull()]);
         return json;
       },
     );
@@ -124,6 +135,24 @@ class ThingFS with _$ThingFS {
   static DocumentReference<ThingFS> _thingDocReference({required ThingRef thingReference}) => _collection(groupId: thingReference.groupId).doc(thingReference.thingId);
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
+
+  /// Returns true if Thing is NOT completed, false if all the "work" related to this Thing until the given date has been done
+  bool needsWork({DateTime? date}) {
+    // Method core concept: Search for reasons for which the thing should be suggested to do, then return true. False if no reason has been found
+
+    if (repetitionsUnit == TimePeriod.total) {
+      return completionDates.length < repetitionsPerUnit;
+    }
+
+    date ??= DateTime.now();
+    
+
+    return false;
+  }
+
+  bool isCompleted({DateTime? date}) {
+    return !needsWork(date: date);
+  }
 
   String get nameFormatted {
     String? retName = name?.trimAndSetNullIfEmpty().capitalizeFirstLetter();
@@ -206,19 +235,19 @@ class ThingFS with _$ThingFS {
   }
 
   /// Switched the competition state of the task, unless the [forceCompletedStateTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
-  static void completed({required ThingFS thing, bool? forceCompletedStateTo}) {
-    bool isThingCompleted = forceCompletedStateTo ?? thing.completionDate == null;
-    if (isThingCompleted && LoggedUserProvider.instance.user.activeThing == thing.id) {
+  static void completed({required ThingFS thing}) {
+    if (LoggedUserProvider.instance.user.activeThing == thing.id) {
       UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
-    DateTime? resultCompletionDate = isThingCompleted ? DateTime.now() : null;
-    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDate: resultCompletionDate).toJson();
+    List<DateTime> completionDates = [...thing.completionDates];
+    completionDates.add(DateTime.now());
+    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toJson();
     _thingDocReference(thingReference: thing.asRef())
         .update({
-          "completionDate": thingJson["completionDate"],
+          "completionDates": thingJson["completionDates"],
         })
-        .then((_) => Debug.logSuccessUpload("Updated thing to be completed with date '$resultCompletionDate'"))
-        .catchError((error) => Debug.logError("Failed to update thing to be completed with date '$resultCompletionDate': $error"));
+        .then((_) => Debug.logSuccessUpload("Updated thing to be completed with dates '$completionDates'"))
+        .catchError((error) => Debug.logError("Failed to update thing to be completed with dates '$completionDates': $error"));
   }
 
   static void reject({required ThingRef thingReference}) {

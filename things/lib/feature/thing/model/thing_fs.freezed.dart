@@ -25,8 +25,9 @@ mixin _$ThingFS {
   String get groupId =>
       throw _privateConstructorUsedError; // Not stored in database, only for use in the front-end
   String? get name => throw _privateConstructorUsedError;
-  String? get description => throw _privateConstructorUsedError;
-  DateTime? get completionDate => throw _privateConstructorUsedError;
+  String? get description =>
+      throw _privateConstructorUsedError; // DateTime? completionDate,
+  List<DateTime> get completionDates => throw _privateConstructorUsedError;
   DateTime? get deletionDate => throw _privateConstructorUsedError;
   DateTime? get startDate => throw _privateConstructorUsedError;
   double get priority => throw _privateConstructorUsedError;
@@ -57,7 +58,7 @@ abstract class $ThingFSCopyWith<$Res> {
       String groupId,
       String? name,
       String? description,
-      DateTime? completionDate,
+      List<DateTime> completionDates,
       DateTime? deletionDate,
       DateTime? startDate,
       double priority,
@@ -88,7 +89,7 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? groupId = null,
     Object? name = freezed,
     Object? description = freezed,
-    Object? completionDate = freezed,
+    Object? completionDates = null,
     Object? deletionDate = freezed,
     Object? startDate = freezed,
     Object? priority = null,
@@ -121,10 +122,10 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
           ? _value.description
           : description // ignore: cast_nullable_to_non_nullable
               as String?,
-      completionDate: freezed == completionDate
-          ? _value.completionDate
-          : completionDate // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
+      completionDates: null == completionDates
+          ? _value.completionDates
+          : completionDates // ignore: cast_nullable_to_non_nullable
+              as List<DateTime>,
       deletionDate: freezed == deletionDate
           ? _value.deletionDate
           : deletionDate // ignore: cast_nullable_to_non_nullable
@@ -182,7 +183,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       String groupId,
       String? name,
       String? description,
-      DateTime? completionDate,
+      List<DateTime> completionDates,
       DateTime? deletionDate,
       DateTime? startDate,
       double priority,
@@ -210,7 +211,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? groupId = null,
     Object? name = freezed,
     Object? description = freezed,
-    Object? completionDate = freezed,
+    Object? completionDates = null,
     Object? deletionDate = freezed,
     Object? startDate = freezed,
     Object? priority = null,
@@ -243,10 +244,10 @@ class __$$_ThingFSCopyWithImpl<$Res>
           ? _value.description
           : description // ignore: cast_nullable_to_non_nullable
               as String?,
-      completionDate: freezed == completionDate
-          ? _value.completionDate
-          : completionDate // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
+      completionDates: null == completionDates
+          ? _value._completionDates
+          : completionDates // ignore: cast_nullable_to_non_nullable
+              as List<DateTime>,
       deletionDate: freezed == deletionDate
           ? _value.deletionDate
           : deletionDate // ignore: cast_nullable_to_non_nullable
@@ -300,7 +301,7 @@ class _$_ThingFS extends _ThingFS {
       required this.groupId,
       this.name,
       this.description,
-      this.completionDate,
+      final List<DateTime> completionDates = const [],
       this.deletionDate,
       this.startDate,
       this.priority = 0.5,
@@ -311,7 +312,8 @@ class _$_ThingFS extends _ThingFS {
       this.repetitionsUnit = TimePeriod.total,
       this.waitPerUnit = 1,
       this.waitUnit = TimePeriod.day})
-      : super._();
+      : _completionDates = completionDates,
+        super._();
 
   factory _$_ThingFS.fromJson(Map<String, dynamic> json) =>
       _$$_ThingFSFromJson(json);
@@ -328,8 +330,17 @@ class _$_ThingFS extends _ThingFS {
   final String? name;
   @override
   final String? description;
+// DateTime? completionDate,
+  final List<DateTime> _completionDates;
+// DateTime? completionDate,
   @override
-  final DateTime? completionDate;
+  @JsonKey()
+  List<DateTime> get completionDates {
+    if (_completionDates is EqualUnmodifiableListView) return _completionDates;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_completionDates);
+  }
+
   @override
   final DateTime? deletionDate;
   @override
@@ -361,7 +372,7 @@ class _$_ThingFS extends _ThingFS {
 
   @override
   String toString() {
-    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDate: $completionDate, deletionDate: $deletionDate, startDate: $startDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitionsPerUnit: $repetitionsPerUnit, repetitionsUnit: $repetitionsUnit, waitPerUnit: $waitPerUnit, waitUnit: $waitUnit)';
+    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitionsPerUnit: $repetitionsPerUnit, repetitionsUnit: $repetitionsUnit, waitPerUnit: $waitPerUnit, waitUnit: $waitUnit)';
   }
 
   @override
@@ -376,8 +387,8 @@ class _$_ThingFS extends _ThingFS {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.description, description) ||
                 other.description == description) &&
-            (identical(other.completionDate, completionDate) ||
-                other.completionDate == completionDate) &&
+            const DeepCollectionEquality()
+                .equals(other._completionDates, _completionDates) &&
             (identical(other.deletionDate, deletionDate) ||
                 other.deletionDate == deletionDate) &&
             (identical(other.startDate, startDate) ||
@@ -409,7 +420,7 @@ class _$_ThingFS extends _ThingFS {
       groupId,
       name,
       description,
-      completionDate,
+      const DeepCollectionEquality().hash(_completionDates),
       deletionDate,
       startDate,
       priority,
@@ -442,7 +453,7 @@ abstract class _ThingFS extends ThingFS {
       required final String groupId,
       final String? name,
       final String? description,
-      final DateTime? completionDate,
+      final List<DateTime> completionDates,
       final DateTime? deletionDate,
       final DateTime? startDate,
       final double priority,
@@ -467,8 +478,8 @@ abstract class _ThingFS extends ThingFS {
   String? get name;
   @override
   String? get description;
-  @override
-  DateTime? get completionDate;
+  @override // DateTime? completionDate,
+  List<DateTime> get completionDates;
   @override
   DateTime? get deletionDate;
   @override

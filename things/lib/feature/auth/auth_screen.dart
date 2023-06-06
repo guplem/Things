@@ -159,7 +159,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 });
               } else {
                 // Just in case, but shouldn't be necessary
-                context.router.replace(HubRoute());
+                context.router.replace(const HubRoute());
               }
             }
             // This message should not be visible (for long). Route should have be accessed immediately using the widget.onResult in the AuthGuard.

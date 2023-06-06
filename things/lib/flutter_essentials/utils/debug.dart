@@ -1,4 +1,5 @@
 import "package:flutter/foundation.dart";
+import "package:things/flutter_essentials/utils/extensions/iterable.dart";
 
 // COLORS IN CONSOLE: https://stackoverflow.com/a/65622986
 
@@ -114,7 +115,7 @@ class Debug {
       String callLoc = "";
       if (!showFullStackTrace) {
         final splitted = list[i].split(" ");
-        callLoc = "${splitted.last} [${splitted.first.split("/").last} ${splitted[1]}]\n";
+        callLoc = "${splitted.lastOrNull()} [${splitted.first.split("/").lastOrNull()} ${splitted[1]}]\n";
       } else {
         callLoc = "${list[i]}\n";
       }

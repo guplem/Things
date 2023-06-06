@@ -142,7 +142,7 @@ class LoggedUserProvider extends ChangeNotifier {
 
   Set<ThingFS> get thingsNotDeleted => things.where((element) => element.deletionDate == null).toSet();
 
-  Set<ThingFS> get thingsToDo => thingsNotDeleted.where((element) => element.completionDate == null).toSet();
+  Set<ThingFS> get thingsToDo => thingsNotDeleted.where((element) => element.needsWork()).toSet();
 
   void _setupThingsStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription
