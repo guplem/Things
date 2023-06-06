@@ -1,4 +1,5 @@
 import "package:things/constants.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
 
 class FrequencyData {
   final int repetitionsPerUnit;
@@ -13,11 +14,11 @@ class FrequencyData {
     this.waitUnit = TimePeriod.day,
   });
 
-  factory FrequencyData.fromThing(thing) {
+  factory FrequencyData.fromThing(ThingFS thing) {
     return FrequencyData(
-      repetitionsPerUnit: thing.repetitionsPerUnit,
+      repetitionsPerUnit: thing.repetitions,
       repetitionsUnit: thing.repetitionsUnit,
-      waitPerUnit: thing.waitPerUnit,
+      waitPerUnit: thing.wait,
       waitUnit: thing.waitUnit,
     );
   }
