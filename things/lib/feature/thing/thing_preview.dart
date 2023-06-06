@@ -38,13 +38,15 @@ class ThingPreview extends StatelessWidget {
           // The subtitle is causing overflow. The solutions is probably going to be creating a fully custom "list tile" to accommodate all the needs of the Thing card
           // subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
           ////isThreeLine: true, // Won't work without "subtitle"
-          leading: Tooltip(
-            message: thing.completionDate == null ? localizedText(context).markAsCompleted : '${localizedText(context).completedOn} "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
-            child: IconButton(
-                padding: EdgeInsets.zero,
-                icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank_rounded) : const Icon(Icons.check_box_rounded),
-                onPressed: () => ThingFS.completed(thing: thing)),
-          ),
+
+          // Removed after Switch to array of completion dates
+          // leading: Tooltip(
+          //   message: thing.completionDate == null ? localizedText(context).markAsCompleted : '${localizedText(context).completedOn} "${thing.completionDate!.toLocal().toString().split(".")[0]}"',
+          //   child: IconButton(
+          //       padding: EdgeInsets.zero,
+          //       icon: thing.completionDate == null ? const Icon(Icons.check_box_outline_blank_rounded) : const Icon(Icons.check_box_rounded),
+          //       onPressed: () => ThingFS.completedNow(thing: thing)),
+          // ),
           trailing: getTrailingIcon(context),
         ),
       ),
@@ -54,7 +56,7 @@ class ThingPreview extends StatelessWidget {
   Widget getTrailingIcon(BuildContext context) {
     var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toSet() : {}, thingId: thing.id);
 
-    return thing.completionDate == null
+    return thing.needsWork()
         ? IconButton(
             tooltip: requiredDependencies.isEmpty
                 ? (getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id ? localizedText(context).remove : localizedText(context).setAsActiveThing)

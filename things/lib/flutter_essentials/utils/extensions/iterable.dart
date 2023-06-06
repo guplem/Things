@@ -15,8 +15,15 @@ extension IterableExtensions<E> on Iterable<E> {
     return null;
   }
 
+  E? lastOrNull() {
+    if (isNotEmpty) {
+      return elementAt(length - 1);
+    }
+
+    return null;
+  }
+
   E? randomElement() {
     return elementAt(Random().nextInt(length));
   }
-
 }
