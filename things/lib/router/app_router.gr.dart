@@ -78,11 +78,9 @@ abstract class $AppRouter extends _i15.RootStackRouter {
       );
     },
     HubRoute.name: (routeData) {
-      final args =
-          routeData.argsAs<HubRouteArgs>(orElse: () => const HubRouteArgs());
       return _i15.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i6.HubScreen(key: args.key),
+        child: const _i6.HubScreen(),
       );
     },
     RejectionRoute.name: (routeData) {
@@ -307,31 +305,16 @@ class GroupRouteArgs {
 
 /// generated route for
 /// [_i6.HubScreen]
-class HubRoute extends _i15.PageRouteInfo<HubRouteArgs> {
-  HubRoute({
-    _i16.Key? key,
-    List<_i15.PageRouteInfo>? children,
-  }) : super(
+class HubRoute extends _i15.PageRouteInfo<void> {
+  const HubRoute({List<_i15.PageRouteInfo>? children})
+      : super(
           HubRoute.name,
-          args: HubRouteArgs(key: key),
           initialChildren: children,
         );
 
   static const String name = 'HubRoute';
 
-  static const _i15.PageInfo<HubRouteArgs> page =
-      _i15.PageInfo<HubRouteArgs>(name);
-}
-
-class HubRouteArgs {
-  const HubRouteArgs({this.key});
-
-  final _i16.Key? key;
-
-  @override
-  String toString() {
-    return 'HubRouteArgs{key: $key}';
-  }
+  static const _i15.PageInfo<void> page = _i15.PageInfo<void>(name);
 }
 
 /// generated route for
