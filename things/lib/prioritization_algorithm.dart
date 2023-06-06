@@ -19,15 +19,12 @@ class PrioritizationAlgorithm {
       return (thing.isCompleted(date: date)) ||
           (_hasRequirement(date: date!, thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies, thing: thing)) ||
           (thing.deletionDate != null) ||
-          (!_isThereEnoughTime(
-            remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user),
-            thing: thing,
-          )) ||
-          _hasBeenRejectedRecently(
-            user: user,
-            thing: thing,
-          ) ||
-          thing.startDate != null && thing.startDate!.isAfter((user.sessionStart?.isAfter(date) ?? false) ? user.sessionStart! : date);
+          (!_isThereEnoughTime(remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user), thing: thing)) ||
+          _hasBeenRejectedRecently(user: user, thing: thing) ||
+          thing.startDate != null && thing.startDate!.isAfter((user.sessionStart?.isAfter(date) ?? false) ? user.sessionStart! : date) ||
+          thing.endDate != null && thing.endDate!.isBefore((user.sessionStart?.isAfter(date) ?? false) ? user.sessionStart! : date) ||
+          // Next line is there just for code aesthetics
+          false;
     });
 
     filteredThings.sort((a, b) {
