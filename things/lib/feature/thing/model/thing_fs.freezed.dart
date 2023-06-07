@@ -29,7 +29,10 @@ mixin _$ThingFS {
   List<DateTime> get completionDates => throw _privateConstructorUsedError;
   DateTime? get deletionDate => throw _privateConstructorUsedError;
   DateTime? get startDate => throw _privateConstructorUsedError;
-  DateTime? get endDate => throw _privateConstructorUsedError;
+  DateTime? get endDate =>
+      throw _privateConstructorUsedError; // ignore: invalid_annotation_target
+  @JsonKey(
+      fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
   WeeklySchedule? get weeklySchedule => throw _privateConstructorUsedError;
   double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
@@ -63,7 +66,8 @@ abstract class $ThingFSCopyWith<$Res> {
       DateTime? deletionDate,
       DateTime? startDate,
       DateTime? endDate,
-      WeeklySchedule? weeklySchedule,
+      @JsonKey(fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+          WeeklySchedule? weeklySchedule,
       double priority,
       DateTime? lastRejection,
       Duration? durationMin,
@@ -200,7 +204,8 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       DateTime? deletionDate,
       DateTime? startDate,
       DateTime? endDate,
-      WeeklySchedule? weeklySchedule,
+      @JsonKey(fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+          WeeklySchedule? weeklySchedule,
       double priority,
       DateTime? lastRejection,
       Duration? durationMin,
@@ -330,7 +335,8 @@ class _$_ThingFS extends _ThingFS {
       this.deletionDate,
       this.startDate,
       this.endDate,
-      this.weeklySchedule,
+      @JsonKey(fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+          this.weeklySchedule,
       this.priority = 0.5,
       this.lastRejection,
       this.durationMin,
@@ -372,7 +378,10 @@ class _$_ThingFS extends _ThingFS {
   final DateTime? startDate;
   @override
   final DateTime? endDate;
+// ignore: invalid_annotation_target
   @override
+  @JsonKey(
+      fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
   final WeeklySchedule? weeklySchedule;
   @override
   @JsonKey()
@@ -490,7 +499,8 @@ abstract class _ThingFS extends ThingFS {
       final DateTime? deletionDate,
       final DateTime? startDate,
       final DateTime? endDate,
-      final WeeklySchedule? weeklySchedule,
+      @JsonKey(fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+          final WeeklySchedule? weeklySchedule,
       final double priority,
       final DateTime? lastRejection,
       final Duration? durationMin,
@@ -521,7 +531,9 @@ abstract class _ThingFS extends ThingFS {
   DateTime? get startDate;
   @override
   DateTime? get endDate;
-  @override
+  @override // ignore: invalid_annotation_target
+  @JsonKey(
+      fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
   WeeklySchedule? get weeklySchedule;
   @override
   double get priority;

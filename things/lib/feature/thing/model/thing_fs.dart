@@ -37,6 +37,8 @@ class ThingFS with _$ThingFS {
     DateTime? deletionDate,
     DateTime? startDate,
     DateTime? endDate,
+    // ignore: invalid_annotation_target
+    @JsonKey(fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
     WeeklySchedule? weeklySchedule,
     @Default(0.5) double priority,
     DateTime? lastRejection,
