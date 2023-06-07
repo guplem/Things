@@ -17,6 +17,56 @@ class WeekdaysSelection {
     this.sunday = false,
   });
 
+  factory WeekdaysSelection.only(int i) => WeekdaysSelection(
+        monday: i == 1,
+        tuesday: i == 2,
+        wednesday: i == 3,
+        thursday: i == 4,
+        friday: i == 5,
+        saturday: i == 6,
+        sunday: i == 7,
+      );
+
+  factory WeekdaysSelection.allDays() => const WeekdaysSelection(
+        monday: true,
+        tuesday: true,
+        wednesday: true,
+        thursday: true,
+        friday: true,
+        saturday: true,
+        sunday: true,
+      );
+
+  factory WeekdaysSelection.noDays() => const WeekdaysSelection(
+        monday: false,
+        tuesday: false,
+        wednesday: false,
+        thursday: false,
+        friday: false,
+        saturday: false,
+        sunday: false,
+      );
+
+  factory WeekdaysSelection.weekdays() => const WeekdaysSelection(
+        monday: true,
+        tuesday: true,
+        wednesday: true,
+        thursday: true,
+        friday: true,
+        saturday: false,
+        sunday: false,
+      );
+
+  factory WeekdaysSelection.weekends() => const WeekdaysSelection(
+        monday: false,
+        tuesday: false,
+        wednesday: false,
+        thursday: false,
+        friday: false,
+        saturday: true,
+        sunday: true,
+      );
+
   factory WeekdaysSelection.fromJson(Map<String, dynamic> json) => WeekdaysSelection(
         monday: json["1"],
         tuesday: json["2"],
