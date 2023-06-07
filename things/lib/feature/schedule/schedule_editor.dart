@@ -25,7 +25,7 @@ class ScheduleEditor extends DataWidget {
 
 class _DateEditorState extends State<ScheduleEditor> {
   late DateTime? start, end;
-  late WeeklySchedule weeklySchedule;
+  late WeeklySchedule? weeklySchedule;
 
   @override
   void initState() {
@@ -139,17 +139,17 @@ class _DateEditorState extends State<ScheduleEditor> {
 
           const Divider(),
           // WEEKLY SCHEDULE
-          if (weeklySchedule.isNotEmpty ?? false)
+          if (weeklySchedule?.isNotEmpty ?? false)
             ...List.generate(weeklySchedule!.length, (index) {
               MapEntry<String, WeekSchedule> entry = weeklySchedule!.elementAt(index)!;
               return WeekScheduleEditor(
-                  initialValue: entry,
-                  onUpdate: (MapEntry<String, WeekSchedule>? updatedSchedule) {
+                  initialValue: entry.value,
+                  onUpdate: (WeekSchedule? updatedSchedule) {
                     setState(() {
                       if (updatedSchedule == null) {
                         weeklySchedule!.remove(entry.key);
                       } else {
-                        weeklySchedule!.update(updatedSchedule.key, updatedSchedule.value);
+                        weeklySchedule!.update(entry.key, updatedSchedule);
                       }
                       widget.onUpdate(getUpdatedSchedule());
                     });
@@ -157,12 +157,14 @@ class _DateEditorState extends State<ScheduleEditor> {
             }),
           IconButton(
             icon: const Icon(Icons.add_circle_rounded),
-            onPressed: weeklySchedule == null ? null : () {
-              setState(() {
-                weeklySchedule!.add(WeekSchedule.allDays(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59))));
-                widget.onUpdate(getUpdatedSchedule());
-              });
-            },
+            onPressed: weeklySchedule == null
+                ? null
+                : () {
+                    setState(() {
+                      weeklySchedule!.add(WeekSchedule.allDays(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59))));
+                      widget.onUpdate(getUpdatedSchedule());
+                    });
+                  },
           )
         ],
       ),
@@ -170,7 +172,7 @@ class _DateEditorState extends State<ScheduleEditor> {
   }
 
   ScheduleData getUpdatedSchedule() {
-    return ScheduleData(start: start, end: end, weeklySchedule: weeklySchedule);
+    return ScheduleData(start: start, end: end, weeklySchedule: weeklySchedule ?? WeeklySchedule());
   }
 
 // List<Widget> getWeekSchedule(BuildContext context) {
