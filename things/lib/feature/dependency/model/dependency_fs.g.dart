@@ -8,14 +8,14 @@ part of 'dependency_fs.dart';
 
 _$_DependencyFS _$$_DependencyFSFromJson(Map<String, dynamic> json) =>
     _$_DependencyFS(
-      dependent: DependencyFS._thingReferenceFromJson(json['dependent']),
-      required: DependencyFS._thingReferenceFromJson(json['required']),
+      dependent: ThingRef.fromJsonItem(json['dependent']),
+      required: ThingRef.fromJsonItem(json['required']),
       id: json['id'] as String?,
     );
 
 Map<String, dynamic> _$$_DependencyFSToJson(_$_DependencyFS instance) =>
     <String, dynamic>{
-      'dependent': DependencyFS._thingReferenceToJson(instance.dependent),
-      'required': DependencyFS._thingReferenceToJson(instance.required),
+      'dependent': ThingRef.itemToJson(instance.dependent),
+      'required': ThingRef.itemToJson(instance.required),
       'id': instance.id,
     };
