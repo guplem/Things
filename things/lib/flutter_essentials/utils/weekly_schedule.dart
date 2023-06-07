@@ -34,7 +34,10 @@ class WeeklySchedule {
   }
 
   void add(DayTimeFrame timeFrame, WeekdaysSelection weekdaysSelection) {
-    _schedule.addAll({timeFrame: weekdaysSelection});
+    var newEntry = {timeFrame: weekdaysSelection};
+    if (!_schedule.containsKey(timeFrame)) {
+      _schedule.addAll(newEntry);
+    }
   }
 
   void remove(DayTimeFrame timeFrame) {
