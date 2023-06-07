@@ -31,3 +31,6 @@ export "package:things/flutter_essentials/widgets/buttons/icon_button_filled_ton
 export "package:things/flutter_essentials/widgets/buttons/switch_button.dart";
 export "package:things/flutter_essentials/widgets/floating_button_visibility.dart";
 export "package:things/flutter_essentials/widgets/save_before_exit_warning.dart";
+export "package:things/flutter_essentials/utils/time_frame.dart";
+export "package:things/flutter_essentials/utils/weekdays_selection.dart";
+export "package:things/flutter_essentials/utils/weekly_schedule.dart";

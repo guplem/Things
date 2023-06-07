@@ -30,7 +30,11 @@ mixin _$ThingFS {
   List<DateTime> get completionDates => throw _privateConstructorUsedError;
   DateTime? get deletionDate => throw _privateConstructorUsedError;
   DateTime? get startDate => throw _privateConstructorUsedError;
-  DateTime? get endDate => throw _privateConstructorUsedError;
+  DateTime? get endDate =>
+      throw _privateConstructorUsedError; // ignore: invalid_annotation_target
+  @JsonKey(
+      fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+  WeeklySchedule get weeklySchedule => throw _privateConstructorUsedError;
   double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
   Duration? get durationMin => throw _privateConstructorUsedError;
@@ -63,6 +67,8 @@ abstract class $ThingFSCopyWith<$Res> {
       DateTime? deletionDate,
       DateTime? startDate,
       DateTime? endDate,
+      @JsonKey(fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+          WeeklySchedule weeklySchedule,
       double priority,
       DateTime? lastRejection,
       Duration? durationMin,
@@ -95,6 +101,7 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? deletionDate = freezed,
     Object? startDate = freezed,
     Object? endDate = freezed,
+    Object? weeklySchedule = null,
     Object? priority = null,
     Object? lastRejection = freezed,
     Object? durationMin = freezed,
@@ -141,6 +148,10 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
           ? _value.endDate
           : endDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      weeklySchedule: null == weeklySchedule
+          ? _value.weeklySchedule
+          : weeklySchedule // ignore: cast_nullable_to_non_nullable
+              as WeeklySchedule,
       priority: null == priority
           ? _value.priority
           : priority // ignore: cast_nullable_to_non_nullable
@@ -194,6 +205,8 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       DateTime? deletionDate,
       DateTime? startDate,
       DateTime? endDate,
+      @JsonKey(fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+          WeeklySchedule weeklySchedule,
       double priority,
       DateTime? lastRejection,
       Duration? durationMin,
@@ -223,6 +236,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? deletionDate = freezed,
     Object? startDate = freezed,
     Object? endDate = freezed,
+    Object? weeklySchedule = null,
     Object? priority = null,
     Object? lastRejection = freezed,
     Object? durationMin = freezed,
@@ -269,6 +283,10 @@ class __$$_ThingFSCopyWithImpl<$Res>
           ? _value.endDate
           : endDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      weeklySchedule: null == weeklySchedule
+          ? _value.weeklySchedule
+          : weeklySchedule // ignore: cast_nullable_to_non_nullable
+              as WeeklySchedule,
       priority: null == priority
           ? _value.priority
           : priority // ignore: cast_nullable_to_non_nullable
@@ -318,6 +336,8 @@ class _$_ThingFS extends _ThingFS {
       this.deletionDate,
       this.startDate,
       this.endDate,
+      @JsonKey(fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+          this.weeklySchedule = const WeeklySchedule(),
       this.priority = 0.5,
       this.lastRejection,
       this.durationMin,
@@ -361,6 +381,11 @@ class _$_ThingFS extends _ThingFS {
   final DateTime? startDate;
   @override
   final DateTime? endDate;
+// ignore: invalid_annotation_target
+  @override
+  @JsonKey(
+      fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+  final WeeklySchedule weeklySchedule;
   @override
   @JsonKey()
   final double priority;
@@ -388,7 +413,7 @@ class _$_ThingFS extends _ThingFS {
 
   @override
   String toString() {
-    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, endDate: $endDate, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitions: $repetitions, repetitionsUnit: $repetitionsUnit, wait: $wait, waitUnit: $waitUnit)';
+    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, endDate: $endDate, weeklySchedule: $weeklySchedule, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitions: $repetitions, repetitionsUnit: $repetitionsUnit, wait: $wait, waitUnit: $waitUnit)';
   }
 
   @override
@@ -410,6 +435,8 @@ class _$_ThingFS extends _ThingFS {
             (identical(other.startDate, startDate) ||
                 other.startDate == startDate) &&
             (identical(other.endDate, endDate) || other.endDate == endDate) &&
+            (identical(other.weeklySchedule, weeklySchedule) ||
+                other.weeklySchedule == weeklySchedule) &&
             (identical(other.priority, priority) ||
                 other.priority == priority) &&
             (identical(other.lastRejection, lastRejection) ||
@@ -440,6 +467,7 @@ class _$_ThingFS extends _ThingFS {
       deletionDate,
       startDate,
       endDate,
+      weeklySchedule,
       priority,
       lastRejection,
       durationMin,
@@ -474,6 +502,8 @@ abstract class _ThingFS extends ThingFS {
       final DateTime? deletionDate,
       final DateTime? startDate,
       final DateTime? endDate,
+      @JsonKey(fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+          final WeeklySchedule weeklySchedule,
       final double priority,
       final DateTime? lastRejection,
       final Duration? durationMin,
@@ -504,6 +534,10 @@ abstract class _ThingFS extends ThingFS {
   DateTime? get startDate;
   @override
   DateTime? get endDate;
+  @override // ignore: invalid_annotation_target
+  @JsonKey(
+      fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson)
+  WeeklySchedule get weeklySchedule;
   @override
   double get priority;
   @override
