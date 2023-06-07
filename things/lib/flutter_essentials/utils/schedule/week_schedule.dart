@@ -1,7 +1,7 @@
 import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 
-part 'week_schedule.g.dart';
+part "week_schedule.g.dart";
 
 @JsonSerializable()
 class WeekSchedule {

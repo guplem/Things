@@ -2,7 +2,7 @@ import "package:freezed_annotation/freezed_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:uuid/uuid.dart";
 
-part 'weekly_schedule.g.dart';
+part "weekly_schedule.g.dart";
 
 @JsonSerializable()
 class WeeklySchedule {
