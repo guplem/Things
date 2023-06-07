@@ -9,6 +9,7 @@ export "package:things/flutter_essentials/utils/extensions/color.dart";
 export "package:things/flutter_essentials/utils/extensions/context.dart";
 export "package:things/flutter_essentials/utils/extensions/firestore/document_reference.dart";
 export "package:things/flutter_essentials/utils/extensions/datetime.dart";
+export "package:things/flutter_essentials/utils/extensions/time_of_day.dart";
 export "package:things/flutter_essentials/utils/extensions/duration.dart";
 export "package:things/flutter_essentials/utils/extensions/future.dart";
 export "package:things/flutter_essentials/utils/extensions/iterable.dart";
@@ -31,6 +32,6 @@ export "package:things/flutter_essentials/widgets/buttons/icon_button_filled_ton
 export "package:things/flutter_essentials/widgets/buttons/switch_button.dart";
 export "package:things/flutter_essentials/widgets/floating_button_visibility.dart";
 export "package:things/flutter_essentials/widgets/save_before_exit_warning.dart";
-export "package:things/flutter_essentials/utils/time_frame.dart";
+export "package:things/flutter_essentials/utils/day_time_frame.dart";
 export "package:things/flutter_essentials/utils/weekdays_selection.dart";
 export "package:things/flutter_essentials/utils/weekly_schedule.dart";

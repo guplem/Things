@@ -33,13 +33,11 @@ class ThingFS with _$ThingFS {
     required String groupId, // Not stored in database, only for use in the front-end
     String? name,
     String? description,
-    // DateTime? completionDate,
     @Default([]) List<DateTime> completionDates,
     DateTime? deletionDate,
     DateTime? startDate,
     DateTime? endDate,
-    // ignore: invalid_annotation_target
-    @Default(WeeklySchedule()) @JsonKey(fromJson: WeeklySchedule.fromJsonItem, toJson: WeeklySchedule.itemToJson) WeeklySchedule weeklySchedule,
+    @Default(WeeklySchedule()) WeeklySchedule weeklySchedule,
     @Default(0.5) double priority,
     DateTime? lastRejection,
     Duration? durationMin,
@@ -168,7 +166,7 @@ class ThingFS with _$ThingFS {
     return !needsWork(date: date);
   }
 
-  bool isFinished({DateTime? date}){
+  bool isFinished({DateTime? date}) {
     date ??= DateTime.now();
     if (repetitionsUnit != TimePeriod.total) {
       return endDate?.isBefore(date) ?? false;

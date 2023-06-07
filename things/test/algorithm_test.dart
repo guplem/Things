@@ -1,3 +1,4 @@
+import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:things/constants.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -453,18 +454,19 @@ void main() {
     });
 
     test("Exclude Things depending on scheduled weekly and hours", () {
-      int weekdayToday = now.weekday;
-      int weekdayTomorrow = now.add(const Duration(days: 1)).weekday;
-      int weekdayYesterday = now.subtract(const Duration(days: 1)).weekday;
+      DateTime midDay = now.copyWith(hour: 12); // Ensure no switching of day happens while testing
+      int weekdayToday = midDay.weekday;
+      int weekdayTomorrow = midDay.add(const Duration(days: 1)).weekday;
+      int weekdayYesterday = midDay.subtract(const Duration(days: 1)).weekday;
       ThingFS thingWithout = ThingFS(id: uuid.v1(), groupId: uuid.v1());
       ThingFS thingOutSchedule = ThingFS(
           id: uuid.v1(),
           groupId: uuid.v1(),
           weeklySchedule: WeeklySchedule(
             {
-              TimeFrame(start: now.subtract(const Duration(hours: 10)), end: now.subtract(const Duration(hours: 5))): WeekdaysSelection.only(weekdayToday),
-              TimeFrame(start: now.subtract(const Duration(hours: 2)), end: now.add(const Duration(hours: 2))): WeekdaysSelection.only(weekdayTomorrow),
-              TimeFrame(start: now.subtract(const Duration(hours: 2)), end: now.add(const Duration(hours: 2))): WeekdaysSelection.only(weekdayYesterday),
+              DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 1)))): WeekdaysSelection.only(weekdayToday),
+              DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))): WeekdaysSelection.only(weekdayTomorrow),
+              DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))): WeekdaysSelection.only(weekdayYesterday),
             },
           ));
       ThingFS thingInSchedule = ThingFS(
@@ -472,14 +474,14 @@ void main() {
           groupId: uuid.v1(),
           weeklySchedule: WeeklySchedule(
             {
-              TimeFrame(start: now.subtract(const Duration(hours: 2)), end: now.add(const Duration(hours: 2))): WeekdaysSelection.only(weekdayTomorrow),
-              TimeFrame(start: now.subtract(const Duration(hours: 2)), end: now.add(const Duration(hours: 2))): WeekdaysSelection.only(weekdayToday),
+              DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))): WeekdaysSelection.only(weekdayTomorrow),
+              DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))): WeekdaysSelection.only(weekdayToday),
             },
           ));
 
       Set<ThingFS> things = {thingWithout, thingOutSchedule, thingInSchedule};
 
-      List<ThingFS> result = PrioritizationAlgorithm.filter(allThings: things, allDependencies: {}, user: const UserFS(), date: now);
+      List<ThingFS> result = PrioritizationAlgorithm.filter(allThings: things, allDependencies: {}, user: const UserFS(), date: midDay);
 
       expect(result.contains(thingWithout), true);
       expect(result.contains(thingOutSchedule), false);

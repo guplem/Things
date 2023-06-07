@@ -1,3 +1,8 @@
+import "package:json_annotation/json_annotation.dart";
+
+part "weekdays_selection.g.dart";
+
+@JsonSerializable()
 class WeekdaysSelection {
   final bool monday;
   final bool tuesday;
@@ -67,25 +72,9 @@ class WeekdaysSelection {
         sunday: true,
       );
 
-  factory WeekdaysSelection.fromJson(Map<String, dynamic> json) => WeekdaysSelection(
-        monday: json["1"],
-        tuesday: json["2"],
-        wednesday: json["3"],
-        thursday: json["4"],
-        friday: json["5"],
-        saturday: json["6"],
-        sunday: json["7"],
-      );
+  factory WeekdaysSelection.fromJson(Map<String, dynamic> json) => _$WeekdaysSelectionFromJson(json);
 
-  Map<String, dynamic> toJson() => {
-        "1": monday,
-        "2": tuesday,
-        "3": wednesday,
-        "4": thursday,
-        "5": friday,
-        "6": saturday,
-        "7": sunday,
-      };
+  Map<String, dynamic> toJson() => _$WeekdaysSelectionToJson(this);
 
   bool isDayIncluded(int day) {
     switch (day) {

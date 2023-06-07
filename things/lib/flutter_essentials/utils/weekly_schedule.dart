@@ -1,25 +1,17 @@
+import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 
+part "weekly_schedule.g.dart";
+
+@JsonSerializable()
 class WeeklySchedule {
-  final Map<TimeFrame, WeekdaysSelection> _schedule;
+  final Map<DayTimeFrame, WeekdaysSelection> _schedule;
 
   const WeeklySchedule([this._schedule = const {}]);
 
-  factory WeeklySchedule.fromJson(Map<String, dynamic> json) {
-    return WeeklySchedule(
-      json["schedule"] != null ? Map.from(json["schedule"]).map((k, v) => MapEntry<TimeFrame, WeekdaysSelection>(TimeFrame.fromJson(k), WeekdaysSelection.fromJson(v))) : {},
-    );
-  }
+  factory WeeklySchedule.fromJson(Map<String, dynamic> json) => _$WeeklyScheduleFromJson(json);
 
-  Map<String, dynamic> toJson() {
-    return {
-      "schedule": Map.from(_schedule).map((k, v) => MapEntry<String, dynamic>(k.toJson(), v.toJson())),
-    };
-  }
-
-  static WeeklySchedule fromJsonItem(dynamic item) => WeeklySchedule.fromJson(item);
-
-  static Map<String, dynamic> itemToJson(WeeklySchedule item) => item.toJson();
+  Map<String, dynamic> toJson() => _$WeeklyScheduleToJson(this);
 
   bool isDateIncluded(DateTime date) {
     if (isEmpty) return true;
@@ -37,19 +29,19 @@ class WeeklySchedule {
 
   WeeklySchedule copy() {
     return WeeklySchedule(
-      Map.from(_schedule).map((k, v) => MapEntry<TimeFrame, WeekdaysSelection>(k, v)),
+      Map.from(_schedule).map((k, v) => MapEntry<DayTimeFrame, WeekdaysSelection>(k, v)),
     );
   }
 
-  void add(TimeFrame timeFrame, WeekdaysSelection weekdaysSelection) {
+  void add(DayTimeFrame timeFrame, WeekdaysSelection weekdaysSelection) {
     _schedule.addAll({timeFrame: weekdaysSelection});
   }
 
-  void remove(TimeFrame timeFrame) {
+  void remove(DayTimeFrame timeFrame) {
     _schedule.remove(timeFrame);
   }
 
-  void update(TimeFrame timeFrame, WeekdaysSelection weekdaysSelection) {
+  void update(DayTimeFrame timeFrame, WeekdaysSelection weekdaysSelection) {
     _schedule.update(timeFrame, (value) => weekdaysSelection);
   }
 
@@ -57,7 +49,7 @@ class WeeklySchedule {
 
   bool get isNotEmpty => _schedule.isNotEmpty;
 
-  WeeklySchedule copyWith(Map<TimeFrame, WeekdaysSelection> schedule) {
+  WeeklySchedule copyWith(Map<DayTimeFrame, WeekdaysSelection> schedule) {
     return WeeklySchedule(schedule);
   }
 
