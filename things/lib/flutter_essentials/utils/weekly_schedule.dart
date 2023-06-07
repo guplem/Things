@@ -22,6 +22,7 @@ class WeeklySchedule {
   static Map<String, dynamic> itemToJson(WeeklySchedule item) => item.toJson();
 
   bool isDateIncluded(DateTime date) {
+    if (isEmpty) return true;
     for (final entry in _schedule.entries) {
       if (entry.value.isDateIncluded(date) && entry.key.isInRange(date)) {
         return true;
