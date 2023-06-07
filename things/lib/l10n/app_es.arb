@@ -189,5 +189,6 @@
   "frequency": "Frecuencia",
   "frequencyDescription": "¿Con qué frecuencia deseas que se recomiende esta Cosa?",
   "scheduleThing": "Horario",
-  "scheduleThingDescription": "Configura el horario en el que quieres hacer esta Cosa"
+  "scheduleThingDescription": "Configura el horario en el que quieres hacer esta Cosa",
+  "addWeeklySchedule": "Añadir horario semanal"
 }

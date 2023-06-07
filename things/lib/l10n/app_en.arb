@@ -189,5 +189,6 @@
   "frequency": "Frequency",
   "frequencyDescription": "How often do you want this Thing to be recommended?",
   "scheduleThing": "Schedule",
-  "scheduleThingDescription": "Set up the time configuration to do this Thing"
+  "scheduleThingDescription": "Set up the time configuration to do this Thing",
+  "addWeeklySchedule": "Add weekly schedule"
 }
