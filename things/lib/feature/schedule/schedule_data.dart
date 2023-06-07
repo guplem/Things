@@ -3,6 +3,7 @@ import "package:things/feature/thing/model/thing_fs.dart";
 class ScheduleData {
   final DateTime? start;
   final DateTime? end;
+   
 
   const ScheduleData({
     this.start,
@@ -36,3 +37,5 @@ class ScheduleData {
   @override
   int get hashCode => start.hashCode ^ end.hashCode;
 }
+
+

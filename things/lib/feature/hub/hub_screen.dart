@@ -15,7 +15,6 @@ import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/session_duration.dart";
 import "package:things/feature/user/user_icon.dart";
-import "package:things/flutter_essentials/utils/internet_connectivity_provider.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/prioritization_algorithm.dart";
