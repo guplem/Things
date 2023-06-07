@@ -9,9 +9,19 @@ class WeeklySchedule {
 
   WeeklySchedule([this._schedule]);
 
-  factory WeeklySchedule.fromJson(Map<String, dynamic> json) => _$WeeklyScheduleFromJson(json);
+  factory WeeklySchedule.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return WeeklySchedule();
+    return _$WeeklyScheduleFromJson(json);
+  }
 
   Map<String, dynamic> toJson() => _$WeeklyScheduleToJson(this);
+
+  static WeeklySchedule fromJsonItem(dynamic item) => WeeklySchedule.fromJson(item);
+
+  static Map<String, dynamic> itemToJson(WeeklySchedule? item) {
+    item ??= WeeklySchedule();
+    return item.toJson();
+  }
 
   bool isDateIncluded(DateTime date) {
     if (isNullOrEmpty) return true;
