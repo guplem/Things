@@ -7,7 +7,13 @@ part of 'weekly_schedule.dart';
 // **************************************************************************
 
 WeeklySchedule _$WeeklyScheduleFromJson(Map<String, dynamic> json) =>
-    WeeklySchedule();
+    WeeklySchedule(
+      (json['map'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, WeekSchedule.fromJson(e as Map<String, dynamic>)),
+      ),
+    );
 
 Map<String, dynamic> _$WeeklyScheduleToJson(WeeklySchedule instance) =>
-    <String, dynamic>{};
+    <String, dynamic>{
+      'map': instance.map,
+    };

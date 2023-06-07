@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 
-part "day_time_frame.g.dart";
+part 'day_time_frame.g.dart';
 
 @JsonSerializable()
 class DayTimeFrame {
@@ -10,6 +10,8 @@ class DayTimeFrame {
   final TimeOfDay start;
   @JsonKey(fromJson: TimeOfDayExtensions.jsonToItem, toJson: TimeOfDayExtensions.itemToJson)
   final TimeOfDay end;
+
+  final String d = "DAYTIME";
 
   const DayTimeFrame({required this.start, required this.end});
 
@@ -47,11 +49,6 @@ class DayTimeFrame {
       start: start ?? this.start,
       end: end ?? this.end,
     );
-  }
-
-  @override
-  String toString() {
-    return "TimeFrame{start: $start, end: $end}";
   }
 
   @override

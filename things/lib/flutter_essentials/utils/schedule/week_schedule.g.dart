@@ -1,13 +1,13 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'weekdays_selection.dart';
+part of 'week_schedule.dart';
 
 // **************************************************************************
 // JsonSerializableGenerator
 // **************************************************************************
 
-WeekdaysSelection _$WeekdaysSelectionFromJson(Map<String, dynamic> json) =>
-    WeekdaysSelection(
+WeekSchedule _$WeekScheduleFromJson(Map<String, dynamic> json) => WeekSchedule(
+      DayTimeFrame.fromJson(json['timeFrame'] as Map<String, dynamic>),
       monday: json['monday'] as bool? ?? false,
       tuesday: json['tuesday'] as bool? ?? false,
       wednesday: json['wednesday'] as bool? ?? false,
@@ -17,8 +17,9 @@ WeekdaysSelection _$WeekdaysSelectionFromJson(Map<String, dynamic> json) =>
       sunday: json['sunday'] as bool? ?? false,
     );
 
-Map<String, dynamic> _$WeekdaysSelectionToJson(WeekdaysSelection instance) =>
+Map<String, dynamic> _$WeekScheduleToJson(WeekSchedule instance) =>
     <String, dynamic>{
+      'timeFrame': instance.timeFrame,
       'monday': instance.monday,
       'tuesday': instance.tuesday,
       'wednesday': instance.wednesday,
