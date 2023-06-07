@@ -8,8 +8,8 @@ import "package:weekday_selector/weekday_selector.dart";
 class WeekScheduleEditor extends DataWidget {
   const WeekScheduleEditor({
     Key? key,
-    required MapEntry<String, WeekSchedule>? initialValue,
-    required Function(MapEntry<String, WeekSchedule>? weekSchedule) onUpdate,
+    required WeekSchedule? initialValue,
+    required Function(WeekSchedule? weekSchedule) onUpdate,
     this.allowRemove = true,
   }) : super(
           key: key,
@@ -28,7 +28,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
 
   @override
   void initState() {
-    weekdaysSelection = widget.initialValue?.value;
+    weekdaysSelection = widget.initialValue;
     super.initState();
   }
 
@@ -62,7 +62,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                     ? null
                     : (int tapped) => setState(() {
                           weekdaysSelection?.switchDay(tapped);
-                          widget.onUpdate(MapEntry<String, WeekSchedule>(widget.initialValue.key, weekdaysSelection!));
+                          widget.onUpdate(weekdaysSelection!);
                         }),
               ),
             ),

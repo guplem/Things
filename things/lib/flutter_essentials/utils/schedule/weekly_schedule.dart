@@ -45,9 +45,9 @@ class WeeklySchedule {
     }
   }
 
-  void remove(String id) {
+  void remove(String key) {
     if (map == null) return;
-    map!.remove(id);
+    map!.remove(key);
   }
 
   void update(String id, WeekSchedule weekdaysSelection) {
