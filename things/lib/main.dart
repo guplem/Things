@@ -5,7 +5,6 @@ import "package:flutter/material.dart";
 import "package:firebase_core/firebase_core.dart";
 import "package:provider/provider.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/flutter_essentials/utils/internet_connectivity_provider.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart";

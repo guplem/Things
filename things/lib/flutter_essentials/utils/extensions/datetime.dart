@@ -1,4 +1,4 @@
-extension DurationExtensions on DateTime {
+extension DateTimeExtensions on DateTime {
   bool isSameDay([DateTime? other]) {
     other ??= DateTime.now();
     return other.year == year && other.month == month && other.day == day;

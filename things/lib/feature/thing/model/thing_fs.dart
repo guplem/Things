@@ -9,7 +9,6 @@ import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/flutter_essentials/utils/extensions/datetime.dart";
 import "package:uuid/uuid.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 

@@ -1,5 +1,5 @@
 import "package:flutter/foundation.dart";
-import "package:things/flutter_essentials/utils/extensions/iterable.dart";
+import "package:things/flutter_essentials/library.dart";
 
 // COLORS IN CONSOLE: https://stackoverflow.com/a/65622986
 
