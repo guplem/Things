@@ -137,25 +137,28 @@ class _DateEditorState extends State<ScheduleEditor> {
                   icon: const Icon(Icons.remove_circle_rounded)),
           ]),
 
-          const Divider(),
+          const Gap.vertical(),
           // WEEKLY SCHEDULE
           if (weeklySchedule?.isNotEmpty ?? false)
             ...List.generate(weeklySchedule!.length, (index) {
               MapEntry<String, WeekSchedule> entry = weeklySchedule!.elementAt(index)!;
-              return WeekScheduleEditor(
-                  initialValue: entry.value,
-                  onUpdate: (WeekSchedule? updatedSchedule) {
-                    setState(() {
-                      if (updatedSchedule == null) {
-                        weeklySchedule!.remove(entry.key);
-                      } else {
-                        weeklySchedule!.update(entry.key, updatedSchedule);
-                      }
-                      widget.onUpdate(getUpdatedSchedule());
-                    });
-                  });
+              return OutlinedCard(
+                child: WeekScheduleEditor(
+                    initialValue: entry.value,
+                    onUpdate: (WeekSchedule? updatedSchedule) {
+                      setState(() {
+                        if (updatedSchedule == null) {
+                          weeklySchedule!.remove(entry.key);
+                        } else {
+                          weeklySchedule!.update(entry.key, updatedSchedule);
+                        }
+                        widget.onUpdate(getUpdatedSchedule());
+                      });
+                    }),
+              );
             }),
-          IconButton(
+          TextButton.icon(
+            label: Text(localizedText(context).addWeeklySchedule),
             icon: const Icon(Icons.add_circle_rounded),
             onPressed: weeklySchedule == null
                 ? null
