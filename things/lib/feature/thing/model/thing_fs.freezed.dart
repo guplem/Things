@@ -30,7 +30,7 @@ mixin _$ThingFS {
   DateTime? get deletionDate => throw _privateConstructorUsedError;
   DateTime? get startDate => throw _privateConstructorUsedError;
   DateTime? get endDate => throw _privateConstructorUsedError;
-  WeeklySchedule get weeklySchedule => throw _privateConstructorUsedError;
+  WeeklySchedule? get weeklySchedule => throw _privateConstructorUsedError;
   double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
   Duration? get durationMin => throw _privateConstructorUsedError;
@@ -63,7 +63,7 @@ abstract class $ThingFSCopyWith<$Res> {
       DateTime? deletionDate,
       DateTime? startDate,
       DateTime? endDate,
-      WeeklySchedule weeklySchedule,
+      WeeklySchedule? weeklySchedule,
       double priority,
       DateTime? lastRejection,
       Duration? durationMin,
@@ -96,7 +96,7 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? deletionDate = freezed,
     Object? startDate = freezed,
     Object? endDate = freezed,
-    Object? weeklySchedule = null,
+    Object? weeklySchedule = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
     Object? durationMin = freezed,
@@ -143,10 +143,10 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
           ? _value.endDate
           : endDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      weeklySchedule: null == weeklySchedule
+      weeklySchedule: freezed == weeklySchedule
           ? _value.weeklySchedule
           : weeklySchedule // ignore: cast_nullable_to_non_nullable
-              as WeeklySchedule,
+              as WeeklySchedule?,
       priority: null == priority
           ? _value.priority
           : priority // ignore: cast_nullable_to_non_nullable
@@ -200,7 +200,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       DateTime? deletionDate,
       DateTime? startDate,
       DateTime? endDate,
-      WeeklySchedule weeklySchedule,
+      WeeklySchedule? weeklySchedule,
       double priority,
       DateTime? lastRejection,
       Duration? durationMin,
@@ -230,7 +230,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? deletionDate = freezed,
     Object? startDate = freezed,
     Object? endDate = freezed,
-    Object? weeklySchedule = null,
+    Object? weeklySchedule = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
     Object? durationMin = freezed,
@@ -277,10 +277,10 @@ class __$$_ThingFSCopyWithImpl<$Res>
           ? _value.endDate
           : endDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      weeklySchedule: null == weeklySchedule
+      weeklySchedule: freezed == weeklySchedule
           ? _value.weeklySchedule
           : weeklySchedule // ignore: cast_nullable_to_non_nullable
-              as WeeklySchedule,
+              as WeeklySchedule?,
       priority: null == priority
           ? _value.priority
           : priority // ignore: cast_nullable_to_non_nullable
@@ -330,7 +330,7 @@ class _$_ThingFS extends _ThingFS {
       this.deletionDate,
       this.startDate,
       this.endDate,
-      this.weeklySchedule = const WeeklySchedule(),
+      this.weeklySchedule,
       this.priority = 0.5,
       this.lastRejection,
       this.durationMin,
@@ -373,8 +373,7 @@ class _$_ThingFS extends _ThingFS {
   @override
   final DateTime? endDate;
   @override
-  @JsonKey()
-  final WeeklySchedule weeklySchedule;
+  final WeeklySchedule? weeklySchedule;
   @override
   @JsonKey()
   final double priority;
@@ -491,7 +490,7 @@ abstract class _ThingFS extends ThingFS {
       final DateTime? deletionDate,
       final DateTime? startDate,
       final DateTime? endDate,
-      final WeeklySchedule weeklySchedule,
+      final WeeklySchedule? weeklySchedule,
       final double priority,
       final DateTime? lastRejection,
       final Duration? durationMin,
@@ -523,7 +522,7 @@ abstract class _ThingFS extends ThingFS {
   @override
   DateTime? get endDate;
   @override
-  WeeklySchedule get weeklySchedule;
+  WeeklySchedule? get weeklySchedule;
   @override
   double get priority;
   @override
