@@ -1,9 +1,11 @@
 import "package:json_annotation/json_annotation.dart";
+import "package:things/flutter_essentials/library.dart";
 
-part "weekdays_selection.g.dart";
+part 'week_schedule.g.dart';
 
 @JsonSerializable()
-class WeekdaysSelection {
+class WeekSchedule {
+  DayTimeFrame timeFrame;
   bool monday;
   bool tuesday;
   bool wednesday;
@@ -12,7 +14,8 @@ class WeekdaysSelection {
   bool saturday;
   bool sunday;
 
-  WeekdaysSelection({
+  WeekSchedule(
+    this.timeFrame, {
     this.monday = false,
     this.tuesday = false,
     this.wednesday = false,
@@ -22,7 +25,8 @@ class WeekdaysSelection {
     this.sunday = false,
   });
 
-  factory WeekdaysSelection.only(int i) => WeekdaysSelection(
+  factory WeekSchedule.only(DayTimeFrame timeFrame, int i) => WeekSchedule(
+        timeFrame,
         monday: i == 1,
         tuesday: i == 2,
         wednesday: i == 3,
@@ -32,7 +36,8 @@ class WeekdaysSelection {
         sunday: i == 7,
       );
 
-  factory WeekdaysSelection.allDays() => WeekdaysSelection(
+  factory WeekSchedule.allDays(DayTimeFrame timeFrame) => WeekSchedule(
+        timeFrame,
         monday: true,
         tuesday: true,
         wednesday: true,
@@ -42,7 +47,8 @@ class WeekdaysSelection {
         sunday: true,
       );
 
-  factory WeekdaysSelection.noDays() => WeekdaysSelection(
+  factory WeekSchedule.noDays(DayTimeFrame timeFrame) => WeekSchedule(
+        timeFrame,
         monday: false,
         tuesday: false,
         wednesday: false,
@@ -52,7 +58,8 @@ class WeekdaysSelection {
         sunday: false,
       );
 
-  factory WeekdaysSelection.weekdays() => WeekdaysSelection(
+  factory WeekSchedule.weekdays(DayTimeFrame timeFrame) => WeekSchedule(
+        timeFrame,
         monday: true,
         tuesday: true,
         wednesday: true,
@@ -62,7 +69,8 @@ class WeekdaysSelection {
         sunday: false,
       );
 
-  factory WeekdaysSelection.weekends() => WeekdaysSelection(
+  factory WeekSchedule.weekends(DayTimeFrame timeFrame) => WeekSchedule(
+        timeFrame,
         monday: false,
         tuesday: false,
         wednesday: false,
@@ -72,9 +80,9 @@ class WeekdaysSelection {
         sunday: true,
       );
 
-  factory WeekdaysSelection.fromJson(Map<String, dynamic> json) => _$WeekdaysSelectionFromJson(json);
+  factory WeekSchedule.fromJson(Map<String, dynamic> json) => _$WeekScheduleFromJson(json);
 
-  Map<String, dynamic> toJson() => _$WeekdaysSelectionToJson(this);
+  Map<String, dynamic> toJson() => _$WeekScheduleToJson(this);
 
   bool isDayIncluded(int day) {
     switch (day) {
@@ -109,7 +117,8 @@ class WeekdaysSelection {
     return !isDateIncluded(date);
   }
 
-  WeekdaysSelection copyWith({
+  WeekSchedule copyWith({
+    DayTimeFrame? timeFrame,
     bool? monday,
     bool? tuesday,
     bool? wednesday,
@@ -118,7 +127,8 @@ class WeekdaysSelection {
     bool? saturday,
     bool? sunday,
   }) {
-    return WeekdaysSelection(
+    return WeekSchedule(
+      timeFrame ?? this.timeFrame,
       monday: monday ?? this.monday,
       tuesday: tuesday ?? this.tuesday,
       wednesday: wednesday ?? this.wednesday,
@@ -133,7 +143,7 @@ class WeekdaysSelection {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is WeekdaysSelection &&
+    return other is WeekSchedule &&
         other.monday == monday &&
         other.tuesday == tuesday &&
         other.wednesday == wednesday &&
@@ -146,11 +156,6 @@ class WeekdaysSelection {
   @override
   int get hashCode {
     return monday.hashCode ^ tuesday.hashCode ^ wednesday.hashCode ^ thursday.hashCode ^ friday.hashCode ^ saturday.hashCode ^ sunday.hashCode;
-  }
-
-  @override
-  String toString() {
-    return "WeekdaysSelection(monday: $monday, tuesday: $tuesday, wednesday: $wednesday, thursday: $thursday, friday: $friday, saturday: $saturday, sunday: $sunday)";
   }
 
   void switchDay(int tapped) {

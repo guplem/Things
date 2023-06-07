@@ -464,9 +464,9 @@ void main() {
           groupId: uuid.v1(),
           weeklySchedule: WeeklySchedule(
             {
-              DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 1)))): WeekdaysSelection.only(weekdayToday),
-              DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))): WeekdaysSelection.only(weekdayTomorrow),
-              DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))): WeekdaysSelection.only(weekdayYesterday),
+              uuid.v1(): WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 1)))), weekdayToday),
+              uuid.v1(): WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))), weekdayTomorrow),
+              uuid.v1(): WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))), weekdayYesterday),
             },
           ));
       ThingFS thingInSchedule = ThingFS(
@@ -474,8 +474,8 @@ void main() {
           groupId: uuid.v1(),
           weeklySchedule: WeeklySchedule(
             {
-              DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))): WeekdaysSelection.only(weekdayTomorrow),
-              DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))): WeekdaysSelection.only(weekdayToday),
+              uuid.v1(): WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))), weekdayTomorrow),
+              uuid.v1(): WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(midDay.subtract(const Duration(hours: 2))), end: TimeOfDay.fromDateTime(midDay.add(const Duration(hours: 2)))), weekdayToday),
             },
           ));
 

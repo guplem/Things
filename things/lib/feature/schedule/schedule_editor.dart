@@ -141,10 +141,10 @@ class _DateEditorState extends State<ScheduleEditor> {
           // WEEKLY SCHEDULE
           if (weeklySchedule.isNotEmpty ?? false)
             ...List.generate(weeklySchedule!.length, (index) {
-              MapEntry<DayTimeFrame, WeekdaysSelection> entry = weeklySchedule!.elementAt(index)!;
+              MapEntry<String, WeekSchedule> entry = weeklySchedule!.elementAt(index)!;
               return WeekScheduleEditor(
                   initialValue: entry,
-                  onUpdate: (MapEntry<DayTimeFrame, WeekdaysSelection>? updatedSchedule) {
+                  onUpdate: (MapEntry<String, WeekSchedule>? updatedSchedule) {
                     setState(() {
                       if (updatedSchedule == null) {
                         weeklySchedule!.remove(entry.key);
@@ -159,7 +159,7 @@ class _DateEditorState extends State<ScheduleEditor> {
             icon: const Icon(Icons.add_circle_rounded),
             onPressed: weeklySchedule == null ? null : () {
               setState(() {
-                weeklySchedule!.add(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59)), WeekdaysSelection.allDays());
+                weeklySchedule!.add(WeekSchedule.allDays(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59))));
                 widget.onUpdate(getUpdatedSchedule());
               });
             },

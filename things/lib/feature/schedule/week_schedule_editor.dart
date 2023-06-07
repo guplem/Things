@@ -8,8 +8,8 @@ import "package:weekday_selector/weekday_selector.dart";
 class WeekScheduleEditor extends DataWidget {
   const WeekScheduleEditor({
     Key? key,
-    required MapEntry<DayTimeFrame, WeekdaysSelection>? initialValue,
-    required Function(MapEntry<DayTimeFrame, WeekdaysSelection>? weekSchedule) onUpdate,
+    required MapEntry<String, WeekSchedule>? initialValue,
+    required Function(MapEntry<String, WeekSchedule>? weekSchedule) onUpdate,
     this.allowRemove = true,
   }) : super(
           key: key,
@@ -24,12 +24,10 @@ class WeekScheduleEditor extends DataWidget {
 }
 
 class _DateEditorState extends State<WeekScheduleEditor> {
-  late DayTimeFrame? timeFrame;
-  late WeekdaysSelection? weekdaysSelection;
+  late WeekSchedule? weekdaysSelection;
 
   @override
   void initState() {
-    timeFrame = widget.initialValue?.key;
     weekdaysSelection = widget.initialValue?.value;
     super.initState();
   }
@@ -40,9 +38,9 @@ class _DateEditorState extends State<WeekScheduleEditor> {
       children: [
         Row(
           children: [
-            Text(timeFrame?.start.toFormattedString() ?? "XX:XX"),
+            Text(weekdaysSelection?.timeFrame.start.toFormattedString() ?? "XX:XX"),
             const Text(" - "),
-            Text(timeFrame?.end.toFormattedString() ?? "XX:XX"),
+            Text(weekdaysSelection?.timeFrame.end.toFormattedString() ?? "XX:XX"),
           ],
         ),
         Row(
@@ -64,7 +62,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                     ? null
                     : (int tapped) => setState(() {
                           weekdaysSelection?.switchDay(tapped);
-                          widget.onUpdate(MapEntry<DayTimeFrame, WeekdaysSelection>(timeFrame!, weekdaysSelection!));
+                          widget.onUpdate(MapEntry<DayTimeFrame, WeekSchedule>(weekdaysSelection!.timeFrame, weekdaysSelection!));
                         }),
               ),
             ),
