@@ -23,11 +23,13 @@ class ScheduleEditor extends DataWidget {
 
 class _DateEditorState extends State<ScheduleEditor> {
   late DateTime? start, end;
+  late WeeklySchedule weeklySchedule;
 
   @override
   void initState() {
     start = widget.initialValue.start;
     end = widget.initialValue.end;
+    weeklySchedule = widget.initialValue.weeklySchedule;
     super.initState();
   }
 
@@ -92,52 +94,70 @@ class _DateEditorState extends State<ScheduleEditor> {
           Row(children: [
             TextButton(
                 onPressed: () => showDatePicker(
-                  initialDate: end ?? DateTime.now(),
-                  firstDate: DateTime.now(),
-                  // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
-                  lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
-                  helpText: localizedText(context).selectEndDate,
-                  context: context,
-                ).then((DateTime? selected) {
-                  if (selected != null) {
-                    setState(() {
-                      end = selected.copyWith(hour: end?.hour, minute: end?.minute);
-                      widget.onUpdate(getUpdatedSchedule());
-                    });
-                  }
-                }),
+                      initialDate: end ?? DateTime.now(),
+                      firstDate: DateTime.now(),
+                      // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+                      lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
+                      helpText: localizedText(context).selectEndDate,
+                      context: context,
+                    ).then((DateTime? selected) {
+                      if (selected != null) {
+                        setState(() {
+                          end = selected.copyWith(hour: end?.hour, minute: end?.minute);
+                          widget.onUpdate(getUpdatedSchedule());
+                        });
+                      }
+                    }),
                 child: Text(end == null ? localizedText(context).setDate : DateFormat.yMMMd().format(end!))),
             const Gap.horizontal(),
             if (end != null)
               TextButton(
                   onPressed: () => showTimePicker(
-                    initialTime: TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
-                    helpText: localizedText(context).selectEndTime,
-                    context: context,
-                  ).then((TimeOfDay? selected) {
-                    if (selected != null) {
-                      setState(() {
-                        end = (end ?? DateTime.now()).copyWith(hour: selected.hour, minute: selected.minute);
-                        widget.onUpdate(getUpdatedSchedule());
-                      });
-                    }
-                  }),
+                        initialTime: TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+                        helpText: localizedText(context).selectEndTime,
+                        context: context,
+                      ).then((TimeOfDay? selected) {
+                        if (selected != null) {
+                          setState(() {
+                            end = (end ?? DateTime.now()).copyWith(hour: selected.hour, minute: selected.minute);
+                            widget.onUpdate(getUpdatedSchedule());
+                          });
+                        }
+                      }),
                   child: Text(DateFormat.Hm().format(end!))),
             // const Spacer(),
             if (end != null)
               IconButton(
                   onPressed: () => setState(() {
-                    end = null;
-                    widget.onUpdate(getUpdatedSchedule());
-                  }),
+                        end = null;
+                        widget.onUpdate(getUpdatedSchedule());
+                      }),
                   icon: const Icon(Icons.remove_circle_rounded)),
-          ])
+          ]),
+
+          const Divider(),
+          // WEEKLY SCHEDULE
+
+          ...getSchedule(context),
         ],
       ),
     );
   }
 
   ScheduleData getUpdatedSchedule() {
-    return ScheduleData(start: start, end: end);
+    return ScheduleData(start: start, end: end, weeklySchedule: weeklySchedule);
+  }
+
+  List<Widget> getSchedule(BuildContext context) {
+    return [
+      IconButton(
+        icon: const Icon(Icons.add_circle_rounded),
+        onPressed: () {
+          setState(() {
+            // weeklySchedule = weeklySchedule.add(DayTimeFrame(start: DateTime, end: end), weekdaysSelection)
+          });
+        },
+      )
+    ];
   }
 }
