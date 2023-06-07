@@ -16,7 +16,7 @@ class ScheduleData {
     return ScheduleData(
       start: thing.startDate,
       end: thing.endDate,
-      weeklySchedule: thing.weeklySchedule ?? WeeklySchedule(),
+      weeklySchedule: thing.weeklySchedule?.copy() ?? WeeklySchedule(),
     );
   }
 
@@ -28,7 +28,7 @@ class ScheduleData {
     return ScheduleData(
       start: start ?? this.start,
       end: end ?? this.end,
-      weeklySchedule: weeklySchedule ?? this.weeklySchedule,
+      weeklySchedule: weeklySchedule ?? this.weeklySchedule.copy() ?? WeeklySchedule(),
     );
   }
 

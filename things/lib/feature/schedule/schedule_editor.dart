@@ -30,7 +30,7 @@ class _DateEditorState extends State<ScheduleEditor> {
   void initState() {
     start = widget.initialValue?.start;
     end = widget.initialValue?.end;
-    weeklySchedule = widget.initialValue?.weeklySchedule;
+    weeklySchedule = widget.initialValue?.weeklySchedule.copy();
     super.initState();
   }
 
