@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -64,7 +65,7 @@ class WeeklySchedule {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is WeeklySchedule && other._schedule == _schedule;
+    return other is WeeklySchedule && mapEquals(other._schedule,_schedule);
   }
 
   @override

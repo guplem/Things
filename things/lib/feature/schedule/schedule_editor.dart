@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:intl/intl.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/schedule/schedule_data.dart";
+import "package:things/feature/schedule/week_schedule_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
@@ -151,47 +152,19 @@ class _DateEditorState extends State<ScheduleEditor> {
   List<Widget> getWeekSchedule(BuildContext context) {
     return [
       ...List.generate(weeklySchedule.length, (index) {
-        MapEntry<DayTimeFrame, WeekdaysSelection> timeFrame = weeklySchedule.elementAt(index);
-        return Column(
-          children: [
-            Row(
-              children: [
-                Text(timeFrame.key.start.toFormattedString()),
-                const Text(" - "),
-                Text(timeFrame.key.end.toFormattedString()),
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: WeekdaySelector(
-                    weekdays: DateFormat.EEEE(currentLocaleString(context)).dateSymbols.WEEKDAYS,
-                    shortWeekdays: DateFormat.EEEE(currentLocaleString(context)).dateSymbols.SHORTWEEKDAYS,
-                    values: [
-                      timeFrame.value.sunday,
-                      timeFrame.value.monday,
-                      timeFrame.value.tuesday,
-                      timeFrame.value.wednesday,
-                      timeFrame.value.thursday,
-                      timeFrame.value.friday,
-                      timeFrame.value.saturday
-                    ],
-                    onChanged: (int tapped) => setState(() => timeFrame.value.switchDay(tapped)),
-                  ),
-                ),
-                const Gap.horizontal(),
-                IconButton(
-                  icon: const Icon(Icons.remove_circle_rounded),
-                  onPressed: () {
-                    setState(() {
-                      weeklySchedule.remove(timeFrame.key);
-                    });
-                  },
-                ),
-              ],
-            ),
-          ],
-        );
+        MapEntry<DayTimeFrame, WeekdaysSelection> entry = weeklySchedule.elementAt(index);
+        return WeekScheduleEditor(
+            initialValue: entry,
+            onUpdate: (MapEntry<DayTimeFrame, WeekdaysSelection>? updatedSchedule) {
+              setState(() {
+                if (updatedSchedule == null) {
+                  weeklySchedule.remove(entry.key);
+                } else {
+                  weeklySchedule.update(updatedSchedule.key, updatedSchedule.value);
+                }
+                widget.onUpdate(getUpdatedSchedule());
+              });
+            });
       }),
       IconButton(
         icon: const Icon(Icons.add_circle_rounded),
