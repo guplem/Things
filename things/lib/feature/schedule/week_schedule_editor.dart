@@ -62,7 +62,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                     ? null
                     : (int tapped) => setState(() {
                           weekdaysSelection?.switchDay(tapped);
-                          widget.onUpdate(MapEntry<DayTimeFrame, WeekSchedule>(weekdaysSelection!.timeFrame, weekdaysSelection!));
+                          widget.onUpdate(MapEntry<String, WeekSchedule>(widget.initialValue.key, weekdaysSelection!));
                         }),
               ),
             ),
