@@ -54,7 +54,7 @@ class WeeklySchedule {
   void remove(DayTimeFrame timeFrame) {
     if (_schedule == null) return;
     _schedule!.remove(timeFrame);
-    if (_schedule!.isEmpty) _schedule = null;
+    // if (_schedule!.isEmpty) _schedule = null;
   }
 
   void update(DayTimeFrame timeFrame, WeekdaysSelection weekdaysSelection) {
@@ -76,7 +76,6 @@ class WeeklySchedule {
 
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) return true;
     return other is WeeklySchedule && const DeepCollectionEquality().equals(other._schedule, _schedule);
   }
 
