@@ -208,7 +208,7 @@ class _ThingScreenState extends State<ThingScreen> {
                             onUpdate: (newValue) => setState(() {
                               startDate = newValue.start;
                               endDate = newValue.end;
-                              weeklySchedule = newValue.weeklySchedule;
+                              weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule;
                             }),
                           ),
                         ),
@@ -258,7 +258,7 @@ class _ThingScreenState extends State<ThingScreen> {
                         const Gap.vertical(),
                         Text(weeklySchedule?.toJson().toString() ?? "-"),
                         const Gap.vertical(),
-                        Text(savedThing?.weeklySchedule.toJson().toString() ?? "-")
+                        Text(savedThing?.weeklySchedule?.toJson().toString() ?? "-")
                       ],
                     ),
             ),
