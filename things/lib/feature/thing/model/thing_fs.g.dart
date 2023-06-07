@@ -26,7 +26,7 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
           ? null
           : DateTime.parse(json['endDate'] as String),
       weeklySchedule: json['weeklySchedule'] == null
-          ? null
+          ? const WeeklySchedule()
           : WeeklySchedule.fromJson(
               json['weeklySchedule'] as Map<String, dynamic>),
       priority: (json['priority'] as num?)?.toDouble() ?? 0.5,

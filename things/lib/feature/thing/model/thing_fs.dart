@@ -37,7 +37,7 @@ class ThingFS with _$ThingFS {
     DateTime? deletionDate,
     DateTime? startDate,
     DateTime? endDate,
-    WeeklySchedule? weeklySchedule,
+    @Default(WeeklySchedule()) WeeklySchedule weeklySchedule,
     @Default(0.5) double priority,
     DateTime? lastRejection,
     Duration? durationMin,
