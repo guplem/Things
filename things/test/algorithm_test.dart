@@ -201,7 +201,8 @@ void main() {
       late List<ThingFS> result;
 
       // Wait minutes
-      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 10, waitUnit: TimePeriod.minute, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      thing = ThingFS(
+          id: uuid.v1(), groupId: uuid.v1(), wait: 10, waitUnit: TimePeriod.minute, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
 
       result = PrioritizationAlgorithm.filter(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: today.add(const Duration(minutes: 15)));
       expect(result.isEmpty, true);
@@ -210,7 +211,8 @@ void main() {
       expect(result.isEmpty, false);
 
       // Wait hours
-      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 2, waitUnit: TimePeriod.hour, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      thing =
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 2, waitUnit: TimePeriod.hour, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
 
       result = PrioritizationAlgorithm.filter(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: today.add(const Duration(minutes: 15)));
       expect(result.isEmpty, true);
@@ -219,7 +221,8 @@ void main() {
       expect(result.isEmpty, false);
 
       // Wait Days
-      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 2, waitUnit: TimePeriod.day, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      thing =
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 2, waitUnit: TimePeriod.day, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
 
       result = PrioritizationAlgorithm.filter(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: today.add(const Duration(hours: 40)));
       expect(result.isEmpty, true);
@@ -228,7 +231,8 @@ void main() {
       expect(result.isEmpty, false);
 
       // Wait Weeks
-      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 2, waitUnit: TimePeriod.week, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      thing =
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 2, waitUnit: TimePeriod.week, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
 
       result = PrioritizationAlgorithm.filter(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: today.add(const Duration(days: 13)));
       expect(result.isEmpty, true);
@@ -239,7 +243,8 @@ void main() {
       // Wait Month --> Waiting for the same day (month number) after +25 days from the completion date
       DateTime feb = DateTime(2000, 02, 15, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime march = DateTime(2000, 03, 15, 0, 0, 0); // Year, Month, day, hour, min, sec
-      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 1, waitUnit: TimePeriod.month, completionDates: [feb.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      thing =
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 1, waitUnit: TimePeriod.month, completionDates: [feb.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
 
       result = PrioritizationAlgorithm.filter(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: feb.add(const Duration(days: 27)));
       expect(result.isEmpty, true);
@@ -250,7 +255,8 @@ void main() {
       // Wait Month (full month)
       DateTime may = DateTime(2000, 05, 15, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime june = DateTime(2000, 06, 15, 0, 0, 0); // Year, Month, day, hour, min, sec
-      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 1, waitUnit: TimePeriod.month, completionDates: [may.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      thing =
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 1, waitUnit: TimePeriod.month, completionDates: [may.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
 
       result = PrioritizationAlgorithm.filter(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: june);
       expect(result.isEmpty, true);
@@ -261,7 +267,8 @@ void main() {
       // Wait Month (8 year, long time)
       DateTime dec1 = DateTime(2000, 12, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime dec2 = DateTime(2008, 12, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
-      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 12*8, waitUnit: TimePeriod.month, completionDates: [dec1.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      thing = ThingFS(
+          id: uuid.v1(), groupId: uuid.v1(), wait: 12 * 8, waitUnit: TimePeriod.month, completionDates: [dec1.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
 
       result = PrioritizationAlgorithm.filter(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: dec2);
       expect(result.isEmpty, true);
@@ -272,7 +279,8 @@ void main() {
       // Wait Year
       DateTime zero = DateTime(2000, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime one = DateTime(2001, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
-      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 1, waitUnit: TimePeriod.year, completionDates: [zero.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      thing =
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 1, waitUnit: TimePeriod.year, completionDates: [zero.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
 
       result = PrioritizationAlgorithm.filter(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: one);
       expect(result.isEmpty, true);
@@ -283,7 +291,8 @@ void main() {
       // Wait year (10 years, long time)
       DateTime ten = DateTime(2010, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime twenty = DateTime(2020, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
-      thing = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 10, waitUnit: TimePeriod.year, completionDates: [ten.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      thing =
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 10, waitUnit: TimePeriod.year, completionDates: [ten.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
 
       result = PrioritizationAlgorithm.filter(allThings: {thing}, allDependencies: {}, user: const UserFS(), date: twenty);
       expect(result.isEmpty, true);
@@ -319,7 +328,8 @@ void main() {
 
       // Requirement has to wait until next execution
       main = ThingFS(id: uuid.v1(), groupId: uuid.v1(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
-      required = ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 3, waitUnit: TimePeriod.hour, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 3);
+      required =
+          ThingFS(id: uuid.v1(), groupId: uuid.v1(), wait: 3, waitUnit: TimePeriod.hour, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 3);
       dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
 
       result = PrioritizationAlgorithm.filter(allThings: {main, required}, allDependencies: {dependency}, user: const UserFS(), date: today.add(const Duration(minutes: 15)));
@@ -442,6 +452,41 @@ void main() {
       expect(result.length, 2);
     });
 
+    test("Exclude Things depending on scheduled weekly and hours", () {
+      int weekdayToday = now.weekday;
+      int weekdayTomorrow = now.add(const Duration(days: 1)).weekday;
+      int weekdayYesterday = now.subtract(const Duration(days: 1)).weekday;
+      ThingFS thingWithout = ThingFS(id: uuid.v1(), groupId: uuid.v1());
+      ThingFS thingOutSchedule = ThingFS(
+          id: uuid.v1(),
+          groupId: uuid.v1(),
+          weeklySchedule: WeeklySchedule(
+            {
+              TimeFrame(start: now.subtract(const Duration(hours: 10)), end: now.subtract(const Duration(hours: 5))): WeekdaysSelection.only(weekdayToday),
+              TimeFrame(start: now.subtract(const Duration(hours: 2)), end: now.add(const Duration(hours: 2))): WeekdaysSelection.only(weekdayTomorrow),
+              TimeFrame(start: now.subtract(const Duration(hours: 2)), end: now.add(const Duration(hours: 2))): WeekdaysSelection.only(weekdayYesterday),
+            },
+          ));
+      ThingFS thingInSchedule = ThingFS(
+          id: uuid.v1(),
+          groupId: uuid.v1(),
+          weeklySchedule: WeeklySchedule(
+            {
+              TimeFrame(start: now.subtract(const Duration(hours: 2)), end: now.add(const Duration(hours: 2))): WeekdaysSelection.only(weekdayTomorrow),
+              TimeFrame(start: now.subtract(const Duration(hours: 2)), end: now.add(const Duration(hours: 2))): WeekdaysSelection.only(weekdayToday),
+            },
+          ));
+
+      Set<ThingFS> things = {thingWithout, thingOutSchedule, thingInSchedule};
+
+      List<ThingFS> result = PrioritizationAlgorithm.filter(allThings: things, allDependencies: {}, user: const UserFS(), date: now);
+
+      expect(result.contains(thingWithout), true);
+      expect(result.contains(thingOutSchedule), false);
+      expect(result.contains(thingInSchedule), true);
+      expect(result.length, 2);
+    });
+
     test("Exclude Things with duration that exceeds the session duration", () {
       const Duration sessionDuration = Duration(minutes: 25);
       Duration sessionUnder = sessionDuration * 0.5;
@@ -514,8 +559,8 @@ void main() {
       ThingFS c = ThingFS(id: uuid.v1(), groupId: uuid.v1(), durationMin: const Duration(minutes: 35));
 
       Set<ThingFS> things = {b, c, a};
-      List<ThingFS> result = PrioritizationAlgorithm.filter(
-          allThings: things, allDependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
+      List<ThingFS> result =
+          PrioritizationAlgorithm.filter(allThings: things, allDependencies: {}, user: UserFS(sessionStart: DateTime.fromMillisecondsSinceEpoch(0), sessionDuration: const Duration(microseconds: 0)));
 
       expect(result.length, 3);
     });
