@@ -4,15 +4,15 @@ part "weekdays_selection.g.dart";
 
 @JsonSerializable()
 class WeekdaysSelection {
-  final bool monday;
-  final bool tuesday;
-  final bool wednesday;
-  final bool thursday;
-  final bool friday;
-  final bool saturday;
-  final bool sunday;
+  bool monday;
+  bool tuesday;
+  bool wednesday;
+  bool thursday;
+  bool friday;
+  bool saturday;
+  bool sunday;
 
-  const WeekdaysSelection({
+  WeekdaysSelection({
     this.monday = false,
     this.tuesday = false,
     this.wednesday = false,
@@ -32,7 +32,7 @@ class WeekdaysSelection {
         sunday: i == 7,
       );
 
-  factory WeekdaysSelection.allDays() => const WeekdaysSelection(
+  factory WeekdaysSelection.allDays() => WeekdaysSelection(
         monday: true,
         tuesday: true,
         wednesday: true,
@@ -42,7 +42,7 @@ class WeekdaysSelection {
         sunday: true,
       );
 
-  factory WeekdaysSelection.noDays() => const WeekdaysSelection(
+  factory WeekdaysSelection.noDays() => WeekdaysSelection(
         monday: false,
         tuesday: false,
         wednesday: false,
@@ -52,7 +52,7 @@ class WeekdaysSelection {
         sunday: false,
       );
 
-  factory WeekdaysSelection.weekdays() => const WeekdaysSelection(
+  factory WeekdaysSelection.weekdays() => WeekdaysSelection(
         monday: true,
         tuesday: true,
         wednesday: true,
@@ -62,7 +62,7 @@ class WeekdaysSelection {
         sunday: false,
       );
 
-  factory WeekdaysSelection.weekends() => const WeekdaysSelection(
+  factory WeekdaysSelection.weekends() => WeekdaysSelection(
         monday: false,
         tuesday: false,
         wednesday: false,
@@ -151,5 +151,31 @@ class WeekdaysSelection {
   @override
   String toString() {
     return "WeekdaysSelection(monday: $monday, tuesday: $tuesday, wednesday: $wednesday, thursday: $thursday, friday: $friday, saturday: $saturday, sunday: $sunday)";
+  }
+
+  void switchDay(int tapped) {
+    switch (tapped) {
+      case 1:
+        monday = !monday;
+        break;
+      case 2:
+        tuesday = !tuesday;
+        break;
+      case 3:
+        wednesday = !wednesday;
+        break;
+      case 4:
+        thursday = !thursday;
+        break;
+      case 5:
+        friday = !friday;
+        break;
+      case 6:
+        saturday = !saturday;
+        break;
+      case 7:
+        sunday = !sunday;
+        break;
+    }
   }
 }

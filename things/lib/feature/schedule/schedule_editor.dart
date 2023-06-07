@@ -5,6 +5,7 @@ import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
+import "package:weekday_selector/weekday_selector.dart";
 
 class ScheduleEditor extends DataWidget {
   const ScheduleEditor({
@@ -150,11 +151,29 @@ class _DateEditorState extends State<ScheduleEditor> {
 
   List<Widget> getSchedule(BuildContext context) {
     return [
+      ...List.generate(weeklySchedule.length, (index) {
+        MapEntry<DayTimeFrame, WeekdaysSelection> timeFrame = weeklySchedule.elementAt(index);
+        return Column(
+          children: [
+            Row(
+              children: [
+                Text(timeFrame.key.start.toFormattedString()),
+                const Text(" - "),
+                Text(timeFrame.key.end.toFormattedString()),
+              ],
+            ),
+            WeekdaySelector(
+              values: [timeFrame.value.sunday, timeFrame.value.monday, timeFrame.value.tuesday, timeFrame.value.wednesday, timeFrame.value.thursday, timeFrame.value.friday, timeFrame.value.saturday],
+              onChanged: (int tapped) => setState(() => timeFrame.value.switchDay(tapped)),
+            ),
+          ],
+        );
+      }),
       IconButton(
         icon: const Icon(Icons.add_circle_rounded),
         onPressed: () {
           setState(() {
-            // weeklySchedule = weeklySchedule.add(DayTimeFrame(start: DateTime, end: end), weekdaysSelection)
+            weeklySchedule.add(DayTimeFrame(start: const TimeOfDay(hour: 0, minute: 0), end: const TimeOfDay(hour: 23, minute: 59)), WeekdaysSelection.allDays());
           });
         },
       )

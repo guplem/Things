@@ -2,21 +2,21 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ScheduleData {
-  final DateTime? start;
-  final DateTime? end;
-  final WeeklySchedule weeklySchedule;
+  DateTime? start;
+  DateTime? end;
+  WeeklySchedule weeklySchedule;
 
-  const ScheduleData({
+  ScheduleData({
     this.start,
     this.end,
-    this.weeklySchedule = const WeeklySchedule({}),
+    required this.weeklySchedule,
   });
 
   factory ScheduleData.fromThing(ThingFS thing) {
     return ScheduleData(
       start: thing.startDate,
       end: thing.endDate,
-      weeklySchedule: thing.weeklySchedule,
+      weeklySchedule: thing.weeklySchedule ?? WeeklySchedule({}),
     );
   }
 

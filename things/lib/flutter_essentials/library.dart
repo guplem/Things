@@ -35,3 +35,4 @@ export "package:things/flutter_essentials/widgets/save_before_exit_warning.dart"
 export "package:things/flutter_essentials/utils/day_time_frame.dart";
 export "package:things/flutter_essentials/utils/weekdays_selection.dart";
 export "package:things/flutter_essentials/utils/weekly_schedule.dart";
+export "package:things/flutter_essentials/utils/extensions/map.dart";

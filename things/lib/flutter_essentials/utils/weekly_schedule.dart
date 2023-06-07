@@ -49,6 +49,10 @@ class WeeklySchedule {
 
   bool get isNotEmpty => _schedule.isNotEmpty;
 
+  int get length => _schedule.length;
+
+  MapEntry<DayTimeFrame, WeekdaysSelection> elementAt(int index) => _schedule.elementAt(index) as MapEntry<DayTimeFrame, WeekdaysSelection>;
+
   WeeklySchedule copyWith(Map<DayTimeFrame, WeekdaysSelection> schedule) {
     return WeeklySchedule(schedule);
   }
