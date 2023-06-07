@@ -16,12 +16,12 @@ class WeeklySchedule {
   /// Connect the generated [_$WeeklyScheduleToJson] function to the `toJson` method.
   Map<String, dynamic> toJson() => _$WeeklyScheduleToJson(this);
 
-  // static WeeklySchedule fromJsonItem(dynamic item) => WeeklySchedule.fromJson(item);
-  //
-  // static Map<String, dynamic> itemToJson(WeeklySchedule? item) {
-  //   item ??= WeeklySchedule();
-  //   return item.toJson();
-  // }
+  static WeeklySchedule fromJsonItem(dynamic item) => item == null ? WeeklySchedule() : WeeklySchedule.fromJson(item);
+
+  static Map<String, dynamic> itemToJson(WeeklySchedule? item) {
+    item ??= WeeklySchedule();
+    return item.toJson();
+  }
 
   bool isDateIncluded(DateTime date) {
     if (isNullOrEmpty) return true;
