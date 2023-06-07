@@ -24,7 +24,7 @@ class PrioritizationAlgorithm {
           (removeRestricted && _hasBeenRejectedRecently(user: user, thing: thing)) ||
           thing.startDate != null && thing.startDate!.isAfter((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
           thing.endDate != null && thing.endDate!.isBefore((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
-          (removeRestricted && thing.weeklySchedule.isDateExcluded(date!)) ||
+          (removeRestricted && (thing.weeklySchedule?.isDateExcluded(date!)??false)) ||
           // Next line is there just for code aesthetics
           false;
     });
