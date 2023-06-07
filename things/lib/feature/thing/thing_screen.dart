@@ -65,7 +65,7 @@ class _ThingScreenState extends State<ThingScreen> {
           durationMax = savedThing?.durationMax;
           startDate = savedThing?.startDate;
           endDate = savedThing?.endDate;
-          weeklySchedule = savedThing?.weeklySchedule;
+          weeklySchedule = savedThing?.weeklySchedule?.copy();
           frequency = FrequencyData.fromThing(savedThing!);
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
