@@ -138,8 +138,7 @@ class _DateEditorState extends State<ScheduleEditor> {
 
           const Divider(),
           // WEEKLY SCHEDULE
-
-          ...getSchedule(context),
+          ...getWeekSchedule(context),
         ],
       ),
     );
@@ -149,7 +148,7 @@ class _DateEditorState extends State<ScheduleEditor> {
     return ScheduleData(start: start, end: end, weeklySchedule: weeklySchedule);
   }
 
-  List<Widget> getSchedule(BuildContext context) {
+  List<Widget> getWeekSchedule(BuildContext context) {
     return [
       ...List.generate(weeklySchedule.length, (index) {
         MapEntry<DayTimeFrame, WeekdaysSelection> timeFrame = weeklySchedule.elementAt(index);
@@ -162,9 +161,34 @@ class _DateEditorState extends State<ScheduleEditor> {
                 Text(timeFrame.key.end.toFormattedString()),
               ],
             ),
-            WeekdaySelector(
-              values: [timeFrame.value.sunday, timeFrame.value.monday, timeFrame.value.tuesday, timeFrame.value.wednesday, timeFrame.value.thursday, timeFrame.value.friday, timeFrame.value.saturday],
-              onChanged: (int tapped) => setState(() => timeFrame.value.switchDay(tapped)),
+            Row(
+              children: [
+                Expanded(
+                  child: WeekdaySelector(
+                    weekdays: DateFormat.EEEE(currentLocaleString(context)).dateSymbols.WEEKDAYS,
+                    shortWeekdays: DateFormat.EEEE(currentLocaleString(context)).dateSymbols.SHORTWEEKDAYS,
+                    values: [
+                      timeFrame.value.sunday,
+                      timeFrame.value.monday,
+                      timeFrame.value.tuesday,
+                      timeFrame.value.wednesday,
+                      timeFrame.value.thursday,
+                      timeFrame.value.friday,
+                      timeFrame.value.saturday
+                    ],
+                    onChanged: (int tapped) => setState(() => timeFrame.value.switchDay(tapped)),
+                  ),
+                ),
+                const Gap.horizontal(),
+                IconButton(
+                  icon: const Icon(Icons.remove_circle_rounded),
+                  onPressed: () {
+                    setState(() {
+                      weeklySchedule.remove(timeFrame.key);
+                    });
+                  },
+                ),
+              ],
             ),
           ],
         );
@@ -173,7 +197,7 @@ class _DateEditorState extends State<ScheduleEditor> {
         icon: const Icon(Icons.add_circle_rounded),
         onPressed: () {
           setState(() {
-            weeklySchedule.add(DayTimeFrame(start: const TimeOfDay(hour: 0, minute: 0), end: const TimeOfDay(hour: 23, minute: 59)), WeekdaysSelection.allDays());
+            weeklySchedule.add(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59)), WeekdaysSelection.allDays());
           });
         },
       )

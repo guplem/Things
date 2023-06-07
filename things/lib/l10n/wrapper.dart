@@ -13,6 +13,14 @@ String currentLanguage(BuildContext context) {
   return usedLanguage;
 }
 
+Locale currentLocale(BuildContext context) {
+  return Localizations.localeOf(context);
+}
+
+String currentLocaleString(BuildContext context) {
+  return Localizations.localeOf(context).toLanguageTag();
+}
+
 // Not really in use, but could be useful in the future
 String? currentCountryOfLanguage(BuildContext context) {
   return Localizations.localeOf(context).countryCode;
