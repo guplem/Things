@@ -6,7 +6,6 @@ import "package:things/feature/schedule/week_schedule_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:weekday_selector/weekday_selector.dart";
 
 class ScheduleEditor extends DataWidget {
   const ScheduleEditor({

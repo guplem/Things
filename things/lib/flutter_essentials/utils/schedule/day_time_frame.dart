@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 
-part 'day_time_frame.g.dart';
+part "day_time_frame.g.dart";
 
 @JsonSerializable()
 class DayTimeFrame {
