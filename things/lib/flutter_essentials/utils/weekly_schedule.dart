@@ -1,5 +1,4 @@
-import "package:flutter/foundation.dart";
-import "package:json_annotation/json_annotation.dart";
+import "package:freezed_annotation/freezed_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 
 part "weekly_schedule.g.dart";
@@ -8,7 +7,7 @@ part "weekly_schedule.g.dart";
 class WeeklySchedule {
   final Map<DayTimeFrame, WeekdaysSelection> _schedule;
 
-  const WeeklySchedule([this._schedule = const {}]);
+  const WeeklySchedule([this._schedule = const Map.of(other)]);
 
   factory WeeklySchedule.fromJson(Map<String, dynamic> json) => _$WeeklyScheduleFromJson(json);
 
@@ -64,13 +63,12 @@ class WeeklySchedule {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-
-    return other is WeeklySchedule && mapEquals(other._schedule,_schedule);
+    return other is WeeklySchedule && const DeepCollectionEquality().equals(other._schedule, _schedule);
   }
 
   @override
-  int get hashCode => _schedule.hashCode;
+  int get hashCode => const DeepCollectionEquality().hash(_schedule);
 
   @override
-  String toString() => "WeeklySchedule(schedule: $_schedule)";
+  String toString() => "WeeklySchedule(schedule: ${_schedule.toString()})";
 }

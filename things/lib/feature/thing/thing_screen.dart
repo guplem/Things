@@ -208,7 +208,7 @@ class _ThingScreenState extends State<ThingScreen> {
                             onUpdate: (newValue) => setState(() {
                               startDate = newValue.start;
                               endDate = newValue.end;
-                              weeklySchedule = weeklySchedule;
+                              weeklySchedule = newValue.weeklySchedule;
                             }),
                           ),
                         ),
@@ -254,6 +254,11 @@ class _ThingScreenState extends State<ThingScreen> {
                           ),
                         ),
                         const Gap.vertical(),
+                        Text("weeklySchedule EQUALS: ${weeklySchedule == savedThing?.weeklySchedule}"),
+                        const Gap.vertical(),
+                        Text(weeklySchedule?.toJson().toString() ?? "-"),
+                        const Gap.vertical(),
+                        Text(savedThing?.weeklySchedule.toJson().toString() ?? "-")
                       ],
                     ),
             ),
@@ -308,7 +313,7 @@ class _ThingScreenState extends State<ThingScreen> {
       durationMax: durationMax,
       startDate: startDate,
       endDate: endDate,
-      weeklySchedule: weeklySchedule,
+      weeklySchedule: weeklySchedule ?? savedThing!.weeklySchedule,
       repetitions: frequency?.repetitionsPerUnit ?? savedThing!.repetitions,
       repetitionsUnit: frequency?.repetitionsUnit ?? savedThing!.repetitionsUnit,
       wait: frequency?.waitPerUnit ?? savedThing!.wait,

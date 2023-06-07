@@ -16,7 +16,7 @@ class ScheduleData {
     return ScheduleData(
       start: thing.startDate,
       end: thing.endDate,
-      weeklySchedule: thing.weeklySchedule ?? WeeklySchedule({}),
+      weeklySchedule: thing.weeklySchedule,
     );
   }
 

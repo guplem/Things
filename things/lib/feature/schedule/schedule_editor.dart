@@ -139,7 +139,30 @@ class _DateEditorState extends State<ScheduleEditor> {
 
           const Divider(),
           // WEEKLY SCHEDULE
-          ...getWeekSchedule(context),
+          ...List.generate(weeklySchedule.length, (index) {
+            MapEntry<DayTimeFrame, WeekdaysSelection> entry = weeklySchedule.elementAt(index);
+            return WeekScheduleEditor(
+                initialValue: entry,
+                onUpdate: (MapEntry<DayTimeFrame, WeekdaysSelection>? updatedSchedule) {
+                  setState(() {
+                    if (updatedSchedule == null) {
+                      weeklySchedule.remove(entry.key);
+                    } else {
+                      weeklySchedule.update(updatedSchedule.key, updatedSchedule.value);
+                    }
+                    widget.onUpdate(getUpdatedSchedule());
+                  });
+                });
+          }),
+          IconButton(
+            icon: const Icon(Icons.add_circle_rounded),
+            onPressed: () {
+              setState(() {
+                weeklySchedule.add(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59)), WeekdaysSelection.allDays());
+                widget.onUpdate(getUpdatedSchedule());
+              });
+            },
+          )
         ],
       ),
     );
@@ -149,31 +172,32 @@ class _DateEditorState extends State<ScheduleEditor> {
     return ScheduleData(start: start, end: end, weeklySchedule: weeklySchedule);
   }
 
-  List<Widget> getWeekSchedule(BuildContext context) {
-    return [
-      ...List.generate(weeklySchedule.length, (index) {
-        MapEntry<DayTimeFrame, WeekdaysSelection> entry = weeklySchedule.elementAt(index);
-        return WeekScheduleEditor(
-            initialValue: entry,
-            onUpdate: (MapEntry<DayTimeFrame, WeekdaysSelection>? updatedSchedule) {
-              setState(() {
-                if (updatedSchedule == null) {
-                  weeklySchedule.remove(entry.key);
-                } else {
-                  weeklySchedule.update(updatedSchedule.key, updatedSchedule.value);
-                }
-                widget.onUpdate(getUpdatedSchedule());
-              });
-            });
-      }),
-      IconButton(
-        icon: const Icon(Icons.add_circle_rounded),
-        onPressed: () {
-          setState(() {
-            weeklySchedule.add(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59)), WeekdaysSelection.allDays());
-          });
-        },
-      )
-    ];
-  }
+  // List<Widget> getWeekSchedule(BuildContext context) {
+  //   return [
+  //     ...List.generate(weeklySchedule.length, (index) {
+  //       MapEntry<DayTimeFrame, WeekdaysSelection> entry = weeklySchedule.elementAt(index);
+  //       return WeekScheduleEditor(
+  //           initialValue: entry,
+  //           onUpdate: (MapEntry<DayTimeFrame, WeekdaysSelection>? updatedSchedule) {
+  //             setState(() {
+  //               if (updatedSchedule == null) {
+  //                 weeklySchedule.remove(entry.key);
+  //               } else {
+  //                 weeklySchedule.update(updatedSchedule.key, updatedSchedule.value);
+  //               }
+  //               widget.onUpdate(getUpdatedSchedule());
+  //             });
+  //           });
+  //     }),
+  //     IconButton(
+  //       icon: const Icon(Icons.add_circle_rounded),
+  //       onPressed: () {
+  //         setState(() {
+  //           weeklySchedule.add(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59)), WeekdaysSelection.allDays());
+  //           widget.onUpdate(getUpdatedSchedule());
+  //         });
+  //       },
+  //     )
+  //   ];
+  // }
 }
