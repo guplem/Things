@@ -28,6 +28,10 @@ class ThingRef with _$ThingRef {
 
   factory ThingRef.ofThing(ThingFS thing) => ThingRef(thingId: thing.id!, groupId: thing.groupId);
 
+  static ThingRef fromJsonItem(dynamic item) => ThingRef.fromJson(item);
+
+  static Map<String, dynamic> itemToJson(ThingRef item) => item.toJson();
+
   @override
   String toString() {
     return toJson().toString();
