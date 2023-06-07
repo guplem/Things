@@ -41,6 +41,7 @@ class _ThingScreenState extends State<ThingScreen> {
   double? priority;
   Duration? durationMin, durationMax;
   DateTime? startDate, endDate;
+  WeeklySchedule? weeklySchedule;
   FrequencyData? frequency;
 
   // PAGE CONFIGURATION VARIABLES
@@ -64,6 +65,7 @@ class _ThingScreenState extends State<ThingScreen> {
           durationMax = savedThing?.durationMax;
           startDate = savedThing?.startDate;
           endDate = savedThing?.endDate;
+          weeklySchedule = savedThing?.weeklySchedule;
           frequency = FrequencyData.fromThing(savedThing!);
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
@@ -206,6 +208,7 @@ class _ThingScreenState extends State<ThingScreen> {
                             onUpdate: (newValue) => setState(() {
                               startDate = newValue.start;
                               endDate = newValue.end;
+                              weeklySchedule = weeklySchedule;
                             }),
                           ),
                         ),
@@ -305,6 +308,7 @@ class _ThingScreenState extends State<ThingScreen> {
       durationMax: durationMax,
       startDate: startDate,
       endDate: endDate,
+      weeklySchedule: weeklySchedule,
       repetitions: frequency?.repetitionsPerUnit ?? savedThing!.repetitions,
       repetitionsUnit: frequency?.repetitionsUnit ?? savedThing!.repetitionsUnit,
       wait: frequency?.waitPerUnit ?? savedThing!.wait,
