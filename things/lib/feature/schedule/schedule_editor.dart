@@ -161,7 +161,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                 ? null
                 : () {
                     setState(() {
-                      weeklySchedule!.add(WeekSchedule.allDays(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59))));
+                      weeklySchedule!.add(WeekSchedule.weekdays(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59))));
                       widget.onUpdate(getUpdatedSchedule());
                     });
                   },
