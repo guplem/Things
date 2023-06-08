@@ -43,10 +43,11 @@ class _RejectionReasonState extends State<RejectionReason> {
             // Padding around the card ListTile
             title: Text(widget.title),
             subtitle: widget.explanation.isNullOrEmpty ? null : Text(widget.explanation),
-            onTap: () => setState(() => selected = !selected),
+            onTap: () => setState(() => selected = true/*!selected*/), // Removed to prevent the edits from going away
             leading: Image(image: widget.image.image),
             trailing: Icon(selected ? Icons.expand_less_rounded : Icons.expand_more_rounded),
             selected: selected,
+
           ),
           if (selected) const Divider(height: 0),
           if (selected && widget.selectedText != null)
