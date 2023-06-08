@@ -88,28 +88,6 @@ class ThingFS with _$ThingFS {
     );
   }
 
-  static TimePeriod _timePeriodFromValue(int value) {
-    switch (value) {
-      case -1:
-        return TimePeriod.total;
-      case 0:
-        return TimePeriod.minute;
-      case 1:
-        return TimePeriod.hour;
-      case 2:
-        return TimePeriod.day;
-      case 3:
-        return TimePeriod.week;
-      case 4:
-        return TimePeriod.month;
-      case 5:
-        return TimePeriod.year;
-      default:
-        Debug.logError("Unexpected value: $value");
-        return TimePeriod.total;
-    }
-  }
-
   static DocumentReference<ThingFS> _thingDocReference({required ThingRef thingReference}) => _collection(groupId: thingReference.groupId).doc(thingReference.thingId);
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
