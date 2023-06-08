@@ -332,7 +332,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         }
       }
       if ((isCompleted ?? false) && savedThing!.needsWork()) ThingFS.completed(thing: savedThing!);
-      ScheduleData newSchedule = ScheduleData(start: startDate, end: endDate, weeklySchedule: WeeklySchedule({}));
+      ScheduleData newSchedule = ScheduleData(start: startDate, end: endDate, weeklySchedule: WeeklySchedule());
       if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingFS.startScheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
       if (priority != null && priority != savedThing!.priority) ThingFS.priorityChange(thingReference: savedThing!.asRef(), priority: priority!);
     }

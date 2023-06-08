@@ -15,10 +15,12 @@ WeekSchedule _$WeekScheduleFromJson(Map<String, dynamic> json) => WeekSchedule(
       friday: json['friday'] as bool? ?? false,
       saturday: json['saturday'] as bool? ?? false,
       sunday: json['sunday'] as bool? ?? false,
+      id: json['id'] as String?,
     );
 
 Map<String, dynamic> _$WeekScheduleToJson(WeekSchedule instance) =>
     <String, dynamic>{
+      'id': instance.id,
       'timeFrame': instance.timeFrame,
       'monday': instance.monday,
       'tuesday': instance.tuesday,

@@ -8,12 +8,12 @@ part of 'weekly_schedule.dart';
 
 WeeklySchedule _$WeeklyScheduleFromJson(Map<String, dynamic> json) =>
     WeeklySchedule(
-      (json['map'] as Map<String, dynamic>?)?.map(
-        (k, e) => MapEntry(k, WeekSchedule.fromJson(e as Map<String, dynamic>)),
-      ),
+      (json['list'] as List<dynamic>?)
+          ?.map((e) => WeekSchedule.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$WeeklyScheduleToJson(WeeklySchedule instance) =>
     <String, dynamic>{
-      'map': instance.map,
+      'list': instance.list,
     };

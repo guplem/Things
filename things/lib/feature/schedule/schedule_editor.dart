@@ -140,20 +140,25 @@ class _DateEditorState extends State<ScheduleEditor> {
           // WEEKLY SCHEDULE
           if (weeklySchedule?.isNotEmpty ?? false)
             ...List.generate(weeklySchedule!.length, (index) {
-              MapEntry<String, WeekSchedule> entry = weeklySchedule!.elementAt(index)!;
+              WeekSchedule entry = weeklySchedule!.elementAt(index)!;
               return OutlinedCard(
-                child: WeekScheduleEditor(
-                    initialValue: entry.value,
-                    onUpdate: (WeekSchedule? updatedSchedule) {
-                      setState(() {
-                        if (updatedSchedule == null) {
-                          weeklySchedule!.remove(entry.key);
-                        } else {
-                          weeklySchedule!.update(entry.key, updatedSchedule);
-                        }
-                        widget.onUpdate(getUpdatedSchedule());
-                      });
-                    }),
+                child: Column(
+                  children: [
+                    Text(entry.id),
+                    WeekScheduleEditor(
+                        initialValue: entry,
+                        onUpdate: (WeekSchedule? updatedSchedule) {
+                          setState(() {
+                            if (updatedSchedule == null) {
+                              weeklySchedule!.remove(entry.id);
+                            } else {
+                              weeklySchedule!.update(updatedSchedule);
+                            }
+                            widget.onUpdate(getUpdatedSchedule());
+                          });
+                        }),
+                  ],
+                ),
               );
             }),
           TextButton.icon(
@@ -163,8 +168,17 @@ class _DateEditorState extends State<ScheduleEditor> {
                 ? null
                 : () {
                     setState(() {
-                      weeklySchedule!.add(WeekSchedule.weekdays(const DayTimeFrame(start: TimeOfDay(hour: 0, minute: 0), end: TimeOfDay(hour: 23, minute: 59))));
-                      widget.onUpdate(getUpdatedSchedule());
+                      int startMin = 0;
+                      late DayTimeFrame timeFrame;
+                      // do {
+                      timeFrame = DayTimeFrame(start: TimeOfDay(hour: 0, minute: startMin), end: const TimeOfDay(hour: 23, minute: 59));
+                      // startMin ++;
+                      // } while (weeklySchedule!.containsScheduleWithSameTimeFrame(timeFrame) && startMin < 10);
+                      //if (!weeklySchedule!.containsScheduleWithSameTimeFrame(timeFrame))
+                      {
+                        weeklySchedule!.add(WeekSchedule.weekdays(timeFrame));
+                        widget.onUpdate(getUpdatedSchedule());
+                      }
                     });
                   },
           )
