@@ -44,7 +44,7 @@ class DayTimeFrame {
     return dateTime.isAfter(end);
   }
 
-  DayTimeFrame copyWith({required TimeOfDay? start, required TimeOfDay? end}) {
+  DayTimeFrame copyWith({TimeOfDay? start, TimeOfDay? end}) {
     return DayTimeFrame(
       start: start ?? this.start,
       end: end ?? this.end,

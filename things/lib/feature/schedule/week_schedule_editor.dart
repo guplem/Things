@@ -38,9 +38,43 @@ class _DateEditorState extends State<WeekScheduleEditor> {
       children: [
         Row(
           children: [
-            Text(weekSchedule?.timeFrame.start.toFormattedString() ?? "XX:XX"),
+            TextButton(
+                onPressed: weekSchedule == null
+                    ? null
+                    : () {
+                        showTimePicker(
+                          context: context,
+                          initialTime: weekSchedule!.timeFrame.start,
+                          helpText: localizedText(context).selectStartTime,
+                        ).then((TimeOfDay? selected) {
+                          if (selected != null) {
+                            setState(() {
+                              weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(start: selected));
+                              widget.onUpdate(weekSchedule);
+                            });
+                          }
+                        });
+                      },
+                child: Text(weekSchedule?.timeFrame.start.toFormattedString() ?? "XX:XX")),
             const Text(" - "),
-            Text(weekSchedule?.timeFrame.end.toFormattedString() ?? "XX:XX"),
+            TextButton(
+                onPressed: weekSchedule == null
+                    ? null
+                    : () {
+                        showTimePicker(
+                          context: context,
+                          initialTime: weekSchedule!.timeFrame.end,
+                          helpText: localizedText(context).selectEndTime,
+                        ).then((TimeOfDay? selected) {
+                          if (selected != null) {
+                            setState(() {
+                              weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(end: selected));
+                              widget.onUpdate(weekSchedule);
+                            });
+                          }
+                        });
+                      },
+                child: Text(weekSchedule?.timeFrame.end.toFormattedString() ?? "XX:XX")),
           ],
         ),
         const Gap.vertical(),
