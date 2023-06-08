@@ -15,5 +15,5 @@ WeeklySchedule _$WeeklyScheduleFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$WeeklyScheduleToJson(WeeklySchedule instance) =>
     <String, dynamic>{
-      'list': instance.list,
+      'list': instance.list?.map((e) => e.toJson()).toList(),
     };

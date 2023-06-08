@@ -21,7 +21,7 @@ WeekSchedule _$WeekScheduleFromJson(Map<String, dynamic> json) => WeekSchedule(
 Map<String, dynamic> _$WeekScheduleToJson(WeekSchedule instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'timeFrame': instance.timeFrame,
+      'timeFrame': instance.timeFrame.toJson(),
       'monday': instance.monday,
       'tuesday': instance.tuesday,
       'wednesday': instance.wednesday,
