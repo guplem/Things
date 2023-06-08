@@ -159,7 +159,6 @@
   "circularDependenciesHaveBeenCreated": "Circular dependencies have been created. This means that a Thing depends on itself. Please remove the circular dependencies.",
   "startDate": "Start date",
   "session": "Session",
-  "startAndEndDateDescription": "Set a date you want to start and/or stop seeing this Thing as a recommendation to do",
   "schedule": "Schedule",
   "selectStartDate": "Select a start date",
   "selectEndDate": "Select an end date",
@@ -189,5 +188,7 @@
   "frequencyDescription": "How often do you want this Thing to be recommended?",
   "scheduleThing": "Schedule",
   "scheduleThingDescription": "Set up the time configuration to do this Thing",
-  "addWeeklySchedule": "Add weekly schedule"
+  "addWeeklySchedule": "Add time frame",
+  "tooMuchFrequencyTitle": "I have completed this Thing not long ago",
+  "tooMuchFrequencyExplanation": "Select the frequency with which you want to do this Thing"
 }

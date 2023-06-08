@@ -151,15 +151,15 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         OutlinedCard(
                           child: SizedBox(
                             width: double.infinity,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                TitleOfCard(title: localizedText(context).thing(1)),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal),
-                                  child: ShimmerEffect.lines(enabled: savedThing == null, lines: 2, child: Text(savedThing?.nameFormatted ?? "")),
-                                ),
-                              ],
+                            child: Padding(
+                              padding: ThemeCustom.paddingHorizontal,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  TitleOfCard(title: localizedText(context).thing(1), padding: false),
+                                  ShimmerEffect.lines(enabled: savedThing == null, lines: 2, child: Text(savedThing?.nameFormatted ?? "")),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -179,7 +179,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                               initialValue: requiredDependencies,
                               onUpdate: (newValue) => setState(() => requiredDependencies = newValue),
                             ),
-                            image: Image.asset("assets/images/list.png"),
+                            image: Image.asset("assets/images/dependency.png"),
                             title: localizedText(context).thingDependencyRejectionTitle,
                             explanation: localizedText(context).thingDependencyRejectionExplanation,
                           ),
@@ -203,7 +203,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             ),
                             title: localizedText(context).thingTimeRejectionTitle,
                             explanation: localizedText(context).thingTimeRejectionExplanation,
-                            image: Image.asset("assets/images/hourglass.png"),
+                            image: Image.asset("assets/images/time1.png"),
                             selectedText: localizedText(context).thingTimeRejectionSelected,
                           ),
 
@@ -236,9 +236,9 @@ class _RejectionScreenState extends State<RejectionScreen> {
                               initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing!),
                               onUpdate: (newValue) => setState(() => {frequency = newValue}),
                             ),
-                            image: Image.asset("assets/images/schedule.png"), // TODO: Change
-                            title: "frequencyTitle", // Localize
-                            explanation: "frequencyExplanation", // Localize
+                            image: Image.asset("assets/images/frequency.png"),
+                            title: localizedText(context).tooMuchFrequencyTitle,
+                            explanation: localizedText(context).tooMuchFrequencyExplanation,
                           ),
 
 //// --- end --- ////
@@ -257,7 +257,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                               initialValue: savedThing?.priority,
                               onUpdate: (newValue) => setState(() => priority = newValue),
                             ),
-                            image: Image.asset("assets/images/bring.png"),
+                            image: Image.asset("assets/images/priority.png"),
                             title: localizedText(context).thingPriorityRejectionTitle,
                             explanation: localizedText(context).thingPriorityRejectionExplanation,
                           ),
@@ -283,7 +283,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                 isCompleted = newValue == Status.complete;
                               }),
                             ),
-                            image: Image.asset("assets/images/delete.png"),
+                            image: Image.asset("assets/images/done2.png"),
                             title: localizedText(context).thingStatusRejectionTitle,
                             explanation: localizedText(context).thingStatusRejectionExplanation,
                           ),

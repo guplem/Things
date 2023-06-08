@@ -7,6 +7,7 @@ import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/things_selector.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/theme/theme_custom.dart";
 
 class DependenciesEditor extends DataWidget {
   const DependenciesEditor(
@@ -44,41 +45,44 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Flexible(child: Text(widget.manages == DependencyManagement.required ? localizedText(context).addRequirement : localizedText(context).setAsDependency)),
-            IconButton(
-              onPressed: dependencies == null || widget.thingId == null || widget.groupId == null
-                  ? null
-                  : () => DataWidget.inPopup(
-                        context,
-                        title: localizedText(context).selectSomething(localizedText(context).thing(2)),
-                        editor: ThingsSelector(
-                          groupOfSearch: widget.groupId!,
-                          excludeFromResults: {widget.thingId!},
-                          initialValue: dependencies!.map((e) => e.required).toSet(),
-                          onUpdate: (Set<ThingFS> selectedThings) {
-                            Set<DependencyFS> newDependencies = selectedThings
-                                .map((ThingFS thing) => DependencyFS(
-                                      dependent: ThingRef(
-                                        thingId: widget.manages == DependencyManagement.dependents ? thing.id! : widget.thingId!,
-                                        groupId: widget.manages == DependencyManagement.dependents ? thing.groupId : widget.groupId!,
-                                      ),
-                                      required: ThingRef(
-                                        thingId: widget.manages == DependencyManagement.dependents ? widget.thingId! : thing.id!,
-                                        groupId: widget.manages == DependencyManagement.dependents ? widget.groupId! : thing.groupId,
-                                      ),
-                                    ))
-                                .toSet();
-                            setState(() {
-                              dependencies = newDependencies;
-                              widget.onUpdate(newDependencies);
-                            });
-                          },
+            Padding(
+              padding: ThemeCustom.paddingHorizontal,
+              child: TextButton.icon(
+                label: Text(widget.manages == DependencyManagement.required ? localizedText(context).addRequirement : localizedText(context).setAsDependency),
+                onPressed: dependencies == null || widget.thingId == null || widget.groupId == null
+                    ? null
+                    : () => DataWidget.inPopup(
+                  context,
+                  title: localizedText(context).selectSomething(localizedText(context).thing(2)),
+                  editor: ThingsSelector(
+                    groupOfSearch: widget.groupId!,
+                    excludeFromResults: {widget.thingId!},
+                    initialValue: dependencies!.map((e) => e.required).toSet(),
+                    onUpdate: (Set<ThingFS> selectedThings) {
+                      Set<DependencyFS> newDependencies = selectedThings
+                          .map((ThingFS thing) => DependencyFS(
+                        dependent: ThingRef(
+                          thingId: widget.manages == DependencyManagement.dependents ? thing.id! : widget.thingId!,
+                          groupId: widget.manages == DependencyManagement.dependents ? thing.groupId : widget.groupId!,
                         ),
-                      ),
-              icon: const Icon(Icons.add_circle_rounded),
-            )
+                        required: ThingRef(
+                          thingId: widget.manages == DependencyManagement.dependents ? widget.thingId! : thing.id!,
+                          groupId: widget.manages == DependencyManagement.dependents ? widget.groupId! : thing.groupId,
+                        ),
+                      ))
+                          .toSet();
+                      setState(() {
+                        dependencies = newDependencies;
+                        widget.onUpdate(newDependencies);
+                      });
+                    },
+                  ),
+                ),
+                icon: const Icon(Icons.add_circle_rounded),
+              ),
+            ),
           ],
         ),
         if (!(dependencies != null && widget.thingId != null && widget.groupId != null))
