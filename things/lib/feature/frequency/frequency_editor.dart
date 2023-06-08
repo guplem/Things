@@ -57,7 +57,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                         }),
             ),
             const Gap.horizontal(),
-            Text((frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn : localizedText(context).timesPer).toLowerCase()),
+            Text((frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn(frequencyData?.repetitions??-1) : localizedText(context).timesPer(frequencyData?.repetitions??-1)).toLowerCase()),
             const Gap.horizontal(),
             Flexible(
               flex: 2,
