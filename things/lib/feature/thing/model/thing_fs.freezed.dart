@@ -338,7 +338,7 @@ class _$_ThingFS extends _ThingFS {
       this.repetitions = 1,
       this.repetitionsUnit = TimePeriod.total,
       this.wait = 0,
-      this.waitUnit = TimePeriod.minute})
+      this.waitUnit = TimePeriod.day})
       : _completionDates = completionDates,
         super._();
 

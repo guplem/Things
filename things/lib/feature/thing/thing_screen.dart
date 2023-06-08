@@ -309,9 +309,9 @@ class _ThingScreenState extends State<ThingScreen> {
       startDate: startDate,
       endDate: endDate,
       weeklySchedule: weeklySchedule ?? savedThing!.weeklySchedule,
-      repetitions: frequency?.repetitionsPerUnit ?? savedThing!.repetitions,
+      repetitions: frequency?.repetitions ?? savedThing!.repetitions,
       repetitionsUnit: frequency?.repetitionsUnit ?? savedThing!.repetitionsUnit,
-      wait: frequency?.waitPerUnit ?? savedThing!.wait,
+      wait: frequency?.wait ?? savedThing!.wait,
       waitUnit: frequency?.waitUnit ?? savedThing!.waitUnit,
     );
   }

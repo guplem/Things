@@ -2,37 +2,37 @@ import "package:things/constants.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 
 class FrequencyData {
-  final int repetitionsPerUnit;
+  final int repetitions;
   final TimePeriod repetitionsUnit;
-  final int waitPerUnit;
+  final int wait;
   final TimePeriod waitUnit;
 
   const FrequencyData({
-    this.repetitionsPerUnit = 1,
+    this.repetitions = 1,
     this.repetitionsUnit = TimePeriod.total,
-    this.waitPerUnit = 1,
+    this.wait = 1,
     this.waitUnit = TimePeriod.day,
   });
 
   factory FrequencyData.fromThing(ThingFS thing) {
     return FrequencyData(
-      repetitionsPerUnit: thing.repetitions,
+      repetitions: thing.repetitions,
       repetitionsUnit: thing.repetitionsUnit,
-      waitPerUnit: thing.wait,
+      wait: thing.wait,
       waitUnit: thing.waitUnit,
     );
   }
 
   FrequencyData copyWith({
-    int? repetitionsPerUnit,
+    int? repetitions,
     TimePeriod? repetitionsUnit,
-    int? waitPerUnit,
+    int? wait,
     TimePeriod? waitUnit,
   }) {
     return FrequencyData(
-      repetitionsPerUnit: repetitionsPerUnit ?? this.repetitionsPerUnit,
+      repetitions: repetitions ?? this.repetitions,
       repetitionsUnit: repetitionsUnit ?? this.repetitionsUnit,
-      waitPerUnit: waitPerUnit ?? this.waitPerUnit,
+      wait: wait ?? this.wait,
       waitUnit: waitUnit ?? this.waitUnit,
     );
   }
@@ -41,9 +41,9 @@ class FrequencyData {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is FrequencyData && other.repetitionsPerUnit == repetitionsPerUnit && other.repetitionsUnit == repetitionsUnit && other.waitPerUnit == waitPerUnit && other.waitUnit == waitUnit;
+    return other is FrequencyData && other.repetitions == repetitions && other.repetitionsUnit == repetitionsUnit && other.wait == wait && other.waitUnit == waitUnit;
   }
 
   @override
-  int get hashCode => repetitionsPerUnit.hashCode ^ repetitionsUnit.hashCode ^ waitPerUnit.hashCode ^ waitUnit.hashCode;
+  int get hashCode => repetitions.hashCode ^ repetitionsUnit.hashCode ^ wait.hashCode ^ waitUnit.hashCode;
 }
