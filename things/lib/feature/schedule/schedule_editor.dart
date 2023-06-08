@@ -51,7 +51,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                   child: Column(
                     children: [
                       Text(localizedText(context).startDate, style: ThemeCustom.textTheme(context).titleSmall),
-                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Wrap(runAlignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
                         TextButton(
                             onPressed: () => showDatePicker(
                                   initialDate: start ?? DateTime.now(),
@@ -69,7 +69,6 @@ class _DateEditorState extends State<ScheduleEditor> {
                                   }
                                 }),
                             child: Text(start == null ? localizedText(context).setDate : DateFormat.yMMMd().format(start!))),
-                        if (start != null) const Gap.horizontal(),
                         if (start != null)
                           TextButton(
                               onPressed: () => showTimePicker(
@@ -105,7 +104,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                   child: Column(
                     children: [
                       Text(localizedText(context).endDate, style: ThemeCustom.textTheme(context).titleSmall),
-                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Wrap(runAlignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
                         TextButton(
                             onPressed: () => showDatePicker(
                                   initialDate: end ?? DateTime.now(),
@@ -123,7 +122,6 @@ class _DateEditorState extends State<ScheduleEditor> {
                                   }
                                 }),
                             child: Text(end == null ? localizedText(context).setDate : DateFormat.yMMMd().format(end!))),
-                        if (end != null) const Gap.horizontal(),
                         if (end != null)
                           TextButton(
                               onPressed: () => showTimePicker(
