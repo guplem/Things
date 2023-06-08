@@ -193,6 +193,7 @@ class _ThingScreenState extends State<ThingScreen> {
                         const Gap.vertical(),
                         DataWidget.inCard(
                           title: localizedText(context).duration,
+                          center: true,
                           editor: DurationEditor(
                             emptySelectionAllowed: true,
                             initialValue: savedThing?.durationAverage,
@@ -216,6 +217,7 @@ class _ThingScreenState extends State<ThingScreen> {
                         DataWidget.inCard(
                           title: localizedText(context).frequency,
                           helpMessage: localizedText(context).frequencyDescription,
+                          center: true,
                           editor: FrequencyEditor(
                             initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing!),
                             onUpdate: (newValue) => setState(() => {frequency = newValue}),
