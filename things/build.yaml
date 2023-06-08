@@ -3,4 +3,4 @@ targets:
     builders:
       json_serializable:
         options:
-          explicit_to_json: true
+          explicit_to_json: true #This makes things so much easier. See: https://stackoverflow.com/a/60647648/7927429 and https://github.com/rrousselGit/freezed/issues/86#issuecomment-593936459
