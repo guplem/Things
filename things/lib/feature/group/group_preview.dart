@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/user_members_editor.dart";
 import "package:things/feature/group/model/group_fs.dart";
@@ -42,11 +43,12 @@ class GroupPreview extends StatelessWidget {
             const Gap.vertical(),
             SizedBox(
               width: double.infinity,
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.end,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   UserMembersEditor(
+                      hideUsersInPreview: [LoggedUserProvider.instance.user.id??"dummyId"],
                       initialValue: group.members,
                       onUpdate: (newMembers) {
                         GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);

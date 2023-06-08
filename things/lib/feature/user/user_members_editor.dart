@@ -12,11 +12,13 @@ import "package:things/theme/theme_custom.dart";
 
 class UserMembersEditor extends DataWidget {
   final bool showEditButton;
+  final List<String>? hideUsersInPreview;
 
   const UserMembersEditor({
     required Set<String>? initialValue,
     required Function(Set<String> finalSelectedUsers) onUpdate,
     this.showEditButton = true,
+    this.hideUsersInPreview,
     Key? key,
   }) : super(
           key: key,
@@ -29,33 +31,34 @@ class UserMembersEditor extends DataWidget {
 }
 
 class _GroupMembersAreaState extends State<UserMembersEditor> {
-  late Set<String> members;
-  final Set<UserFS> dummyUsers = {const UserFS(id: "1"), const UserFS(id: "2"), const UserFS(id: "3")};
+  late Set<String>? members;
+
+  List<UserFS> get dummyUsers => List.generate(members == null ? 3 : members!.length - (widget.hideUsersInPreview?.length ?? 0), (index) => UserFS(id: index.toString()));
 
   @override
   void initState() {
-    members = widget.initialValue ?? /* Placeholder */ {};
+    members = widget.initialValue;
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Set<UserFS>>(
-      future: UserFS.usersFuture(userIDs: members),
+      future: UserFS.usersFuture(userIDs: members ?? {}),
       builder: ((BuildContext context, AsyncSnapshot<Set<UserFS>> snapshot) {
         return ShimmerEffect(
           enabled: !snapshot.hasData || widget.initialValue == null,
           color: ThemeCustom.colorScheme(context).onSurfaceVariant, // Not the ideal way, since the stack of images might be on top of the "GroupCard" or not, it looks weird on "MembersOfGroupField"
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+            // mainAxisSize: MainAxisSize.min,
             children: [
               // PACKAGE: https://pub.dev/packages/image_stack
               ImageStack.widgets(
                 widgetRadius: 40,
                 extraCountBorderColor: Theme.of(context).colorScheme.secondary,
                 widgetCount: min(5, snapshot.data?.length ?? dummyUsers.length),
-                totalCount: snapshot.data?.length ?? dummyUsers.length,
+                totalCount: snapshot.data == null ? dummyUsers.length : snapshot.data!.length - (widget.hideUsersInPreview?.length ?? 0),
                 backgroundColor: Colors.transparent,
                 widgetBorderWidth: 0,
                 widgetBorderColor: Colors.transparent,
@@ -70,7 +73,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                               context,
                               title: localizedText(context).whoAreYouMissing,
                               editor: UsersSelector(
-                                initialValue: snapshot.data?.toSet() ?? dummyUsers,
+                                initialValue: snapshot.data?.toSet() ?? dummyUsers.toSet(),
                                 onUpdate: (selectedUsers) {
                                   // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
                                   setState(() => members = selectedUsers.map((e) => e.id!).toSet());
@@ -88,7 +91,10 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
   }
 
   List<Widget> getImagesOfUsers(List<UserFS> users, BuildContext context) {
-    users.sort((a, b) => a.id == LoggedUserProvider.instance.user.id ? -1 : 1);
+    if (widget.hideUsersInPreview != null) {
+      users.removeWhere((element) => widget.hideUsersInPreview!.contains(element.id));
+    }
+    users.sort((a, b) => a.id == LoggedUserProvider.instance.user.id ? 1 : -1);
     List<Widget> toReturn = users.map((user) => UserIcon(user: user)).toList();
     return toReturn;
   }
