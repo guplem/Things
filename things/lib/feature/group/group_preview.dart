@@ -34,10 +34,10 @@ class GroupPreview extends StatelessWidget {
           // Padding around the card ListTile
           title: SizedBox(
             width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TitleSection(group.nameFormatted, padded: false),
+                Expanded(child: TitleSection(group.nameFormatted, padded: false)),
                 IconButton(
                   icon: const Icon(Icons.edit_rounded),
                   onPressed: () => context.router.navigate(GroupRoute(groupId: group.id!, group: group)),
@@ -49,13 +49,14 @@ class GroupPreview extends StatelessWidget {
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Gap.vertical(),
               if (!group.description.isNullOrEmpty) Text(group.description!.capitalizeFirstLetter()!),
-              const SizedBox(height: 12),
+              const Gap.vertical(),
               SizedBox(
                 width: double.infinity,
                 child: Wrap(
                   alignment: WrapAlignment.spaceBetween,
-                  direction: Axis.horizontal,
+                  crossAxisAlignment: WrapCrossAlignment.end,
                   children: [
                     UserMembersEditor(
                         initialValue: group.members,
@@ -67,7 +68,7 @@ class GroupPreview extends StatelessWidget {
                       icon: const Icon(Icons.add_task_rounded),
                       tooltip: localizedText(context).createNewFem(localizedText(context).thing(1)),
                       color: ThemeCustom.colorScheme(context).primary,
-                    )
+                    ),
                   ],
                 ),
               )
