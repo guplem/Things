@@ -37,6 +37,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
     return Column(
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             TextButton(
                 onPressed: weekSchedule == null
@@ -75,6 +76,13 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                         });
                       },
                 child: Text(weekSchedule?.timeFrame.end.toFormattedString() ?? "XX:XX")),
+            const Spacer(),
+            if (widget.allowRemove)
+              IconButton(
+                tooltip: localizedText(context).remove,
+                icon: const Icon(Icons.remove_circle_rounded),
+                onPressed: () => widget.onUpdate(null),
+              )
           ],
         ),
         const Gap.vertical(),
@@ -101,13 +109,6 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                         }),
               ),
             ),
-            if (widget.allowRemove) const Gap.horizontal(),
-            if (widget.allowRemove)
-              IconButton(
-                tooltip: localizedText(context).remove,
-                icon: const Icon(Icons.remove_circle_rounded),
-                onPressed: () => widget.onUpdate(null),
-              ),
           ],
         ),
       ],

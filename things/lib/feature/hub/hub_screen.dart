@@ -92,12 +92,12 @@ class _HubScreenState extends State<HubScreen> {
                 SmartPanel(onTabUpdate: (value) => setState(() => selectedTab = value)),
                 const Gap.vertical(),
                 if (selectedTab == 1) ...[
-                  Row(children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                     TitleSection(localizedText(context).group(2)),
                     IconButton(
                       onPressed: () => GroupCreation.openInDialog(context),
                       tooltip: localizedText(context).newMasc(localizedText(context).group(1)),
-                      icon: const Icon(Icons.add_rounded),
+                      icon: const Icon(Icons.add_circle_rounded),
                     ),
                   ]),
                   const GroupsList(),
