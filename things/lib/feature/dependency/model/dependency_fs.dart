@@ -31,10 +31,8 @@ class DependencyFS with _$DependencyFS {
   /// The [required] field points to things that should be completed
   /// before the [dependent] thing can be completed.
   const factory DependencyFS({
-    // ignore: invalid_annotation_target
-    @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson) required ThingRef dependent,
-    // ignore: invalid_annotation_target
-    @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson) required ThingRef required,
+    required ThingRef dependent,
+    required ThingRef required,
     String? id,
   }) = _DependencyFS;
 

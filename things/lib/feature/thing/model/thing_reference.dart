@@ -24,13 +24,13 @@ class ThingRef with _$ThingRef {
   // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
   const ThingRef._();
 
-  factory ThingRef.fromJson(Map<String, Object?> json) => _$ThingRefFromJson(json);
+  factory ThingRef.fromJson(Map<String, dynamic> json) => _$ThingRefFromJson(json);
 
   factory ThingRef.ofThing(ThingFS thing) => ThingRef(thingId: thing.id!, groupId: thing.groupId);
 
-  static ThingRef fromJsonItem(dynamic item) => ThingRef.fromJson(item);
-
-  static Map<String, dynamic> itemToJson(ThingRef item) => item.toJson();
+  // static ThingRef fromJsonItem(dynamic item) => ThingRef.fromJson(item);
+  //
+  // static Map<String, dynamic> itemToJson(ThingRef item) => item.toJson();
 
   @override
   String toString() {

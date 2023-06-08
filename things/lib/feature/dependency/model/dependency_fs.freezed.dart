@@ -20,11 +20,7 @@ DependencyFS _$DependencyFSFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$DependencyFS {
-// ignore: invalid_annotation_target
-  @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
-  ThingRef get dependent =>
-      throw _privateConstructorUsedError; // ignore: invalid_annotation_target
-  @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
+  ThingRef get dependent => throw _privateConstructorUsedError;
   ThingRef get required => throw _privateConstructorUsedError;
   String? get id => throw _privateConstructorUsedError;
 
@@ -40,12 +36,7 @@ abstract class $DependencyFSCopyWith<$Res> {
           DependencyFS value, $Res Function(DependencyFS) then) =
       _$DependencyFSCopyWithImpl<$Res, DependencyFS>;
   @useResult
-  $Res call(
-      {@JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
-          ThingRef dependent,
-      @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
-          ThingRef required,
-      String? id});
+  $Res call({ThingRef dependent, ThingRef required, String? id});
 
   $ThingRefCopyWith<$Res> get dependent;
   $ThingRefCopyWith<$Res> get required;
@@ -109,12 +100,7 @@ abstract class _$$_DependencyFSCopyWith<$Res>
       __$$_DependencyFSCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {@JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
-          ThingRef dependent,
-      @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
-          ThingRef required,
-      String? id});
+  $Res call({ThingRef dependent, ThingRef required, String? id});
 
   @override
   $ThingRefCopyWith<$Res> get dependent;
@@ -158,22 +144,14 @@ class __$$_DependencyFSCopyWithImpl<$Res>
 @JsonSerializable()
 class _$_DependencyFS implements _DependencyFS {
   const _$_DependencyFS(
-      {@JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
-          required this.dependent,
-      @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
-          required this.required,
-      this.id});
+      {required this.dependent, required this.required, this.id});
 
   factory _$_DependencyFS.fromJson(Map<String, dynamic> json) =>
       _$$_DependencyFSFromJson(json);
 
-// ignore: invalid_annotation_target
   @override
-  @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
   final ThingRef dependent;
-// ignore: invalid_annotation_target
   @override
-  @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
   final ThingRef required;
   @override
   final String? id;
@@ -215,20 +193,16 @@ class _$_DependencyFS implements _DependencyFS {
 
 abstract class _DependencyFS implements DependencyFS {
   const factory _DependencyFS(
-      {@JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
-          required final ThingRef dependent,
-      @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
-          required final ThingRef required,
+      {required final ThingRef dependent,
+      required final ThingRef required,
       final String? id}) = _$_DependencyFS;
 
   factory _DependencyFS.fromJson(Map<String, dynamic> json) =
       _$_DependencyFS.fromJson;
 
-  @override // ignore: invalid_annotation_target
-  @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
+  @override
   ThingRef get dependent;
-  @override // ignore: invalid_annotation_target
-  @JsonKey(fromJson: ThingRef.fromJsonItem, toJson: ThingRef.itemToJson)
+  @override
   ThingRef get required;
   @override
   String? get id;
