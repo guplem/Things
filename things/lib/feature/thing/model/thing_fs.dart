@@ -3,6 +3,7 @@ import "package:fuzzywuzzy/model/extracted_result.dart";
 import "package:rxdart/rxdart.dart";
 import "package:things/constants.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
@@ -45,7 +46,7 @@ class ThingFS with _$ThingFS {
     @Default(1) int repetitions, // How many times should be done (repetitions per given unit)
     @Default(TimePeriod.total) TimePeriod repetitionsUnit, // The time period in which it should be done [repetitions] times
     @Default(0) int wait, // How much time(s), after it is completed, must pass before it can be recommended again
-    @Default(TimePeriod.minute) TimePeriod waitUnit, // The time period which should be waited [wait] times to recommend again
+    @Default(TimePeriod.day) TimePeriod waitUnit, // The time period which should be waited [wait] times to recommend again
   }) = _ThingFS;
 
   //#region Definition and helper methods
@@ -59,8 +60,6 @@ class ThingFS with _$ThingFS {
     return FirebaseFirestore.instance.collection("groups").doc(groupId).collection("things").withConverter<ThingFS>(
       fromFirestore: (snapshot, _) {
         var json = snapshot.data()!;
-        if (json["repetitionsUnit"] != null) json["repetitionsUnit"] = _timePeriodFromValue(json["repetitionsUnit"]).toString().split(".").lastOrNull();
-        if (json["waitUnit"] != null) json["waitUnit"] = _timePeriodFromValue(json["waitUnit"]).toString().split(".").lastOrNull();
 
         ThingFS ret = ThingFS.fromJson({
           ...json,
@@ -84,34 +83,9 @@ class ThingFS with _$ThingFS {
         Map<String, dynamic> json = dataObj.toJson();
         json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
         json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
-        json["repetitionsUnit"] = _valueOfTimePeriod(TimePeriod.values.asNameMap()[json["repetitionsUnit"].toString().split(".").lastOrNull()]);
-        json["waitUnit"] = _valueOfTimePeriod(TimePeriod.values.asNameMap()[json["waitUnit"].toString().split(".").lastOrNull()]);
         return json;
       },
     );
-  }
-
-  static int? _valueOfTimePeriod(TimePeriod? timePeriod) {
-    if (timePeriod == null) return null;
-    switch (timePeriod) {
-      case TimePeriod.total:
-        return -1;
-      case TimePeriod.minute:
-        return 0;
-      case TimePeriod.hour:
-        return 1;
-      case TimePeriod.day:
-        return 2;
-      case TimePeriod.week:
-        return 3;
-      case TimePeriod.month:
-        return 4;
-      case TimePeriod.year:
-        return 5;
-      default:
-        Debug.logError("Unexpected timePeriod: $timePeriod");
-        return -1;
-    }
   }
 
   static TimePeriod _timePeriodFromValue(int value) {
@@ -331,8 +305,9 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to have a priority of '$priority': $error"));
   }
 
-  static void startScheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, endDate: schedule?.end, weeklySchedule: schedule?.weeklySchedule).toJson();
+  static void scheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
+    Map<String, dynamic> thingJson =
+        ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, endDate: schedule?.end, weeklySchedule: schedule?.weeklySchedule).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
           "startDate": thingJson["startDate"],
@@ -341,6 +316,26 @@ class ThingFS with _$ThingFS {
         })
         .then((_) => Debug.logSuccessUpload("Updated thing to have a schedule of '$schedule'"))
         .catchError((error) => Debug.logError("Failed to update thing to have a schedule of '$schedule': $error"));
+  }
+
+  static void frequencyChange({required ThingRef thingReference, required FrequencyData frequency}) {
+    Map<String, dynamic> thingJson = ThingFS(
+            groupId: thingReference.groupId,
+            id: thingReference.thingId,
+            repetitionsUnit: frequency.repetitionsUnit,
+            waitUnit: frequency.waitUnit,
+            repetitions: frequency.repetitions,
+            wait: frequency.wait)
+        .toJson();
+    _thingDocReference(thingReference: thingReference)
+        .update({
+          "repetitionsUnit": thingJson["repetitionsUnit"],
+          "waitUnit": thingJson["waitUnit"],
+          "repetitions": thingJson["repetitions"],
+          "wait": thingJson["wait"],
+        })
+        .then((_) => Debug.logSuccessUpload("Updated thing to have a frequency of '$frequency'"))
+        .catchError((error) => Debug.logError("Failed to update thing to have a frequency of '$frequency': $error"));
   }
 
   //#endregion

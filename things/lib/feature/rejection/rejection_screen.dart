@@ -3,6 +3,8 @@ import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/frequency/frequency_data.dart";
+import "package:things/feature/frequency/frequency_editor.dart";
 import "package:things/feature/priority/priority_editor.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/schedule/schedule_editor.dart";
@@ -42,6 +44,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   bool? isCompleted, isDeleted;
   DateTime? startDate, endDate;
   WeeklySchedule? weeklySchedule;
+  FrequencyData? frequency;
 
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
@@ -66,6 +69,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
           durationMax = savedThing?.durationMax;
           isCompleted = savedThing?.isCompleted();
           isDeleted = savedThing?.deletionDate != null;
+          frequency = FrequencyData.fromThing(savedThing!);
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
       },
@@ -224,6 +228,21 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
 //// --- end --- ////
 
+//// FREQUENCY (done not oo long ago, probably) ////
+
+                          DataWidget.inRejection(
+                            context,
+                            editor: FrequencyEditor(
+                              initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing!),
+                              onUpdate: (newValue) => setState(() => {frequency = newValue}),
+                            ),
+                            image: Image.asset("assets/images/schedule.png"), // TODO: Change
+                            title: "frequencyTitle", // Localize
+                            explanation: "frequencyExplanation", // Localize
+                          ),
+
+//// --- end --- ////
+
                           const Gap.horizontal(),
                         ]),
                         TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
@@ -324,6 +343,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
     ThingFS newThing = getUpdatedThing()!;
     if (newThing != savedThing) {
       //AVOID OVERRIDING the full THING with ThingFS.overrideData(thing: newThing)
+
+      // Duration
       if (durationMin != savedThing!.durationMin || durationMax != savedThing!.durationMax) {
         ThingFS.durationChange(
           thingReference: savedThing!.asRef(),
@@ -334,10 +355,20 @@ class _RejectionScreenState extends State<RejectionScreen> {
           UserFS.updateSessionDuration(newSessionDuration: newThing.durationAverage);
         }
       }
+
+      // Completed
       if ((isCompleted ?? false) && savedThing!.needsWork()) ThingFS.completed(thing: savedThing!);
+
+      // Schedule
       ScheduleData newSchedule = ScheduleData(start: startDate, end: endDate, weeklySchedule: weeklySchedule ?? WeeklySchedule());
-      if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingFS.startScheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
+      if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingFS.scheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
+
+      // Priority
       if (priority != null && priority != savedThing!.priority) ThingFS.priorityChange(thingReference: savedThing!.asRef(), priority: priority!);
+
+      // Frequency
+      FrequencyData newFrequency = FrequencyData(waitUnit: frequency!.waitUnit, repetitionsUnit: frequency!.repetitionsUnit, repetitions: frequency!.repetitions, wait: frequency!.wait);
+      if (newFrequency != FrequencyData.fromThing(savedThing!)) ThingFS.frequencyChange(thingReference: savedThing!.asRef(), frequency: newFrequency);
     }
 
     Set<DependencyFS> requiredDependenciesToSave = requiredDependencies ?? {};
@@ -370,6 +401,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
       startDate: startDate,
       endDate: endDate,
       weeklySchedule: weeklySchedule ?? savedThing!.weeklySchedule,
+      repetitions: frequency?.repetitions ?? savedThing!.repetitions,
+      repetitionsUnit: frequency?.repetitionsUnit ?? savedThing!.repetitionsUnit,
+      wait: frequency?.wait ?? savedThing!.wait,
+      waitUnit: frequency?.waitUnit ?? savedThing!.waitUnit,
     );
 
     // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.

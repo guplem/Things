@@ -44,14 +44,14 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
             Flexible(
               flex: 1,
               child: TextFormField(
-                  initialValue: frequencyData?.repetitionsPerUnit.toString(),
+                  initialValue: frequencyData?.repetitions.toString(),
                   keyboardType: TextInputType.number,
                   inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
                   onChanged: frequencyData == null
                       ? null
                       : (String val) {
                           setState(() {
-                            frequencyData = frequencyData?.copyWith(repetitionsPerUnit: int.tryParse(val) ?? 1);
+                            frequencyData = frequencyData?.copyWith(repetitions: int.tryParse(val) ?? 1);
                             widget.onUpdate(frequencyData);
                           });
                         }),
@@ -82,7 +82,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
             ),
           ],
         ),
-        if (frequencyData?.repetitionsPerUnit != 1 || frequencyData?.repetitionsUnit != TimePeriod.total)
+        if (frequencyData?.repetitions != 1 || frequencyData?.repetitionsUnit != TimePeriod.total)
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -92,14 +92,14 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
               Flexible(
                 flex: 1,
                 child: TextFormField(
-                    initialValue: frequencyData?.waitPerUnit.toString(),
+                    initialValue: frequencyData?.wait.toString(),
                     keyboardType: TextInputType.number,
                     inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
                     onChanged: frequencyData == null
                         ? null
                         : (String val) {
                             setState(() {
-                              frequencyData = frequencyData?.copyWith(waitPerUnit: int.tryParse(val) ?? 1);
+                              frequencyData = frequencyData?.copyWith(wait: int.tryParse(val) ?? 1);
                               widget.onUpdate(frequencyData);
                             });
                           }),
@@ -110,12 +110,12 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                 child: DropdownButton<TimePeriod>(
                     value: frequencyData?.waitUnit,
                     items: [
-                      DropdownMenuItem(value: TimePeriod.minute, child: Text(localizedText(context).minute(frequencyData?.waitPerUnit ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(frequencyData?.waitPerUnit ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(frequencyData?.waitPerUnit ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.week, child: Text(localizedText(context).week(frequencyData?.waitPerUnit ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.month, child: Text(localizedText(context).month(frequencyData?.waitPerUnit ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.year, child: Text(localizedText(context).year(frequencyData?.waitPerUnit ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.minute, child: Text(localizedText(context).minute(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.week, child: Text(localizedText(context).week(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.month, child: Text(localizedText(context).month(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.year, child: Text(localizedText(context).year(frequencyData?.wait ?? -1))),
                     ],
                     onChanged: frequencyData == null
                         ? null
