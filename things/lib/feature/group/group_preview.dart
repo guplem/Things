@@ -30,7 +30,10 @@ class GroupPreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(child: TitleSection(group.nameFormatted, padded: false)),
+                Expanded(child: Padding(
+                  padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal*0.5),
+                  child: TitleSection(group.nameFormatted, padded: false),
+                )),
                 IconButton(
                   icon: const Icon(Icons.edit_rounded),
                   onPressed: () => context.router.navigate(GroupRoute(groupId: group.id!, group: group)),
@@ -38,8 +41,10 @@ class GroupPreview extends StatelessWidget {
                 )
               ],
             ),
-            const Gap.vertical(),
-            if (!group.description.isNullOrEmpty) Text(group.description!.capitalizeFirstLetter()!),
+            if (!group.description.isNullOrEmpty) Padding(
+              padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal, right: ThemeCustom.spaceHorizontal*2),
+              child: Text(group.description!.capitalizeFirstLetter()!),
+            ),
             const Gap.vertical(),
             SizedBox(
               width: double.infinity,

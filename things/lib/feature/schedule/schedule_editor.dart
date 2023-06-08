@@ -41,7 +41,6 @@ class _DateEditorState extends State<ScheduleEditor> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(localizedText(context).startAndEndDateDescription),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
