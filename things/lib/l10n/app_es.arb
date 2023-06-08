@@ -114,7 +114,7 @@
   "proceed": "Proceder",
   "understood": "Entendido",
   "goBack": "Retroceder",
-  "reminderToRecreateDependenciesAndRequirements": "Al restaurar una cosa, sus dependencias y requisitos no se restauran automáticamente. Debe volver a añadirlos manualmente.",
+  "reminderToRecreateDependenciesAndRequirements": "Al restaurar una Cosa, sus dependencias y requisitos no se restauran automáticamente. Debe volver a añadirlos manualmente.",
   "open": "Open",
   "close": "Close",
   "searchSomething": "Busca {name}",
@@ -145,7 +145,7 @@
   "cloudConnected": "Conectado a la nube",
   "cloudDisconnected": "Sin conexión a internet",
   "noThingToActivateFound": "Ninguna Cosa se puede hacer ahora",
-  "noThingToActivateFoundExplanation": "No hay ninguna cosa que se pueda hacer ahora mismo.\nPuedes crear una nueva cosa o actualizar la configuración de tu sesión.\n\nSi tu sesión está correctamente configurada, puedes tomarte un descanso 😉",
+  "noThingToActivateFoundExplanation": "No hay ninguna Cosa que se pueda hacer ahora mismo.\nPuedes crear una nueva Cosa o actualizar la configuración de tu sesión.\n\nSi tu sesión está correctamente configurada, puedes tomarte un descanso 😉",
   "refresh": "Actualizar",
   "copy": "Copiar",
   "copied": "Copiado",
@@ -189,7 +189,7 @@
   "frequencyDescription": "¿Con qué frecuencia quieres que se recomiende esta Cosa?",
   "scheduleThing": "Horario",
   "scheduleThingDescription": "Configurar el horario en el que quieres hacer esta Cosa",
-  "addWeeklySchedule": "Add time slot",
+  "addWeeklySchedule": "Añadir franja horaria",
   "tooMuchFrequencyTitle": "Lo completé hace demasiado poco",
   "tooMuchFrequencyExplanation": "Seleccionar la frecuencia con la que quieres realizar esta Cosa"
 }

@@ -127,7 +127,7 @@
   "thingDependencyRejectionExplanation": "Add a requirement for this Thing",
   "thingTimeRejectionTitle": "Not enough time",
   "thingTimeRejectionExplanation": "Select the time that you need to do this Thing",
-  "thingTimeRejectionSelected": "How much time does this thing require?",
+  "thingTimeRejectionSelected": "How much time does this Thing require?",
   "propertiesOfSomethingSomething": "{name} properties",
   "thingPriorityRejectionTitle": "Not a priority",
   "thingPriorityRejectionExplanation": "Set the priority level for this Thing",
@@ -188,7 +188,7 @@
   "frequencyDescription": "How often do you want this Thing to be recommended?",
   "scheduleThing": "Schedule",
   "scheduleThingDescription": "Set up the time configuration to do this Thing",
-  "addWeeklySchedule": "Add time frame",
+  "addWeeklySchedule": "Add time slot",
   "tooMuchFrequencyTitle": "I have completed this Thing not long ago",
   "tooMuchFrequencyExplanation": "Select the frequency with which you want to do this Thing"
 }
