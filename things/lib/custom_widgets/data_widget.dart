@@ -33,7 +33,7 @@ abstract class DataWidget extends StatefulWidget {
     );
   }
 
-  static Widget inCard({required String? title, required DataWidget editor, String? helpMessage}) {
+  static Widget inCard({required String? title, required DataWidget editor, String? helpMessage, bool center = false}) {
     return AreaCard(
       child: Padding(
         padding: ThemeCustom.paddingInnerCard,
@@ -56,7 +56,7 @@ abstract class DataWidget extends StatefulWidget {
                         )),
                 ],
               ),
-            editor,
+            center ? Center(child: editor) : editor,
           ],
         ),
       ),
