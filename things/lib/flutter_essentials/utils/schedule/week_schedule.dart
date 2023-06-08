@@ -1,10 +1,12 @@
 import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:uuid/uuid.dart";
 
 part "week_schedule.g.dart";
 
 @JsonSerializable()
 class WeekSchedule {
+  late final String id;
   DayTimeFrame timeFrame;
   bool monday;
   bool tuesday;
@@ -23,7 +25,14 @@ class WeekSchedule {
     this.friday = false,
     this.saturday = false,
     this.sunday = false,
-  });
+    String? id,
+  }) {
+    if (id == null) {
+      this.id = const Uuid().v1();
+    } else {
+      this.id = id;
+    }
+  }
 
   factory WeekSchedule.only(DayTimeFrame timeFrame, int i) => WeekSchedule(
         timeFrame,
@@ -83,6 +92,17 @@ class WeekSchedule {
   factory WeekSchedule.fromJson(Map<String, dynamic> json) => _$WeekScheduleFromJson(json);
 
   Map<String, dynamic> toJson() => _$WeekScheduleToJson(this);
+
+  void updateDataToMatch(WeekSchedule weekSchedule) {
+    timeFrame = weekSchedule.timeFrame;
+    monday = weekSchedule.monday;
+    tuesday = weekSchedule.tuesday;
+    wednesday = weekSchedule.wednesday;
+    thursday = weekSchedule.thursday;
+    friday = weekSchedule.friday;
+    saturday = weekSchedule.saturday;
+    sunday = weekSchedule.sunday;
+  }
 
   bool isDayIncluded(int day) {
     switch (day) {

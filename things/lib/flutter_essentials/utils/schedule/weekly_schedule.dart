@@ -1,16 +1,13 @@
-import "dart:convert";
-
 import "package:freezed_annotation/freezed_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:uuid/uuid.dart";
 
 part "weekly_schedule.g.dart";
 
 @JsonSerializable()
 class WeeklySchedule {
-  Map<String, WeekSchedule>? map;
+  List<WeekSchedule>? list;
 
-  WeeklySchedule([this.map]);
+  WeeklySchedule([this.list]);
 
   /// Connect the generated [_$WeeklyScheduleFromJson] function to the `fromJson` factory.
   factory WeeklySchedule.fromJson(Map<String, dynamic> json) => _$WeeklyScheduleFromJson(json);
@@ -27,8 +24,8 @@ class WeeklySchedule {
 
   bool isDateIncluded(DateTime date) {
     if (isNullOrEmpty) return true;
-    for (final entry in map!.entries) {
-      if (entry.value.isDateIncluded(date) && entry.value.timeFrame.isInRange(date)) {
+    for (final entry in list!) {
+      if (entry.isDateIncluded(date) && entry.timeFrame.isInRange(date)) {
         return true;
       }
     }
@@ -39,41 +36,52 @@ class WeeklySchedule {
     return !isDateIncluded(date);
   }
 
-  void add(WeekSchedule weekdaysSelection) {
-    map ??= {};
-    var newEntry = {const Uuid().v1(): weekdaysSelection};
-    if (!map!.containsKey(newEntry.keys.first)) {
-      map!.addAll(newEntry);
+  bool containsScheduleWithSameTimeFrame(DayTimeFrame timeFrame) {
+    if (isNullOrEmpty) return false;
+    for (final entry in list!) {
+      if (entry.timeFrame == timeFrame) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  void add(WeekSchedule weekSchedule) {
+    list ??= [];
+    WeekSchedule? inList = list!.firstWhereOrNull((element) => element.id == weekSchedule.id);
+    if (inList == null) {
+      list!.add(weekSchedule);
     }
   }
 
-  void remove(String key) {
-    if (map == null) return;
-    map!.remove(key);
+  void remove(String id) {
+    if (list == null) return;
+    list!.removeWhere((element) => element.id == id);
   }
 
-  void update(String id, WeekSchedule weekdaysSelection) {
-    map ??= {};
-    map!.update(id, (value) => weekdaysSelection);
+  void update(WeekSchedule weekSchedule) {
+    if (list == null) return;
+    WeekSchedule? inList = list!.firstWhereOrNull((element) => element.id == weekSchedule.id);
+    inList?.updateDataToMatch(weekSchedule);
   }
 
-  bool get isNullOrEmpty => map == null || map!.isEmpty;
+  bool get isNullOrEmpty => list == null || list!.isEmpty;
 
   bool get isNotEmpty => !isNullOrEmpty;
 
-  int get length => isNullOrEmpty ? 0 : map!.length;
+  int get length => isNullOrEmpty ? 0 : list!.length;
 
-  MapEntry<String, WeekSchedule>? elementAt(int index) => map?.elementAt(index) as MapEntry<String, WeekSchedule>;
+  WeekSchedule? elementAt(int index) => list?.elementAt(index);
 
   @override
   bool operator ==(Object other) {
-    return other is WeeklySchedule && const DeepCollectionEquality().equals(other.map, map);
+    return other is WeeklySchedule && const DeepCollectionEquality().equals(other.list, list);
   }
 
   @override
-  int get hashCode => const DeepCollectionEquality().hash(map);
+  int get hashCode => const DeepCollectionEquality().hash(list);
 
   WeeklySchedule? copy() {
-    return WeeklySchedule(map == null ? null : Map.of(map!));
+    return WeeklySchedule(list == null ? null : List.of(list!));
   }
 }
