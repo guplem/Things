@@ -332,11 +332,12 @@ class ThingFS with _$ThingFS {
   }
 
   static void startScheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, endDate: schedule?.end).toJson();
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, endDate: schedule?.end, weeklySchedule: schedule?.weeklySchedule).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
           "startDate": thingJson["startDate"],
           "endDate": thingJson["endDate"],
+          "weeklySchedule": thingJson["weeklySchedule"],
         })
         .then((_) => Debug.logSuccessUpload("Updated thing to have a schedule of '$schedule'"))
         .catchError((error) => Debug.logError("Failed to update thing to have a schedule of '$schedule': $error"));
