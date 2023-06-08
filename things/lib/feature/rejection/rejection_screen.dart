@@ -41,6 +41,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   Duration? durationMin, durationMax;
   bool? isCompleted, isDeleted;
   DateTime? startDate, endDate;
+  WeeklySchedule? weeklySchedule;
 
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
@@ -60,6 +61,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
           priority = savedThing?.priority;
           startDate = savedThing?.startDate;
           endDate = savedThing?.endDate;
+          weeklySchedule = savedThing?.weeklySchedule?.copy();
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
           isCompleted = savedThing?.isCompleted();
@@ -212,6 +214,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                               onUpdate: (newValue) => setState(() {
                                 startDate = newValue.start;
                                 endDate = newValue.end;
+                                weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
                               }),
                             ),
                             image: Image.asset("assets/images/schedule.png"),
@@ -332,7 +335,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         }
       }
       if ((isCompleted ?? false) && savedThing!.needsWork()) ThingFS.completed(thing: savedThing!);
-      ScheduleData newSchedule = ScheduleData(start: startDate, end: endDate, weeklySchedule: WeeklySchedule());
+      ScheduleData newSchedule = ScheduleData(start: startDate, end: endDate, weeklySchedule: weeklySchedule ?? WeeklySchedule());
       if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingFS.startScheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
       if (priority != null && priority != savedThing!.priority) ThingFS.priorityChange(thingReference: savedThing!.asRef(), priority: priority!);
     }
@@ -361,10 +364,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
     if (savedThing == null) return null;
 
     ThingFS newThing = savedThing!.copyWith(
-      priority: priority!,
+      priority: priority ?? savedThing!.priority,
       durationMin: durationMin,
       durationMax: durationMax,
       startDate: startDate,
+      endDate: endDate,
+      weeklySchedule: weeklySchedule ?? savedThing!.weeklySchedule,
     );
 
     // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.
