@@ -4,6 +4,7 @@ import "package:things/custom_widgets/texts/title_of_card.dart";
 import "package:things/feature/rejection/rejection_reason.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/theme_custom.dart";
 
 abstract class DataWidget extends StatefulWidget {
   final Function onUpdate;
@@ -34,26 +35,30 @@ abstract class DataWidget extends StatefulWidget {
 
   static Widget inCard({required String? title, required DataWidget editor, String? helpMessage}) {
     return AreaCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (title != null)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                TitleOfCard(title: title),
-                if (helpMessage != null)
-                  Tooltip(
-                      triggerMode: TooltipTriggerMode.tap,
-                      message: helpMessage,
-                      child: const Padding(
-                        padding: EdgeInsets.only(bottom: 5),
-                        child: Icon(Icons.info_outline_rounded, size: 18),
-                      )),
-              ],
-            ),
-          Center(child: editor),
-        ],
+      child: Padding(
+        padding: ThemeCustom.paddingInnerCard,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            if (title != null)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  TitleOfCard(title: title, padding: false),
+                  if (helpMessage != null)
+                    Tooltip(
+                        triggerMode: TooltipTriggerMode.tap,
+                        message: helpMessage,
+                        child: const Padding(
+                          padding: EdgeInsets.only(bottom: 5),
+                          child: Icon(Icons.info_outline_rounded, size: 18),
+                        )),
+                ],
+              ),
+            editor,
+          ],
+        ),
       ),
     );
   }
