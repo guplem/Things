@@ -22,20 +22,12 @@ class GroupPreview extends StatelessWidget {
         onTap: () {
           if (group.id != null) context.router.navigate(ThingsOfGroupRoute(groupId: group.id!, group: group));
         },
-        child: ListTile(
-          mouseCursor: SystemMouseCursors.click,
-          horizontalTitleGap: ThemeCustom.spaceHorizontal,
-          // Space between leading and title/subtitle
-          minVerticalPadding: 0,
-          // Space between title/subtitle and top/bottom edges
-          minLeadingWidth: 0,
-          // Minimum size of the leading widget
-          contentPadding: ThemeCustom.paddingInnerCard,
-          // Padding around the card ListTile
-          title: SizedBox(
-            width: double.infinity,
-            child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(child: TitleSection(group.nameFormatted, padded: false)),
                 IconButton(
@@ -45,35 +37,30 @@ class GroupPreview extends StatelessWidget {
                 )
               ],
             ),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Gap.vertical(),
-              if (!group.description.isNullOrEmpty) Text(group.description!.capitalizeFirstLetter()!),
-              const Gap.vertical(),
-              SizedBox(
-                width: double.infinity,
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.end,
-                  children: [
-                    UserMembersEditor(
-                        initialValue: group.members,
-                        onUpdate: (newMembers) {
-                          GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);
-                        }),
-                    IconButton(
-                      onPressed: () => ThingCreation.openInDialog(context, groupOfThing: group.id),
-                      icon: const Icon(Icons.add_task_rounded),
-                      tooltip: localizedText(context).createNewFem(localizedText(context).thing(1)),
-                      color: ThemeCustom.colorScheme(context).primary,
-                    ),
-                  ],
-                ),
-              )
-            ],
-          ),
+            const Gap.vertical(),
+            if (!group.description.isNullOrEmpty) Text(group.description!.capitalizeFirstLetter()!),
+            const Gap.vertical(),
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                children: [
+                  UserMembersEditor(
+                      initialValue: group.members,
+                      onUpdate: (newMembers) {
+                        GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);
+                      }),
+                  IconButton(
+                    onPressed: () => ThingCreation.openInDialog(context, groupOfThing: group.id),
+                    icon: const Icon(Icons.add_task_rounded),
+                    tooltip: localizedText(context).createNewFem(localizedText(context).thing(1)),
+                    color: ThemeCustom.colorScheme(context).primary,
+                  ),
+                ],
+              ),
+            )
+          ],
         ),
       ),
     );

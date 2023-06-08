@@ -15,8 +15,8 @@ class FilledCard extends StatelessWidget {
     return CustomCard(
       onTap: onTap,
       padding: padding,
-      color: ThemeCustom.colorScheme(context).surfaceVariant, // Alternatively it could be changed to secondaryContainer, it looks better IMO
-      textColor: ThemeCustom.colorScheme(context).onSurfaceVariant, // Alternatively it could be changed to onSecondaryContainer, it looks better IMO
+      color: ThemeCustom.colorScheme(context).secondaryContainer, // Material3 Specs are with surfaceVariant, but secondaryContainer looks better IMO
+      textColor: ThemeCustom.colorScheme(context).onSecondaryContainer, // Material3 Specs are with onSurfaceVariant, but looks better IMO
       elevation: 0,
       child: child,
     );
