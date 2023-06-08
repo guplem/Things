@@ -148,11 +148,6 @@ class WeekSchedule {
       sunday: sunday ?? this.sunday,
     );
   }
-  //
-  // @override
-  // String toString() {
-  //   return "WeekSchedule(id: $id, timeFrame: $timeFrame, monday: $monday, tuesday: $tuesday, wednesday: $wednesday, thursday: $thursday, friday: $friday, saturday: $saturday, sunday: $sunday)";
-  // }
 
   @override
   bool operator ==(Object other) {
@@ -160,6 +155,7 @@ class WeekSchedule {
 
     return other is WeekSchedule &&
         other.id == id &&
+        other.timeFrame == timeFrame &&
         other.monday == monday &&
         other.tuesday == tuesday &&
         other.wednesday == wednesday &&
