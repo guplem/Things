@@ -24,11 +24,11 @@ class WeekScheduleEditor extends DataWidget {
 }
 
 class _DateEditorState extends State<WeekScheduleEditor> {
-  late WeekSchedule? weekdaysSelection;
+  late WeekSchedule? weekSchedule;
 
   @override
   void initState() {
-    weekdaysSelection = widget.initialValue;
+    weekSchedule = widget.initialValue;
     super.initState();
   }
 
@@ -38,9 +38,9 @@ class _DateEditorState extends State<WeekScheduleEditor> {
       children: [
         Row(
           children: [
-            Text(weekdaysSelection?.timeFrame.start.toFormattedString() ?? "XX:XX"),
+            Text(weekSchedule?.timeFrame.start.toFormattedString() ?? "XX:XX"),
             const Text(" - "),
-            Text(weekdaysSelection?.timeFrame.end.toFormattedString() ?? "XX:XX"),
+            Text(weekSchedule?.timeFrame.end.toFormattedString() ?? "XX:XX"),
           ],
         ),
         const Gap.vertical(),
@@ -51,19 +51,19 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                 weekdays: DateFormat.EEEE(currentLocaleString(context)).dateSymbols.WEEKDAYS,
                 shortWeekdays: DateFormat.EEEE(currentLocaleString(context)).dateSymbols.SHORTWEEKDAYS,
                 values: [
-                  weekdaysSelection?.sunday,
-                  weekdaysSelection?.monday,
-                  weekdaysSelection?.tuesday,
-                  weekdaysSelection?.wednesday,
-                  weekdaysSelection?.thursday,
-                  weekdaysSelection?.friday,
-                  weekdaysSelection?.saturday,
+                  weekSchedule?.sunday,
+                  weekSchedule?.monday,
+                  weekSchedule?.tuesday,
+                  weekSchedule?.wednesday,
+                  weekSchedule?.thursday,
+                  weekSchedule?.friday,
+                  weekSchedule?.saturday,
                 ],
-                onChanged: weekdaysSelection == null
+                onChanged: weekSchedule == null
                     ? null
                     : (int tapped) => setState(() {
-                          weekdaysSelection?.switchDay(tapped);
-                          widget.onUpdate(weekdaysSelection!);
+                          weekSchedule = weekSchedule!.getWithSwitchedDay(tapped);
+                          widget.onUpdate(weekSchedule);
                         }),
               ),
             ),

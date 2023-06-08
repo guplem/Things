@@ -7,14 +7,14 @@ part "week_schedule.g.dart";
 @JsonSerializable()
 class WeekSchedule {
   late final String id;
-  DayTimeFrame timeFrame;
-  bool monday;
-  bool tuesday;
-  bool wednesday;
-  bool thursday;
-  bool friday;
-  bool saturday;
-  bool sunday;
+  final DayTimeFrame timeFrame;
+  final bool monday;
+  final bool tuesday;
+  final bool wednesday;
+  final bool thursday;
+  final bool friday;
+  final bool saturday;
+  final bool sunday;
 
   WeekSchedule(
     this.timeFrame, {
@@ -93,17 +93,6 @@ class WeekSchedule {
 
   Map<String, dynamic> toJson() => _$WeekScheduleToJson(this);
 
-  void updateDataToMatch(WeekSchedule weekSchedule) {
-    timeFrame = weekSchedule.timeFrame;
-    monday = weekSchedule.monday;
-    tuesday = weekSchedule.tuesday;
-    wednesday = weekSchedule.wednesday;
-    thursday = weekSchedule.thursday;
-    friday = weekSchedule.friday;
-    saturday = weekSchedule.saturday;
-    sunday = weekSchedule.sunday;
-  }
-
   bool isDayIncluded(int day) {
     switch (day) {
       case 1:
@@ -148,6 +137,7 @@ class WeekSchedule {
     bool? sunday,
   }) {
     return WeekSchedule(
+      id: id,
       timeFrame ?? this.timeFrame,
       monday: monday ?? this.monday,
       tuesday: tuesday ?? this.tuesday,
@@ -158,12 +148,18 @@ class WeekSchedule {
       sunday: sunday ?? this.sunday,
     );
   }
+  //
+  // @override
+  // String toString() {
+  //   return "WeekSchedule(id: $id, timeFrame: $timeFrame, monday: $monday, tuesday: $tuesday, wednesday: $wednesday, thursday: $thursday, friday: $friday, saturday: $saturday, sunday: $sunday)";
+  // }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
     return other is WeekSchedule &&
+        other.id == id &&
         other.monday == monday &&
         other.tuesday == tuesday &&
         other.wednesday == wednesday &&
@@ -175,32 +171,27 @@ class WeekSchedule {
 
   @override
   int get hashCode {
-    return monday.hashCode ^ tuesday.hashCode ^ wednesday.hashCode ^ thursday.hashCode ^ friday.hashCode ^ saturday.hashCode ^ sunday.hashCode;
+    return id.hashCode ^ monday.hashCode ^ tuesday.hashCode ^ wednesday.hashCode ^ thursday.hashCode ^ friday.hashCode ^ saturday.hashCode ^ sunday.hashCode;
   }
 
-  void switchDay(int tapped) {
+  WeekSchedule getWithSwitchedDay(int tapped) {
     switch (tapped) {
       case 1:
-        monday = !monday;
-        break;
+        return copyWith(monday: !monday);
       case 2:
-        tuesday = !tuesday;
-        break;
+        return copyWith(tuesday: !tuesday);
       case 3:
-        wednesday = !wednesday;
-        break;
+        return copyWith(wednesday: !wednesday);
       case 4:
-        thursday = !thursday;
-        break;
+        return copyWith(thursday: !thursday);
       case 5:
-        friday = !friday;
-        break;
+        return copyWith(friday: !friday);
       case 6:
-        saturday = !saturday;
-        break;
+        return copyWith(saturday: !saturday);
       case 7:
-        sunday = !sunday;
-        break;
+        return copyWith(sunday: !sunday);
+      default:
+        return this;
     }
   }
 }

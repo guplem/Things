@@ -54,8 +54,11 @@ class WeeklySchedule {
 
   void update(WeekSchedule weekSchedule) {
     if (list == null) return;
-    WeekSchedule? inList = list!.firstWhereOrNull((element) => element.id == weekSchedule.id);
-    inList?.updateDataToMatch(weekSchedule);
+    int index = list!.indexWhere((element) => element.id == weekSchedule.id);
+    Debug.logWarning(index < 0, "Trying to update a WeekSchedule that does not exist");
+    if (index >= 0) {
+      list![index] = weekSchedule;
+    }
   }
 
   bool get isNullOrEmpty => list == null || list!.isEmpty;
@@ -68,11 +71,38 @@ class WeeklySchedule {
 
   @override
   bool operator ==(Object other) {
-    return other is WeeklySchedule && const DeepCollectionEquality().equals(other.list, list);
+    if (identical(this, other)) return true;
+    if (other is! WeeklySchedule) return false;
+
+    List<WeekSchedule>? a = list;
+    List<WeekSchedule>? b = other.list;
+
+    if (a == null) {
+      return b == null;
+    }
+    if (b == null || a.length != b.length) {
+      return false;
+    }
+    if (identical(a, b)) {
+      return true;
+    }
+    for (int index = 0; index < a.length; index += 1) {
+      if (a[index] != b[index]) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   @override
-  int get hashCode => const DeepCollectionEquality().hash(list);
+  int get hashCode {
+    int hash = 0;
+    for (final element in list!) {
+      hash ^= element.hashCode;
+    }
+    return hash;
+  }
 
   WeeklySchedule? copy() {
     return WeeklySchedule(list == null ? null : List.of(list!));
