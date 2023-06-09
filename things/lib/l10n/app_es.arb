@@ -194,5 +194,7 @@
   "tooMuchFrequencyExplanation": "Seleccionar la frecuencia con la que quieres realizar esta Cosa",
   "okay": "Aceptar",
   "update": "Actualizar",
-  "getNewThingToDoTooltip": "Obtener una nueva Cosa para hacer que se ajuste a la situación actual"
+  "getNewThingToDoTooltip": "Obtener una nueva Cosa para hacer que se ajuste a la situación actual",
+  "thingHasBeenSetAsActiveLongTimeAgoExplanation": "Esta Cosa se ha iniciado hace mucho tiempo",
+  "rejectConfirmationVersusUpdateThing": "¿Estás seguro de que quieres rechazar la Cosa o prefieres intentar actualizar la Cosa activa con la configuración actual de la sesión?"
 }

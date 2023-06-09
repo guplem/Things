@@ -193,5 +193,7 @@
   "tooMuchFrequencyExplanation": "Select the frequency with which you want to do this Thing",
   "okay": "Okay",
   "update": "Update",
-  "getNewThingToDoTooltip": "Get a new Thing to make that fits the current situation."
+  "getNewThingToDoTooltip": "Get a new Thing to make that fits the current situation",
+  "thingHasBeenSetAsActiveLongTimeAgoExplanation": "This Thing has been started a long time ago",
+  "rejectConfirmationVersusUpdateThing": "Are you sure you want to reject the Thing or do you prefer trying to update the active Thing with the current session configuration?"
 }

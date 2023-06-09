@@ -154,20 +154,11 @@ class ActiveThing extends StatelessWidget {
           spacing: ThemeCustom.spaceSquared,
           runSpacing: ThemeCustom.spaceSquared,
           children: [
-            isActiveThingOld(thing)
-                ? Tooltip(
-                    message: localizedText(context).getNewThingToDoTooltip,
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.change_circle_rounded),
-                      onPressed: () => PrioritizationAlgorithm.updateActiveThing(context),
-                      label: Text(localizedText(context).update),
-                    ),
-                  )
-                : OutlinedButton.icon(
-                    icon: const Icon(Icons.cancel_rounded),
-                    onPressed: () => context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)),
-                    label: Text(localizedText(context).reject),
-                  ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.cancel_rounded),
+              onPressed: () => rejectIntent(thing, context),
+              label: Text(localizedText(context).reject),
+            ),
             FilledButton.icon(
               icon: const Icon(Icons.check_circle_rounded),
               onPressed: () => ThingFS.completed(thing: thing),
@@ -189,6 +180,50 @@ class ActiveThing extends StatelessWidget {
       backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
       side: const BorderSide(color: Colors.transparent),
     );
+  }
+
+  void rejectIntent(ThingFS thing, BuildContext context) async {
+    bool continueRejection = false;
+    if (isActiveThingOld(thing)) {
+      continueRejection = await showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(localizedText(context).thingHasBeenSetAsActiveLongTimeAgoExplanation),
+                  const Gap.vertical(),
+                  Text(localizedText(context).rejectConfirmationVersusUpdateThing),
+                ],
+              ),
+              actions: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.cancel_rounded),
+                  onPressed: () {
+                    context.router.pop(true);
+                  },
+                  label: Text(localizedText(context).reject),
+                ),
+                Tooltip(
+                  message: localizedText(context).getNewThingToDoTooltip,
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.change_circle_rounded),
+                    onPressed: () {
+                      PrioritizationAlgorithm.updateActiveThing(context);
+                      context.router.pop(false);
+                    },
+                    label: Text(localizedText(context).update),
+                  ),
+                )
+              ],
+            );
+          });
+    }
+    if (continueRejection) {
+      context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
+    }
   }
 }
 
