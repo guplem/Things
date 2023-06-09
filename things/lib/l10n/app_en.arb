@@ -193,5 +193,5 @@
   "tooMuchFrequencyExplanation": "Select the frequency with which you want to do this Thing",
   "okay": "Okay",
   "update": "Update",
-  "getNewThingToDoTooltip": "Get a new Thing to make to fit the current situation."
+  "getNewThingToDoTooltip": "Get a new Thing to make that fits the current situation."
 }
