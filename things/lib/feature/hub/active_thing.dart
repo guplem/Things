@@ -183,7 +183,7 @@ class ActiveThing extends StatelessWidget {
   }
 
   void rejectIntent(ThingFS thing, BuildContext context) async {
-    bool continueRejection = false;
+    bool continueRejection = true;
     if (isActiveThingOld(thing)) {
       continueRejection = await showDialog(
           context: context,
