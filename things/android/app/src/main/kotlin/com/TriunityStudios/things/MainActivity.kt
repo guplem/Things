@@ -1,4 +1,4 @@
-package com.TriunityStudios.things
+package com.TriunityStudios.Things
 
 import io.flutter.embedding.android.FlutterActivity
 
