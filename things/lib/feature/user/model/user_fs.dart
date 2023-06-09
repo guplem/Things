@@ -32,6 +32,7 @@ class UserFS with _$UserFS {
       bool? useLightMode, // If null, it means "system"
       @Default(0xFF009688) /*teal*/ int colorSelected,
       DateTime? sessionStart,
+      DateTime? activeThingSetDate,
       Duration? sessionDuration}) = _UserFS;
 
   //#region Definition
@@ -111,11 +112,12 @@ class UserFS with _$UserFS {
       }
     }
 
-    Map<String, dynamic> userJson = UserFS(activeThing: finalNewThing, activeThingGroup: finalNewGroup).toJson();
+    Map<String, dynamic> userJson = UserFS(activeThing: finalNewThing, activeThingGroup: finalNewGroup, activeThingSetDate: DateTime.now()).toJson();
     _loggedUserDocReference()
         .update({
           "activeThing": userJson["activeThing"],
           "activeThingGroup": userJson["activeThingGroup"],
+          "activeThingSetDate": userJson["activeThingSetDate "],
         })
         .then((_) => Debug.logSuccessUpload("Active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup'"))
         .catchError((error) => Debug.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"));
