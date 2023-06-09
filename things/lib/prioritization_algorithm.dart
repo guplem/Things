@@ -1,8 +1,12 @@
+import "package:auto_route/auto_route.dart";
+import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/user/session_duration.dart";
+import "package:things/l10n/wrapper.dart";
 
 // ignore_for_file: file_names
 // Stands for Rejection Feed Prioritization System
@@ -138,5 +142,27 @@ class PrioritizationAlgorithm {
       }
     }
     return false;
+  }
+
+  static void updateActiveThing(BuildContext context) {
+    UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds <= 0
+        ? () => showSessionDurationPicker(context)
+        : () {
+      List<ThingFS> prioritizedThings = LoggedUserProvider.instance.thingsPrioritized;
+      if (prioritizedThings.isNotEmpty) {
+        ThingFS selectedThing = (LoggedUserProvider.instance.thingsPrioritized).first;
+        UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
+      } else {
+        showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(localizedText(context).noThingToActivateFound),
+              content: Text(localizedText(context).noThingToActivateFoundExplanation),
+              actions: [
+                TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).close)),
+              ],
+            ));
+      }
+    };
   }
 }

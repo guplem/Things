@@ -10,6 +10,7 @@ import "package:things/feature/priority/priority_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/session_duration.dart";
+import "package:things/prioritization_algorithm.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -18,6 +19,11 @@ import "package:url_launcher/url_launcher.dart";
 
 class ActiveThing extends StatelessWidget {
   const ActiveThing({Key? key}) : super(key: key);
+
+  bool isActiveThingOld(ThingFS thing) {
+    Duration? dif = LoggedUserProvider.instance.user.activeThingSetDate?.difference(DateTime.now());
+    return dif == null ? false : dif > thing.expectedDuration;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,25 +82,7 @@ class ActiveThing extends StatelessWidget {
           child: Tooltip(
             message: localizedText(context).getNewActiveThingExplanation,
             child: FilledButton(
-              onPressed: UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds <= 0
-                  ? () => showSessionDurationPicker(context)
-                  : () {
-                      List<ThingFS> prioritizedThings = LoggedUserProvider.instance.thingsPrioritized;
-                      if (prioritizedThings.isNotEmpty) {
-                        ThingFS selectedThing = (LoggedUserProvider.instance.thingsPrioritized).first;
-                        UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
-                      } else {
-                        showDialog(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                                  title: Text(localizedText(context).noThingToActivateFound),
-                                  content: Text(localizedText(context).noThingToActivateFoundExplanation),
-                                  actions: [
-                                    TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).close)),
-                                  ],
-                                ));
-                      }
-                    },
+              onPressed: () => PrioritizationAlgorithm.updateActiveThing(context),
               child: Text(localizedText(context).getNewActiveThing),
             ),
           ),
@@ -166,11 +154,20 @@ class ActiveThing extends StatelessWidget {
           spacing: ThemeCustom.spaceSquared,
           runSpacing: ThemeCustom.spaceSquared,
           children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.cancel_rounded),
-              onPressed: () => context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)),
-              label: Text(localizedText(context).reject),
-            ),
+            isActiveThingOld(thing)
+                ? Tooltip(
+                    message: localizedText(context).getNewThingToDoTooltip,
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.change_circle_rounded),
+                      onPressed: () => PrioritizationAlgorithm.updateActiveThing(context),
+                      label: Text(localizedText(context).update),
+                    ),
+                  )
+                : OutlinedButton.icon(
+                    icon: const Icon(Icons.cancel_rounded),
+                    onPressed: () => context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)),
+                    label: Text(localizedText(context).reject),
+                  ),
             FilledButton.icon(
               icon: const Icon(Icons.check_circle_rounded),
               onPressed: () => ThingFS.completed(thing: thing),

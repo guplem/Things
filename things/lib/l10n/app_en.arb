@@ -190,5 +190,8 @@
   "scheduleThingDescription": "Set up the time configuration to do this Thing",
   "addWeeklySchedule": "Add time slot",
   "tooMuchFrequencyTitle": "I have completed this Thing not long ago",
-  "tooMuchFrequencyExplanation": "Select the frequency with which you want to do this Thing"
+  "tooMuchFrequencyExplanation": "Select the frequency with which you want to do this Thing",
+  "okay": "Okay",
+  "update": "Update",
+  "getNewThingToDoTooltip": "Get a new Thing to make to fit the current situation."
 }
