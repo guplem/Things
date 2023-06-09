@@ -21,8 +21,8 @@ class ActiveThing extends StatelessWidget {
   const ActiveThing({Key? key}) : super(key: key);
 
   bool isActiveThingOld(ThingFS thing) {
-    Duration? dif = LoggedUserProvider.instance.user.activeThingSetDate?.difference(DateTime.now());
-    return dif == null ? false : (-dif) > thing.expectedDuration;
+    Duration timeSinceStart = DateTime.now().difference(LoggedUserProvider.instance.user.activeThingSetDate ?? DateTime.now());
+    return timeSinceStart > thing.expectedDuration;
   }
 
   @override

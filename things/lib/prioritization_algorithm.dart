@@ -145,9 +145,10 @@ class PrioritizationAlgorithm {
   }
 
   static void updateActiveThing(BuildContext context) {
-    UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds <= 0
-        ? () => showSessionDurationPicker(context)
-        : () {
+    int sessionInSeconds = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds;
+    if (sessionInSeconds <= 0) {
+      showSessionDurationPicker(context);
+    } else {
       List<ThingFS> prioritizedThings = LoggedUserProvider.instance.thingsPrioritized;
       if (prioritizedThings.isNotEmpty) {
         ThingFS selectedThing = (LoggedUserProvider.instance.thingsPrioritized).first;
@@ -155,14 +156,16 @@ class PrioritizationAlgorithm {
       } else {
         showDialog(
             context: context,
-            builder: (context) => AlertDialog(
-              title: Text(localizedText(context).noThingToActivateFound),
-              content: Text(localizedText(context).noThingToActivateFoundExplanation),
-              actions: [
-                TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).close)),
-              ],
-            ));
+            builder: (context) {
+              return AlertDialog(
+                title: Text(localizedText(context).noThingToActivateFound),
+                content: Text(localizedText(context).noThingToActivateFoundExplanation),
+                actions: [
+                  TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).okay)),
+                ],
+              );
+            });
       }
-    };
+    }
   }
 }

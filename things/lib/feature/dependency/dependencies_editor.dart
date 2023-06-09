@@ -7,7 +7,6 @@ import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/things_selector.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/theme/theme_custom.dart";
 
 class DependenciesEditor extends DataWidget {
   const DependenciesEditor(
