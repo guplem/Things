@@ -191,5 +191,8 @@
   "scheduleThingDescription": "Configurar el horario en el que quieres hacer esta Cosa",
   "addWeeklySchedule": "Añadir franja horaria",
   "tooMuchFrequencyTitle": "Lo completé hace demasiado poco",
-  "tooMuchFrequencyExplanation": "Seleccionar la frecuencia con la que quieres realizar esta Cosa"
+  "tooMuchFrequencyExplanation": "Seleccionar la frecuencia con la que quieres realizar esta Cosa",
+  "okay": "Aceptar",
+  "update": "Actualizar",
+  "getNewThingToDoTooltip": "Obtener una nueva Cosa para hacer que se ajuste a la situación actual"
 }

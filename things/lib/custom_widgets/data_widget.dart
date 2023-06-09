@@ -18,7 +18,7 @@ abstract class DataWidget extends StatefulWidget {
       builder: (BuildContext context) => AlertDialog(
         title: title != null ? Text(title) : null,
         content: editor,
-        actions: [TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).close))],
+        actions: [TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).okay))],
       ),
     );
   }
