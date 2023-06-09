@@ -69,8 +69,8 @@ dependencies:
   package_info_plus: ^4.0.0 # To get app version info (like version, name, ...)
   json_table: ^2.0.1 # Used for debugging purposes, like showing a table with information related to Things, etc
   fuzzywuzzy: ^0.2.0 # To do proper text search (like for searching for Things)
-  flutter_linkify: ^6.0.0
-  weekday_selector: ^1.1.0
+  flutter_linkify: ^6.0.0 #To make links pretty and clickable in a widget similar to Text
+  weekday_selector: ^1.1.0 #To display the days of the week and be able to select/deselect them. used in schedule of Things
 
 dev_dependencies:
   flutter_test:
@@ -85,6 +85,23 @@ dev_dependencies:
   build_runner: ^2.2.0
   json_serializable: ^6.3.1
   auto_route_generator: ^7.1.1
+  flutter_launcher_icons: ^0.13.1 # To handle the icons of the app. Config below, run comand: flutter pub run flutter_launcher_icons
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/icon.png"
+  min_sdk_android: 21 # android min sdk min:16, default 21
+  web:
+    generate: true
+    image_path: "assets/images/icon.png"
+  windows:
+    generate: false
+    image_path: "assets/images/icon.png"
+    icon_size: 256 # min:48, max:256, default: 48
+  macos:
+    generate: false
+    image_path: "assets/images/icon.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

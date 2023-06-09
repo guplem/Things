@@ -109,7 +109,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   aspectRatio: 1,
                   // child: ClipRRect(
                   // borderRadius: BorderRadius.circular(100),
-                  child: Image(image: AssetImage("assets/images/GuillemPoyPersonalLogo.png")),
+                  child: Image(image: AssetImage("assets/images/iconHD.png")),
                   // ),
                 ),
               );
@@ -125,7 +125,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     padding: EdgeInsets.all((MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 7),
                     // child: ClipRRect(
                     // borderRadius: BorderRadius.circular(100),
-                    child: Image.asset("assets/images/GuillemPoyPersonalLogo.png"),
+                    child: Image.asset("assets/images/iconHD.png"),
                     // ),
                   ),
                 ),
