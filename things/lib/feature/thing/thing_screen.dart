@@ -196,7 +196,7 @@ class _ThingScreenState extends State<ThingScreen> {
                           center: true,
                           editor: DurationEditor(
                             emptySelectionAllowed: true,
-                            initialValue: savedThing?.durationAverage,
+                            initialValue: savedThing?.expectedDuration,
                             onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
                           ),
                         ),
