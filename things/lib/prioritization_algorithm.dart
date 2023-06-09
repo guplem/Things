@@ -22,8 +22,8 @@ class PrioritizationAlgorithm {
           (thing.deletionDate != null) ||
           (removeRestricted && (!_isThereEnoughTime(remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user), thing: thing))) ||
           (removeRestricted && _hasBeenRejectedRecently(user: user, thing: thing)) ||
-          thing.startDate != null && thing.startDate!.isAfter((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
-          thing.endDate != null && thing.endDate!.isBefore((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
+          thing.startDate != null && thing.startDate!.isAfter(date!) || //thing.startDate!.isAfter((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
+          thing.endDate != null && thing.endDate!.isBefore(date!) || //thing.endDate!.isBefore((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
           (removeRestricted && (thing.weeklySchedule?.isDateExcluded(date!)??false)) ||
           // Next line is there just for code aesthetics
           false;
