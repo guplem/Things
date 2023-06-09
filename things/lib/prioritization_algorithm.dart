@@ -1,3 +1,4 @@
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
@@ -24,7 +25,7 @@ class PrioritizationAlgorithm {
           (removeRestricted && _hasBeenRejectedRecently(user: user, thing: thing)) ||
           thing.startDate != null && thing.startDate!.isAfter(date!) || //thing.startDate!.isAfter((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
           thing.endDate != null && thing.endDate!.isBefore(date!) || //thing.endDate!.isBefore((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
-          (removeRestricted && (thing.weeklySchedule?.isDateExcluded(date!)??false)) ||
+          (removeRestricted && (thing.weeklySchedule?.isDateExcluded(date!) ?? false)) ||
           // Next line is there just for code aesthetics
           false;
     });
@@ -52,7 +53,10 @@ class PrioritizationAlgorithm {
     return filteredThings;
   }
 
-  static List<ThingFS> getScheduled({required Set<ThingFS> things, required Set<DependencyFS> dependencies, required UserFS user}) {
+  static List<ThingFS> getScheduled({Set<ThingFS>? things, Set<DependencyFS>? dependencies, UserFS? user}) {
+    things ??= LoggedUserProvider.instance.thingsToDo;
+    user ??= LoggedUserProvider.instance.user;
+    dependencies ??= LoggedUserProvider.instance.dependencies;
     Duration remainingTime = UserFS.getRemainingSessionTime(user: user);
     List<ThingFS> scheduledThings = [];
     DateTime thingStart = DateTime.now();

@@ -17,8 +17,8 @@ class WeeklySchedule {
 
   bool isDateIncluded(DateTime date) {
     if (isNullOrEmpty) return true;
-    for (final entry in list!) {
-      if (entry.isDateIncluded(date) && entry.timeFrame.isInRange(date)) {
+    for (WeekSchedule entry in list!) {
+      if (entry.isDayOfDateIncluded(date) && entry.timeFrame.isInRange(date)) {
         return true;
       }
     }
@@ -98,8 +98,10 @@ class WeeklySchedule {
   @override
   int get hashCode {
     int hash = 0;
-    for (final element in list!) {
-      hash ^= element.hashCode;
+    if (list != null) {
+      for (final element in list!) {
+        hash ^= element.hashCode;
+      }
     }
     return hash;
   }

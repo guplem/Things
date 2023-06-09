@@ -110,6 +110,7 @@ class WeekSchedule {
       case 7:
         return sunday;
       default:
+        Debug.logWarning(true, "Unnexpected weekday number: $day");
         return false;
     }
   }
@@ -118,12 +119,12 @@ class WeekSchedule {
     return !isDayIncluded(day);
   }
 
-  bool isDateIncluded(DateTime date) {
+  bool isDayOfDateIncluded(DateTime date) {
     return isDayIncluded(date.weekday);
   }
 
-  bool isDateExcluded(DateTime date) {
-    return !isDateIncluded(date);
+  bool isDayOfDateExcluded(DateTime date) {
+    return !isDayOfDateIncluded(date);
   }
 
   WeekSchedule copyWith({
