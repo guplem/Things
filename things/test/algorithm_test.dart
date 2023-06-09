@@ -587,24 +587,32 @@ void main() {
   });
 
   group("Schedule algorithm", () {
-    test("Things without enough time to be done are excluded (while higher priority go first).", () {
+    test("Higher priority go first.", () {
       Duration sessionDuration = const Duration(minutes: 90);
-      Duration durShort = const Duration(minutes: 5);
-      ThingFS urgentLong = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 1, durationMin: sessionDuration * 0.55 - durShort, durationMax: sessionDuration * 0.6 + durShort);
-      ThingFS optionalLong = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0, durationMin: sessionDuration * 0.59 - durShort, durationMax: sessionDuration * 0.6 + durShort);
+      Duration durShort = const Duration(minutes: 0);
       ThingFS mandatoryMid = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0.5, durationMin: sessionDuration * 0.2 - durShort, durationMax: sessionDuration * 0.2 + durShort);
       ThingFS urgentShort = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 1, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
-      ThingFS mandatoryShort = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0.5, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
       ThingFS optionalShort = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
 
-      Set<ThingFS> things = {urgentLong, optionalLong, mandatoryMid, urgentShort, mandatoryShort, optionalShort};
+      Set<ThingFS> things = {mandatoryMid, urgentShort, optionalShort};
       List<ThingFS> result = PrioritizationAlgorithm.getScheduled(things: things, dependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
 
-      expect(result[0], urgentLong);
-      expect(result[1], urgentShort);
-      expect(result[2], mandatoryMid);
-      expect(result[3], mandatoryShort);
-      expect(result.length, 4);
+      expect(result.length, 3);
+      expect(result[0], urgentShort);
+      expect(result[1], mandatoryMid);
+      expect(result[2], optionalShort);
+    });
+
+    test("Exclude things that are too long", () {
+      Duration sessionDuration = const Duration(minutes: 30);
+      ThingFS urgentLong = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 1, durationMin: sessionDuration * 1.2, durationMax: sessionDuration * 1.2);
+      ThingFS optionalShort = ThingFS(id: uuid.v1(), groupId: uuid.v1(), priority: 0, durationMin: sessionDuration * 0.1, durationMax: sessionDuration * 0.1);
+
+      Set<ThingFS> things = {urgentLong, optionalShort};
+      List<ThingFS> result = PrioritizationAlgorithm.getScheduled(things: things, dependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
+
+      expect(result[0], optionalShort);
+      expect(result.length, 1);
     });
 
     test("Take into account the time at which a Thing will finish to get the next thing", () {
