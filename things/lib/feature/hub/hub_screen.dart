@@ -300,11 +300,5 @@ class _HubScreenState extends State<HubScreen> {
     );
   }
 
-  List<ThingFS> getSchedule() {
-    return PrioritizationAlgorithm.getScheduled(
-      things: LoggedUserProvider.instance.thingsToDo,
-      user: LoggedUserProvider.instance.user,
-      dependencies: LoggedUserProvider.instance.dependencies,
-    );
-  }
+  List<ThingFS> getSchedule() => PrioritizationAlgorithm.getScheduled();
 }

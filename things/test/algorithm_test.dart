@@ -453,8 +453,8 @@ void main() {
       expect(result.length, 2);
     });
 
-    test("Exclude Things depending on scheduled weekly and hours", () {
-      DateTime midDay = now.copyWith(hour: 12); // Ensure no switching of day happens while testing
+    test("Exclude Things depending on weekly/hours schedule", () {
+      DateTime midDay = now.copyWith(hour: 8); // Ensure no switching of day happens while testing
       int weekdayToday = midDay.weekday;
       int weekdayTomorrow = midDay.add(const Duration(days: 1)).weekday;
       int weekdayYesterday = midDay.subtract(const Duration(days: 1)).weekday;
