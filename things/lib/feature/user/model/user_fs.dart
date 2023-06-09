@@ -117,7 +117,7 @@ class UserFS with _$UserFS {
         .update({
           "activeThing": userJson["activeThing"],
           "activeThingGroup": userJson["activeThingGroup"],
-          "activeThingSetDate": userJson["activeThingSetDate "],
+          "activeThingSetDate": userJson["activeThingSetDate"],
         })
         .then((_) => Debug.logSuccessUpload("Active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup'"))
         .catchError((error) => Debug.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"));
