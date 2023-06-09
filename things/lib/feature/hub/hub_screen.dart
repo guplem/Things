@@ -185,7 +185,7 @@ class _HubScreenState extends State<HubScreen> {
                       ),
                     ),
                     actions: [
-                      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                      TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(localizedText(context).close)),
                     ],
                   );
                 }),
@@ -215,7 +215,7 @@ class _HubScreenState extends State<HubScreen> {
                       ),
                     ),
                     actions: [
-                      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                      TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(localizedText(context).close)),
                     ],
                   );
                 }),
@@ -245,7 +245,7 @@ class _HubScreenState extends State<HubScreen> {
                       ),
                     ),
                     actions: [
-                      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                      TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(localizedText(context).close)),
                     ],
                   );
                 }),
@@ -290,7 +290,7 @@ class _HubScreenState extends State<HubScreen> {
                         ),
                       ),
                       actions: [
-                        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Close")),
+                        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(localizedText(context).close)),
                       ],
                     );
                   });
