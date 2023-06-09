@@ -33,6 +33,7 @@ mixin _$UserFS {
       throw _privateConstructorUsedError; // If null, it means "system"
   int get colorSelected => throw _privateConstructorUsedError;
   DateTime? get sessionStart => throw _privateConstructorUsedError;
+  DateTime? get activeThingSetDate => throw _privateConstructorUsedError;
   Duration? get sessionDuration => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -56,6 +57,7 @@ abstract class $UserFSCopyWith<$Res> {
       bool? useLightMode,
       int colorSelected,
       DateTime? sessionStart,
+      DateTime? activeThingSetDate,
       Duration? sessionDuration});
 }
 
@@ -82,6 +84,7 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
     Object? useLightMode = freezed,
     Object? colorSelected = null,
     Object? sessionStart = freezed,
+    Object? activeThingSetDate = freezed,
     Object? sessionDuration = freezed,
   }) {
     return _then(_value.copyWith(
@@ -125,6 +128,10 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
           ? _value.sessionStart
           : sessionStart // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      activeThingSetDate: freezed == activeThingSetDate
+          ? _value.activeThingSetDate
+          : activeThingSetDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       sessionDuration: freezed == sessionDuration
           ? _value.sessionDuration
           : sessionDuration // ignore: cast_nullable_to_non_nullable
@@ -150,6 +157,7 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
       bool? useLightMode,
       int colorSelected,
       DateTime? sessionStart,
+      DateTime? activeThingSetDate,
       Duration? sessionDuration});
 }
 
@@ -173,6 +181,7 @@ class __$$_UserFSCopyWithImpl<$Res>
     Object? useLightMode = freezed,
     Object? colorSelected = null,
     Object? sessionStart = freezed,
+    Object? activeThingSetDate = freezed,
     Object? sessionDuration = freezed,
   }) {
     return _then(_$_UserFS(
@@ -216,6 +225,10 @@ class __$$_UserFSCopyWithImpl<$Res>
           ? _value.sessionStart
           : sessionStart // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      activeThingSetDate: freezed == activeThingSetDate
+          ? _value.activeThingSetDate
+          : activeThingSetDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       sessionDuration: freezed == sessionDuration
           ? _value.sessionDuration
           : sessionDuration // ignore: cast_nullable_to_non_nullable
@@ -238,6 +251,7 @@ class _$_UserFS extends _UserFS {
       this.useLightMode,
       this.colorSelected = 0xFF009688,
       this.sessionStart,
+      this.activeThingSetDate,
       this.sessionDuration})
       : super._();
 
@@ -270,11 +284,13 @@ class _$_UserFS extends _UserFS {
   @override
   final DateTime? sessionStart;
   @override
+  final DateTime? activeThingSetDate;
+  @override
   final Duration? sessionDuration;
 
   @override
   String toString() {
-    return 'UserFS(id: $id, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, sessionDuration: $sessionDuration)';
+    return 'UserFS(id: $id, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, activeThingSetDate: $activeThingSetDate, sessionDuration: $sessionDuration)';
   }
 
   @override
@@ -300,6 +316,8 @@ class _$_UserFS extends _UserFS {
                 other.colorSelected == colorSelected) &&
             (identical(other.sessionStart, sessionStart) ||
                 other.sessionStart == sessionStart) &&
+            (identical(other.activeThingSetDate, activeThingSetDate) ||
+                other.activeThingSetDate == activeThingSetDate) &&
             (identical(other.sessionDuration, sessionDuration) ||
                 other.sessionDuration == sessionDuration));
   }
@@ -318,6 +336,7 @@ class _$_UserFS extends _UserFS {
       useLightMode,
       colorSelected,
       sessionStart,
+      activeThingSetDate,
       sessionDuration);
 
   @JsonKey(ignore: true)
@@ -346,6 +365,7 @@ abstract class _UserFS extends UserFS {
       final bool? useLightMode,
       final int colorSelected,
       final DateTime? sessionStart,
+      final DateTime? activeThingSetDate,
       final Duration? sessionDuration}) = _$_UserFS;
   const _UserFS._() : super._();
 
@@ -371,6 +391,8 @@ abstract class _UserFS extends UserFS {
   int get colorSelected;
   @override
   DateTime? get sessionStart;
+  @override
+  DateTime? get activeThingSetDate;
   @override
   Duration? get sessionDuration;
   @override

@@ -19,6 +19,9 @@ _$_UserFS _$$_UserFSFromJson(Map<String, dynamic> json) => _$_UserFS(
       sessionStart: json['sessionStart'] == null
           ? null
           : DateTime.parse(json['sessionStart'] as String),
+      activeThingSetDate: json['activeThingSetDate'] == null
+          ? null
+          : DateTime.parse(json['activeThingSetDate'] as String),
       sessionDuration: json['sessionDuration'] == null
           ? null
           : Duration(microseconds: json['sessionDuration'] as int),
@@ -35,5 +38,6 @@ Map<String, dynamic> _$$_UserFSToJson(_$_UserFS instance) => <String, dynamic>{
       'useLightMode': instance.useLightMode,
       'colorSelected': instance.colorSelected,
       'sessionStart': instance.sessionStart?.toIso8601String(),
+      'activeThingSetDate': instance.activeThingSetDate?.toIso8601String(),
       'sessionDuration': instance.sessionDuration?.inMicroseconds,
     };
