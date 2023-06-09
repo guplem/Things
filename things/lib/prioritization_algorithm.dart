@@ -38,7 +38,7 @@ class PrioritizationAlgorithm {
 
         // DURATION
         if (a.durationMin == null && a.durationMax == null && a.durationMin != b.durationMin && a.durationMax != b.durationMax) return -1;
-        int durationSort = -a.durationAverage.compareTo(b.durationAverage);
+        int durationSort = -a.expectedDuration.compareTo(b.expectedDuration);
         if (durationSort != 0) return durationSort;
 
         // DATE REJECTION
@@ -73,9 +73,9 @@ class PrioritizationAlgorithm {
         }
       } else {
         ThingFS first = sortedThings.first;
-        if (first.durationAverage <= remainingTime) {
-          remainingTime -= first.durationAverage;
-          thingStart = thingStart.add(first.durationAverage);
+        if (first.expectedDuration <= remainingTime) {
+          remainingTime -= first.expectedDuration;
+          thingStart = thingStart.add(first.expectedDuration);
           scheduledThings.add(first);
         }
         things.remove(first);

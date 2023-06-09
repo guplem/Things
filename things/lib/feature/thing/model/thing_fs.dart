@@ -169,7 +169,9 @@ class ThingFS with _$ThingFS {
 
   Duration? get durationMinSpeculated => durationMin ?? (durationMax == null ? null : durationMax! * 0.5);
 
-  Duration get durationAverage => Duration(seconds: (((durationMinSpeculated?.inSeconds ?? 0) + (durationMax?.inSeconds ?? (durationMinSpeculated?.inSeconds ?? 0))) / 2).round());
+  /// Algorithm to calculate the expected duration of a task, based on the minimum and maximum duration selected by the user.
+  /// In the future it could use some statistics of some sort to adapt to the user's habits.
+  Duration get expectedDuration => Duration(seconds: (((durationMinSpeculated?.inSeconds ?? 0) + (durationMax?.inSeconds ?? (durationMinSpeculated?.inSeconds ?? 0))) * 0.7 ).round());
 
   //#endregion
 

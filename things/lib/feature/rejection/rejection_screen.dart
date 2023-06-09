@@ -197,7 +197,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           DataWidget.inRejection(
                             context,
                             editor: DurationEditor(
-                              initialValue: savedThing?.durationAverage,
+                              initialValue: savedThing?.expectedDuration,
                               emptySelectionAllowed: true,
                               onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
                             ),
@@ -351,8 +351,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
           durationMin: durationMin,
           durationMax: durationMax,
         );
-        if (LoggedUserProvider.instance.user.sessionDuration == null || LoggedUserProvider.instance.user.sessionDuration! > newThing.durationAverage) {
-          UserFS.updateSessionDuration(newSessionDuration: newThing.durationAverage);
+        if (LoggedUserProvider.instance.user.sessionDuration == null || LoggedUserProvider.instance.user.sessionDuration! > newThing.expectedDuration) {
+          UserFS.updateSessionDuration(newSessionDuration: newThing.expectedDuration);
         }
       }
 
