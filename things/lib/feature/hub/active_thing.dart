@@ -211,7 +211,7 @@ class ActiveThing extends StatelessWidget {
                   child: FilledButton.icon(
                     icon: const Icon(Icons.change_circle_rounded),
                     onPressed: () {
-                      PrioritizationAlgorithm.updateActiveThing(context);
+
                       context.router.pop(false);
                     },
                     label: Text(localizedText(context).update),
@@ -223,6 +223,8 @@ class ActiveThing extends StatelessWidget {
     }
     if (continueRejection) {
       context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
+    } else {
+      PrioritizationAlgorithm.updateActiveThing(context);
     }
   }
 }
