@@ -201,19 +201,14 @@ class ActiveThing extends StatelessWidget {
               actions: [
                 OutlinedButton.icon(
                   icon: const Icon(Icons.cancel_rounded),
-                  onPressed: () {
-                    context.router.pop(true);
-                  },
+                  onPressed: () => context.router.pop(true),
                   label: Text(localizedText(context).reject),
                 ),
                 Tooltip(
                   message: localizedText(context).getNewThingToDoTooltip,
                   child: FilledButton.icon(
                     icon: const Icon(Icons.change_circle_rounded),
-                    onPressed: () {
-
-                      context.router.pop(false);
-                    },
+                    onPressed: () => context.router.pop(false),
                     label: Text(localizedText(context).update),
                   ),
                 )
