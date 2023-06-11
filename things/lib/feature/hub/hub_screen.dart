@@ -255,12 +255,12 @@ class _HubScreenState extends State<HubScreen> {
               showDialog(
                   context: context,
                   builder: (context) {
-                    List<ThingFS> things = LoggedUserProvider.instance.thingsPrioritized;
+                    Set<ThingFS> things = LoggedUserProvider.instance.thingsToDo;
                     return AlertDialog(
                       title: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("Prioritized list of Things (${things.length}/${LoggedUserProvider.instance.things.length})"),
+                          Text("Things that can be done (${things.length}/${LoggedUserProvider.instance.things.length})"),
                           IconButton(
                               onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())),
                               icon: const Icon(Icons.copy_rounded),
@@ -295,7 +295,7 @@ class _HubScreenState extends State<HubScreen> {
                     );
                   });
             },
-            child: const Text("Prioritized")),
+            child: const Text("Things to do")),
       ],
     );
   }

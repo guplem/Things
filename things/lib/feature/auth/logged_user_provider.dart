@@ -138,14 +138,12 @@ class LoggedUserProvider extends ChangeNotifier {
   Set<ThingFS> get things => {..._things};
   Set<ThingFS> _things = {};
 
-  List<ThingFS> get thingsPrioritized => PrioritizationAlgorithm.filter(allThings: instance.things, allDependencies: instance.dependencies, user: instance.user);
+  ThingFS? get topPrioritizedThing => PrioritizationAlgorithm.getBest();
 
   Set<ThingFS> get thingsNotDeleted => things.where((element) => element.deletionDate == null).toSet();
 
-  /// Not sorted and with less things (such as ignoring user session), a bit faster than [thingsPrioritized]
-  Set<ThingFS> get thingsToDo => PrioritizationAlgorithm.filter(
-          sort: false, removeRestricted: false, allThings: instance.things, allDependencies: instance.dependencies, user: instance.user.copyWith(sessionStart: null, sessionDuration: null))
-      .toSet();
+  /// Not sorted and with less things (such as ignoring user session), a bit faster than [topPrioritizedThing]
+  Set<ThingFS> get thingsToDo => PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneNow: false).toSet();
 
   void _setupThingsStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription

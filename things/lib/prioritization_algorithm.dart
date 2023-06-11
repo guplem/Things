@@ -1,3 +1,5 @@
+import "dart:math";
+
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
@@ -6,6 +8,7 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/session_duration.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 
 // ignore_for_file: file_names
@@ -13,61 +16,65 @@ import "package:things/l10n/wrapper.dart";
 
 class PrioritizationAlgorithm {
   /// The algorithm REQUIRES to have ALL things and ALL dependencies related to the user. They can be obtained from LoggedUserProvider.instance
-  /// If [removeLimited] the filtering will take into account the dependencies, session duration, recent rejections, ... If false, all Things that "require work" will be returned
-  static List<ThingFS> filter({required Set<ThingFS> allThings, required Set<DependencyFS> allDependencies, required UserFS user, DateTime? date, bool sort = true, bool removeRestricted = true}) {
+  static ThingFS? getBest({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) {
+    allThings ??= LoggedUserProvider.instance.things;
+    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    user ??= LoggedUserProvider.instance.user;
     date ??= DateTime.now();
-    List<ThingRef> referenceToThingsThatAreRequiredByOtherThings =
-        allDependencies.map((e) => ThingRef(thingId: e.required.thingId, groupId: e.required.groupId)).toList(); // Things that are dependent on other things
-    List<ThingFS> requiredThings = allThings.where((element) => referenceToThingsThatAreRequiredByOtherThings.contains(element.asRef())).toList(); // Things that are dependent on other things
 
-    List<ThingFS> filteredThings = allThings.toList();
-    filteredThings.removeWhere((thing) {
-      return (thing.isCompleted(date: date)) ||
-          (removeRestricted && (_hasRequirement(date: date!, thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies, thing: thing))) ||
-          (thing.deletionDate != null) ||
-          (removeRestricted && (!_isThereEnoughTime(remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user), thing: thing))) ||
-          (removeRestricted && _hasBeenRejectedRecently(user: user, thing: thing)) ||
-          thing.startDate != null && thing.startDate!.isAfter(date!) || //thing.startDate!.isAfter((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
-          thing.endDate != null && thing.endDate!.isBefore(date!) || //thing.endDate!.isBefore((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
-          (removeRestricted && (thing.weeklySchedule?.isDateExcluded(date!) ?? false)) ||
-          // Next line is there just for code aesthetics
-          false;
+    // This code creates a list called priority that contains all the elements in allThings that have the highest priority. The where method is used to filter the elements of allThings based on whether their priority is equal to the maximum priority of all elements in allThings. The reduce method is used to find the maximum priority of all elements in allThings, and this value is used as the filter criterion.
+    List<ThingFS> filteredThings = allThings.where((thing) => thing.priority == allThings!.map((e) => e.priority).reduce(max)).toList();
+
+    // Keep only those that are part of a group with the highest priority value
+    // TODO: implement code to keep only those that are part of a group with the highest priority value
+
+    filteredThings =
+        getThingsToDo(thingsToFilter: filteredThings.toSet(), user: user, date: date, includeOnlyThoseThatCanBeDoneNow: false, allDependencies: allDependencies, allThings: allThings).toList();
+
+    filteredThings.sort((a, b) {
+      //*************// Key comparisons - properties of the Thing that are critical //*************//
+      // END DATE
+      if (a.endDate != null && b.endDate != null) {
+        int endDateComparison = a.endDate!.compareTo(b.endDate!);
+        if (endDateComparison != 0) return endDateComparison;
+      } else if (a.endDate != null) {
+        return -1;
+      } else if (b.endDate != null) {
+        return 1;
+      }
+
+      // DURATION
+      if (a.durationMin == null && a.durationMax == null && a.durationMin != b.durationMin && a.durationMax != b.durationMax) return -1;
+      int durationSort = -a.expectedDuration.compareTo(b.expectedDuration);
+      if (durationSort != 0) return durationSort;
+
+      //*************// Averaged comparisons - properties of the Thing that are not critical but might help with the sort //*************//
+      double sortingValue = 0;
+      int sortingElements = 0;
+
+      // DATE REJECTION
+      sortingValue += (a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0));
+      sortingElements++;
+
+      return (sortingValue / sortingElements).round();
     });
 
-    if (sort) {
-      filteredThings.sort((a, b) {
-        // PRIORITY
-        int prioritySort = -a.priority.compareTo(b.priority);
-        if (prioritySort != 0) return prioritySort;
-
-        // DURATION
-        if (a.durationMin == null && a.durationMax == null && a.durationMin != b.durationMin && a.durationMax != b.durationMax) return -1;
-        int durationSort = -a.expectedDuration.compareTo(b.expectedDuration);
-        if (durationSort != 0) return durationSort;
-
-        // DATE REJECTION
-        final int dateRejectionSort = (a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0));
-        if (dateRejectionSort != 0) return dateRejectionSort;
-
-        // They are equally important, wow!
-        return 0;
-      });
-    }
-
-    return filteredThings;
+    return filteredThings.firstOrNull();
   }
 
-  static List<ThingFS> getScheduled({Set<ThingFS>? things, Set<DependencyFS>? dependencies, UserFS? user}) {
-    things ??= LoggedUserProvider.instance.thingsToDo;
+  /// Returns a list of the things, in order, predicted to be done by the user during the session
+  static List<ThingFS> getScheduled({Set<ThingFS>? thingsToSchedule, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) {
+    thingsToSchedule ??= LoggedUserProvider.instance.thingsToDo;
     user ??= LoggedUserProvider.instance.user;
-    dependencies ??= LoggedUserProvider.instance.dependencies;
-    Duration remainingTime = UserFS.getRemainingSessionTime(user: user);
+    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    date ??= DateTime.now();
+    Duration remainingTime = UserFS.getRemainingSessionTime(user: user, at: date);
     List<ThingFS> scheduledThings = [];
     DateTime thingStart = DateTime.now();
-    while (remainingTime.inSeconds > 0 && things.isNotEmpty) {
-      List<ThingFS> sortedThings = filter(allThings: things, allDependencies: dependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
-      if (sortedThings.isEmpty) {
-        DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: things, after: thingStart);
+    while (remainingTime.inSeconds > 0 && thingsToSchedule.isNotEmpty) {
+      ThingFS? bestThing = getBest(allThings: thingsToSchedule, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
+      if (bestThing == null) {
+        DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
         if (newlyAvailableThingAt != null) {
           thingStart = newlyAvailableThingAt;
           remainingTime = UserFS.getRemainingSessionTime(user: user, at: thingStart);
@@ -76,16 +83,69 @@ class PrioritizationAlgorithm {
           break;
         }
       } else {
-        ThingFS first = sortedThings.first;
-        if (first.expectedDuration <= remainingTime) {
-          remainingTime -= first.expectedDuration;
-          thingStart = thingStart.add(first.expectedDuration);
-          scheduledThings.add(first);
+        if (bestThing.expectedDuration <= remainingTime) {
+          remainingTime -= bestThing.expectedDuration;
+          thingStart = thingStart.add(bestThing.expectedDuration);
+          scheduledThings.add(bestThing);
         }
-        things.remove(first);
+        thingsToSchedule.remove(bestThing);
       }
     }
     return scheduledThings;
+  }
+
+  /// Sets up a new active thing for the logged user
+  static void updateActiveThing(BuildContext context) {
+    int sessionInSeconds = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds;
+    if (sessionInSeconds <= 0) {
+      showSessionDurationPicker(context);
+    } else {
+      ThingFS? selectedThing = LoggedUserProvider.instance.topPrioritizedThing;
+      if (selectedThing != null) {
+        UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
+      } else {
+        showDialog(
+            context: context,
+            builder: (context) {
+              return AlertDialog(
+                title: Text(localizedText(context).noThingToActivateFound),
+                content: Text(localizedText(context).noThingToActivateFoundExplanation),
+                actions: [
+                  TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).okay)),
+                ],
+              );
+            });
+      }
+    }
+  }
+
+  /// If [includeOnlyThoseThatCanBeDoneNow] the filtering will take into account the dependencies, session duration, recent rejections, ... If false, all Things that "require work" will be returned
+  static Set<ThingFS> getThingsToDo(
+      {Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsToFilter, UserFS? user, DateTime? date, bool includeOnlyThoseThatCanBeDoneNow = false}) {
+    allThings ??= LoggedUserProvider.instance.things;
+    thingsToFilter ??= LoggedUserProvider.instance.things;
+    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    user ??= LoggedUserProvider.instance.user;
+    date ??= DateTime.now();
+
+    List<ThingRef> referenceToThingsThatAreRequiredByOtherThings =
+        allDependencies.map((e) => ThingRef(thingId: e.required.thingId, groupId: e.required.groupId)).toList(); // Things that are dependent on other things
+    Set<ThingFS> requiredThings = allThings.where((element) => referenceToThingsThatAreRequiredByOtherThings.contains(element.asRef())).toSet(); // Things that are dependent on other things
+
+    thingsToFilter.removeWhere((thing) {
+      return (thing.isCompleted(date: date)) ||
+          thing.startDate != null && thing.startDate!.isAfter(date!) || //thing.startDate!.isAfter((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
+          thing.endDate != null && thing.endDate!.isBefore(date!) || //thing.endDate!.isBefore((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
+          thing.deletionDate != null ||
+          (!includeOnlyThoseThatCanBeDoneNow && (thing.weeklySchedule?.isDateExcluded(date!) ?? false)) ||
+          (!includeOnlyThoseThatCanBeDoneNow && (!_isThereEnoughTime(remainingSessionDuration: user!.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user), thing: thing))) ||
+          (!includeOnlyThoseThatCanBeDoneNow && _hasBeenRejectedRecently(user: user!, thing: thing)) ||
+          (!includeOnlyThoseThatCanBeDoneNow && (_hasRequirement(date: date!, thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies!, thing: thing))) ||
+
+          // Next line is there just for code aesthetics
+          false;
+    });
+    return thingsToFilter;
   }
 
   static bool _isThereEnoughTime({required ThingFS thing, required Duration? remainingSessionDuration}) {
@@ -127,7 +187,7 @@ class PrioritizationAlgorithm {
     return thingThatCanStartTheSoonest?.startDate;
   }
 
-  static bool _hasRequirement({required List<ThingFS> thingsThatAreRequiredByAny, required Set<DependencyFS> allDependencies, required ThingFS thing, required DateTime date}) {
+  static bool _hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAny, required Set<DependencyFS> allDependencies, required ThingFS thing, required DateTime date}) {
     thingsThatAreRequiredByAny.removeWhere((thingDependency) => !thingDependency.needsWork(date: date) || thingDependency.deletionDate != null);
     Iterable<ThingRef> filteredThingsRequiredByAny = thingsThatAreRequiredByAny.map((e) => e.asRef());
 
@@ -142,30 +202,5 @@ class PrioritizationAlgorithm {
       }
     }
     return false;
-  }
-
-  static void updateActiveThing(BuildContext context) {
-    int sessionInSeconds = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds;
-    if (sessionInSeconds <= 0) {
-      showSessionDurationPicker(context);
-    } else {
-      List<ThingFS> prioritizedThings = LoggedUserProvider.instance.thingsPrioritized;
-      if (prioritizedThings.isNotEmpty) {
-        ThingFS selectedThing = (LoggedUserProvider.instance.thingsPrioritized).first;
-        UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
-      } else {
-        showDialog(
-            context: context,
-            builder: (context) {
-              return AlertDialog(
-                title: Text(localizedText(context).noThingToActivateFound),
-                content: Text(localizedText(context).noThingToActivateFoundExplanation),
-                actions: [
-                  TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).okay)),
-                ],
-              );
-            });
-      }
-    }
   }
 }
