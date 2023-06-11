@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:things/constants.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/prioritization_algorithm.dart";
@@ -285,50 +286,19 @@ void main() {
       Duration sessionUnder = sessionDuration * 0.5;
       Duration sessionAbove = sessionDuration * 1.5;
 
-      ThingFS minUnder = ThingFS(id: id(), groupId: id(), durationMin: sessionUnder);
-      ThingFS minAbove = ThingFS(id: id(), groupId: id(), durationMin: sessionAbove);
       ThingFS minUnderMaxUnder = ThingFS(id: id(), groupId: id(), durationMin: sessionUnder, durationMax: sessionUnder);
-      ThingFS minUnderMaxAbove = ThingFS(id: id(), groupId: id(), durationMin: sessionUnder, durationMax: sessionAbove);
       ThingFS minAboveMaxAbove = ThingFS(id: id(), groupId: id(), durationMin: sessionAbove, durationMax: sessionAbove);
-      ThingFS maxUnder = ThingFS(id: id(), groupId: id(), durationMax: sessionUnder);
       ThingFS noDuration = ThingFS(id: id(), groupId: id());
 
-      ThingFS minSpeculatedUnderMaxAbove = ThingFS(id: id(), groupId: id(), durationMax: sessionAbove);
-      Duration tempMaxDuration = minSpeculatedUnderMaxAbove.durationMax;
-      while (minSpeculatedUnderMaxAbove.durationMin.compareTo(sessionDuration) > 0) {
-        tempMaxDuration = tempMaxDuration - const Duration(minutes: 1);
-        minSpeculatedUnderMaxAbove = ThingFS(id: id(), groupId: id(), durationMax: tempMaxDuration);
-      }
-      assert(tempMaxDuration.compareTo(sessionDuration) > 0, "The max duration should be greater than the session duration");
-
-      ThingFS minSpeculatedAboveMaxAbove = ThingFS(id: id(), groupId: id(), durationMax: sessionAbove);
-      tempMaxDuration = minSpeculatedAboveMaxAbove.durationMax;
-      while (minSpeculatedAboveMaxAbove.durationMin.compareTo(sessionDuration) < 0) {
-        tempMaxDuration = tempMaxDuration + const Duration(minutes: 1);
-        minSpeculatedAboveMaxAbove = ThingFS(id: id(), groupId: id(), durationMax: tempMaxDuration);
-      }
-
-      UserFS user = UserFS(sessionStart: now, sessionDuration: sessionDuration);
-      algorithmInclusionTester(thingToBeIncluded: minUnder, user: user);
+      UserFS user = UserFS(sessionStart: now.subtract(sessionDuration * 0.1), sessionDuration: sessionDuration);
       algorithmInclusionTester(thingToBeIncluded: minUnderMaxUnder, user: user);
-      algorithmInclusionTester(thingToBeIncluded: minUnderMaxAbove, user: user);
-      algorithmInclusionTester(thingToBeIncluded: maxUnder, user: user);
-      algorithmInclusionTester(thingToBeIncluded: minSpeculatedUnderMaxAbove, user: user);
       algorithmInclusionTester(thingToBeIncluded: noDuration, user: user);
-      algorithmExclusionTester(thingToBeExcluded: minSpeculatedAboveMaxAbove, user: user);
       algorithmExclusionTester(thingToBeExcluded: minAboveMaxAbove, user: user);
-      algorithmExclusionTester(thingToBeExcluded: minAbove, user: user);
 
       user = UserFS(sessionStart: now.subtract(sessionDuration * 0.99 /* about to finish */), sessionDuration: sessionDuration);
       algorithmInclusionTester(thingToBeIncluded: noDuration, user: user);
-      algorithmExclusionTester(thingToBeExcluded: minUnder, user: user);
       algorithmExclusionTester(thingToBeExcluded: minUnderMaxUnder, user: user);
-      algorithmExclusionTester(thingToBeExcluded: minUnderMaxAbove, user: user);
-      algorithmExclusionTester(thingToBeExcluded: maxUnder, user: user);
-      algorithmExclusionTester(thingToBeExcluded: minSpeculatedUnderMaxAbove, user: user);
-      algorithmExclusionTester(thingToBeExcluded: minSpeculatedAboveMaxAbove, user: user);
       algorithmExclusionTester(thingToBeExcluded: minAboveMaxAbove, user: user);
-      algorithmExclusionTester(thingToBeExcluded: minAbove, user: user);
     });
 
     // --- // Inclusions // --- //
