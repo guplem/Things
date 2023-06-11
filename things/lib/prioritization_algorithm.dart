@@ -111,7 +111,7 @@ class PrioritizationAlgorithm {
           break;
         }
       } else {
-        if (bestThing.expectedDuration <= remainingTime) {
+        if (_isThereEnoughTime(remainingSessionDuration: remainingTime, thing: bestThing)) {
           remainingTime -= bestThing.expectedDuration;
           thingStart = thingStart.add(bestThing.expectedDuration);
           scheduledThings.add(bestThing);
