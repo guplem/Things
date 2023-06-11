@@ -177,8 +177,8 @@ class ThingFS with _$ThingFS {
   /// In the future it could use some statistics of some sort to adapt to the user's habits.
   Duration get expectedDuration => Duration(seconds: ((durationMin.inSeconds + durationMax.inSeconds) * 0.67).round());
 
-  int urgency(DateTime? date) {
-    if (deadline == null) return 0;
+  int? urgency(DateTime? date) {
+    if (deadline == null) return null;
     date ??= DateTime.now();
     return deadline!.difference(date).inMinutes;
   }
