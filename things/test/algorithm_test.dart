@@ -482,6 +482,11 @@ void main() {
       algorithmSortTester(thingsInOrder: [shortDeadline, midDeadline, longDeadline, longDuration, shortDuration]);
     });
 
+    //***// From here the the properties have "averaged weight". They don't go on linearly like before.
+    // With the previous tests before, if a comparison was equal, the user would go on to the next comparison
+    // With this tests the results are averaged and then a final decision is made depending on the average of all comparisons
+    // SUMMARY: All of the properties have the same importance and are all compared together after "duration", if duration is equal
+
     test("Sort first by duration than by time since last rejection", () {
       ThingFS longDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 50), durationMax: const Duration(minutes: 60));
       ThingFS shortDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 0), durationMax: const Duration(minutes: 5));
@@ -490,6 +495,16 @@ void main() {
 
       algorithmSortTester(thingsInOrder: [longDuration, shortDuration, longTimeSinceRejection, shortTimeSinceRejection]);
     });
+
+    // example (of another "averaged weight property"):
+    // test("Sort first by duration than by time since last repetitions", () {
+    //   ThingFS longDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 50), durationMax: const Duration(minutes: 60));
+    //   ThingFS shortDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 0), durationMax: const Duration(minutes: 5));
+    //   ThingFS fewRep = shortDuration.copyWith(id: id(), groupId: id(), repetitions: 1);
+    //   ThingFS manyRep = shortDuration.copyWith(id: id(), groupId: id(), repetitions: 10);
+    //
+    //   algorithmSortTester(thingsInOrder: [longDuration, shortDuration, manyRep, fewRep]);
+    // });
   });
 
   group("Schedule algorithm", () {

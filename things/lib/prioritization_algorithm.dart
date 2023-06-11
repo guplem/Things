@@ -31,29 +31,51 @@ class PrioritizationAlgorithm {
     filteredThings =
         getThingsToDo(thingsToFilter: filteredThings.toSet(), user: user, date: date, includeOnlyThoseThatCanBeDoneNow: false, allDependencies: allDependencies, allThings: allThings).toList();
 
-    filteredThings.sort((a, b) {
-      //*************// Key comparisons - properties of the Thing that are critical //*************//
-      // END DATE
-      if (a.endDate != null && b.endDate != null) {
-        int endDateComparison = a.endDate!.compareTo(b.endDate!);
-        if (endDateComparison != 0) return endDateComparison;
-      } else if (a.endDate != null) {
-        return -1;
-      } else if (b.endDate != null) {
-        return 1;
+    //*************// Key comparisons - properties of the Thing that are critical //*************//
+
+    // DEADLINE
+    Set<ThingFS> urgentThings = {};
+    int? maxUrgency;
+    for (ThingFS thing in filteredThings) {
+      int? urgency = thing.urgency(date);
+      if (urgency == null) continue;
+      if (maxUrgency == null || urgency > maxUrgency) {
+        maxUrgency = urgency;
+        urgentThings = {thing};
+      } else if (maxUrgency == urgency) {
+        urgentThings.add(thing);
       }
+    }
+    if (urgentThings.length == 1) return urgentThings.first;
 
-      // DURATION
-      int durationSort = -a.expectedDuration.compareTo(b.expectedDuration);
-      if (durationSort != 0) return durationSort;
+    // DURATION
+    Set<ThingFS> toSortByDuration = urgentThings.isEmpty ? Set.of(filteredThings) : Set.of(urgentThings);
+    Set<ThingFS> longThings = {};
+    int maxDuration = -1;
+    for (ThingFS thing in toSortByDuration) {
+      int duration = thing.expectedDuration.inSeconds;
+      if (duration > maxDuration) {
+        maxDuration = duration;
+        longThings = {thing};
+      } else if (maxDuration == duration) {
+        longThings.add(thing);
+      }
+    }
+    if (longThings.length == 1) return longThings.first;
 
-      //*************// Averaged comparisons - properties of the Thing that are not critical but might help with the sort //*************//
+    List<ThingFS> remainingThings = List.of(longThings);
+
+    //*************// Averaged comparisons - properties of the Thing that are not critical but might help with the sort //*************//
+    remainingThings.sort((a, b) {
       double sortingValue = 0;
       int sortingElements = 0;
 
       // DATE REJECTION
       sortingValue += (a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0));
       sortingElements++;
+
+      // Add here other things to sort by
+      // ...
 
       return (sortingValue / sortingElements).round();
     });
@@ -149,7 +171,7 @@ class PrioritizationAlgorithm {
 
   static bool _isThereEnoughTime({required ThingFS thing, required Duration? remainingSessionDuration}) {
     if (remainingSessionDuration == null || remainingSessionDuration.inSeconds < 1) return true;
-    bool? enough = thing.durationMin.compareTo(remainingSessionDuration) <= 0 ;
+    bool? enough = thing.durationMin.compareTo(remainingSessionDuration) <= 0;
     return enough;
   }
 
