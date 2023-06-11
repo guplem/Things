@@ -67,7 +67,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
           weeklySchedule = savedThing?.weeklySchedule?.copy();
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
-          isCompleted = savedThing?.isCompleted();
+          isCompleted = savedThing?.isCompletedForNow();
           isDeleted = savedThing?.deletionDate != null;
           frequency = FrequencyData.fromThing(savedThing!);
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
@@ -270,11 +270,11 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             editor: StatusEditor(
                               initialValue: savedThing?.deletionDate != null
                                   ? Status.delete
-                                  : savedThing?.isCompleted() ?? false
+                                  : savedThing?.isCompletedForNow() ?? false
                                       ? Status.complete
                                       : null,
-                              disableCompleteOption: savedThing?.isCompleted() ?? true,
-                              allowDeselectComplete: savedThing?.needsWork() ?? false,
+                              disableCompleteOption: savedThing?.isCompletedForNow() ?? true,
+                              allowDeselectComplete: !(savedThing?.isCompletedForNow() ?? true),
                               disableDeleteOption: savedThing == null ? true : savedThing!.deletionDate != null,
                               allowDeselectDelete: savedThing == null ? false : savedThing?.deletionDate == null,
                               onUpdate: (newValue) => setState(() {
@@ -356,7 +356,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       }
 
       // Completed
-      if ((isCompleted ?? false) && savedThing!.needsWork()) ThingFS.completed(thing: savedThing!);
+      if ((isCompleted ?? false) && !savedThing!.isCompletedForNow()) ThingFS.completed(thing: savedThing!);
 
       // Schedule
       ScheduleData newSchedule = ScheduleData(start: startDate, weeklySchedule: weeklySchedule ?? WeeklySchedule());
@@ -407,8 +407,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
     );
 
     // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.
-    if ((isDeleted ?? false) && newThing.needsWork()) newThing = newThing.copyWith(deletionDate: DateTime.now());
-    if ((isCompleted ?? false) && newThing.needsWork()) newThing.completionDates.add(DateTime.now());
+    if ((isDeleted ?? false) && !newThing.isCompletedForNow()) newThing = newThing.copyWith(deletionDate: DateTime.now());
+    if ((isCompleted ?? false) && !newThing.isCompletedForNow()) newThing.completionDates.add(DateTime.now());
 
     return newThing;
   }
@@ -437,7 +437,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     return savedThing != newThing || dependenciesHaveBeenModified;
   }
 
-  bool get _willBeDeleted => (isDeleted ?? false) && savedThing!.needsWork();
+  bool get _willBeDeleted => (isDeleted ?? false) && !savedThing!.isCompletedForNow();
 
   void _deleteWarning() {
     showDialog(
