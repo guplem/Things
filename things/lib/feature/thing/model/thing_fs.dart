@@ -95,7 +95,7 @@ class ThingFS with _$ThingFS {
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
   /// Returns true if Thing is NOT completed, false if all the "work" related to this Thing (until the given date) has been done
-  bool needsWork({DateTime? date}) {
+  bool _canBeWorkedOnNow({DateTime? date}) {
     date ??= DateTime.now();
 
     if (deletionDate != null) return false;
@@ -122,8 +122,8 @@ class ThingFS with _$ThingFS {
     return nextDate == null ? false : nextDate.isBefore(date);
   }
 
-  bool isCompleted({DateTime? date}) {
-    return !needsWork(date: date);
+  bool isCompletedForNow({DateTime? date}) {
+    return !_canBeWorkedOnNow(date: date);
   }
 
   /// It will (theoretically) never be needed again

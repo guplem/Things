@@ -150,7 +150,7 @@ class PrioritizationAlgorithm {
     Set<ThingFS> thingsThatAreRequiredByAnyOtherThing = allThings.where((element) => referenceToThingsThatAreRequiredByOtherThing.contains(element.asRef())).toSet();
 
     thingsToFilter.removeWhere((thing) {
-      return (thing.isCompleted(date: date)) ||
+      return (thing.isCompletedForNow(date: date)) ||
           (includeOnlyThoseThatCanBeDoneAtGivenDate && (thing.weeklySchedule?.isDateExcluded(date!) ?? false)) ||
           (includeOnlyThoseThatCanBeDoneAtGivenDate &&
               !_isThereEnoughTime(remainingSessionDuration: user!.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user, date: date), thing: thing)) ||
@@ -194,7 +194,7 @@ class PrioritizationAlgorithm {
   }
 
   static bool _hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required ThingFS thing, required DateTime date}) {
-    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.isCompleted(date: date) || t.deletionDate != null);
+    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.isCompletedForNow(date: date) || t.deletionDate != null);
     Iterable<ThingRef> filteredThingsRequiredByAny = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
 
     Iterable<DependencyFS> depUponThingDepends = allDependencies.where((dependency) {
