@@ -22,9 +22,9 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
       startDate: json['startDate'] == null
           ? null
           : DateTime.parse(json['startDate'] as String),
-      endDate: json['endDate'] == null
+      finishDate: json['finishDate'] == null
           ? null
-          : DateTime.parse(json['endDate'] as String),
+          : DateTime.parse(json['finishDate'] as String),
       weeklySchedule: json['weeklySchedule'] == null
           ? null
           : WeeklySchedule.fromJson(
@@ -59,7 +59,7 @@ Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
           instance.completionDates.map((e) => e.toIso8601String()).toList(),
       'deletionDate': instance.deletionDate?.toIso8601String(),
       'startDate': instance.startDate?.toIso8601String(),
-      'endDate': instance.endDate?.toIso8601String(),
+      'finishDate': instance.finishDate?.toIso8601String(),
       'weeklySchedule': instance.weeklySchedule?.toJson(),
       'priority': instance.priority,
       'lastRejection': instance.lastRejection?.toIso8601String(),

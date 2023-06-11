@@ -208,7 +208,6 @@ class _ThingScreenState extends State<ThingScreen> {
                             initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing!),
                             onUpdate: (newValue) => setState(() {
                               startDate = newValue.start;
-                              endDate = newValue.end;
                               weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
                             }),
                           ),
@@ -309,7 +308,7 @@ class _ThingScreenState extends State<ThingScreen> {
       durationMin: durationMin,
       durationMax: durationMax,
       startDate: startDate,
-      endDate: endDate,
+      finishDate: frequency?.finishDate,
       weeklySchedule: weeklySchedule ?? savedThing!.weeklySchedule,
       repetitions: frequency?.repetitions ?? savedThing!.repetitions,
       repetitionsUnit: frequency?.repetitionsUnit ?? savedThing!.repetitionsUnit,

@@ -195,5 +195,7 @@
   "update": "Update",
   "getNewThingToDoTooltip": "Get a new Thing to make that fits the current situation",
   "thingHasBeenSetAsActiveLongTimeAgoExplanation": "This Thing has been started a long time ago",
-  "rejectConfirmationVersusUpdateThing": "Are you sure you want to reject the Thing or do you prefer trying to update the active Thing with the current session configuration?"
+  "rejectConfirmationVersusUpdateThing": "Are you sure you want to reject the Thing or do you prefer trying to update the active Thing with the current session configuration?",
+  "shouldBeCompletedBefore": "Should be completed before",
+  "until": "Until"
 }

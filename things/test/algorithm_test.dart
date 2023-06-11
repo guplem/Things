@@ -223,14 +223,18 @@ void main() {
       algorithmInclusionTester(thingToBeIncluded: dateBefore);
     });
 
-    test("Exclude Things with a endDate before now", () {
-      ThingFS dateBefore = ThingFS(id: id(), groupId: id(), endDate: now.subtract(const Duration(seconds: 1)));
-      ThingFS dateAfter = ThingFS(id: id(), groupId: id(), endDate: now.add(const Duration(seconds: 1)));
+    test("Exclude Things with a endDate before now only if it should not be done a fixed amount of times", () {
+      ThingFS dateBeforeAsEndDate = ThingFS(id: id(), groupId: id(), finishDate: now.subtract(const Duration(seconds: 1)), waitUnit: TimePeriod.day);
+      ThingFS dateAfterAsEndDate = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(seconds: 1)), waitUnit: TimePeriod.day);
+      ThingFS dateBeforeAsDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.subtract(const Duration(seconds: 1)), waitUnit: TimePeriod.total);
+      ThingFS dateAfterAsDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(seconds: 1)), waitUnit: TimePeriod.total);
       ThingFS noDate = ThingFS(id: id(), groupId: id());
 
-      algorithmExclusionTester(thingToBeExcluded: dateBefore);
+      algorithmExclusionTester(thingToBeExcluded: dateBeforeAsEndDate);
       algorithmInclusionTester(thingToBeIncluded: noDate);
-      algorithmInclusionTester(thingToBeIncluded: dateAfter);
+      algorithmInclusionTester(thingToBeIncluded: dateAfterAsEndDate);
+      algorithmInclusionTester(thingToBeIncluded: dateAfterAsDeadline);
+      algorithmInclusionTester(thingToBeIncluded: dateBeforeAsDeadline);
     });
 
     test("Exclude Things depending on weekly/hours schedule", () {
@@ -484,6 +488,5 @@ void main() {
       expect(result[3], veryDelayed);
       expect(result.contains(notPossible), false);
     });
-
   });
 }

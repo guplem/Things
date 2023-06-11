@@ -29,7 +29,9 @@ mixin _$ThingFS {
   List<DateTime> get completionDates => throw _privateConstructorUsedError;
   DateTime? get deletionDate => throw _privateConstructorUsedError;
   DateTime? get startDate => throw _privateConstructorUsedError;
-  DateTime? get endDate => throw _privateConstructorUsedError;
+
+  /// Can be the endDate or the deadline
+  DateTime? get finishDate => throw _privateConstructorUsedError;
   WeeklySchedule? get weeklySchedule => throw _privateConstructorUsedError;
   double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
@@ -62,7 +64,7 @@ abstract class $ThingFSCopyWith<$Res> {
       List<DateTime> completionDates,
       DateTime? deletionDate,
       DateTime? startDate,
-      DateTime? endDate,
+      DateTime? finishDate,
       WeeklySchedule? weeklySchedule,
       double priority,
       DateTime? lastRejection,
@@ -95,7 +97,7 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? completionDates = null,
     Object? deletionDate = freezed,
     Object? startDate = freezed,
-    Object? endDate = freezed,
+    Object? finishDate = freezed,
     Object? weeklySchedule = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
@@ -139,9 +141,9 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
           ? _value.startDate
           : startDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      endDate: freezed == endDate
-          ? _value.endDate
-          : endDate // ignore: cast_nullable_to_non_nullable
+      finishDate: freezed == finishDate
+          ? _value.finishDate
+          : finishDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       weeklySchedule: freezed == weeklySchedule
           ? _value.weeklySchedule
@@ -199,7 +201,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       List<DateTime> completionDates,
       DateTime? deletionDate,
       DateTime? startDate,
-      DateTime? endDate,
+      DateTime? finishDate,
       WeeklySchedule? weeklySchedule,
       double priority,
       DateTime? lastRejection,
@@ -229,7 +231,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? completionDates = null,
     Object? deletionDate = freezed,
     Object? startDate = freezed,
-    Object? endDate = freezed,
+    Object? finishDate = freezed,
     Object? weeklySchedule = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
@@ -273,9 +275,9 @@ class __$$_ThingFSCopyWithImpl<$Res>
           ? _value.startDate
           : startDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      endDate: freezed == endDate
-          ? _value.endDate
-          : endDate // ignore: cast_nullable_to_non_nullable
+      finishDate: freezed == finishDate
+          ? _value.finishDate
+          : finishDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       weeklySchedule: freezed == weeklySchedule
           ? _value.weeklySchedule
@@ -329,7 +331,7 @@ class _$_ThingFS extends _ThingFS {
       final List<DateTime> completionDates = const [],
       this.deletionDate,
       this.startDate,
-      this.endDate,
+      this.finishDate,
       this.weeklySchedule,
       this.priority = 0.5,
       this.lastRejection,
@@ -370,8 +372,10 @@ class _$_ThingFS extends _ThingFS {
   final DateTime? deletionDate;
   @override
   final DateTime? startDate;
+
+  /// Can be the endDate or the deadline
   @override
-  final DateTime? endDate;
+  final DateTime? finishDate;
   @override
   final WeeklySchedule? weeklySchedule;
   @override
@@ -401,7 +405,7 @@ class _$_ThingFS extends _ThingFS {
 
   @override
   String toString() {
-    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, endDate: $endDate, weeklySchedule: $weeklySchedule, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitions: $repetitions, repetitionsUnit: $repetitionsUnit, wait: $wait, waitUnit: $waitUnit)';
+    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, finishDate: $finishDate, weeklySchedule: $weeklySchedule, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitions: $repetitions, repetitionsUnit: $repetitionsUnit, wait: $wait, waitUnit: $waitUnit)';
   }
 
   @override
@@ -422,7 +426,8 @@ class _$_ThingFS extends _ThingFS {
                 other.deletionDate == deletionDate) &&
             (identical(other.startDate, startDate) ||
                 other.startDate == startDate) &&
-            (identical(other.endDate, endDate) || other.endDate == endDate) &&
+            (identical(other.finishDate, finishDate) ||
+                other.finishDate == finishDate) &&
             (identical(other.weeklySchedule, weeklySchedule) ||
                 other.weeklySchedule == weeklySchedule) &&
             (identical(other.priority, priority) ||
@@ -454,7 +459,7 @@ class _$_ThingFS extends _ThingFS {
       const DeepCollectionEquality().hash(_completionDates),
       deletionDate,
       startDate,
-      endDate,
+      finishDate,
       weeklySchedule,
       priority,
       lastRejection,
@@ -489,7 +494,7 @@ abstract class _ThingFS extends ThingFS {
       final List<DateTime> completionDates,
       final DateTime? deletionDate,
       final DateTime? startDate,
-      final DateTime? endDate,
+      final DateTime? finishDate,
       final WeeklySchedule? weeklySchedule,
       final double priority,
       final DateTime? lastRejection,
@@ -520,7 +525,9 @@ abstract class _ThingFS extends ThingFS {
   @override
   DateTime? get startDate;
   @override
-  DateTime? get endDate;
+
+  /// Can be the endDate or the deadline
+  DateTime? get finishDate;
   @override
   WeeklySchedule? get weeklySchedule;
   @override

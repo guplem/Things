@@ -217,7 +217,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
                               initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing!),
                               onUpdate: (newValue) => setState(() {
                                 startDate = newValue.start;
-                                endDate = newValue.end;
                                 weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
                               }),
                             ),
@@ -360,7 +359,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       if ((isCompleted ?? false) && savedThing!.needsWork()) ThingFS.completed(thing: savedThing!);
 
       // Schedule
-      ScheduleData newSchedule = ScheduleData(start: startDate, end: endDate, weeklySchedule: weeklySchedule ?? WeeklySchedule());
+      ScheduleData newSchedule = ScheduleData(start: startDate, weeklySchedule: weeklySchedule ?? WeeklySchedule());
       if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingFS.scheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
 
       // Priority
@@ -399,7 +398,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       durationMin: durationMin,
       durationMax: durationMax,
       startDate: startDate,
-      endDate: endDate,
+      finishDate: frequency?.finishDate,
       weeklySchedule: weeklySchedule ?? savedThing!.weeklySchedule,
       repetitions: frequency?.repetitions ?? savedThing!.repetitions,
       repetitionsUnit: frequency?.repetitionsUnit ?? savedThing!.repetitionsUnit,

@@ -196,5 +196,7 @@
   "update": "Actualizar",
   "getNewThingToDoTooltip": "Obtener una nueva Cosa para hacer que se ajuste a la situación actual",
   "thingHasBeenSetAsActiveLongTimeAgoExplanation": "Esta Cosa se ha iniciado hace mucho tiempo",
-  "rejectConfirmationVersusUpdateThing": "¿Estás seguro de que quieres rechazar la Cosa o prefieres intentar actualizar la Cosa activa con la configuración actual de la sesión?"
+  "rejectConfirmationVersusUpdateThing": "¿Estás seguro de que quieres rechazar la Cosa o prefieres intentar actualizar la Cosa activa con la configuración actual de la sesión?",
+  "shouldBeCompletedBefore": "Debería completarse antes de",
+  "until": "Hasta"
 }

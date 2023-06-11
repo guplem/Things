@@ -1,10 +1,12 @@
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:intl/intl.dart";
 import "package:things/constants.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/theme_custom.dart";
 
 class FrequencyEditor extends DataWidget {
   const FrequencyEditor({
@@ -57,7 +59,10 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                         }),
             ),
             const Gap.horizontal(),
-            Text((frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn(frequencyData?.repetitions??-1) : localizedText(context).timesPer(frequencyData?.repetitions??-1)).toLowerCase()),
+            Text((frequencyData?.repetitionsUnit == TimePeriod.total
+                    ? localizedText(context).timesIn(frequencyData?.repetitions ?? -1)
+                    : localizedText(context).timesPer(frequencyData?.repetitions ?? -1))
+                .toLowerCase()),
             const Gap.horizontal(),
             Flexible(
               flex: 2,
@@ -129,7 +134,62 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
               const Gap.horizontal(),
               Text(localizedText(context).afterCompleting.toLowerCase()),
             ],
-          )
+          ),
+        const Padding(
+          padding: ThemeCustom.paddingVertical,
+          child: Divider(),
+        ),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text((frequencyData?.repetitionsUnit == TimePeriod.total) ? localizedText(context).shouldBeCompletedBefore : localizedText(context).until),
+            const Gap.horizontal(),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextButton(
+                    onPressed: () => showDatePicker(
+                          initialDate: frequencyData?.finishDate ?? DateTime.now(),
+                          firstDate: DateTime.now(),
+                          // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+                          lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
+                          helpText: localizedText(context).selectEndDate,
+                          context: context,
+                        ).then((DateTime? selected) {
+                          if (selected != null) {
+                            setState(() {
+                              frequencyData = frequencyData?.copyWithFinishDate(selected.copyWith(hour: frequencyData?.finishDate?.hour, minute: frequencyData?.finishDate?.minute));
+                              widget.onUpdate(frequencyData);
+                            });
+                          }
+                        }),
+                    child: Text(frequencyData?.finishDate == null ? localizedText(context).setDate : DateFormat.yMMMd().format(frequencyData!.finishDate!))),
+                if (frequencyData?.finishDate != null)
+                  TextButton(
+                      onPressed: () => showTimePicker(
+                            initialTime: TimeOfDay.fromDateTime(DateTime.now()),
+                            helpText: localizedText(context).selectEndTime,
+                            context: context,
+                          ).then((TimeOfDay? selected) {
+                            if (selected != null) {
+                              setState(() {
+                                frequencyData = frequencyData?.copyWithFinishDate(frequencyData?.finishDate?.copyWith(hour: selected.hour, minute: selected.minute));
+                                widget.onUpdate(frequencyData);
+                              });
+                            }
+                          }),
+                      child: Text(DateFormat.Hm().format(frequencyData!.finishDate!))),
+                if (frequencyData?.finishDate != null)
+                  IconButton(
+                      onPressed: () => setState(() {
+                            frequencyData = frequencyData?.copyWithFinishDate(null);
+                            widget.onUpdate(frequencyData);
+                          }),
+                      icon: const Icon(Icons.remove_circle_rounded))
+              ],
+            ),
+          ],
+        )
       ],
     );
   }

@@ -51,7 +51,7 @@ abstract class DataWidget extends StatefulWidget {
                         triggerMode: TooltipTriggerMode.tap,
                         message: helpMessage,
                         child: const Padding(
-                          padding: EdgeInsets.only(bottom: 5),
+                          padding: EdgeInsets.only(bottom: 5, left: ThemeCustom.spaceHorizontal),
                           child: Icon(Icons.info_outline_rounded, size: 18),
                         )),
                 ],
