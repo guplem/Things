@@ -137,12 +137,10 @@ class ThingFS with _$ThingFS {
 
   DateTime? nextExecutionDate({DateTime? date}) {
     if (isFinished(date: date)) {
-      Debug.log("IS FINISSHED");
       return null;
     }
 
-    date ??= DateTime.now();
-    DateTime expectedNext = date;
+    DateTime? expectedNext;
 
     if (completionDates.isNotEmpty) {
       DateTime lastDate = completionDates.last;
@@ -175,10 +173,7 @@ class ThingFS with _$ThingFS {
       expectedNext = lastDate.add(Duration(hours: hours, minutes: minutes, days: days));
     }
 
-    if (expectedNext.isBefore(date)) {
-      expectedNext = date;
-    }
-    if (startDate != null && expectedNext.isBefore(startDate!)){
+    if (startDate != null && (expectedNext?.isBefore(startDate!) ?? true)) {
       expectedNext = startDate!;
     }
 
