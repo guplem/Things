@@ -89,24 +89,31 @@ class PrioritizationAlgorithm {
 
     List<ThingFS> scheduledThings = [];
     DateTime thingStart = date;
-    while (remainingTime.inSeconds > 0 && thingsToSchedule.isNotEmpty) {
+    int iterations = 0;
+    while (remainingTime.inSeconds > 0 && thingsToSchedule.isNotEmpty && iterations < 1000) {
+      iterations ++;
       ThingFS? bestThing = getBest(allThings: thingsToSchedule, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
       if (bestThing == null) {
+        Debug.log("BEST THING IS NULL");
         DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
         if (newlyAvailableThingAt != null) {
+          Debug.log("newlyAvailableThingAt = $newlyAvailableThingAt");
           thingStart = newlyAvailableThingAt;
           remainingTime = UserFS.getRemainingSessionTime(user: user, date: thingStart);
         } else {
           // Nothing else can be added to the schedule
+          Debug.log("Nothing could be done");
           break;
         }
       } else {
+        Debug.log("BEST THING IS not null. priority = ${bestThing.priority}");
         if (bestThing.expectedDuration <= remainingTime) {
           remainingTime -= bestThing.expectedDuration;
           thingStart = thingStart.add(bestThing.expectedDuration);
           scheduledThings.add(bestThing);
         }
         thingsToSchedule.remove(bestThing);
+        Debug.log("thingStart is now $thingStart");
       }
     }
     return scheduledThings;
@@ -179,18 +186,20 @@ class PrioritizationAlgorithm {
   }
 
   static DateTime? _momentAtWhichTheNextThingBecomesAvailable({required Set<ThingFS> things, required DateTime after}) {
-    ThingFS? thingThatCanStartTheSoonest;
+    Debug.log("Looking for a thing that becomes available after $after. Current things: $things");
+
+    DateTime? earliest;
 
     for (ThingFS thing in things) {
-      DateTime? thingExecutionDate = thing.nextExecutionDate();
-      if (thingExecutionDate?.isAfter(after) ?? false) {
-        if (thingThatCanStartTheSoonest?.nextExecutionDate()?.isAfter(thingExecutionDate!) ?? true) {
-          thingThatCanStartTheSoonest = thing;
+      DateTime? thingExecutionDate = thing.nextExecutionDate(date: after);
+      if (thingExecutionDate != null) {
+        if (earliest == null || thingExecutionDate.isBefore(earliest)) {
+          earliest = thingExecutionDate;
         }
       }
     }
 
-    return thingThatCanStartTheSoonest?.startDate;
+    return earliest;
   }
 
   static bool _hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required ThingFS thing, required DateTime date}) {

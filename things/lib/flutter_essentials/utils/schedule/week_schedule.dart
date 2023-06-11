@@ -1,3 +1,4 @@
+import "package:flutter/material.dart";
 import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:uuid/uuid.dart";
@@ -190,5 +191,25 @@ class WeekSchedule {
       default:
         return this;
     }
+  }
+
+  DateTime getNextDateIncluded({required DateTime? date}) {
+    date ??= DateTime.now();
+
+    DateTime? foundDateTime;
+
+    for (int i = 0; i < 7; i++) {
+      final DateTime nextDate = date.add(Duration(days: i));
+      if (isDayOfDateIncluded(nextDate)) {
+        if (i == 0 && timeFrame.start.isBefore(TimeOfDay.fromDateTime(date))) {
+          foundDateTime = date;
+        } else {
+          foundDateTime = nextDate.copyWith(hour: timeFrame.start.hour, minute: timeFrame.start.minute, second: 0, millisecond: 0, microsecond: 0);
+        }
+        break;
+      }
+    }
+
+    return foundDateTime ?? date;
   }
 }

@@ -136,41 +136,53 @@ class ThingFS with _$ThingFS {
   }
 
   DateTime? nextExecutionDate({DateTime? date}) {
-    if (isFinished()) return null;
+    if (isFinished(date: date)) {
+      Debug.log("IS FINISSHED");
+      return null;
+    }
 
     date ??= DateTime.now();
-    if (completionDates.isEmpty) {
-      return startDate?.isAfter(date) ?? false ? startDate! : date;
+    DateTime expectedNext = date;
+
+    if (completionDates.isNotEmpty) {
+      DateTime lastDate = completionDates.last;
+
+      int hours = wait * (waitUnit == TimePeriod.hour ? 1 : 0);
+      int minutes = wait * (waitUnit == TimePeriod.minute ? 1 : 0);
+      int days = 0;
+      if (waitUnit == TimePeriod.day) {
+        days += wait;
+      } else if (waitUnit == TimePeriod.week) {
+        days += 7 * wait;
+      } else if (waitUnit == TimePeriod.month) {
+        int intendedMonth = 0;
+        int offYears = 0;
+        while (lastDate.month + wait - (offYears * 12) > 12) {
+          offYears++;
+        }
+        intendedMonth = lastDate.month + wait - (offYears * 12);
+        days += 27 * wait;
+        DateTime speculatedDate = lastDate.add(Duration(days: days));
+        while (speculatedDate.month != intendedMonth || lastDate.add(Duration(days: days)).day < lastDate.day) {
+          days++;
+          speculatedDate = lastDate.add(Duration(days: days));
+        }
+      } else if (waitUnit == TimePeriod.year) {
+        // days += 365 * wait;
+        // days += (wait / 4).round();
+        return DateTime(lastDate.year + wait, lastDate.month, lastDate.day);
+      }
+      expectedNext = lastDate.add(Duration(hours: hours, minutes: minutes, days: days));
     }
 
-    DateTime lastDate = completionDates.last;
-
-    int hours = wait * (waitUnit == TimePeriod.hour ? 1 : 0);
-    int minutes = wait * (waitUnit == TimePeriod.minute ? 1 : 0);
-    int days = 0;
-    if (waitUnit == TimePeriod.day) {
-      days += wait;
-    } else if (waitUnit == TimePeriod.week) {
-      days += 7 * wait;
-    } else if (waitUnit == TimePeriod.month) {
-      int intendedMonth = 0;
-      int offYears = 0;
-      while (lastDate.month + wait - (offYears * 12) > 12) {
-        offYears++;
-      }
-      intendedMonth = lastDate.month + wait - (offYears * 12);
-      days += 27 * wait;
-      DateTime speculatedDate = lastDate.add(Duration(days: days));
-      while (speculatedDate.month != intendedMonth || lastDate.add(Duration(days: days)).day < lastDate.day) {
-        days++;
-        speculatedDate = lastDate.add(Duration(days: days));
-      }
-    } else if (waitUnit == TimePeriod.year) {
-      // days += 365 * wait;
-      // days += (wait / 4).round();
-      return DateTime(lastDate.year + wait, lastDate.month, lastDate.day);
+    if (expectedNext.isBefore(date)) {
+      expectedNext = date;
     }
-    return lastDate.add(Duration(hours: hours, minutes: minutes, days: days));
+    if (startDate != null && expectedNext.isBefore(startDate!)){
+      expectedNext = startDate!;
+    }
+
+    return weeklySchedule?.getNextDateIncluded(date: expectedNext) ?? expectedNext;
   }
 
   String get nameFormatted {

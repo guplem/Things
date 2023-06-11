@@ -549,5 +549,29 @@ void main() {
       expect(result.contains(notPossible), false);
       expect(result.length, 4);
     });
+
+    test("Take into account the weekly schedule of things", () {
+      Duration sessionDuration = const Duration(days: 10);
+      ThingFS possible = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 30));
+      ThingFS restricted = ThingFS(
+        id: id(),
+        groupId: id(),
+        priority: 1,
+        weeklySchedule: WeeklySchedule([
+          WeekSchedule.allDays(DayTimeFrame(
+            start: TimeOfDay.fromDateTime(now.add(const Duration(hours: 2))),
+            end: TimeOfDay.fromDateTime(now.add(const Duration(hours: 3))),
+          )),
+        ]),
+        durationMin: const Duration(minutes: 5),
+        durationMax: const Duration(minutes: 5),
+      );
+
+      Set<ThingFS> things = {possible, restricted};
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {}, date: now, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
+
+      expect(result[0], possible);
+      expect(result[1], restricted);
+    });
   });
 }
