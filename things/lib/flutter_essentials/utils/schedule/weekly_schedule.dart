@@ -109,4 +109,22 @@ class WeeklySchedule {
   WeeklySchedule? copy() {
     return WeeklySchedule(list == null ? null : List.of(list!));
   }
+
+  DateTime getNextDateIncluded({required DateTime? date}) {
+    date ??= DateTime.now();
+
+    DateTime? foundDateTime;
+
+    // Get the closest DateTime included in the WeekSchedule list to the given date
+    for (final WeekSchedule entry in list!) {
+      DateTime? dateTime = entry.getNextDateIncluded(date: date);
+      if (foundDateTime == null) {
+        foundDateTime = dateTime;
+      } else if (dateTime.isBefore(foundDateTime)) {
+        foundDateTime = dateTime;
+      }
+    }
+
+    return foundDateTime ?? date;
+  }
 }
