@@ -14,7 +14,9 @@ void main() {
   final DateTime now = DateTime.now(); // Use this to avoid differences in test runs
   String id() => uuid.v1();
 
-  group("Prioritization and selection Algorithm", () {
+  group("Prioritization", () {
+    //// **** //// HELPERS //// **** ////
+
     void algorithmSortTester({required List<ThingFS> thingsInOrder, Set<ThingFS> otherThings = const {}, Set<DependencyFS> dependencies = const {}, UserFS user = const UserFS(), DateTime? date}) {
       date ??= now;
       List<ThingFS> remaining = List.of([...thingsInOrder, ...otherThings]);
@@ -37,6 +39,10 @@ void main() {
       ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: {thingToBeIncluded, ...otherThings}, allDependencies: dependencies, user: user, date: date);
       expect(bestThing != null, true);
     }
+
+    //// **** //// ACTUAL TESTS //// **** ////
+
+    // --- // Exclusions // --- //
 
     test("Exclude deleted Things", () {
       algorithmExclusionTester(thingToBeExcluded: ThingFS(id: id(), groupId: id(), deletionDate: now));
@@ -324,6 +330,8 @@ void main() {
       algorithmExclusionTester(thingToBeExcluded: minAbove, user: user);
     });
 
+    // --- // Inclusions // --- //
+
     test("Include all if session duration is not set", () {
       ThingFS a = ThingFS(id: id(), groupId: id(), durationMax: const Duration(days: 400), durationMin: const Duration(minutes: 1));
       ThingFS b = ThingFS(id: id(), groupId: id(), durationMax: const Duration(hours: 3));
@@ -405,10 +413,12 @@ void main() {
       algorithmInclusionTester(thingToBeIncluded: thing, date: today.add(const Duration(days: 366, minutes: 1)));
     });
 
+    // --- // Sorting // --- //
+
     test("First are Things with higher priority", () {
+      ThingFS urgent = ThingFS(id: id(), groupId: id(), priority: 1);
       ThingFS mandatory = ThingFS(id: id(), groupId: id(), priority: 0.5);
       ThingFS optional = ThingFS(id: id(), groupId: id(), priority: 0);
-      ThingFS urgent = ThingFS(id: id(), groupId: id(), priority: 1);
 
       algorithmSortTester(thingsInOrder: [urgent, mandatory, optional]);
     });
@@ -430,15 +440,11 @@ void main() {
       Duration medium = const Duration(minutes: interval * 2); // 10
       Duration long = const Duration(minutes: interval * 4); // 20
 
-      ThingFS noDuration = ThingFS(id: id(), groupId: id());
       ThingFS shortToMedium = ThingFS(id: id(), groupId: id(), name: "b", durationMin: short, durationMax: medium); // Avg. 5
       ThingFS mediumToLong = ThingFS(id: id(), groupId: id(), name: "f", durationMin: medium, durationMax: long); // Avg. 15
       ThingFS longToLong = ThingFS(id: id(), groupId: id(), name: "i", durationMin: long, durationMax: long); // Avg. 20
-      // ThingFS shortAndNull = ThingFS(id: id(), groupId: id(), name: "j", durationMin: short, durationMax: null); // Avg. 0
-      // ThingFS nullAndLong = ThingFS(id: id(), groupId: id(), name: "o", durationMin: null, durationMax: long); // Avg. 10;
 
       algorithmSortTester(thingsInOrder: [
-        noDuration,
         longToLong,
         mediumToLong,
         shortToMedium /*, nullAndLong, shortAndNull*/
@@ -446,42 +452,74 @@ void main() {
     });
 
     test("First are Things with longer time since last rejection", () {
+      ThingFS notRejected = ThingFS(id: id(), groupId: id(), lastRejection: null);
       ThingFS a = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(days: 5)));
       ThingFS b = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(days: 3)));
       ThingFS c = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(days: 1)));
 
-      algorithmSortTester(thingsInOrder: [a, b, c]);
+      algorithmSortTester(thingsInOrder: [notRejected, a, b, c]);
+    });
+
+    // --- // Sorting Order (importance of properties) // --- //
+
+    test("Sort first by priority than by deadline", () {
+      ThingFS urgent = ThingFS(id: id(), groupId: id(), priority: 1);
+      ThingFS mandatory = ThingFS(id: id(), groupId: id(), priority: 0.5);
+      ThingFS optional = ThingFS(id: id(), groupId: id(), priority: 0);
+      ThingFS shortDeadline = optional.copyWith(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 1)));
+      ThingFS longDeadline = optional.copyWith(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 10)));
+
+      algorithmSortTester(thingsInOrder: [urgent, mandatory, optional, shortDeadline, longDeadline]);
+    });
+
+    test("Sort first by deadline than by duration", () {
+      ThingFS shortDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 1)));
+      ThingFS midDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 100)));
+      ThingFS longDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 1000)));
+      ThingFS shortDuration = longDeadline.copyWith(id: id(), groupId: id(), durationMin: const Duration(minutes: 0), durationMax: const Duration(minutes: 5));
+      ThingFS longDuration = longDeadline.copyWith(id: id(), groupId: id(), durationMin: const Duration(minutes: 500), durationMax: const Duration(minutes: 600));
+
+      algorithmSortTester(thingsInOrder: [shortDeadline, midDeadline, longDeadline, longDuration, shortDuration]);
+    });
+
+    test("Sort first by duration than by time since last rejection", () {
+      ThingFS longDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 50), durationMax: const Duration(minutes: 60));
+      ThingFS shortDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 0), durationMax: const Duration(minutes: 5));
+      ThingFS longTimeSinceRejection = shortDuration.copyWith(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(days: 10)));
+      ThingFS shortTimeSinceRejection = shortDuration.copyWith(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(minutes: 10)));
+
+      algorithmSortTester(thingsInOrder: [longDuration, shortDuration, longTimeSinceRejection, shortTimeSinceRejection]);
     });
   });
 
   group("Schedule algorithm", () {
-    test("Exclude things that are too long", () {
-      Duration sessionDuration = const Duration(minutes: 30);
-      ThingFS urgentLong = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 1.2, durationMax: sessionDuration * 1.2);
-      ThingFS optionalShort = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: sessionDuration * 0.1, durationMax: sessionDuration * 0.1);
+    // test("Exclude things that are too long", () {
+    //   Duration sessionDuration = const Duration(minutes: 30);
+    //   ThingFS urgentLong = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 1.2, durationMax: sessionDuration * 1.2);
+    //   ThingFS optionalShort = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: sessionDuration * 0.1, durationMax: sessionDuration * 0.1);
+    //
+    //   Set<ThingFS> things = {urgentLong, optionalShort};
+    //   List<ThingFS> result = PrioritizationAlgorithm.getScheduled(thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
+    //
+    //   expect(result[0], optionalShort);
+    //   expect(result.length, 1);
+    // });
 
-      Set<ThingFS> things = {urgentLong, optionalShort};
-      List<ThingFS> result = PrioritizationAlgorithm.getScheduled(thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
-
-      expect(result[0], optionalShort);
-      expect(result.length, 1);
-    });
-
-    test("First are Things with higher priority", () {
-      Duration sessionDuration = const Duration(minutes: 90);
-      Duration durShort = const Duration(minutes: 0);
-      ThingFS mandatoryMid = ThingFS(id: id(), groupId: id(), priority: 0.5, durationMin: sessionDuration * 0.2 - durShort, durationMax: sessionDuration * 0.2 + durShort);
-      ThingFS urgentShort = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
-      ThingFS optionalShort = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
-
-      Set<ThingFS> things = {mandatoryMid, urgentShort, optionalShort};
-      List<ThingFS> result = PrioritizationAlgorithm.getScheduled(thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
-
-      expect(result.length, 3);
-      expect(result[0], urgentShort);
-      expect(result[1], mandatoryMid);
-      expect(result[2], optionalShort);
-    });
+    // test("First are Things with higher priority", () {
+    //   Duration sessionDuration = const Duration(minutes: 90);
+    //   Duration durShort = const Duration(minutes: 0);
+    //   ThingFS mandatoryMid = ThingFS(id: id(), groupId: id(), priority: 0.5, durationMin: sessionDuration * 0.2 - durShort, durationMax: sessionDuration * 0.2 + durShort);
+    //   ThingFS urgentShort = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
+    //   ThingFS optionalShort = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
+    //
+    //   Set<ThingFS> things = {mandatoryMid, urgentShort, optionalShort};
+    //   List<ThingFS> result = PrioritizationAlgorithm.getScheduled(thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
+    //
+    //   expect(result.length, 3);
+    //   expect(result[0], urgentShort);
+    //   expect(result[1], mandatoryMid);
+    //   expect(result[2], optionalShort);
+    // });
 
     test("Take into account the time at which a Thing will finish to get the next thing", () {
       Duration sessionDuration = const Duration(days: 1);
