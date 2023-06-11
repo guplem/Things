@@ -37,7 +37,9 @@ class ThingFS with _$ThingFS {
     @Default([]) List<DateTime> completionDates,
     DateTime? deletionDate,
     DateTime? startDate,
-    DateTime? endDate,
+
+    /// Can be the endDate or the deadline
+    final DateTime? finishDate,
     WeeklySchedule? weeklySchedule,
     @Default(0.5) double priority,
     DateTime? lastRejection,
@@ -169,9 +171,13 @@ class ThingFS with _$ThingFS {
 
   Duration? get durationMinSpeculated => durationMin ?? (durationMax == null ? null : durationMax! * 0.5);
 
+  DateTime? get deadline => repetitionsUnit == TimePeriod.total ? finishDate : null;
+
+  DateTime? get endDate => repetitionsUnit != TimePeriod.total ? finishDate : null;
+
   /// Algorithm to calculate the expected duration of a task, based on the minimum and maximum duration selected by the user.
   /// In the future it could use some statistics of some sort to adapt to the user's habits.
-  Duration get expectedDuration => Duration(seconds: (((durationMinSpeculated?.inSeconds ?? 0) + (durationMax?.inSeconds ?? (durationMinSpeculated?.inSeconds ?? 0))) * 0.7 ).round());
+  Duration get expectedDuration => Duration(seconds: (((durationMinSpeculated?.inSeconds ?? 0) + (durationMax?.inSeconds ?? (durationMinSpeculated?.inSeconds ?? 0))) * 0.7).round());
 
   //#endregion
 
@@ -287,11 +293,10 @@ class ThingFS with _$ThingFS {
 
   static void scheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
     Map<String, dynamic> thingJson =
-        ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, endDate: schedule?.end, weeklySchedule: schedule?.weeklySchedule).toJson();
+        ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, weeklySchedule: schedule?.weeklySchedule).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
           "startDate": thingJson["startDate"],
-          "endDate": thingJson["endDate"],
           "weeklySchedule": thingJson["weeklySchedule"],
         })
         .then((_) => Debug.logSuccessUpload("Updated thing to have a schedule of '$schedule'"))
@@ -300,19 +305,21 @@ class ThingFS with _$ThingFS {
 
   static void frequencyChange({required ThingRef thingReference, required FrequencyData frequency}) {
     Map<String, dynamic> thingJson = ThingFS(
-            groupId: thingReference.groupId,
-            id: thingReference.thingId,
-            repetitionsUnit: frequency.repetitionsUnit,
-            waitUnit: frequency.waitUnit,
-            repetitions: frequency.repetitions,
-            wait: frequency.wait)
-        .toJson();
+      groupId: thingReference.groupId,
+      id: thingReference.thingId,
+      repetitionsUnit: frequency.repetitionsUnit,
+      waitUnit: frequency.waitUnit,
+      repetitions: frequency.repetitions,
+      wait: frequency.wait,
+      finishDate: frequency.finishDate,
+    ).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
           "repetitionsUnit": thingJson["repetitionsUnit"],
           "waitUnit": thingJson["waitUnit"],
           "repetitions": thingJson["repetitions"],
           "wait": thingJson["wait"],
+          "finishDate": thingJson["finishDate"],
         })
         .then((_) => Debug.logSuccessUpload("Updated thing to have a frequency of '$frequency'"))
         .catchError((error) => Debug.logError("Failed to update thing to have a frequency of '$frequency': $error"));
