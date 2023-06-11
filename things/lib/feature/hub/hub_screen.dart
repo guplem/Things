@@ -300,5 +300,5 @@ class _HubScreenState extends State<HubScreen> {
     );
   }
 
-  List<ThingFS> getSchedule() => PrioritizationAlgorithm.getScheduled();
+  List<ThingFS> getSchedule() => PrioritizationAlgorithm.getSchedule();
 }

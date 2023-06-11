@@ -80,12 +80,13 @@ class PrioritizationAlgorithm {
   }
 
   /// Returns a list of the things, in order, predicted to be done by the user during the session
-  static List<ThingFS> getScheduled({Set<ThingFS>? thingsToSchedule, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) {
+  static List<ThingFS> getSchedule({Set<ThingFS>? thingsToSchedule, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) {
     thingsToSchedule ??= LoggedUserProvider.instance.thingsToDo;
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
     date ??= DateTime.now();
     Duration remainingTime = UserFS.getRemainingSessionTime(user: user, date: date);
+
     List<ThingFS> scheduledThings = [];
     DateTime thingStart = DateTime.now();
     while (remainingTime.inSeconds > 0 && thingsToSchedule.isNotEmpty) {

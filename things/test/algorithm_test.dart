@@ -299,7 +299,7 @@ void main() {
       ThingFS minAboveMaxAbove = ThingFS(id: id(), groupId: id(), durationMin: sessionAbove, durationMax: sessionAbove);
       ThingFS noDuration = ThingFS(id: id(), groupId: id());
 
-      UserFS user = UserFS(sessionStart: now.subtract(sessionDuration * 0.1), sessionDuration: sessionDuration);
+      UserFS user = UserFS(sessionStart: now, sessionDuration: sessionDuration);
       inclusionTest(thingToBeIncluded: minUnderMaxUnder, user: user);
       inclusionTest(thingToBeIncluded: noDuration, user: user);
       exclusionTest(thingToBeExcluded: minAboveMaxAbove, user: user);
@@ -542,7 +542,7 @@ void main() {
       ThingFS instant = ThingFS(id: id(), groupId: id(), startDate: null, priority: 0, durationMin: const Duration(seconds: 1), durationMax: const Duration(seconds: 2));
 
       Set<ThingFS> things = {instant, lowPriority, aBitDelayed, veryDelayed, notPossible};
-      List<ThingFS> result = PrioritizationAlgorithm.getScheduled(thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
 
       expect(result.length, 4);
       expect(result[0], instant);
