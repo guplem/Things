@@ -67,7 +67,7 @@ class PrioritizationAlgorithm {
 
     //*************// Averaged comparisons - properties of the Thing that are not critical but might help with the sort //*************//
     remainingThings.sort((a, b) {
-      double sortingValue = 0;
+      int sortingValue = 0;
       int sortingElements = 0;
 
       // DATE REJECTION
