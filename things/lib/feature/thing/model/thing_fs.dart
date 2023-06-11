@@ -43,8 +43,8 @@ class ThingFS with _$ThingFS {
     WeeklySchedule? weeklySchedule,
     @Default(0.5) double priority,
     DateTime? lastRejection,
-    Duration? durationMin,
-    Duration? durationMax,
+    @Default(Duration.zero) Duration durationMin,
+    @Default(Duration(minutes: 5)) Duration durationMax,
     @Default(1) int repetitions, // How many times should be done (repetitions per given unit)
     @Default(TimePeriod.total) TimePeriod repetitionsUnit, // The time period in which it should be done [repetitions] times
     @Default(0) int wait, // How much time(s), after it is completed, must pass before it can be recommended again
@@ -270,7 +270,7 @@ class ThingFS with _$ThingFS {
         .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
   }
 
-  static void durationChange({required ThingRef thingReference, required Duration? durationMin, required Duration? durationMax}) {
+  static void durationChange({required ThingRef thingReference, required Duration durationMin, required Duration durationMax}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, durationMin: durationMin, durationMax: durationMax).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
@@ -292,8 +292,7 @@ class ThingFS with _$ThingFS {
   }
 
   static void scheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
-    Map<String, dynamic> thingJson =
-        ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, weeklySchedule: schedule?.weeklySchedule).toJson();
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, weeklySchedule: schedule?.weeklySchedule).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
           "startDate": thingJson["startDate"],

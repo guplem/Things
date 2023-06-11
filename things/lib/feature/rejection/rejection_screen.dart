@@ -344,11 +344,11 @@ class _RejectionScreenState extends State<RejectionScreen> {
       //AVOID OVERRIDING the full THING with ThingFS.overrideData(thing: newThing)
 
       // Duration
-      if (durationMin != savedThing!.durationMin || durationMax != savedThing!.durationMax) {
+      if (durationMin != null && durationMax != null && (durationMin != savedThing!.durationMin || durationMax != savedThing!.durationMax)) {
         ThingFS.durationChange(
           thingReference: savedThing!.asRef(),
-          durationMin: durationMin,
-          durationMax: durationMax,
+          durationMin: durationMin!,
+          durationMax: durationMax!,
         );
         if (LoggedUserProvider.instance.user.sessionDuration == null || LoggedUserProvider.instance.user.sessionDuration! > newThing.expectedDuration) {
           UserFS.updateSessionDuration(newSessionDuration: newThing.expectedDuration);
@@ -395,8 +395,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     ThingFS newThing = savedThing!.copyWith(
       priority: priority ?? savedThing!.priority,
-      durationMin: durationMin,
-      durationMax: durationMax,
+      durationMin: durationMin ?? savedThing!.durationMin,
+      durationMax: durationMax ?? savedThing!.durationMax,
       startDate: startDate,
       finishDate: frequency?.finishDate,
       weeklySchedule: weeklySchedule ?? savedThing!.weeklySchedule,
