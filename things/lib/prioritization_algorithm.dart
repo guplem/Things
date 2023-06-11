@@ -90,7 +90,8 @@ class PrioritizationAlgorithm {
     List<ThingFS> scheduledThings = [];
     DateTime thingStart = date;
     int iterations = 0;
-    while (remainingTime.inSeconds > 0 && thingsToSchedule.isNotEmpty && iterations < 1000) {
+    const int maxIterations = 1000;
+    while (remainingTime.inSeconds > 0 && thingsToSchedule.isNotEmpty && iterations <= maxIterations) {
       iterations ++;
       ThingFS? bestThing = getBest(allThings: thingsToSchedule, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
       if (bestThing == null) {
@@ -98,7 +99,7 @@ class PrioritizationAlgorithm {
         DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
         if (newlyAvailableThingAt != null) {
           Debug.log("newlyAvailableThingAt = $newlyAvailableThingAt");
-          thingStart = newlyAvailableThingAt;
+          thingStart = newlyAvailableThingAt.add(const Duration(minutes: 1));
           remainingTime = UserFS.getRemainingSessionTime(user: user, date: thingStart);
         } else {
           // Nothing else can be added to the schedule
@@ -116,6 +117,7 @@ class PrioritizationAlgorithm {
         Debug.log("thingStart is now $thingStart");
       }
     }
+    Debug.logWarning(iterations >= maxIterations, "Exited schedule loop to avoid infinite loop something went wrong.");
     return scheduledThings;
   }
 
