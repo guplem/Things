@@ -51,7 +51,6 @@ void main() {
       expect(includedThings.contains(thingToBeIncluded), true);
     }
 
-
     // --- // Exclusions // --- //
 
     test("Exclude deleted Things", () {
@@ -392,7 +391,6 @@ void main() {
       exclusionTest(thingToBeExcluded: thing, date: today.add(const Duration(days: 365, minutes: 40)));
       inclusionTest(thingToBeIncluded: thing, date: today.add(const Duration(days: 366, minutes: 1)));
     });
-
   });
 
   group("Sorting", () {
@@ -502,33 +500,33 @@ void main() {
   });
 
   group("Schedule", () {
-    // test("Exclude things that are too long", () {
-    //   Duration sessionDuration = const Duration(minutes: 30);
-    //   ThingFS urgentLong = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 1.2, durationMax: sessionDuration * 1.2);
-    //   ThingFS optionalShort = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: sessionDuration * 0.1, durationMax: sessionDuration * 0.1);
-    //
-    //   Set<ThingFS> things = {urgentLong, optionalShort};
-    //   List<ThingFS> result = PrioritizationAlgorithm.getScheduled(thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
-    //
-    //   expect(result[0], optionalShort);
-    //   expect(result.length, 1);
-    // });
+    test("Exclude things that are too long", () {
+      Duration sessionDuration = const Duration(minutes: 30);
+      ThingFS urgentLong = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 1.2, durationMax: sessionDuration * 1.2);
+      ThingFS optionalShort = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: sessionDuration * 0.1, durationMax: sessionDuration * 0.1);
 
-    // test("First are Things with higher priority", () {
-    //   Duration sessionDuration = const Duration(minutes: 90);
-    //   Duration durShort = const Duration(minutes: 0);
-    //   ThingFS mandatoryMid = ThingFS(id: id(), groupId: id(), priority: 0.5, durationMin: sessionDuration * 0.2 - durShort, durationMax: sessionDuration * 0.2 + durShort);
-    //   ThingFS urgentShort = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
-    //   ThingFS optionalShort = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
-    //
-    //   Set<ThingFS> things = {mandatoryMid, urgentShort, optionalShort};
-    //   List<ThingFS> result = PrioritizationAlgorithm.getScheduled(thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
-    //
-    //   expect(result.length, 3);
-    //   expect(result[0], urgentShort);
-    //   expect(result[1], mandatoryMid);
-    //   expect(result[2], optionalShort);
-    // });
+      Set<ThingFS> things = {urgentLong, optionalShort};
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(date: now, thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
+
+      expect(result[0], optionalShort);
+      expect(result.length, 1);
+    });
+
+    test("First are Things with higher priority", () {
+      Duration sessionDuration = const Duration(minutes: 90);
+      Duration durShort = const Duration(minutes: 0);
+      ThingFS mandatoryMid = ThingFS(id: id(), groupId: id(), priority: 0.5, durationMin: sessionDuration * 0.2 - durShort, durationMax: sessionDuration * 0.2 + durShort);
+      ThingFS urgentShort = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
+      ThingFS optionalShort = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
+
+      Set<ThingFS> things = {mandatoryMid, urgentShort, optionalShort};
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(date: now, thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
+
+      expect(result.length, 3);
+      expect(result[0], urgentShort);
+      expect(result[1], mandatoryMid);
+      expect(result[2], optionalShort);
+    });
 
     test("Take into account the time at which a Thing will finish to get the next thing", () {
       Duration sessionDuration = const Duration(days: 1);
