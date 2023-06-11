@@ -85,7 +85,7 @@ class PrioritizationAlgorithm {
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
     date ??= DateTime.now();
-    Duration remainingTime = UserFS.getRemainingSessionTime(user: user, at: date);
+    Duration remainingTime = UserFS.getRemainingSessionTime(user: user, date: date);
     List<ThingFS> scheduledThings = [];
     DateTime thingStart = DateTime.now();
     while (remainingTime.inSeconds > 0 && thingsToSchedule.isNotEmpty) {
@@ -94,7 +94,7 @@ class PrioritizationAlgorithm {
         DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
         if (newlyAvailableThingAt != null) {
           thingStart = newlyAvailableThingAt;
-          remainingTime = UserFS.getRemainingSessionTime(user: user, at: thingStart);
+          remainingTime = UserFS.getRemainingSessionTime(user: user, date: thingStart);
         } else {
           // Nothing else can be added to the schedule
           break;
@@ -155,9 +155,10 @@ class PrioritizationAlgorithm {
           thing.endDate != null && thing.endDate!.isBefore(date!) ||
           thing.deletionDate != null ||
           (!includeOnlyThoseThatCanBeDoneNow && (thing.weeklySchedule?.isDateExcluded(date!) ?? false)) ||
-          (!includeOnlyThoseThatCanBeDoneNow && (!_isThereEnoughTime(remainingSessionDuration: user!.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user), thing: thing))) ||
+          (!includeOnlyThoseThatCanBeDoneNow &&
+              !_isThereEnoughTime(remainingSessionDuration: user!.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user, date: date), thing: thing)) ||
           (!includeOnlyThoseThatCanBeDoneNow && _hasBeenRejectedRecently(user: user!, thing: thing, date: date)) ||
-          (!includeOnlyThoseThatCanBeDoneNow && (_hasRequirement(date: date!, thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies!, thing: thing))) ||
+          (!includeOnlyThoseThatCanBeDoneNow && _hasRequirement(date: date!, thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies!, thing: thing)) ||
 
           // Next line is there just for code aesthetics
           false;
@@ -167,7 +168,7 @@ class PrioritizationAlgorithm {
 
   static bool _isThereEnoughTime({required ThingFS thing, required Duration? remainingSessionDuration}) {
     if (remainingSessionDuration == null || remainingSessionDuration.inSeconds < 1) return true;
-    bool? enough = thing.durationMin.compareTo(remainingSessionDuration) <= 0;
+    bool? enough = thing.durationMin.inSeconds < remainingSessionDuration.inSeconds;
     return enough;
   }
 
