@@ -59,11 +59,11 @@ class _ThingsScreenState extends State<ThingsScreen> {
       // Remove deleted and completed Things
       if (thing.deletionDate != null || thing.isCompleted()) return false;
       // Remove those without a value in the filtered property
-      if (widget.durationMin != null && thing.durationMinSpeculated == null) return false;
-      if (widget.durationMax != null && thing.durationMax == null) return false;
+      //if (widget.durationMin != null && thing.durationMin == null) return false;
+      //if (widget.durationMax != null && thing.durationMax == null) return false;
       // Filter duration
-      if (widget.durationMin != null && thing.durationMinSpeculated != null && thing.durationMinSpeculated! < widget.durationMin!) return false;
-      if (widget.durationMax != null && thing.durationMax != null && thing.durationMax! > widget.durationMax!) return false;
+      if (widget.durationMin != null && thing.durationMin < widget.durationMin!) return false;
+      if (widget.durationMax != null && thing.durationMax > widget.durationMax!) return false;
       // Filter priority
       if (widget.priorityMin != null && thing.priority < widget.priorityMin!) return false;
       if (widget.priorityMax != null && thing.priority > widget.priorityMax!) return false;

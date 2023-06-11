@@ -3,10 +3,10 @@ import "package:things/custom_widgets/data_widget.dart";
 import "package:things/flutter_essentials/library.dart";
 
 enum DurationOption {
-  fewMinutes, // <5 min
-  halfHour, // <30 min
-  moreThanAnHour, // < 1:30h
-  multipleHours, // > 1:30h
+  short, // <5 min
+  medium, // <30 min
+  long, // < 1:30h
+  veryLong, // > 1:30h
 }
 
 class DurationEditor extends DataWidget {
@@ -40,13 +40,13 @@ class _DurationEditorState extends State<DurationEditor> {
       if (durationOptionSelected == null) {
         double minutes = widget.initialValue.inMinutes as double;
         if (DurationEditor.minDurations[0] <= minutes && minutes < DurationEditor.maxDurations[0]!) {
-          durationOptionSelected = DurationOption.fewMinutes;
+          durationOptionSelected = DurationOption.short;
         } else if (DurationEditor.minDurations[1] <= minutes && minutes < DurationEditor.maxDurations[1]!) {
-          durationOptionSelected = DurationOption.halfHour;
+          durationOptionSelected = DurationOption.medium;
         } else if (DurationEditor.minDurations[2] <= minutes && minutes < DurationEditor.maxDurations[2]!) {
-          durationOptionSelected = DurationOption.moreThanAnHour;
+          durationOptionSelected = DurationOption.long;
         } else if (DurationEditor.minDurations[3] <= minutes) {
-          durationOptionSelected = DurationOption.multipleHours;
+          durationOptionSelected = DurationOption.veryLong;
         } else {
           Debug.logWarning(true, "Unexpected duration of thing: $minutes minutes");
         }
@@ -55,10 +55,10 @@ class _DurationEditorState extends State<DurationEditor> {
 
     return SegmentedButton<DurationOption>(
       segments: const <ButtonSegment<DurationOption>>[
-        ButtonSegment<DurationOption>(value: DurationOption.fewMinutes, label: Text("< 5'")),
-        ButtonSegment<DurationOption>(value: DurationOption.halfHour, label: Text("< 30'")),
-        ButtonSegment<DurationOption>(value: DurationOption.moreThanAnHour, label: Text("< 1:30h")),
-        ButtonSegment<DurationOption>(value: DurationOption.multipleHours, label: Text("< 4h")),
+        ButtonSegment<DurationOption>(value: DurationOption.short, label: Text("< 5'")),
+        ButtonSegment<DurationOption>(value: DurationOption.medium, label: Text("< 30'")),
+        ButtonSegment<DurationOption>(value: DurationOption.long, label: Text("< 1:30h")),
+        ButtonSegment<DurationOption>(value: DurationOption.veryLong, label: Text("< 4h")),
       ],
       emptySelectionAllowed: widget.emptySelectionAllowed || durationOptionSelected == null,
       selected: durationOptionSelected != null ? <DurationOption>{durationOptionSelected!} : <DurationOption>{},
@@ -70,16 +70,16 @@ class _DurationEditorState extends State<DurationEditor> {
               // By default there is only a single segment that can be selected at one time, so its value is always the first item in the selected set.
               if (newSelection.isNotEmpty) {
                 switch (newSelection.first) {
-                  case DurationOption.fewMinutes:
+                  case DurationOption.short:
                     durationsOption = 0;
                     break;
-                  case DurationOption.halfHour:
+                  case DurationOption.medium:
                     durationsOption = 1;
                     break;
-                  case DurationOption.moreThanAnHour:
+                  case DurationOption.long:
                     durationsOption = 2;
                     break;
-                  case DurationOption.multipleHours:
+                  case DurationOption.veryLong:
                     durationsOption = 3;
                     break;
                 }

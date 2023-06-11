@@ -169,15 +169,13 @@ class ThingFS with _$ThingFS {
     return retName ?? (id == null ? "CreationID: $creationId" : "ID: $id");
   }
 
-  Duration? get durationMinSpeculated => durationMin ?? (durationMax == null ? null : durationMax! * 0.5);
-
   DateTime? get deadline => repetitionsUnit == TimePeriod.total ? finishDate : null;
 
   DateTime? get endDate => repetitionsUnit != TimePeriod.total ? finishDate : null;
 
   /// Algorithm to calculate the expected duration of a task, based on the minimum and maximum duration selected by the user.
   /// In the future it could use some statistics of some sort to adapt to the user's habits.
-  Duration get expectedDuration => Duration(seconds: (((durationMinSpeculated?.inSeconds ?? 0) + (durationMax?.inSeconds ?? (durationMinSpeculated?.inSeconds ?? 0))) * 0.7).round());
+  Duration get expectedDuration => Duration(seconds: ((durationMin.inSeconds + durationMax.inSeconds) * 0.67).round());
 
   //#endregion
 
@@ -277,8 +275,8 @@ class ThingFS with _$ThingFS {
           "durationMin": thingJson["durationMin"],
           "durationMax": thingJson["durationMax"],
         })
-        .then((_) => Debug.logSuccessUpload("Updated thing to have min duration of '${durationMin?.inMinutes}'min and a max duration of '${durationMax?.inMinutes}'min"))
-        .catchError((error) => Debug.logError("Failed to update thing have min duration of '${durationMin?.inMinutes}'min and a max duration of '${durationMax?.inMinutes}'min: $error"));
+        .then((_) => Debug.logSuccessUpload("Updated thing to have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min"))
+        .catchError((error) => Debug.logError("Failed to update thing have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min: $error"));
   }
 
   static void priorityChange({required ThingRef thingReference, required double priority}) {

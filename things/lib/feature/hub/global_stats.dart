@@ -131,20 +131,20 @@ class _GlobalStatsState extends State<GlobalStats> {
   List<Set<ThingFS>> getThingsQuantityByDuration() {
     Set<ThingFS> thingsToDo = LoggedUserProvider.instance.thingsToDo;
 
-    Set<ThingFS> short = {}, medium = {}, long = {}, eternal = {};
+    Set<ThingFS> short = {}, medium = {}, long = {}, veryLong = {};
     for (var thing in thingsToDo) {
-      if ((thing.durationMinSpeculated?.inMinutes ?? double.infinity) < DurationEditor.minDurations[1]) {
+      if ((thing.durationMin.inMinutes) < DurationEditor.minDurations[1]) {
         short.add(thing);
-      } else if ((thing.durationMinSpeculated?.inMinutes ?? double.infinity) < DurationEditor.minDurations[2]) {
+      } else if ((thing.durationMin.inMinutes) < DurationEditor.minDurations[2]) {
         medium.add(thing);
-      } else if ((thing.durationMinSpeculated?.inMinutes ?? double.infinity) < DurationEditor.minDurations[3]) {
+      } else if ((thing.durationMin.inMinutes) < DurationEditor.minDurations[3]) {
         long.add(thing);
-      } else if (thing.durationMinSpeculated?.inMinutes != null) {
-        eternal.add(thing);
+      } else {
+        veryLong.add(thing);
       }
     }
 
-    return [short, medium, long, eternal];
+    return [short, medium, long, veryLong];
   }
 
   Widget thingQuantity(BuildContext context, {required int quantity, required String title, Function? onTap}) {

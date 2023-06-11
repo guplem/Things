@@ -22,7 +22,7 @@ class ActiveThing extends StatelessWidget {
 
   bool isActiveThingOld(ThingFS thing) {
     Duration timeSinceStart = DateTime.now().difference(LoggedUserProvider.instance.user.activeThingSetDate ?? DateTime.now());
-    return timeSinceStart > ((thing.durationMax ?? thing.expectedDuration) * 1.5);
+    return timeSinceStart > (thing.durationMax * 1.5);
   }
 
   @override
