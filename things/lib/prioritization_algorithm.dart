@@ -25,7 +25,7 @@ class PrioritizationAlgorithm {
     // TODO: implement code to keep only those that are part of a group with the highest priority value
 
     filteredThings =
-        getThingsToDo(thingsToFilter: filteredThings.toSet(), user: user, date: date, includeOnlyThoseThatCanBeDoneNow: false, allDependencies: allDependencies, allThings: allThings).toList();
+        getThingsToDo(thingsToFilter: filteredThings.toSet(), user: user, date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: true, allDependencies: allDependencies, allThings: allThings).toList();
 
     //*************// Key comparisons - properties of the Thing that are critical //*************//
 
@@ -136,29 +136,29 @@ class PrioritizationAlgorithm {
     }
   }
 
-  /// If [includeOnlyThoseThatCanBeDoneNow] the filtering will take into account the dependencies, session duration, recent rejections, ... If false, all Things that "require work" will be returned
+  /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will take into account the dependencies, session duration, recent rejections, ... If false, all Things that "require work" will be returned
   static Set<ThingFS> getThingsToDo(
-      {Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsToFilter, UserFS? user, DateTime? date, bool includeOnlyThoseThatCanBeDoneNow = false}) {
+      {Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsToFilter, UserFS? user, DateTime? date, bool includeOnlyThoseThatCanBeDoneAtGivenDate = false}) {
     allThings ??= LoggedUserProvider.instance.things;
     thingsToFilter ??= LoggedUserProvider.instance.things;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
     user ??= LoggedUserProvider.instance.user;
     date ??= DateTime.now();
 
-    List<ThingRef> referenceToThingsThatAreRequiredByOtherThings =
-        allDependencies.map((e) => ThingRef(thingId: e.required.thingId, groupId: e.required.groupId)).toList(); // Things that are dependent on other things
-    Set<ThingFS> requiredThings = allThings.where((element) => referenceToThingsThatAreRequiredByOtherThings.contains(element.asRef())).toSet(); // Things that are dependent on other things
+    List<ThingRef> referenceToThingsThatAreRequiredByOtherThing = allDependencies.map((e) => ThingRef(thingId: e.required.thingId, groupId: e.required.groupId)).toList();
+    Set<ThingFS> thingsThatAreRequiredByAnyOtherThing = allThings.where((element) => referenceToThingsThatAreRequiredByOtherThing.contains(element.asRef())).toSet();
 
     thingsToFilter.removeWhere((thing) {
       return (thing.isCompleted(date: date)) ||
           thing.startDate != null && thing.startDate!.isAfter(date!) ||
           thing.endDate != null && thing.endDate!.isBefore(date!) ||
           thing.deletionDate != null ||
-          (!includeOnlyThoseThatCanBeDoneNow && (thing.weeklySchedule?.isDateExcluded(date!) ?? false)) ||
-          (!includeOnlyThoseThatCanBeDoneNow &&
+          (includeOnlyThoseThatCanBeDoneAtGivenDate && (thing.weeklySchedule?.isDateExcluded(date!) ?? false)) ||
+          (includeOnlyThoseThatCanBeDoneAtGivenDate &&
               !_isThereEnoughTime(remainingSessionDuration: user!.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user, date: date), thing: thing)) ||
-          (!includeOnlyThoseThatCanBeDoneNow && _hasBeenRejectedRecently(user: user!, thing: thing, date: date)) ||
-          (!includeOnlyThoseThatCanBeDoneNow && _hasRequirement(date: date!, thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies!, thing: thing)) ||
+          (includeOnlyThoseThatCanBeDoneAtGivenDate && _hasBeenRejectedRecently(user: user!, thing: thing, date: date)) ||
+          (includeOnlyThoseThatCanBeDoneAtGivenDate &&
+              _hasRequirement(date: date!, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies!, thing: thing)) ||
 
           // Next line is there just for code aesthetics
           false;
@@ -194,14 +194,16 @@ class PrioritizationAlgorithm {
     return thingThatCanStartTheSoonest?.startDate;
   }
 
-  static bool _hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAny, required Set<DependencyFS> allDependencies, required ThingFS thing, required DateTime date}) {
-    thingsThatAreRequiredByAny.removeWhere((thingDependency) => !thingDependency.needsWork(date: date) || thingDependency.deletionDate != null);
-    Iterable<ThingRef> filteredThingsRequiredByAny = thingsThatAreRequiredByAny.map((e) => e.asRef());
+  static bool _hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required ThingFS thing, required DateTime date}) {
+    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => !t.needsWork(date: date) || t.deletionDate != null);
+    Iterable<ThingRef> filteredThingsRequiredByAny = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
 
     Iterable<DependencyFS> depUponThingDepends = allDependencies.where((dependency) {
       return dependency.dependent.thingId == thing.id && dependency.dependent.groupId == thing.groupId;
     });
-    if (depUponThingDepends.isEmpty) return false;
+    if (depUponThingDepends.isEmpty) {
+      return false;
+    }
 
     for (DependencyFS depOfThing in depUponThingDepends) {
       if (filteredThingsRequiredByAny.contains(ThingRef(thingId: depOfThing.required.thingId, groupId: depOfThing.required.groupId))) {

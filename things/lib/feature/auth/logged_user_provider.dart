@@ -143,7 +143,7 @@ class LoggedUserProvider extends ChangeNotifier {
   Set<ThingFS> get thingsNotDeleted => things.where((element) => element.deletionDate == null).toSet();
 
   /// Not sorted and with less things (such as ignoring user session), a bit faster than [topPrioritizedThing]
-  Set<ThingFS> get thingsToDo => PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneNow: false).toSet();
+  Set<ThingFS> get thingsToDo => PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false).toSet();
 
   void _setupThingsStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription
