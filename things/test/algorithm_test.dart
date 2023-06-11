@@ -413,6 +413,17 @@ void main() {
       algorithmSortTester(thingsInOrder: [urgent, mandatory, optional]);
     });
 
+    test("First are Things with closer deadline", () {
+      ThingFS passedDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.subtract(const Duration(minutes: 10)));
+      ThingFS veryClose = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(minutes: 10)));
+      ThingFS furtherDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(minutes: 11)));
+      ThingFS noDeadlineBecauseItsRoutine = ThingFS(id: id(), groupId: id(), repetitionsUnit: TimePeriod.day, finishDate: now.add(const Duration(minutes: 5)));
+      ThingFS noDeadlineSet = ThingFS(id: id(), groupId: id());
+
+      algorithmSortTester(thingsInOrder: [passedDeadline, veryClose, furtherDeadline, noDeadlineBecauseItsRoutine]);
+      algorithmSortTester(thingsInOrder: [veryClose, furtherDeadline, noDeadlineSet]);
+    });
+
     test("First are Things with longer duration", () {
       const int interval = 5;
       Duration short = const Duration(minutes: interval * 0); // 0
