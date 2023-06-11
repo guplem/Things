@@ -198,7 +198,7 @@ class ThingFS with _$ThingFS {
 
   /// Algorithm to calculate the expected duration of a task, based on the minimum and maximum duration selected by the user.
   /// In the future it could use some statistics of some sort to adapt to the user's habits.
-  Duration get expectedDuration => Duration(seconds: ((durationMin.inSeconds + durationMax.inSeconds) * 0.67).round());
+  Duration get expectedDuration => Duration(seconds: (((durationMin.inSeconds + durationMax.inSeconds) * 0.67).round()));
 
   int? urgency(DateTime? date) {
     if (deadline == null) return null;
