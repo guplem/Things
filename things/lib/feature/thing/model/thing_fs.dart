@@ -180,7 +180,7 @@ class ThingFS with _$ThingFS {
   int? urgency(DateTime? date) {
     if (deadline == null) return null;
     date ??= DateTime.now();
-    return deadline!.difference(date).inMinutes;
+    return date.difference(deadline!).inMinutes;
   }
 
   //#endregion

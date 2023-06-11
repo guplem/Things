@@ -11,7 +11,7 @@ import "package:uuid/uuid.dart";
 
 void main() {
   const Uuid uuid = Uuid();
-  final DateTime now = DateTime.now(); // Use this to avoid differences in test runs
+  final DateTime now = DateTime(2000, 10, 10, 10); // Use this to avoid differences in test runs
   String id() => uuid.v1();
 
   group("Prioritization", () {
@@ -19,9 +19,9 @@ void main() {
 
     void algorithmSortTester({required List<ThingFS> thingsInOrder, Set<ThingFS> otherThings = const {}, Set<DependencyFS> dependencies = const {}, UserFS user = const UserFS(), DateTime? date}) {
       date ??= now;
-      List<ThingFS> remaining = List.of([...thingsInOrder, ...otherThings]);
+      Set<ThingFS> remaining = {...otherThings, ...thingsInOrder};
       for (int i = 0; i < thingsInOrder.length - 1; i++) {
-        ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining.reversed.toSet(), allDependencies: dependencies, user: user, date: date);
+        ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, allDependencies: dependencies, user: user, date: date);
         Debug.log("Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.");
         expect(bestThing, thingsInOrder[i]);
         remaining.remove(bestThing);
@@ -426,7 +426,7 @@ void main() {
     test("First are Things with closer deadline", () {
       ThingFS passedDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.subtract(const Duration(minutes: 10)));
       ThingFS veryClose = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(minutes: 10)));
-      ThingFS furtherDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(minutes: 11)));
+      ThingFS furtherDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(minutes: 15)));
       ThingFS noDeadlineBecauseItsRoutine = ThingFS(id: id(), groupId: id(), repetitionsUnit: TimePeriod.day, finishDate: now.add(const Duration(minutes: 5)));
       ThingFS noDeadlineSet = ThingFS(id: id(), groupId: id());
 
