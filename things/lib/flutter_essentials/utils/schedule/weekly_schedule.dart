@@ -116,12 +116,14 @@ class WeeklySchedule {
     DateTime? foundDateTime;
 
     // Get the closest DateTime included in the WeekSchedule list to the given date
-    for (final WeekSchedule entry in list!) {
-      DateTime? dateTime = entry.getNextDateIncluded(date: date);
-      if (foundDateTime == null) {
-        foundDateTime = dateTime;
-      } else if (dateTime.isBefore(foundDateTime)) {
-        foundDateTime = dateTime;
+    if (list != null) {
+      for (final WeekSchedule entry in list!) {
+        DateTime? dateTime = entry.getNextDateIncluded(date: date);
+        if (foundDateTime == null) {
+          foundDateTime = dateTime;
+        } else if (dateTime.isBefore(foundDateTime)) {
+          foundDateTime = dateTime;
+        }
       }
     }
 
