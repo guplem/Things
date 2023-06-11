@@ -35,8 +35,8 @@ mixin _$ThingFS {
   WeeklySchedule? get weeklySchedule => throw _privateConstructorUsedError;
   double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
-  Duration? get durationMin => throw _privateConstructorUsedError;
-  Duration? get durationMax => throw _privateConstructorUsedError;
+  Duration get durationMin => throw _privateConstructorUsedError;
+  Duration get durationMax => throw _privateConstructorUsedError;
   int get repetitions =>
       throw _privateConstructorUsedError; // How many times should be done (repetitions per given unit)
   TimePeriod get repetitionsUnit =>
@@ -68,8 +68,8 @@ abstract class $ThingFSCopyWith<$Res> {
       WeeklySchedule? weeklySchedule,
       double priority,
       DateTime? lastRejection,
-      Duration? durationMin,
-      Duration? durationMax,
+      Duration durationMin,
+      Duration durationMax,
       int repetitions,
       TimePeriod repetitionsUnit,
       int wait,
@@ -101,8 +101,8 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? weeklySchedule = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
-    Object? durationMin = freezed,
-    Object? durationMax = freezed,
+    Object? durationMin = null,
+    Object? durationMax = null,
     Object? repetitions = null,
     Object? repetitionsUnit = null,
     Object? wait = null,
@@ -157,14 +157,14 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
           ? _value.lastRejection
           : lastRejection // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      durationMin: freezed == durationMin
+      durationMin: null == durationMin
           ? _value.durationMin
           : durationMin // ignore: cast_nullable_to_non_nullable
-              as Duration?,
-      durationMax: freezed == durationMax
+              as Duration,
+      durationMax: null == durationMax
           ? _value.durationMax
           : durationMax // ignore: cast_nullable_to_non_nullable
-              as Duration?,
+              as Duration,
       repetitions: null == repetitions
           ? _value.repetitions
           : repetitions // ignore: cast_nullable_to_non_nullable
@@ -205,8 +205,8 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       WeeklySchedule? weeklySchedule,
       double priority,
       DateTime? lastRejection,
-      Duration? durationMin,
-      Duration? durationMax,
+      Duration durationMin,
+      Duration durationMax,
       int repetitions,
       TimePeriod repetitionsUnit,
       int wait,
@@ -235,8 +235,8 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? weeklySchedule = freezed,
     Object? priority = null,
     Object? lastRejection = freezed,
-    Object? durationMin = freezed,
-    Object? durationMax = freezed,
+    Object? durationMin = null,
+    Object? durationMax = null,
     Object? repetitions = null,
     Object? repetitionsUnit = null,
     Object? wait = null,
@@ -291,14 +291,14 @@ class __$$_ThingFSCopyWithImpl<$Res>
           ? _value.lastRejection
           : lastRejection // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      durationMin: freezed == durationMin
+      durationMin: null == durationMin
           ? _value.durationMin
           : durationMin // ignore: cast_nullable_to_non_nullable
-              as Duration?,
-      durationMax: freezed == durationMax
+              as Duration,
+      durationMax: null == durationMax
           ? _value.durationMax
           : durationMax // ignore: cast_nullable_to_non_nullable
-              as Duration?,
+              as Duration,
       repetitions: null == repetitions
           ? _value.repetitions
           : repetitions // ignore: cast_nullable_to_non_nullable
@@ -335,8 +335,8 @@ class _$_ThingFS extends _ThingFS {
       this.weeklySchedule,
       this.priority = 0.5,
       this.lastRejection,
-      this.durationMin,
-      this.durationMax,
+      this.durationMin = Duration.zero,
+      this.durationMax = const Duration(minutes: 5),
       this.repetitions = 1,
       this.repetitionsUnit = TimePeriod.total,
       this.wait = 0,
@@ -384,9 +384,11 @@ class _$_ThingFS extends _ThingFS {
   @override
   final DateTime? lastRejection;
   @override
-  final Duration? durationMin;
+  @JsonKey()
+  final Duration durationMin;
   @override
-  final Duration? durationMax;
+  @JsonKey()
+  final Duration durationMax;
   @override
   @JsonKey()
   final int repetitions;
@@ -498,8 +500,8 @@ abstract class _ThingFS extends ThingFS {
       final WeeklySchedule? weeklySchedule,
       final double priority,
       final DateTime? lastRejection,
-      final Duration? durationMin,
-      final Duration? durationMax,
+      final Duration durationMin,
+      final Duration durationMax,
       final int repetitions,
       final TimePeriod repetitionsUnit,
       final int wait,
@@ -535,9 +537,9 @@ abstract class _ThingFS extends ThingFS {
   @override
   DateTime? get lastRejection;
   @override
-  Duration? get durationMin;
+  Duration get durationMin;
   @override
-  Duration? get durationMax;
+  Duration get durationMax;
   @override
   int get repetitions;
   @override // How many times should be done (repetitions per given unit)

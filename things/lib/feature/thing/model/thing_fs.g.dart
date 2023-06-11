@@ -34,10 +34,10 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
           ? null
           : DateTime.parse(json['lastRejection'] as String),
       durationMin: json['durationMin'] == null
-          ? null
+          ? Duration.zero
           : Duration(microseconds: json['durationMin'] as int),
       durationMax: json['durationMax'] == null
-          ? null
+          ? const Duration(minutes: 5)
           : Duration(microseconds: json['durationMax'] as int),
       repetitions: json['repetitions'] as int? ?? 1,
       repetitionsUnit:
@@ -63,8 +63,8 @@ Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
       'weeklySchedule': instance.weeklySchedule?.toJson(),
       'priority': instance.priority,
       'lastRejection': instance.lastRejection?.toIso8601String(),
-      'durationMin': instance.durationMin?.inMicroseconds,
-      'durationMax': instance.durationMax?.inMicroseconds,
+      'durationMin': instance.durationMin.inMicroseconds,
+      'durationMax': instance.durationMax.inMicroseconds,
       'repetitions': instance.repetitions,
       'repetitionsUnit': _$TimePeriodEnumMap[instance.repetitionsUnit]!,
       'wait': instance.wait,

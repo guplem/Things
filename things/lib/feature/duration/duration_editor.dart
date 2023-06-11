@@ -11,7 +11,7 @@ enum DurationOption {
 
 class DurationEditor extends DataWidget {
   static List<int> minDurations = [0, 5, 30, 90];
-  static List<int?> maxDurations = [5, 30, 90, null];
+  static List<int?> maxDurations = [5, 30, 90, 240];
   final bool emptySelectionAllowed;
 
   // initialValue is the initialValueMax, the initialValueMin is calculated automatically
@@ -58,7 +58,7 @@ class _DurationEditorState extends State<DurationEditor> {
         ButtonSegment<DurationOption>(value: DurationOption.fewMinutes, label: Text("< 5'")),
         ButtonSegment<DurationOption>(value: DurationOption.halfHour, label: Text("< 30'")),
         ButtonSegment<DurationOption>(value: DurationOption.moreThanAnHour, label: Text("< 1:30h")),
-        ButtonSegment<DurationOption>(value: DurationOption.multipleHours, label: Text("> 1:30h")),
+        ButtonSegment<DurationOption>(value: DurationOption.multipleHours, label: Text("< 4h")),
       ],
       emptySelectionAllowed: widget.emptySelectionAllowed || durationOptionSelected == null,
       selected: durationOptionSelected != null ? <DurationOption>{durationOptionSelected!} : <DurationOption>{},

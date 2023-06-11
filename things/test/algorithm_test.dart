@@ -423,10 +423,15 @@ void main() {
       ThingFS shortToMedium = ThingFS(id: id(), groupId: id(), name: "b", durationMin: short, durationMax: medium); // Avg. 5
       ThingFS mediumToLong = ThingFS(id: id(), groupId: id(), name: "f", durationMin: medium, durationMax: long); // Avg. 15
       ThingFS longToLong = ThingFS(id: id(), groupId: id(), name: "i", durationMin: long, durationMax: long); // Avg. 20
-      ThingFS shortAndNull = ThingFS(id: id(), groupId: id(), name: "j", durationMin: short, durationMax: null); // Avg. 0
-      ThingFS nullAndLong = ThingFS(id: id(), groupId: id(), name: "o", durationMin: null, durationMax: long); // Avg. 10;
+      // ThingFS shortAndNull = ThingFS(id: id(), groupId: id(), name: "j", durationMin: short, durationMax: null); // Avg. 0
+      // ThingFS nullAndLong = ThingFS(id: id(), groupId: id(), name: "o", durationMin: null, durationMax: long); // Avg. 10;
 
-      algorithmSortTester(thingsInOrder: [noDuration, longToLong, mediumToLong, nullAndLong, shortToMedium, shortAndNull]);
+      algorithmSortTester(thingsInOrder: [
+        noDuration,
+        longToLong,
+        mediumToLong,
+        shortToMedium /*, nullAndLong, shortAndNull*/
+      ]);
     });
 
     test("First are Things with longer time since last rejection", () {
