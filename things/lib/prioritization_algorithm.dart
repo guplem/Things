@@ -19,7 +19,12 @@ class PrioritizationAlgorithm {
     date ??= DateTime.now();
 
     List<ThingFS> filteredThings =
-        getThingsToDo(thingsToFilter: allThings.toSet(), user: user, date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: true, allDependencies: allDependencies, allThings: allThings).toList();
+    getThingsToDo(thingsToFilter: allThings.toSet(),
+        user: user,
+        date: date,
+        includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+        allDependencies: allDependencies,
+        allThings: allThings).toList();
 
     // This code creates a list called priority that contains all the elements in allThings that have the highest priority. The where method is used to filter the elements of allThings based on whether their priority is equal to the maximum priority of all elements in allThings. The reduce method is used to find the maximum priority of all elements in allThings, and this value is used as the filter criterion.
     filteredThings = filteredThings.where((thing) => thing.priority == filteredThings.map((e) => e.priority).reduce(max)).toList();
@@ -90,12 +95,14 @@ class PrioritizationAlgorithm {
     List<ThingFS> scheduledThings = [];
     DateTime thingStart = date;
     int iterations = 0;
-    const int maxIterations = 1000;
-    while (remainingTime.inSeconds > 0 && thingsToSchedule.isNotEmpty && iterations <= maxIterations) {
+    const int maxIterations = 2500;
+    while (remainingTime.inMinutes > 0 && thingsToSchedule.isNotEmpty && iterations <= maxIterations) {
       iterations ++;
       ThingFS? bestThing = getBest(allThings: thingsToSchedule, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
       if (bestThing == null) {
-        DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
+        DateTime? newNewlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
+        DateTime? newlyAvailableThingAt;
+        newlyAvailableThingAt = newNewlyAvailableThingAt;
         if (newlyAvailableThingAt != null) {
           thingStart = newlyAvailableThingAt.add(const Duration(minutes: 1));
           remainingTime = UserFS.getRemainingSessionTime(user: user, date: thingStart);
@@ -112,13 +119,15 @@ class PrioritizationAlgorithm {
         thingsToSchedule.remove(bestThing);
       }
     }
-    Debug.logWarning(iterations >= maxIterations, "Exited schedule loop to avoid infinite loop something went wrong.");
+    Debug.logWarning(iterations >= maxIterations, "Exited schedule loop after $iterations iterations to avoid infinite loop something went wrong.");
     return scheduledThings;
   }
 
   /// Sets up a new active thing for the logged user
   static void updateActiveThing(BuildContext context) {
-    int sessionInSeconds = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds;
+    int sessionInSeconds = UserFS
+        .getRemainingSessionTime(user: LoggedUserProvider.instance.user)
+        .inSeconds;
     if (sessionInSeconds <= 0) {
       showSessionDurationPicker(context);
     } else {
@@ -178,7 +187,9 @@ class PrioritizationAlgorithm {
     if (thing.lastRejection == null) return false;
     DateTime limitDateTime = (date ?? DateTime.now()).subtract(const Duration(minutes: 15));
     if (thing.lastRejection!.isAfter(limitDateTime)) return true;
-    if (UserFS.getRemainingSessionTime(user: user).inSeconds > 0 && thing.lastRejection!.isAfter(user.sessionStart ?? limitDateTime)) return true;
+    if (UserFS
+        .getRemainingSessionTime(user: user)
+        .inSeconds > 0 && thing.lastRejection!.isAfter(user.sessionStart ?? limitDateTime)) return true;
     return false;
   }
 
@@ -189,7 +200,9 @@ class PrioritizationAlgorithm {
       DateTime? thingExecutionDate = thing.nextExecutionDate(date: after);
       if (thingExecutionDate != null) {
         if (earliest == null || thingExecutionDate.isBefore(earliest)) {
-          earliest = thingExecutionDate;
+          if (thingExecutionDate.isAfter(after)) {
+            earliest = thingExecutionDate;
+          }
         }
       }
     }

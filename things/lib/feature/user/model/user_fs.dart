@@ -175,8 +175,11 @@ class UserFS with _$UserFS {
   }
 
   static Duration getRemainingSessionTime({required UserFS user, DateTime? date}) {
-    if (user.sessionDuration == null) return Duration.zero;
-    Duration remainingSessionTime = user.sessionDuration! - (date ?? DateTime.now()).difference(user.sessionStart!);
+    if (user.sessionDuration == null || user.sessionStart == null) return Duration.zero;
+    date ??= DateTime.now();
+    Duration elapsedTime = date.difference(user.sessionStart!); // 10:00 - 7:00 = 3:00
+    if (elapsedTime.isNegative) return Duration.zero;
+    Duration remainingSessionTime = user.sessionDuration! - elapsedTime;
     return remainingSessionTime.isNegative ? Duration.zero : remainingSessionTime;
   }
 
