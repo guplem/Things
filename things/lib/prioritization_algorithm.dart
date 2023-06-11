@@ -44,7 +44,6 @@ class PrioritizationAlgorithm {
       }
 
       // DURATION
-      if (a.durationMin == null && a.durationMax == null && a.durationMin != b.durationMin && a.durationMax != b.durationMax) return -1;
       int durationSort = -a.expectedDuration.compareTo(b.expectedDuration);
       if (durationSort != 0) return durationSort;
 
@@ -150,8 +149,7 @@ class PrioritizationAlgorithm {
 
   static bool _isThereEnoughTime({required ThingFS thing, required Duration? remainingSessionDuration}) {
     if (remainingSessionDuration == null || remainingSessionDuration.inSeconds < 1) return true;
-    bool? enough = thing.durationMin == null ? null : thing.durationMin!.compareTo(remainingSessionDuration) <= 0;
-    enough ??= thing.durationMax == null ? true : thing.durationMinSpeculated!.compareTo(remainingSessionDuration) <= 0;
+    bool? enough = thing.durationMin.compareTo(remainingSessionDuration) <= 0 ;
     return enough;
   }
 

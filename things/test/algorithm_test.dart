@@ -287,16 +287,16 @@ void main() {
       ThingFS noDuration = ThingFS(id: id(), groupId: id());
 
       ThingFS minSpeculatedUnderMaxAbove = ThingFS(id: id(), groupId: id(), durationMax: sessionAbove);
-      Duration tempMaxDuration = minSpeculatedUnderMaxAbove.durationMax!;
-      while (minSpeculatedUnderMaxAbove.durationMinSpeculated!.compareTo(sessionDuration) > 0) {
+      Duration tempMaxDuration = minSpeculatedUnderMaxAbove.durationMax;
+      while (minSpeculatedUnderMaxAbove.durationMin.compareTo(sessionDuration) > 0) {
         tempMaxDuration = tempMaxDuration - const Duration(minutes: 1);
         minSpeculatedUnderMaxAbove = ThingFS(id: id(), groupId: id(), durationMax: tempMaxDuration);
       }
       assert(tempMaxDuration.compareTo(sessionDuration) > 0, "The max duration should be greater than the session duration");
 
       ThingFS minSpeculatedAboveMaxAbove = ThingFS(id: id(), groupId: id(), durationMax: sessionAbove);
-      tempMaxDuration = minSpeculatedAboveMaxAbove.durationMax!;
-      while (minSpeculatedAboveMaxAbove.durationMinSpeculated!.compareTo(sessionDuration) < 0) {
+      tempMaxDuration = minSpeculatedAboveMaxAbove.durationMax;
+      while (minSpeculatedAboveMaxAbove.durationMin.compareTo(sessionDuration) < 0) {
         tempMaxDuration = tempMaxDuration + const Duration(minutes: 1);
         minSpeculatedAboveMaxAbove = ThingFS(id: id(), groupId: id(), durationMax: tempMaxDuration);
       }
