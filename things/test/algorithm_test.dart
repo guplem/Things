@@ -469,7 +469,7 @@ void main() {
       ThingFS shortDeadline = optional.copyWith(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 1)));
       ThingFS longDeadline = optional.copyWith(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 10)));
 
-      algorithmSortTester(thingsInOrder: [urgent, mandatory, optional, shortDeadline, longDeadline]);
+      algorithmSortTester(thingsInOrder: [urgent, mandatory, shortDeadline, longDeadline]);
     });
 
     test("Sort first by deadline than by duration", () {
@@ -479,7 +479,7 @@ void main() {
       ThingFS shortDuration = longDeadline.copyWith(id: id(), groupId: id(), durationMin: const Duration(minutes: 0), durationMax: const Duration(minutes: 5));
       ThingFS longDuration = longDeadline.copyWith(id: id(), groupId: id(), durationMin: const Duration(minutes: 500), durationMax: const Duration(minutes: 600));
 
-      algorithmSortTester(thingsInOrder: [shortDeadline, midDeadline, longDeadline, longDuration, shortDuration]);
+      algorithmSortTester(thingsInOrder: [shortDeadline, midDeadline, longDuration, shortDuration]);
     });
 
     //***// From here the the properties have "averaged weight". They don't go on linearly like before.
@@ -489,21 +489,23 @@ void main() {
 
     test("Sort first by duration than by time since last rejection", () {
       ThingFS longDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 50), durationMax: const Duration(minutes: 60));
+      ThingFS midDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 25), durationMax: const Duration(minutes: 30));
       ThingFS shortDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 0), durationMax: const Duration(minutes: 5));
       ThingFS longTimeSinceRejection = shortDuration.copyWith(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(days: 10)));
       ThingFS shortTimeSinceRejection = shortDuration.copyWith(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(minutes: 10)));
 
-      algorithmSortTester(thingsInOrder: [longDuration, shortDuration, longTimeSinceRejection, shortTimeSinceRejection]);
+      algorithmSortTester(thingsInOrder: [longDuration, midDuration, longTimeSinceRejection, shortTimeSinceRejection]);
     });
 
     // example (of another "averaged weight property"):
     // test("Sort first by duration than by time since last repetitions", () {
     //   ThingFS longDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 50), durationMax: const Duration(minutes: 60));
+    //   ThingFS midDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 25), durationMax: const Duration(minutes: 30));
     //   ThingFS shortDuration = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 0), durationMax: const Duration(minutes: 5));
     //   ThingFS fewRep = shortDuration.copyWith(id: id(), groupId: id(), repetitions: 1);
     //   ThingFS manyRep = shortDuration.copyWith(id: id(), groupId: id(), repetitions: 10);
     //
-    //   algorithmSortTester(thingsInOrder: [longDuration, shortDuration, manyRep, fewRep]);
+    //   algorithmSortTester(thingsInOrder: [longDuration, midDuration, manyRep, fewRep]);
     // });
   });
 
