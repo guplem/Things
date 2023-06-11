@@ -95,26 +95,21 @@ class PrioritizationAlgorithm {
       iterations ++;
       ThingFS? bestThing = getBest(allThings: thingsToSchedule, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
       if (bestThing == null) {
-        Debug.log("BEST THING IS NULL");
         DateTime? newlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
         if (newlyAvailableThingAt != null) {
-          Debug.log("newlyAvailableThingAt = $newlyAvailableThingAt");
           thingStart = newlyAvailableThingAt.add(const Duration(minutes: 1));
           remainingTime = UserFS.getRemainingSessionTime(user: user, date: thingStart);
         } else {
           // Nothing else can be added to the schedule
-          Debug.log("Nothing could be done");
           break;
         }
       } else {
-        Debug.log("BEST THING IS not null. priority = ${bestThing.priority}");
         if (bestThing.expectedDuration <= remainingTime) {
           remainingTime -= bestThing.expectedDuration;
           thingStart = thingStart.add(bestThing.expectedDuration);
           scheduledThings.add(bestThing);
         }
         thingsToSchedule.remove(bestThing);
-        Debug.log("thingStart is now $thingStart");
       }
     }
     Debug.logWarning(iterations >= maxIterations, "Exited schedule loop to avoid infinite loop something went wrong.");
@@ -188,8 +183,6 @@ class PrioritizationAlgorithm {
   }
 
   static DateTime? _momentAtWhichTheNextThingBecomesAvailable({required Set<ThingFS> things, required DateTime after}) {
-    Debug.log("Looking for a thing that becomes available after $after. Current things: $things");
-
     DateTime? earliest;
 
     for (ThingFS thing in things) {
