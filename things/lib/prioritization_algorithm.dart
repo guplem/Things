@@ -1,5 +1,4 @@
 import "dart:math";
-
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
@@ -10,9 +9,6 @@ import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/session_duration.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
-
-// ignore_for_file: file_names
-// Stands for Rejection Feed Prioritization System
 
 class PrioritizationAlgorithm {
   /// The algorithm REQUIRES to have ALL things and ALL dependencies related to the user. They can be obtained from LoggedUserProvider.instance
@@ -155,12 +151,12 @@ class PrioritizationAlgorithm {
 
     thingsToFilter.removeWhere((thing) {
       return (thing.isCompleted(date: date)) ||
-          thing.startDate != null && thing.startDate!.isAfter(date!) || //thing.startDate!.isAfter((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
-          thing.endDate != null && thing.endDate!.isBefore(date!) || //thing.endDate!.isBefore((user.sessionStart?.isAfter(date!) ?? false) ? user.sessionStart! : date!) ||
+          thing.startDate != null && thing.startDate!.isAfter(date!) ||
+          thing.endDate != null && thing.endDate!.isBefore(date!) ||
           thing.deletionDate != null ||
           (!includeOnlyThoseThatCanBeDoneNow && (thing.weeklySchedule?.isDateExcluded(date!) ?? false)) ||
           (!includeOnlyThoseThatCanBeDoneNow && (!_isThereEnoughTime(remainingSessionDuration: user!.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user), thing: thing))) ||
-          (!includeOnlyThoseThatCanBeDoneNow && _hasBeenRejectedRecently(user: user!, thing: thing)) ||
+          (!includeOnlyThoseThatCanBeDoneNow && _hasBeenRejectedRecently(user: user!, thing: thing, date: date)) ||
           (!includeOnlyThoseThatCanBeDoneNow && (_hasRequirement(date: date!, thingsThatAreRequiredByAny: requiredThings, allDependencies: allDependencies!, thing: thing))) ||
 
           // Next line is there just for code aesthetics
@@ -175,21 +171,11 @@ class PrioritizationAlgorithm {
     return enough;
   }
 
-  static bool _hasBeenRejectedRecently({required UserFS user, required ThingFS thing}) {
-    if (thing.lastRejection == null) {
-      return false;
-    }
-
-    DateTime limitDateTime = DateTime.now().subtract(const Duration(minutes: 15));
-
-    if (thing.lastRejection!.isAfter(limitDateTime)) {
-      return true;
-    }
-
-    if (UserFS.getRemainingSessionTime(user: user).inSeconds > 0 && thing.lastRejection!.isAfter(user.sessionStart ?? limitDateTime)) {
-      return true;
-    }
-
+  static bool _hasBeenRejectedRecently({required UserFS user, required ThingFS thing, DateTime? date}) {
+    if (thing.lastRejection == null) return false;
+    DateTime limitDateTime = (date ?? DateTime.now()).subtract(const Duration(minutes: 15));
+    if (thing.lastRejection!.isAfter(limitDateTime)) return true;
+    if (UserFS.getRemainingSessionTime(user: user).inSeconds > 0 && thing.lastRejection!.isAfter(user.sessionStart ?? limitDateTime)) return true;
     return false;
   }
 
