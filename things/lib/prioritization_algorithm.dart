@@ -18,14 +18,14 @@ class PrioritizationAlgorithm {
     user ??= LoggedUserProvider.instance.user;
     date ??= DateTime.now();
 
+    List<ThingFS> filteredThings =
+        getThingsToDo(thingsToFilter: allThings.toSet(), user: user, date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: true, allDependencies: allDependencies, allThings: allThings).toList();
+
     // This code creates a list called priority that contains all the elements in allThings that have the highest priority. The where method is used to filter the elements of allThings based on whether their priority is equal to the maximum priority of all elements in allThings. The reduce method is used to find the maximum priority of all elements in allThings, and this value is used as the filter criterion.
-    List<ThingFS> filteredThings = allThings.where((thing) => thing.priority == allThings!.map((e) => e.priority).reduce(max)).toList();
+    filteredThings = filteredThings.where((thing) => thing.priority == filteredThings.map((e) => e.priority).reduce(max)).toList();
 
     // Keep only those that are part of a group with the highest priority value
     // TODO: implement code to keep only those that are part of a group with the highest priority value
-
-    filteredThings =
-        getThingsToDo(thingsToFilter: filteredThings.toSet(), user: user, date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: true, allDependencies: allDependencies, allThings: allThings).toList();
 
     //*************// Key comparisons - properties of the Thing that are critical //*************//
 
@@ -88,7 +88,7 @@ class PrioritizationAlgorithm {
     Duration remainingTime = UserFS.getRemainingSessionTime(user: user, date: date);
 
     List<ThingFS> scheduledThings = [];
-    DateTime thingStart = DateTime.now();
+    DateTime thingStart = date;
     while (remainingTime.inSeconds > 0 && thingsToSchedule.isNotEmpty) {
       ThingFS? bestThing = getBest(allThings: thingsToSchedule, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
       if (bestThing == null) {
@@ -151,9 +151,6 @@ class PrioritizationAlgorithm {
 
     thingsToFilter.removeWhere((thing) {
       return (thing.isCompleted(date: date)) ||
-          thing.startDate != null && thing.startDate!.isAfter(date!) ||
-          thing.endDate != null && thing.endDate!.isBefore(date!) ||
-          thing.deletionDate != null ||
           (includeOnlyThoseThatCanBeDoneAtGivenDate && (thing.weeklySchedule?.isDateExcluded(date!) ?? false)) ||
           (includeOnlyThoseThatCanBeDoneAtGivenDate &&
               !_isThereEnoughTime(remainingSessionDuration: user!.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user, date: date), thing: thing)) ||
@@ -185,8 +182,9 @@ class PrioritizationAlgorithm {
     ThingFS? thingThatCanStartTheSoonest;
 
     for (ThingFS thing in things) {
-      if (thing.startDate?.isAfter(after) ?? false) {
-        if (thingThatCanStartTheSoonest?.startDate!.isAfter(thing.startDate!) ?? true) {
+      DateTime? thingExecutionDate = thing.nextExecutionDate();
+      if (thingExecutionDate?.isAfter(after) ?? false) {
+        if (thingThatCanStartTheSoonest?.nextExecutionDate()?.isAfter(thingExecutionDate!) ?? true) {
           thingThatCanStartTheSoonest = thing;
         }
       }
@@ -196,7 +194,7 @@ class PrioritizationAlgorithm {
   }
 
   static bool _hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required ThingFS thing, required DateTime date}) {
-    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => !t.needsWork(date: date) || t.deletionDate != null);
+    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.isCompleted(date: date) || t.deletionDate != null);
     Iterable<ThingRef> filteredThingsRequiredByAny = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
 
     Iterable<DependencyFS> depUponThingDepends = allDependencies.where((dependency) {

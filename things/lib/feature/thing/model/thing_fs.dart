@@ -94,9 +94,14 @@ class ThingFS with _$ThingFS {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
-  /// Returns true if Thing is NOT completed, false if all the "work" related to this Thing until the given date has been done
+  /// Returns true if Thing is NOT completed, false if all the "work" related to this Thing (until the given date) has been done
   bool needsWork({DateTime? date}) {
-    // Method core concept: Search for reasons for which the thing should be suggested to do, then return true.
+    date ??= DateTime.now();
+
+    if (deletionDate != null) return false;
+    if (startDate != null && startDate!.isAfter(date)) return false;
+    if (endDate != null && endDate!.isBefore(date)) return false;
+
     if (completionDates.isEmpty) return true;
 
     List<DateTime> completionsInTimeFrame = [];
@@ -113,13 +118,15 @@ class ThingFS with _$ThingFS {
     }
 
     if (completionsInTimeFrame.length >= repetitions) return false;
-    return _getNextDate(lastDate: completionDates.last, wait: wait, waitUnit: waitUnit).isBefore(date ?? DateTime.now());
+    DateTime? nextDate = nextExecutionDate(date: date);
+    return nextDate == null ? false : nextDate.isBefore(date);
   }
 
   bool isCompleted({DateTime? date}) {
     return !needsWork(date: date);
   }
 
+  /// It will (theoretically) never be needed again
   bool isFinished({DateTime? date}) {
     date ??= DateTime.now();
     if (repetitionsUnit != TimePeriod.total) {
@@ -128,7 +135,16 @@ class ThingFS with _$ThingFS {
     return repetitions <= completionDates.length;
   }
 
-  DateTime _getNextDate({required DateTime lastDate, required int wait, required TimePeriod waitUnit}) {
+  DateTime? nextExecutionDate({DateTime? date}) {
+    if (isFinished()) return null;
+
+    date ??= DateTime.now();
+    if (completionDates.isEmpty) {
+      return startDate?.isAfter(date) ?? false ? startDate! : date;
+    }
+
+    DateTime lastDate = completionDates.last;
+
     int hours = wait * (waitUnit == TimePeriod.hour ? 1 : 0);
     int minutes = wait * (waitUnit == TimePeriod.minute ? 1 : 0);
     int days = 0;
