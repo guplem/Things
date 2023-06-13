@@ -202,5 +202,7 @@
   "deadline": "Fecha límite",
   "completed": "Completado",
   "recurrent": "Recurrente",
-  "waiting": "Esperando"
+  "waiting": "Esperando",
+  "quickThing": "Cosa rápida",
+  "quickThingExplanation": "Obtén una Cosa rápida para hacer ahora mismo"
 }

@@ -5,6 +5,7 @@ import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/priority/priority_helper.dart";
@@ -77,24 +78,42 @@ class ActiveThing extends StatelessWidget {
   }
 
   Widget noActiveThing(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal * 5, vertical: ThemeCustom.spaceVertical * 2),
-          child: Tooltip(
+    UserFS quickUser = LoggedUserProvider.instance.user.copyWith(sessionStart: DateTime.now(), sessionDuration: Duration(minutes: DurationEditor.minDurations[1]));
+    int quickThings = PrioritizationAlgorithm.getThingsToDo(user: quickUser, includeOnlyThoseThatCanBeDoneAtGivenDate: true).length;
+
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Tooltip(
             message: localizedText(context).getNewActiveThingExplanation,
             child: FilledButton(
               onPressed: () {
                 PrioritizationAlgorithm.updateActiveThing(context);
                 onActiveThingUpdate();
               },
-              child: Text(localizedText(context).getNewActiveThing),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal * 3),
+                child: Text(localizedText(context).getNewActiveThing),
+              ),
             ),
           ),
-        ),
-      ],
+          if (quickThings > 0) const Gap.vertical(),
+          if (quickThings > 0)
+            Tooltip(
+              message: localizedText(context).quickThingExplanation,
+              child: TextButton.icon(
+                label: Text(localizedText(context).quickThing),
+                icon: const Icon(Icons.bolt_rounded),
+                onPressed: () {
+                  PrioritizationAlgorithm.updateActiveThing(context, user: quickUser);
+                  onActiveThingUpdate();
+                },
+              ),
+            )
+        ],
+      ),
     );
   }
 
@@ -155,7 +174,7 @@ class ActiveThing extends StatelessWidget {
         ),
         const Gap.verticalNewSection(),
         if (thing.deadline != null) Text("${localizedText(context).deadline}: ${DateFormat.yMMMMd().add_Hm().format(thing.deadline!)}"),
-        if (thing.deadline != null)  const Gap.vertical(),
+        if (thing.deadline != null) const Gap.vertical(),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           alignment: WrapAlignment.center,
@@ -178,7 +197,6 @@ class ActiveThing extends StatelessWidget {
       ],
     );
   }
-
 
   void rejectIntent(ThingFS thing, BuildContext context) async {
     bool continueRejection = true;
@@ -251,19 +269,24 @@ class _SessionDurationState extends State<SessionDuration> {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      alignment: WrapAlignment.center,
-      runAlignment: WrapAlignment.center,
+    return Column(
       children: [
-        Text("${localizedText(context).sessionRemainingTime}: "),
-        OutlinedButton(
-          onPressed: () => showSessionDurationPicker(context),
-          child: Builder(builder: (context) {
-            Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
-            if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
-            return Text(remainingTime.toStringFormatted());
-          }),
+        const Gap.vertical(),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.center,
+          runAlignment: WrapAlignment.center,
+          children: [
+            Text("${localizedText(context).sessionRemainingTime}: "),
+            OutlinedButton(
+              onPressed: () => showSessionDurationPicker(context),
+              child: Builder(builder: (context) {
+                Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
+                if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
+                return Text(remainingTime.toStringFormatted());
+              }),
+            ),
+          ],
         ),
       ],
     );
