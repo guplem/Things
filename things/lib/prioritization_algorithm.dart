@@ -119,12 +119,13 @@ class PrioritizationAlgorithm {
   }
 
   /// Sets up a new active thing for the logged user
-  static void updateActiveThing(BuildContext context) {
-    int sessionInSeconds = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds;
+  static void updateActiveThing(BuildContext context, {UserFS? user}) {
+    user ??= LoggedUserProvider.instance.user;
+    int sessionInSeconds = UserFS.getRemainingSessionTime(user: user).inSeconds;
     if (sessionInSeconds <= 0) {
       showSessionDurationPicker(context);
     } else {
-      ThingFS? selectedThing = LoggedUserProvider.instance.topPrioritizedThing;
+      ThingFS? selectedThing = PrioritizationAlgorithm.getBest(user: user);
       if (selectedThing != null) {
         UserFS.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
       } else {

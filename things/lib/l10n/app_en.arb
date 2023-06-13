@@ -201,5 +201,7 @@
   "deadline": "Deadline",
   "completed": "Completed",
   "recurrent": "Recurrent",
-  "waiting": "Waiting"
+  "waiting": "Waiting",
+  "quickThing": "Speedy Thing",
+  "quickThingExplanation": "Get a short thing to do right now"
 }
