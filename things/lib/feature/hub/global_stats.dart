@@ -36,8 +36,9 @@ class _GlobalStatsState extends State<GlobalStats> {
 
   @override
   Widget build(BuildContext context) {
-    List<Set<ThingFS>> thingsByPriority = getThingsQuantityByPriority();
-    List<Set<ThingFS>> thingsByDuration = getThingsQuantityByDuration();
+    Set<ThingFS> thingsToDo = LoggedUserProvider.instance.thingsToDo;
+    List<Set<ThingFS>> thingsByPriority = getThingsQuantityByPriority(thingsToDo);
+    List<Set<ThingFS>> thingsByDuration = getThingsQuantityByDuration(thingsToDo);
 
     return CustomCard(
       elevation: 0,
@@ -78,7 +79,7 @@ class _GlobalStatsState extends State<GlobalStats> {
               onTap: () => context.router.navigate(ThingsRoute(
                   durationMin: Duration(minutes: DurationEditor.minDurations[3]), durationMax: DurationEditor.maxDurations[3] == null ? null : Duration(minutes: DurationEditor.maxDurations[3]!))),
               quantity: thingsByDuration[3].length,
-              title: DurationHelper.getDurationText(
+              title: getDurationText(
                   context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
             ),
             thingQuantity(
@@ -86,7 +87,7 @@ class _GlobalStatsState extends State<GlobalStats> {
               onTap: () => context.router.navigate(ThingsRoute(
                   durationMin: Duration(minutes: DurationEditor.minDurations[2]), durationMax: DurationEditor.maxDurations[2] == null ? null : Duration(minutes: DurationEditor.maxDurations[2]!))),
               quantity: thingsByDuration[2].length,
-              title: DurationHelper.getDurationText(
+              title: getDurationText(
                   context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
             ),
             thingQuantity(
@@ -94,7 +95,7 @@ class _GlobalStatsState extends State<GlobalStats> {
               onTap: () => context.router.navigate(ThingsRoute(
                   durationMin: Duration(minutes: DurationEditor.minDurations[1]), durationMax: DurationEditor.maxDurations[1] == null ? null : Duration(minutes: DurationEditor.maxDurations[1]!))),
               quantity: thingsByDuration[1].length,
-              title: DurationHelper.getDurationText(
+              title: getDurationText(
                   context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
             ),
             thingQuantity(
@@ -102,7 +103,7 @@ class _GlobalStatsState extends State<GlobalStats> {
               onTap: () => context.router.navigate(ThingsRoute(
                   durationMin: Duration(minutes: DurationEditor.minDurations[0]), durationMax: DurationEditor.maxDurations[0] == null ? null : Duration(minutes: DurationEditor.maxDurations[0]!))),
               quantity: thingsByDuration[0].length,
-              title: DurationHelper.getDurationText(
+              title: getDurationText(
                   context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
             ),
           ],
@@ -111,8 +112,7 @@ class _GlobalStatsState extends State<GlobalStats> {
     );
   }
 
-  List<Set<ThingFS>> getThingsQuantityByPriority() {
-    Set<ThingFS> thingsToDo = LoggedUserProvider.instance.thingsToDo;
+  List<Set<ThingFS>> getThingsQuantityByPriority(Set<ThingFS> thingsToDo) {
 
     Set<ThingFS> urgent = {}, mandatory = {}, optional = {};
     for (var thing in thingsToDo) {
@@ -128,8 +128,7 @@ class _GlobalStatsState extends State<GlobalStats> {
     return [optional, mandatory, urgent];
   }
 
-  List<Set<ThingFS>> getThingsQuantityByDuration() {
-    Set<ThingFS> thingsToDo = LoggedUserProvider.instance.thingsToDo;
+  List<Set<ThingFS>> getThingsQuantityByDuration(Set<ThingFS> thingsToDo) {
 
     Set<ThingFS> short = {}, medium = {}, long = {}, veryLong = {};
     for (var thing in thingsToDo) {

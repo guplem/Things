@@ -14,7 +14,7 @@ import "package:things/theme/theme_custom.dart";
 Widget debugWidget(BuildContext context) {
   if (!kDebugMode && LoggedUserProvider.instance.user.id != "NHrLfqeYNEa4Yv33edH1splszo32") return const SizedBox.shrink();
   return Padding(
-    padding: ThemeCustom.paddingHorizontal,
+    padding: ThemeCustom.paddingVertical,
     child: Wrap(
       spacing: ThemeCustom.spaceHorizontal,
       runSpacing: ThemeCustom.spaceHorizontal,
