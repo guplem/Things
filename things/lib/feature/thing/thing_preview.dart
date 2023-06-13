@@ -3,12 +3,10 @@ import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/priority/priority_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_helper.dart";
-import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
@@ -85,19 +83,19 @@ class ThingPreview extends StatelessWidget {
     );
   }
 
-  Widget getTrailingIcon(BuildContext context, bool needsWork) {
-    var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toSet() : {}, thingId: thing.id);
-
-    return needsWork
-        ? IconButton(
-            tooltip: requiredDependencies.isEmpty
-                ? (getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id ? localizedText(context).remove : localizedText(context).setAsActiveThing)
-                : "${requiredDependencies.length} ${localizedText(context).requiredDependencies(requiredDependencies.length)}",
-            padding: EdgeInsets.zero,
-            icon: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id
-                ? const Icon(Icons.pause_rounded)
-                : Icon(requiredDependencies.isEmpty ? Icons.play_arrow_rounded : Icons.play_disabled_rounded),
-            onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: true))
-        : const SizedBox.shrink();
-  }
+  // Widget getTrailingIcon(BuildContext context, bool needsWork) {
+  //   var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toSet() : {}, thingId: thing.id);
+  //
+  //   return needsWork
+  //       ? IconButton(
+  //           tooltip: requiredDependencies.isEmpty
+  //               ? (getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id ? localizedText(context).remove : localizedText(context).setAsActiveThing)
+  //               : "${requiredDependencies.length} ${localizedText(context).requiredDependencies(requiredDependencies.length)}",
+  //           padding: EdgeInsets.zero,
+  //           icon: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id
+  //               ? const Icon(Icons.pause_rounded)
+  //               : Icon(requiredDependencies.isEmpty ? Icons.play_arrow_rounded : Icons.play_disabled_rounded),
+  //           onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: true))
+  //       : const SizedBox.shrink();
+  // }
 }

@@ -39,9 +39,6 @@ class _HubScreenState extends State<HubScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (schedule == null && LoggedUserProvider.instance.thingsToDo.isNotEmpty) {
-      schedule ??= getSchedule();
-    }
     return ScaffoldCustom.scrollable(
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(
@@ -86,7 +83,10 @@ class _HubScreenState extends State<HubScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 debugWidget(context),
-                SmartPanel(onTabUpdate: (value) => setState(() => selectedTab = value)),
+                SmartPanel(
+                  onTabUpdate: (value) => setState(() => selectedTab = value),
+                  onActiveThingUpdate: () => updateSchedule(showSnackBarIfEmpty: false),
+                ),
                 const Gap.vertical(),
                 if (selectedTab == 1) ...[
                   Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -103,23 +103,7 @@ class _HubScreenState extends State<HubScreen> {
                   Row(children: [
                     TitleSection(localizedText(context).schedule),
                     IconButton(
-                      onPressed: UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds <= 0
-                          ? () => showSessionDurationPicker(context)
-                          : () {
-                              var plannedSchedule = getSchedule();
-                              setState(() => schedule = plannedSchedule);
-                              if (plannedSchedule.isEmpty) {
-                                final snackBar = SnackBar(
-                                  behavior: SnackBarBehavior.floating,
-                                  width: 400.0,
-                                  content: Text(localizedText(context).noThingToActivateFound),
-                                  action: SnackBarAction(label: localizedText(context).close, onPressed: () {}),
-                                );
-
-                                ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                              }
-                            },
+                      onPressed: UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds <= 0 ? () => showSessionDurationPicker(context) : () => updateSchedule(),
                       tooltip: localizedText(context).refresh,
                       icon: const Icon(Icons.refresh_rounded),
                     ),
@@ -141,5 +125,34 @@ class _HubScreenState extends State<HubScreen> {
     );
   }
 
-  List<ThingFS> getSchedule() => PrioritizationAlgorithm.getSchedule();
+  void updateSchedule({bool showSnackBarIfEmpty = true}) {
+    List<ThingFS> plannedSchedule = PrioritizationAlgorithm.getSchedule();
+
+    // If the plannedSchedule is the same as the schedule, exit
+    if (plannedSchedule.length == (schedule?.length ?? 0)) {
+      bool areDifferent = false;
+      if (schedule != null) {
+        for (int i = 0; i < plannedSchedule.length - 1; i++) {
+          if (plannedSchedule[i] != schedule![i]) {
+            areDifferent = true;
+            break;
+          }
+        }
+      }
+      if (!areDifferent) return;
+    }
+
+    setState(() => schedule = plannedSchedule);
+    if (showSnackBarIfEmpty && plannedSchedule.isEmpty) {
+      final snackBar = SnackBar(
+        behavior: SnackBarBehavior.floating,
+        width: 400.0,
+        content: Text(localizedText(context).noThingToActivateFound),
+        action: SnackBarAction(label: localizedText(context).close, onPressed: () {}),
+      );
+
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+    }
+  }
 }
