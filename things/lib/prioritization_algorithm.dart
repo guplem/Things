@@ -19,12 +19,7 @@ class PrioritizationAlgorithm {
     date ??= DateTime.now();
 
     List<ThingFS> filteredThings =
-    getThingsToDo(thingsToFilter: allThings.toSet(),
-        user: user,
-        date: date,
-        includeOnlyThoseThatCanBeDoneAtGivenDate: true,
-        allDependencies: allDependencies,
-        allThings: allThings).toList();
+        getThingsToDo(thingsToFilter: allThings.toSet(), user: user, date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: true, allDependencies: allDependencies, allThings: allThings).toList();
 
     // This code creates a list called priority that contains all the elements in allThings that have the highest priority. The where method is used to filter the elements of allThings based on whether their priority is equal to the maximum priority of all elements in allThings. The reduce method is used to find the maximum priority of all elements in allThings, and this value is used as the filter criterion.
     filteredThings = filteredThings.where((thing) => thing.priority == filteredThings.map((e) => e.priority).reduce(max)).toList();
@@ -50,7 +45,7 @@ class PrioritizationAlgorithm {
     if (urgentThings.length == 1) return urgentThings.first;
 
     // DURATION
-    Set<ThingFS> toSortByDuration = urgentThings.isEmpty ? Set.of(filteredThings) : Set.of(urgentThings);
+    Set<ThingFS> toSortByDuration = urgentThings.isEmpty ? {...filteredThings} : {...urgentThings};
     Set<ThingFS> longThings = {};
     int maxDuration = -1;
     for (ThingFS thing in toSortByDuration) {
@@ -64,7 +59,7 @@ class PrioritizationAlgorithm {
     }
     if (longThings.length == 1) return longThings.first;
 
-    List<ThingFS> remainingThings = List.of(longThings);
+    List<ThingFS> remainingThings = [...longThings];
 
     //*************// Averaged comparisons - properties of the Thing that are not critical but might help with the sort //*************//
     remainingThings.sort((a, b) {
@@ -97,7 +92,7 @@ class PrioritizationAlgorithm {
     int iterations = 0;
     const int maxIterations = 2500;
     while (remainingTime.inMinutes > 0 && thingsToSchedule.isNotEmpty && iterations <= maxIterations) {
-      iterations ++;
+      iterations++;
       ThingFS? bestThing = getBest(allThings: thingsToSchedule, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
       if (bestThing == null) {
         DateTime? newNewlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
@@ -125,9 +120,7 @@ class PrioritizationAlgorithm {
 
   /// Sets up a new active thing for the logged user
   static void updateActiveThing(BuildContext context) {
-    int sessionInSeconds = UserFS
-        .getRemainingSessionTime(user: LoggedUserProvider.instance.user)
-        .inSeconds;
+    int sessionInSeconds = UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds;
     if (sessionInSeconds <= 0) {
       showSessionDurationPicker(context);
     } else {
@@ -187,9 +180,7 @@ class PrioritizationAlgorithm {
     if (thing.lastRejection == null) return false;
     DateTime limitDateTime = (date ?? DateTime.now()).subtract(const Duration(minutes: 15));
     if (thing.lastRejection!.isAfter(limitDateTime)) return true;
-    if (UserFS
-        .getRemainingSessionTime(user: user)
-        .inSeconds > 0 && thing.lastRejection!.isAfter(user.sessionStart ?? limitDateTime)) return true;
+    if (UserFS.getRemainingSessionTime(user: user).inSeconds > 0 && thing.lastRejection!.isAfter(user.sessionStart ?? limitDateTime)) return true;
     return false;
   }
 
@@ -227,5 +218,27 @@ class PrioritizationAlgorithm {
       }
     }
     return false;
+  }
+
+  /// Should never be used unless fer debugging purposes, it can be very resource-intensive process
+  static List<ThingFS> getSorted({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) {
+    allThings ??= LoggedUserProvider.instance.things;
+    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    user ??= LoggedUserProvider.instance.user;
+    date ??= DateTime.now();
+    List<ThingFS> sorted = [];
+
+    while (allThings.isNotEmpty) {
+      ThingFS? bestThing = getBest(allThings: allThings, allDependencies: allDependencies, user: user, date: date);
+
+      if (bestThing == null) {
+        break;
+      }
+
+      sorted.add(bestThing);
+      allThings.remove(bestThing);
+    }
+
+    return sorted;
   }
 }
