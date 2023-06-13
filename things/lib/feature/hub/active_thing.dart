@@ -20,7 +20,9 @@ import "package:things/l10n/wrapper.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class ActiveThing extends StatelessWidget {
-  const ActiveThing({Key? key}) : super(key: key);
+  const ActiveThing({Key? key, required this.onActiveThingUpdate}) : super(key: key);
+
+  final Function() onActiveThingUpdate;
 
   bool isActiveThingOld(ThingFS thing) {
     Duration timeSinceStart = DateTime.now().difference(LoggedUserProvider.instance.user.activeThingSetDate ?? DateTime.now());
@@ -84,7 +86,10 @@ class ActiveThing extends StatelessWidget {
           child: Tooltip(
             message: localizedText(context).getNewActiveThingExplanation,
             child: FilledButton(
-              onPressed: () => PrioritizationAlgorithm.updateActiveThing(context),
+              onPressed: () {
+                PrioritizationAlgorithm.updateActiveThing(context);
+                onActiveThingUpdate();
+              },
               child: Text(localizedText(context).getNewActiveThing),
             ),
           ),
@@ -212,6 +217,7 @@ class ActiveThing extends StatelessWidget {
     if (continueRejection) {
       context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
     } else {
+      onActiveThingUpdate();
       PrioritizationAlgorithm.updateActiveThing(context);
     }
   }

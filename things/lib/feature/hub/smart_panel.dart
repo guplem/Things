@@ -8,8 +8,9 @@ import "package:things/theme/theme_custom.dart";
 
 class SmartPanel extends StatefulWidget {
   final void Function(int value) onTabUpdate;
+  final Function() onActiveThingUpdate;
 
-  const SmartPanel({Key? key, required this.onTabUpdate}) : super(key: key);
+  const SmartPanel({Key? key, required this.onTabUpdate, required this.onActiveThingUpdate}) : super(key: key);
 
   @override
   State<SmartPanel> createState() => _SmartPanelState();
@@ -64,7 +65,7 @@ class _SmartPanelState extends State<SmartPanel> with TickerProviderStateMixin {
           AnimatedSwitcher(
               duration: kThemeAnimationDuration,
               child: _tabController.index == 0
-                  ? const ActiveThing()
+                  ? ActiveThing(onActiveThingUpdate: widget.onActiveThingUpdate)
                   : const GlobalStats()),
         ],
       ),
