@@ -107,7 +107,7 @@ class WeeklySchedule {
   }
 
   WeeklySchedule? copy() {
-    return WeeklySchedule(list == null ? null : List.of(list!));
+    return WeeklySchedule(list == null ? null : [...list!]);
   }
 
   DateTime getNextDateIncluded({required DateTime? date}) {
