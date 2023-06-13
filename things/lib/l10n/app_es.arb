@@ -199,5 +199,8 @@
   "rejectConfirmationVersusUpdateThing": "¿Estás seguro de que quieres rechazar la Cosa o prefieres intentar actualizar la Cosa activa con la configuración actual de la sesión?",
   "shouldBeCompletedBefore": "Debería completarse antes de",
   "until": "Hasta",
-  "deadline": "Fecha límite"
+  "deadline": "Fecha límite",
+  "completed": "Completado",
+  "recurrent": "Recurrente",
+  "waiting": "Esperando"
 }

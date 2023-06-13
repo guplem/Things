@@ -198,5 +198,8 @@
   "rejectConfirmationVersusUpdateThing": "Are you sure you want to reject the Thing or do you prefer trying to update the active Thing with the current session configuration?",
   "shouldBeCompletedBefore": "Should be completed before",
   "until": "Until",
-  "deadline": "Deadline"
+  "deadline": "Deadline",
+  "completed": "Completed",
+  "recurrent": "Recurrent",
+  "waiting": "Waiting"
 }

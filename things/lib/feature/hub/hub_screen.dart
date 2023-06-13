@@ -128,6 +128,7 @@ class _HubScreenState extends State<HubScreen> {
                     children: (schedule ?? [])
                         .map((e) => ThingPreview(
                               thing: e,
+                              onTap: () => UserFS.updateActiveThing(newThing: e, removeActiveThingIfEqualsGivenThing: false),
                             ))
                         .toList(),
                   ),

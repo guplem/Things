@@ -9,6 +9,7 @@ import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/priority/priority_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/thing_helper.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/session_duration.dart";
 import "package:things/prioritization_algorithm.dart";
@@ -124,8 +125,8 @@ class ActiveThing extends StatelessWidget {
                     spacing: ThemeCustom.spaceHorizontal,
                     runSpacing: ThemeCustom.spaceVertical,
                     children: [
-                      thingPropertyChip(context, icon: Icons.timer_rounded, text: DurationHelper.getDurationText(context, thing.durationMin, thing.durationMax)),
-                      thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: PriorityHelper.getPriorityText(context, thing.priority)),
+                      thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, thing.durationMin, thing.durationMax)),
+                      thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getPriorityText(context, thing.priority)),
                     ],
                   )
                 ],
@@ -173,17 +174,6 @@ class ActiveThing extends StatelessWidget {
     );
   }
 
-  Widget thingPropertyChip(BuildContext context, {required IconData icon, required String text, String? tooltip}) {
-    return RawChip(
-      tapEnabled: false,
-      tooltip: tooltip,
-      avatar: Icon(icon, color: ThemeCustom.colorScheme(context).onSecondaryContainer),
-      label: Text(text),
-      onSelected: (_) {},
-      backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-      side: const BorderSide(color: Colors.transparent),
-    );
-  }
 
   void rejectIntent(ThingFS thing, BuildContext context) async {
     bool continueRejection = true;
