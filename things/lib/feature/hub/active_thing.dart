@@ -21,9 +21,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class ActiveThing extends StatelessWidget {
-  const ActiveThing({Key? key, required this.onActiveThingUpdate}) : super(key: key);
-
-  final Function() onActiveThingUpdate;
+  const ActiveThing({Key? key}) : super(key: key);
 
   bool isActiveThingOld(ThingFS thing) {
     Duration timeSinceStart = DateTime.now().difference(LoggedUserProvider.instance.user.activeThingSetDate ?? DateTime.now());
@@ -52,7 +50,7 @@ class ActiveThing extends StatelessWidget {
                     return const Center(
                         child: Padding(
                       padding: EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical * 2),
-                      child: LoadingSpinnerIndicator( /*text: localizedText(context).loading("")*/ ),
+                      child: LoadingSpinnerIndicator(/*text: localizedText(context).loading("")*/),
                     ));
                   }
 
@@ -87,10 +85,7 @@ class ActiveThing extends StatelessWidget {
           Tooltip(
             message: localizedText(context).getNewActiveThingExplanation,
             child: FilledButton(
-              onPressed: () {
-                PrioritizationAlgorithm.updateActiveThing(context);
-                onActiveThingUpdate();
-              },
+              onPressed: () => PrioritizationAlgorithm.updateActiveThing(context),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal * 3),
                 child: Text(localizedText(context).getNewActiveThing),
@@ -104,10 +99,7 @@ class ActiveThing extends StatelessWidget {
               child: TextButton.icon(
                 label: Text(localizedText(context).quickThing),
                 icon: const Icon(Icons.bolt_rounded),
-                onPressed: () {
-                  PrioritizationAlgorithm.updateActiveThing(context, user: quickUser);
-                  onActiveThingUpdate();
-                },
+                onPressed: () => PrioritizationAlgorithm.updateActiveThing(context, user: quickUser),
               ),
             )
         ],
@@ -189,8 +181,6 @@ class ActiveThing extends StatelessWidget {
               icon: const Icon(Icons.check_circle_rounded),
               onPressed: () {
                 ThingFS.completed(thing: thing);
-                // Give time to ensure thee thing has been saved
-                Future.delayed(const Duration(seconds: 1)).then((value) => onActiveThingUpdate());
               },
               label: Text(localizedText(context).done),
             ),
@@ -235,12 +225,8 @@ class ActiveThing extends StatelessWidget {
           });
     }
     if (continueRejection) {
-      context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)).then((value) {
-        // It should be checked if the thing has been rejected or not, but since RejectionScreen can not return a value on pop (because it uses PopUntil) we just have to assume the thing has been rejected
-        return onActiveThingUpdate();
-      });
+      context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
     } else {
-      onActiveThingUpdate();
       PrioritizationAlgorithm.updateActiveThing(context);
     }
   }

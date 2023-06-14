@@ -30,6 +30,11 @@ class LoggedUserProvider extends ChangeNotifier {
 
   bool get userIsLogged => _user != null;
 
+  List<ThingFS> get schedule => [...(_schedule ?? [])];
+  List<ThingFS>? _schedule;
+
+  bool get scheduleSet => _schedule != null;
+
   void setAndNotifyIfUpdated(UserFS? user) {
     if (_user != user) {
       Debug.logWarning(user?.id != FirebaseAuth.instance.currentUser?.uid,
@@ -39,6 +44,15 @@ class LoggedUserProvider extends ChangeNotifier {
         Debug.logUpdate("User streams have been updated");
         _setupUserStream(user);
         _setupGroupsStream(user);
+      }
+
+      // The user must be the same (same ID) in order to have the schedule working properly with the streams of dependencies, groups, things, ...
+      if (user != null && user.id == _user?.id) {
+        if (_schedule == null || _user?.activeThing != user.activeThing || _user?.sessionDuration != user.sessionDuration || _user?.sessionStart != user.sessionStart) {
+          updateSchedule(user: user, notify: false);
+        }
+      } else {
+        _schedule = null;
       }
 
       _user = user;
@@ -51,6 +65,11 @@ class LoggedUserProvider extends ChangeNotifier {
     Debug.logWarning(instance._user == null, "The user is null in LoggedUserProvider. Denied access to group '$groupId'.");
     Debug.logWarning(instance.groups.isEmpty, "Groups stream is empty");
     return instance.groups.map((group) => group.id).contains(groupId);
+  }
+
+  void updateSchedule({UserFS? user, bool notify = true}) {
+    _schedule = PrioritizationAlgorithm.getSchedule(user: user);
+    if (notify) notifyListeners();
   }
 
 // ----------------------------------- //
