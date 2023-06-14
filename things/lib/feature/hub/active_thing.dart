@@ -189,7 +189,11 @@ class ActiveThing extends StatelessWidget {
             ),
             FilledButton.icon(
               icon: const Icon(Icons.check_circle_rounded),
-              onPressed: () => ThingFS.completed(thing: thing),
+              onPressed: () {
+                ThingFS.completed(thing: thing);
+                // Give time to ensure thee thing has been saved
+                Future.delayed(const Duration(seconds: 1)).then((value) => onActiveThingUpdate());
+              },
               label: Text(localizedText(context).done),
             ),
           ],
@@ -233,7 +237,10 @@ class ActiveThing extends StatelessWidget {
           });
     }
     if (continueRejection) {
-      context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
+      context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)).then((value) {
+        // It should be checked if the thing has been rejected or not, but since RejectionScreen can not return a value on pop (because it uses PopUntil) we just have to assume the thing has been rejected
+        return onActiveThingUpdate();
+      });
     } else {
       onActiveThingUpdate();
       PrioritizationAlgorithm.updateActiveThing(context);

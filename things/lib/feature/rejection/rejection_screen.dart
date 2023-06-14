@@ -506,7 +506,6 @@ class _RejectionScreenState extends State<RejectionScreen> {
               ),
               TextButton(
                 onPressed: () {
-                  // context.router.pop();
                   _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), rejectingWithoutModificationsWarning: false);
                 },
                 child: Text(localizedText(context).reject),
