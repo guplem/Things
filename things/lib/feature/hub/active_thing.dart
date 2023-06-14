@@ -48,13 +48,11 @@ class ActiveThing extends StatelessWidget {
                     return Text(localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}"));
                   }
 
-                  if (thingSnapshot.connectionState == ConnectionState.waiting) {
-                    return Center(
+                  if (thingSnapshot.connectionState == ConnectionState.waiting && !thingSnapshot.hasData) {
+                    return const Center(
                         child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical * 2),
-                      child: Text(
-                          style: TextStyle(color: ThemeCustom.colorScheme(context).onPrimaryContainer),
-                          localizedText(context).loading("${localizedText(context).active} ${localizedText(context).thing(1)}")),
+                      padding: EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical * 2),
+                      child: LoadingSpinnerIndicator( /*text: localizedText(context).loading("")*/ ),
                     ));
                   }
 
