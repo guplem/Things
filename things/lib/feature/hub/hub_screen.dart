@@ -85,7 +85,7 @@ class _HubScreenState extends State<HubScreen> {
                 debugWidget(context),
                 SmartPanel(
                   onTabUpdate: (value) => setState(() => selectedTab = value),
-                  onActiveThingUpdate: () => updateSchedule(showSnackBarIfEmpty: false),
+                  // onActiveThingUpdate: () => updateSchedule(showSnackBarIfEmpty: false),
                 ),
                 const Gap.vertical(),
                 if (selectedTab == 1) ...[
@@ -102,14 +102,15 @@ class _HubScreenState extends State<HubScreen> {
                 if (selectedTab == 0) ...[
                   Row(children: [
                     TitleSection(localizedText(context).schedule),
-                    IconButton(
-                      onPressed: UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user).inSeconds <= 0 ? () => showSessionDurationPicker(context) : () => updateSchedule(),
-                      tooltip: localizedText(context).refresh,
-                      icon: const Icon(Icons.refresh_rounded),
-                    ),
+                    if (!getProvider<LoggedUserProvider>(context, listen: true).scheduleSet)
+                      IconButton(
+                        onPressed: () => LoggedUserProvider.instance.updateSchedule(),
+                        tooltip: localizedText(context).refresh,
+                        icon: const Icon(Icons.refresh_rounded),
+                      ),
                   ]),
                   Column(
-                    children: (schedule ?? [])
+                    children: (getProvider<LoggedUserProvider>(context, listen: true).schedule)
                         .map((e) => ThingPreview(
                               thing: e,
                               onTap: () => UserFS.updateActiveThing(newThing: e, removeActiveThingIfEqualsGivenThing: false),
@@ -125,34 +126,34 @@ class _HubScreenState extends State<HubScreen> {
     );
   }
 
-  void updateSchedule({bool showSnackBarIfEmpty = true}) {
-    List<ThingFS> plannedSchedule = PrioritizationAlgorithm.getSchedule();
-
-    // If the plannedSchedule is the same as the schedule, exit
-    if (plannedSchedule.length == (schedule?.length ?? 0)) {
-      bool areDifferent = false;
-      if (schedule != null) {
-        for (int i = 0; i < plannedSchedule.length - 1; i++) {
-          if (plannedSchedule[i] != schedule![i]) {
-            areDifferent = true;
-            break;
-          }
-        }
-      }
-      if (!areDifferent) return;
-    }
-
-    setState(() => schedule = plannedSchedule);
-    if (showSnackBarIfEmpty && plannedSchedule.isEmpty) {
-      final snackBar = SnackBar(
-        behavior: SnackBarBehavior.floating,
-        width: 400.0,
-        content: Text(localizedText(context).noThingToActivateFound),
-        action: SnackBarAction(label: localizedText(context).close, onPressed: () {}),
-      );
-
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(snackBar);
-    }
-  }
+// void updateSchedule({bool showSnackBarIfEmpty = true}) {
+//   List<ThingFS> plannedSchedule = PrioritizationAlgorithm.getSchedule();
+//
+//   // If the plannedSchedule is the same as the schedule, exit
+//   if (plannedSchedule.length == (schedule?.length ?? 0)) {
+//     bool areDifferent = false;
+//     if (schedule != null) {
+//       for (int i = 0; i < plannedSchedule.length - 1; i++) {
+//         if (plannedSchedule[i] != schedule![i]) {
+//           areDifferent = true;
+//           break;
+//         }
+//       }
+//     }
+//     if (!areDifferent) return;
+//   }
+//
+//   setState(() => schedule = plannedSchedule);
+//   if (showSnackBarIfEmpty && plannedSchedule.isEmpty) {
+//     final snackBar = SnackBar(
+//       behavior: SnackBarBehavior.floating,
+//       width: 400.0,
+//       content: Text(localizedText(context).noThingToActivateFound),
+//       action: SnackBarAction(label: localizedText(context).close, onPressed: () {}),
+//     );
+//
+//     ScaffoldMessenger.of(context).hideCurrentSnackBar();
+//     ScaffoldMessenger.of(context).showSnackBar(snackBar);
+//   }
+// }
 }
