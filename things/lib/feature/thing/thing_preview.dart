@@ -29,7 +29,7 @@ class ThingPreview extends StatelessWidget {
     return Hero(
       tag: "thing-${thing.id ?? thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
-        onTap: onTap != null ? () => onTap!() : isFinished ? null : () => context.router.navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)),
+        onTap: onTap != null ? () => onTap!() : () => context.router.navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)),
         child: Column(
           children: [
             Column(
@@ -39,7 +39,7 @@ class ThingPreview extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: Wrap(
-                    alignment: WrapAlignment.spaceBetween, //(thing.deadline == null || needsWork) ? WrapAlignment.spaceBetween : WrapAlignment.start,
+                    alignment: WrapAlignment.spaceBetween,
                     runAlignment: WrapAlignment.spaceBetween,
                     spacing: ThemeCustom.spaceHorizontal,
                     runSpacing: ThemeCustom.spaceVertical,
@@ -67,14 +67,20 @@ class ThingPreview extends StatelessWidget {
                   style: ThemeCustom.textTheme(context).headlineSmall,
                   linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
                   onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+                  options: const LinkifyOptions(removeWww: true),
+                  useMouseRegion: true,
                 ),
-                // const Gap.verticalNewSection(),
-                // Linkify(
-                //   text: thing.description?.capitalizeFirstLetter() ?? "",
-                //   style: ThemeCustom.textTheme(context).bodyLarge,
-                //   linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
-                //   onOpen: (link) async => launchUrl(Uri.parse(link.url)),
-                // ),
+                const Gap.vertical(),
+                if (thing.description != null)
+                  Linkify(
+                    text: thing.description!.capitalizeFirstLetter()!,
+                    linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+                    onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    options: const LinkifyOptions(removeWww: true),
+                  ),
+                const Gap.vertical(),
               ],
             ),
           ],
@@ -83,19 +89,4 @@ class ThingPreview extends StatelessWidget {
     );
   }
 
-  // Widget getTrailingIcon(BuildContext context, bool needsWork) {
-  //   var requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: bidirectionalDependencies != null ? bidirectionalDependencies!.toSet() : {}, thingId: thing.id);
-  //
-  //   return needsWork
-  //       ? IconButton(
-  //           tooltip: requiredDependencies.isEmpty
-  //               ? (getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id ? localizedText(context).remove : localizedText(context).setAsActiveThing)
-  //               : "${requiredDependencies.length} ${localizedText(context).requiredDependencies(requiredDependencies.length)}",
-  //           padding: EdgeInsets.zero,
-  //           icon: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == thing.id
-  //               ? const Icon(Icons.pause_rounded)
-  //               : Icon(requiredDependencies.isEmpty ? Icons.play_arrow_rounded : Icons.play_disabled_rounded),
-  //           onPressed: requiredDependencies.isNotEmpty ? null : () => UserFS.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: true))
-  //       : const SizedBox.shrink();
-  // }
 }

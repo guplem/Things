@@ -6,7 +6,6 @@ import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/groups_list.dart";
 import "package:things/feature/hub/smart_panel/smart_panel.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/user/model/user_fs.dart";
@@ -95,16 +94,22 @@ class _HubScreenState extends State<HubScreen> {
                   const GroupsList(),
                 ],
                 if (selectedTab == 0) ...[
-                  Row(children: [
-                    if (!getProvider<LoggedUserProvider>(context, listen: true).scheduleSet || getProvider<LoggedUserProvider>(context, listen: true).schedule.isNotEmpty)
-                      TitleSection(localizedText(context).schedule),
-                    if (!getProvider<LoggedUserProvider>(context, listen: true).scheduleSet)
-                      IconButton(
-                        onPressed: () => LoggedUserProvider.instance.updateSchedule(),
-                        tooltip: localizedText(context).refresh,
-                        icon: const Icon(Icons.refresh_rounded),
-                      ),
-                  ]),
+                  Builder(
+                    builder: (context) {
+                      bool sessionOngoing = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user).inSeconds > 0;
+                      bool scheduleSet = getProvider<LoggedUserProvider>(context, listen: true).scheduleSet;
+                      return Row(children: [
+                        if (sessionOngoing && (!scheduleSet || getProvider<LoggedUserProvider>(context, listen: true).schedule.isNotEmpty))
+                          TitleSection(localizedText(context).schedule),
+                        if (sessionOngoing && !scheduleSet)
+                          IconButton(
+                            onPressed: () => LoggedUserProvider.instance.updateSchedule(),
+                            tooltip: localizedText(context).refresh,
+                            icon: const Icon(Icons.refresh_rounded),
+                          ),
+                      ]);
+                    }
+                  ),
                   Column(
                     children: (getProvider<LoggedUserProvider>(context, listen: true).schedule)
                         .map((e) => ThingPreview(
