@@ -11,29 +11,8 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 
-class GlobalStats extends StatefulWidget {
+class GlobalStats extends StatelessWidget {
   const GlobalStats({Key? key}) : super(key: key);
-
-  @override
-  State<GlobalStats> createState() => _GlobalStatsState();
-}
-
-class _GlobalStatsState extends State<GlobalStats> {
-  late Timer timer;
-
-  @override
-  void initState() {
-    super.initState();
-    timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(() {}); // To update session timer (and maybe others)
-    });
-  }
-
-  @override
-  void dispose() {
-    timer.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
