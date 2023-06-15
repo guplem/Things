@@ -337,13 +337,13 @@ class ThingFS with _$ThingFS {
     if (thing.id != null) DependencyFS.deleteAllFromThing(thingRef: thing.asRef());
   }
 
-  /// Switched the competition state of the task, unless the [forceCompletedStateTo] is set to true or false, which will set it to completed (true) or uncompleted (false) regardless of the current state
-  static void completed({required ThingFS thing}) {
+  static void completed({required ThingFS thing, DateTime? date}) {
     if (LoggedUserProvider.instance.user.activeThing == thing.id) {
       UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
     List<DateTime> completionDates = [...thing.completionDates];
-    completionDates.add(DateTime.now());
+    completionDates.add(date ?? DateTime.now());
+    completionDates.sort();
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toJson();
     _thingDocReference(thingReference: thing.asRef())
         .update({
@@ -351,6 +351,18 @@ class ThingFS with _$ThingFS {
         })
         .then((_) => Debug.logSuccessUpload("Updated thing to be completed with dates '$completionDates'"))
         .catchError((error) => Debug.logError("Failed to update thing to be completed with dates '$completionDates': $error"));
+  }
+
+  static void removeCompleted({required ThingFS thing, required DateTime date}) {
+    List<DateTime> completionDates = [...thing.completionDates];
+    completionDates.remove(date);
+    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toJson();
+    _thingDocReference(thingReference: thing.asRef())
+        .update({
+      "completionDates": thingJson["completionDates"],
+    })
+        .then((_) => Debug.logSuccessUpload("Updated thing to be completed with completed date removed '$date'"))
+        .catchError((error) => Debug.logError("Failed to update thing to be completed with completed date removed '$date': $error"));
   }
 
   static void reject({required ThingRef thingReference}) {
