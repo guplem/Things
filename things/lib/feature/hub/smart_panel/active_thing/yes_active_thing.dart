@@ -70,6 +70,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
               style: ThemeCustom.textTheme(context).headlineSmall,
               linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
               onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+              options: const LinkifyOptions(removeWww: true),
             ),
             const Gap.verticalNewSection(),
             Linkify(
@@ -77,6 +78,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
               style: ThemeCustom.textTheme(context).bodyLarge,
               linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
               onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+              options: const LinkifyOptions(removeWww: true),
             ),
           ],
         ),
