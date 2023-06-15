@@ -50,44 +50,44 @@ class _DateEditorState extends State<ScheduleEditor> {
                     Wrap(runAlignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       TextButton(
                           onPressed: () => showDatePicker(
-                            initialDate: start ?? DateTime.now(),
-                            firstDate: DateTime.now(),
-                            // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
-                            lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
-                            helpText: localizedText(context).selectStartDate,
-                            context: context,
-                          ).then((DateTime? selected) {
-                            if (selected != null) {
-                              setState(() {
-                                start = selected.copyWith(hour: start?.hour, minute: start?.minute);
-                                widget.onUpdate(getUpdatedSchedule());
-                              });
-                            }
-                          }),
+                                initialDate: start ?? DateTime.now(),
+                                firstDate: DateTime.now(),
+                                // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+                                lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
+                                helpText: localizedText(context).selectStartDate,
+                                context: context,
+                              ).then((DateTime? selected) {
+                                if (selected != null) {
+                                  setState(() {
+                                    start = selected.copyWith(hour: start?.hour, minute: start?.minute);
+                                    widget.onUpdate(getUpdatedSchedule());
+                                  });
+                                }
+                              }),
                           child: Text(start == null ? localizedText(context).setDate : DateFormat.yMMMd().format(start!))),
                       if (start != null)
                         TextButton(
                             onPressed: () => showTimePicker(
-                              initialTime:
-                              TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
-                              helpText: localizedText(context).selectStartTime,
-                              context: context,
-                            ).then((TimeOfDay? selected) {
-                              if (selected != null) {
-                                setState(() {
-                                  start = (start ?? DateTime.now()).copyWith(hour: selected.hour, minute: selected.minute);
-                                  widget.onUpdate(getUpdatedSchedule());
-                                });
-                              }
-                            }),
+                                  initialTime:
+                                      TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+                                  helpText: localizedText(context).selectStartTime,
+                                  context: context,
+                                ).then((TimeOfDay? selected) {
+                                  if (selected != null) {
+                                    setState(() {
+                                      start = (start ?? DateTime.now()).copyWith(hour: selected.hour, minute: selected.minute);
+                                      widget.onUpdate(getUpdatedSchedule());
+                                    });
+                                  }
+                                }),
                             child: Text(DateFormat.Hm().format(start!))),
                       // const Spacer(),
                       if (start != null)
                         IconButton(
                             onPressed: () => setState(() {
-                              start = null;
-                              widget.onUpdate(getUpdatedSchedule());
-                            }),
+                                  start = null;
+                                  widget.onUpdate(getUpdatedSchedule());
+                                }),
                             icon: const Icon(Icons.remove_circle_rounded)),
                     ]),
                   ],
@@ -179,20 +179,20 @@ class _DateEditorState extends State<ScheduleEditor> {
           onPressed: weeklySchedule == null
               ? null
               : () {
-            setState(() {
-              int startMin = 0;
-              late DayTimeFrame timeFrame;
-              // do {
-              timeFrame = DayTimeFrame(start: TimeOfDay(hour: 0, minute: startMin), end: const TimeOfDay(hour: 23, minute: 59));
-              // startMin ++;
-              // } while (weeklySchedule!.containsScheduleWithSameTimeFrame(timeFrame) && startMin < 10);
-              //if (!weeklySchedule!.containsScheduleWithSameTimeFrame(timeFrame))
-                  {
-                weeklySchedule!.add(WeekSchedule.weekdays(timeFrame));
-                widget.onUpdate(getUpdatedSchedule());
-              }
-            });
-          },
+                  setState(() {
+                    int startMin = 0;
+                    late DayTimeFrame timeFrame;
+                    // do {
+                    timeFrame = DayTimeFrame(start: TimeOfDay(hour: 0, minute: startMin), end: const TimeOfDay(hour: 23, minute: 59));
+                    // startMin ++;
+                    // } while (weeklySchedule!.containsScheduleWithSameTimeFrame(timeFrame) && startMin < 10);
+                    //if (!weeklySchedule!.containsScheduleWithSameTimeFrame(timeFrame))
+                    {
+                      weeklySchedule!.add(WeekSchedule.weekdays(timeFrame));
+                      widget.onUpdate(getUpdatedSchedule());
+                    }
+                  });
+                },
         )
       ],
     );

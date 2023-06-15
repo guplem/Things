@@ -205,5 +205,9 @@
   "waiting": "Esperando",
   "quickThing": "Cosa rápida",
   "quickThingExplanation": "Obtén una Cosa rápida para hacer ahora mismo",
-  "thingsThatCanBeDoneNow": "Cosas que se pueden hacer ahora mismo"
+  "thingsThatCanBeDoneNow": "Cosas que se pueden hacer ahora mismo",
+  "completionDates": "Fechas de completado",
+  "add": "Añadir",
+  "completionsOf": "Completados el {date}",
+  "selectCompletionTime": "Seleccionar hora de completado"
 }

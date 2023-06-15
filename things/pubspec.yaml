@@ -71,6 +71,7 @@ dependencies:
   fuzzywuzzy: ^0.2.0 # To do proper text search (like for searching for Things)
   flutter_linkify: ^6.0.0 #To make links pretty and clickable in a widget similar to Text
   weekday_selector: ^1.1.0 #To display the days of the week and be able to select/deselect them. used in schedule of Things
+  flutter_heatmap_calendar: ^1.0.5 # To display calendar of the completion dates
 
 dev_dependencies:
   flutter_test:
