@@ -157,8 +157,6 @@ class LoggedUserProvider extends ChangeNotifier {
   Set<ThingFS> get things => {..._things};
   Set<ThingFS> _things = {};
 
-  ThingFS? get topPrioritizedThing => PrioritizationAlgorithm.getBest();
-
   Set<ThingFS> get thingsNotDeleted => things.where((element) => element.deletionDate == null).toSet();
 
   /// Not sorted and with less things (such as ignoring user session), a bit faster than [topPrioritizedThing]

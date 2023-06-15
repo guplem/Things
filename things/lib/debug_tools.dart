@@ -149,7 +149,7 @@ Widget debugWidget(BuildContext context) {
               showDialog(
                   context: context,
                   builder: (context) {
-                    ThingFS? best = LoggedUserProvider.instance.topPrioritizedThing;
+                    ThingFS? best = PrioritizationAlgorithm.getBest();
                     Set<ThingFS> things = best != null ? {best} : {};
                     return AlertDialog(
                       title: Row(
