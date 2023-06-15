@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/hub/active_thing.dart";
-import "package:things/feature/hub/global_stats.dart";
+import "package:things/feature/hub/smart_panel/active_thing/active_thing.dart";
+import "package:things/feature/hub/smart_panel/global_stats.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
@@ -64,7 +64,7 @@ class _SmartPanelState extends State<SmartPanel> with TickerProviderStateMixin {
           AnimatedSwitcher(
               duration: kThemeAnimationDuration,
               child: _tabController.index == 0
-                  ? ActiveThing()
+                  ? const ActiveThing()
                   : const GlobalStats()),
         ],
       ),
