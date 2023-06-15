@@ -203,5 +203,6 @@
   "recurrent": "Recurrent",
   "waiting": "Waiting",
   "quickThing": "Speedy Thing",
-  "quickThingExplanation": "Get a short thing to do right now"
+  "quickThingExplanation": "Get a short thing to do right now",
+  "thingsThatCanBeDoneNow": "Things that can be done now"
 }

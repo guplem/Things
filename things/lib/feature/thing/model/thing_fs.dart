@@ -10,6 +10,7 @@ import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/prioritization_algorithm.dart";
 import "package:uuid/uuid.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 
@@ -124,6 +125,65 @@ class ThingFS with _$ThingFS {
 
   bool isCompletedForNow({DateTime? date}) {
     return !_canBeWorkedOnNow(date: date);
+  }
+
+  bool canBeDone({
+    DateTime? date,
+    bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
+    UserFS? user,
+    Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing,
+    Set<DependencyFS>? allDependencies,
+    Set<ThingFS>? allThings,
+  }) {
+    date ??= DateTime.now();
+    user ??= LoggedUserProvider.instance.user;
+    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    allThings ??= LoggedUserProvider.instance.things;
+    thingsThatAreRequiredByAnyOtherThing ??= LoggedUserProvider.thingsThatAreRequiredByAnyOtherThing(allDependencies: allDependencies, allThings: allThings);
+
+    return (true && //  This comparison is here just for code aesthetics
+
+        (!isCompletedForNow(date: date)) &&
+        (!includeOnlyThoseThatCanBeDoneAtGivenDate || (weeklySchedule?.isDateIncluded(date) ?? true)) &&
+        (!includeOnlyThoseThatCanBeDoneAtGivenDate || isThereEnoughTime(remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user, date: date))) &&
+        (!includeOnlyThoseThatCanBeDoneAtGivenDate || !hasBeenRejectedRecently(user: user, date: date)) &&
+        (!includeOnlyThoseThatCanBeDoneAtGivenDate || !hasRequirement(date: date, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies)) &&
+
+        // Next line is there just for code aesthetics
+        true);
+  }
+
+  bool isThereEnoughTime({required Duration? remainingSessionDuration}) {
+    if (remainingSessionDuration == null || remainingSessionDuration.inSeconds < 1) return true;
+    bool? enough = durationMin.inSeconds < remainingSessionDuration.inSeconds;
+    return enough;
+  }
+
+  bool hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date}) {
+    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.isCompletedForNow(date: date) || t.deletionDate != null);
+    Iterable<ThingRef> filteredThingsRequiredByAny = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
+
+    Iterable<DependencyFS> depUponThingDepends = allDependencies.where((dependency) {
+      return dependency.dependent.thingId == id && dependency.dependent.groupId == groupId;
+    });
+    if (depUponThingDepends.isEmpty) {
+      return false;
+    }
+
+    for (DependencyFS depOfThing in depUponThingDepends) {
+      if (filteredThingsRequiredByAny.contains(ThingRef(thingId: depOfThing.required.thingId, groupId: depOfThing.required.groupId))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool hasBeenRejectedRecently({required UserFS user, DateTime? date}) {
+    if (lastRejection == null) return false;
+    DateTime limitDateTime = (date ?? DateTime.now()).subtract(const Duration(minutes: 15));
+    if (lastRejection!.isAfter(limitDateTime)) return true;
+    if (UserFS.getRemainingSessionTime(user: user).inSeconds > 0 && lastRejection!.isAfter(user.sessionStart ?? limitDateTime)) return true;
+    return false;
   }
 
   /// It will (theoretically) never be needed again
@@ -377,8 +437,9 @@ class ThingFS with _$ThingFS {
     //     .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
     //     .future();
 
-    Set<ThingFS> choicesThings =
-        include == ThingStatus.active ? LoggedUserProvider.instance.thingsToDo : (include == ThingStatus.completed ? LoggedUserProvider.instance.thingsNotDeleted : LoggedUserProvider.instance.things);
+    Set<ThingFS> choicesThings = include == ThingStatus.active
+        ? LoggedUserProvider.instance.thingsNotCompleted
+        : (include == ThingStatus.completed ? LoggedUserProvider.instance.thingsNotDeleted : LoggedUserProvider.instance.things);
 
     List<ExtractedResult<ThingFS>> results = extractTop<ThingFS>(
       query: searchText,
