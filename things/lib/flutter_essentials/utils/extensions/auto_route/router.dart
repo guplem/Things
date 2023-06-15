@@ -1,6 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/scheduler.dart";
-import "package:flutter/src/widgets/navigator.dart";
+import "package:flutter/widgets.dart";
 
 extension StackRouterExtensions on StackRouter {
   // TODO: Add into the AutoRouterX extension on BuildContext class from AutoRouter (file auto_router_x.dart), do a PR
