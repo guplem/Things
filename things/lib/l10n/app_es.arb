@@ -204,5 +204,6 @@
   "recurrent": "Recurrente",
   "waiting": "Esperando",
   "quickThing": "Cosa rápida",
-  "quickThingExplanation": "Obtén una Cosa rápida para hacer ahora mismo"
+  "quickThingExplanation": "Obtén una Cosa rápida para hacer ahora mismo",
+  "thingsThatCanBeDoneNow": "Cosas que se pueden hacer ahora mismo"
 }

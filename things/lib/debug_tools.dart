@@ -115,7 +115,7 @@ Widget debugWidget(BuildContext context) {
               showDialog(
                   context: context,
                   builder: (context) {
-                    Set<ThingFS> things = LoggedUserProvider.instance.thingsToDo;
+                    Set<ThingFS> things = LoggedUserProvider.instance.thingsNotCompleted;
                     return AlertDialog(
                       title: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
