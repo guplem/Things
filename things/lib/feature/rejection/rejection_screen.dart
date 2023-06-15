@@ -408,7 +408,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.
     if ((isDeleted ?? false) && !newThing.isCompletedForNow()) newThing = newThing.copyWith(deletionDate: DateTime.now());
-    if ((isCompleted ?? false) && !newThing.isCompletedForNow()) newThing.completionDates.add(DateTime.now());
+    if ((isCompleted ?? false) && !newThing.isCompletedForNow()) newThing = newThing.copyWith(completionDates: [...newThing.completionDates, DateTime.now()]);
 
     return newThing;
   }
