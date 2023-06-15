@@ -94,22 +94,22 @@ class _HubScreenState extends State<HubScreen> {
                   const GroupsList(),
                 ],
                 if (selectedTab == 0) ...[
-                  Builder(
-                    builder: (context) {
-                      bool sessionOngoing = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user).inSeconds > 0;
-                      bool scheduleSet = getProvider<LoggedUserProvider>(context, listen: true).scheduleSet;
-                      return Row(children: [
-                        if (sessionOngoing && (!scheduleSet || getProvider<LoggedUserProvider>(context, listen: true).schedule.isNotEmpty))
-                          TitleSection(localizedText(context).schedule),
-                        if (sessionOngoing && !scheduleSet)
-                          IconButton(
-                            onPressed: () => LoggedUserProvider.instance.updateSchedule(),
-                            tooltip: localizedText(context).refresh,
-                            icon: const Icon(Icons.refresh_rounded),
-                          ),
-                      ]);
-                    }
-                  ),
+                  Builder(builder: (context) {
+                    bool sessionOngoing = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user).inSeconds > 0;
+                    bool scheduleSet = getProvider<LoggedUserProvider>(context, listen: true).scheduleSet;
+                    return Row(children: [
+                      if ((sessionOngoing && !scheduleSet) || getProvider<LoggedUserProvider>(context, listen: true).schedule.isNotEmpty)
+                        TitleSection(
+                          localizedText(context).schedule,
+                        ),
+                      if (sessionOngoing && !scheduleSet)
+                        IconButton(
+                          onPressed: () => LoggedUserProvider.instance.updateSchedule(),
+                          tooltip: localizedText(context).refresh,
+                          icon: const Icon(Icons.refresh_rounded),
+                        ),
+                    ]);
+                  }),
                   Column(
                     children: (getProvider<LoggedUserProvider>(context, listen: true).schedule)
                         .map((e) => ThingPreview(
