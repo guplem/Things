@@ -6,13 +6,15 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/prioritization_algorithm.dart";
 
 @RoutePage()
 class ThingsScreen extends StatefulWidget {
   final Duration? durationMin, durationMax;
   final double? priorityMin, priorityMax;
+  final bool includeIfCompletedForNow, includeIfCanNotBeDoneRightNow;
 
-  const ThingsScreen({Key? key, this.durationMin, this.durationMax, this.priorityMin, this.priorityMax}) : super(key: key);
+  const ThingsScreen({Key? key, this.durationMin, this.durationMax, this.priorityMin, this.priorityMax, this.includeIfCompletedForNow = true, this.includeIfCanNotBeDoneRightNow = true}) : super(key: key);
 
   @override
   State<ThingsScreen> createState() => _ThingsScreenState();
@@ -57,7 +59,8 @@ class _ThingsScreenState extends State<ThingsScreen> {
   List<ThingFS> getThingsToDisplay() {
     List<ThingFS> filtered = LoggedUserProvider.instance.things.where((thing) {
       // Remove deleted and completed Things
-      if (thing.deletionDate != null || thing.isCompletedForNow()) return false;
+      if (thing.deletionDate != null) return false;
+      if (widget.includeIfCompletedForNow == false && thing.isCompletedForNow()) return false;
       // Remove those without a value in the filtered property
       //if (widget.durationMin != null && thing.durationMin == null) return false;
       //if (widget.durationMax != null && thing.durationMax == null) return false;
@@ -71,6 +74,10 @@ class _ThingsScreenState extends State<ThingsScreen> {
       // All OK
       return true;
     }).toList();
+
+    if (widget.includeIfCanNotBeDoneRightNow == false) {
+      filtered = PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: true, thingsToFilter: filtered.toSet()).toList();
+    }
 
     // Sort here
     // ...

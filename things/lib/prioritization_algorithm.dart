@@ -153,7 +153,7 @@ class PrioritizationAlgorithm {
     user ??= LoggedUserProvider.instance.user;
     date ??= DateTime.now();
 
-    Set<ThingFS> thingsThatAreRequiredByAnyOtherThing = LoggedUserProvider.thingsThatAreRequiredByAnyOtherThing(allDependencies: allDependencies, allThings: allThings);
+    Set<ThingFS> thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
     Set<ThingFS> filteredThings = thingsToFilter.where((ThingFS thing) {
       return thing.canBeDone(

@@ -1,4 +1,5 @@
 import "package:auto_route/auto_route.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
@@ -176,6 +177,7 @@ class _ThingScreenState extends State<ThingScreen> {
                     )
                   : Column(
                       children: [
+                        if (kDebugMode) Text("CAN BE DONE RIGHT NOW: ${savedThing?.canBeDone(includeOnlyThoseThatCanBeDoneAtGivenDate: true)}"),
                         const Gap.vertical(),
                         Hero(
                             tag: "thing-${widget.thingId}",
