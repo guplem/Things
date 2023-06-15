@@ -33,8 +33,6 @@ class _HubScreenState extends State<HubScreen> {
 
   int selectedTab = 0;
 
-  List<ThingFS>? schedule;
-
   @override
   Widget build(BuildContext context) {
     return ScaffoldCustom.scrollable(
@@ -83,7 +81,6 @@ class _HubScreenState extends State<HubScreen> {
                 debugWidget(context),
                 SmartPanel(
                   onTabUpdate: (value) => setState(() => selectedTab = value),
-                  // onActiveThingUpdate: () => updateSchedule(showSnackBarIfEmpty: false),
                 ),
                 const Gap.vertical(),
                 if (selectedTab == 1) ...[
@@ -99,7 +96,8 @@ class _HubScreenState extends State<HubScreen> {
                 ],
                 if (selectedTab == 0) ...[
                   Row(children: [
-                    TitleSection(localizedText(context).schedule),
+                    if (!getProvider<LoggedUserProvider>(context, listen: true).scheduleSet || getProvider<LoggedUserProvider>(context, listen: true).schedule.isNotEmpty)
+                      TitleSection(localizedText(context).schedule),
                     if (!getProvider<LoggedUserProvider>(context, listen: true).scheduleSet)
                       IconButton(
                         onPressed: () => LoggedUserProvider.instance.updateSchedule(),
@@ -123,35 +121,4 @@ class _HubScreenState extends State<HubScreen> {
       },
     );
   }
-
-// void updateSchedule({bool showSnackBarIfEmpty = true}) {
-//   List<ThingFS> plannedSchedule = PrioritizationAlgorithm.getSchedule();
-//
-//   // If the plannedSchedule is the same as the schedule, exit
-//   if (plannedSchedule.length == (schedule?.length ?? 0)) {
-//     bool areDifferent = false;
-//     if (schedule != null) {
-//       for (int i = 0; i < plannedSchedule.length - 1; i++) {
-//         if (plannedSchedule[i] != schedule![i]) {
-//           areDifferent = true;
-//           break;
-//         }
-//       }
-//     }
-//     if (!areDifferent) return;
-//   }
-//
-//   setState(() => schedule = plannedSchedule);
-//   if (showSnackBarIfEmpty && plannedSchedule.isEmpty) {
-//     final snackBar = SnackBar(
-//       behavior: SnackBarBehavior.floating,
-//       width: 400.0,
-//       content: Text(localizedText(context).noThingToActivateFound),
-//       action: SnackBarAction(label: localizedText(context).close, onPressed: () {}),
-//     );
-//
-//     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-//     ScaffoldMessenger.of(context).showSnackBar(snackBar);
-//   }
-// }
 }
