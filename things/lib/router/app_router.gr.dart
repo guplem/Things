@@ -132,6 +132,8 @@ abstract class $AppRouter extends _i15.RootStackRouter {
           durationMax: args.durationMax,
           priorityMin: args.priorityMin,
           priorityMax: args.priorityMax,
+          includeIfCompletedForNow: args.includeIfCompletedForNow,
+          includeIfCanNotBeDoneRightNow: args.includeIfCanNotBeDoneRightNow,
         ),
       );
     },
@@ -441,6 +443,8 @@ class ThingsRoute extends _i15.PageRouteInfo<ThingsRouteArgs> {
     Duration? durationMax,
     double? priorityMin,
     double? priorityMax,
+    bool includeIfCompletedForNow = true,
+    bool includeIfCanNotBeDoneRightNow = true,
     List<_i15.PageRouteInfo>? children,
   }) : super(
           ThingsRoute.name,
@@ -450,6 +454,8 @@ class ThingsRoute extends _i15.PageRouteInfo<ThingsRouteArgs> {
             durationMax: durationMax,
             priorityMin: priorityMin,
             priorityMax: priorityMax,
+            includeIfCompletedForNow: includeIfCompletedForNow,
+            includeIfCanNotBeDoneRightNow: includeIfCanNotBeDoneRightNow,
           ),
           initialChildren: children,
         );
@@ -467,6 +473,8 @@ class ThingsRouteArgs {
     this.durationMax,
     this.priorityMin,
     this.priorityMax,
+    this.includeIfCompletedForNow = true,
+    this.includeIfCanNotBeDoneRightNow = true,
   });
 
   final _i18.Key? key;
@@ -479,9 +487,13 @@ class ThingsRouteArgs {
 
   final double? priorityMax;
 
+  final bool includeIfCompletedForNow;
+
+  final bool includeIfCanNotBeDoneRightNow;
+
   @override
   String toString() {
-    return 'ThingsRouteArgs{key: $key, durationMin: $durationMin, durationMax: $durationMax, priorityMin: $priorityMin, priorityMax: $priorityMax}';
+    return 'ThingsRouteArgs{key: $key, durationMin: $durationMin, durationMax: $durationMax, priorityMin: $priorityMin, priorityMax: $priorityMax, includeIfCompletedForNow: $includeIfCompletedForNow, includeIfCanNotBeDoneRightNow: $includeIfCanNotBeDoneRightNow}';
   }
 }
 
@@ -493,7 +505,7 @@ class ThingRoute extends _i15.PageRouteInfo<ThingRouteArgs> {
     required String groupId,
     _i19.ThingFS? thing,
     Set<_i20.DependencyFS>? dependenciesBidirectional,
-    _i18.Key? key,
+    _i16.Key? key,
     List<_i15.PageRouteInfo>? children,
   }) : super(
           ThingRoute.name,
@@ -534,7 +546,7 @@ class ThingRouteArgs {
 
   final Set<_i20.DependencyFS>? dependenciesBidirectional;
 
-  final _i18.Key? key;
+  final _i16.Key? key;
 
   @override
   String toString() {

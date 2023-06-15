@@ -13,6 +13,7 @@ void main() {
   const Uuid uuid = Uuid();
   final DateTime now = DateTime(2000, 10, 10, 10); // Use this to avoid differences in test runs
   String id() => uuid.v1();
+  // LoggedUserProvider(); // Initialize logged user provider to be able to call its instance during tests
 
   group("Selection", () {
     void exclusionTest(

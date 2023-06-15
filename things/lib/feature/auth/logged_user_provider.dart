@@ -1,6 +1,7 @@
 import "dart:async";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
+import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";
@@ -18,22 +19,6 @@ class LoggedUserProvider extends ChangeNotifier {
 
   /// Recommended to use this when notifications about updates are not required instead of using getProvider<LoggedUserProvider>(context, listen: false). Reason: avoid over use of context
   static late final LoggedUserProvider instance; // Singleton pattern
-
-  /// Internal, private state of the provider.
-  UserFS? _user;
-
-  /// A way to share the state of the provider without allowing direct modifications.
-  UserFS get user {
-    if (_user == null) Debug.logError("No LoggedUser in LoggedUserProvider. LoggedUser is null in provider.");
-    return _user!; // Should never be asked if null
-  }
-
-  bool get userIsLogged => _user != null;
-
-  List<ThingFS> get schedule => [...(_schedule ?? [])];
-  List<ThingFS>? _schedule;
-
-  bool get scheduleSet => _schedule != null;
 
   void setAndNotifyIfUpdated(UserFS? user) {
     if (_user != user) {
@@ -76,7 +61,23 @@ class LoggedUserProvider extends ChangeNotifier {
 // ------------- STREAMS ------------- //
 // ----------------------------------- //
 
-//#region User Stream
+//#region User + User Stream
+
+  /// Internal, private state of the provider.
+  UserFS? _user;
+
+  /// A way to share the state of the provider without allowing direct modifications.
+  UserFS get user {
+    if (_user == null) Debug.logError("No LoggedUser in LoggedUserProvider. LoggedUser is null in provider.");
+    return _user!; // Should never be asked if null
+  }
+
+  bool get userIsLogged => _user != null;
+
+  List<ThingFS> get schedule => [...(_schedule ?? [])];
+  List<ThingFS>? _schedule;
+
+  bool get scheduleSet => _schedule != null;
 
   Stream<UserFS?> get userStream => _userStream;
   Stream<UserFS?> _userStream = const Stream.empty();
@@ -116,7 +117,7 @@ class LoggedUserProvider extends ChangeNotifier {
 
 //#endregion
 
-//#region Groups Stream
+//#region Groups + Groups Stream
 
   Set<GroupFS> get groups => {..._groups};
   Set<GroupFS> _groups = {};
@@ -148,7 +149,7 @@ class LoggedUserProvider extends ChangeNotifier {
 
 //#endregion
 
-//#region Things Stream
+//#region Things + Things Stream
 
   Stream<Set<ThingFS>> get thingsStream => _thingsStream;
   Stream<Set<ThingFS>> _thingsStream = const Stream.empty();
@@ -159,8 +160,9 @@ class LoggedUserProvider extends ChangeNotifier {
 
   Set<ThingFS> get thingsNotDeleted => things.where((element) => element.deletionDate == null).toSet();
 
-  /// Not sorted and with less things (such as ignoring user session), a bit faster than [topPrioritizedThing]
-  Set<ThingFS> get thingsToDo => PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false).toSet();
+  Set<ThingFS> get thingsNotCompleted => PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false).toSet();
+
+  Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings();
 
   void _setupThingsStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription

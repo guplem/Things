@@ -139,7 +139,7 @@ class ThingFS with _$ThingFS {
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
     allThings ??= LoggedUserProvider.instance.things;
-    thingsThatAreRequiredByAnyOtherThing ??= LoggedUserProvider.thingsThatAreRequiredByAnyOtherThing(allDependencies: allDependencies, allThings: allThings);
+    thingsThatAreRequiredByAnyOtherThing ??= getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
     return (true && //  This comparison is here just for code aesthetics
 
@@ -186,7 +186,14 @@ class ThingFS with _$ThingFS {
     return false;
   }
 
-  /// It will (theoretically) never be needed again
+  static Set<ThingFS> getThoseThatAreRequiredByOtherThings({Set<DependencyFS>? allDependencies, Set<ThingFS>? allThings}) {
+    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    allThings ??= LoggedUserProvider.instance.things;
+    List<ThingRef> referenceToThingsThatAreRequiredByOtherThing = allDependencies.map((e) => ThingRef(thingId: e.required.thingId, groupId: e.required.groupId)).toList();
+    return allThings.where((element) => referenceToThingsThatAreRequiredByOtherThing.contains(element.asRef())).toSet();
+  }
+
+  /// Means that the Thing will (theoretically) never be needed again
   bool isFinished({DateTime? date}) {
     date ??= DateTime.now();
     if (repetitionsUnit != TimePeriod.total) {
