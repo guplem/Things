@@ -155,6 +155,7 @@ class LoggedUserProvider extends ChangeNotifier {
   Stream<Set<ThingFS>> _thingsStream = const Stream.empty();
   StreamSubscription<Set<ThingFS>>? _thingsStreamSubscription;
 
+  /// All things
   Set<ThingFS> get things => {..._things};
   Set<ThingFS> _things = {};
 
@@ -162,7 +163,7 @@ class LoggedUserProvider extends ChangeNotifier {
 
   Set<ThingFS> get thingsNotCompleted => PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false).toSet();
 
-  Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings();
+  Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings(allThings: things, allDependencies: dependencies);
 
   void _setupThingsStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription
