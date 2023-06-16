@@ -512,11 +512,12 @@ packages:
   fuzzywuzzy:
     dependency: "direct main"
     description:
-      name: fuzzywuzzy
-      sha256: f685751951297e560361b6416d9ba62d40231599d7b3e8c078318990d3bab84a
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.2.0"
+      path: "."
+      ref: fc70dd42f1d526ec3634af81598991173e272e09
+      resolved-ref: fc70dd42f1d526ec3634af81598991173e272e09
+      url: "https://github.com/Kal-Elx/dart-fuzzywuzzy.git"
+    source: git
+    version: "1.0.0"
   glob:
     dependency: transitive
     description:

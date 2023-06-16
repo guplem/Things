@@ -359,8 +359,8 @@ class ThingFS with _$ThingFS {
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toJson();
     _thingDocReference(thingReference: thing.asRef())
         .update({
-      "completionDates": thingJson["completionDates"],
-    })
+          "completionDates": thingJson["completionDates"],
+        })
         .then((_) => Debug.logSuccessUpload("Updated thing to be completed with completed date removed '$date'"))
         .catchError((error) => Debug.logError("Failed to update thing to be completed with completed date removed '$date': $error"));
   }
@@ -445,7 +445,7 @@ class ThingFS with _$ThingFS {
     return _collection(groupId: user.activeThingGroup!).doc(user.activeThing!).stream();
   }
 
-  static List<ThingFS> thingsSearch({required String searchText, required String groupId, ThingStatus include = ThingStatus.active, int limit = 20}) {
+  static List<ThingFS> thingsSearch({required String searchText, required String groupId, bool includeDeleted = false, int limit = 20}) {
     // Old: when things were searched in the database
     // // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
     // String filteredSearchText = searchText.trim();
@@ -456,16 +456,23 @@ class ThingFS with _$ThingFS {
     //     .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
     //     .future();
 
-    Set<ThingFS> choicesThings = include == ThingStatus.active
-        ? LoggedUserProvider.instance.thingsNotCompleted
-        : (include == ThingStatus.completed ? LoggedUserProvider.instance.thingsNotDeleted : LoggedUserProvider.instance.things);
+    Set<ThingFS> choicesThings = includeDeleted ? LoggedUserProvider.instance.things : LoggedUserProvider.instance.thingsNotDeleted;
+
+    // Set<ThingFS> choicesThings =
+    //   include == ThingStatus.active
+    //     ? LoggedUserProvider.instance.thingsNotCompleted
+    //     : (
+    //         include == ThingStatus.completed
+    //             ? LoggedUserProvider.instance.thingsNotDeleted
+    //             : LoggedUserProvider.instance.things
+    //     );
 
     List<ExtractedResult<ThingFS>> results = extractTop<ThingFS>(
       query: searchText,
       limit: limit,
       choices: choicesThings.toList(growable: false),
       getter: (thing) => "${thing.name?.toLowerCase()} ${thing.description?.toLowerCase()}",
-      cutoff: 30, // out of 100 (?) - the higher the more accurate but less results
+      cutoff: 35, // out of 100 (?) - the higher the more accurate but less results
     );
 
     return results.map((e) => e.choice).toList();
@@ -501,8 +508,3 @@ class ThingFS with _$ThingFS {
 
 //#endregion
 }
-
-// active: nor completed nor deleted
-// completed: completed (but NOT deleted)
-// deleted: deleted
-enum ThingStatus { active, completed, deleted }
