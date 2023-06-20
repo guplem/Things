@@ -102,7 +102,7 @@ class _HubScreenState extends State<HubScreen> {
                         TitleSection(
                           localizedText(context).schedule,
                         ),
-                      if (sessionOngoing && !scheduleSet)
+                      if (sessionOngoing)
                         IconButton(
                           onPressed: () => LoggedUserProvider.instance.updateSchedule(),
                           tooltip: localizedText(context).refresh,
