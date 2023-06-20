@@ -96,11 +96,11 @@ class ThingFS with _$ThingFS {
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
   /// Returns true if Thing is NOT completed, false if all the "work" related to this Thing (until the given date) has been done
-  bool _canBeWorkedOnNow({DateTime? date}) {
+  bool _canBeWorkedOnNow({DateTime? date, required bool considerAsCompletedThingsThatCanNotBeStartedYet}) {
     date ??= DateTime.now();
 
     if (deletionDate != null) return false;
-    if (startDate != null && startDate!.isAfter(date)) return false;
+    if (considerAsCompletedThingsThatCanNotBeStartedYet && startDate != null && startDate!.isAfter(date)) return false;
     if (endDate != null && endDate!.isBefore(date)) return false;
 
     if (completionDates.isEmpty) return true;
@@ -123,8 +123,8 @@ class ThingFS with _$ThingFS {
     return nextDate == null ? false : nextDate.isBefore(date);
   }
 
-  bool isCompletedForNow({DateTime? date}) {
-    return !_canBeWorkedOnNow(date: date);
+  bool isCompletedForNow({DateTime? date, bool considerAsCompletedThingsThatCanNotBeStartedYet = true}) {
+    return !_canBeWorkedOnNow(date: date, considerAsCompletedThingsThatCanNotBeStartedYet: considerAsCompletedThingsThatCanNotBeStartedYet);
   }
 
   bool canBeDone({
@@ -160,7 +160,7 @@ class ThingFS with _$ThingFS {
   }
 
   bool hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date}) {
-    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.isCompletedForNow(date: date) || t.deletionDate != null);
+    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.isCompletedForNow(date: date, considerAsCompletedThingsThatCanNotBeStartedYet: false) || t.deletionDate != null);
     Iterable<ThingRef> filteredThingsRequiredByAny = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
 
     Iterable<DependencyFS> depUponThingDepends = allDependencies.where((dependency) {
