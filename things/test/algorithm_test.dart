@@ -187,6 +187,24 @@ void main() {
       exclusionTest(thingToBeExcluded: rejectedWithinLimit);
     });
 
+    test("Exclude Things with requirements that are not started", () {
+      ThingFS withDependencyNotStarted = ThingFS(id: id(), groupId: id());
+      ThingFS withCompletedDependency = ThingFS(id: id(), groupId: id());
+
+      ThingFS dummy({DateTime? completedDate, DateTime? startDate}) => ThingFS(id: id(), groupId: id(), completionDates: completedDate != null ? [completedDate] : [], startDate: startDate);
+      ThingFS notStarted = dummy(startDate: now.add(const Duration(days: 1)));
+      ThingFS dCompleted = dummy(completedDate: now);
+
+      Set<ThingFS> things = {notStarted, dCompleted, withDependencyNotStarted, withCompletedDependency};
+      Set<DependencyFS> dependencies = {
+        DependencyFS(dependent: withDependencyNotStarted.asRef(), required: notStarted.asRef()),
+        DependencyFS(dependent: withCompletedDependency.asRef(), required: dCompleted.asRef()),
+      };
+
+      inclusionTest(thingToBeIncluded: withCompletedDependency, otherThings: things, dependencies: dependencies);
+      exclusionTest(thingToBeExcluded: withDependencyNotStarted, otherThings: things, dependencies: dependencies);
+    });
+
     test("Exclude Things with requirements that are not completed", () {
       ThingFS withDependency1 = ThingFS(id: id(), groupId: id());
       ThingFS withDependency2 = ThingFS(id: id(), groupId: id());
