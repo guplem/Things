@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:things/constants.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
@@ -158,9 +159,57 @@ void main() {
   });
 
   group("repetitions", () {
-    // TODO
+    test("not started - total", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2);
+      testStatus(blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: thing);
+    });
+
+    test("partially completed - total", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, completionDates: [now.subtract(const Duration(minutes: 10))]);
+      testStatus(blocked: false, notStarted: false, partiallyDone: true, finished: false, thing: thing);
+    });
+
+    test("fully completed - total", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, completionDates: [now.subtract(const Duration(minutes: 10)), now.subtract(const Duration(minutes: 20))]);
+      testStatus(blocked: true, notStarted: false, partiallyDone: false, finished: true, thing: thing);
+    });
+
+    test("not started - daily", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day);
+      testStatus(blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: thing);
+    });
+
+    test("partially completed - daily", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(minutes: 10))]);
+      testStatus(blocked: false, notStarted: false, partiallyDone: true, finished: false, thing: thing);
+    });
+
+    test("fully completed - daily", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(minutes: 10)), now.subtract(const Duration(minutes: 20))]);
+      testStatus(blocked: true, notStarted: false, partiallyDone: false, finished: true, thing: thing);
+    });
+
+    test("partially completed yesterday - daily", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(days: 1, minutes: 10))]);
+      testStatus(blocked: false, notStarted: false, partiallyDone: true, finished: false, thing: thing);
+    });
+
+    test("fully completed yesterday - daily", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(days: 1, minutes: 10)), now.subtract(const Duration(days: 1, minutes: 20))]);
+      testStatus(blocked: false, notStarted: false, partiallyDone: true, finished: false, thing: thing);
+    });
+
   });
+
   group("wait", () {
-    // TODO
+    test("completed long time ago", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 30, waitUnit: TimePeriod.minute, completionDates: [now.subtract(const Duration(days: 10))]);
+      testStatus(blocked: false, notStarted: false, partiallyDone: true, finished: false, thing: thing);
+    });
+
+    test("completed short time ago", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 30, waitUnit: TimePeriod.minute, completionDates: [now.subtract(const Duration(minutes: 10))]);
+      testStatus(blocked: true, notStarted: false, partiallyDone: true, finished: false, thing: thing);
+    });
   });
 }
