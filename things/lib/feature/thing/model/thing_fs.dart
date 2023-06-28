@@ -10,7 +10,6 @@ import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/prioritization_algorithm.dart";
 import "package:uuid/uuid.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 
@@ -95,6 +94,7 @@ class ThingFS with _$ThingFS {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
+  // OLD: remove
   /// Returns true if Thing is NOT completed, false if all the "work" related to this Thing (until the given date) has been done
   bool _canBeWorkedOnNow({DateTime? date, required bool considerAsCompletedThingsThatCanNotBeStartedYet}) {
     date ??= DateTime.now();
@@ -123,10 +123,12 @@ class ThingFS with _$ThingFS {
     return nextDate == null ? false : nextDate.isBefore(date);
   }
 
+  // OLD: remove
   bool isCompletedForNow({DateTime? date, bool considerAsCompletedThingsThatCanNotBeStartedYet = true}) {
     return !_canBeWorkedOnNow(date: date, considerAsCompletedThingsThatCanNotBeStartedYet: considerAsCompletedThingsThatCanNotBeStartedYet);
   }
 
+  // OLD: remove
   bool canBeDone({
     DateTime? date,
     bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
@@ -193,6 +195,7 @@ class ThingFS with _$ThingFS {
     return allThings.where((element) => referenceToThingsThatAreRequiredByOtherThing.contains(element.asRef())).toSet();
   }
 
+  // OLD: remove
   /// Means that the Thing will (theoretically) never be needed again
   bool isFinished({DateTime? date}) {
     date ??= DateTime.now();
@@ -263,7 +266,7 @@ class ThingFS with _$ThingFS {
 
   DateTime? get endDate => repetitionsUnit != TimePeriod.total ? finishDate : null;
 
-  /// Algorithm to calculate the expected duration of a task, based on the minimum and maximum duration selected by the user.
+  /// Algorithm to calculate the expected duration of a Thing, based on the minimum and maximum duration selected by the user.
   /// In the future it could use some statistics of some sort to adapt to the user's habits.
   Duration get expectedDuration => Duration(seconds: (((durationMin.inSeconds + durationMax.inSeconds) * 0.67).round()));
 
@@ -271,6 +274,52 @@ class ThingFS with _$ThingFS {
     if (deadline == null) return null;
     date ??= DateTime.now();
     return date.difference(deadline!).inMinutes;
+  }
+
+  //#endregion
+
+  //#region Thing states checker
+
+  // --- Readiness --- // Can they be done right now?
+
+  /// Waiting for something (can NOT be done right now)
+  /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement to be met before they can begin.
+  /// This stat may be used by fully completed Thing
+  bool blocked({required UserFS user, DateTime? date}) {
+    date ??= DateTime.now();
+    user ??= LoggedUserProvider.instance.user;
+    return false;
+  }
+
+  /// Ready to be started (can be done right now)
+  /// This state is for Things that are ready to be done
+  /// This stat may be used by Things that are not fully completed
+  bool readyToDo({required UserFS user, DateTime? date}) {
+    return !blocked(user: user, date: date);
+  }
+
+  // --- Completion --- // How much of the Thing has been done?
+
+  /// Not started yet (has not been started)
+  /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
+  bool notStarted({required UserFS user, DateTime? date}) {
+    return !partiallyDone(user: user, date: date) && !finished(user: user, date: date);
+  }
+
+  /// Done, but not final (has been started but not finished)
+  /// This state is for Things that are partially completed
+  bool partiallyDone({required UserFS user, DateTime? date}) {
+    date ??= DateTime.now();
+    user ??= LoggedUserProvider.instance.user;
+    return false;
+  }
+
+  /// Final and never to be done again (has been fully completed)
+  /// This state is for Things that have been fully completed and never should be required again. They should be ready to be archived/deleted.
+  bool finished({required UserFS user, DateTime? date}) {
+    date ??= DateTime.now();
+    user ??= LoggedUserProvider.instance.user;
+    return false;
   }
 
   //#endregion
