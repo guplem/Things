@@ -288,7 +288,15 @@ class ThingFS with _$ThingFS {
   bool blocked({required UserFS user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
-    return false;
+    return (false || // Line just for code aesthetics
+        (startDate != null && startDate!.isAfter(date)) ||
+        (deletionDate != null && deletionDate!.isBefore(date)) ||
+        (weeklySchedule != null && !weeklySchedule!.isDateIncluded(date)) ||
+        hasBeenRejectedRecently(user: user) ||
+        !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user)) ||
+        (nextExecutionDate(date: date)?.isBefore(date) ?? false) ||
+        finished(user: user, date: date) ||
+        false); // Line just for code aesthetics
   }
 
   /// Ready to be started (can be done right now)
