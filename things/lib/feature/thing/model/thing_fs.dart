@@ -290,6 +290,7 @@ class ThingFS with _$ThingFS {
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
     allThings ??= LoggedUserProvider.instance.things;
+
     return (false || // Line just for code aesthetics
         (startDate != null && startDate!.isAfter(date)) ||
         (deletionDate != null && deletionDate!.isBefore(date)) ||
@@ -298,6 +299,7 @@ class ThingFS with _$ThingFS {
         !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user)) ||
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         finished(user: user, date: date) ||
+        (finishDate != null && repetitionsUnit != TimePeriod.total && finishDate!.isBefore(date)) ||
         // ToDo: check of dependencies
         false); // Line just for code aesthetics
   }
