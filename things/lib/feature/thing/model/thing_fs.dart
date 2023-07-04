@@ -285,7 +285,7 @@ class ThingFS with _$ThingFS {
   /// Waiting for something (can NOT be done right now)
   /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement to be met before they can begin.
   /// This stat may be used by fully completed Thing
-  bool blocked({required UserFS user, DateTime? date}) {
+  bool blocked({UserFS? user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
     return (false || // Line just for code aesthetics
@@ -302,7 +302,7 @@ class ThingFS with _$ThingFS {
   /// Ready to be started (can be done right now)
   /// This state is for Things that are ready to be done
   /// This stat may be used by Things that are not fully completed
-  bool readyToDo({required UserFS user, DateTime? date}) {
+  bool readyToDo({UserFS? user, DateTime? date}) {
     return !blocked(user: user, date: date);
   }
 
@@ -310,23 +310,25 @@ class ThingFS with _$ThingFS {
 
   /// Not started yet (has not been started)
   /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
-  bool notStarted({required UserFS user, DateTime? date}) {
+  bool notStarted({UserFS? user, DateTime? date}) {
     return !partiallyDone(user: user, date: date) && !finished(user: user, date: date);
   }
 
   /// Done, but not final (has been started but not finished)
   /// This state is for Things that are partially completed
-  bool partiallyDone({required UserFS user, DateTime? date}) {
+  bool partiallyDone({UserFS? user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
+    // TODO: complete
     return false;
   }
 
   /// Final and never to be done again (has been fully completed)
   /// This state is for Things that have been fully completed and never should be required again. They should be ready to be archived/deleted.
-  bool finished({required UserFS user, DateTime? date}) {
+  bool finished({UserFS? user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
+    // TODO: complete
     return false;
   }
 

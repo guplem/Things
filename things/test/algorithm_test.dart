@@ -15,7 +15,7 @@ void main() {
   String id() => uuid.v1();
   // LoggedUserProvider(); // Initialize logged user provider to be able to call its instance during tests
 
-  group("Selection", () {
+  group("Selection (exclusions and inclusions by state)", () {
     void exclusionTest(
         {required ThingFS thingToBeExcluded,
         Set<ThingFS> otherThings = const {},
@@ -54,14 +54,23 @@ void main() {
 
     // --- // Exclusions // --- //
 
+    test("Exclude blocked Things", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), deletionDate: now.subtract(const Duration(days: 1)));
+      exclusionTest(thingToBeExcluded: ThingFS(id: id(), groupId: id(), deletionDate: now));
+      expect(thing.blocked(user: const UserFS()), true);
+    });
+
+    //TODO: Old - Remove
     test("Exclude deleted Things", () {
       exclusionTest(thingToBeExcluded: ThingFS(id: id(), groupId: id(), deletionDate: now));
     });
 
+    //TODO: Old - Remove
     test("Exclude completed Things", () {
       exclusionTest(thingToBeExcluded: ThingFS(id: id(), groupId: id(), completionDates: [now]));
     });
 
+    //TODO: Old - Remove
     test("Exclude Things that are in the waiting period", () {
       DateTime today = DateTime(2000, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       late ThingFS thing;
@@ -122,6 +131,7 @@ void main() {
       inclusionTest(thingToBeIncluded: thing, date: twenty.add(const Duration(minutes: 11)));
     });
 
+    //TODO: Old - Remove
     test("Exclude things that have routine dependencies", () {
       DateTime today = DateTime(2000, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       late ThingFS main;
@@ -150,6 +160,7 @@ void main() {
       exclusionTest(thingToBeExcluded: required, otherThings: {main}, dependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
     });
 
+    //TODO: Old - Remove
     test("Exclude Things that have been rejected during this session", () {
       Duration session = const Duration(minutes: 10);
       ThingFS rejectedDuringSession = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract((session * 0.5)));
@@ -162,6 +173,7 @@ void main() {
       exclusionTest(thingToBeExcluded: rejectedDuringSession, user: user);
     });
 
+    //TODO: Old - Remove
     test("Exclude Things that have been rejected less than 15 minutes ago", () {
       Duration limit = const Duration(minutes: 15);
       ThingFS rejectedWithinLimit = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract((limit * 0.95)));
@@ -187,6 +199,7 @@ void main() {
       exclusionTest(thingToBeExcluded: rejectedWithinLimit);
     });
 
+    //TODO: Old - Remove
     test("Exclude Things with requirements that are not started", () {
       ThingFS withDependencyNotStarted = ThingFS(id: id(), groupId: id());
       ThingFS withDependencyNotStartedButCompletedBefore = ThingFS(id: id(), groupId: id());
@@ -194,7 +207,7 @@ void main() {
 
       ThingFS dummy({DateTime? completedDate, DateTime? startDate}) => ThingFS(id: id(), groupId: id(), completionDates: completedDate != null ? [completedDate] : [], startDate: startDate);
       ThingFS notStarted = dummy(startDate: now.add(const Duration(days: 1)));
-      ThingFS notStartedButCompletedBefore = dummy(completedDate: now.subtract(const Duration(days: 1)) , startDate: now.add(const Duration(days: 1)));
+      ThingFS notStartedButCompletedBefore = dummy(completedDate: now.subtract(const Duration(days: 1)), startDate: now.add(const Duration(days: 1)));
       ThingFS dCompleted = dummy(completedDate: now);
 
       Set<ThingFS> things = {notStarted, dCompleted, withDependencyNotStarted, withCompletedDependency, withDependencyNotStartedButCompletedBefore, notStartedButCompletedBefore};
@@ -209,6 +222,7 @@ void main() {
       exclusionTest(thingToBeExcluded: withDependencyNotStartedButCompletedBefore, otherThings: things, dependencies: dependencies);
     });
 
+    //TODO: Old - Remove
     test("Exclude Things with requirements that are not completed", () {
       ThingFS withDependency1 = ThingFS(id: id(), groupId: id());
       ThingFS withDependency2 = ThingFS(id: id(), groupId: id());
@@ -251,6 +265,7 @@ void main() {
       exclusionTest(thingToBeExcluded: withDependency2, otherThings: things, dependencies: dependencies);
     });
 
+    //TODO: Old - Remove
     test("Exclude Things with a startDate after now", () {
       ThingFS dateBefore = ThingFS(id: id(), groupId: id(), startDate: now.subtract(const Duration(seconds: 1)));
       ThingFS dateAfter = ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(seconds: 1)));
@@ -261,6 +276,7 @@ void main() {
       inclusionTest(thingToBeIncluded: dateBefore);
     });
 
+    //TODO: Old - Remove
     test("Exclude Things with a endDate before now only if it should not be done a fixed amount of times", () {
       ThingFS noDate = ThingFS(id: id(), groupId: id());
       inclusionTest(thingToBeIncluded: noDate);
@@ -276,6 +292,7 @@ void main() {
       exclusionTest(thingToBeExcluded: dateBeforeAsEndDate);
     });
 
+    //TODO: Old - Remove
     test("Exclude Things depending on weekly/hours schedule", () {
       DateTime midDay = now.copyWith(hour: 8); // Ensure no switching of day happens while testing
       int weekdayToday = midDay.weekday;
@@ -312,6 +329,7 @@ void main() {
       inclusionTest(thingToBeIncluded: thingInSchedule, date: midDay);
     });
 
+    //TODO: Old - Remove
     test("Exclude Things with duration that exceeds the session duration", () {
       const Duration sessionDuration = Duration(minutes: 25);
       Duration sessionUnder = sessionDuration * 0.5;
@@ -334,6 +352,9 @@ void main() {
 
     // --- // Inclusions // --- //
 
+    // TODO: Create test "Include X, Y, Z Things" (X, Y and Z being an status)
+
+    //TODO: Old - Remove
     test("Include all if session duration is not set", () {
       ThingFS a = ThingFS(id: id(), groupId: id(), durationMax: const Duration(days: 400), durationMin: const Duration(minutes: 1));
       ThingFS b = ThingFS(id: id(), groupId: id(), durationMax: const Duration(hours: 3));
@@ -345,6 +366,7 @@ void main() {
       inclusionTest(thingToBeIncluded: c, user: user);
     });
 
+    //TODO: Old - Remove
     test("Include all if if session finished", () {
       ThingFS a = ThingFS(id: id(), groupId: id(), durationMax: const Duration(days: 400), durationMin: const Duration(minutes: 1));
       ThingFS b = ThingFS(id: id(), groupId: id(), durationMax: const Duration(hours: 3));
@@ -356,6 +378,7 @@ void main() {
       inclusionTest(thingToBeIncluded: c, user: user);
     });
 
+    //TODO: Old - Remove
     test("Include repetitive things after the repetition period ends", () {
       DateTime today = DateTime(2000, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       late ThingFS thing;
