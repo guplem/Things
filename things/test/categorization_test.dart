@@ -69,7 +69,7 @@ void main() {
       ThingFS dateAfterAsEndDate = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(seconds: 5)), repetitionsUnit: TimePeriod.day);
       ThingFS dateBeforeAsEndDate = ThingFS(id: id(), groupId: id(), finishDate: now.subtract(const Duration(seconds: 5)), repetitionsUnit: TimePeriod.day);
       testStatus(blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: dateAfterAsEndDate);
-      testStatus(blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: dateBeforeAsEndDate);
+      testStatus(blocked: true, notStarted: true, partiallyDone: false, finished: true, thing: dateBeforeAsEndDate);
     });
   });
 
