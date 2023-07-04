@@ -290,6 +290,13 @@ class ThingFS with _$ThingFS {
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
     allThings ??= LoggedUserProvider.instance.things;
+    // Debug.logDev("StartDate is after: ${startDate?.isAfter(date)}");
+    // Debug.logDev("DeletionDate is before: ${deletionDate?.isBefore(date)}");
+    // // Debug.log("WeeklySchedule is not included: ${!(weeklySchedule?.isDateIncluded(date))}");
+    // Debug.logDev("HasBeenRejectedRecently: ${hasBeenRejectedRecently(user: user)}");
+    // Debug.logDev("Lacks enough time: ${!isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user))}");
+    // Debug.logDev("NextExecutionDate (now: $date, next: ${nextExecutionDate(date: date)}) is after: ${nextExecutionDate(date: date)?.isAfter(date) ?? false}");
+    // Debug.logDev("Finished: ${finished(user: user, date: date)}");
 
     return (false || // Line just for code aesthetics
         (startDate != null && startDate!.isAfter(date)) ||
@@ -299,7 +306,6 @@ class ThingFS with _$ThingFS {
         !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user)) ||
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         finished(user: user, date: date) ||
-        (finishDate != null && repetitionsUnit != TimePeriod.total && finishDate!.isBefore(date)) ||
         // ToDo: check of dependencies
         false); // Line just for code aesthetics
   }
@@ -316,7 +322,11 @@ class ThingFS with _$ThingFS {
   /// Not started yet (has not been started)
   /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
   bool notStarted({UserFS? user, DateTime? date}) {
-    return !partiallyDone(user: user, date: date) && !finished(user: user, date: date);
+    date ??= DateTime.now();
+    user ??= LoggedUserProvider.instance.user;
+    // Debug.logDev("Partially done: ${partiallyDone(user: user, date: date)}");
+    // Debug.logDev("Finished: ${finished(user: user, date: date)}");
+    return completionDates.isEmpty || (!partiallyDone(user: user, date: date) && !finished(user: user, date: date));
   }
 
   /// Done, but not final (has been started but not finished)
@@ -324,8 +334,7 @@ class ThingFS with _$ThingFS {
   bool partiallyDone({UserFS? user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
-    // TODO: complete
-    return false;
+    return completionDates.isNotEmpty && !finished(user: user, date: date);
   }
 
   /// Final and never to be done again (has been fully completed)
@@ -333,8 +342,12 @@ class ThingFS with _$ThingFS {
   bool finished({UserFS? user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
-    // TODO: complete
-    return false;
+
+    if (repetitionsUnit == TimePeriod.total) {
+      return completionDates.length >= repetitions;
+    } else {
+      return finishDate != null && finishDate!.isBefore(date);
+    }
   }
 
   //#endregion
