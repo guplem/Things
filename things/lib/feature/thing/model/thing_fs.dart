@@ -296,7 +296,7 @@ class ThingFS with _$ThingFS {
         (weeklySchedule != null && !weeklySchedule!.isDateIncluded(date)) ||
         hasBeenRejectedRecently(user: user) ||
         !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user)) ||
-        (nextExecutionDate(date: date)?.isBefore(date) ?? false) ||
+        (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         finished(user: user, date: date) ||
         // ToDo: check of dependencies
         false); // Line just for code aesthetics

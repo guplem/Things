@@ -11,7 +11,7 @@ import "package:uuid/uuid.dart";
 
 void main() {
   const Uuid uuid = Uuid();
-  final DateTime now = DateTime(2000, 10, 10, 10); // Use this to avoid differences in test runs
+  final DateTime now = DateTime(2000, 10, 20, 10); // Use this to avoid differences in test runs
   String id() => uuid.v1();
   LoggedUserProvider(); // Initialize logged user provider to be able to call its instance during tests
 
@@ -29,18 +29,18 @@ void main() {
     date ??= now;
 
     // Readiness tests
-    Debug.log("Blocked test ");
+    Debug.log("Blocked test. Expects $blocked");
     expect(thing.blocked(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), blocked);
     // Not necessary since it is automatically tested by the blocked test
-    Debug.log("Ready to do test ");
+    Debug.log("Ready to do test. Expects ${!blocked}");
     expect(thing.readyToDo(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), !blocked);
 
     // Completion status tests
-    Debug.log("Not started test ");
+    Debug.log("Not started test. Expects $notStarted");
     expect(thing.notStarted(date: date, user: user), notStarted);
-    Debug.log("Partially done test ");
+    Debug.log("Partially done test. Expects $partiallyDone");
     expect(thing.partiallyDone(date: date, user: user), partiallyDone);
-    Debug.log("Finished test ");
+    Debug.log("Finished test. Expects $finished");
     expect(thing.finished(date: date, user: user), finished);
   }
 

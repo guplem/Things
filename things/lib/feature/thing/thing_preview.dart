@@ -88,5 +88,4 @@ class ThingPreview extends StatelessWidget {
       ),
     );
   }
-
 }
