@@ -285,9 +285,11 @@ class ThingFS with _$ThingFS {
   /// Waiting for something (can NOT be done right now)
   /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement to be met before they can begin.
   /// This stat may be used by fully completed Thing
-  bool blocked({UserFS? user, DateTime? date}) {
+  bool blocked({UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
+    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    allThings ??= LoggedUserProvider.instance.things;
     return (false || // Line just for code aesthetics
         (startDate != null && startDate!.isAfter(date)) ||
         (deletionDate != null && deletionDate!.isBefore(date)) ||
@@ -296,14 +298,15 @@ class ThingFS with _$ThingFS {
         !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user)) ||
         (nextExecutionDate(date: date)?.isBefore(date) ?? false) ||
         finished(user: user, date: date) ||
+        // ToDo: check of dependencies
         false); // Line just for code aesthetics
   }
 
   /// Ready to be started (can be done right now)
   /// This state is for Things that are ready to be done
   /// This stat may be used by Things that are not fully completed
-  bool readyToDo({UserFS? user, DateTime? date}) {
-    return !blocked(user: user, date: date);
+  bool readyToDo({UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies}) {
+    return !blocked(user: user, date: date, allDependencies: allDependencies, allThings: allThings);
   }
 
   // --- Completion --- // How much of the Thing has been done?
