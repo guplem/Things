@@ -16,6 +16,7 @@ void main() {
   // LoggedUserProvider(); // Initialize logged user provider to be able to call its instance during tests
 
   group("Selection (exclusions and inclusions by state)", () {
+    // TODO: Old - Remove (probably)
     void exclusionTest(
         {required ThingFS thingToBeExcluded,
         Set<ThingFS> otherThings = const {},
@@ -34,6 +35,7 @@ void main() {
       expect(includedThings.contains(thingToBeExcluded), false);
     }
 
+    // TODO: Old - Remove (probably)
     void inclusionTest(
         {required ThingFS thingToBeIncluded,
         Set<ThingFS> otherThings = const {},
