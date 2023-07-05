@@ -296,7 +296,7 @@ class ThingFS with _$ThingFS {
     // Debug.logDev("DeletionDate is before: ${deletionDate?.isBefore(date)}");
     // // Debug.log("WeeklySchedule is not included: ${!(weeklySchedule?.isDateIncluded(date))}");
     // Debug.logDev("HasBeenRejectedRecently: ${hasBeenRejectedRecently(user: user)}");
-    // Debug.logDev("Lacks enough time: ${!isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user))}");
+    // Debug.logDev("Lacks enough time: ${!isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user, date: date))}");
     // Debug.logDev("NextExecutionDate (now: $date, next: ${nextExecutionDate(date: date)}) is after: ${nextExecutionDate(date: date)?.isAfter(date) ?? false}");
     // Debug.logDev("Finished: ${finished(user: user, date: date)}");
 
@@ -304,7 +304,7 @@ class ThingFS with _$ThingFS {
         (startDate != null && startDate!.isAfter(date)) ||
         (deletionDate != null && deletionDate!.isBefore(date)) ||
         (weeklySchedule != null && !weeklySchedule!.isDateIncluded(date)) ||
-        !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user)) ||
+        !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user, date: date)) ||
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         finished(user: user, date: date) ||
         hasBeenRejectedRecently(user: user, date: date) ||
