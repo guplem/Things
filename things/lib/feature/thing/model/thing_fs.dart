@@ -182,7 +182,9 @@ class ThingFS with _$ThingFS {
 
   bool hasBeenRejectedRecently({required UserFS user, DateTime? date}) {
     if (lastRejection == null) return false;
-    DateTime limitDateTime = (date ?? DateTime.now()).subtract(const Duration(minutes: 15));
+    date ??= DateTime.now();
+    if (lastRejection!.isAfter(date)) return false; // Should not be possible... but just in case...
+    DateTime limitDateTime = date.subtract(const Duration(minutes: 15));
     if (lastRejection!.isAfter(limitDateTime)) return true;
     if (UserFS.getRemainingSessionTime(user: user).inSeconds > 0 && lastRejection!.isAfter(user.sessionStart ?? limitDateTime)) return true;
     return false;
@@ -306,6 +308,7 @@ class ThingFS with _$ThingFS {
         !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user)) ||
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         finished(user: user, date: date) ||
+        hasBeenRejectedRecently(user: user, date: date) ||
         // ToDo: check of dependencies
         false); // Line just for code aesthetics
   }
