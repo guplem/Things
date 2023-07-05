@@ -304,7 +304,6 @@ class ThingFS with _$ThingFS {
         (startDate != null && startDate!.isAfter(date)) ||
         (deletionDate != null && deletionDate!.isBefore(date)) ||
         (weeklySchedule != null && !weeklySchedule!.isDateIncluded(date)) ||
-        hasBeenRejectedRecently(user: user) ||
         !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user)) ||
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         finished(user: user, date: date) ||

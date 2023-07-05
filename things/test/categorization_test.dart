@@ -176,21 +176,15 @@ void main() {
 
     test("A long time ago", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(minutes: 15, seconds: 15)));
-      testStatus(blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: thing);
+      testStatus(blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: thing);
     });
 
     test("During this session", () {
       Duration session = const Duration(minutes: 10);
       ThingFS rejectedDuringSession = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract((session * 0.5)));
-      ThingFS notRejected = ThingFS(id: id(), groupId: id());
-      ThingFS rejectedBeforeSession = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract((session * 1.5)));
-
       UserFS user = UserFS(sessionStart: now.subtract((session * 0.8)), sessionDuration: session);
-      testStatus(blocked: false, notStarted: false, partiallyDone: true, finished: false, thing: notRejected, user: user);
-      testStatus(blocked: false, notStarted: false, partiallyDone: true, finished: false, thing: rejectedBeforeSession, user: user);
-      testStatus(blocked: true, notStarted: false, partiallyDone: true, finished: false, thing: rejectedDuringSession, user: user);
+      testStatus(blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: rejectedDuringSession, user: user);
     });
-
   });
 
   group("duration", () {
@@ -417,7 +411,7 @@ void main() {
 
       ThingFS dummy({DateTime? completedDate, DateTime? startDate}) => ThingFS(id: id(), groupId: id(), completionDates: completedDate != null ? [completedDate] : [], startDate: startDate);
       ThingFS notStarted = dummy(startDate: now.add(const Duration(days: 1)));
-      ThingFS notStartedButCompletedBefore = dummy(completedDate: now.subtract(const Duration(days: 1)) , startDate: now.add(const Duration(days: 1)));
+      ThingFS notStartedButCompletedBefore = dummy(completedDate: now.subtract(const Duration(days: 1)), startDate: now.add(const Duration(days: 1)));
       ThingFS dCompleted = dummy(completedDate: now);
 
       Set<ThingFS> things = {notStarted, dCompleted, withDependencyNotStarted, withCompletedDependency, withDependencyNotStartedButCompletedBefore, notStartedButCompletedBefore};
@@ -427,12 +421,9 @@ void main() {
         DependencyFS(dependent: withCompletedDependency.asRef(), required: dCompleted.asRef()),
       };
 
-      testStatus(
-          blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: withCompletedDependency, otherThings: things, allDependencies: dependencies);
-      testStatus(
-          blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: withDependencyNotStarted, otherThings: things, allDependencies: dependencies);
-      testStatus(
-          blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: withDependencyNotStartedButCompletedBefore, otherThings: things, allDependencies: dependencies);
+      testStatus(blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: withCompletedDependency, otherThings: things, allDependencies: dependencies);
+      testStatus(blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: withDependencyNotStarted, otherThings: things, allDependencies: dependencies);
+      testStatus(blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: withDependencyNotStartedButCompletedBefore, otherThings: things, allDependencies: dependencies);
     });
 
     test("Exclude Things with requirements that are not completed", () {
@@ -469,20 +460,12 @@ void main() {
         ),
       };
 
-      testStatus(
-          blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: withoutDependency, otherThings: things, allDependencies: dependencies);
-      testStatus(
-          blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: withCompletedDependency, otherThings: things, allDependencies: dependencies);
-      testStatus(
-          blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: withDeletedDependency, otherThings: things, allDependencies: dependencies);
-      testStatus(
-          blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: withMissingDependency, otherThings: things, allDependencies: dependencies);
-      testStatus(
-          blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: withDependency1, otherThings: things, allDependencies: dependencies);
-      testStatus(
-          blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: withDependency2, otherThings: things, allDependencies: dependencies);
+      testStatus(blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: withoutDependency, otherThings: things, allDependencies: dependencies);
+      testStatus(blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: withCompletedDependency, otherThings: things, allDependencies: dependencies);
+      testStatus(blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: withDeletedDependency, otherThings: things, allDependencies: dependencies);
+      testStatus(blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: withMissingDependency, otherThings: things, allDependencies: dependencies);
+      testStatus(blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: withDependency1, otherThings: things, allDependencies: dependencies);
+      testStatus(blocked: true, notStarted: true, partiallyDone: false, finished: false, thing: withDependency2, otherThings: things, allDependencies: dependencies);
     });
-
   });
-
 }
