@@ -308,7 +308,6 @@ class ThingFS with _$ThingFS {
     }
 
     DateTime? next = weeklySchedule?.getNextDateIncluded(date: expectedNext ?? date) ?? expectedNext;
-    Debug.log("NEXT: $next, current date: $date");
     return next;
   }
 
