@@ -215,7 +215,7 @@ void main() {
 
     test("session finished", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 40));
-      UserFS user = UserFS(sessionDuration: const Duration(hours: 1), sessionStart: now.subtract(const Duration(minutes: 45)));
+      UserFS user = UserFS(sessionDuration: const Duration(minutes: 45), sessionStart: now.subtract(const Duration(hours: 1)));
       testStatus(user: user, blocked: false, notStarted: true, partiallyDone: false, finished: false, thing: thing);
     });
 
