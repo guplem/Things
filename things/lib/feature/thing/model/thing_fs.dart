@@ -1,4 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:flutter/cupertino.dart";
 import "package:fuzzywuzzy/model/extracted_result.dart";
 import "package:rxdart/rxdart.dart";
 import "package:things/constants.dart";
@@ -161,19 +162,21 @@ class ThingFS with _$ThingFS {
     return enough;
   }
 
-  bool hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date}) {
-    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.isCompletedForNow(date: date, considerAsCompletedThingsThatCanNotBeStartedYet: false) || t.deletionDate != null);
-    Iterable<ThingRef> filteredThingsRequiredByAny = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
+  bool hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date, UserFS? user}) {
+    user ??= LoggedUserProvider.instance.user;
+    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.finished(date: date, user: user) || temporallyFinished(user: user, date: date));
+    Iterable<ThingRef> notFinishedThingsRequiredByAnyOtherThing = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
 
-    Iterable<DependencyFS> depUponThingDepends = allDependencies.where((dependency) {
+    Iterable<DependencyFS> depThingsUponThingDepends = allDependencies.where((dependency) {
       return dependency.dependent.thingId == id && dependency.dependent.groupId == groupId;
     });
-    if (depUponThingDepends.isEmpty) {
+
+    if (depThingsUponThingDepends.isEmpty) {
       return false;
     }
 
-    for (DependencyFS depOfThing in depUponThingDepends) {
-      if (filteredThingsRequiredByAny.contains(ThingRef(thingId: depOfThing.required.thingId, groupId: depOfThing.required.groupId))) {
+    for (DependencyFS depOfThing in depThingsUponThingDepends) {
+      if (notFinishedThingsRequiredByAnyOtherThing.contains(ThingRef(thingId: depOfThing.required.thingId, groupId: depOfThing.required.groupId))) {
         return true;
       }
     }
@@ -361,7 +364,7 @@ class ThingFS with _$ThingFS {
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         finished(user: user, date: date) ||
         hasBeenRejectedRecently(user: user, date: date) ||
-        hasRequirement(thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies, date: date) ||
+        hasRequirement(thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies, date: date, user: user) ||
         false); // Line just for code aesthetics
   }
 
@@ -374,34 +377,35 @@ class ThingFS with _$ThingFS {
 
   // --- Completion --- // How much of the Thing has been done?
 
-  /// Not started yet (has not been started)
-  /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
-  bool notStarted({UserFS? user, DateTime? date}) {
-    date ??= DateTime.now();
-    user ??= LoggedUserProvider.instance.user;
-    return completionDates.isEmpty || (!partiallyDone(user: user, date: date) && !finished(user: user, date: date));
-  }
 
-  /// Done, but not final (has been started but not finished)
-  /// This state is for Things that are partially completed
-  bool partiallyDone({UserFS? user, DateTime? date}) {
+  /// Done, but not final (has been started and partially completed but not finished forever)
+  /// All the work that could be done until this point has been done (taking into account wait periods, repetitions, ...)
+  bool temporallyFinished({UserFS? user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
     return completionDates.isNotEmpty && ((finishDate?.isBefore(date) ?? false) || !finished(user: user, date: date));
   }
 
   /// Final and never to be done again (has been fully completed)
-  /// This state is for Things that have been fully completed and never should be required again. Those in this state should be ready to be archived/deleted.
+  /// This state is for Things that have been fully completed and never should be required again. Those in this state should be ready to be archived/deleted or already deleted.
   bool finished({UserFS? user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
 
+    if (deleted) return true;
     if (repetitionsUnit == TimePeriod.total) {
       return completionDates.length >= repetitions;
     } else {
       return finishDate != null && finishDate!.isBefore(date);
     }
   }
+
+  /// The Thing has been deleted
+  bool get deleted => deletionDate != null;
+
+  /// Nothing has been completed yet (has not been started)
+  /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
+  bool get notStarted => completionDates.isEmpty;
 
   //#endregion
 
