@@ -259,7 +259,7 @@ void main() {
     test("fully completed - daily", () {
       ThingFS thing =
           ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(minutes: 10)), now.subtract(const Duration(minutes: 20))]);
-      testStatus(blocked: true, notStarted: false, partiallyDone: false, finished: true, thing: thing);
+      testStatus(blocked: true, notStarted: false, partiallyDone: true, finished: false, thing: thing);
     });
 
     test("partially completed yesterday - daily", () {
@@ -274,7 +274,12 @@ void main() {
           repetitions: 2,
           repetitionsUnit: TimePeriod.day,
           completionDates: [now.subtract(const Duration(days: 1, minutes: 10)), now.subtract(const Duration(days: 1, minutes: 20))]);
-      testStatus(blocked: true, notStarted: false, partiallyDone: false, finished: true, thing: thing);
+      testStatus(blocked: false, notStarted: false, partiallyDone: true, finished: false, thing: thing);
+    });
+
+    test("partially completed yesterday - daily with finishDate in the past", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), finishDate: now.subtract(const Duration(days: 5)), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(days: 1, minutes: 10))]);
+      testStatus(blocked: true, notStarted: false, partiallyDone: true, finished: true, thing: thing);
     });
   });
 

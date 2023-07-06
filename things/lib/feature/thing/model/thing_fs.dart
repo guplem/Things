@@ -38,7 +38,7 @@ class ThingFS with _$ThingFS {
     DateTime? deletionDate,
     DateTime? startDate,
 
-    /// Can be the endDate or the deadline
+    /// Can be the endDate or the deadline, so try to use those instead while fetching data but use this one when saving data
     final DateTime? finishDate,
     WeeklySchedule? weeklySchedule,
     @Default(0.5) double priority,
@@ -197,7 +197,7 @@ class ThingFS with _$ThingFS {
     return allThings.where((element) => referenceToThingsThatAreRequiredByOtherThing.contains(element.asRef())).toSet();
   }
 
-  // OLD: remove
+  // TODO OLD: remove or make private
   /// Means that the Thing will (theoretically) never be needed again
   bool isFinished({DateTime? date}) {
     date ??= DateTime.now();
@@ -336,11 +336,11 @@ class ThingFS with _$ThingFS {
   bool partiallyDone({UserFS? user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
-    return completionDates.isNotEmpty && !finished(user: user, date: date);
+    return completionDates.isNotEmpty && ((finishDate?.isBefore(date) ?? false) || !finished(user: user, date: date));
   }
 
   /// Final and never to be done again (has been fully completed)
-  /// This state is for Things that have been fully completed and never should be required again. They should be ready to be archived/deleted.
+  /// This state is for Things that have been fully completed and never should be required again. Those in this state should be ready to be archived/deleted.
   bool finished({UserFS? user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
