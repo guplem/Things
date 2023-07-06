@@ -41,18 +41,6 @@ void main() {
     expect(thing.finished(date: date, user: user), finished);
   }
 
-  group("deletionDate", () {
-    test("Exists", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), deletionDate: now.add(const Duration(days: 1)));
-      testStatus(blocked: true, temporallyFinished: false, finished: true, thing: thing);
-    });
-
-    test("Does not exist", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id());
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
-    });
-  });
-
   group("startDate", () {
     test("After now", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(days: 1)));
@@ -114,8 +102,14 @@ void main() {
 
     test("Before now", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), deletionDate: now.subtract(const Duration(days: 1)));
-      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(blocked: true, temporallyFinished: false, finished: true, thing: thing);
     });
+
+    test("Does not exist", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id());
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    });
+
   });
 
   group("weeklySchedule", () {

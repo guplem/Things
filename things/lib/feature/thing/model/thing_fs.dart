@@ -392,7 +392,7 @@ class ThingFS with _$ThingFS {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
 
-    if (deleted) return true;
+    if (deleted(date: date)) return true;
     if (repetitionsUnit == TimePeriod.total) {
       return completionDates.length >= repetitions;
     } else {
@@ -401,7 +401,7 @@ class ThingFS with _$ThingFS {
   }
 
   /// The Thing has been deleted
-  bool get deleted => deletionDate != null;
+  bool deleted({DateTime? date}) => deletionDate != null && deletionDate!.isBefore(date??DateTime.now());
 
   /// Nothing has been completed yet (has not been started)
   /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
