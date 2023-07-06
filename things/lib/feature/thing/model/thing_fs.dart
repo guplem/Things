@@ -352,13 +352,6 @@ class ThingFS with _$ThingFS {
     allDependencies ??= LoggedUserProvider.instance.dependencies;
     allThings ??= LoggedUserProvider.instance.things;
     thingsThatAreRequiredByAnyOtherThing ??= getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
-    // Debug.logDev("StartDate is after: ${startDate?.isAfter(date)}");
-    // Debug.logDev("DeletionDate is before: ${deletionDate?.isBefore(date)}");
-    // // Debug.log("WeeklySchedule is not included: ${!(weeklySchedule?.isDateIncluded(date))}");
-    // Debug.logDev("HasBeenRejectedRecently: ${hasBeenRejectedRecently(user: user)}");
-    // Debug.logDev("Lacks enough time: ${!isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user, date: date))}");
-    // Debug.logDev("NextExecutionDate (now: $date, next: ${nextExecutionDate(date: date)}) is after: ${nextExecutionDate(date: date)?.isAfter(date) ?? false}");
-    // Debug.logDev("Finished: ${finished(user: user, date: date)}");
 
     return (false || // Line just for code aesthetics
         (startDate != null && startDate!.isAfter(date)) ||
@@ -386,8 +379,6 @@ class ThingFS with _$ThingFS {
   bool notStarted({UserFS? user, DateTime? date}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
-    // Debug.logDev("Partially done: ${partiallyDone(user: user, date: date)}");
-    // Debug.logDev("Finished: ${finished(user: user, date: date)}");
     return completionDates.isEmpty || (!partiallyDone(user: user, date: date) && !finished(user: user, date: date));
   }
 
