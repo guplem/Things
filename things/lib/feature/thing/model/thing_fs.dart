@@ -94,7 +94,7 @@ class ThingFS with _$ThingFS {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
-  // OLD: remove
+  // TODO OLD: remove
   /// Returns true if Thing is NOT completed, false if all the "work" related to this Thing (until the given date) has been done
   bool _canBeWorkedOnNow({DateTime? date, required bool considerAsCompletedThingsThatCanNotBeStartedYet}) {
     date ??= DateTime.now();
