@@ -123,12 +123,12 @@ class ThingFS with _$ThingFS {
     return nextDate == null ? false : nextDate.isBefore(date);
   }
 
-  // OLD: remove
+  // TODO OLD: remove
   bool isCompletedForNow({DateTime? date, bool considerAsCompletedThingsThatCanNotBeStartedYet = true}) {
     return !_canBeWorkedOnNow(date: date, considerAsCompletedThingsThatCanNotBeStartedYet: considerAsCompletedThingsThatCanNotBeStartedYet);
   }
 
-  // OLD: remove
+  // TODO OLD: remove
   bool canBeDone({
     DateTime? date,
     bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
@@ -197,7 +197,7 @@ class ThingFS with _$ThingFS {
     return allThings.where((element) => referenceToThingsThatAreRequiredByOtherThing.contains(element.asRef())).toSet();
   }
 
-  // TODO OLD: remove or make private
+  // TODO: old, remove
   /// Means that the Thing will (theoretically) never be needed again
   bool isFinished({DateTime? date}) {
     date ??= DateTime.now();
@@ -208,14 +208,40 @@ class ThingFS with _$ThingFS {
   }
 
   DateTime? nextExecutionDate({DateTime? date}) {
-    if (isFinished(date: date)) {
-      return null;
+    date ??= DateTime.now();
+
+    // Check if it is fully completed
+    bool fullyCompleted = false;
+    if (repetitionsUnit != TimePeriod.total) {
+      fullyCompleted = endDate?.isBefore(date) ?? false;
+    } else {
+      fullyCompleted = repetitions <= completionDates.length;
     }
+    if (fullyCompleted) return null;
+
+    // Check if it has been completed all the times it should have been completed in the given time frame
+    bool completedTimeFrame = false;
+    List<DateTime> completionsInTimeFrame = [];
+    if (repetitionsUnit == TimePeriod.total) {
+      completionsInTimeFrame = completionDates;
+    } else if (repetitionsUnit == TimePeriod.day) {
+      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date)).toList();
+    } else if (repetitionsUnit == TimePeriod.week) {
+      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameWeek(date)).toList();
+    } else if (repetitionsUnit == TimePeriod.month) {
+      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameMonth(date)).toList();
+    } else if (repetitionsUnit == TimePeriod.year) {
+      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameYear(date)).toList();
+    }
+    if (completionsInTimeFrame.length >= repetitions) completedTimeFrame = true;
 
     DateTime? expectedNext;
 
+    List<DateTime> sortedCompletionDates = List.from(completionDates);
+    sortedCompletionDates.sort((a, b) => a.compareTo(b));
+
     if (completionDates.isNotEmpty) {
-      DateTime lastDate = completionDates.last;
+      DateTime lastCompletion = sortedCompletionDates.last;
 
       int hours = wait * (waitUnit == TimePeriod.hour ? 1 : 0);
       int minutes = wait * (waitUnit == TimePeriod.minute ? 1 : 0);
@@ -227,29 +253,63 @@ class ThingFS with _$ThingFS {
       } else if (waitUnit == TimePeriod.month) {
         int intendedMonth = 0;
         int offYears = 0;
-        while (lastDate.month + wait - (offYears * 12) > 12) {
+        while (lastCompletion.month + wait - (offYears * 12) > 12) {
           offYears++;
         }
-        intendedMonth = lastDate.month + wait - (offYears * 12);
+        intendedMonth = lastCompletion.month + wait - (offYears * 12);
         days += 27 * wait;
-        DateTime speculatedDate = lastDate.add(Duration(days: days));
-        while (speculatedDate.month != intendedMonth || lastDate.add(Duration(days: days)).day < lastDate.day) {
+        DateTime speculatedDate = lastCompletion.add(Duration(days: days));
+        while (speculatedDate.month != intendedMonth || lastCompletion.add(Duration(days: days)).day < lastCompletion.day) {
           days++;
-          speculatedDate = lastDate.add(Duration(days: days));
+          speculatedDate = lastCompletion.add(Duration(days: days));
         }
       } else if (waitUnit == TimePeriod.year) {
         // days += 365 * wait;
         // days += (wait / 4).round();
-        return DateTime(lastDate.year + wait, lastDate.month, lastDate.day);
+        expectedNext = DateTime(lastCompletion.year + wait, lastCompletion.month, lastCompletion.day);
       }
-      expectedNext = lastDate.add(Duration(hours: hours, minutes: minutes, days: days));
+      expectedNext ??= lastCompletion.add(Duration(hours: hours, minutes: minutes, days: days));
+    }
+
+    if (completedTimeFrame) {
+      DateTime fromDate = date;
+      if (sortedCompletionDates.isNotEmpty) fromDate = sortedCompletionDates.last;
+      DateTime nextProgrammedRepetitionWithoutWait = date;
+      expectedNext ??= date;
+
+      if (repetitionsUnit == TimePeriod.minute && expectedNext.minute == fromDate.minute) {
+        DateTime newDate = fromDate.add(const Duration(minutes: 1));
+        nextProgrammedRepetitionWithoutWait = DateTime(newDate.year, newDate.month, newDate.day, newDate.hour, newDate.minute);
+      } else if (repetitionsUnit == TimePeriod.hour && expectedNext.hour == fromDate.hour) {
+        DateTime newDate = fromDate.add(const Duration(hours: 1));
+        nextProgrammedRepetitionWithoutWait = DateTime(newDate.year, newDate.month, newDate.day, newDate.hour);
+      } else if (repetitionsUnit == TimePeriod.day && expectedNext.isSameDay(fromDate)) {
+        DateTime newDate = fromDate.add(const Duration(days: 1));
+        nextProgrammedRepetitionWithoutWait = DateTime(newDate.year, newDate.month, newDate.day);
+      } else if (repetitionsUnit == TimePeriod.week && expectedNext.isSameWeek(fromDate)) {
+        DateTime newDate = fromDate.add(Duration(days: 8 - fromDate.weekday));
+        nextProgrammedRepetitionWithoutWait = DateTime(newDate.year, newDate.month, newDate.day);
+      } else if (repetitionsUnit == TimePeriod.month && expectedNext.isSameMonth(fromDate)) {
+        DateTime newDate = fromDate;
+        // ignore: curly_braces_in_flow_control_structures
+        while (newDate.isSameMonth(fromDate)) newDate = newDate.add(const Duration(days: 1));
+        nextProgrammedRepetitionWithoutWait = DateTime(newDate.year, newDate.month);
+      } else if (repetitionsUnit == TimePeriod.year && expectedNext.isSameYear(fromDate)) {
+        nextProgrammedRepetitionWithoutWait = DateTime(fromDate.year + 1);
+      }
+
+      if (expectedNext.isBefore(nextProgrammedRepetitionWithoutWait)) {
+        expectedNext = nextProgrammedRepetitionWithoutWait;
+      }
     }
 
     if (startDate != null && (expectedNext?.isBefore(startDate!) ?? true)) {
       expectedNext = startDate!;
     }
 
-    return weeklySchedule?.getNextDateIncluded(date: expectedNext ?? date) ?? expectedNext;
+    DateTime? next = weeklySchedule?.getNextDateIncluded(date: expectedNext ?? date) ?? expectedNext;
+    Debug.log("NEXT: $next, current date: $date");
+    return next;
   }
 
   String get nameFormatted {
