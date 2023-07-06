@@ -370,7 +370,7 @@ void main() {
       DateTime twenty = DateTime(2020, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       ThingFS thing =
           ThingFS(id: id(), groupId: id(), wait: 10, waitUnit: TimePeriod.year, completionDates: [ten.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
-      testStatus(date: twenty, blocked: true, notStarted: false, partiallyDone: true, finished: false, thing: thing);
+      testStatus(date: twenty.subtract(const Duration(minutes: 11)), blocked: true, notStarted: false, partiallyDone: true, finished: false, thing: thing);
       testStatus(date: twenty.add(const Duration(minutes: 11)), blocked: false, notStarted: false, partiallyDone: true, finished: false, thing: thing);
     });
   });
