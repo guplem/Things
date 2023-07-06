@@ -347,11 +347,12 @@ class ThingFS with _$ThingFS {
   /// Waiting for something (can NOT be done right now)
   /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement to be met before they can begin.
   /// This stat may be used by fully completed Thing
-  bool blocked({UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies}) {
+  bool blocked({UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
     allThings ??= LoggedUserProvider.instance.things;
+    thingsThatAreRequiredByAnyOtherThing ??= getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
     // Debug.logDev("StartDate is after: ${startDate?.isAfter(date)}");
     // Debug.logDev("DeletionDate is before: ${deletionDate?.isBefore(date)}");
     // // Debug.log("WeeklySchedule is not included: ${!(weeklySchedule?.isDateIncluded(date))}");
@@ -368,7 +369,7 @@ class ThingFS with _$ThingFS {
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         finished(user: user, date: date) ||
         hasBeenRejectedRecently(user: user, date: date) ||
-        // ToDo: check of dependencies
+        hasRequirement(thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies, date: date) ||
         false); // Line just for code aesthetics
   }
 
