@@ -36,7 +36,7 @@ void main() {
 
     // Completion status tests
     Debug.log("Temporally finished test. Expects $temporallyFinished");
-    expect(thing.temporallyFinished(date: date, user: user), temporallyFinished);
+    expect(thing.temporallyFinished(date: date), temporallyFinished);
     Debug.log("Finished test. Expects $finished");
     expect(thing.finished(date: date, user: user), finished);
   }
@@ -131,7 +131,7 @@ void main() {
             WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
                 now.add(const Duration(days: 1)).weekday)
           ]));
-      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing);
     });
 
     test("yesterday", () {
