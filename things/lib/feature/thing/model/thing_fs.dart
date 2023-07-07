@@ -164,7 +164,7 @@ class ThingFS with _$ThingFS {
 
   bool hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date, UserFS? user}) {
     user ??= LoggedUserProvider.instance.user;
-    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.finished(date: date, user: user) || temporallyFinished(user: user, date: date));
+    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.finished(date: date, user: user) || temporallyFinished(date: date));
     Iterable<ThingRef> notFinishedThingsRequiredByAnyOtherThing = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
 
     Iterable<DependencyFS> depThingsUponThingDepends = allDependencies.where((dependency) {
@@ -227,6 +227,10 @@ class ThingFS with _$ThingFS {
     List<DateTime> completionsInTimeFrame = [];
     if (repetitionsUnit == TimePeriod.total) {
       completionsInTimeFrame = completionDates;
+    } else if (repetitionsUnit == TimePeriod.minute) {
+      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date) && completionDate.hour == date!.hour && completionDate.minute == date.minute).toList();
+    } else if (repetitionsUnit == TimePeriod.hour) {
+      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date) && completionDate.hour == date!.hour).toList();
     } else if (repetitionsUnit == TimePeriod.day) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date)).toList();
     } else if (repetitionsUnit == TimePeriod.week) {
@@ -377,13 +381,16 @@ class ThingFS with _$ThingFS {
 
   // --- Completion --- // How much of the Thing has been done?
 
-
   /// Done, but not final (has been started and partially completed but not finished forever)
   /// All the work that could be done until this point has been done (taking into account wait periods, repetitions, ...)
-  bool temporallyFinished({UserFS? user, DateTime? date}) {
+  bool temporallyFinished({DateTime? date}) {
     date ??= DateTime.now();
-    user ??= LoggedUserProvider.instance.user;
-    return completionDates.isNotEmpty && ((finishDate?.isBefore(date) ?? false) || !finished(user: user, date: date));
+
+    if (startDate != null && startDate!.isAfter(date)) return false;
+
+    DateTime? nextExecution = nextExecutionDate(date: date);
+
+    return nextExecution != null && nextExecution.isAfter(date);
   }
 
   /// Final and never to be done again (has been fully completed)
@@ -392,16 +399,15 @@ class ThingFS with _$ThingFS {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
 
-    if (deleted(date: date)) return true;
-    if (repetitionsUnit == TimePeriod.total) {
-      return completionDates.length >= repetitions;
-    } else {
-      return finishDate != null && finishDate!.isBefore(date);
-    }
+    return false || // Line for code aesthetics
+        (deleted(date: date)) ||
+        (endDate != null && endDate!.isBefore(date)) ||
+        (repetitionsUnit == TimePeriod.total && completionDates.length >= repetitions) ||
+        false; // Line for code aesthetics
   }
 
   /// The Thing has been deleted
-  bool deleted({DateTime? date}) => deletionDate != null && deletionDate!.isBefore(date??DateTime.now());
+  bool deleted({DateTime? date}) => deletionDate != null && deletionDate!.isBefore(date ?? DateTime.now());
 
   /// Nothing has been completed yet (has not been started)
   /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
