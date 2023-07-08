@@ -424,6 +424,8 @@ class ThingFS with _$ThingFS {
   bool finished({DateTime? date}) {
     date ??= DateTime.now();
 
+    if (startDate != null && startDate!.isAfter(date)) return false;
+
     return false || // Line for code aesthetics
         (deleted(date: date)) ||
         (endDate != null && endDate!.isBefore(date)) ||
