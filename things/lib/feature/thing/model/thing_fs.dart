@@ -1,5 +1,4 @@
 import "package:cloud_firestore/cloud_firestore.dart";
-import "package:flutter/cupertino.dart";
 import "package:fuzzywuzzy/model/extracted_result.dart";
 import "package:rxdart/rxdart.dart";
 import "package:things/constants.dart";
