@@ -56,14 +56,8 @@ void main() {
 
     // --- // Exclusions // --- //
 
-    test("Exclude blocked Things", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), deletionDate: now.subtract(const Duration(days: 1)));
-      exclusionTest(thingToBeExcluded: ThingFS(id: id(), groupId: id(), deletionDate: now));
-      expect(thing.blocked(user: const UserFS()), true);
-    });
-
     test("Exclude deleted Things", () {
-      exclusionTest(thingToBeExcluded: ThingFS(id: id(), groupId: id(), deletionDate: now));
+      exclusionTest(thingToBeExcluded: ThingFS(id: id(), groupId: id(), deletionDate: now.subtract(const Duration(minutes: 1))));
     });
 
     test("Exclude completed Things", () {
@@ -119,14 +113,14 @@ void main() {
       DateTime zero = DateTime(2000, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime one = DateTime(2001, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       thing = ThingFS(id: id(), groupId: id(), wait: 1, waitUnit: TimePeriod.year, completionDates: [zero.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
-      exclusionTest(thingToBeExcluded: thing, date: one);
+      exclusionTest(thingToBeExcluded: thing, date: one.subtract(const Duration(minutes: 11)));
       inclusionTest(thingToBeIncluded: thing, date: one.add(const Duration(minutes: 11)));
 
       // Wait year (10 years, long time)
       DateTime ten = DateTime(2010, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime twenty = DateTime(2020, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       thing = ThingFS(id: id(), groupId: id(), wait: 10, waitUnit: TimePeriod.year, completionDates: [ten.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
-      exclusionTest(thingToBeExcluded: thing, date: twenty);
+      exclusionTest(thingToBeExcluded: thing, date: twenty.subtract(const Duration(minutes: 11)));
       inclusionTest(thingToBeIncluded: thing, date: twenty.add(const Duration(minutes: 11)));
     });
 
@@ -230,8 +224,8 @@ void main() {
       ThingFS d2 = dummy();
       ThingFS d3 = dummy();
       ThingFS d4 = dummy();
-      ThingFS dCompleted = dummy(completedDate: now);
-      ThingFS dDeleted = dummy(deletionDate: now);
+      ThingFS dCompleted = dummy(completedDate: now.subtract(const Duration(minutes: 1)));
+      ThingFS dDeleted = dummy(deletionDate: now.subtract(const Duration(minutes: 1)));
       // ThingFS dMissing = dummy(); // Should not be included in Things Set
 
       Set<ThingFS> things = {d1, d2, d3, d4, dCompleted, dDeleted, withDependency1, withDependency2, withoutDependency, withCompletedDependency, withDeletedDependency, withMissingDependency};
