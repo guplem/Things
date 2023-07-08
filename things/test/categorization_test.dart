@@ -278,7 +278,6 @@ void main() {
     test("in range", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 10), durationMax: const Duration(minutes: 20));
       UserFS user = UserFS(sessionDuration: const Duration(minutes: 15), sessionStart: now);
-      // TODO: Decide if it should be blocked or not
       testStatus(user: user, blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
