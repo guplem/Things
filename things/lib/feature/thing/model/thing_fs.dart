@@ -138,16 +138,6 @@ class ThingFS with _$ThingFS {
     return allThings.where((element) => referenceToThingsThatAreRequiredByOtherThing.contains(element.asRef())).toSet();
   }
 
-  // TODO: old, remove
-  /// Means that the Thing will (theoretically) never be needed again
-  bool isFinished({DateTime? date}) {
-    date ??= DateTime.now();
-    if (repetitionsUnit != TimePeriod.total) {
-      return endDate?.isBefore(date) ?? false;
-    }
-    return repetitions <= completionDates.length;
-  }
-
   bool hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate({DateTime? date}) {
     date ??= DateTime.now();
 

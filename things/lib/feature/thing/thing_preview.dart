@@ -23,7 +23,6 @@ class ThingPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Debug.logWarning(thing.deletionDate != null, "Showing a ThingPreview of a thing that has been deleted: '${thing.id}', ThingTrashPreview should be used instead.");
-    bool isFinished = thing.isFinished(date: DateTime.now());
     bool notFinished = !thing.temporallyOrFullyFinished();
 
     return Hero(
@@ -47,14 +46,14 @@ class ThingPreview extends StatelessWidget {
                       if (thing.deadline != null) thingPropertyChip(context, icon: Icons.calendar_month_rounded, text: DateFormat.yMMMMd().add_Hm().format(thing.deadline!)),
                       if (!notFinished)
                         thingPropertyChip(context,
-                            icon: !isFinished ? Icons.hourglass_top_rounded : Icons.check_circle_rounded, text: !isFinished ? localizedText(context).waiting : localizedText(context).completed),
+                            icon: notFinished ? Icons.hourglass_top_rounded : Icons.check_circle_rounded, text: notFinished ? localizedText(context).waiting : localizedText(context).completed),
                       if (thing.deadline == null && notFinished) const SizedBox.shrink(),
                       Wrap(
                         spacing: ThemeCustom.spaceHorizontal,
                         runSpacing: ThemeCustom.spaceVertical,
                         children: [
-                          if (notFinished || !isFinished) thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, thing.durationMin, thing.durationMax)),
-                          if (notFinished && !isFinished)
+                          if (notFinished || notFinished) thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, thing.durationMin, thing.durationMax)),
+                          if (notFinished && notFinished)
                             thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getPriorityText(context, thing.priority)),
                         ],
                       )
