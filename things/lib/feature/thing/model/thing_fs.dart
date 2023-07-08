@@ -94,33 +94,6 @@ class ThingFS with _$ThingFS {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
-  // TODO OLD: remove
-  bool canBeDone({
-    DateTime? date,
-    bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
-    UserFS? user,
-    Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing,
-    Set<DependencyFS>? allDependencies,
-    Set<ThingFS>? allThings,
-  }) {
-    date ??= DateTime.now();
-    user ??= LoggedUserProvider.instance.user;
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
-    allThings ??= LoggedUserProvider.instance.things;
-    thingsThatAreRequiredByAnyOtherThing ??= getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
-
-    return (true && //  This comparison is here just for code aesthetics
-
-        (!temporallyOrFullyFinished(date: date)) &&
-        (!includeOnlyThoseThatCanBeDoneAtGivenDate || (weeklySchedule?.isDateIncluded(date) ?? true)) &&
-        (!includeOnlyThoseThatCanBeDoneAtGivenDate || isThereEnoughTime(remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user, date: date))) &&
-        (!includeOnlyThoseThatCanBeDoneAtGivenDate || !hasBeenRejectedRecently(user: user, date: date)) &&
-        (!includeOnlyThoseThatCanBeDoneAtGivenDate || !hasUnfinishedRequirement(date: date, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies)) &&
-
-        // Next line is there just for code aesthetics
-        true);
-  }
-
   bool isThereEnoughTime({required Duration? remainingSessionDuration}) {
     if (remainingSessionDuration == null || remainingSessionDuration.inSeconds < 1) return true;
     bool? enough = durationMin.inSeconds < remainingSessionDuration.inSeconds;
