@@ -184,7 +184,7 @@ class _ThingScreenState extends State<ThingScreen> {
                     )
                   : Column(
                       children: [
-                        if (kDebugMode) Text("CAN BE DONE RIGHT NOW (not blocked): ${savedThing?.blocked()}"),
+                        if (kDebugMode) Text("CAN BE DONE RIGHT NOW (not blocked): ${savedThing?.readyToDo()}"),
                         const Gap.vertical(),
                         Hero(
                             tag: "thing-${widget.thingId}",
