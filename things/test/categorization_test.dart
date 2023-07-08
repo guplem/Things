@@ -473,15 +473,15 @@ void main() {
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
       required = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 5))], repetitionsUnit: TimePeriod.day, repetitions: 1);
       dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 20)));
       testStatus(blocked: true, temporallyFinished: true, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 20)));
 
       // Requirement has to wait until next execution
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
       required = ThingFS(id: id(), groupId: id(), wait: 3, waitUnit: TimePeriod.hour, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 3);
       dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
+      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
       testStatus(blocked: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
-      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
     });
 
     test("Exclude Things with requirements that are not started", () {
@@ -503,6 +503,7 @@ void main() {
 
       testStatus(blocked: false, temporallyFinished: false, finished: false, thing: withCompletedDependency, otherThings: things, allDependencies: dependencies);
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: withDependencyNotStarted, otherThings: things, allDependencies: dependencies);
+      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: notStartedButCompletedBefore, otherThings: things, allDependencies: dependencies);
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: withDependencyNotStartedButCompletedBefore, otherThings: things, allDependencies: dependencies);
     });
 
