@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:things/constants.dart";
+import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/prioritization_algorithm.dart";
@@ -13,17 +14,16 @@ void main() {
   const Uuid uuid = Uuid();
   final DateTime now = DateTime(2000, 10, 10, 10); // Use this to avoid differences in test runs
   String id() => uuid.v1();
-  // LoggedUserProvider(); // Initialize logged user provider to be able to call its instance during tests
+  LoggedUserProvider(); // Initialize logged user provider to be able to call its instance during tests
 
   group("Exclusion and inclusion", () {
-
     void exclusionTest(
         {required ThingFS thingToBeExcluded,
-          Set<ThingFS> otherThings = const {},
-          Set<DependencyFS> dependencies = const {},
-          UserFS user = const UserFS(),
-          DateTime? date,
-          bool includeOnlyThoseThatCanBeDoneAtGivenDate = true}) {
+        Set<ThingFS> otherThings = const {},
+        Set<DependencyFS> dependencies = const {},
+        UserFS user = const UserFS(),
+        DateTime? date,
+        bool includeOnlyThoseThatCanBeDoneAtGivenDate = true}) {
       date ??= now;
       Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(
           thingsToFilter: {thingToBeExcluded},
@@ -35,14 +35,13 @@ void main() {
       expect(includedThings.contains(thingToBeExcluded), false);
     }
 
-
     void inclusionTest(
         {required ThingFS thingToBeIncluded,
-          Set<ThingFS> otherThings = const {},
-          Set<DependencyFS> dependencies = const {},
-          UserFS user = const UserFS(),
-          DateTime? date,
-          bool includeOnlyThoseThatCanBeDoneAtGivenDate = true}) {
+        Set<ThingFS> otherThings = const {},
+        Set<DependencyFS> dependencies = const {},
+        UserFS user = const UserFS(),
+        DateTime? date,
+        bool includeOnlyThoseThatCanBeDoneAtGivenDate = true}) {
       date ??= now;
       Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(
           thingsToFilter: {thingToBeIncluded},
@@ -56,12 +55,27 @@ void main() {
 
     test("Exclude blocked Things", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), deletionDate: now.subtract(const Duration(days: 1)));
-      exclusionTest(thingToBeExcluded: ThingFS(id: id(), groupId: id(), deletionDate: now));
-      expect(thing.blocked(user: const UserFS()), true);
+      expect(thing.blocked(user: const UserFS(), date: now, allThings: {thing}), true);
+      exclusionTest(thingToBeExcluded: thing, user: const UserFS(), date: now);
     });
 
-    // TODO: Create test "Include X, Y, Z Things" (X, Y and Z being an status)
+    test("Exclude finished Things", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), completionDates: [now]);
+      expect(thing.finished(date: now), true);
+      exclusionTest(thingToBeExcluded: thing, user: const UserFS(), date: now);
+    });
 
+    test("Exclude temporally finished Things", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 1, repetitionsUnit: TimePeriod.day, completionDates: [now]);
+      expect(thing.temporallyFinished(date: now), true);
+      exclusionTest(thingToBeExcluded: thing, user: const UserFS(), date: now);
+    });
+
+    test("Include ready to do (not blocked) Things", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id());
+      expect(thing.readyToDo(user: const UserFS(), date: now, allThings: {thing}), true);
+      inclusionTest(thingToBeIncluded: thing, user: const UserFS(), date: now);
+    });
   });
 
   group("Sorting", () {

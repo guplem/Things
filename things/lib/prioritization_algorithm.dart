@@ -155,17 +155,18 @@ class PrioritizationAlgorithm {
 
     Set<ThingFS> thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
-    Set<ThingFS> filteredThings = thingsToFilter.where((ThingFS thing) {
-      return thing.canBeDone(
-          allThings: allThings,
-          date: date,
-          includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate,
-          user: user!,
-          thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing,
-          allDependencies: allDependencies);
+    Set<ThingFS> notBlockedThings = thingsToFilter.where((ThingFS thing) {
+      return false == thing.blocked(date: date, user: user, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
+      // return thing.canBeDone(
+      //     allThings: allThings,
+      //     date: date,
+      //     includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate,
+      //     user: user!,
+      //     thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing,
+      //     allDependencies: allDependencies);
     }).toSet();
 
-    return filteredThings;
+    return notBlockedThings;
   }
 
   static DateTime? _momentAtWhichTheNextThingBecomesAvailable({required Set<ThingFS> things, required DateTime after}) {
