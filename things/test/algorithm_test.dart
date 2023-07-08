@@ -257,5 +257,22 @@ void main() {
       expect(result[0], possible);
       expect(result[1], restricted);
     });
+
+    test("Take into account the dependencies", () {
+      ThingFS firstThing = ThingFS(id: id(), groupId: id(), priority: 0.5);
+      ThingFS secondThing = ThingFS(id: id(), groupId: id(), priority: 1);
+      ThingFS thirdThing = ThingFS(id: id(), groupId: id(), priority: 0);
+
+      Set<ThingFS> things = {firstThing, secondThing, thirdThing};
+
+      DependencyFS dependency = DependencyFS(id: id(), dependent: secondThing.asRef(), required: firstThing.asRef());
+
+      List<ThingFS> result =
+          PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {dependency}, date: now, user: UserFS(sessionStart: now, sessionDuration: const Duration(days: 10)));
+
+      expect(result[0], firstThing);
+      expect(result[1], secondThing);
+      expect(result[2], thirdThing);
+    });
   });
 }

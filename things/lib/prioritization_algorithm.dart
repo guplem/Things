@@ -87,12 +87,14 @@ class PrioritizationAlgorithm {
     Duration remainingTime = UserFS.getRemainingSessionTime(user: user, date: date);
 
     List<ThingFS> scheduledThings = [];
+    Set<ThingFS> completedThings = {};
     DateTime thingStart = date;
     int iterations = 0;
     const int maxIterations = 2500;
+
     while (remainingTime.inMinutes > 0 && thingsToSchedule.isNotEmpty && iterations <= maxIterations) {
       iterations++;
-      ThingFS? bestThing = getBest(allThings: thingsToSchedule, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
+      ThingFS? bestThing = getBest(allThings: {...thingsToSchedule, ...completedThings}, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
       if (bestThing == null) {
         DateTime? newNewlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
         DateTime? newlyAvailableThingAt;
@@ -106,9 +108,10 @@ class PrioritizationAlgorithm {
         }
       } else {
         if (bestThing.isThereEnoughTime(remainingSessionDuration: remainingTime)) {
+          scheduledThings.add(bestThing);
+          completedThings.add(bestThing.copyWith(completionDates: [...bestThing.completionDates, thingStart.add(bestThing.expectedDuration)]));
           remainingTime -= bestThing.expectedDuration;
           thingStart = thingStart.add(bestThing.expectedDuration);
-          scheduledThings.add(bestThing);
         }
         thingsToSchedule.remove(bestThing);
       }
