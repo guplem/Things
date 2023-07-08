@@ -1,7 +1,5 @@
-import "dart:async";
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";

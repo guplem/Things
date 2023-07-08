@@ -1,7 +1,6 @@
 import "dart:async";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/group/model/group_fs.dart";

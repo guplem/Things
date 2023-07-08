@@ -2,7 +2,6 @@ import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:things/constants.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
