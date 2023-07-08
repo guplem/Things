@@ -233,6 +233,39 @@ class ThingFS with _$ThingFS {
     return completionsInTimeFrame.length >= repetitions;
   }
 
+  DateTime nextExecutionDateAfterWaitPeriod({DateTime? date}) {
+    DateTime lastCompletion = date ?? lastCompletionDate ?? DateTime.now();
+    DateTime? expectedNext;
+
+    int hours = wait * (waitUnit == TimePeriod.hour ? 1 : 0);
+    int minutes = wait * (waitUnit == TimePeriod.minute ? 1 : 0);
+    int days = 0;
+    if (waitUnit == TimePeriod.day) {
+      days += wait;
+    } else if (waitUnit == TimePeriod.week) {
+      days += 7 * wait;
+    } else if (waitUnit == TimePeriod.month) {
+      int intendedMonth = 0;
+      int offYears = 0;
+      while (lastCompletion.month + wait - (offYears * 12) > 12) {
+        offYears++;
+      }
+      intendedMonth = lastCompletion.month + wait - (offYears * 12);
+      days += 27 * wait;
+      DateTime speculatedDate = lastCompletion.add(Duration(days: days));
+      while (speculatedDate.month != intendedMonth || lastCompletion.add(Duration(days: days)).day < lastCompletion.day) {
+        days++;
+        speculatedDate = lastCompletion.add(Duration(days: days));
+      }
+    } else if (waitUnit == TimePeriod.year) {
+      // days += 365 * wait;
+      // days += (wait / 4).round();
+      expectedNext = DateTime(lastCompletion.year + wait, lastCompletion.month, lastCompletion.day);
+    }
+    expectedNext ??= lastCompletion.add(Duration(hours: hours, minutes: minutes, days: days));
+    return expectedNext;
+  }
+
   DateTime? nextExecutionDate({DateTime? date}) {
     date ??= DateTime.now();
 
@@ -247,45 +280,14 @@ class ThingFS with _$ThingFS {
 
     bool completedTimeFrame = hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate(date: date);
 
-    DateTime? expectedNext;
-
-    DateTime? lastCompletion = lastCompletionDate;
-
-    if (lastCompletion != null) {
-      int hours = wait * (waitUnit == TimePeriod.hour ? 1 : 0);
-      int minutes = wait * (waitUnit == TimePeriod.minute ? 1 : 0);
-      int days = 0;
-      if (waitUnit == TimePeriod.day) {
-        days += wait;
-      } else if (waitUnit == TimePeriod.week) {
-        days += 7 * wait;
-      } else if (waitUnit == TimePeriod.month) {
-        int intendedMonth = 0;
-        int offYears = 0;
-        while (lastCompletion.month + wait - (offYears * 12) > 12) {
-          offYears++;
-        }
-        intendedMonth = lastCompletion.month + wait - (offYears * 12);
-        days += 27 * wait;
-        DateTime speculatedDate = lastCompletion.add(Duration(days: days));
-        while (speculatedDate.month != intendedMonth || lastCompletion.add(Duration(days: days)).day < lastCompletion.day) {
-          days++;
-          speculatedDate = lastCompletion.add(Duration(days: days));
-        }
-      } else if (waitUnit == TimePeriod.year) {
-        // days += 365 * wait;
-        // days += (wait / 4).round();
-        expectedNext = DateTime(lastCompletion.year + wait, lastCompletion.month, lastCompletion.day);
-      }
-      expectedNext ??= lastCompletion.add(Duration(hours: hours, minutes: minutes, days: days));
-    }
+    DateTime? last = lastCompletionDate;
+    DateTime expectedNext = last != null ? nextExecutionDateAfterWaitPeriod(date: last) : date;
 
     if (completedTimeFrame) {
       DateTime fromDate = date;
-      DateTime? last = lastCompletionDate;
+
       if (last != null) fromDate = last;
       DateTime nextProgrammedRepetitionWithoutWait = date;
-      expectedNext ??= date;
 
       if (repetitionsUnit == TimePeriod.minute && expectedNext.minute == fromDate.minute) {
         DateTime newDate = fromDate.add(const Duration(minutes: 1));
@@ -313,12 +315,11 @@ class ThingFS with _$ThingFS {
       }
     }
 
-    if (startDate != null && (expectedNext?.isBefore(startDate!) ?? true)) {
+    if (startDate != null && (expectedNext.isBefore(startDate!))) {
       expectedNext = startDate!;
     }
 
-    DateTime? next = weeklySchedule?.getNextDateIncluded(date: expectedNext ?? date) ?? expectedNext;
-    return next;
+    return weeklySchedule?.getNextDateIncluded(date: expectedNext) ?? expectedNext;
   }
 
   String get nameFormatted {
@@ -403,9 +404,15 @@ class ThingFS with _$ThingFS {
     DateTime? nextExecution = nextExecutionDate(date: date);
 
     if (nextExecution != null && nextExecution.isAfter(date)) {
+      // Next execution planned after current date
       DateTime? last = lastCompletionDate;
-      if (last != null && last.isBefore(nextExecution)) {
-        return hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate(date: lastCompletionDate);
+      if (last != null){
+        // The Thing has been completed at least once
+        if (last.isBefore(nextExecution)) {
+          // The thing has been completed before the next planned execution date
+          // Return true if the waiting period indicates that the next execution should wait after the current date or the Thing has been completed all the expected times on the time frame of the date
+          return nextExecutionDateAfterWaitPeriod(date: date).isAfter(date) || hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate(date: lastCompletionDate);
+        }
       }
     }
 
