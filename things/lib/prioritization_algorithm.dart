@@ -94,7 +94,8 @@ class PrioritizationAlgorithm {
 
     while (remainingTime.inMinutes > 0 && thingsToSchedule.isNotEmpty && iterations <= maxIterations) {
       iterations++;
-      ThingFS? bestThing = getBest(allThings: {...thingsToSchedule, ...completedThings}, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
+      ThingFS? bestThing = getBest(
+          allThings: {...thingsToSchedule, ...completedThings}, allDependencies: allDependencies, user: user.copyWith(sessionStart: thingStart, sessionDuration: remainingTime), date: thingStart);
       if (bestThing == null) {
         DateTime? newNewlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
         DateTime? newlyAvailableThingAt;
@@ -146,7 +147,7 @@ class PrioritizationAlgorithm {
     }
   }
 
-  /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will take into account the dependencies, session duration, recent rejections, ... If false, all Things that "require work" will be returned
+  /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will remove all blocked things. If false, all Things that "require work" will be returned, no matter the dependencies, startDate, ...
   static Set<ThingFS> getThingsToDo(
       {Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsToFilter, UserFS? user, DateTime? date, bool includeOnlyThoseThatCanBeDoneAtGivenDate = false}) {
     allThings ??= LoggedUserProvider.instance.things;
@@ -158,14 +159,11 @@ class PrioritizationAlgorithm {
     Set<ThingFS> thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
     Set<ThingFS> notBlockedThings = thingsToFilter.where((ThingFS thing) {
-      return false == thing.blocked(date: date, user: user, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
-      // return thing.canBeDone(
-      //     allThings: allThings,
-      //     date: date,
-      //     includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate,
-      //     user: user!,
-      //     thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing,
-      //     allDependencies: allDependencies);
+      if (includeOnlyThoseThatCanBeDoneAtGivenDate &&
+          thing.blocked(date: date, user: user, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)) {
+        return false;
+      }
+      return !thing.temporallyOrFullyFinished(date: date);
     }).toSet();
 
     return notBlockedThings;
