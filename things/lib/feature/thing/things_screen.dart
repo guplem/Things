@@ -60,7 +60,7 @@ class _ThingsScreenState extends State<ThingsScreen> {
     List<ThingFS> filtered = LoggedUserProvider.instance.things.where((thing) {
       // Remove deleted and completed Things
       if (thing.deletionDate != null) return false;
-      if (widget.includeIfCompletedForNow == false && thing.isCompletedForNow()) return false;
+      if (widget.includeIfCompletedForNow == false && thing.temporallyOrFullyFinished()) return false;
       // Remove those without a value in the filtered property
       //if (widget.durationMin != null && thing.durationMin == null) return false;
       //if (widget.durationMax != null && thing.durationMax == null) return false;
