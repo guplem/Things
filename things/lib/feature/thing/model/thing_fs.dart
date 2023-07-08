@@ -95,40 +95,6 @@ class ThingFS with _$ThingFS {
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
   // TODO OLD: remove
-  /// Returns true if Thing is NOT completed, false if all the "work" related to this Thing (until the given date) has been done
-  bool _canBeWorkedOnNow({DateTime? date, required bool considerAsCompletedThingsThatCanNotBeStartedYet}) {
-    date ??= DateTime.now();
-
-    if (deletionDate != null) return false;
-    if (considerAsCompletedThingsThatCanNotBeStartedYet && startDate != null && startDate!.isAfter(date)) return false;
-    if (endDate != null && endDate!.isBefore(date)) return false;
-
-    if (completionDates.isEmpty) return true;
-
-    List<DateTime> completionsInTimeFrame = [];
-    if (repetitionsUnit == TimePeriod.total) {
-      completionsInTimeFrame = completionDates;
-    } else if (repetitionsUnit == TimePeriod.day) {
-      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date)).toList();
-    } else if (repetitionsUnit == TimePeriod.week) {
-      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameWeek(date)).toList();
-    } else if (repetitionsUnit == TimePeriod.month) {
-      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameMonth(date)).toList();
-    } else if (repetitionsUnit == TimePeriod.year) {
-      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameYear(date)).toList();
-    }
-
-    if (completionsInTimeFrame.length >= repetitions) return false;
-    DateTime? nextDate = nextExecutionDate(date: date);
-    return nextDate == null ? false : nextDate.isBefore(date);
-  }
-
-  // TODO OLD: remove
-  bool isCompletedForNow({DateTime? date, bool considerAsCompletedThingsThatCanNotBeStartedYet = true}) {
-    return !_canBeWorkedOnNow(date: date, considerAsCompletedThingsThatCanNotBeStartedYet: considerAsCompletedThingsThatCanNotBeStartedYet);
-  }
-
-  // TODO OLD: remove
   bool canBeDone({
     DateTime? date,
     bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
@@ -145,7 +111,7 @@ class ThingFS with _$ThingFS {
 
     return (true && //  This comparison is here just for code aesthetics
 
-        (!isCompletedForNow(date: date)) &&
+        (!temporallyOrFullyFinished(date: date)) &&
         (!includeOnlyThoseThatCanBeDoneAtGivenDate || (weeklySchedule?.isDateIncluded(date) ?? true)) &&
         (!includeOnlyThoseThatCanBeDoneAtGivenDate || isThereEnoughTime(remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user, date: date))) &&
         (!includeOnlyThoseThatCanBeDoneAtGivenDate || !hasBeenRejectedRecently(user: user, date: date)) &&
@@ -392,6 +358,8 @@ class ThingFS with _$ThingFS {
   }
 
   // --- Completion --- // How much of the Thing has been done?
+
+  bool temporallyOrFullyFinished({DateTime? date}) => temporallyFinished(date: date) || finished(date: date);
 
   /// Done, but not final (has been started and temporally completed but not finished forever)
   /// All the work that could be done until this point has been done (taking into account wait periods, repetitions, ...)

@@ -41,7 +41,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   Set<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   double? priority;
   Duration? durationMin, durationMax;
-  bool? isCompleted, isDeleted;
+  bool? isFinished, isDeleted;
   DateTime? startDate, endDate;
   WeeklySchedule? weeklySchedule;
   FrequencyData? frequency;
@@ -67,7 +67,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
           weeklySchedule = savedThing?.weeklySchedule?.copy();
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
-          isCompleted = savedThing?.isCompletedForNow();
+          isFinished = savedThing?.temporallyOrFullyFinished();
           isDeleted = savedThing?.deletionDate != null;
           frequency = FrequencyData.fromThing(savedThing!);
           Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
@@ -270,16 +270,16 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             editor: StatusEditor(
                               initialValue: savedThing?.deletionDate != null
                                   ? Status.delete
-                                  : savedThing?.isCompletedForNow() ?? false
+                                  : savedThing?.temporallyOrFullyFinished() ?? false
                                       ? Status.complete
                                       : null,
-                              disableCompleteOption: savedThing?.isCompletedForNow() ?? true,
-                              allowDeselectComplete: !(savedThing?.isCompletedForNow() ?? true),
+                              disableCompleteOption: savedThing?.temporallyOrFullyFinished() ?? true,
+                              allowDeselectComplete: !(savedThing?.temporallyOrFullyFinished() ?? true),
                               disableDeleteOption: savedThing == null ? true : savedThing!.deletionDate != null,
                               allowDeselectDelete: savedThing == null ? false : savedThing?.deletionDate == null,
                               onUpdate: (newValue) => setState(() {
                                 isDeleted = newValue == Status.delete;
-                                isCompleted = newValue == Status.complete;
+                                isFinished = newValue == Status.complete;
                               }),
                             ),
                             image: Image.asset("assets/images/done2.png"),
@@ -356,7 +356,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       }
 
       // Completed
-      if ((isCompleted ?? false) && !savedThing!.isCompletedForNow()) ThingFS.completed(thing: savedThing!);
+      if ((isFinished ?? false) && !savedThing!.temporallyOrFullyFinished()) ThingFS.completed(thing: savedThing!);
 
       // Schedule
       ScheduleData newSchedule = ScheduleData(start: startDate, weeklySchedule: weeklySchedule ?? WeeklySchedule());
@@ -407,8 +407,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
     );
 
     // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.
-    if ((isDeleted ?? false) && !newThing.isCompletedForNow()) newThing = newThing.copyWith(deletionDate: DateTime.now());
-    if ((isCompleted ?? false) && !newThing.isCompletedForNow()) newThing = newThing.copyWith(completionDates: [...newThing.completionDates, DateTime.now()]);
+    if ((isDeleted ?? false) && !newThing.temporallyOrFullyFinished()) newThing = newThing.copyWith(deletionDate: DateTime.now());
+    if ((isFinished ?? false) && !newThing.temporallyOrFullyFinished()) newThing = newThing.copyWith(completionDates: [...newThing.completionDates, DateTime.now()]);
 
     return newThing;
   }
@@ -437,7 +437,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     return savedThing != newThing || dependenciesHaveBeenModified;
   }
 
-  bool get _willBeDeleted => (isDeleted ?? false) && !savedThing!.isCompletedForNow();
+  bool get _willBeDeleted => (isDeleted ?? false) && !savedThing!.temporallyOrFullyFinished();
 
   void _deleteWarning() {
     showDialog(
