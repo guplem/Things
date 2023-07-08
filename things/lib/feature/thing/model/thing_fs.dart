@@ -150,7 +150,7 @@ class ThingFS with _$ThingFS {
         (!includeOnlyThoseThatCanBeDoneAtGivenDate || (weeklySchedule?.isDateIncluded(date) ?? true)) &&
         (!includeOnlyThoseThatCanBeDoneAtGivenDate || isThereEnoughTime(remainingSessionDuration: user.sessionDuration == null ? null : UserFS.getRemainingSessionTime(user: user, date: date))) &&
         (!includeOnlyThoseThatCanBeDoneAtGivenDate || !hasBeenRejectedRecently(user: user, date: date)) &&
-        (!includeOnlyThoseThatCanBeDoneAtGivenDate || !hasRequirement(date: date, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies)) &&
+        (!includeOnlyThoseThatCanBeDoneAtGivenDate || !hasUnfinishedRequirement(date: date, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies)) &&
 
         // Next line is there just for code aesthetics
         true);
@@ -162,9 +162,9 @@ class ThingFS with _$ThingFS {
     return enough;
   }
 
-  bool hasRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date, UserFS? user}) {
+  bool hasUnfinishedRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date, UserFS? user}) {
     user ??= LoggedUserProvider.instance.user;
-    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.finished(date: date, user: user) || temporallyFinished(date: date));
+    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.finished(date: date) || t.temporallyFinished(date: date));
     Iterable<ThingRef> notFinishedThingsRequiredByAnyOtherThing = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
 
     Iterable<DependencyFS> depThingsUponThingDepends = allDependencies.where((dependency) {
@@ -379,9 +379,9 @@ class ThingFS with _$ThingFS {
         (weeklySchedule != null && !weeklySchedule!.isDateIncluded(date)) ||
         !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user, date: date)) ||
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
-        finished(user: user, date: date) ||
+        finished(date: date) ||
         hasBeenRejectedRecently(user: user, date: date) ||
-        hasRequirement(thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies, date: date, user: user) ||
+        hasUnfinishedRequirement(thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies, date: date, user: user) ||
         false); // Line just for code aesthetics
   }
 
@@ -421,9 +421,8 @@ class ThingFS with _$ThingFS {
 
   /// Final and never to be done again (has been fully completed)
   /// This state is for Things that have been fully completed and never should be required again. Those in this state should be ready to be archived/deleted or already deleted.
-  bool finished({UserFS? user, DateTime? date}) {
+  bool finished({DateTime? date}) {
     date ??= DateTime.now();
-    user ??= LoggedUserProvider.instance.user;
 
     return false || // Line for code aesthetics
         (deleted(date: date)) ||

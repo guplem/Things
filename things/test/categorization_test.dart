@@ -38,7 +38,7 @@ void main() {
     Debug.log("Temporally finished test. Expects $temporallyFinished");
     expect(thing.temporallyFinished(date: date), temporallyFinished);
     Debug.log("Finished test. Expects $finished");
-    expect(thing.finished(date: date, user: user), finished);
+    expect(thing.finished(date: date), finished);
   }
 
   group("startDate", () {
@@ -471,10 +471,10 @@ void main() {
 
       // All work needed for the requirement has been done
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
-      required = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 1);
+      required = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 5))], repetitionsUnit: TimePeriod.day, repetitions: 1);
       dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
-      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 20)));
+      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
 
       // Requirement has to wait until next execution
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
