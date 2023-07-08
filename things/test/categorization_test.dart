@@ -521,7 +521,7 @@ void main() {
       ThingFS d3 = dummy();
       ThingFS d4 = dummy();
       ThingFS dCompleted = dummy(completedDate: now);
-      ThingFS dDeleted = dummy(deletionDate: now);
+      ThingFS dDeleted = dummy(deletionDate: now.subtract(const Duration(days: 1)));
 
       Set<ThingFS> things = {d1, d2, d3, d4, dCompleted, dDeleted, withDependency1, withDependency2, withoutDependency, withCompletedDependency, withDeletedDependency, withMissingDependency};
       Set<DependencyFS> dependencies = {
