@@ -210,20 +210,9 @@ class ThingFS with _$ThingFS {
     return repetitions <= completionDates.length;
   }
 
-  DateTime? nextExecutionDate({DateTime? date}) {
+  bool hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate({DateTime? date}) {
     date ??= DateTime.now();
 
-    // Check if it is fully completed
-    bool fullyCompleted = false;
-    if (repetitionsUnit != TimePeriod.total) {
-      fullyCompleted = endDate?.isBefore(date) ?? false;
-    } else {
-      fullyCompleted = repetitions <= completionDates.length;
-    }
-    if (fullyCompleted) return null;
-
-    // Check if it has been completed all the times it should have been completed in the given time frame
-    bool completedTimeFrame = false;
     List<DateTime> completionsInTimeFrame = [];
     if (repetitionsUnit == TimePeriod.total) {
       completionsInTimeFrame = completionDates;
@@ -240,16 +229,29 @@ class ThingFS with _$ThingFS {
     } else if (repetitionsUnit == TimePeriod.year) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameYear(date)).toList();
     }
-    if (completionsInTimeFrame.length >= repetitions) completedTimeFrame = true;
+
+    return completionsInTimeFrame.length >= repetitions;
+  }
+
+  DateTime? nextExecutionDate({DateTime? date}) {
+    date ??= DateTime.now();
+
+    // Check if it is fully completed
+    bool fullyCompleted = false;
+    if (repetitionsUnit != TimePeriod.total) {
+      fullyCompleted = endDate?.isBefore(date) ?? false;
+    } else {
+      fullyCompleted = repetitions <= completionDates.length;
+    }
+    if (fullyCompleted) return null;
+
+    bool completedTimeFrame = hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate(date: date);
 
     DateTime? expectedNext;
 
-    List<DateTime> sortedCompletionDates = List.from(completionDates);
-    sortedCompletionDates.sort((a, b) => a.compareTo(b));
+    DateTime? lastCompletion = lastCompletionDate;
 
-    if (completionDates.isNotEmpty) {
-      DateTime lastCompletion = sortedCompletionDates.last;
-
+    if (lastCompletion != null) {
       int hours = wait * (waitUnit == TimePeriod.hour ? 1 : 0);
       int minutes = wait * (waitUnit == TimePeriod.minute ? 1 : 0);
       int days = 0;
@@ -280,7 +282,8 @@ class ThingFS with _$ThingFS {
 
     if (completedTimeFrame) {
       DateTime fromDate = date;
-      if (sortedCompletionDates.isNotEmpty) fromDate = sortedCompletionDates.last;
+      DateTime? last = lastCompletionDate;
+      if (last != null) fromDate = last;
       DateTime nextProgrammedRepetitionWithoutWait = date;
       expectedNext ??= date;
 
@@ -328,6 +331,15 @@ class ThingFS with _$ThingFS {
     }
 
     return retName ?? (id == null ? "CreationID: $creationId" : "ID: $id");
+  }
+
+  DateTime? get lastCompletionDate {
+    if (completionDates.isNotEmpty) {
+      List<DateTime> sortedCompletionDates = List.from(completionDates);
+      sortedCompletionDates.sort((a, b) => a.compareTo(b));
+      return sortedCompletionDates.last;
+    }
+    return null;
   }
 
   DateTime? get deadline => repetitionsUnit == TimePeriod.total ? finishDate : null;
@@ -381,16 +393,23 @@ class ThingFS with _$ThingFS {
 
   // --- Completion --- // How much of the Thing has been done?
 
-  /// Done, but not final (has been started and partially completed but not finished forever)
+  /// Done, but not final (has been started and temporally completed but not finished forever)
   /// All the work that could be done until this point has been done (taking into account wait periods, repetitions, ...)
   bool temporallyFinished({DateTime? date}) {
     date ??= DateTime.now();
-
+    if (completionDates.isEmpty) return false;
     if (startDate != null && startDate!.isAfter(date)) return false;
 
     DateTime? nextExecution = nextExecutionDate(date: date);
 
-    return nextExecution != null && nextExecution.isAfter(date);
+    if (nextExecution != null && nextExecution.isAfter(date)) {
+      DateTime? last = lastCompletionDate;
+      if (last != null && last.isBefore(nextExecution)) {
+        return hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate(date: lastCompletionDate);
+      }
+    }
+
+    return false;
   }
 
   /// Final and never to be done again (has been fully completed)
