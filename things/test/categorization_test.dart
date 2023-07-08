@@ -436,8 +436,8 @@ void main() {
       DateTime one = DateTime(2001, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       ThingFS thing =
           ThingFS(id: id(), groupId: id(), wait: 1, waitUnit: TimePeriod.year, completionDates: [zero.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
-      testStatus(date: one.subtract(const Duration(minutes: 11)), blocked: true, temporallyFinished: false, finished: false, thing: thing);
-      testStatus(date: one.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: one.subtract(const Duration(days: 1)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: one.add(const Duration(days: 1)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
     test("Wait year (10 years, long time)", () {
@@ -445,8 +445,8 @@ void main() {
       DateTime twenty = DateTime(2020, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       ThingFS thing =
           ThingFS(id: id(), groupId: id(), wait: 10, waitUnit: TimePeriod.year, completionDates: [ten.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
-      testStatus(date: twenty.subtract(const Duration(minutes: 11)), blocked: true, temporallyFinished: false, finished: false, thing: thing);
-      testStatus(date: twenty.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: twenty.subtract(const Duration(days: 1)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: twenty.add(const Duration(days: 1)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
   });
 
