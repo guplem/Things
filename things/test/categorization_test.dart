@@ -30,9 +30,9 @@ void main() {
     // Readiness tests
     Debug.log("Blocked test. Expects $blocked");
     expect(thing.blocked(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), blocked);
-    // Not necessary since it is automatically tested by the blocked test
-    Debug.log("Ready to do test. Expects ${!blocked}");
-    expect(thing.readyToDo(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), !blocked);
+    // Not necessary since it is automatically tested by the blocked test because this is he inverse
+    // Debug.log("Ready to do test. Expects ${!blocked}");
+    // expect(thing.readyToDo(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), !blocked);
 
     // Completion status tests
     Debug.log("Temporally finished test. Expects $temporallyFinished");
@@ -109,11 +109,10 @@ void main() {
       ThingFS thing = ThingFS(id: id(), groupId: id());
       testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
-
   });
 
   group("weeklySchedule", () {
-    test("now", () {
+    test("now - without completions in the past", () {
       ThingFS thing = ThingFS(
           id: id(),
           groupId: id(),
@@ -123,10 +122,39 @@ void main() {
       testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
-    test("tomorrow", () {
+    test("now - fully completed in the past", () {
       ThingFS thing = ThingFS(
           id: id(),
           groupId: id(),
+          completionDates: [now.subtract(const Duration(days: 1))],
+          repetitions: 1,
+          repetitionsUnit: TimePeriod.day,
+          weeklySchedule: WeeklySchedule([
+            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.weekday)
+          ]));
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    });
+
+    test("tomorrow - without completions", () {
+      ThingFS thing = ThingFS(
+          id: id(),
+          groupId: id(),
+          repetitions: 1,
+          repetitionsUnit: TimePeriod.day,
+          weeklySchedule: WeeklySchedule([
+            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
+                now.add(const Duration(days: 1)).weekday)
+          ]));
+      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
+    });
+
+    test("tomorrow - fully completed before the next schedule", () {
+      ThingFS thing = ThingFS(
+          id: id(),
+          groupId: id(),
+          repetitions: 1,
+          repetitionsUnit: TimePeriod.day,
+          completionDates: [now],
           weeklySchedule: WeeklySchedule([
             WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
                 now.add(const Duration(days: 1)).weekday)
@@ -134,10 +162,26 @@ void main() {
       testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing);
     });
 
-    test("yesterday", () {
+    test("tomorrow - partially temporally completed before the next schedule", () {
       ThingFS thing = ThingFS(
           id: id(),
           groupId: id(),
+          repetitions: 2,
+          repetitionsUnit: TimePeriod.day,
+          completionDates: [now],
+          weeklySchedule: WeeklySchedule([
+            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
+                now.add(const Duration(days: 1)).weekday)
+          ]));
+      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
+    });
+
+    test("yesterday - without completions before the last schedule", () {
+      ThingFS thing = ThingFS(
+          id: id(),
+          groupId: id(),
+          repetitions: 2,
+          repetitionsUnit: TimePeriod.day,
           weeklySchedule: WeeklySchedule([
             WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
                 now.subtract(const Duration(days: 1)).weekday)
@@ -145,7 +189,35 @@ void main() {
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
 
-    test("later", () {
+    test("yesterday - partially completed before the last schedule", () {
+      ThingFS thing = ThingFS(
+          id: id(),
+          groupId: id(),
+          repetitions: 2,
+          repetitionsUnit: TimePeriod.day,
+          completionDates: [now.subtract(const Duration(days: 3, minutes: 1))],
+          weeklySchedule: WeeklySchedule([
+            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
+                now.subtract(const Duration(days: 1)).weekday)
+          ]));
+      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
+    });
+
+    test("yesterday - fully completed before the last schedule", () {
+      ThingFS thing = ThingFS(
+          id: id(),
+          groupId: id(),
+          repetitions: 2,
+          repetitionsUnit: TimePeriod.day,
+          completionDates: [now.subtract(const Duration(days: 3, minutes: 1)), now.subtract(const Duration(days: 3, minutes: 2))],
+          weeklySchedule: WeeklySchedule([
+            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
+                now.subtract(const Duration(days: 1)).weekday)
+          ]));
+      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
+    });
+
+    test("later today", () {
       ThingFS thing = ThingFS(
           id: id(),
           groupId: id(),
@@ -154,7 +226,7 @@ void main() {
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
 
-    test("earlier", () {
+    test("earlier today", () {
       ThingFS thing = ThingFS(
           id: id(),
           groupId: id(),
@@ -394,28 +466,22 @@ void main() {
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
       required = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 2);
       dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
-      testStatus(
-          blocked: false, temporallyFinished: false, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
-      testStatus(
-          blocked: true, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
 
       // All work needed for the requirement has been done
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
       required = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 1);
       dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
-      testStatus(
-          blocked: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
-      testStatus(
-          blocked: true, temporallyFinished: false, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
 
       // Requirement has to wait until next execution
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
       required = ThingFS(id: id(), groupId: id(), wait: 3, waitUnit: TimePeriod.hour, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 3);
       dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
-      testStatus(
-          blocked: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
-      testStatus(
-          blocked: true, temporallyFinished: false, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
     });
 
     test("Exclude Things with requirements that are not started", () {
