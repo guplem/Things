@@ -23,11 +23,11 @@ class _PriorityEditorState extends State<PriorityEditor> {
 
   String get labelOfCurrentPriority {
     if (priority < 1 / 3) {
-      return localizedText(context).ifPossible;
+      return localizedText(context).optional(1);
     } else if (priority <= 1 - 1 / 3) {
-      return localizedText(context).itMustBeDone;
+      return localizedText(context).mandatoryFem(1);
     } else {
-      return localizedText(context).asSoonAsPossible;
+      return localizedText(context).criticalFem(1);
     }
   }
 
