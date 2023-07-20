@@ -130,8 +130,8 @@ abstract class $AppRouter extends _i15.RootStackRouter {
           key: args.key,
           durationMin: args.durationMin,
           durationMax: args.durationMax,
-          priorityMin: args.priorityMin,
-          priorityMax: args.priorityMax,
+          importanceMin: args.importanceMin,
+          importanceMax: args.importanceMax,
           includeIfCompletedForNow: args.includeIfCompletedForNow,
           includeIfCanNotBeDoneRightNow: args.includeIfCanNotBeDoneRightNow,
         ),
@@ -441,8 +441,8 @@ class ThingsRoute extends _i15.PageRouteInfo<ThingsRouteArgs> {
     _i18.Key? key,
     Duration? durationMin,
     Duration? durationMax,
-    double? priorityMin,
-    double? priorityMax,
+    double? importanceMin,
+    double? importanceMax,
     bool includeIfCompletedForNow = true,
     bool includeIfCanNotBeDoneRightNow = true,
     List<_i15.PageRouteInfo>? children,
@@ -452,8 +452,8 @@ class ThingsRoute extends _i15.PageRouteInfo<ThingsRouteArgs> {
             key: key,
             durationMin: durationMin,
             durationMax: durationMax,
-            priorityMin: priorityMin,
-            priorityMax: priorityMax,
+            importanceMin: importanceMin,
+            importanceMax: importanceMax,
             includeIfCompletedForNow: includeIfCompletedForNow,
             includeIfCanNotBeDoneRightNow: includeIfCanNotBeDoneRightNow,
           ),
@@ -471,8 +471,8 @@ class ThingsRouteArgs {
     this.key,
     this.durationMin,
     this.durationMax,
-    this.priorityMin,
-    this.priorityMax,
+    this.importanceMin,
+    this.importanceMax,
     this.includeIfCompletedForNow = true,
     this.includeIfCanNotBeDoneRightNow = true,
   });
@@ -483,9 +483,9 @@ class ThingsRouteArgs {
 
   final Duration? durationMax;
 
-  final double? priorityMin;
+  final double? importanceMin;
 
-  final double? priorityMax;
+  final double? importanceMax;
 
   final bool includeIfCompletedForNow;
 
@@ -493,7 +493,7 @@ class ThingsRouteArgs {
 
   @override
   String toString() {
-    return 'ThingsRouteArgs{key: $key, durationMin: $durationMin, durationMax: $durationMax, priorityMin: $priorityMin, priorityMax: $priorityMax, includeIfCompletedForNow: $includeIfCompletedForNow, includeIfCanNotBeDoneRightNow: $includeIfCanNotBeDoneRightNow}';
+    return 'ThingsRouteArgs{key: $key, durationMin: $durationMin, durationMax: $durationMax, importanceMin: $importanceMin, importanceMax: $importanceMax, includeIfCompletedForNow: $includeIfCompletedForNow, includeIfCanNotBeDoneRightNow: $includeIfCanNotBeDoneRightNow}';
   }
 }
 

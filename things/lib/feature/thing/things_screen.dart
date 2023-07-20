@@ -11,10 +11,10 @@ import "package:things/prioritization_algorithm.dart";
 @RoutePage()
 class ThingsScreen extends StatefulWidget {
   final Duration? durationMin, durationMax;
-  final double? priorityMin, priorityMax;
+  final double? importanceMin, importanceMax;
   final bool includeIfCompletedForNow, includeIfCanNotBeDoneRightNow;
 
-  const ThingsScreen({Key? key, this.durationMin, this.durationMax, this.priorityMin, this.priorityMax, this.includeIfCompletedForNow = true, this.includeIfCanNotBeDoneRightNow = true}) : super(key: key);
+  const ThingsScreen({Key? key, this.durationMin, this.durationMax, this.importanceMin, this.importanceMax, this.includeIfCompletedForNow = true, this.includeIfCanNotBeDoneRightNow = true}) : super(key: key);
 
   @override
   State<ThingsScreen> createState() => _ThingsScreenState();
@@ -67,10 +67,10 @@ class _ThingsScreenState extends State<ThingsScreen> {
       // Filter duration
       if (widget.durationMin != null && thing.durationMin < widget.durationMin!) return false;
       if (widget.durationMax != null && thing.durationMax > widget.durationMax!) return false;
-      // Filter priority
-      if (widget.priorityMin != null && thing.importance < widget.priorityMin!) return false;
-      if (widget.priorityMax != null && thing.importance > widget.priorityMax!) return false;
-      if (widget.priorityMax != null && thing.importance > widget.priorityMax!) return false;
+      // Filter importance
+      if (widget.importanceMin != null && thing.importance < widget.importanceMin!) return false;
+      if (widget.importanceMax != null && thing.importance > widget.importanceMax!) return false;
+      if (widget.importanceMax != null && thing.importance > widget.importanceMax!) return false;
       // All OK
       return true;
     }).toList();

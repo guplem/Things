@@ -248,7 +248,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         Column(children: [
                           const Gap.horizontal(),
 
-//// PRIORITY ////
+//// IMPORTANCE ////
 
                           DataWidget.inRejection(
                             context,
@@ -256,9 +256,9 @@ class _RejectionScreenState extends State<RejectionScreen> {
                               initialValue: savedThing?.importance,
                               onUpdate: (newValue) => setState(() => importance = newValue),
                             ),
-                            image: Image.asset("assets/images/priority.png"),
-                            title: localizedText(context).thingPriorityRejectionTitle,
-                            explanation: localizedText(context).thingPriorityRejectionExplanation,
+                            image: Image.asset("assets/images/importance.png"),
+                            title: localizedText(context).thingImportanceRejectionTitle,
+                            explanation: localizedText(context).thingImportanceRejectionExplanation,
                           ),
 
 //// --- end --- ////
@@ -362,7 +362,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       ScheduleData newSchedule = ScheduleData(start: startDate, weeklySchedule: weeklySchedule ?? WeeklySchedule());
       if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingFS.scheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
 
-      // Priority
+      // Importance
       if (importance != null && importance != savedThing!.importance) ThingFS.importanceChange(thingReference: savedThing!.asRef(), importance: importance!);
 
       // Frequency

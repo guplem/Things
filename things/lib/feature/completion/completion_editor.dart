@@ -66,21 +66,5 @@ class _CompletionEditorState extends State<CompletionEditor> {
       ],
     );
 
-    // return ShimmerEffect(
-    //   enabled: widget.initialValue == null,
-    //   child: Slider(
-    //     value: priority,
-    //     onChanged: (double value) {
-    //       setState(() {
-    //         priority = value;
-    //         widget.onUpdate(value);
-    //       });
-    //     },
-    //     label: labelOfCurrentPriority,
-    //     min: 0.0,
-    //     max: 1.0,
-    //     divisions: 2,
-    //   ),
-    // );
   }
 }
