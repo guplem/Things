@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
+import "package:things/feature/importance/importance_helper.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -41,18 +42,24 @@ class _ImportanceEditorState extends State<ImportanceEditor> {
   Widget build(BuildContext context) {
     return ShimmerEffect(
       enabled: widget.initialValue == null,
-      child: Slider(
-        value: importance,
-        onChanged: (double value) {
-          setState(() {
-            importance = value;
-            widget.onUpdate(value);
-          });
-        },
-        label: labelOfCurrentImportance,
-        min: 0.0,
-        max: 1.0,
-        divisions: 2,
+      child: Column(
+        // crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Slider(
+            value: importance,
+            onChanged: (double value) {
+              setState(() {
+                importance = value;
+                widget.onUpdate(value);
+              });
+            },
+            label: labelOfCurrentImportance,
+            min: 0.0,
+            max: 1.0,
+            divisions: 2,
+          ),
+          Text(getImportanceExplanation(context, importance)),
+        ],
       ),
     );
   }

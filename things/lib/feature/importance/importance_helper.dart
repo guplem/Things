@@ -10,3 +10,13 @@ String getImportanceText(BuildContext context, double importance, {bool femenine
     return femenine ? localizedText(context).mandatoryFem(1) : localizedText(context).mandatoryMasc(1);
   }
 }
+
+String getImportanceExplanation(BuildContext context, double importance) {
+  if (importance == 0) {
+    return localizedText(context).optionalExplanation;
+  } else if (importance == 1) {
+    return localizedText(context).criticalExplanation;
+  } else {
+    return localizedText(context).mandatoryExplanation;
+  }
+}
