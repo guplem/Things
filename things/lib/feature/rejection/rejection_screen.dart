@@ -61,7 +61,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
-          importance = savedThing?.priority;
+          importance = savedThing?.importance;
           startDate = savedThing?.startDate;
           endDate = savedThing?.endDate;
           weeklySchedule = savedThing?.weeklySchedule?.copy();
@@ -253,7 +253,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           DataWidget.inRejection(
                             context,
                             editor: ImportanceEditor(
-                              initialValue: savedThing?.priority,
+                              initialValue: savedThing?.importance,
                               onUpdate: (newValue) => setState(() => importance = newValue),
                             ),
                             image: Image.asset("assets/images/priority.png"),
@@ -363,7 +363,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingFS.scheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
 
       // Priority
-      if (importance != null && importance != savedThing!.priority) ThingFS.importanceChange(thingReference: savedThing!.asRef(), importance: importance!);
+      if (importance != null && importance != savedThing!.importance) ThingFS.importanceChange(thingReference: savedThing!.asRef(), importance: importance!);
 
       // Frequency
       FrequencyData newFrequency = FrequencyData(waitUnit: frequency!.waitUnit, repetitionsUnit: frequency!.repetitionsUnit, repetitions: frequency!.repetitions, wait: frequency!.wait);
@@ -394,7 +394,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     if (savedThing == null) return null;
 
     ThingFS newThing = savedThing!.copyWith(
-      priority: importance ?? savedThing!.priority,
+      priority: importance ?? savedThing!.importance,
       durationMin: durationMin ?? savedThing!.durationMin,
       durationMax: durationMax ?? savedThing!.durationMax,
       startDate: startDate,

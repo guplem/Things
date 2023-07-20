@@ -58,7 +58,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
                     runSpacing: ThemeCustom.spaceVertical,
                     children: [
                       thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, widget.thing.durationMin, widget.thing.durationMax)),
-                      thingPropertyChip(context, icon: widget.thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, widget.thing.priority)),
+                      thingPropertyChip(context, icon: widget.thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, widget.thing.importance)),
                     ],
                   )
                 ],

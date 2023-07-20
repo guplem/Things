@@ -67,7 +67,7 @@ class _ThingScreenState extends State<ThingScreen> {
           savedThing = thingLoaded!;
           name = savedThing?.name;
           description = savedThing?.description;
-          priority = savedThing?.priority;
+          priority = savedThing?.importance;
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
           startDate = savedThing?.startDate;
@@ -240,7 +240,7 @@ class _ThingScreenState extends State<ThingScreen> {
                         const Gap.vertical(),
                         DataWidget.inCard(
                           title: localizedText(context).priority(1),
-                          editor: ImportanceEditor(initialValue: savedThing?.priority, onUpdate: (newValue) => setState(() => priority = newValue)),
+                          editor: ImportanceEditor(initialValue: savedThing?.importance, onUpdate: (newValue) => setState(() => priority = newValue)),
                         ),
                         const Gap.vertical(),
                         DataWidget.inCard(
@@ -356,7 +356,7 @@ class _ThingScreenState extends State<ThingScreen> {
     return savedThing!.copyWith(
       name: name,
       description: description,
-      priority: priority ?? savedThing!.priority,
+      priority: priority ?? savedThing!.importance,
       durationMin: durationMin ?? savedThing!.durationMin,
       durationMax: durationMax ?? savedThing!.durationMax,
       startDate: startDate,

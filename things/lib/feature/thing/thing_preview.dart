@@ -54,7 +54,7 @@ class ThingPreview extends StatelessWidget {
                         children: [
                           if (notFinished || notFinished) thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, thing.durationMin, thing.durationMax)),
                           if (notFinished && notFinished)
-                            thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, thing.priority)),
+                            thingPropertyChip(context, icon: thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, thing.importance)),
                         ],
                       )
                     ],

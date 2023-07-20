@@ -21,7 +21,7 @@ class PrioritizationAlgorithm {
         getThingsToDo(thingsToFilter: allThings.toSet(), user: user, date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: true, allDependencies: allDependencies, allThings: allThings).toList();
 
     // This code creates a list that contains all the elements in allThings that have the highest importance. The where method is used to filter the elements of allThings based on whether their importance is equal to the maximum importance of all elements in allThings. The reduce method is used to find the maximum importance of all elements in allThings, and this value is used as the filter criterion.
-    filteredThings = filteredThings.where((thing) => thing.priority == filteredThings.map((e) => e.priority).reduce(max)).toList();
+    filteredThings = filteredThings.where((thing) => thing.importance == filteredThings.map((e) => e.importance).reduce(max)).toList();
 
     // Keep only those that are part of a group with the highest priority value
     // TODO: implement code to keep only those that are part of a group with the highest priority value
