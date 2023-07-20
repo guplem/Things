@@ -195,46 +195,13 @@ class _ThingScreenState extends State<ThingScreen> {
                             title: null,
                             editor: TextFormFieldCustom(initialValue: savedThing?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                         const Gap.vertical(),
-                        AreaCard(
-                          child: Padding(
-                            padding: ThemeCustom.paddingInnerCard,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                TitleOfCard(title: localizedText(context).completionDates, padding: false),
-                                Center(
-                                    child: HeatMap(
-                                  colorsets: {0: ThemeCustom.colorScheme(context).primaryContainer},
-                                  datasets: getCompletionTimesPerDay(completionDates),
-                                  startDate: completionDates?.firstOrNull(),
-                                  endDate: DateTime.now(),
-                                  defaultColor: Colors.transparent,//ThemeCustom.colorScheme(context).surfaceVariant,
-                                  colorMode: ColorMode.opacity,
-                                  textColor: ThemeCustom.colorScheme(context).onSurface,
-                                  // textColor: ThemeCustom.colorScheme(context).onPrimary,
-                                  borderRadius: ThemeCustom.borderRadiusStandardValue,
-                                  scrollable: true,
-                                  showText: true,
-                                  showColorTip: false,
-                                  onClick: savedThing == null
-                                      ? null
-                                      : (DateTime selectedDate) {
-                                          DataWidget.inPopup(context,
-                                              title: localizedText(context).completionsOf(DateFormat.yMMMMd().format(selectedDate)),
-                                              editor: CompletionEditor(
-                                                selectedDate: selectedDate,
-                                                initialValue: completionDates?.where((DateTime element) => element.isSameDay(selectedDate)).toList(),
-                                                onUpdate: (List<DateTime> newValue) => setState(() {
-                                                  completionDates?.removeWhere((element) => element.isSameDay(selectedDate));
-                                                  completionDates?.addAll(newValue);
-                                                  completionDates?.sort();
-                                                }),
-                                              ));
-                                        },
-                                )),
-                              ],
-                            ),
+                        DataWidget.inCard(
+                          title: localizedText(context).duration,
+                          center: true,
+                          editor: DurationEditor(
+                            emptySelectionAllowed: true,
+                            initialValue: savedThing?.expectedDuration,
+                            onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
                           ),
                         ),
                         const Gap.vertical(),
@@ -244,12 +211,12 @@ class _ThingScreenState extends State<ThingScreen> {
                         ),
                         const Gap.vertical(),
                         DataWidget.inCard(
-                          title: localizedText(context).duration,
+                          title: localizedText(context).frequency,
+                          helpMessage: localizedText(context).frequencyDescription,
                           center: true,
-                          editor: DurationEditor(
-                            emptySelectionAllowed: true,
-                            initialValue: savedThing?.expectedDuration,
-                            onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+                          editor: FrequencyEditor(
+                            initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing!),
+                            onUpdate: (newValue) => setState(() => {frequency = newValue}),
                           ),
                         ),
                         const Gap.vertical(),
@@ -262,16 +229,6 @@ class _ThingScreenState extends State<ThingScreen> {
                               startDate = newValue.start;
                               weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
                             }),
-                          ),
-                        ),
-                        const Gap.vertical(),
-                        DataWidget.inCard(
-                          title: localizedText(context).frequency,
-                          helpMessage: localizedText(context).frequencyDescription,
-                          center: true,
-                          editor: FrequencyEditor(
-                            initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing!),
-                            onUpdate: (newValue) => setState(() => {frequency = newValue}),
                           ),
                         ),
                         const Gap.vertical(),
@@ -299,6 +256,50 @@ class _ThingScreenState extends State<ThingScreen> {
                                   setState(() => dependentDependencies = newValue);
                                   updateHasCircularDependencies();
                                 })),
+                        const Gap.vertical(),
+                        AreaCard(
+                          child: Padding(
+                            padding: ThemeCustom.paddingInnerCard,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                TitleOfCard(title: localizedText(context).completionDates, padding: false),
+                                Center(
+                                    child: HeatMap(
+                                  colorsets: {0: ThemeCustom.colorScheme(context).primaryContainer},
+                                  datasets: getCompletionTimesPerDay(completionDates),
+                                  startDate: completionDates?.firstOrNull(),
+                                  endDate: DateTime.now(),
+                                  defaultColor: Colors.transparent,
+                                  //ThemeCustom.colorScheme(context).surfaceVariant,
+                                  colorMode: ColorMode.opacity,
+                                  textColor: ThemeCustom.colorScheme(context).onSurface,
+                                  // textColor: ThemeCustom.colorScheme(context).onPrimary,
+                                  borderRadius: ThemeCustom.borderRadiusStandardValue,
+                                  scrollable: true,
+                                  showText: true,
+                                  showColorTip: false,
+                                  onClick: savedThing == null
+                                      ? null
+                                      : (DateTime selectedDate) {
+                                          DataWidget.inPopup(context,
+                                              title: localizedText(context).completionsOf(DateFormat.yMMMMd().format(selectedDate)),
+                                              editor: CompletionEditor(
+                                                selectedDate: selectedDate,
+                                                initialValue: completionDates?.where((DateTime element) => element.isSameDay(selectedDate)).toList(),
+                                                onUpdate: (List<DateTime> newValue) => setState(() {
+                                                  completionDates?.removeWhere((element) => element.isSameDay(selectedDate));
+                                                  completionDates?.addAll(newValue);
+                                                  completionDates?.sort();
+                                                }),
+                                              ));
+                                        },
+                                )),
+                              ],
+                            ),
+                          ),
+                        ),
                         const Gap.vertical(),
                         Align(
                           child: FilledButton(
