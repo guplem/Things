@@ -33,8 +33,7 @@ mixin _$ThingFS {
   /// Can be the endDate or the deadline, so try to use those instead while fetching data but use this one when saving data
   DateTime? get finishDate => throw _privateConstructorUsedError;
   WeeklySchedule? get weeklySchedule => throw _privateConstructorUsedError;
-  @Deprecated("Use [importance] instead")
-  double get priority => throw _privateConstructorUsedError;
+  double get importance => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
   Duration get durationMin => throw _privateConstructorUsedError;
   Duration get durationMax => throw _privateConstructorUsedError;
@@ -67,7 +66,7 @@ abstract class $ThingFSCopyWith<$Res> {
       DateTime? startDate,
       DateTime? finishDate,
       WeeklySchedule? weeklySchedule,
-      @Deprecated("Use [importance] instead") double priority,
+      double importance,
       DateTime? lastRejection,
       Duration durationMin,
       Duration durationMax,
@@ -100,7 +99,7 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
     Object? startDate = freezed,
     Object? finishDate = freezed,
     Object? weeklySchedule = freezed,
-    Object? priority = null,
+    Object? importance = null,
     Object? lastRejection = freezed,
     Object? durationMin = null,
     Object? durationMax = null,
@@ -150,9 +149,9 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
           ? _value.weeklySchedule
           : weeklySchedule // ignore: cast_nullable_to_non_nullable
               as WeeklySchedule?,
-      priority: null == priority
-          ? _value.priority
-          : priority // ignore: cast_nullable_to_non_nullable
+      importance: null == importance
+          ? _value.importance
+          : importance // ignore: cast_nullable_to_non_nullable
               as double,
       lastRejection: freezed == lastRejection
           ? _value.lastRejection
@@ -204,7 +203,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       DateTime? startDate,
       DateTime? finishDate,
       WeeklySchedule? weeklySchedule,
-      @Deprecated("Use [importance] instead") double priority,
+      double importance,
       DateTime? lastRejection,
       Duration durationMin,
       Duration durationMax,
@@ -234,7 +233,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? startDate = freezed,
     Object? finishDate = freezed,
     Object? weeklySchedule = freezed,
-    Object? priority = null,
+    Object? importance = null,
     Object? lastRejection = freezed,
     Object? durationMin = null,
     Object? durationMax = null,
@@ -284,9 +283,9 @@ class __$$_ThingFSCopyWithImpl<$Res>
           ? _value.weeklySchedule
           : weeklySchedule // ignore: cast_nullable_to_non_nullable
               as WeeklySchedule?,
-      priority: null == priority
-          ? _value.priority
-          : priority // ignore: cast_nullable_to_non_nullable
+      importance: null == importance
+          ? _value.importance
+          : importance // ignore: cast_nullable_to_non_nullable
               as double,
       lastRejection: freezed == lastRejection
           ? _value.lastRejection
@@ -334,7 +333,7 @@ class _$_ThingFS extends _ThingFS {
       this.startDate,
       this.finishDate,
       this.weeklySchedule,
-      @Deprecated("Use [importance] instead") this.priority = 0.5,
+      this.importance = 0.5,
       this.lastRejection,
       this.durationMin = Duration.zero,
       this.durationMax = const Duration(minutes: 5),
@@ -381,8 +380,7 @@ class _$_ThingFS extends _ThingFS {
   final WeeklySchedule? weeklySchedule;
   @override
   @JsonKey()
-  @Deprecated("Use [importance] instead")
-  final double priority;
+  final double importance;
   @override
   final DateTime? lastRejection;
   @override
@@ -409,7 +407,7 @@ class _$_ThingFS extends _ThingFS {
 
   @override
   String toString() {
-    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, finishDate: $finishDate, weeklySchedule: $weeklySchedule, priority: $priority, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitions: $repetitions, repetitionsUnit: $repetitionsUnit, wait: $wait, waitUnit: $waitUnit)';
+    return 'ThingFS(id: $id, creationId: $creationId, groupId: $groupId, name: $name, description: $description, completionDates: $completionDates, deletionDate: $deletionDate, startDate: $startDate, finishDate: $finishDate, weeklySchedule: $weeklySchedule, importance: $importance, lastRejection: $lastRejection, durationMin: $durationMin, durationMax: $durationMax, repetitions: $repetitions, repetitionsUnit: $repetitionsUnit, wait: $wait, waitUnit: $waitUnit)';
   }
 
   @override
@@ -434,8 +432,8 @@ class _$_ThingFS extends _ThingFS {
                 other.finishDate == finishDate) &&
             (identical(other.weeklySchedule, weeklySchedule) ||
                 other.weeklySchedule == weeklySchedule) &&
-            (identical(other.priority, priority) ||
-                other.priority == priority) &&
+            (identical(other.importance, importance) ||
+                other.importance == importance) &&
             (identical(other.lastRejection, lastRejection) ||
                 other.lastRejection == lastRejection) &&
             (identical(other.durationMin, durationMin) ||
@@ -465,7 +463,7 @@ class _$_ThingFS extends _ThingFS {
       startDate,
       finishDate,
       weeklySchedule,
-      priority,
+      importance,
       lastRejection,
       durationMin,
       durationMax,
@@ -500,7 +498,7 @@ abstract class _ThingFS extends ThingFS {
       final DateTime? startDate,
       final DateTime? finishDate,
       final WeeklySchedule? weeklySchedule,
-      @Deprecated("Use [importance] instead") final double priority,
+      final double importance,
       final DateTime? lastRejection,
       final Duration durationMin,
       final Duration durationMax,
@@ -535,8 +533,7 @@ abstract class _ThingFS extends ThingFS {
   @override
   WeeklySchedule? get weeklySchedule;
   @override
-  @Deprecated("Use [importance] instead")
-  double get priority;
+  double get importance;
   @override
   DateTime? get lastRejection;
   @override

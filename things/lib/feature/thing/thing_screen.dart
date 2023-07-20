@@ -44,7 +44,7 @@ class _ThingScreenState extends State<ThingScreen> {
   String? description;
   Set<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   Set<DependencyFS>? dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
-  double? priority;
+  double? importance;
   Duration? durationMin, durationMax;
   DateTime? startDate, endDate;
   WeeklySchedule? weeklySchedule;
@@ -67,7 +67,7 @@ class _ThingScreenState extends State<ThingScreen> {
           savedThing = thingLoaded!;
           name = savedThing?.name;
           description = savedThing?.description;
-          priority = savedThing?.importance;
+          importance = savedThing?.importance;
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
           startDate = savedThing?.startDate;
@@ -240,7 +240,7 @@ class _ThingScreenState extends State<ThingScreen> {
                         const Gap.vertical(),
                         DataWidget.inCard(
                           title: localizedText(context).priority(1),
-                          editor: ImportanceEditor(initialValue: savedThing?.importance, onUpdate: (newValue) => setState(() => priority = newValue)),
+                          editor: ImportanceEditor(initialValue: savedThing?.importance, onUpdate: (newValue) => setState(() => importance = newValue)),
                         ),
                         const Gap.vertical(),
                         DataWidget.inCard(
@@ -356,7 +356,7 @@ class _ThingScreenState extends State<ThingScreen> {
     return savedThing!.copyWith(
       name: name,
       description: description,
-      priority: priority ?? savedThing!.importance,
+      importance: importance ?? savedThing!.importance,
       durationMin: durationMin ?? savedThing!.durationMin,
       durationMax: durationMax ?? savedThing!.durationMax,
       startDate: startDate,

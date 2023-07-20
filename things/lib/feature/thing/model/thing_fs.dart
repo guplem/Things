@@ -41,7 +41,7 @@ class ThingFS with _$ThingFS {
     /// Can be the endDate or the deadline, so try to use those instead while fetching data but use this one when saving data
     final DateTime? finishDate,
     WeeklySchedule? weeklySchedule,
-    @Deprecated("Use [importance] instead") @Default(0.5) double priority,
+    @Default(0.5) double importance,
     DateTime? lastRejection,
     @Default(Duration.zero) Duration durationMin,
     @Default(Duration(minutes: 5)) Duration durationMax,
@@ -51,9 +51,6 @@ class ThingFS with _$ThingFS {
     @Default(TimePeriod.day) TimePeriod waitUnit, // The time period which should be waited [wait] times to recommend again
   }) = _ThingFS;
 
-  /// Even tough in the database is stored as priority, the concept was changed to importance, so "priority" is just the name in the database for the Thing's [importance]
-  // ignore: deprecated_member_use_from_same_package
-  double get importance => priority;
 
   //#region Definition and helper methods
 
@@ -72,6 +69,12 @@ class ThingFS with _$ThingFS {
           "id": snapshot.id,
           "groupId": groupId,
         });
+
+        // TODO: This should be deleted after a (long) while, after no Things with "Priority" field in the database are left
+        if (json["priority"] != null) {
+          ret = ret.copyWith(importance: json["priority"] as double);
+        }
+        // delete until here
 
         // TODO: This should be deleted after a (long) while (ideally after automatic delete of completed things), meant only for compatibility during the transition from single completion to array of completion dates
         if (json["completionDate"] != null) {
@@ -489,13 +492,12 @@ class ThingFS with _$ThingFS {
   }
 
   static void importanceChange({required ThingRef thingReference, required double importance}) {
-    // TODO: Eventually remove [priority] from the database and use [importance] instead
-    // ignore: deprecated_member_use_from_same_package
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, priority: importance).toJson();
+
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, importance: importance).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({
-          "priority": thingJson["priority"],
-          "importance": thingJson["priority"],
+          "priority": null,
+          "importance": thingJson["importance"],
         })
         .then((_) => Debug.logSuccessUpload("Updated thing to have an importance of '$importance'"))
         .catchError((error) => Debug.logError("Failed to update thing to have an importance of '$importance': $error"));
