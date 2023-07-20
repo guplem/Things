@@ -184,6 +184,18 @@ void main() {
   });
 
   group("Schedule", () {
+    test("Exclude rejected things", () {
+      Duration sessionDuration = const Duration(minutes: 30);
+      ThingFS urgentRejected = ThingFS(id: id(), groupId: id(), priority: 1, lastRejection: now.subtract(const Duration(minutes: 1)));
+      ThingFS optionalNotRejected = ThingFS(id: id(), groupId: id(), priority: 0);
+
+      Set<ThingFS> things = {urgentRejected, optionalNotRejected};
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(date: now, thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
+
+      expect(result[0], optionalNotRejected);
+      expect(result.length, 1);
+    });
+
     test("Exclude things that are too long", () {
       Duration sessionDuration = const Duration(minutes: 30);
       ThingFS urgentLong = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 1.2, durationMax: sessionDuration * 1.2);

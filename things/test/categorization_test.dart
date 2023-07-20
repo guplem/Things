@@ -254,11 +254,11 @@ void main() {
       testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
-    test("During this session", () {
-      Duration session = const Duration(minutes: 10);
+    test("During this session, if it was a long time ago", () {
+      Duration session = const Duration(hours: 10);
       ThingFS rejectedDuringSession = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract((session * 0.5)));
       UserFS user = UserFS(sessionStart: now.subtract((session * 0.8)), sessionDuration: session);
-      testStatus(blocked: true, temporallyFinished: false, finished: false, thing: rejectedDuringSession, user: user);
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: rejectedDuringSession, user: user);
     });
   });
 
