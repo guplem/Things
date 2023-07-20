@@ -394,7 +394,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     if (savedThing == null) return null;
 
     ThingFS newThing = savedThing!.copyWith(
-      priority: importance ?? savedThing!.importance,
+      importance: importance ?? savedThing!.importance,
       durationMin: durationMin ?? savedThing!.durationMin,
       durationMax: durationMax ?? savedThing!.durationMax,
       startDate: startDate,

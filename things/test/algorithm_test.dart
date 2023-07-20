@@ -90,9 +90,9 @@ void main() {
     }
 
     test("First are Things with higher importance (AKA old priority)", () {
-      ThingFS urgent = ThingFS(id: id(), groupId: id(), priority: 1);
-      ThingFS mandatory = ThingFS(id: id(), groupId: id(), priority: 0.5);
-      ThingFS optional = ThingFS(id: id(), groupId: id(), priority: 0);
+      ThingFS urgent = ThingFS(id: id(), groupId: id(), importance: 1);
+      ThingFS mandatory = ThingFS(id: id(), groupId: id(), importance: 0.5);
+      ThingFS optional = ThingFS(id: id(), groupId: id(), importance: 0);
 
       sortTest(thingsInOrder: [urgent, mandatory, optional]);
     });
@@ -137,9 +137,9 @@ void main() {
     // --- // Sorting Order (importance of properties) // --- //
 
     test("Sort first by priority than by deadline", () {
-      ThingFS urgent = ThingFS(id: id(), groupId: id(), priority: 1);
-      ThingFS mandatory = ThingFS(id: id(), groupId: id(), priority: 0.5);
-      ThingFS optional = ThingFS(id: id(), groupId: id(), priority: 0);
+      ThingFS urgent = ThingFS(id: id(), groupId: id(), importance: 1);
+      ThingFS mandatory = ThingFS(id: id(), groupId: id(), importance: 0.5);
+      ThingFS optional = ThingFS(id: id(), groupId: id(), importance: 0);
       ThingFS shortDeadline = optional.copyWith(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 1)));
       ThingFS longDeadline = optional.copyWith(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 10)));
 
@@ -186,8 +186,8 @@ void main() {
   group("Schedule", () {
     test("Exclude rejected things", () {
       Duration sessionDuration = const Duration(minutes: 30);
-      ThingFS urgentRejected = ThingFS(id: id(), groupId: id(), priority: 1, lastRejection: now.subtract(const Duration(minutes: 1)));
-      ThingFS optionalNotRejected = ThingFS(id: id(), groupId: id(), priority: 0);
+      ThingFS urgentRejected = ThingFS(id: id(), groupId: id(), importance: 1, lastRejection: now.subtract(const Duration(minutes: 1)));
+      ThingFS optionalNotRejected = ThingFS(id: id(), groupId: id(), importance: 0);
 
       Set<ThingFS> things = {urgentRejected, optionalNotRejected};
       List<ThingFS> result = PrioritizationAlgorithm.getSchedule(date: now, thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
@@ -198,8 +198,8 @@ void main() {
 
     test("Exclude things that are too long", () {
       Duration sessionDuration = const Duration(minutes: 30);
-      ThingFS urgentLong = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 1.2, durationMax: sessionDuration * 1.2);
-      ThingFS optionalShort = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: sessionDuration * 0.1, durationMax: sessionDuration * 0.1);
+      ThingFS urgentLong = ThingFS(id: id(), groupId: id(), importance: 1, durationMin: sessionDuration * 1.2, durationMax: sessionDuration * 1.2);
+      ThingFS optionalShort = ThingFS(id: id(), groupId: id(), importance: 0, durationMin: sessionDuration * 0.1, durationMax: sessionDuration * 0.1);
 
       Set<ThingFS> things = {urgentLong, optionalShort};
       List<ThingFS> result = PrioritizationAlgorithm.getSchedule(date: now, thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
@@ -211,9 +211,9 @@ void main() {
     test("First are Things with higher priority", () {
       Duration sessionDuration = const Duration(minutes: 90);
       Duration durShort = const Duration(minutes: 0);
-      ThingFS mandatoryMid = ThingFS(id: id(), groupId: id(), priority: 0.5, durationMin: sessionDuration * 0.2 - durShort, durationMax: sessionDuration * 0.2 + durShort);
-      ThingFS urgentShort = ThingFS(id: id(), groupId: id(), priority: 1, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
-      ThingFS optionalShort = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
+      ThingFS mandatoryMid = ThingFS(id: id(), groupId: id(), importance: 0.5, durationMin: sessionDuration * 0.2 - durShort, durationMax: sessionDuration * 0.2 + durShort);
+      ThingFS urgentShort = ThingFS(id: id(), groupId: id(), importance: 1, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
+      ThingFS optionalShort = ThingFS(id: id(), groupId: id(), importance: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
 
       Set<ThingFS> things = {mandatoryMid, urgentShort, optionalShort};
       List<ThingFS> result = PrioritizationAlgorithm.getSchedule(date: now, thingsToSchedule: things, allDependencies: {}, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
@@ -226,14 +226,14 @@ void main() {
 
     test("Take into account the time at which a Thing will finish to get the next thing", () {
       Duration sessionDuration = const Duration(days: 1);
-      ThingFS notPossible = ThingFS(id: id(), groupId: id(), startDate: now.add(sessionDuration * 2), priority: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+      ThingFS notPossible = ThingFS(id: id(), groupId: id(), startDate: now.add(sessionDuration * 2), importance: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
       ThingFS veryDelayed =
-          ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(hours: 2, minutes: 4)), priority: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+          ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(hours: 2, minutes: 4)), importance: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
       ThingFS aBitDelayed =
-          ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(hours: 1, minutes: 4)), priority: 0.5, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+          ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(hours: 1, minutes: 4)), importance: 0.5, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
       ThingFS lowPriority =
-          ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(minutes: 5)), priority: 0, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
-      ThingFS instant = ThingFS(id: id(), groupId: id(), startDate: null, priority: 0, durationMin: const Duration(seconds: 1), durationMax: const Duration(seconds: 2));
+          ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(minutes: 5)), importance: 0, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
+      ThingFS instant = ThingFS(id: id(), groupId: id(), startDate: null, importance: 0, durationMin: const Duration(seconds: 1), durationMax: const Duration(seconds: 2));
 
       Set<ThingFS> things = {instant, lowPriority, aBitDelayed, veryDelayed, notPossible};
       List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {}, date: now, user: UserFS(sessionStart: now, sessionDuration: sessionDuration));
@@ -248,11 +248,11 @@ void main() {
 
     test("Take into account the weekly schedule of things", () {
       Duration sessionDuration = const Duration(days: 10);
-      ThingFS possible = ThingFS(id: id(), groupId: id(), priority: 0, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 30));
+      ThingFS possible = ThingFS(id: id(), groupId: id(), importance: 0, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 30));
       ThingFS restricted = ThingFS(
         id: id(),
         groupId: id(),
-        priority: 1,
+        importance: 1,
         weeklySchedule: WeeklySchedule([
           WeekSchedule.allDays(DayTimeFrame(
             start: TimeOfDay.fromDateTime(now.add(const Duration(hours: 2))),
@@ -271,9 +271,9 @@ void main() {
     });
 
     test("Take into account the dependencies", () {
-      ThingFS firstThing = ThingFS(id: id(), groupId: id(), priority: 0.5);
-      ThingFS secondThing = ThingFS(id: id(), groupId: id(), priority: 1);
-      ThingFS thirdThing = ThingFS(id: id(), groupId: id(), priority: 0);
+      ThingFS firstThing = ThingFS(id: id(), groupId: id(), importance: 0.5);
+      ThingFS secondThing = ThingFS(id: id(), groupId: id(), importance: 1);
+      ThingFS thirdThing = ThingFS(id: id(), groupId: id(), importance: 0);
 
       Set<ThingFS> things = {firstThing, secondThing, thirdThing};
 

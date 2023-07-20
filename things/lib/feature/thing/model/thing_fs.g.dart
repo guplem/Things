@@ -29,7 +29,7 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
           ? null
           : WeeklySchedule.fromJson(
               json['weeklySchedule'] as Map<String, dynamic>),
-      priority: (json['priority'] as num?)?.toDouble() ?? 0.5,
+      importance: (json['importance'] as num?)?.toDouble() ?? 0.5,
       lastRejection: json['lastRejection'] == null
           ? null
           : DateTime.parse(json['lastRejection'] as String),
@@ -61,7 +61,7 @@ Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
       'startDate': instance.startDate?.toIso8601String(),
       'finishDate': instance.finishDate?.toIso8601String(),
       'weeklySchedule': instance.weeklySchedule?.toJson(),
-      'priority': instance.priority,
+      'importance': instance.importance,
       'lastRejection': instance.lastRejection?.toIso8601String(),
       'durationMin': instance.durationMin.inMicroseconds,
       'durationMax': instance.durationMax.inMicroseconds,
