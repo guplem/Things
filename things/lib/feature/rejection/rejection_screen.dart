@@ -5,7 +5,7 @@ import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/frequency/frequency_editor.dart";
-import "package:things/feature/priority/priority_editor.dart";
+import "package:things/feature/importance/priority_editor.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/schedule/schedule_editor.dart";
 import "package:things/feature/thing/status_editor.dart";
