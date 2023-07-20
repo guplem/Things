@@ -68,9 +68,9 @@ class _ThingsScreenState extends State<ThingsScreen> {
       if (widget.durationMin != null && thing.durationMin < widget.durationMin!) return false;
       if (widget.durationMax != null && thing.durationMax > widget.durationMax!) return false;
       // Filter priority
-      if (widget.priorityMin != null && thing.priority < widget.priorityMin!) return false;
-      if (widget.priorityMax != null && thing.priority > widget.priorityMax!) return false;
-      if (widget.priorityMax != null && thing.priority > widget.priorityMax!) return false;
+      if (widget.priorityMin != null && thing.importance < widget.priorityMin!) return false;
+      if (widget.priorityMax != null && thing.importance > widget.priorityMax!) return false;
+      if (widget.priorityMax != null && thing.importance > widget.priorityMax!) return false;
       // All OK
       return true;
     }).toList();

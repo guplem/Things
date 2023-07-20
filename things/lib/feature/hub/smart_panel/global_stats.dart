@@ -103,9 +103,9 @@ class GlobalStats extends StatelessWidget {
   List<Set<ThingFS>> getThingsQuantityByPriority(Set<ThingFS> thingsToDo) {
     Set<ThingFS> urgent = {}, mandatory = {}, optional = {};
     for (var thing in thingsToDo) {
-      if (thing.priority == 0) {
+      if (thing.importance == 0) {
         optional.add(thing);
-      } else if (thing.priority == 1) {
+      } else if (thing.importance == 1) {
         urgent.add(thing);
       } else {
         mandatory.add(thing);

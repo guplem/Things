@@ -51,7 +51,8 @@ class ThingFS with _$ThingFS {
     @Default(TimePeriod.day) TimePeriod waitUnit, // The time period which should be waited [wait] times to recommend again
   }) = _ThingFS;
 
-  /// Even tough in the database is stored as priority, the concept was changed to importance, so [priority] is just the name in the database for the Thing's [importance]
+  /// Even tough in the database is stored as priority, the concept was changed to importance, so "priority" is just the name in the database for the Thing's [importance]
+  // ignore: deprecated_member_use_from_same_package
   double get importance => priority;
 
   //#region Definition and helper methods
@@ -489,6 +490,7 @@ class ThingFS with _$ThingFS {
 
   static void importanceChange({required ThingRef thingReference, required double importance}) {
     // TODO: Eventually remove [priority] from the database and use [importance] instead
+    // ignore: deprecated_member_use_from_same_package
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, priority: importance).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({

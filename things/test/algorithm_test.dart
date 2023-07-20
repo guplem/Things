@@ -89,7 +89,7 @@ void main() {
       }
     }
 
-    test("First are Things with higher priority", () {
+    test("First are Things with higher importance (AKA old priority)", () {
       ThingFS urgent = ThingFS(id: id(), groupId: id(), priority: 1);
       ThingFS mandatory = ThingFS(id: id(), groupId: id(), priority: 0.5);
       ThingFS optional = ThingFS(id: id(), groupId: id(), priority: 0);
