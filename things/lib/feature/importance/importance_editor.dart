@@ -3,8 +3,8 @@ import "package:things/custom_widgets/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class PriorityEditor extends DataWidget {
-  const PriorityEditor({
+class ImportanceEditor extends DataWidget {
+  const ImportanceEditor({
     Key? key,
     required double? initialValue,
     required Function(double newValue) onUpdate,
@@ -15,10 +15,10 @@ class PriorityEditor extends DataWidget {
         );
 
   @override
-  State<PriorityEditor> createState() => _PriorityEditorState();
+  State<ImportanceEditor> createState() => _ImportanceEditorState();
 }
 
-class _PriorityEditorState extends State<PriorityEditor> {
+class _ImportanceEditorState extends State<ImportanceEditor> {
   late double priority;
 
   String get labelOfCurrentPriority {

@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/l10n/wrapper.dart";
 
-String getPriorityText(BuildContext context, double priority, {bool femenine = true}) {
+String getImportanceText(BuildContext context, double priority, {bool femenine = true}) {
   if (priority == 0) {
     return localizedText(context).optional(1);
   } else if (priority == 1) {

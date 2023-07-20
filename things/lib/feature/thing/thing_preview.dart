@@ -4,7 +4,7 @@ import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/duration/duration_helper.dart";
-import "package:things/feature/importance/priority_helper.dart";
+import "package:things/feature/importance/importance_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_helper.dart";
 import "package:things/l10n/wrapper.dart";
@@ -54,7 +54,7 @@ class ThingPreview extends StatelessWidget {
                         children: [
                           if (notFinished || notFinished) thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, thing.durationMin, thing.durationMax)),
                           if (notFinished && notFinished)
-                            thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getPriorityText(context, thing.priority)),
+                            thingPropertyChip(context, icon: thing.priority < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, thing.priority)),
                         ],
                       )
                     ],
