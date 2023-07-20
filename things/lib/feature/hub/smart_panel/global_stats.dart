@@ -33,7 +33,7 @@ class GlobalStats extends StatelessWidget {
               context,
               onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, priorityMin: 1, priorityMax: 1)),
               quantity: thingsByPriority[2].length,
-              title: localizedText(context).urgent(thingsByPriority[2].length),
+              title: localizedText(context).criticalFem(thingsByPriority[2].length),
             ),
             thingQuantity(
               context,
