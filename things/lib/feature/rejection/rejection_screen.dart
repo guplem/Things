@@ -39,7 +39,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   Set<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
-  double? priority;
+  double? importance;
   Duration? durationMin, durationMax;
   bool? isFinished, isDeleted;
   DateTime? startDate, endDate;
@@ -61,7 +61,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
-          priority = savedThing?.priority;
+          importance = savedThing?.priority;
           startDate = savedThing?.startDate;
           endDate = savedThing?.endDate;
           weeklySchedule = savedThing?.weeklySchedule?.copy();
@@ -254,7 +254,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             context,
                             editor: ImportanceEditor(
                               initialValue: savedThing?.priority,
-                              onUpdate: (newValue) => setState(() => priority = newValue),
+                              onUpdate: (newValue) => setState(() => importance = newValue),
                             ),
                             image: Image.asset("assets/images/priority.png"),
                             title: localizedText(context).thingPriorityRejectionTitle,
@@ -363,7 +363,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingFS.scheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
 
       // Priority
-      if (priority != null && priority != savedThing!.priority) ThingFS.priorityChange(thingReference: savedThing!.asRef(), priority: priority!);
+      if (importance != null && importance != savedThing!.priority) ThingFS.importanceChange(thingReference: savedThing!.asRef(), importance: importance!);
 
       // Frequency
       FrequencyData newFrequency = FrequencyData(waitUnit: frequency!.waitUnit, repetitionsUnit: frequency!.repetitionsUnit, repetitions: frequency!.repetitions, wait: frequency!.wait);
@@ -394,7 +394,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     if (savedThing == null) return null;
 
     ThingFS newThing = savedThing!.copyWith(
-      priority: priority ?? savedThing!.priority,
+      priority: importance ?? savedThing!.priority,
       durationMin: durationMin ?? savedThing!.durationMin,
       durationMax: durationMax ?? savedThing!.durationMax,
       startDate: startDate,

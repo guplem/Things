@@ -30,9 +30,10 @@ mixin _$ThingFS {
   DateTime? get deletionDate => throw _privateConstructorUsedError;
   DateTime? get startDate => throw _privateConstructorUsedError;
 
-  /// Can be the endDate or the deadline
+  /// Can be the endDate or the deadline, so try to use those instead while fetching data but use this one when saving data
   DateTime? get finishDate => throw _privateConstructorUsedError;
   WeeklySchedule? get weeklySchedule => throw _privateConstructorUsedError;
+  @Deprecated("Use [importance] instead")
   double get priority => throw _privateConstructorUsedError;
   DateTime? get lastRejection => throw _privateConstructorUsedError;
   Duration get durationMin => throw _privateConstructorUsedError;
@@ -66,7 +67,7 @@ abstract class $ThingFSCopyWith<$Res> {
       DateTime? startDate,
       DateTime? finishDate,
       WeeklySchedule? weeklySchedule,
-      double priority,
+      @Deprecated("Use [importance] instead") double priority,
       DateTime? lastRejection,
       Duration durationMin,
       Duration durationMax,
@@ -203,7 +204,7 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
       DateTime? startDate,
       DateTime? finishDate,
       WeeklySchedule? weeklySchedule,
-      double priority,
+      @Deprecated("Use [importance] instead") double priority,
       DateTime? lastRejection,
       Duration durationMin,
       Duration durationMax,
@@ -333,7 +334,7 @@ class _$_ThingFS extends _ThingFS {
       this.startDate,
       this.finishDate,
       this.weeklySchedule,
-      this.priority = 0.5,
+      @Deprecated("Use [importance] instead") this.priority = 0.5,
       this.lastRejection,
       this.durationMin = Duration.zero,
       this.durationMax = const Duration(minutes: 5),
@@ -373,13 +374,14 @@ class _$_ThingFS extends _ThingFS {
   @override
   final DateTime? startDate;
 
-  /// Can be the endDate or the deadline
+  /// Can be the endDate or the deadline, so try to use those instead while fetching data but use this one when saving data
   @override
   final DateTime? finishDate;
   @override
   final WeeklySchedule? weeklySchedule;
   @override
   @JsonKey()
+  @Deprecated("Use [importance] instead")
   final double priority;
   @override
   final DateTime? lastRejection;
@@ -498,7 +500,7 @@ abstract class _ThingFS extends ThingFS {
       final DateTime? startDate,
       final DateTime? finishDate,
       final WeeklySchedule? weeklySchedule,
-      final double priority,
+      @Deprecated("Use [importance] instead") final double priority,
       final DateTime? lastRejection,
       final Duration durationMin,
       final Duration durationMax,
@@ -528,11 +530,12 @@ abstract class _ThingFS extends ThingFS {
   DateTime? get startDate;
   @override
 
-  /// Can be the endDate or the deadline
+  /// Can be the endDate or the deadline, so try to use those instead while fetching data but use this one when saving data
   DateTime? get finishDate;
   @override
   WeeklySchedule? get weeklySchedule;
   @override
+  @Deprecated("Use [importance] instead")
   double get priority;
   @override
   DateTime? get lastRejection;
