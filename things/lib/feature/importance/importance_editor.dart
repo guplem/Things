@@ -19,12 +19,12 @@ class ImportanceEditor extends DataWidget {
 }
 
 class _ImportanceEditorState extends State<ImportanceEditor> {
-  late double priority;
+  late double importance;
 
-  String get labelOfCurrentPriority {
-    if (priority < 1 / 3) {
+  String get labelOfCurrentImportance {
+    if (importance < 1 / 3) {
       return localizedText(context).optional(1);
-    } else if (priority <= 1 - 1 / 3) {
+    } else if (importance <= 1 - 1 / 3) {
       return localizedText(context).mandatoryFem(1);
     } else {
       return localizedText(context).criticalFem(1);
@@ -33,7 +33,7 @@ class _ImportanceEditorState extends State<ImportanceEditor> {
 
   @override
   void initState() {
-    priority = widget.initialValue ?? /* Placeholder */ 0;
+    importance = widget.initialValue ?? /* Placeholder */ 0;
     super.initState();
   }
 
@@ -42,14 +42,14 @@ class _ImportanceEditorState extends State<ImportanceEditor> {
     return ShimmerEffect(
       enabled: widget.initialValue == null,
       child: Slider(
-        value: priority,
+        value: importance,
         onChanged: (double value) {
           setState(() {
-            priority = value;
+            importance = value;
             widget.onUpdate(value);
           });
         },
-        label: labelOfCurrentPriority,
+        label: labelOfCurrentImportance,
         min: 0.0,
         max: 1.0,
         divisions: 2,

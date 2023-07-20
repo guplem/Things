@@ -229,7 +229,7 @@ List<JsonTableColumn> _thingColumns() {
     JsonTableColumn("id", label: "id", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
     JsonTableColumn("groupId", label: "groupId", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
     JsonTableColumn("name", label: "name", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
-    JsonTableColumn("priority", label: "priority", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
+    JsonTableColumn("importance", label: "importance", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
     JsonTableColumn("lastRejection", label: "lastRejection", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
     JsonTableColumn("finishDate", label: "finishDate", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
     JsonTableColumn("durationMin", label: "durationMin", valueBuilder: (val) => val.toString().replaceAll("\n", " "), defaultValue: "null"),
