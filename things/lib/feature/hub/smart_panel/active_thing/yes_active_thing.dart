@@ -5,7 +5,7 @@ import "package:intl/intl.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/group/model/group_fs.dart";
-import "package:things/feature/priority/priority_helper.dart";
+import "package:things/feature/importance/priority_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_helper.dart";
 import "package:things/prioritization_algorithm.dart";

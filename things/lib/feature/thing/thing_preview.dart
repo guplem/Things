@@ -4,7 +4,7 @@ import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/duration/duration_helper.dart";
-import "package:things/feature/priority/priority_helper.dart";
+import "package:things/feature/importance/priority_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_helper.dart";
 import "package:things/l10n/wrapper.dart";
