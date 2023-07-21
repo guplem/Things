@@ -286,10 +286,19 @@ class ThingFS with _$ThingFS {
   /// In the future it could use some statistics of some sort to adapt to the user's habits.
   Duration get expectedDuration => Duration(seconds: (((durationMin.inSeconds + durationMax.inSeconds) * 0.67).round()));
 
+  /// Returns the urgency of the Thing (in minutes). Meaning how many minutes are left until the deadline from the given [date].
+  /// The returned value will be negative if the deadline occurs after the given [date].
+  /// If the deadline is null, it will return null.
   int? urgency(DateTime? date) {
     if (deadline == null) return null;
     date ??= DateTime.now();
     return date.difference(deadline!).inMinutes;
+  }
+
+  /// Returns the importance of the Thing, taking into account if the user has avoided the group of the Thing
+  double importanceComputed(UserFS? user) {
+    user ??= LoggedUserProvider.instance.user;
+    return importance * (user.avoidedGroups.contains(groupId) ? 0.9 : 1);
   }
 
   //#endregion
