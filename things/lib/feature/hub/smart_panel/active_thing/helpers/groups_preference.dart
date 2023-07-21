@@ -4,6 +4,7 @@ import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/prioritization_algorithm.dart";
 import "package:things/theme/theme_custom.dart";
 
 class GroupsPreference extends StatefulWidget {
@@ -31,11 +32,34 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
     groups.sort((a, b) => a.nameFormatted.compareTo(b.nameFormatted));
 
     return groups
-        .map((group) => FilterChip(
-              selected: !getProvider<LoggedUserProvider>(context, listen: true).avoidedGroupsIds.contains(group.id),
-              label: Text(group.nameFormatted),
-              onSelected: (bool state) => UserFS.setGroupPreference(groupId: group.id!, isPreferred: state),
-            ))
+        .map((group) =>
+        FilterChip(
+          selected: !getProvider<LoggedUserProvider>(context, listen: true).avoidedGroupsIds.contains(group.id),
+          label: Text(group.nameFormatted),
+          onSelected: (bool state) {
+            // Update in database
+            UserFS.setGroupPreference(groupId: group.id!, isPreferred: state);
+
+            // Ask in the user if want to change the active thing
+            if (state == false) {
+              if (LoggedUserProvider.instance.user.activeThingGroup == group.id) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(localizedText(context).doYouWantToGetANewActiveThing),
+                  duration: const Duration(seconds: 7),
+                  action: SnackBarAction(
+                    label: localizedText(context).yes,
+                    onPressed: () {
+                      PrioritizationAlgorithm.updateActiveThing(context);
+                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    },
+                  ),
+                  showCloseIcon: true,
+                ));
+              }
+            }
+
+          },
+        ))
         .toList();
   }
 }

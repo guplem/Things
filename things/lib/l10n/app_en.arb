@@ -210,5 +210,6 @@
   "add": "Add",
   "completionsOf": "Completions of {date}",
   "selectCompletionTime": "Select the completion time",
-  "preferredGroups": "{count, plural, =1{Preferred group} other{Preferred groups}}"
+  "preferredGroups": "{count, plural, =1{Preferred group} other{Preferred groups}}",
+  "doYouWantToGetANewActiveThing": "Do you want to get a new Thing to do?"
 }
