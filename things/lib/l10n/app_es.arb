@@ -211,6 +211,6 @@
   "add": "Añadir",
   "completionsOf": "Completados el {date}",
   "selectCompletionTime": "Seleccionar hora de completado",
-  "preferredGroups": "{count, plural, =1{Grupo deseado} other{Grupos deseados}}",
+  "preferredGroups": "{count, plural, =1{Grupo preferido} other{Grupos preferidos}}",
   "doYouWantToGetANewActiveThing": "¿Quieres obtener una nueva Cosa para hacer?"
 }
