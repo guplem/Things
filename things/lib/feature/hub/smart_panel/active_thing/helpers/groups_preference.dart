@@ -3,6 +3,7 @@ import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
 class GroupsPreference extends StatefulWidget {
@@ -21,7 +22,7 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
       crossAxisAlignment: WrapCrossAlignment.center,
       alignment: WrapAlignment.center,
       runAlignment: WrapAlignment.center,
-      children: [const Text("Preferred groups:"), ...groups()],
+      children: [Text(localizedText(context).preferredGroups(2)), ...groups()],
     );
   }
 

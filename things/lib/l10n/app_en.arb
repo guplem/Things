@@ -209,5 +209,6 @@
   "completionDates": "Completion dates",
   "add": "Add",
   "completionsOf": "Completions of {date}",
-  "selectCompletionTime": "Select the completion time"
+  "selectCompletionTime": "Select the completion time",
+  "preferredGroups": "{count, plural, =1{Preferred group} other{Preferred groups}}"
 }
