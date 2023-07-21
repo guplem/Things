@@ -210,5 +210,6 @@
   "completionDates": "Fechas de completado",
   "add": "Añadir",
   "completionsOf": "Completados el {date}",
-  "selectCompletionTime": "Seleccionar hora de completado"
+  "selectCompletionTime": "Seleccionar hora de completado",
+  "preferredGroups": "{count, plural, =1{Grupo deseado} other{Grupos deseados}}"
 }
