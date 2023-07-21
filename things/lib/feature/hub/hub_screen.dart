@@ -82,6 +82,8 @@ class _HubScreenState extends State<HubScreen> {
                   onTabUpdate: (value) => setState(() => selectedTab = value),
                 ),
                 const Gap.vertical(),
+
+                // GROUPS
                 if (selectedTab == 1) ...[
                   Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                     TitleSection(localizedText(context).group(2)),
@@ -93,6 +95,8 @@ class _HubScreenState extends State<HubScreen> {
                   ]),
                   const GroupsList(),
                 ],
+
+                // SCHEDULE
                 if (selectedTab == 0) ...[
                   Builder(builder: (context) {
                     bool sessionOngoing = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user).inSeconds > 0;
