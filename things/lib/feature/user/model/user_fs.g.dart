@@ -25,6 +25,10 @@ _$_UserFS _$$_UserFSFromJson(Map<String, dynamic> json) => _$_UserFS(
       sessionDuration: json['sessionDuration'] == null
           ? null
           : Duration(microseconds: json['sessionDuration'] as int),
+      avoidedGroups: (json['avoidedGroups'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toSet() ??
+          const {},
     );
 
 Map<String, dynamic> _$$_UserFSToJson(_$_UserFS instance) => <String, dynamic>{
@@ -40,4 +44,5 @@ Map<String, dynamic> _$$_UserFSToJson(_$_UserFS instance) => <String, dynamic>{
       'sessionStart': instance.sessionStart?.toIso8601String(),
       'activeThingSetDate': instance.activeThingSetDate?.toIso8601String(),
       'sessionDuration': instance.sessionDuration?.inMicroseconds,
+      'avoidedGroups': instance.avoidedGroups.toList(),
     };

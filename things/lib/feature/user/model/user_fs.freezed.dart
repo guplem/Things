@@ -35,6 +35,7 @@ mixin _$UserFS {
   DateTime? get sessionStart => throw _privateConstructorUsedError;
   DateTime? get activeThingSetDate => throw _privateConstructorUsedError;
   Duration? get sessionDuration => throw _privateConstructorUsedError;
+  Set<String> get avoidedGroups => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -58,7 +59,8 @@ abstract class $UserFSCopyWith<$Res> {
       int colorSelected,
       DateTime? sessionStart,
       DateTime? activeThingSetDate,
-      Duration? sessionDuration});
+      Duration? sessionDuration,
+      Set<String> avoidedGroups});
 }
 
 /// @nodoc
@@ -86,6 +88,7 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
     Object? sessionStart = freezed,
     Object? activeThingSetDate = freezed,
     Object? sessionDuration = freezed,
+    Object? avoidedGroups = null,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -136,6 +139,10 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
           ? _value.sessionDuration
           : sessionDuration // ignore: cast_nullable_to_non_nullable
               as Duration?,
+      avoidedGroups: null == avoidedGroups
+          ? _value.avoidedGroups
+          : avoidedGroups // ignore: cast_nullable_to_non_nullable
+              as Set<String>,
     ) as $Val);
   }
 }
@@ -158,7 +165,8 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
       int colorSelected,
       DateTime? sessionStart,
       DateTime? activeThingSetDate,
-      Duration? sessionDuration});
+      Duration? sessionDuration,
+      Set<String> avoidedGroups});
 }
 
 /// @nodoc
@@ -183,6 +191,7 @@ class __$$_UserFSCopyWithImpl<$Res>
     Object? sessionStart = freezed,
     Object? activeThingSetDate = freezed,
     Object? sessionDuration = freezed,
+    Object? avoidedGroups = null,
   }) {
     return _then(_$_UserFS(
       id: freezed == id
@@ -233,6 +242,10 @@ class __$$_UserFSCopyWithImpl<$Res>
           ? _value.sessionDuration
           : sessionDuration // ignore: cast_nullable_to_non_nullable
               as Duration?,
+      avoidedGroups: null == avoidedGroups
+          ? _value._avoidedGroups
+          : avoidedGroups // ignore: cast_nullable_to_non_nullable
+              as Set<String>,
     ));
   }
 }
@@ -252,8 +265,10 @@ class _$_UserFS extends _UserFS {
       this.colorSelected = 0xFF009688,
       this.sessionStart,
       this.activeThingSetDate,
-      this.sessionDuration})
-      : super._();
+      this.sessionDuration,
+      final Set<String> avoidedGroups = const {}})
+      : _avoidedGroups = avoidedGroups,
+        super._();
 
   factory _$_UserFS.fromJson(Map<String, dynamic> json) =>
       _$$_UserFSFromJson(json);
@@ -287,10 +302,18 @@ class _$_UserFS extends _UserFS {
   final DateTime? activeThingSetDate;
   @override
   final Duration? sessionDuration;
+  final Set<String> _avoidedGroups;
+  @override
+  @JsonKey()
+  Set<String> get avoidedGroups {
+    if (_avoidedGroups is EqualUnmodifiableSetView) return _avoidedGroups;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableSetView(_avoidedGroups);
+  }
 
   @override
   String toString() {
-    return 'UserFS(id: $id, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, activeThingSetDate: $activeThingSetDate, sessionDuration: $sessionDuration)';
+    return 'UserFS(id: $id, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, activeThingSetDate: $activeThingSetDate, sessionDuration: $sessionDuration, avoidedGroups: $avoidedGroups)';
   }
 
   @override
@@ -319,7 +342,9 @@ class _$_UserFS extends _UserFS {
             (identical(other.activeThingSetDate, activeThingSetDate) ||
                 other.activeThingSetDate == activeThingSetDate) &&
             (identical(other.sessionDuration, sessionDuration) ||
-                other.sessionDuration == sessionDuration));
+                other.sessionDuration == sessionDuration) &&
+            const DeepCollectionEquality()
+                .equals(other._avoidedGroups, _avoidedGroups));
   }
 
   @JsonKey(ignore: true)
@@ -337,7 +362,8 @@ class _$_UserFS extends _UserFS {
       colorSelected,
       sessionStart,
       activeThingSetDate,
-      sessionDuration);
+      sessionDuration,
+      const DeepCollectionEquality().hash(_avoidedGroups));
 
   @JsonKey(ignore: true)
   @override
@@ -366,7 +392,8 @@ abstract class _UserFS extends UserFS {
       final int colorSelected,
       final DateTime? sessionStart,
       final DateTime? activeThingSetDate,
-      final Duration? sessionDuration}) = _$_UserFS;
+      final Duration? sessionDuration,
+      final Set<String> avoidedGroups}) = _$_UserFS;
   const _UserFS._() : super._();
 
   factory _UserFS.fromJson(Map<String, dynamic> json) = _$_UserFS.fromJson;
@@ -395,6 +422,8 @@ abstract class _UserFS extends UserFS {
   DateTime? get activeThingSetDate;
   @override
   Duration? get sessionDuration;
+  @override
+  Set<String> get avoidedGroups;
   @override
   @JsonKey(ignore: true)
   _$$_UserFSCopyWith<_$_UserFS> get copyWith =>

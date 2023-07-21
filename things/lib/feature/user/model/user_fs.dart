@@ -21,19 +21,21 @@ part "user_fs.g.dart";
 
 @freezed
 class UserFS with _$UserFS {
-  const factory UserFS(
-      {String? id,
-      String? activeThing, // ID of the active thing
-      String? activeThingGroup, // ID of the group of the active thing
-      String? displayName,
-      String? email,
-      String? photoURL,
-      @Default(3) int materialVersion,
-      bool? useLightMode, // If null, it means "system"
-      @Default(0xFF009688) /*teal*/ int colorSelected,
-      DateTime? sessionStart,
-      DateTime? activeThingSetDate,
-      Duration? sessionDuration}) = _UserFS;
+  const factory UserFS({
+    String? id,
+    String? activeThing, // ID of the active thing
+    String? activeThingGroup, // ID of the group of the active thing
+    String? displayName,
+    String? email,
+    String? photoURL,
+    @Default(3) int materialVersion,
+    bool? useLightMode, // If null, it means "system"
+    @Default(0xFF009688) /*teal*/ int colorSelected,
+    DateTime? sessionStart,
+    DateTime? activeThingSetDate,
+    Duration? sessionDuration,
+    @Default({}) Set<String> avoidedGroups,
+  }) = _UserFS;
 
   //#region Definition
 
@@ -132,6 +134,22 @@ class UserFS with _$UserFS {
         })
         .then((_) => Debug.logSuccessUpload("Session duration of logged user updated to '$newSessionDuration'"))
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
+  }
+
+  static void setGroupPreference({required String groupId, required bool isPreferred}) {
+    Set<String> avoidedGroupsIds = LoggedUserProvider.instance.avoidedGroupsIds;
+    if (isPreferred) {
+      avoidedGroupsIds.removeWhere((id) => id == groupId);
+    } else {
+      avoidedGroupsIds.add(groupId);
+    }
+    Map<String, dynamic> userJson = UserFS(avoidedGroups: avoidedGroupsIds).toJson();
+    _loggedUserDocReference()
+        .update({
+          "avoidedGroups": userJson["avoidedGroups"],
+        })
+        .then((_) => Debug.logSuccessUpload("Avoided groups of logged user updated to '$avoidedGroupsIds'"))
+        .catchError((error) => Debug.logError("Failed to update avoided groups of logged user updated to '$avoidedGroupsIds': $error"));
   }
 
   static void create() {

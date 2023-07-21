@@ -1,12 +1,10 @@
-import "dart:async";
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/hub/smart_panel/active_thing/helpers/session_duration.dart";
 import "package:things/feature/hub/smart_panel/active_thing/no_active_thing.dart";
 import "package:things/feature/hub/smart_panel/active_thing/yes_active_thing.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/user/model/user_fs.dart";
-import "package:things/feature/user/session_duration.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -61,54 +59,3 @@ class ActiveThing extends StatelessWidget {
   }
 }
 
-class SessionDuration extends StatefulWidget {
-  const SessionDuration({
-    super.key,
-  });
-
-  @override
-  State<SessionDuration> createState() => _SessionDurationState();
-}
-
-class _SessionDurationState extends State<SessionDuration> {
-  late Timer timer;
-
-  @override
-  void initState() {
-    super.initState();
-    timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(() {}); // To update session timer (and maybe others)
-    });
-  }
-
-  @override
-  void dispose() {
-    timer.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const Gap.vertical(),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          alignment: WrapAlignment.center,
-          runAlignment: WrapAlignment.center,
-          children: [
-            Text("${localizedText(context).sessionRemainingTime}: "),
-            OutlinedButton(
-              onPressed: () => showSessionDurationPicker(context),
-              child: Builder(builder: (context) {
-                Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
-                if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
-                return Text(remainingTime.toStringFormatted());
-              }),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
