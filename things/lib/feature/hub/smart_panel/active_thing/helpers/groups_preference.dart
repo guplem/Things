@@ -23,7 +23,7 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
       crossAxisAlignment: WrapCrossAlignment.center,
       alignment: WrapAlignment.center,
       runAlignment: WrapAlignment.center,
-      children: [Text(localizedText(context).preferredGroups(2)), ...groups()],
+      children: [Text("${localizedText(context).preferredGroups(2)}:"), ...groups()],
     );
   }
 
@@ -32,34 +32,32 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
     groups.sort((a, b) => a.nameFormatted.compareTo(b.nameFormatted));
 
     return groups
-        .map((group) =>
-        FilterChip(
-          selected: !getProvider<LoggedUserProvider>(context, listen: true).avoidedGroupsIds.contains(group.id),
-          label: Text(group.nameFormatted),
-          onSelected: (bool state) {
-            // Update in database
-            UserFS.setGroupPreference(groupId: group.id!, isPreferred: state);
+        .map((group) => FilterChip(
+              selected: !getProvider<LoggedUserProvider>(context, listen: true).avoidedGroupsIds.contains(group.id),
+              label: Text(group.nameFormatted),
+              onSelected: (bool state) {
+                // Update in database
+                UserFS.setGroupPreference(groupId: group.id!, isPreferred: state);
 
-            // Ask in the user if want to change the active thing
-            if (state == false) {
-              if (LoggedUserProvider.instance.user.activeThingGroup == group.id) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(localizedText(context).doYouWantToGetANewActiveThing),
-                  duration: const Duration(seconds: 7),
-                  action: SnackBarAction(
-                    label: localizedText(context).yes,
-                    onPressed: () {
-                      PrioritizationAlgorithm.updateActiveThing(context);
-                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                    },
-                  ),
-                  showCloseIcon: true,
-                ));
-              }
-            }
-
-          },
-        ))
+                // Ask in the user if want to change the active thing
+                if (state == false) {
+                  if (LoggedUserProvider.instance.user.activeThingGroup == group.id) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(localizedText(context).doYouWantToGetANewActiveThing),
+                      duration: const Duration(seconds: 7),
+                      action: SnackBarAction(
+                        label: localizedText(context).yes,
+                        onPressed: () {
+                          PrioritizationAlgorithm.updateActiveThing(context);
+                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                        },
+                      ),
+                      showCloseIcon: true,
+                    ));
+                  }
+                }
+              },
+            ))
         .toList();
   }
 }
