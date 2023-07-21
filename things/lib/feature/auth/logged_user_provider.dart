@@ -127,7 +127,7 @@ class LoggedUserProvider extends ChangeNotifier {
 
   Set<GroupFS> get avoidedGroups => {..._groups.where((element) => avoidedGroupsIds.contains(element.id))};
 
-  Set<String> get avoidedGroupsIds => user.avoidedGroups;
+  Set<String> get avoidedGroupsIds => {...user.avoidedGroups};
 
   void _setupGroupsStream(UserFS? user) {
     // Cancel previous stream subscription
@@ -145,6 +145,7 @@ class LoggedUserProvider extends ChangeNotifier {
       if (data.length != _groups.length || data.any((element) => !_groups.contains(element))) {
         _setupThingsStream(data);
         _setupDependenciesStream(data);
+        notifyListeners();
       }
       _groups = data;
     });

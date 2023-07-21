@@ -5,6 +5,7 @@ import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/session_duration.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/theme_custom.dart";
 
 class SessionDuration extends StatefulWidget {
   const SessionDuration({
@@ -38,11 +39,13 @@ class _SessionDurationState extends State<SessionDuration> {
       children: [
         const Gap.vertical(),
         Wrap(
+          spacing: ThemeCustom.spaceHorizontal,
+          runSpacing: ThemeCustom.spaceVertical,
           crossAxisAlignment: WrapCrossAlignment.center,
           alignment: WrapAlignment.center,
           runAlignment: WrapAlignment.center,
           children: [
-            Text("${localizedText(context).sessionRemainingTime}: "),
+            Text("${localizedText(context).sessionRemainingTime}:"),
             OutlinedButton(
               onPressed: () => showSessionDurationPicker(context),
               child: Builder(builder: (context) {
