@@ -125,6 +125,10 @@ class LoggedUserProvider extends ChangeNotifier {
   Stream<Set<GroupFS>> _groupsStream = const Stream.empty();
   StreamSubscription<Set<GroupFS>>? _groupsStreamSubscription;
 
+  Set<GroupFS> get avoidedGroups => {..._groups.where((element) => avoidedGroupsIds.contains(element.id))};
+
+  Set<String> get avoidedGroupsIds => user.avoidedGroups;
+
   void _setupGroupsStream(UserFS? user) {
     // Cancel previous stream subscription
     _groupsStreamSubscription?.cancel();
@@ -168,13 +172,13 @@ class LoggedUserProvider extends ChangeNotifier {
     // Cancel previous stream subscription
     _thingsStreamSubscription?.cancel();
 
-    // Disable stream if user is null
+    // Disable stream if groups is null
     if (groups == null || groups.isEmpty) {
       _thingsStream = Stream.value({});
       return;
     }
 
-    // Setup new stream and subscription if user is not null
+    // Setup new stream and subscription if groups is not null
     _thingsStream = ThingFS.thingsOfGroupsStream(groups: groups);
     _thingsStreamSubscription = _thingsStream.listen((Set<ThingFS> data) {
       _things = data;
@@ -196,13 +200,13 @@ class LoggedUserProvider extends ChangeNotifier {
     // Cancel previous stream subscription
     _dependenciesStreamSubscription?.cancel();
 
-    // Disable stream if user is null
+    // Disable stream if groups is null
     if (groups == null || groups.isEmpty) {
       _dependenciesStream = Stream.value({});
       return;
     }
 
-    // Setup new stream and subscription if user is not null
+    // Setup new stream and subscription if groups is not null
     _dependenciesStream = DependencyFS.dependenciesOfGroupsStream(groups: groups);
     _dependenciesStreamSubscription = _dependenciesStream.listen((Set<DependencyFS> data) {
       _dependencies = data;
