@@ -39,22 +39,20 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
                 // Update in database
                 UserFS.setGroupPreference(groupId: group.id!, isPreferred: state);
 
-                // Ask in the user if want to change the active thing
-                if (state == false) {
-                  if (LoggedUserProvider.instance.user.activeThingGroup == group.id) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(localizedText(context).doYouWantToGetANewActiveThing),
-                      duration: const Duration(seconds: 7),
-                      action: SnackBarAction(
-                        label: localizedText(context).yes,
-                        onPressed: () {
-                          PrioritizationAlgorithm.updateActiveThing(context);
-                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                        },
-                      ),
-                      showCloseIcon: true,
-                    ));
-                  }
+                // Ask in the user if want to change the active thing if the group of the active thing is being avoided or a new group is being added
+                if (state == true || LoggedUserProvider.instance.user.activeThingGroup == group.id) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(localizedText(context).doYouWantToGetANewActiveThing),
+                    duration: const Duration(seconds: 5),
+                    action: SnackBarAction(
+                      label: localizedText(context).yes,
+                      onPressed: () {
+                        PrioritizationAlgorithm.updateActiveThing(context);
+                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                      },
+                    ),
+                    showCloseIcon: true,
+                  ));
                 }
               },
             ))
