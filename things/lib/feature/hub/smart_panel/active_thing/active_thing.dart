@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/hub/smart_panel/active_thing/helpers/groups_preference.dart";
 import "package:things/feature/hub/smart_panel/active_thing/helpers/session_duration.dart";
 import "package:things/feature/hub/smart_panel/active_thing/no_active_thing.dart";
 import "package:things/feature/hub/smart_panel/active_thing/yes_active_thing.dart";
@@ -52,10 +53,19 @@ class ActiveThing extends StatelessWidget {
                   return YesActiveThing(thing: thing);
                 }),
               ),
-              const SessionDuration(),
+              const Gap.vertical(),
+              CustomCard(
+                elevation: 0,
+                color: ThemeCustom.colorScheme(context).background,
+                textColor: ThemeCustom.colorScheme(context).onBackground,
+                child: Column(children: const [
+                  SessionDuration(),
+                  Gap.verticalNewSection(),
+                  GroupsPreference(),
+                ]),
+              )
             ],
           );
         });
   }
 }
-

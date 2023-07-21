@@ -3,19 +3,25 @@ import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/theme/theme_custom.dart";
 
-class GroupPreference extends StatefulWidget {
-  const GroupPreference({super.key});
+class GroupsPreference extends StatefulWidget {
+  const GroupsPreference({super.key});
 
   @override
-  State<GroupPreference> createState() => _GroupPreferenceState();
+  State<GroupsPreference> createState() => _GroupsPreferenceState();
 }
 
-class _GroupPreferenceState extends State<GroupPreference> {
+class _GroupsPreferenceState extends State<GroupsPreference> {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      children: [const Text("Preferred groups"), ...groups()],
+      spacing: ThemeCustom.spaceHorizontal,
+      runSpacing: ThemeCustom.spaceVertical,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: WrapAlignment.center,
+      runAlignment: WrapAlignment.center,
+      children: [const Text("Preferred groups:"), ...groups()],
     );
   }
 
@@ -25,7 +31,7 @@ class _GroupPreferenceState extends State<GroupPreference> {
 
     return groups
         .map((group) => FilterChip(
-              selected: getProvider<LoggedUserProvider>(context, listen: true).avoidedGroupsIds.contains(group.id),
+              selected: !getProvider<LoggedUserProvider>(context, listen: true).avoidedGroupsIds.contains(group.id),
               label: Text(group.nameFormatted),
               onSelected: (bool state) => UserFS.setGroupPreference(groupId: group.id!, isPreferred: state),
             ))
