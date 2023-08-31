@@ -37,7 +37,7 @@ dependencies:
   firebase_core: ^2.13.1 # To have access to Firebase (base package)
 
   firebase_auth: ^4.6.2 # To have authentication
-  firebase_ui_auth: ^1.4.2 # To have UI for authentication
+  firebase_ui_auth: ^1.6.5 # To have UI for authentication
   firebase_ui_oauth: ^1.4.2 # To have UI for authentication using any oauth (base package)
   firebase_ui_oauth_google: ^1.0.21 # To have UI for authentication using Google
   #google_sign_in: ^5.4.1 # I think it is no longer needed
