@@ -91,7 +91,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
             enabled: selected != null,
             onChanged: (newSearchText) async {
               if (selected != null && newSearchText.isNotEmpty) {
-                List<ThingFS> things = ThingFS.thingsSearch(searchText: newSearchText, groupId: widget.groupOfSearch, includeDeleted: false);
+                List<ThingFS> things = ThingFS.thingsSearch(searchText: newSearchText, /*groupId: widget.groupOfSearch, */ includeDeleted: false);
                 things.removeWhere((element) => selected!.contains(element));
                 setState(() {
                   resultOfSearch = things.where((element) => !widget.excludeFromResults.contains(element.id)).toSet();

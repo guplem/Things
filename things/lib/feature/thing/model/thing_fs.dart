@@ -560,7 +560,7 @@ class ThingFS with _$ThingFS {
     return _collection(groupId: user.activeThingGroup!).doc(user.activeThing!).stream();
   }
 
-  static List<ThingFS> thingsSearch({required String searchText, required String groupId, bool includeDeleted = false, int limit = 20}) {
+  static List<ThingFS> thingsSearch({required String searchText, bool includeDeleted = false, int limit = 20}) {
     // Old: when things were searched in the database
     // // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
     // String filteredSearchText = searchText.trim();

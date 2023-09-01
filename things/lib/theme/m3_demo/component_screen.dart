@@ -167,15 +167,15 @@ class Buttons extends StatefulWidget {
 class _ButtonsState extends State<Buttons> {
   @override
   Widget build(BuildContext context) {
-    return ComponentDecoration(
+    return const ComponentDecoration(
       label: "Common buttons",
       tooltipMessage: "Hover over the buttons to see what widget to use",
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: tinySpacing),
+        padding: EdgeInsets.symmetric(horizontal: tinySpacing),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const <Widget>[
+          children: <Widget>[
             ButtonsWithoutIcon(isDisabled: false),
             colDivider,
             ButtonsWithIcon(),
@@ -1044,9 +1044,9 @@ class _IconToggleButtonsState extends State<IconToggleButtons> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: <Widget>[
-          Column(
+          const Column(
             // Standard IconButton
-            children: const <Widget>[
+            children: <Widget>[
               IconToggleButton(
                 isEnabled: true,
                 tooltip: "Standard",
@@ -1094,8 +1094,8 @@ class _IconToggleButtonsState extends State<IconToggleButtons> {
               ),
             ],
           ),
-          Column(
-            children: const <Widget>[
+          const Column(
+            children: <Widget>[
               // Outlined IconButton
               IconToggleButton(
                 isEnabled: true,
@@ -1303,11 +1303,11 @@ class SegmentedButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ComponentDecoration(
+    return const ComponentDecoration(
       label: "Segmented buttons",
       tooltipMessage: "Use SegmentedButton",
       child: Column(
-        children: const <Widget>[
+        children: <Widget>[
           SingleChoice(),
           colDivider,
           MultipleChoice(),

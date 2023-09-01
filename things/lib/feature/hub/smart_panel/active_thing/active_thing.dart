@@ -58,7 +58,7 @@ class ActiveThing extends StatelessWidget {
                 elevation: 0,
                 color: ThemeCustom.colorScheme(context).background,
                 textColor: ThemeCustom.colorScheme(context).onBackground,
-                child: Column(children: const [
+                child: const Column(children: [
                   SessionDuration(),
                   Gap.verticalNewSection(),
                   GroupsPreference(),
