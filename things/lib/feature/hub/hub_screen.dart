@@ -8,6 +8,7 @@ import "package:things/feature/hub/smart_panel/smart_panel.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/thing_preview.dart";
+import "package:things/feature/thing/things_search_bar.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/user_icon.dart";
 import "package:things/l10n/wrapper.dart";
@@ -77,6 +78,9 @@ class _HubScreenState extends State<HubScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const Gap.vertical(),
+                const ThingsSearchBar(),
+                const Gap.vertical(),
                 debugWidget(context),
                 SmartPanel(
                   onTabUpdate: (value) => setState(() => selectedTab = value),
@@ -123,7 +127,6 @@ class _HubScreenState extends State<HubScreen> {
                         .toList(),
                   ),
                 ]
-                
               ],
             ),
           ),

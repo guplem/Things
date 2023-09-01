@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "package:things/custom_widgets/fields/text_form_field_custom.dart";
 import "package:things/feature/dependency/dependency_preview.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
+import "package:things/feature/thing/things_search_bar.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/dynamic_theme.dart";
@@ -29,7 +30,6 @@ class _SandboxScreenState extends State<SandboxScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     return ScaffoldCustom.scrollable(
       pageTitle: "Sandbox",
       appBar: AppBar(
@@ -64,32 +64,23 @@ class _SandboxScreenState extends State<SandboxScreen> {
       bodyBuilder: (BuildContext context, ScrollController scrollController) {
         return SingleChildScrollView(
           controller: scrollController,
-          child: SmartPaddingCenterColumn(
+          child: const SmartPaddingCenterColumn(
             child: Column(
               children: [
-                DependencyPreview(onDelete: () {}, thingToDisplay: const ThingRef(thingId: "sNhBmelj24MYO4VE6JUR", groupId: "W19DILHbmBMNaneA89oM")),
-                const Gap.verticalNewSection(),
-                const Card(
-                  child: Text("DEFAULT"),
-                ),
-                const CustomCard(
-                  child: Text("CUSTOM"),
-                ),
-                const AreaCard(
-                  child: Text("AREA"),
-                ),
-                const ElevatedCard(
-                  child: Text("ELEVATED"),
-                ),
-                const FilledCard(
-                  child: Text("FILLED"),
-                ),
-                TextFormFieldCustom(
-                  initialValue: "ABC",
-                  onUpdate: (newText) => setState(() => text = newText),
-                  label: localizedText(context).name,
-                ),
-                ...List.generate(50, (index) => const Placeholder(fallbackHeight: 50, fallbackWidth: 200)),
+                // DependencyPreview(onDelete: () {}, thingToDisplay: const ThingRef(thingId: "sNhBmelj24MYO4VE6JUR", groupId: "W19DILHbmBMNaneA89oM")),
+                Gap.verticalNewSection(),
+                Card(child: Text("DEFAULT")),
+                CustomCard(child: Text("CUSTOM")),
+                AreaCard(child: Text("AREA")),
+                ElevatedCard(child: Text("ELEVATED")),
+                FilledCard(child: Text("FILLED")),
+                // TextFormFieldCustom(
+                //   initialValue: "ABC",
+                //   onUpdate: (newText) => setState(() => text = newText),
+                //   label: localizedText(context).name,
+                // ),
+                // ...List.generate(50, (index) => const Placeholder(fallbackHeight: 50, fallbackWidth: 200)),
+                // Container(color: Colors.red, child: ThingsSearchBar()),
               ],
             ),
           ),

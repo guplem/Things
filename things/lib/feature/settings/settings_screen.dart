@@ -69,8 +69,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Tooltip(
             message: localizedText(context).toggleSomething(localizedText(context).brightness),
             child: TextButton.icon(
-              icon:
-                  themeMode == ThemeMode.light ? const Icon(Icons.light_mode_rounded) : (themeMode == ThemeMode.dark ? const Icon(Icons.dark_mode_rounded) : const Icon(Icons.brightness_auto_rounded)),
+              icon: themeMode == ThemeMode.light ? const Icon(Icons.light_mode_rounded) : (themeMode == ThemeMode.dark ? const Icon(Icons.dark_mode_rounded) : const Icon(Icons.brightness_auto_rounded)),
               // There is no rounded variation of outlined icon
               onPressed: handleThemeModeChange,
               label: Text(localizedText(context).brightness),
@@ -109,9 +108,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     color: DynamicTheme.colorOptions[index],
                                   ),
                                 ),
-                                Padding(
-                                    padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 1.25),
-                                    child: Text(DynamicTheme.colorText[index], style: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).onSurfaceVariant))),
+                                Padding(padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 1.25), child: Text(DynamicTheme.colorText[index], style: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).onSurfaceVariant))),
                               ],
                             ));
                       }));
@@ -153,6 +150,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return kDebugMode ? Text("DevMode\n$appName ($packageName)\nUpdate built on top of v $version build $buildNumber", textAlign: TextAlign.center) : Text("v$version ($buildNumber)");
               }),
         ), // VERSION
+        if (kDebugMode) Padding(
+          padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical),
+          child: FilledButton.tonalIcon(onPressed: () => context.router.navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
+        ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
