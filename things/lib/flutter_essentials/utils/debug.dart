@@ -115,7 +115,7 @@ class Debug {
       String callLoc = "";
       if (!showFullStackTrace) {
         final splitted = list[i].split(" ");
-        callLoc = "${splitted.lastOrNull()} [${splitted.first.split("/").lastOrNull()} ${splitted[1]}]\n";
+        callLoc = "${splitted.lastOrNull} [${splitted.first.split("/").lastOrNull} ${splitted[1]}]\n";
       } else {
         callLoc = "${list[i]}\n";
       }

@@ -1,10 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/custom_widgets/fields/text_form_field_custom.dart";
-import "package:things/feature/dependency/dependency_preview.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
-import "package:things/feature/thing/things_search_bar.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -36,7 +31,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
         title: const Text("Sandbox"),
         actions: [
           OutlinedButton(
-            onPressed: () => setState(() => DynamicTheme.instance.updateTheme(color: DynamicTheme.colorOptions.randomElement())),
+            onPressed: () => setState(() => DynamicTheme.instance.updateTheme(color: DynamicTheme.colorOptions.randomElement)),
             child: const Icon(Icons.auto_fix_high_rounded),
           ),
           const Gap.horizontal(),

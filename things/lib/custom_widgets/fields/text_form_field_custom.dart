@@ -42,7 +42,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
   }
 
   void _onControllerTextChangedNotifyUpdate() {
-    widget.onUpdate(controller.text.trimAndSetNullIfEmpty());
+    widget.onUpdate(controller.text.trimAndSetNullIfEmpty);
   }
 
   @override

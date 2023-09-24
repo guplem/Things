@@ -46,8 +46,8 @@ class GroupFS with _$GroupFS {
   static DocumentReference<GroupFS> _groupDocReference({required String groupId}) => _collection.doc(groupId);
 
   String get nameFormatted {
-    String? retName = name?.trimAndSetNullIfEmpty().capitalizeFirstLetter();
-    retName ??= description?.trimAndSetNullIfEmpty().capitalizeFirstLetter();
+    String? retName = name?.trimAndSetNullIfEmpty.capitalizeFirstLetter();
+    retName ??= description?.trimAndSetNullIfEmpty.capitalizeFirstLetter();
 
     const maxLength = 40;
     if (retName != null && retName.length > maxLength) {

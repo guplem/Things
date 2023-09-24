@@ -56,7 +56,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                           }
                         });
                       },
-                child: Text(weekSchedule?.timeFrame.start.toFormattedString() ?? "XX:XX")),
+                child: Text(weekSchedule?.timeFrame.start.asFormattedString ?? "XX:XX")),
             const Text(" - "),
             TextButton(
                 onPressed: weekSchedule == null
@@ -75,7 +75,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                           }
                         });
                       },
-                child: Text(weekSchedule?.timeFrame.end.toFormattedString() ?? "XX:XX")),
+                child: Text(weekSchedule?.timeFrame.end.asFormattedString ?? "XX:XX")),
             const Spacer(),
             if (widget.allowRemove)
               IconButton(
