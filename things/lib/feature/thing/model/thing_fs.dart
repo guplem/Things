@@ -51,7 +51,6 @@ class ThingFS with _$ThingFS {
     @Default(TimePeriod.day) TimePeriod waitUnit, // The time period which should be waited [wait] times to recommend again
   }) = _ThingFS;
 
-
   //#region Definition and helper methods
 
   // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
@@ -180,22 +179,13 @@ class ThingFS with _$ThingFS {
     } else if (waitUnit == TimePeriod.week) {
       days += 7 * wait;
     } else if (waitUnit == TimePeriod.month) {
-      int intendedMonth = 0;
-      int offYears = 0;
-      while (lastCompletion.month + wait - (offYears * 12) > 12) {
-        offYears++;
-      }
-      intendedMonth = lastCompletion.month + wait - (offYears * 12);
-      days += 27 * wait;
-      DateTime speculatedDate = lastCompletion.add(Duration(days: days));
-      while (speculatedDate.month != intendedMonth || lastCompletion.add(Duration(days: days)).day < lastCompletion.day) {
-        days++;
-        speculatedDate = lastCompletion.add(Duration(days: days));
+      for (int i = 0; i < wait; i++) {
+        days += lastCompletion.add(Duration(days: days)).daysInMonth();
       }
     } else if (waitUnit == TimePeriod.year) {
-      // days += 365 * wait;
-      // days += (wait / 4).round();
-      expectedNext = DateTime(lastCompletion.year + wait, lastCompletion.month, lastCompletion.day);
+      for (int i = 0; i < wait; i++) {
+        days += lastCompletion.add(Duration(days: days)).daysInYear();
+      }
     }
     expectedNext ??= lastCompletion.add(Duration(hours: hours, minutes: minutes, days: days));
     return expectedNext;
@@ -220,29 +210,31 @@ class ThingFS with _$ThingFS {
 
     if (completedTimeFrame) {
       DateTime fromDate = date;
-
       if (last != null) fromDate = last;
+
       DateTime nextProgrammedRepetitionWithoutWait = date;
 
-      if (repetitionsUnit == TimePeriod.minute && expectedNext.minute == fromDate.minute) {
+      if (repetitionsUnit == TimePeriod.minute) {
         DateTime newDate = fromDate.add(const Duration(minutes: 1));
-        nextProgrammedRepetitionWithoutWait = DateTime(newDate.year, newDate.month, newDate.day, newDate.hour, newDate.minute);
-      } else if (repetitionsUnit == TimePeriod.hour && expectedNext.hour == fromDate.hour) {
+        nextProgrammedRepetitionWithoutWait = newDate.copyWith(second: 0, millisecond: 0, microsecond: 0);
+      } else if (repetitionsUnit == TimePeriod.hour) {
         DateTime newDate = fromDate.add(const Duration(hours: 1));
-        nextProgrammedRepetitionWithoutWait = DateTime(newDate.year, newDate.month, newDate.day, newDate.hour);
-      } else if (repetitionsUnit == TimePeriod.day && expectedNext.isSameDay(fromDate)) {
+        nextProgrammedRepetitionWithoutWait = newDate.copyWith(minute: 0, second: 0, millisecond: 0, microsecond: 0);
+      } else if (repetitionsUnit == TimePeriod.day) {
         DateTime newDate = fromDate.add(const Duration(days: 1));
-        nextProgrammedRepetitionWithoutWait = DateTime(newDate.year, newDate.month, newDate.day);
-      } else if (repetitionsUnit == TimePeriod.week && expectedNext.isSameWeek(fromDate)) {
+        nextProgrammedRepetitionWithoutWait = newDate.copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+      } else if (repetitionsUnit == TimePeriod.week) {
         DateTime newDate = fromDate.add(Duration(days: 8 - fromDate.weekday));
-        nextProgrammedRepetitionWithoutWait = DateTime(newDate.year, newDate.month, newDate.day);
-      } else if (repetitionsUnit == TimePeriod.month && expectedNext.isSameMonth(fromDate)) {
+        nextProgrammedRepetitionWithoutWait = newDate.copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+        Debug.log("nextProgrammedRepetitionWithoutWait: $nextProgrammedRepetitionWithoutWait. last: $last. date: $date");
+      } else if (repetitionsUnit == TimePeriod.month) {
         DateTime newDate = fromDate;
         // ignore: curly_braces_in_flow_control_structures
         while (newDate.isSameMonth(fromDate)) newDate = newDate.add(const Duration(days: 1));
-        nextProgrammedRepetitionWithoutWait = DateTime(newDate.year, newDate.month);
-      } else if (repetitionsUnit == TimePeriod.year && expectedNext.isSameYear(fromDate)) {
+        nextProgrammedRepetitionWithoutWait = newDate.copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+      } else if (repetitionsUnit == TimePeriod.year) {
         nextProgrammedRepetitionWithoutWait = DateTime(fromDate.year + 1);
+        Debug.logDev("nextProgrammedRepetitionWithoutWait: $nextProgrammedRepetitionWithoutWait. last: $last. date: $date, fromDate: $fromDate");
       }
 
       if (expectedNext.isBefore(nextProgrammedRepetitionWithoutWait)) {
@@ -303,7 +295,7 @@ class ThingFS with _$ThingFS {
 
   //#endregion
 
-  //#region Thing states checker
+  //#region STATUS Thing states checker
 
   // --- Readiness --- // Can they be done right now?
 
@@ -338,7 +330,9 @@ class ThingFS with _$ThingFS {
 
   // --- Completion --- // How much of the Thing has been done?
 
-  bool temporallyOrFullyFinished({DateTime? date}) => temporallyFinished(date: date) || finished(date: date);
+  /// Nothing has been completed yet (has not been started)
+  /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
+  bool get notStarted => completionDates.isEmpty;
 
   /// Done, but not final (has been started and temporally completed but not finished forever)
   /// All the work that could be done until this point has been done (taking into account wait periods, repetitions, ...)
@@ -379,12 +373,11 @@ class ThingFS with _$ThingFS {
         false; // Line for code aesthetics
   }
 
+  /// Is in the state of being "temporally finished" or "finished"
+  bool temporallyOrFullyFinished({DateTime? date}) => temporallyFinished(date: date) || finished(date: date);
+
   /// The Thing has been deleted
   bool deleted({DateTime? date}) => deletionDate != null && deletionDate!.isBefore(date ?? DateTime.now());
-
-  /// Nothing has been completed yet (has not been started)
-  /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
-  bool get notStarted => completionDates.isEmpty;
 
   //#endregion
 
@@ -415,11 +408,7 @@ class ThingFS with _$ThingFS {
       Debug.logError("Thing creation must be handled by the [create] method");
     } else {
       // If it is a new thing
-      _collection(groupId: thing.groupId)
-          .doc(thing.id)
-          .set(thing)
-          .then((_) => Debug.logSuccessUpload("Thing updated (set): ${thing.toJson()}"))
-          .catchError((error) => Debug.logError("Failed to update (set) thing '${thing.id}'. ERROR: $error"));
+      _collection(groupId: thing.groupId).doc(thing.id).set(thing).then((_) => Debug.logSuccessUpload("Thing updated (set): ${thing.toJson()}")).catchError((error) => Debug.logError("Failed to update (set) thing '${thing.id}'. ERROR: $error"));
     }
   }
 
@@ -501,7 +490,6 @@ class ThingFS with _$ThingFS {
   }
 
   static void importanceChange({required ThingRef thingReference, required double importance}) {
-
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, importance: importance).toJson();
     _thingDocReference(thingReference: thingReference)
         .update({

@@ -20,16 +20,16 @@ void main() {
     date ??= now;
 
     // Readiness tests
-    Debug.log("Blocked test. Expects $blocked");
+    Debug.log("Blocked test. Expects $blocked", ignoredFirstStackTraceRows: 3);
     expect(thing.blocked(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), blocked);
     // Not necessary since it is automatically tested by the blocked test because this is he inverse
     // Debug.log("Ready to do test. Expects ${!blocked}");
     // expect(thing.readyToDo(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), !blocked);
 
     // Completion status tests
-    Debug.log("Temporally finished test. Expects $temporallyFinished");
+    Debug.log("Temporally finished test. Expects $temporallyFinished", ignoredFirstStackTraceRows: 3);
     expect(thing.temporallyFinished(date: date), temporallyFinished);
-    Debug.log("Finished test. Expects $finished");
+    Debug.log("Finished test. Expects $finished", ignoredFirstStackTraceRows: 3);
     expect(thing.finished(date: date), finished);
   }
 
@@ -314,7 +314,6 @@ void main() {
       DateTime feb = DateTime(2000, 02, 15, 12, 0, 0); // Year, Month, day, hour, min, sec
       thing = ThingFS(id: id(), groupId: id(), completionDates: [feb], repetitionsUnit: TimePeriod.month, repetitions: 1);
       testStatus(date: feb.add(const Duration(days: 2)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
-      Debug.log("Original: $feb, 14 days later: ${feb.add(const Duration(days: 14))}, 15 days later: ${feb.add(const Duration(days: 15))}");
       testStatus(date: feb.add(const Duration(days: 14)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
       testStatus(date: feb.add(const Duration(days: 15)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });

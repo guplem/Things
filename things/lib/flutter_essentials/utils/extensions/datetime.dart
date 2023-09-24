@@ -59,4 +59,27 @@ extension DateTimeExtensions on DateTime {
 
     return DateTime(year, month, day + days, 23, 59, 59, 999, 999);
   }
+
+  bool isLeapYear() {
+    // A leap year is divisible by 4, but not by 100 unless it is also divisible by 400.
+    return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+  }
+
+  int daysInMonth() {
+    switch (month) {
+      case 4:
+      case 6:
+      case 9:
+      case 11:
+        return 30;
+      case 2:
+        return isLeapYear() ? 29 : 28;
+      default:
+        return 31;
+    }
+  }
+
+  int daysInYear() {
+    return isLeapYear() ? 366 : 365;
+  }
 }

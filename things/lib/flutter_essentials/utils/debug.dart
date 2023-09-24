@@ -75,7 +75,7 @@ class Debug {
 
   /// Used to quickly debug things during development, this messages won't be printed in release mode.
   static void logDev(String message,
-      {String signature = "🟥 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.magenta}) {
+      {String signature = "🟥 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 3, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.magenta}) {
     if (kDebugMode) log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
@@ -119,12 +119,6 @@ class Debug {
       } else {
         callLoc = "${list[i]}\n";
       }
-
-      // Tying to make the messages clickable. Didn't work...
-      // String localString = "packages/things";
-      // if (callLoc.startsWith(localString)) {
-      //   callLoc = callLoc.replaceFirst(localString, "lib");
-      // }
 
       fullMessage = "$fullMessage↖ $callLoc"; //↖ //⬑
     }

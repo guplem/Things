@@ -12,12 +12,14 @@ extension StringNullableExtensions on String? {
     return result;
   }
 
-  String getOnlyDigits() {
+  String digits() {
     return (this ?? "").replaceAll(RegExp(r"[^0-9]"), "");
   }
 
-  int getOnlyDigitsAsInteger() {
-    return int.parse(getOnlyDigits().trimAndSetNullIfEmpty() ?? "0");
+  int? digitsInt() {
+    String? txt = digits().trimAndSetNullIfEmpty();
+    if (txt.isNullOrEmpty) return null;
+    return int.parse(txt!);
   }
 
   bool get isNullOrEmpty {
