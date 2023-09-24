@@ -8,14 +8,14 @@ extension IterableExtensions<E> on Iterable<E> {
     return null;
   }
 
-  E? firstOrNull() {
+  E? get firstOrNull {
     for (E element in this) {
       return element;
     }
     return null;
   }
 
-  E? lastOrNull() {
+  E? get lastOrNull {
     if (isNotEmpty) {
       return elementAt(length - 1);
     }
@@ -23,7 +23,7 @@ extension IterableExtensions<E> on Iterable<E> {
     return null;
   }
 
-  E? randomElement() {
+  E? get randomElement {
     return elementAt(Random().nextInt(length));
   }
 }

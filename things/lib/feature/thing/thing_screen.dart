@@ -216,7 +216,7 @@ class _ThingScreenState extends State<ThingScreen> {
                           center: true,
                           editor: FrequencyEditor(
                             initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing!),
-                            onUpdate: (newValue) => setState(() => {frequency = newValue}),
+                            onUpdate: (newValue) => setState(() => frequency = newValue),
                           ),
                         ),
                         const Gap.vertical(),
@@ -269,7 +269,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                     child: HeatMap(
                                   colorsets: {0: ThemeCustom.colorScheme(context).primaryContainer},
                                   datasets: getCompletionTimesPerDay(completionDates),
-                                  startDate: completionDates?.firstOrNull(),
+                                  startDate: completionDates?.firstOrNull,
                                   endDate: DateTime.now(),
                                   defaultColor: Colors.transparent,
                                   //ThemeCustom.colorScheme(context).surfaceVariant,

@@ -6,7 +6,6 @@
 
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:flutter/scheduler.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/m3_demo/color_palettes_screen.dart";
 import "package:things/theme/m3_demo/component_screen.dart";
@@ -65,7 +64,7 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
   bool get useLightMode {
     switch (themeMode) {
       case ThemeMode.system:
-        return SchedulerBinding.instance.window.platformBrightness == Brightness.light;
+        return View.of(context).platformDispatcher.platformBrightness == Brightness.light;
       case ThemeMode.light:
         return true;
       case ThemeMode.dark:

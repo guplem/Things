@@ -233,7 +233,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             context,
                             editor: FrequencyEditor(
                               initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing!),
-                              onUpdate: (newValue) => setState(() => {frequency = newValue}),
+                              onUpdate: (newValue) => setState(() => frequency = newValue),
                             ),
                             image: Image.asset("assets/images/frequency.png"),
                             title: localizedText(context).tooMuchFrequencyTitle,

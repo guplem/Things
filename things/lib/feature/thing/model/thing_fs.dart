@@ -180,11 +180,11 @@ class ThingFS with _$ThingFS {
       days += 7 * wait;
     } else if (waitUnit == TimePeriod.month) {
       for (int i = 0; i < wait; i++) {
-        days += lastCompletion.add(Duration(days: days)).daysInMonth();
+        days += lastCompletion.add(Duration(days: days)).daysInMonth;
       }
     } else if (waitUnit == TimePeriod.year) {
       for (int i = 0; i < wait; i++) {
-        days += lastCompletion.add(Duration(days: days)).daysInYear();
+        days += lastCompletion.add(Duration(days: days)).daysInYear;
       }
     }
     expectedNext ??= lastCompletion.add(Duration(hours: hours, minutes: minutes, days: days));
@@ -250,8 +250,8 @@ class ThingFS with _$ThingFS {
   }
 
   String get nameFormatted {
-    String? retName = name?.trimAndSetNullIfEmpty().capitalizeFirstLetter();
-    retName ??= description?.trimAndSetNullIfEmpty().capitalizeFirstLetter();
+    String? retName = name?.trimAndSetNullIfEmpty.capitalizeFirstLetter();
+    retName ??= description?.trimAndSetNullIfEmpty.capitalizeFirstLetter();
 
     const maxLength = 50;
     if (retName != null && retName.length > maxLength) {

@@ -51,7 +51,7 @@ class _SessionDurationState extends State<SessionDuration> {
               child: Builder(builder: (context) {
                 Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
                 if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
-                return Text(remainingTime.toStringFormatted());
+                return Text(remainingTime.asStringFormatted);
               }),
             ),
           ],

@@ -11,8 +11,12 @@ extension TimeOfDayExtensions on TimeOfDay {
     return hour < other.hour || (hour == other.hour && minute < other.minute);
   }
 
-  String toFormattedString() {
+  String get asFormattedString {
     return "${hour.toString().padLeft(2, "0")}:${minute.toString().padLeft(2, "0")}";
+  }
+
+  String get asJson {
+    return asFormattedString;
   }
 
   // Trick around static extensions: https://stackoverflow.com/a/59731018
@@ -24,12 +28,11 @@ extension TimeOfDayExtensions on TimeOfDay {
   }
 
   static String itemToJson(TimeOfDay obj) {
-    return obj.toFormattedString();
+    return obj.asFormattedString;
   }
 
   static TimeOfDay jsonToItem(String obj) {
     return parse(obj);
   }
-
 
 }

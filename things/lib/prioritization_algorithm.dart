@@ -72,7 +72,7 @@ class PrioritizationAlgorithm {
       return (sortingValue / sortingElements).round();
     });
 
-    return filteredThings.firstOrNull();
+    return filteredThings.firstOrNull;
   }
 
   /// Returns a list of the things, in order, predicted to be done by the user during the session
