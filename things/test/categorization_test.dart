@@ -15,15 +15,7 @@ void main() {
   String id() => uuid.v1();
   LoggedUserProvider(); // Initialize logged user provider to be able to call its instance during tests
 
-  void testStatus(
-      {UserFS? user,
-      required bool blocked,
-      required bool temporallyFinished,
-      required bool finished,
-      required ThingFS thing,
-      DateTime? date,
-      Set<DependencyFS> allDependencies = const {},
-      Set<ThingFS> otherThings = const {}}) {
+  void testStatus({UserFS? user, required bool blocked, required bool temporallyFinished, required bool finished, required ThingFS thing, DateTime? date, Set<DependencyFS> allDependencies = const {}, Set<ThingFS> otherThings = const {}}) {
     user ??= const UserFS();
     date ??= now;
 
@@ -113,12 +105,7 @@ void main() {
 
   group("weeklySchedule", () {
     test("now - without completions in the past", () {
-      ThingFS thing = ThingFS(
-          id: id(),
-          groupId: id(),
-          weeklySchedule: WeeklySchedule([
-            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.weekday)
-          ]));
+      ThingFS thing = ThingFS(id: id(), groupId: id(), weeklySchedule: WeeklySchedule([WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.weekday)]));
       testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
@@ -129,9 +116,7 @@ void main() {
           completionDates: [now.subtract(const Duration(days: 1))],
           repetitions: 1,
           repetitionsUnit: TimePeriod.day,
-          weeklySchedule: WeeklySchedule([
-            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.weekday)
-          ]));
+          weeklySchedule: WeeklySchedule([WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.weekday)]));
       testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
@@ -141,10 +126,7 @@ void main() {
           groupId: id(),
           repetitions: 1,
           repetitionsUnit: TimePeriod.day,
-          weeklySchedule: WeeklySchedule([
-            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
-                now.add(const Duration(days: 1)).weekday)
-          ]));
+          weeklySchedule: WeeklySchedule([WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.add(const Duration(days: 1)).weekday)]));
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
 
@@ -155,10 +137,7 @@ void main() {
           repetitions: 1,
           repetitionsUnit: TimePeriod.day,
           completionDates: [now],
-          weeklySchedule: WeeklySchedule([
-            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
-                now.add(const Duration(days: 1)).weekday)
-          ]));
+          weeklySchedule: WeeklySchedule([WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.add(const Duration(days: 1)).weekday)]));
       testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing);
     });
 
@@ -169,10 +148,7 @@ void main() {
           repetitions: 2,
           repetitionsUnit: TimePeriod.day,
           completionDates: [now],
-          weeklySchedule: WeeklySchedule([
-            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
-                now.add(const Duration(days: 1)).weekday)
-          ]));
+          weeklySchedule: WeeklySchedule([WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.add(const Duration(days: 1)).weekday)]));
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
 
@@ -182,10 +158,7 @@ void main() {
           groupId: id(),
           repetitions: 2,
           repetitionsUnit: TimePeriod.day,
-          weeklySchedule: WeeklySchedule([
-            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
-                now.subtract(const Duration(days: 1)).weekday)
-          ]));
+          weeklySchedule: WeeklySchedule([WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.subtract(const Duration(days: 1)).weekday)]));
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
 
@@ -196,10 +169,7 @@ void main() {
           repetitions: 2,
           repetitionsUnit: TimePeriod.day,
           completionDates: [now.subtract(const Duration(days: 3, minutes: 1))],
-          weeklySchedule: WeeklySchedule([
-            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
-                now.subtract(const Duration(days: 1)).weekday)
-          ]));
+          weeklySchedule: WeeklySchedule([WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.subtract(const Duration(days: 1)).weekday)]));
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
 
@@ -210,30 +180,17 @@ void main() {
           repetitions: 2,
           repetitionsUnit: TimePeriod.day,
           completionDates: [now.subtract(const Duration(days: 3, minutes: 1)), now.subtract(const Duration(days: 3, minutes: 2))],
-          weeklySchedule: WeeklySchedule([
-            WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))),
-                now.subtract(const Duration(days: 1)).weekday)
-          ]));
+          weeklySchedule: WeeklySchedule([WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10)))), now.subtract(const Duration(days: 1)).weekday)]));
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
 
     test("later today", () {
-      ThingFS thing = ThingFS(
-          id: id(),
-          groupId: id(),
-          weeklySchedule: WeeklySchedule(
-              [WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 20)))), now.weekday)]));
+      ThingFS thing = ThingFS(id: id(), groupId: id(), weeklySchedule: WeeklySchedule([WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))), end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 20)))), now.weekday)]));
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
 
     test("earlier today", () {
-      ThingFS thing = ThingFS(
-          id: id(),
-          groupId: id(),
-          weeklySchedule: WeeklySchedule([
-            WeekSchedule.only(
-                DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 20))), end: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10)))), now.weekday)
-          ]));
+      ThingFS thing = ThingFS(id: id(), groupId: id(), weeklySchedule: WeeklySchedule([WeekSchedule.only(DayTimeFrame(start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 20))), end: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10)))), now.weekday)]));
       testStatus(blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
   });
@@ -300,108 +257,157 @@ void main() {
   });
 
   group("repetitions", () {
-    test("not started - total", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    final DateTime today = DateTime(2000, 01, 01, 12, 0, 0); // Year, Month, day, hour, min, sec
+    late ThingFS thing;
+
+    test("not started - total twice", () {
+      thing = ThingFS(id: id(), groupId: id(), repetitions: 2);
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today);
     });
 
-    test("partially completed - total", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, completionDates: [now.subtract(const Duration(minutes: 10))]);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    test("partially completed - total twice", () {
+      thing = ThingFS(id: id(), groupId: id(), repetitions: 2, completionDates: [today.subtract(const Duration(minutes: 10))]);
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today);
     });
 
-    test("fully completed - total repetitions", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, completionDates: [now.subtract(const Duration(minutes: 10)), now.subtract(const Duration(minutes: 20))]);
-      testStatus(blocked: true, temporallyFinished: false, finished: true, thing: thing);
+    test("fully completed - total twice", () {
+      thing = ThingFS(id: id(), groupId: id(), repetitions: 2, completionDates: [today.subtract(const Duration(minutes: 10)), today.subtract(const Duration(minutes: 20))]);
+      testStatus(blocked: true, temporallyFinished: false, finished: true, thing: thing, date: today);
     });
 
     test("fully completed - total single", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), completionDates: [now.subtract(const Duration(minutes: 20))]);
-      testStatus(blocked: true, temporallyFinished: false, finished: true, thing: thing);
+      thing = ThingFS(id: id(), groupId: id(), repetitions: 1, repetitionsUnit: TimePeriod.total, completionDates: [today.subtract(const Duration(minutes: 20))]);
+      testStatus(blocked: true, temporallyFinished: false, finished: true, thing: thing, date: today);
     });
 
-    test("not started - daily", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    test("not started - daily twice", () {
+      thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day);
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today);
     });
 
-    test("partially completed - daily", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(minutes: 10))]);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    test("partially completed - daily twice", () {
+      thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [today.subtract(const Duration(minutes: 10))]);
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today);
     });
 
-    test("fully completed - daily", () {
-      ThingFS thing =
-          ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(minutes: 10)), now.subtract(const Duration(minutes: 20))]);
-      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing);
+    test("fully completed - daily twice", () {
+      thing =
+          ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [today.subtract(const Duration(minutes: 10)), today.subtract(const Duration(minutes: 20))]);
+      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing, date: today);
     });
 
-    test("partially completed yesterday - daily", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(days: 1, minutes: 10))]);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    test("Daily repetitions", () {
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [today], repetitionsUnit: TimePeriod.day, repetitions: 1);
+      testStatus(date: today.add(const Duration(hours: 11, minutes: 59)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: today.add(const Duration(hours: 12, minutes: 1)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: today.add(const Duration(days: 1)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
-    test("fully completed yesterday - daily", () {
-      ThingFS thing = ThingFS(
-          id: id(),
-          groupId: id(),
-          repetitions: 2,
-          repetitionsUnit: TimePeriod.day,
-          completionDates: [now.subtract(const Duration(days: 1, minutes: 10)), now.subtract(const Duration(days: 1, minutes: 20))]);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    test("Weekly repetitions", () {
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [today], repetitionsUnit: TimePeriod.week, repetitions: 1);
+      testStatus(date: today.add(const Duration(hours: 11, minutes: 59)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: today.add(const Duration(hours: 24)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: today.add(const Duration(hours: 48)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
-    test("partially completed yesterday - daily with finishDate in the past", () {
-      ThingFS thing = ThingFS(
-          id: id(),
-          groupId: id(),
-          finishDate: now.subtract(const Duration(days: 5)),
-          repetitions: 2,
-          repetitionsUnit: TimePeriod.day,
-          completionDates: [now.subtract(const Duration(days: 1, minutes: 10))]);
-      testStatus(blocked: true, temporallyFinished: false, finished: true, thing: thing);
+    test("Monthly repetitions", () {
+      DateTime feb = DateTime(2000, 02, 15, 12, 0, 0); // Year, Month, day, hour, min, sec
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [feb], repetitionsUnit: TimePeriod.month, repetitions: 1);
+      testStatus(date: feb.add(const Duration(days: 2)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      Debug.log("Original: $feb, 14 days later: ${feb.add(const Duration(days: 14))}, 15 days later: ${feb.add(const Duration(days: 15))}");
+      testStatus(date: feb.add(const Duration(days: 14)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: feb.add(const Duration(days: 15)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
+
+    test("Yearly repetitions", () {
+      DateTime dec = DateTime(2000, 12, 30, 12, 0, 0); // Year, Month, day, hour, min, sec
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [dec], repetitionsUnit: TimePeriod.year, repetitions: 1);
+      testStatus(date: dec.add(const Duration(days: 1)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: dec.add(const Duration(days: 2)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    });
+
+    test("2 daily repetitions", () {
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [today], repetitionsUnit: TimePeriod.day, repetitions: 2);
+      testStatus(date: today.add(const Duration(minutes: 20)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [today, today.add(const Duration(minutes: 30))], repetitionsUnit: TimePeriod.day, repetitions: 2);
+      testStatus(date: today.add(const Duration(minutes: 40)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: today.add(const Duration(days: 1)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    });
+
+    test("2 weekly repetitions", () {
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [today], repetitionsUnit: TimePeriod.week, repetitions: 2);
+      testStatus(date: today.add(const Duration(minutes: 20)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [today, today.add(const Duration(minutes: 30))], repetitionsUnit: TimePeriod.week, repetitions: 2);
+      testStatus(date: today.add(const Duration(hours: 24)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: today.add(const Duration(hours: 48)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    });
+
+    test("2 monthly repetitions", () {
+      DateTime feb = DateTime(2000, 02, 15, 12, 0, 0); // Year, Month, day, hour
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [feb], repetitionsUnit: TimePeriod.month, repetitions: 2);
+      testStatus(date: feb.add(const Duration(days: 2)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      thing = ThingFS(
+          id: id(), groupId: id(), completionDates: [feb, feb.add(const Duration(minutes: 30))], repetitionsUnit: TimePeriod.month, repetitions: 2);
+      testStatus(date: feb.add(const Duration(days: 2)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: feb.add(const Duration(days: 14)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: feb.add(const Duration(days: 15)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    });
+
+    test("2 yearly repetitions", () {
+      DateTime dec = DateTime(2000, 12, 30, 12, 0, 0); // Year, Month, day, hour, min, sec
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [dec], repetitionsUnit: TimePeriod.year, repetitions: 2);
+      testStatus(date: dec.add(const Duration(days: 1)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      thing = ThingFS(
+          id: id(), groupId: id(), completionDates: [dec, dec.add(const Duration(minutes: 30))], repetitionsUnit: TimePeriod.year, repetitions: 2);
+      testStatus(date: dec.add(const Duration(days: 1)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: dec.add(const Duration(days: 2)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    });
+
+
+
   });
 
   group("wait", () {
-    test("completed a long time ago - minutes", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 5, waitUnit: TimePeriod.minute, completionDates: [now.subtract(const Duration(minutes: 10))]);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    final DateTime today = DateTime(2000, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
+
+    test("Wait period finished - minutes", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 10, waitUnit: TimePeriod.minute, completionDates: [today]);
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today.add(const Duration(minutes: 11)));
     });
 
-    test("completed a short time ago - minutes", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 5, waitUnit: TimePeriod.minute, completionDates: [now.subtract(const Duration(minutes: 1))]);
-      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing);
+    test("Wait period ongoing - minutes", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 10, waitUnit: TimePeriod.minute, completionDates: [today]);
+      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing, date: today.add(const Duration(minutes: 9)));
     });
 
-    test("completed a long time ago - hours", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 5, waitUnit: TimePeriod.hour, completionDates: [now.subtract(const Duration(hours: 10))]);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    test("Wait period finished - hours", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 2, waitUnit: TimePeriod.hour, completionDates: [today.add(const Duration(minutes: 10))]);
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today.add(const Duration(hours: 2, minutes: 11)));
     });
 
-    test("completed a short time ago - hours", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 5, waitUnit: TimePeriod.hour, completionDates: [now.subtract(const Duration(hours: 1))]);
-      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing);
+    test("Wait period ongoing - hours", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 2, waitUnit: TimePeriod.hour, completionDates: [today.add(const Duration(minutes: 10))]);
+      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing, date: today.add(const Duration(hours: 2, minutes: 09)));
     });
 
-    test("completed a long time ago - days", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 5, waitUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(days: 10))]);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    test("Wait period finished - days", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 2, waitUnit: TimePeriod.day, completionDates: [today.add(const Duration(minutes: 10))]);
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today.add(const Duration(hours: 48, minutes: 11)));
     });
 
-    test("completed a short time ago - days", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 5, waitUnit: TimePeriod.day, completionDates: [now.subtract(const Duration(days: 1))]);
-      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing);
+    test("Wait period ongoing - days", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 2, waitUnit: TimePeriod.day, completionDates: [today.add(const Duration(minutes: 10))]);
+      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing, date: today.add(const Duration(hours: 48, minutes: 09)));
     });
 
-    test("completed a long time ago - weeks", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 2, waitUnit: TimePeriod.week, completionDates: [now.subtract(const Duration(days: 15))]);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    test("Wait period finished - weeks", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 2, waitUnit: TimePeriod.week, completionDates: [today.add(const Duration(minutes: 10))]);
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today.add(const Duration(days: 14, minutes: 11)));
     });
 
-    test("completed a short time ago - weeks", () {
-      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 2, waitUnit: TimePeriod.week, completionDates: [now.subtract(const Duration(days: 13))]);
-      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing);
+    test("Wait period ongoing - weeks", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 2, waitUnit: TimePeriod.week, completionDates: [today.add(const Duration(minutes: 10))]);
+      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing, date: today.add(const Duration(days: 14, minutes: 09)));
     });
 
     test("Waiting for the same day (month number) after +25 days from the completion date", () {
@@ -409,14 +415,15 @@ void main() {
       DateTime march = DateTime(2000, 03, 15, 0, 0, 0); // Year, Month, day, hour, min, sec
       ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 1, waitUnit: TimePeriod.month, completionDates: [feb.add(const Duration(minutes: 10))]);
       testStatus(date: march.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: feb.add(const Duration(days: 600)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: march.add(const Duration(minutes: 09)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
       testStatus(date: feb.add(const Duration(days: 27)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
     });
 
     test("Waiting a full Month", () {
       DateTime may = DateTime(2000, 05, 15, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime june = DateTime(2000, 06, 15, 0, 0, 0); // Year, Month, day, hour, min, sec
-      ThingFS thing =
-          ThingFS(id: id(), groupId: id(), wait: 1, waitUnit: TimePeriod.month, completionDates: [may.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      ThingFS thing = ThingFS(id: id(), groupId: id(), wait: 1, waitUnit: TimePeriod.month, completionDates: [may.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
       testStatus(date: june.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
       testStatus(date: june, blocked: true, temporallyFinished: true, finished: false, thing: thing);
     });
@@ -424,8 +431,7 @@ void main() {
     test("Wait Month (8 year, long time)", () {
       DateTime dec1 = DateTime(2000, 12, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime dec2 = DateTime(2008, 12, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
-      ThingFS thing =
-          ThingFS(id: id(), groupId: id(), wait: 12 * 8, waitUnit: TimePeriod.month, completionDates: [dec1.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      ThingFS thing = ThingFS(id: id(), groupId: id(), wait: 12 * 8, waitUnit: TimePeriod.month, completionDates: [dec1.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
       testStatus(date: dec2.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
       testStatus(date: dec2, blocked: true, temporallyFinished: true, finished: false, thing: thing);
     });
@@ -433,19 +439,17 @@ void main() {
     test("Wait Year", () {
       DateTime zero = DateTime(2000, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime one = DateTime(2001, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
-      ThingFS thing =
-          ThingFS(id: id(), groupId: id(), wait: 1, waitUnit: TimePeriod.year, completionDates: [zero.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
-      testStatus(date: one.subtract(const Duration(days: 1)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
-      testStatus(date: one.add(const Duration(days: 1)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      ThingFS thing = ThingFS(id: id(), groupId: id(), wait: 1, waitUnit: TimePeriod.year, completionDates: [zero.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      testStatus(date: one.add(const Duration(minutes: 09)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: one.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
     test("Wait year (10 years, long time)", () {
       DateTime ten = DateTime(2010, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       DateTime twenty = DateTime(2020, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
-      ThingFS thing =
-          ThingFS(id: id(), groupId: id(), wait: 10, waitUnit: TimePeriod.year, completionDates: [ten.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
-      testStatus(date: twenty.subtract(const Duration(days: 1)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
-      testStatus(date: twenty.add(const Duration(days: 1)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      ThingFS thing = ThingFS(id: id(), groupId: id(), wait: 10, waitUnit: TimePeriod.year, completionDates: [ten.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      testStatus(date: twenty.add(const Duration(minutes: 09)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: twenty.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
   });
 
