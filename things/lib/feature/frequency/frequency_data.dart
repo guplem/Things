@@ -1,5 +1,7 @@
+import "package:flutter/cupertino.dart";
 import "package:things/constants.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/l10n/wrapper.dart";
 
 class FrequencyData {
   final int repetitions;
@@ -60,4 +62,43 @@ class FrequencyData {
 
   @override
   int get hashCode => repetitions.hashCode ^ repetitionsUnit.hashCode ^ wait.hashCode ^ waitUnit.hashCode ^ finishDate.hashCode;
+
+  String repetitionsUnitString(BuildContext context, {bool automaticPlurals = true}) {
+    switch (repetitionsUnit) {
+      case TimePeriod.minute:
+        return localizedText(context).minute(automaticPlurals ? repetitions : 1);
+      case TimePeriod.hour:
+        return localizedText(context).hour(automaticPlurals ? repetitions : 1);
+      case TimePeriod.day:
+        return localizedText(context).day(automaticPlurals ? repetitions : 1);
+      case TimePeriod.week:
+        return localizedText(context).week(automaticPlurals ? repetitions : 1);
+      case TimePeriod.month:
+        return localizedText(context).month(automaticPlurals ? repetitions : 1);
+      case TimePeriod.year:
+        return localizedText(context).year(automaticPlurals ? repetitions : 1);
+      case TimePeriod.total:
+        return localizedText(context).total;
+    }
+  }
+
+  String waitUnitString(BuildContext context, {bool automaticPlurals = true}) {
+    switch (waitUnit) {
+      case TimePeriod.minute:
+        return localizedText(context).minute(automaticPlurals ? wait : 1);
+      case TimePeriod.hour:
+        return localizedText(context).hour(automaticPlurals ? wait : 1);
+      case TimePeriod.day:
+        return localizedText(context).day(automaticPlurals ? wait : 1);
+      case TimePeriod.week:
+        return localizedText(context).week(automaticPlurals ? wait : 1);
+      case TimePeriod.month:
+        return localizedText(context).month(automaticPlurals ? wait : 1);
+      case TimePeriod.year:
+        return localizedText(context).year(automaticPlurals ? wait : 1);
+      case TimePeriod.total:
+        return localizedText(context).total;
+    }
+  }
+
 }

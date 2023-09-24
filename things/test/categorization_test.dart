@@ -399,6 +399,12 @@ void main() {
       testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing, date: today.add(const Duration(hours: 48, minutes: 09)));
     });
 
+    test("Wait period ongoing - minutes with 2 repetitions per hour", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.hour, wait: 30, waitUnit: TimePeriod.minute, completionDates: [today]);
+      testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing, date: today.add(const Duration(minutes: 29)));
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today.add(const Duration(minutes: 31)));
+    });
+
     test("Wait period finished - weeks", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), repetitions: 2, wait: 2, waitUnit: TimePeriod.week, completionDates: [today.add(const Duration(minutes: 10))]);
       testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today.add(const Duration(days: 14, minutes: 11)));
@@ -426,6 +432,33 @@ void main() {
       testStatus(date: june.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
       testStatus(date: june, blocked: true, temporallyFinished: true, finished: false, thing: thing);
     });
+
+    test("Waiting a full Month, but the month is too short", () {
+      // If the next month is not long enough, (there are not enough days to complete the wait period within the next calendar month), the wait period is set to exactly the number of days in the month in which the thing has been completed for the last time (28/29 in feb, 31 in january, 30 march...)
+      DateTime jan = DateTime(2001, 1, 31, 12, 0, 0); // Year, Month, day, hour, min, sec
+      DateTime mar = DateTime(2001, 3, 3, 12, 0, 0); // Year, Month, day, hour, min, sec
+      ThingFS thing = ThingFS(id: id(), groupId: id(), wait: 1, waitUnit: TimePeriod.month, completionDates: [jan.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      testStatus(date: mar.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: mar.add(const Duration(minutes: 09)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+    });
+
+    test("Waiting a full 2 Months, but the month is too short, with time change (daylight saving time)", () {
+      // If the next month is not long enough, (there are not enough days to complete the wait period within the next calendar month), the wait period is set to exactly the number of days in the month in which the thing has been completed for the last time (28/29 in feb, 31 in january, 30 march...)
+      DateTime jan = DateTime(2001, 1, 31, 12, 0, 0); // Year, Month, day, hour, min, sec
+      DateTime apr = DateTime(2001, 4, 3, 13, 0, 0); // Year, Month, day, hour, min, sec
+      ThingFS thing = ThingFS(id: id(), groupId: id(), wait: 2, waitUnit: TimePeriod.month, completionDates: [jan.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      testStatus(date: apr.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: apr.add(const Duration(minutes: 09)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+    });
+
+    test("Waiting a full Month with short february", () {
+      DateTime feb = DateTime(2001, 2, 15, 12, 0, 0); // Year, Month, day, hour, min, sec
+      DateTime may = DateTime(2001, 3, 15, 12, 0, 0); // Year, Month, day, hour, min, sec
+      ThingFS thing = ThingFS(id: id(), groupId: id(), wait: 1, waitUnit: TimePeriod.month, completionDates: [feb.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
+      testStatus(date: may.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: may.add(const Duration(minutes: 09)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+    });
+
 
     test("Wait Month (8 year, long time)", () {
       DateTime dec1 = DateTime(2000, 12, 01, 0, 0, 0); // Year, Month, day, hour, min, sec

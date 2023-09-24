@@ -10,6 +10,7 @@
   "registerRequest": "Please create an account to continue",
   "bySigningInYouAgreeToOur": "By signing in, you agree to our",
   "termsAndConditions": "Terms and conditions",
+  "secondsShort": "{count, plural, =1{s} other{s}}",
   "minuteShort": "{count, plural, =1{min} other{mins}}",
   "hoursShort": "{count, plural, =1{hr} other{hrs}}",
   "requiredThings": "Required Things",
@@ -173,6 +174,7 @@
   "canNotBeDoneNowTitle": "Can’t be done now",
   "canNotBeDoneNowExplanation": "The Thing can not be done now, set a schedule",
   "doIt": "Do",
+  "timesEvery": "{count, plural, =1{Time every} other{Times every}}",
   "timesPer": "{count, plural, =1{Time per} other{Times per}}",
   "timesIn": "{count, plural, =1{Time in} other{Times in}}",
   "wait": "Wait",
@@ -211,5 +213,7 @@
   "completionsOf": "Completions of {date}",
   "selectCompletionTime": "Select the completion time",
   "preferredGroups": "{count, plural, =1{Preferred group} other{Preferred groups}}",
-  "doYouWantToGetANewActiveThing": "Do you want to get a new Thing to do?"
+  "doYouWantToGetANewActiveThing": "Do you want to get a new Thing to do?",
+  "ofCalendar": "Calendar {timePeriod}",
+  "mustBeGreaterThan": "Must be greater than {min}"
 }
