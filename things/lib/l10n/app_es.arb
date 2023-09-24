@@ -10,6 +10,7 @@
   "registerRequest": "Por favor, crea una cuenta para continuar",
   "bySigningInYouAgreeToOur": "Al iniciar sesión, aceptas nuestros",
   "termsAndConditions": "Términos y condiciones",
+  "secondsShort": "{count, plural, =1{s} other{s}}",
   "minuteShort": "{count, plural, =1{min} other{mins}}",
   "hoursShort": "{count, plural, =1{h} other{hs}}",
   "requiredThings": "Cosas requeridas",
@@ -174,6 +175,7 @@
   "canNotBeDoneNowTitle": "No se puede hacer ahora",
   "canNotBeDoneNowExplanation": "Configurar un horario en el que se peuda completar",
   "doIt": "Hacer",
+  "timesEvery": "{count, plural, =1{Vez cada} other{Veces cada}}",
   "timesPer": "{count, plural, =1{Vez por} other{Veces por}}",
   "timesIn": "{count, plural, =1{Vez en} other{Veces en}}",
   "wait": "Esperar",
@@ -212,5 +214,7 @@
   "completionsOf": "Completados el {date}",
   "selectCompletionTime": "Seleccionar hora de completado",
   "preferredGroups": "{count, plural, =1{Grupo preferido} other{Grupos preferidos}}",
-  "doYouWantToGetANewActiveThing": "¿Quieres obtener una nueva Cosa para hacer?"
+  "doYouWantToGetANewActiveThing": "¿Quieres obtener una nueva Cosa para hacer?",
+  "ofCalendar": "{timePeriod} de calendario",
+  "mustBeGreaterThan": "Debe ser mayor que {min}"
 }

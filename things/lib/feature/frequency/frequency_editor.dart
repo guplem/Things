@@ -49,20 +49,25 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                   initialValue: frequencyData?.repetitions.toString(),
                   keyboardType: TextInputType.number,
                   inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  validator: (String? value) {
+                    if (value == null || value.isEmpty || int.tryParse(value) == null || int.tryParse(value)! <= 0) {
+                      return localizedText(context).mustBeGreaterThan(0);
+                    }
+                    return null;
+                  },
                   onChanged: frequencyData == null
                       ? null
                       : (String val) {
                           setState(() {
-                            frequencyData = frequencyData?.copyWith(repetitions: int.tryParse(val) ?? 1);
+                            int reps = int.tryParse(val) ?? 1;
+                            frequencyData = frequencyData?.copyWith(repetitions: reps > 0 ? reps : 1);
                             widget.onUpdate(frequencyData);
                           });
                         }),
             ),
             const Gap.horizontal(),
-            Text((frequencyData?.repetitionsUnit == TimePeriod.total
-                    ? localizedText(context).timesIn(frequencyData?.repetitions ?? -1)
-                    : localizedText(context).timesPer(frequencyData?.repetitions ?? -1))
-                .toLowerCase()),
+            Text((frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn(frequencyData?.repetitions ?? -1) : localizedText(context).timesEvery(frequencyData?.repetitions ?? -1)).toLowerCase()),
             const Gap.horizontal(),
             Flexible(
               flex: 2,
@@ -115,12 +120,12 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                 child: DropdownButton<TimePeriod>(
                     value: frequencyData?.waitUnit,
                     items: [
-                      DropdownMenuItem(value: TimePeriod.minute, child: Text(localizedText(context).minute(frequencyData?.wait ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(frequencyData?.wait ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(frequencyData?.wait ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.week, child: Text(localizedText(context).week(frequencyData?.wait ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.month, child: Text(localizedText(context).month(frequencyData?.wait ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.year, child: Text(localizedText(context).year(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.minute, child: Text("${localizedText(context).minute(frequencyData?.wait ?? -1)} (60${localizedText(context).secondsShort(60)})")),
+                      DropdownMenuItem(value: TimePeriod.hour, child: Text("${localizedText(context).hour(frequencyData?.wait ?? -1)} (60 ${localizedText(context).minuteShort(60)})")),
+                      DropdownMenuItem(value: TimePeriod.day, child: Text("${localizedText(context).day(frequencyData?.wait ?? -1)} (24 ${localizedText(context).hoursShort(24)})")),
+                      DropdownMenuItem(value: TimePeriod.week, child: Text("${localizedText(context).week(frequencyData?.wait ?? -1)} (7 ${localizedText(context).day(7)})")),
+                      DropdownMenuItem(value: TimePeriod.month, child: Text("${localizedText(context).month(frequencyData?.wait ?? -1)} (30~ ${localizedText(context).day(30)})")),
+                      DropdownMenuItem(value: TimePeriod.year, child: Text("${localizedText(context).year(frequencyData?.wait ?? -1)} (365~ ${localizedText(context).day(365)})")),
                     ],
                     onChanged: frequencyData == null
                         ? null
@@ -135,6 +140,8 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
               Text(localizedText(context).afterCompleting.toLowerCase()),
             ],
           ),
+        const Gap.verticalNewSection(),
+        Flexible(child: Text(getFrequencyExplanation(context, frequencyData))),
         const Padding(
           padding: ThemeCustom.paddingVertical,
           child: Divider(),
@@ -189,8 +196,21 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
               ],
             ),
           ],
-        )
+        ),
       ],
     );
+  }
+
+  String getFrequencyExplanation(BuildContext context, FrequencyData? frequencyData) {
+    if (frequencyData == null || frequencyData.repetitions <= 0 || frequencyData.repetitionsUnit == TimePeriod.total) {
+      return "";
+    }
+
+    String lc = currentLocaleString(context);
+    if (lc == spanish || lc == catalan || lc == galician || lc == basque) {
+      return "Se recomendará para hacer ${frequencyData.repetitions} veces cada ${frequencyData.repetitionsUnitString(context, automaticPlurals: false)} de calendario, esperando ${frequencyData.wait} ${frequencyData.waitUnitString(context, automaticPlurals: true)} tras cada realización.";
+    } else {
+      return "Will be recommended to do ${frequencyData.repetitions} times every calendar ${frequencyData.repetitionsUnitString(context, automaticPlurals: false)}, waiting ${frequencyData.wait} full ${frequencyData.waitUnitString(context, automaticPlurals: true)} after each completion.";
+    }
   }
 }
