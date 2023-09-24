@@ -83,7 +83,7 @@ void main() {
       Set<ThingFS> remaining = {...thingsInOrder};
       for (int i = 0; i < thingsInOrder.length - 1; i++) {
         ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, allDependencies: {}, user: user, date: date);
-        Debug.log("Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.");
+        Debug.log("Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.", ignoredFirstStackTraceRows: 3);
         expect(bestThing, thingsInOrder[i]);
         remaining.remove(bestThing);
       }
