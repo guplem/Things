@@ -79,6 +79,8 @@ class FrequencyData {
         return localizedText(context).year(automaticPlurals ? repetitions : 1);
       case TimePeriod.total:
         return localizedText(context).total;
+      case TimePeriod.anyTime:
+        return localizedText(context).anyTime;
     }
   }
 
@@ -98,6 +100,8 @@ class FrequencyData {
         return localizedText(context).year(automaticPlurals ? wait : 1);
       case TimePeriod.total:
         return localizedText(context).total;
+      case TimePeriod.anyTime:
+        return localizedText(context).anyTime;
     }
   }
 
