@@ -7,14 +7,14 @@ part of 'section_fs.dart';
 // **************************************************************************
 
 _$_SectionFS _$$_SectionFSFromJson(Map<String, dynamic> json) => _$_SectionFS(
-      id: json['id'] as String?,
       name: json['name'] as String? ?? "Section",
       sortIndex: json['sortIndex'] as int? ?? 0,
+      group: json['group'] as int? ?? -1,
       enabled: json['enabled'] as bool? ?? true,
       type: $enumDecodeNullable(_$SectionTypeEnumMap, json['type']) ??
           SectionType.filter,
       sectionOf: $enumDecodeNullable(_$SectionOfEnumMap, json['sectionOf']) ??
-          SectionOf.isTask,
+          SectionOf.type,
       sectionOfId: json['sectionOfId'] as String?,
       sectionOfMax: (json['sectionOfMax'] as num?)?.toDouble(),
       sectionOfMin: (json['sectionOfMin'] as num?)?.toDouble(),
@@ -22,9 +22,9 @@ _$_SectionFS _$$_SectionFSFromJson(Map<String, dynamic> json) => _$_SectionFS(
 
 Map<String, dynamic> _$$_SectionFSToJson(_$_SectionFS instance) =>
     <String, dynamic>{
-      'id': instance.id,
       'name': instance.name,
       'sortIndex': instance.sortIndex,
+      'group': instance.group,
       'enabled': instance.enabled,
       'type': _$SectionTypeEnumMap[instance.type]!,
       'sectionOf': _$SectionOfEnumMap[instance.sectionOf]!,
@@ -39,18 +39,13 @@ const _$SectionTypeEnumMap = {
 };
 
 const _$SectionOfEnumMap = {
-  SectionOf.isTask: 0,
-  SectionOf.isNote: 1,
-  SectionOf.isBehaviourChange: 2,
-  SectionOf.duration: 3,
-  SectionOf.fromGroup: 4,
-  SectionOf.isBlocked: 5,
-  SectionOf.isTemporallyFinished: 6,
-  SectionOf.isFinished: 7,
-  SectionOf.isDeleted: 8,
-  SectionOf.importance: 9,
-  SectionOf.total: 10,
-  SectionOf.minutesRequired: 11,
-  SectionOf.hoursRequired: 12,
-  SectionOf.workingDaysRequired: 13,
+  SectionOf.type: 0,
+  SectionOf.importance: 1,
+  SectionOf.duration: 2,
+  SectionOf.group: 3,
+  SectionOf.readiness: 4,
+  SectionOf.completion: 5,
+  SectionOf.archive: 6,
+  SectionOf.total: 7,
+  SectionOf.timeRequired: 8,
 };

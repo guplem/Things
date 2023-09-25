@@ -21,7 +21,7 @@ Widget debugWidget(BuildContext context) {
       spacing: ThemeCustom.spaceHorizontal,
       runSpacing: ThemeCustom.spaceHorizontal,
       children: [
-        OutlinedButton.icon(icon: const Icon(Icons.search_rounded), onPressed: () => context.router.navigate(SearchRoute(filters: null)), label: const Text("Search Page")),
+        OutlinedButton.icon(icon: const Icon(Icons.search_rounded), onPressed: () => context.router.navigate(SearchRoute(sections: null)), label: const Text("Search Page")),
         ElevatedButton(
             onPressed: () => showDialog(
                 context: context,

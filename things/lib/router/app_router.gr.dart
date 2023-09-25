@@ -115,7 +115,7 @@ abstract class $AppRouter extends _i16.RootStackRouter {
         routeData: routeData,
         child: _i9.SearchScreen(
           key: args.key,
-          sections: args.filters,
+          sections: args.sections,
         ),
       );
     },
@@ -407,13 +407,13 @@ class SandboxRoute extends _i16.PageRouteInfo<void> {
 class SearchRoute extends _i16.PageRouteInfo<SearchRouteArgs> {
   SearchRoute({
     _i19.Key? key,
-    required Set<_i22.SectionFS>? filters,
+    required Set<_i22.SectionFS>? sections,
     List<_i16.PageRouteInfo>? children,
   }) : super(
           SearchRoute.name,
           args: SearchRouteArgs(
             key: key,
-            filters: filters,
+            sections: sections,
           ),
           initialChildren: children,
         );
@@ -427,16 +427,16 @@ class SearchRoute extends _i16.PageRouteInfo<SearchRouteArgs> {
 class SearchRouteArgs {
   const SearchRouteArgs({
     this.key,
-    required this.filters,
+    required this.sections,
   });
 
   final _i19.Key? key;
 
-  final Set<_i22.SectionFS>? filters;
+  final Set<_i22.SectionFS>? sections;
 
   @override
   String toString() {
-    return 'SearchRouteArgs{key: $key, filters: $filters}';
+    return 'SearchRouteArgs{key: $key, sections: $sections}';
   }
 }
 
