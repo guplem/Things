@@ -22,7 +22,7 @@ part "thing_fs.freezed.dart";
 
 part "thing_fs.g.dart";
 
-// TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
+// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
 
@@ -53,7 +53,7 @@ class ThingFS with _$ThingFS {
 
   //#region Definition and helper methods
 
-  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
+  // Empty constant constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
   const ThingFS._();
 
   factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);

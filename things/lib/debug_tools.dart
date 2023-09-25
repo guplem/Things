@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:auto_route/auto_route.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
@@ -9,6 +10,7 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/prioritization_algorithm.dart";
+import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 
 Widget debugWidget(BuildContext context) {
@@ -19,6 +21,7 @@ Widget debugWidget(BuildContext context) {
       spacing: ThemeCustom.spaceHorizontal,
       runSpacing: ThemeCustom.spaceHorizontal,
       children: [
+        OutlinedButton.icon(icon: const Icon(Icons.search_rounded), onPressed: () => context.router.navigate(SearchRoute(filters: null)), label: const Text("Search Page")),
         ElevatedButton(
             onPressed: () => showDialog(
                 context: context,
@@ -28,10 +31,7 @@ Widget debugWidget(BuildContext context) {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text("All Things (${LoggedUserProvider.instance.things.length})"),
-                        IconButton(
-                            onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserProvider.instance.things.map((e) => json.encode(e.toJson())).toList().toString())),
-                            icon: const Icon(Icons.copy_rounded),
-                            tooltip: localizedText(context).copy),
+                        IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserProvider.instance.things.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
                       ],
                     ),
                     content: SingleChildScrollView(
@@ -59,10 +59,7 @@ Widget debugWidget(BuildContext context) {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text("All groups (${LoggedUserProvider.instance.groups.length})"),
-                        IconButton(
-                            onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserProvider.instance.groups.map((e) => json.encode(e.toJson())).toList().toString())),
-                            icon: const Icon(Icons.copy_rounded),
-                            tooltip: localizedText(context).copy),
+                        IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserProvider.instance.groups.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
                       ],
                     ),
                     content: SingleChildScrollView(
@@ -89,10 +86,7 @@ Widget debugWidget(BuildContext context) {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text("All dependencies (${LoggedUserProvider.instance.dependencies.length})"),
-                        IconButton(
-                            onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserProvider.instance.dependencies.map((e) => json.encode(e.toJson())).toList().toString())),
-                            icon: const Icon(Icons.copy_rounded),
-                            tooltip: localizedText(context).copy)
+                        IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserProvider.instance.dependencies.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy)
                       ],
                     ),
                     content: SingleChildScrollView(
@@ -121,10 +115,7 @@ Widget debugWidget(BuildContext context) {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text("Things that can be done (${things.length}/${LoggedUserProvider.instance.things.length})"),
-                          IconButton(
-                              onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())),
-                              icon: const Icon(Icons.copy_rounded),
-                              tooltip: localizedText(context).copy),
+                          IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
                         ],
                       ),
                       content: SingleChildScrollView(
@@ -156,10 +147,7 @@ Widget debugWidget(BuildContext context) {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text("Best Thing that can be done now (${things.length}/${LoggedUserProvider.instance.things.length})"),
-                          IconButton(
-                              onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())),
-                              icon: const Icon(Icons.copy_rounded),
-                              tooltip: localizedText(context).copy),
+                          IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
                         ],
                       ),
                       content: SingleChildScrollView(
@@ -190,10 +178,7 @@ Widget debugWidget(BuildContext context) {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text("Best Thing that can be done now (${things.length}/${LoggedUserProvider.instance.things.length})"),
-                          IconButton(
-                              onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())),
-                              icon: const Icon(Icons.copy_rounded),
-                              tooltip: localizedText(context).copy),
+                          IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
                         ],
                       ),
                       content: SingleChildScrollView(

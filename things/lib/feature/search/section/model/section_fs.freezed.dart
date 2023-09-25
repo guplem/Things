@@ -1,0 +1,321 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'section_fs.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+T _$identity<T>(T value) => value;
+
+final _privateConstructorUsedError = UnsupportedError(
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
+
+SectionFS _$SectionFSFromJson(Map<String, dynamic> json) {
+  return _SectionFS.fromJson(json);
+}
+
+/// @nodoc
+mixin _$SectionFS {
+  String? get id => throw _privateConstructorUsedError;
+  String get name => throw _privateConstructorUsedError;
+  int get sortIndex => throw _privateConstructorUsedError;
+  bool get enabled => throw _privateConstructorUsedError;
+  SectionType get type => throw _privateConstructorUsedError;
+  SectionOf get sectionOf => throw _privateConstructorUsedError;
+  String? get sectionOfId => throw _privateConstructorUsedError;
+  double? get sectionOfMax => throw _privateConstructorUsedError;
+  double? get sectionOfMin => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $SectionFSCopyWith<SectionFS> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $SectionFSCopyWith<$Res> {
+  factory $SectionFSCopyWith(SectionFS value, $Res Function(SectionFS) then) =
+      _$SectionFSCopyWithImpl<$Res, SectionFS>;
+  @useResult
+  $Res call(
+      {String? id,
+      String name,
+      int sortIndex,
+      bool enabled,
+      SectionType type,
+      SectionOf sectionOf,
+      String? sectionOfId,
+      double? sectionOfMax,
+      double? sectionOfMin});
+}
+
+/// @nodoc
+class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
+    implements $SectionFSCopyWith<$Res> {
+  _$SectionFSCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = freezed,
+    Object? name = null,
+    Object? sortIndex = null,
+    Object? enabled = null,
+    Object? type = null,
+    Object? sectionOf = null,
+    Object? sectionOfId = freezed,
+    Object? sectionOfMax = freezed,
+    Object? sectionOfMin = freezed,
+  }) {
+    return _then(_value.copyWith(
+      id: freezed == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
+      name: null == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      sortIndex: null == sortIndex
+          ? _value.sortIndex
+          : sortIndex // ignore: cast_nullable_to_non_nullable
+              as int,
+      enabled: null == enabled
+          ? _value.enabled
+          : enabled // ignore: cast_nullable_to_non_nullable
+              as bool,
+      type: null == type
+          ? _value.type
+          : type // ignore: cast_nullable_to_non_nullable
+              as SectionType,
+      sectionOf: null == sectionOf
+          ? _value.sectionOf
+          : sectionOf // ignore: cast_nullable_to_non_nullable
+              as SectionOf,
+      sectionOfId: freezed == sectionOfId
+          ? _value.sectionOfId
+          : sectionOfId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sectionOfMax: freezed == sectionOfMax
+          ? _value.sectionOfMax
+          : sectionOfMax // ignore: cast_nullable_to_non_nullable
+              as double?,
+      sectionOfMin: freezed == sectionOfMin
+          ? _value.sectionOfMin
+          : sectionOfMin // ignore: cast_nullable_to_non_nullable
+              as double?,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$_SectionFSCopyWith<$Res> implements $SectionFSCopyWith<$Res> {
+  factory _$$_SectionFSCopyWith(
+          _$_SectionFS value, $Res Function(_$_SectionFS) then) =
+      __$$_SectionFSCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {String? id,
+      String name,
+      int sortIndex,
+      bool enabled,
+      SectionType type,
+      SectionOf sectionOf,
+      String? sectionOfId,
+      double? sectionOfMax,
+      double? sectionOfMin});
+}
+
+/// @nodoc
+class __$$_SectionFSCopyWithImpl<$Res>
+    extends _$SectionFSCopyWithImpl<$Res, _$_SectionFS>
+    implements _$$_SectionFSCopyWith<$Res> {
+  __$$_SectionFSCopyWithImpl(
+      _$_SectionFS _value, $Res Function(_$_SectionFS) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = freezed,
+    Object? name = null,
+    Object? sortIndex = null,
+    Object? enabled = null,
+    Object? type = null,
+    Object? sectionOf = null,
+    Object? sectionOfId = freezed,
+    Object? sectionOfMax = freezed,
+    Object? sectionOfMin = freezed,
+  }) {
+    return _then(_$_SectionFS(
+      id: freezed == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
+      name: null == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      sortIndex: null == sortIndex
+          ? _value.sortIndex
+          : sortIndex // ignore: cast_nullable_to_non_nullable
+              as int,
+      enabled: null == enabled
+          ? _value.enabled
+          : enabled // ignore: cast_nullable_to_non_nullable
+              as bool,
+      type: null == type
+          ? _value.type
+          : type // ignore: cast_nullable_to_non_nullable
+              as SectionType,
+      sectionOf: null == sectionOf
+          ? _value.sectionOf
+          : sectionOf // ignore: cast_nullable_to_non_nullable
+              as SectionOf,
+      sectionOfId: freezed == sectionOfId
+          ? _value.sectionOfId
+          : sectionOfId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sectionOfMax: freezed == sectionOfMax
+          ? _value.sectionOfMax
+          : sectionOfMax // ignore: cast_nullable_to_non_nullable
+              as double?,
+      sectionOfMin: freezed == sectionOfMin
+          ? _value.sectionOfMin
+          : sectionOfMin // ignore: cast_nullable_to_non_nullable
+              as double?,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$_SectionFS extends _SectionFS {
+  const _$_SectionFS(
+      {this.id,
+      this.name = "Section",
+      this.sortIndex = 0,
+      this.enabled = true,
+      this.type = SectionType.filter,
+      this.sectionOf = SectionOf.isTask,
+      this.sectionOfId,
+      this.sectionOfMax,
+      this.sectionOfMin})
+      : super._();
+
+  factory _$_SectionFS.fromJson(Map<String, dynamic> json) =>
+      _$$_SectionFSFromJson(json);
+
+  @override
+  final String? id;
+  @override
+  @JsonKey()
+  final String name;
+  @override
+  @JsonKey()
+  final int sortIndex;
+  @override
+  @JsonKey()
+  final bool enabled;
+  @override
+  @JsonKey()
+  final SectionType type;
+  @override
+  @JsonKey()
+  final SectionOf sectionOf;
+  @override
+  final String? sectionOfId;
+  @override
+  final double? sectionOfMax;
+  @override
+  final double? sectionOfMin;
+
+  @override
+  bool operator ==(dynamic other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$_SectionFS &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.name, name) || other.name == name) &&
+            (identical(other.sortIndex, sortIndex) ||
+                other.sortIndex == sortIndex) &&
+            (identical(other.enabled, enabled) || other.enabled == enabled) &&
+            (identical(other.type, type) || other.type == type) &&
+            (identical(other.sectionOf, sectionOf) ||
+                other.sectionOf == sectionOf) &&
+            (identical(other.sectionOfId, sectionOfId) ||
+                other.sectionOfId == sectionOfId) &&
+            (identical(other.sectionOfMax, sectionOfMax) ||
+                other.sectionOfMax == sectionOfMax) &&
+            (identical(other.sectionOfMin, sectionOfMin) ||
+                other.sectionOfMin == sectionOfMin));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, id, name, sortIndex, enabled,
+      type, sectionOf, sectionOfId, sectionOfMax, sectionOfMin);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$_SectionFSCopyWith<_$_SectionFS> get copyWith =>
+      __$$_SectionFSCopyWithImpl<_$_SectionFS>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$_SectionFSToJson(
+      this,
+    );
+  }
+}
+
+abstract class _SectionFS extends SectionFS {
+  const factory _SectionFS(
+      {final String? id,
+      final String name,
+      final int sortIndex,
+      final bool enabled,
+      final SectionType type,
+      final SectionOf sectionOf,
+      final String? sectionOfId,
+      final double? sectionOfMax,
+      final double? sectionOfMin}) = _$_SectionFS;
+  const _SectionFS._() : super._();
+
+  factory _SectionFS.fromJson(Map<String, dynamic> json) =
+      _$_SectionFS.fromJson;
+
+  @override
+  String? get id;
+  @override
+  String get name;
+  @override
+  int get sortIndex;
+  @override
+  bool get enabled;
+  @override
+  SectionType get type;
+  @override
+  SectionOf get sectionOf;
+  @override
+  String? get sectionOfId;
+  @override
+  double? get sectionOfMax;
+  @override
+  double? get sectionOfMin;
+  @override
+  @JsonKey(ignore: true)
+  _$$_SectionFSCopyWith<_$_SectionFS> get copyWith =>
+      throw _privateConstructorUsedError;
+}
