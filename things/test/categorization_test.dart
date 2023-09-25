@@ -19,6 +19,8 @@ void main() {
     user ??= const UserFS();
     date ??= now;
 
+    Debug.log(" --- Testing thing: $thing", ignoredFirstStackTraceRows: 3, signature: "🧾");
+
     // Readiness tests
     Debug.log("Blocked test. Expects $blocked", ignoredFirstStackTraceRows: 3);
     expect(thing.blocked(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), blocked);
@@ -280,6 +282,26 @@ void main() {
       testStatus(blocked: true, temporallyFinished: false, finished: true, thing: thing, date: today);
     });
 
+    test("partially completed - forever with wait", () {
+      // Repetitions qtty should be ignored
+      thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.anyTime, wait: 5, waitUnit: TimePeriod.minute, completionDates: [
+        today.add(const Duration(minutes: 5)),
+        today.add(const Duration(minutes: 10)),
+        today.add(const Duration(minutes: 15)),
+        today.add(const Duration(minutes: 20)),
+        today.add(const Duration(minutes: 25)),
+        today.add(const Duration(minutes: 30)),
+        today.add(const Duration(minutes: 35)),
+        today.add(const Duration(minutes: 40)),
+        today.add(const Duration(minutes: 45)),
+        today.add(const Duration(minutes: 50)),
+      ]);
+      testStatus(date: today.add(const Duration(minutes: 30)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: today.add(const Duration(minutes: 54)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
+      testStatus(date: today.add(const Duration(minutes: 56)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: today.add(const Duration(minutes: 59)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
+    });
+
     test("not started - daily twice", () {
       thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day);
       testStatus(blocked: false, temporallyFinished: false, finished: false, thing: thing, date: today);
@@ -291,8 +313,7 @@ void main() {
     });
 
     test("fully completed - daily twice", () {
-      thing =
-          ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [today.subtract(const Duration(minutes: 10)), today.subtract(const Duration(minutes: 20))]);
+      thing = ThingFS(id: id(), groupId: id(), repetitions: 2, repetitionsUnit: TimePeriod.day, completionDates: [today.subtract(const Duration(minutes: 10)), today.subtract(const Duration(minutes: 20))]);
       testStatus(blocked: true, temporallyFinished: true, finished: false, thing: thing, date: today);
     });
 
@@ -345,8 +366,7 @@ void main() {
       DateTime feb = DateTime(2000, 02, 15, 12, 0, 0); // Year, Month, day, hour
       thing = ThingFS(id: id(), groupId: id(), completionDates: [feb], repetitionsUnit: TimePeriod.month, repetitions: 2);
       testStatus(date: feb.add(const Duration(days: 2)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
-      thing = ThingFS(
-          id: id(), groupId: id(), completionDates: [feb, feb.add(const Duration(minutes: 30))], repetitionsUnit: TimePeriod.month, repetitions: 2);
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [feb, feb.add(const Duration(minutes: 30))], repetitionsUnit: TimePeriod.month, repetitions: 2);
       testStatus(date: feb.add(const Duration(days: 2)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
       testStatus(date: feb.add(const Duration(days: 14)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
       testStatus(date: feb.add(const Duration(days: 15)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
@@ -356,14 +376,10 @@ void main() {
       DateTime dec = DateTime(2000, 12, 30, 12, 0, 0); // Year, Month, day, hour, min, sec
       thing = ThingFS(id: id(), groupId: id(), completionDates: [dec], repetitionsUnit: TimePeriod.year, repetitions: 2);
       testStatus(date: dec.add(const Duration(days: 1)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
-      thing = ThingFS(
-          id: id(), groupId: id(), completionDates: [dec, dec.add(const Duration(minutes: 30))], repetitionsUnit: TimePeriod.year, repetitions: 2);
+      thing = ThingFS(id: id(), groupId: id(), completionDates: [dec, dec.add(const Duration(minutes: 30))], repetitionsUnit: TimePeriod.year, repetitions: 2);
       testStatus(date: dec.add(const Duration(days: 1)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
       testStatus(date: dec.add(const Duration(days: 2)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
-
-
-
   });
 
   group("wait", () {
@@ -458,7 +474,6 @@ void main() {
       testStatus(date: may.add(const Duration(minutes: 11)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
       testStatus(date: may.add(const Duration(minutes: 09)), blocked: true, temporallyFinished: true, finished: false, thing: thing);
     });
-
 
     test("Wait Month (8 year, long time)", () {
       DateTime dec1 = DateTime(2000, 12, 01, 0, 0, 0); // Year, Month, day, hour, min, sec

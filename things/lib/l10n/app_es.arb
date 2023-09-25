@@ -187,6 +187,7 @@
   "month": "{count, plural, =1{Mes} other{Meses}}",
   "year": "{count, plural, =1{Año} other{Años}}",
   "total": "Total",
+  "anyTime": "En cualquier momento",
   "times": "{count, plural, =1{Vez} other{Veces}}",
   "frequency": "Frecuencia",
   "frequencyDescription": "¿Con qué frecuencia quieres que se recomiende esta Cosa?",

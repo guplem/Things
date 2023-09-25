@@ -23,4 +23,6 @@ enum TimePeriod {
   year,
   @JsonValue(-1)
   total,
+  @JsonValue(-2)
+  anyTime,
 }

@@ -81,6 +81,7 @@ void main() {
     void sortTest({required List<ThingFS> thingsInOrder, UserFS user = const UserFS(), DateTime? date}) {
       date ??= now;
       Set<ThingFS> remaining = {...thingsInOrder};
+      Debug.log(" --- Sort test of things --- ", ignoredFirstStackTraceRows: 3, signature: "🧾");
       for (int i = 0; i < thingsInOrder.length - 1; i++) {
         ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, allDependencies: {}, user: user, date: date);
         Debug.log("Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.", ignoredFirstStackTraceRows: 3);

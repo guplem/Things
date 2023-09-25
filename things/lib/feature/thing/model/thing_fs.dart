@@ -164,7 +164,7 @@ class ThingFS with _$ThingFS {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameYear(date)).toList();
     }
 
-    return completionsInTimeFrame.length >= repetitions;
+    return repetitionsUnit != TimePeriod.anyTime && completionsInTimeFrame.length >= repetitions;
   }
 
   DateTime nextExecutionDateAfterWaitPeriod({DateTime? date}) {
@@ -208,11 +208,11 @@ class ThingFS with _$ThingFS {
     DateTime? last = lastCompletionDate;
     DateTime expectedNext = last != null ? nextExecutionDateAfterWaitPeriod(date: last) : date;
 
-    if (completedTimeFrame) {
+    if (completedTimeFrame /*&& repetitionsUnit != TimePeriod.forever /* Handled by completedTimeFrame */ */) {
       DateTime fromDate = date;
       if (last != null) fromDate = last;
 
-      DateTime nextProgrammedRepetitionWithoutWait = date;
+      DateTime? nextProgrammedRepetitionWithoutWait;
 
       if (repetitionsUnit == TimePeriod.minute) {
         DateTime newDate = fromDate.add(const Duration(minutes: 1));
@@ -234,10 +234,9 @@ class ThingFS with _$ThingFS {
         nextProgrammedRepetitionWithoutWait = newDate.copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
       } else if (repetitionsUnit == TimePeriod.year) {
         nextProgrammedRepetitionWithoutWait = DateTime(fromDate.year + 1);
-        Debug.logDev("nextProgrammedRepetitionWithoutWait: $nextProgrammedRepetitionWithoutWait. last: $last. date: $date, fromDate: $fromDate");
       }
 
-      if (expectedNext.isBefore(nextProgrammedRepetitionWithoutWait)) {
+      if (nextProgrammedRepetitionWithoutWait != null && expectedNext.isBefore(nextProgrammedRepetitionWithoutWait)) {
         expectedNext = nextProgrammedRepetitionWithoutWait;
       }
     }

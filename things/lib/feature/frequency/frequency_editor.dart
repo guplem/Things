@@ -35,6 +35,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
@@ -43,7 +44,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
           children: [
             Text(localizedText(context).doIt),
             const Gap.horizontal(),
-            Flexible(
+            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime) Flexible(
               flex: 1,
               child: TextFormField(
                   initialValue: frequencyData?.repetitions.toString(),
@@ -66,14 +67,15 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                           });
                         }),
             ),
-            const Gap.horizontal(),
-            Text((frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn(frequencyData?.repetitions ?? -1) : localizedText(context).timesEvery(frequencyData?.repetitions ?? -1)).toLowerCase()),
-            const Gap.horizontal(),
+            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime)const Gap.horizontal(),
+            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime) Text((frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn(frequencyData?.repetitions ?? -1) : localizedText(context).timesEvery(frequencyData?.repetitions ?? -1)).toLowerCase()),
+            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime)const Gap.horizontal(),
             Flexible(
               flex: 2,
               child: DropdownButton<TimePeriod>(
                   value: frequencyData?.repetitionsUnit,
                   items: [
+                    DropdownMenuItem(value: TimePeriod.anyTime, child: Text(localizedText(context).anyTime)),
                     DropdownMenuItem(value: TimePeriod.total, child: Text(localizedText(context).total)),
                     DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(1))),
                     DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(1))),
@@ -120,12 +122,12 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                 child: DropdownButton<TimePeriod>(
                     value: frequencyData?.waitUnit,
                     items: [
-                      DropdownMenuItem(value: TimePeriod.minute, child: Text("${localizedText(context).minute(frequencyData?.wait ?? -1)} (60${localizedText(context).secondsShort(60)})")),
-                      DropdownMenuItem(value: TimePeriod.hour, child: Text("${localizedText(context).hour(frequencyData?.wait ?? -1)} (60 ${localizedText(context).minuteShort(60)})")),
-                      DropdownMenuItem(value: TimePeriod.day, child: Text("${localizedText(context).day(frequencyData?.wait ?? -1)} (24 ${localizedText(context).hoursShort(24)})")),
-                      DropdownMenuItem(value: TimePeriod.week, child: Text("${localizedText(context).week(frequencyData?.wait ?? -1)} (7 ${localizedText(context).day(7)})")),
-                      DropdownMenuItem(value: TimePeriod.month, child: Text("${localizedText(context).month(frequencyData?.wait ?? -1)} (30~ ${localizedText(context).day(30)})")),
-                      DropdownMenuItem(value: TimePeriod.year, child: Text("${localizedText(context).year(frequencyData?.wait ?? -1)} (365~ ${localizedText(context).day(365)})")),
+                      DropdownMenuItem(value: TimePeriod.minute, child: Text(localizedText(context).minute(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.week, child: Text(localizedText(context).week(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.month, child: Text(localizedText(context).month(frequencyData?.wait ?? -1))),
+                      DropdownMenuItem(value: TimePeriod.year, child: Text(localizedText(context).year(frequencyData?.wait ?? -1))),
                     ],
                     onChanged: frequencyData == null
                         ? null
@@ -206,11 +208,42 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
       return "";
     }
 
+    String countStr;
+    switch (frequencyData.waitUnit) {
+      case TimePeriod.minute:
+        int count = 60 * frequencyData.wait;
+        countStr = "($count${localizedText(context).secondsShort(count)})";
+        break;
+      case TimePeriod.hour:
+        int count = 60 * frequencyData.wait;
+        countStr = "($count ${localizedText(context).minuteShort(count)})";
+        break;
+      case TimePeriod.day:
+        int count = 24 * frequencyData.wait;
+        countStr = "($count ${localizedText(context).hoursShort(count)})";
+        break;
+      case TimePeriod.week:
+        int count = 7 * frequencyData.wait;
+        countStr = "($count ${localizedText(context).day(count)})";
+        break;
+      case TimePeriod.month:
+        int count = 30 * frequencyData.wait;
+        countStr = "($count~ ${localizedText(context).day(count)})";
+        break;
+      case TimePeriod.year:
+        int count = 365 * frequencyData.wait;
+        countStr = "($count~ ${localizedText(context).day(count)})";
+        break;
+      default:
+        countStr = "";
+        break;
+    }
+
     String lc = currentLocaleString(context);
     if (lc == spanish || lc == catalan || lc == galician || lc == basque) {
-      return "Se recomendará para hacer ${frequencyData.repetitions} veces cada ${frequencyData.repetitionsUnitString(context, automaticPlurals: false)} de calendario, esperando ${frequencyData.wait} ${frequencyData.waitUnitString(context, automaticPlurals: true)} tras cada realización.";
+      return "Se recomendará para hacer ${(frequencyData.repetitionsUnit == TimePeriod.anyTime ? frequencyData.repetitionsUnitString(context, automaticPlurals: false) : "${frequencyData.repetitions} veces cada ${frequencyData.repetitionsUnitString(context, automaticPlurals: false)} de calendario")}, esperando ${frequencyData.wait} ${frequencyData.waitUnitString(context, automaticPlurals: true)} $countStr tras cada realización.";
     } else {
-      return "Will be recommended to do ${frequencyData.repetitions} times every calendar ${frequencyData.repetitionsUnitString(context, automaticPlurals: false)}, waiting ${frequencyData.wait} full ${frequencyData.waitUnitString(context, automaticPlurals: true)} after each completion.";
+      return "Will be recommended to do ${(frequencyData.repetitionsUnit == TimePeriod.anyTime ? frequencyData.repetitionsUnitString(context, automaticPlurals: false) : "${frequencyData.repetitions} times every calendar ${frequencyData.repetitionsUnitString(context, automaticPlurals: false)}")}, waiting ${frequencyData.wait} full ${frequencyData.waitUnitString(context, automaticPlurals: true)} $countStr after each completion.";
     }
   }
 }
