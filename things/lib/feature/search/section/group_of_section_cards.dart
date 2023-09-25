@@ -14,23 +14,8 @@ class GroupOfSectionCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    List<SectionFS> sortedSections = List.from(sections.where((element) => element.type == sectionType));
 
-    List<List<SectionFS>> splitSections = [];
-    // Put inside the splitSections set a list with all the sections that have the same sectionOf
-    for (var section in sortedSections) {
-      if (splitSections.any((element) => element.first.sectionOf == section.sectionOf)) {
-        splitSections.firstWhere((element) => element.first.sectionOf == section.sectionOf).add(section);
-      } else {
-        splitSections.add([section]);
-      }
-    }
-
-    for (var element in splitSections) {
-      element.sort((SectionFS a, SectionFS b) => a.sortIndex - b.sortIndex);
-    }
-
-    splitSections.sort((List<SectionFS> a, List<SectionFS> b) => a.first.sortIndex - b.first.sortIndex);
+    List<List<SectionFS>> splitSections = getSplitSections();
 
     return Column(
       children: [
@@ -61,4 +46,24 @@ class GroupOfSectionCards extends StatelessWidget {
     );
 
   }
+
+  List<List<SectionFS>> getSplitSections() {
+    List<List<SectionFS>> splitSections = [];
+
+    List<SectionFS> sortedSections = List.from(sections.where((element) => element.type == sectionType));
+    // Put inside the splitSections set a list with all the sections that have the same sectionOf
+    for (var section in sortedSections) {
+      if (splitSections.any((element) => element.first.sectionOf == section.sectionOf)) {
+        splitSections.firstWhere((element) => element.first.sectionOf == section.sectionOf).add(section);
+      } else {
+        splitSections.add([section]);
+      }
+    }
+    for (var element in splitSections) {
+      element.sort((SectionFS a, SectionFS b) => a.sortIndex - b.sortIndex);
+    }
+    splitSections.sort((List<SectionFS> a, List<SectionFS> b) => a.first.sortIndex - b.first.sortIndex);
+    return splitSections;
+  }
+
 }
