@@ -20,9 +20,9 @@ SectionFS _$SectionFSFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$SectionFS {
-  String? get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   int get sortIndex => throw _privateConstructorUsedError;
+  int get group => throw _privateConstructorUsedError;
   bool get enabled => throw _privateConstructorUsedError;
   SectionType get type => throw _privateConstructorUsedError;
   SectionOf get sectionOf => throw _privateConstructorUsedError;
@@ -42,9 +42,9 @@ abstract class $SectionFSCopyWith<$Res> {
       _$SectionFSCopyWithImpl<$Res, SectionFS>;
   @useResult
   $Res call(
-      {String? id,
-      String name,
+      {String name,
       int sortIndex,
+      int group,
       bool enabled,
       SectionType type,
       SectionOf sectionOf,
@@ -66,9 +66,9 @@ class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = freezed,
     Object? name = null,
     Object? sortIndex = null,
+    Object? group = null,
     Object? enabled = null,
     Object? type = null,
     Object? sectionOf = null,
@@ -77,10 +77,6 @@ class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
     Object? sectionOfMin = freezed,
   }) {
     return _then(_value.copyWith(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String?,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -88,6 +84,10 @@ class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
       sortIndex: null == sortIndex
           ? _value.sortIndex
           : sortIndex // ignore: cast_nullable_to_non_nullable
+              as int,
+      group: null == group
+          ? _value.group
+          : group // ignore: cast_nullable_to_non_nullable
               as int,
       enabled: null == enabled
           ? _value.enabled
@@ -125,9 +125,9 @@ abstract class _$$_SectionFSCopyWith<$Res> implements $SectionFSCopyWith<$Res> {
   @override
   @useResult
   $Res call(
-      {String? id,
-      String name,
+      {String name,
       int sortIndex,
+      int group,
       bool enabled,
       SectionType type,
       SectionOf sectionOf,
@@ -147,9 +147,9 @@ class __$$_SectionFSCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = freezed,
     Object? name = null,
     Object? sortIndex = null,
+    Object? group = null,
     Object? enabled = null,
     Object? type = null,
     Object? sectionOf = null,
@@ -158,10 +158,6 @@ class __$$_SectionFSCopyWithImpl<$Res>
     Object? sectionOfMin = freezed,
   }) {
     return _then(_$_SectionFS(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String?,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -169,6 +165,10 @@ class __$$_SectionFSCopyWithImpl<$Res>
       sortIndex: null == sortIndex
           ? _value.sortIndex
           : sortIndex // ignore: cast_nullable_to_non_nullable
+              as int,
+      group: null == group
+          ? _value.group
+          : group // ignore: cast_nullable_to_non_nullable
               as int,
       enabled: null == enabled
           ? _value.enabled
@@ -202,12 +202,12 @@ class __$$_SectionFSCopyWithImpl<$Res>
 @JsonSerializable()
 class _$_SectionFS extends _SectionFS {
   const _$_SectionFS(
-      {this.id,
-      this.name = "Section",
+      {this.name = "Section",
       this.sortIndex = 0,
+      this.group = -1,
       this.enabled = true,
       this.type = SectionType.filter,
-      this.sectionOf = SectionOf.isTask,
+      this.sectionOf = SectionOf.type,
       this.sectionOfId,
       this.sectionOfMax,
       this.sectionOfMin})
@@ -217,13 +217,14 @@ class _$_SectionFS extends _SectionFS {
       _$$_SectionFSFromJson(json);
 
   @override
-  final String? id;
-  @override
   @JsonKey()
   final String name;
   @override
   @JsonKey()
   final int sortIndex;
+  @override
+  @JsonKey()
+  final int group;
   @override
   @JsonKey()
   final bool enabled;
@@ -245,10 +246,10 @@ class _$_SectionFS extends _SectionFS {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$_SectionFS &&
-            (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.sortIndex, sortIndex) ||
                 other.sortIndex == sortIndex) &&
+            (identical(other.group, group) || other.group == group) &&
             (identical(other.enabled, enabled) || other.enabled == enabled) &&
             (identical(other.type, type) || other.type == type) &&
             (identical(other.sectionOf, sectionOf) ||
@@ -263,7 +264,7 @@ class _$_SectionFS extends _SectionFS {
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, sortIndex, enabled,
+  int get hashCode => Object.hash(runtimeType, name, sortIndex, group, enabled,
       type, sectionOf, sectionOfId, sectionOfMax, sectionOfMin);
 
   @JsonKey(ignore: true)
@@ -282,9 +283,9 @@ class _$_SectionFS extends _SectionFS {
 
 abstract class _SectionFS extends SectionFS {
   const factory _SectionFS(
-      {final String? id,
-      final String name,
+      {final String name,
       final int sortIndex,
+      final int group,
       final bool enabled,
       final SectionType type,
       final SectionOf sectionOf,
@@ -297,11 +298,11 @@ abstract class _SectionFS extends SectionFS {
       _$_SectionFS.fromJson;
 
   @override
-  String? get id;
-  @override
   String get name;
   @override
   int get sortIndex;
+  @override
+  int get group;
   @override
   bool get enabled;
   @override

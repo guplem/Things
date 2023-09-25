@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:things/feature/search/section/model/section_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/flutter_essentials/widgets/cards/custom_card.dart";
+import "package:things/theme/theme_custom.dart";
 
 class SectionCard extends StatelessWidget {
   SectionCard({super.key, required this.section, required allThings, required this.onUpdate}) {
@@ -10,13 +11,15 @@ class SectionCard extends StatelessWidget {
 
   final SectionFS section;
   late final Set<ThingFS> sectionedThings;
-  final void Function(SectionFS newFilter)? onUpdate;
+  final void Function(SectionFS newSection)? onUpdate;
+  bool get canBeToggled => section.type != SectionType.stat ;
 
   @override
   Widget build(BuildContext context) {
     return CustomCard(
-      elevation: section.enabled ? 2 : 0,
-      onTap: onUpdate != null ? (() => onUpdate!(section.copyWith(enabled: !section.enabled))) : null,
+      elevation: canBeToggled && section.enabled? 2 : 0,
+      color: !canBeToggled ? ThemeCustom.colorScheme(context).secondaryContainer : null,
+      onTap: onUpdate != null && canBeToggled? (() => onUpdate!(section.copyWith(enabled: !section.enabled))) : null,
       child: Column(
         children: [
           Text(section.name),

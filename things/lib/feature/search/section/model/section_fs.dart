@@ -25,9 +25,10 @@ class SectionFS with _$SectionFS {
   const factory SectionFS({
     @Default("Section") String name,
     @Default(0) int sortIndex,
+    @Default(-1) int group,
     @Default(true) bool enabled,
     @Default(SectionType.filter) final SectionType type,
-    @Default(SectionOf.isTask) final SectionOf sectionOf,
+    @Default(SectionOf.type) final SectionOf sectionOf,
     String? sectionOfId,
     double? sectionOfMax,
     double? sectionOfMin,
@@ -43,39 +44,58 @@ class SectionFS with _$SectionFS {
     return toJson().toString();
   }
 
+  static const String _statusToDoId = "statusToDoId";
+  static const String _statusBlockedId = "statusBlockedId";
+
+
+  static const String _statusNotStartedId = "statusNotStartedId";
+  static const String _statusOngoingId = "statusOngoingId";
+  static const String _statusTemporallyFinishedId = "statusTemporallyFinishedId";
+  static const String _statusFinishedId = "statusFinishedId";
+
+  static const String _requiredMinutesId = "requiredMinutesId";
+  static const String _requiredHoursId = "requiredHoursId";
+  // ignore: unused_field
+  static const String _requiredWorkDaysId = "requiredWorkDaysId";
+
+  static const String _deletedId = "deletedId";
+  static const String _notDeletedId = "notDeletedId";
+
   static Set<SectionFS> defaultSections(BuildContext context) {
     return {
-      const SectionFS(
-        name: "Task",
-        // Localize
-        sortIndex: 0,
-        type: SectionType.filter,
-        sectionOf: SectionOf.isTask,
-        enabled: true,
-      ),
-      const SectionFS(
-        name: "Note",
-        // Localize
-        sortIndex: 1,
-        type: SectionType.filter,
-        sectionOf: SectionOf.isNote,
-        enabled: true,
-      ),
-      const SectionFS(
-        name: "Habit Change",
-        // Localize
-        sortIndex: 2,
-        type: SectionType.filter,
-        sectionOf: SectionOf.isBehaviourChange,
-        enabled: true,
-      ),
+      /////////////////////////////// FILTERS ///////////////////////////////
+
+      // const SectionFS(
+      //   name: "Task",
+      //   // Localize
+      //   sortIndex: 0,
+      //   type: SectionType.filter,
+      //   sectionOf: SectionOf.type,
+      //   enabled: true,
+      // ),
+      // const SectionFS(
+      //   name: "Note",
+      //   // Localize
+      //   sortIndex: 1,
+      //   type: SectionType.filter,
+      //   sectionOf: SectionOf.type,
+      //   enabled: true,
+      // ),
+      // const SectionFS(
+      //   name: "Habit Change",
+      //   // Localize
+      //   sortIndex: 2,
+      //   type: SectionType.filter,
+      //   sectionOf: SectionOf.type,
+      //   enabled: true,
+      // ),
 
       SectionFS(
         name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
         sortIndex: 3,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
-        enabled: true,
+        enabled: false,
         sectionOfMax: DurationEditor.maxDurations[3] == null ? null : DurationEditor.maxDurations[3]!.toDouble(),
         sectionOfMin: DurationEditor.minDurations[3].toDouble(),
       ),
@@ -84,7 +104,7 @@ class SectionFS with _$SectionFS {
         sortIndex: 4,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
-        enabled: true,
+        enabled: false,
         sectionOfMax: DurationEditor.maxDurations[2] == null ? null : DurationEditor.maxDurations[2]!.toDouble(),
         sectionOfMin: DurationEditor.minDurations[2].toDouble(),
       ),
@@ -93,7 +113,7 @@ class SectionFS with _$SectionFS {
         sortIndex: 5,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
-        enabled: true,
+        enabled: false,
         sectionOfMax: DurationEditor.maxDurations[1] == null ? null : DurationEditor.maxDurations[1]!.toDouble(),
         sectionOfMin: DurationEditor.minDurations[1].toDouble(),
       ),
@@ -102,7 +122,7 @@ class SectionFS with _$SectionFS {
         sortIndex: 6,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
-        enabled: true,
+        enabled: false,
         sectionOfMax: DurationEditor.maxDurations[0] == null ? null : DurationEditor.maxDurations[0]!.toDouble(),
         sectionOfMin: DurationEditor.minDurations[0].toDouble(),
       ),
@@ -110,68 +130,109 @@ class SectionFS with _$SectionFS {
       // TODO: Groups
 
       const SectionFS(
-        name: "Blocked",
+        name: "Ready To do",
         // Localize
         sortIndex: 7,
         type: SectionType.filter,
-        sectionOf: SectionOf.isBlocked,
-        enabled: true,
+        sectionOf: SectionOf.readiness,
+        sectionOfId: _statusToDoId,
+        enabled: false,
       ),
-
       const SectionFS(
-        name: "Temporally Finished",
+        name: "Blocked",
         // Localize
         sortIndex: 8,
         type: SectionType.filter,
-        sectionOf: SectionOf.isTemporallyFinished,
-        enabled: true,
+        sectionOf: SectionOf.readiness,
+        sectionOfId: _statusBlockedId,
+        enabled: false,
       ),
 
       const SectionFS(
-        name: "Finished",
+        name: "Not Started",
         // Localize
         sortIndex: 9,
         type: SectionType.filter,
-        sectionOf: SectionOf.isFinished,
+        sectionOf: SectionOf.completion,
+        sectionOfId: _statusNotStartedId,
         enabled: true,
+      ),
+      const SectionFS(
+        name: "Ongoing",
+        // Localize
+        sortIndex: 10,
+        type: SectionType.filter,
+        sectionOf: SectionOf.completion,
+        sectionOfId: _statusOngoingId,
+        enabled: true,
+      ),
+      const SectionFS(
+        name: "Temporally Finished",
+        // Localize
+        sortIndex: 11,
+        type: SectionType.filter,
+        sectionOf: SectionOf.completion,
+        sectionOfId: _statusTemporallyFinishedId,
+        enabled: true,
+      ),
+      const SectionFS(
+        name: "Finished",
+        // Localize
+        sortIndex: 12,
+        type: SectionType.filter,
+        sectionOf: SectionOf.completion,
+        sectionOfId: _statusFinishedId,
+        enabled: false,
       ),
 
       SectionFS(
         name: localizedText(context).criticalFem(2),
-        sortIndex: 10,
+        sortIndex: 13,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
-        enabled: true,
+        enabled: false,
         sectionOfMax: 1.25,
         sectionOfMin: 0.75,
       ),
       SectionFS(
         name: localizedText(context).mandatoryFem(2),
-        sortIndex: 11,
+        sortIndex: 14,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
-        enabled: true,
+        enabled: false,
         sectionOfMax: 0.75,
         sectionOfMin: 0.25,
       ),
       SectionFS(
         name: localizedText(context).optional(2),
-        sortIndex: 12,
+        sortIndex: 15,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
-        enabled: true,
+        enabled: false,
         sectionOfMax: 0.25,
         sectionOfMin: -0.25,
       ),
 
       const SectionFS(
+        name: "Not Deleted",
+        // Localize
+        sortIndex: 16,
+        type: SectionType.filter,
+        sectionOf: SectionOf.archive,
+        sectionOfId: _notDeletedId,
+        enabled: true,
+      ),
+      const SectionFS(
         name: "Deleted",
         // Localize
-        sortIndex: 13,
+        sortIndex: 17,
         type: SectionType.filter,
-        sectionOf: SectionOf.isDeleted,
+        sectionOf: SectionOf.archive,
+        sectionOfId: _deletedId,
         enabled: false,
       ),
+
+      /////////////////////////////// STATS ///////////////////////////////
 
       const SectionFS(
         name: "Total",
@@ -179,7 +240,6 @@ class SectionFS with _$SectionFS {
         sortIndex: 1,
         type: SectionType.stat,
         sectionOf: SectionOf.total,
-        enabled: true,
       ),
 
       const SectionFS(
@@ -187,8 +247,7 @@ class SectionFS with _$SectionFS {
         // Localize
         sortIndex: 2,
         type: SectionType.stat,
-        sectionOf: SectionOf.minutesRequired,
-        enabled: true,
+        sectionOf: SectionOf.timeRequired,
       ),
 
       const SectionFS(
@@ -196,8 +255,7 @@ class SectionFS with _$SectionFS {
         // Localize
         sortIndex: 3,
         type: SectionType.stat,
-        sectionOf: SectionOf.hoursRequired,
-        enabled: true,
+        sectionOf: SectionOf.timeRequired,
       ),
 
       const SectionFS(
@@ -205,8 +263,7 @@ class SectionFS with _$SectionFS {
         // Localize
         sortIndex: 4,
         type: SectionType.stat,
-        sectionOf: SectionOf.workingDaysRequired,
-        enabled: true,
+        sectionOf: SectionOf.timeRequired,
       ),
     };
   }
@@ -214,31 +271,41 @@ class SectionFS with _$SectionFS {
   static Set<ThingFS> getMatchingAny({Set<ThingFS>? things, required Set<SectionFS> sections}) {
     things ??= LoggedUserProvider.instance.things;
 
-    Set<ThingFS> filtered = {};
-
-    // Remove those that do not match any section
-    for (SectionFS section in sections) {
-      if (section.type == SectionType.filter && section.enabled) {
-        (Set<ThingFS> t, int count) result = section.getMatching(things);
-        filtered.addAll(result.$1);
+    // Sections with different "sectionOf" use an AND operator with sections with other "sectionOf"
+    // Sections with the same "sectionOf" use an OR operator with sections with the same "sectionOf"
+    Set<Set<ThingFS>> filteredPerSection = {};
+    for (SectionOf sectionOf in SectionOf.values) {
+      Set<SectionFS> relatedSections = sections.where((element) => element.sectionOf == sectionOf && element.enabled == true && element.type == SectionType.filter).toSet();
+      if (relatedSections.isNotEmpty) {
+        Set<ThingFS> thingsWithSameSectionOf = {};
+        for (SectionFS section in relatedSections) {
+          thingsWithSameSectionOf.addAll(section.getMatching(things).$1);
+        }
+        filteredPerSection.add(thingsWithSameSectionOf);
       }
     }
 
-    return filtered;
+    // return only those ThingFS that are in all the sets within filteredPerSection
+    if (filteredPerSection.isNotEmpty) {
+      Set<ThingFS> filtered = filteredPerSection.first;
+      for (Set<ThingFS> set in filteredPerSection) {
+        filtered = filtered.intersection(set);
+      }
+      return filtered;
+    }
+
+    return {};
   }
 
   /// Use `getMatching(...).$1` to get the fist result (list of matching things) and `getMatching(...).$2` to get the second result (count of the matching things)
   (Set<ThingFS>, int) getMatching(Set<ThingFS> things) {
     switch (sectionOf) {
-      case SectionOf.isTask:
-        // TODO: Handle this case.
-        return (things, things.length);
-      case SectionOf.isNote:
-        // TODO: Handle this case.
-        return ({}, 0);
-      case SectionOf.isBehaviourChange:
-        // TODO: Handle this case.
-        return ({}, 0);
+      case SectionOf.type:
+        Set<ThingFS> t = {};
+        // TODO: Handle this (task vs note vs behaviour change)
+        if (true) t = things;
+        return (t, t.length);
+
       case SectionOf.duration:
         List<Set<ThingFS>> thingsByDuration = getThingsByDuration(things);
         Set<ThingFS> t = {};
@@ -252,47 +319,70 @@ class SectionFS with _$SectionFS {
           t = thingsByDuration[0];
         }
         return (t, t.length);
-      case SectionOf.fromGroup:
+
+      case SectionOf.group:
       // TODO: Handle this case.
-      case SectionOf.isBlocked:
-        Set<ThingFS> t = things.where((element) => element.blocked()).toSet();
+
+      case SectionOf.readiness:
+        Set<ThingFS> t = {};
+        if (sectionOfId == _statusToDoId) {
+          t = things.where((element) => element.readyToDo()).toSet();
+        } else if (sectionOfId == _statusBlockedId) {
+          t = things.where((element) => element.blocked()).toSet();
+        }
         return (t, t.length);
-      case SectionOf.isTemporallyFinished:
-        Set<ThingFS> t = things.where((element) => element.temporallyFinished()).toSet();
+
+      case SectionOf.completion:
+        Set<ThingFS> t = {};
+        if (sectionOfId == _statusTemporallyFinishedId) {
+          t = things.where((element) => element.temporallyFinished()).toSet();
+        } else if (sectionOfId == _statusFinishedId) {
+          t = things.where((element) => element.finished()).toSet();
+        } else if (sectionOfId == _statusNotStartedId) {
+          t = things.where((element) => element.notStarted()).toSet();
+        } else if (sectionOfId == _statusOngoingId) {
+          t = things.where((element) => element.ongoing()).toSet();
+        }
         return (t, t.length);
-      case SectionOf.isFinished:
-        Set<ThingFS> t = things.where((element) => element.finished()).toSet();
+
+      case SectionOf.archive:
+        Set<ThingFS> t = {};
+        if (sectionOfId == _notDeletedId) {
+          t = things.where((element) => !element.deleted()).toSet();
+        } else if (sectionOfId == _deletedId) {
+          t = things.where((element) => element.deleted()).toSet();
+        }
         return (t, t.length);
-      case SectionOf.isDeleted:
-        Set<ThingFS> t = things.where((element) => element.deletionDate != null).toSet();
-        return (t, t.length);
+
       case SectionOf.importance:
         List<Set<ThingFS>> thingsByImportance = getThingsByImportance(things);
         Set<ThingFS> t = {};
-        if ((sectionOfMin ?? 0) >= -0.25 && (sectionOfMax ?? double.infinity) <= 0.25) t = thingsByImportance[0];
-        if ((sectionOfMin ?? 0) >= 0.25 && (sectionOfMax ?? double.infinity) <= 0.75) t = thingsByImportance[1];
-        if ((sectionOfMin ?? 0) >= 0.75 && (sectionOfMax ?? double.infinity) <= 1.25) t = thingsByImportance[2];
+        if ((sectionOfMin ?? 0) >= -0.25 && (sectionOfMax ?? double.infinity) <= 0.25) {
+          t = thingsByImportance[0];
+        } else if ((sectionOfMin ?? 0) >= 0.25 && (sectionOfMax ?? double.infinity) <= 0.75) {
+          t = thingsByImportance[1];
+        } else if ((sectionOfMin ?? 0) >= 0.75 && (sectionOfMax ?? double.infinity) <= 1.25) {
+          t = thingsByImportance[2];
+        }
         return (t, t.length);
+
       case SectionOf.total:
         return (things, things.length);
-      case SectionOf.minutesRequired:
-        int minutes = 0;
-        for (ThingFS element in things) {
-          minutes += element.expectedDuration.inMinutes;
+
+      case SectionOf.timeRequired:
+        if (sectionOfId == _requiredMinutesId) {
+          int minutes = 0;
+          for (ThingFS element in things) {
+            minutes += element.expectedDuration.inMinutes;
+          }
+          return ({}, minutes);
         }
-        return ({}, minutes);
-      case SectionOf.hoursRequired:
         int hours = 0;
         for (ThingFS element in things) {
           hours += element.expectedDuration.inHours;
         }
-        return ({}, hours);
-      case SectionOf.workingDaysRequired:
-        int hours = 0;
-        for (ThingFS element in things) {
-          hours += element.expectedDuration.inHours;
-        }
-        return ({}, (hours / 8).ceil());
+        return ({}, sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil());
+
       default:
         Debug.logWarning(true, "Unrecognized section: $sectionOf");
         return ({}, -1);
@@ -341,31 +431,21 @@ enum SectionType {
 
 enum SectionOf {
   @JsonValue(0)
-  isTask,
+  type,
   @JsonValue(1)
-  isNote,
-  @JsonValue(2)
-  isBehaviourChange,
-  @JsonValue(3)
-  duration,
-  @JsonValue(4)
-  fromGroup,
-  @JsonValue(5)
-  isBlocked,
-  @JsonValue(6)
-  isTemporallyFinished,
-  @JsonValue(7)
-  isFinished,
-  @JsonValue(8)
-  isDeleted,
-  @JsonValue(9)
   importance,
-  @JsonValue(10)
+  @JsonValue(2)
+  duration,
+  @JsonValue(3)
+  group,
+  @JsonValue(4)
+  readiness,
+  @JsonValue(5)
+  completion,
+  @JsonValue(6)
+  archive,
+  @JsonValue(7)
   total,
-  @JsonValue(11)
-  minutesRequired,
-  @JsonValue(12)
-  hoursRequired,
-  @JsonValue(13)
-  workingDaysRequired,
+  @JsonValue(8)
+  timeRequired,
 }
