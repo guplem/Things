@@ -5,7 +5,7 @@ import "package:things/router/guards/debug_guard.dart";
 import "package:things/router/app_router.gr.dart";
 
 // Command to regenerate routes:
-// flutter pub run build_runner build --delete-conflicting-outputs
+// dart run build_runner build --delete-conflicting-outputs
 // or
 // flutter packages pub run build_runner build --delete-conflicting-outputs
 // Docs: https://github.com/Milad-Akarie/auto_route_library
@@ -22,6 +22,7 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: GroupRoute.page, path: "/group/:groupId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: ThingRoute.page, path: "/thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: ThingsRoute.page, path: "/things", guards: [AuthGuard()]),
+        AutoRoute(page: SearchRoute.page, path: "/things-search", guards: [AuthGuard()]),
         AutoRoute(page: RejectionRoute.page, path: "/reject-thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: SettingsRoute.page, path: "/settings", guards: [AuthGuard()]),
         AutoRoute(page: AuthRoute.page, path: "/auth"), // It is required to have the route listed here in order to be usable by guards (like AuthGuard)

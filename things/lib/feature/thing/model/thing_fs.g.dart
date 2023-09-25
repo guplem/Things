@@ -79,4 +79,5 @@ const _$TimePeriodEnumMap = {
   TimePeriod.month: 4,
   TimePeriod.year: 5,
   TimePeriod.total: -1,
+  TimePeriod.anyTime: -2,
 };

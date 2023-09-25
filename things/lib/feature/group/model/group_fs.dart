@@ -12,7 +12,7 @@ part "group_fs.freezed.dart";
 
 part "group_fs.g.dart";
 
-// TO GENERATE ADDITIONAL necessary CLASSES : flutter pub run build_runner build --delete-conflicting-outputs
+// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
 
@@ -28,7 +28,7 @@ class GroupFS with _$GroupFS {
   }) = _GroupFS;
   //#region Definition
 
-  // Empty constructor constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
+  // Empty constant constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
   const GroupFS._();
 
   factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);

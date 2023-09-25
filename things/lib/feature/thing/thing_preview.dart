@@ -22,7 +22,7 @@ class ThingPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Debug.logWarning(thing.deletionDate != null, "Showing a ThingPreview of a thing that has been deleted: '${thing.id}', ThingTrashPreview should be used instead.");
+    // Debug.logWarning(thing.deletionDate != null, "Showing a ThingPreview of a thing that has been deleted: '${thing.id}', ThingTrashPreview should be used instead.");
     bool notFinished = !thing.temporallyOrFullyFinished();
 
     return Hero(
