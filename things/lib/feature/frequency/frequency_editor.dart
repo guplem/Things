@@ -44,32 +44,33 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
           children: [
             Text(localizedText(context).doIt),
             const Gap.horizontal(),
-            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime) Flexible(
-              flex: 1,
-              child: TextFormField(
-                  initialValue: frequencyData?.repetitions.toString(),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  validator: (String? value) {
-                    if (value == null || value.isEmpty || int.tryParse(value) == null || int.tryParse(value)! <= 0) {
-                      return localizedText(context).mustBeGreaterThan(0);
-                    }
-                    return null;
-                  },
-                  onChanged: frequencyData == null
-                      ? null
-                      : (String val) {
-                          setState(() {
-                            int reps = int.tryParse(val) ?? 1;
-                            frequencyData = frequencyData?.copyWith(repetitions: reps > 0 ? reps : 1);
-                            widget.onUpdate(frequencyData);
-                          });
-                        }),
-            ),
-            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime)const Gap.horizontal(),
+            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime)
+              Flexible(
+                flex: 1,
+                child: TextFormField(
+                    initialValue: frequencyData?.repetitions.toString(),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    validator: (String? value) {
+                      if (value == null || value.isEmpty || int.tryParse(value) == null || int.tryParse(value)! <= 0) {
+                        return localizedText(context).mustBeGreaterThan(0);
+                      }
+                      return null;
+                    },
+                    onChanged: frequencyData == null
+                        ? null
+                        : (String val) {
+                            setState(() {
+                              int reps = int.tryParse(val) ?? 1;
+                              frequencyData = frequencyData?.copyWith(repetitions: reps > 0 ? reps : 1);
+                              widget.onUpdate(frequencyData);
+                            });
+                          }),
+              ),
+            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime) const Gap.horizontal(),
             if (frequencyData?.repetitionsUnit != TimePeriod.anyTime) Text((frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn(frequencyData?.repetitions ?? -1) : localizedText(context).timesEvery(frequencyData?.repetitions ?? -1)).toLowerCase()),
-            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime)const Gap.horizontal(),
+            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime) const Gap.horizontal(),
             Flexible(
               flex: 2,
               child: DropdownButton<TimePeriod>(
@@ -204,7 +205,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
   }
 
   String getFrequencyExplanation(BuildContext context, FrequencyData? frequencyData) {
-    if (frequencyData == null || frequencyData.repetitions <= 0 || frequencyData.repetitionsUnit == TimePeriod.total) {
+    if (frequencyData == null || frequencyData.repetitions <= 0) {
       return "";
     }
 
@@ -241,9 +242,9 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
 
     String lc = currentLocaleString(context);
     if (lc == spanish || lc == catalan || lc == galician || lc == basque) {
-      return "Se recomendará para hacer ${(frequencyData.repetitionsUnit == TimePeriod.anyTime ? frequencyData.repetitionsUnitString(context, automaticPlurals: false) : "${frequencyData.repetitions} veces cada ${frequencyData.repetitionsUnitString(context, automaticPlurals: false)} de calendario")}, esperando ${frequencyData.wait} ${frequencyData.waitUnitString(context, automaticPlurals: true)} $countStr tras cada realización.";
+      return "Se recomendará para hacer ${(frequencyData.repetitionsUnit == TimePeriod.anyTime ? frequencyData.repetitionsUnitString(context, automaticPlurals: false) : "${frequencyData.repetitions} veces${frequencyData.repetitionsUnit == TimePeriod.total ? "" : " cada ${frequencyData.repetitionsUnitString(context, automaticPlurals: false)} de calendario"}")}, esperando ${frequencyData.wait} ${frequencyData.waitUnitString(context, automaticPlurals: true)} $countStr tras cada realización.";
     } else {
-      return "Will be recommended to do ${(frequencyData.repetitionsUnit == TimePeriod.anyTime ? frequencyData.repetitionsUnitString(context, automaticPlurals: false) : "${frequencyData.repetitions} times every calendar ${frequencyData.repetitionsUnitString(context, automaticPlurals: false)}")}, waiting ${frequencyData.wait} full ${frequencyData.waitUnitString(context, automaticPlurals: true)} $countStr after each completion.";
+      return "Will be recommended to do ${(frequencyData.repetitionsUnit == TimePeriod.anyTime ? frequencyData.repetitionsUnitString(context, automaticPlurals: false) : "${frequencyData.repetitions} times${frequencyData.repetitionsUnit == TimePeriod.total ? "" : " every calendar ${frequencyData.repetitionsUnitString(context, automaticPlurals: false)}"}")}, waiting ${frequencyData.wait} full ${frequencyData.waitUnitString(context, automaticPlurals: true)} $countStr after each completion.";
     }
   }
 }
