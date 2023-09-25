@@ -248,6 +248,7 @@ class SectionFS with _$SectionFS {
         sortIndex: 2,
         type: SectionType.stat,
         sectionOf: SectionOf.timeRequired,
+        sectionOfId: _requiredMinutesId,
       ),
 
       const SectionFS(
@@ -256,6 +257,7 @@ class SectionFS with _$SectionFS {
         sortIndex: 3,
         type: SectionType.stat,
         sectionOf: SectionOf.timeRequired,
+        sectionOfId: _requiredHoursId,
       ),
 
       const SectionFS(
@@ -264,6 +266,7 @@ class SectionFS with _$SectionFS {
         sortIndex: 4,
         type: SectionType.stat,
         sectionOf: SectionOf.timeRequired,
+        sectionOfId: _requiredWorkDaysId,
       ),
     };
   }
