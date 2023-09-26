@@ -27,9 +27,9 @@ class _SearchScreenState extends State<SearchScreen> {
   void initState() {
     super.initState();
     // Next frame
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       Set<SectionFS> initialSections = (widget.sections != null && widget.sections!.isNotEmpty) ? widget.sections! : SectionFS.defaultSections(context);
-      _updateThingsToDisplay(newSections: initialSections);
+      await _updateThingsToDisplay(newSections: initialSections);
     });
   }
 
@@ -40,7 +40,7 @@ class _SearchScreenState extends State<SearchScreen> {
         pageTitle: localizedText(context).thing(2),
         appBar: AppBar(title: Text(localizedText(context).thing(2)), actions: [
           IconButton(
-            onPressed: () => _updateThingsToDisplay(),
+            onPressed: () async => await _updateThingsToDisplay(newSections: sections),
             icon: const Icon(Icons.refresh_rounded),
             tooltip: localizedText(context).refresh,
           )
@@ -49,21 +49,22 @@ class _SearchScreenState extends State<SearchScreen> {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GroupOfSectionCards(sections: sections, things: thingsToDisplay, onUpdate: _updateThingsToDisplay, sectionType: SectionType.filter),
-              GroupOfSectionCards(sections: sections, things: thingsToDisplay, onUpdate: _updateThingsToDisplay, sectionType: SectionType.stat),
+              GroupOfSectionCards(sections: sections, thingsToDisplay: thingsToDisplay, onUpdate: _updateThingsToDisplay, sectionType: SectionType.filter),
+              GroupOfSectionCards(sections: sections, thingsToDisplay: thingsToDisplay, onUpdate: _updateThingsToDisplay, sectionType: SectionType.stat),
               Flexible(
                 child: ListView.builder(
                   shrinkWrap: true,
                   itemCount: thingsToDisplay.length,
                   itemBuilder: (BuildContext context, int index) {
-                    return SmartPaddingCenterColumn(
-                      child: ThingPreview(
-                        thing: thingsToDisplay.elementAt(index),
-                        bidirectionalDependencies: LoggedUserProvider.instance.dependencies
-                            .where((element) => DependencyFS.isThingRequired(element, thingsToDisplay.elementAt(index).asRef()) || DependencyFS.isThingDependent(element, thingsToDisplay.elementAt(index).asRef()))
-                            .toSet(),
-                      ),
-                    );
+                    return Text(thingsToDisplay.elementAt(index).nameFormatted);
+                    // return SmartPaddingCenterColumn(
+                    //   child: ThingPreview(
+                    //     thing: thingsToDisplay.elementAt(index),
+                    //     bidirectionalDependencies: LoggedUserProvider.instance.dependencies.where((element) {
+                    //       return DependencyFS.isThingRequired(element, thingsToDisplay.elementAt(index).asRef()) || DependencyFS.isThingDependent(element, thingsToDisplay.elementAt(index).asRef());
+                    //     }).toSet(),
+                    //   ),
+                    // );
                   },
                 ),
               ),
@@ -74,14 +75,20 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
-  void _updateThingsToDisplay({Set<SectionFS>? newSections}) {
+  Future<void> _updateThingsToDisplay({required Set<SectionFS> newSections}) async {
     setState(() {
-      if (newSections != null) {
-        sections.clear();
-        sections.addAll(newSections);
+      sections.clear();
+      sections.addAll(newSections);
+    });
+    await SectionFS.getMatchingAny(sections: sections).then((Set<ThingFS> matching) {
+      try {
+        setState(() {
+          thingsToDisplay.clear();
+          thingsToDisplay.addAll(matching);
+        });
+      } catch (e) {
+        Debug.logWarning(true, "Error while updating things to display: $e");
       }
-      thingsToDisplay.clear();
-      thingsToDisplay.addAll(SectionFS.getMatchingAny(sections: sections));
     });
   }
 }

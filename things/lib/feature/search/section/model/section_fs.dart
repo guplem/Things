@@ -271,7 +271,7 @@ class SectionFS with _$SectionFS {
     };
   }
 
-  static Set<ThingFS> getMatchingAny({Set<ThingFS>? things, required Set<SectionFS> sections}) {
+  static Future<Set<ThingFS>> getMatchingAny({Set<ThingFS>? things, required Set<SectionFS> sections}) async {
     things ??= LoggedUserProvider.instance.things;
 
     // Sections with different "sectionOf" use an AND operator with sections with other "sectionOf"
@@ -282,7 +282,7 @@ class SectionFS with _$SectionFS {
       if (relatedSections.isNotEmpty) {
         Set<ThingFS> thingsWithSameSectionOf = {};
         for (SectionFS section in relatedSections) {
-          thingsWithSameSectionOf.addAll(section.getMatching(things).$1);
+          thingsWithSameSectionOf.addAll((await section.getMatching(things)).$1);
         }
         filteredPerSection.add(thingsWithSameSectionOf);
       }
@@ -301,7 +301,7 @@ class SectionFS with _$SectionFS {
   }
 
   /// Use `getMatching(...).$1` to get the fist result (list of matching things) and `getMatching(...).$2` to get the second result (count of the matching things)
-  (Set<ThingFS>, int) getMatching(Set<ThingFS> things) {
+  Future<(Set<ThingFS>, int)> getMatching(Set<ThingFS> things) async {
     switch (sectionOf) {
       case SectionOf.type:
         Set<ThingFS> t = {};
@@ -378,17 +378,17 @@ class SectionFS with _$SectionFS {
           for (ThingFS element in things) {
             minutes += element.expectedDuration.inMinutes;
           }
-          return ({}, minutes);
+          return (things, minutes);
         }
         int hours = 0;
         for (ThingFS element in things) {
           hours += element.expectedDuration.inHours;
         }
-        return ({}, sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil());
+        return (things, sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil());
 
       default:
         Debug.logWarning(true, "Unrecognized section: $sectionOf");
-        return ({}, -1);
+        return (things, -1);
     }
   }
 
