@@ -11,6 +11,9 @@ import "package:things/feature/duration/duration_helper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 
+import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/user/model/user_fs.dart";
+
 // MANDATORY PARTS (rename each line for each model)
 part "section_fs.freezed.dart";
 
@@ -47,7 +50,6 @@ class SectionFS with _$SectionFS {
   static const String _statusToDoId = "statusToDoId";
   static const String _statusBlockedId = "statusBlockedId";
 
-
   static const String _statusNotStartedId = "statusNotStartedId";
   static const String _statusOngoingId = "statusOngoingId";
   static const String _statusTemporallyFinishedId = "statusTemporallyFinishedId";
@@ -55,6 +57,7 @@ class SectionFS with _$SectionFS {
 
   static const String _requiredMinutesId = "requiredMinutesId";
   static const String _requiredHoursId = "requiredHoursId";
+
   // ignore: unused_field
   static const String _requiredWorkDaysId = "requiredWorkDaysId";
 
@@ -271,8 +274,13 @@ class SectionFS with _$SectionFS {
     };
   }
 
-  static Future<Set<ThingFS>> getMatchingAny({Set<ThingFS>? things, required Set<SectionFS> sections}) async {
-    things ??= LoggedUserProvider.instance.things;
+  /// ThingsToMatch is the set of things that will be filtered by the sections
+  static Future<Set<ThingFS>> getMatchingAny({required Set<ThingFS> thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SectionFS> sections}) async {
+    date = DateTime.now();
+    user = LoggedUserProvider.instance.user;
+    allDependencies = LoggedUserProvider.instance.dependencies;
+    allThings = LoggedUserProvider.instance.things;
+    thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
     // Sections with different "sectionOf" use an AND operator with sections with other "sectionOf"
     // Sections with the same "sectionOf" use an OR operator with sections with the same "sectionOf"
@@ -282,7 +290,7 @@ class SectionFS with _$SectionFS {
       if (relatedSections.isNotEmpty) {
         Set<ThingFS> thingsWithSameSectionOf = {};
         for (SectionFS section in relatedSections) {
-          thingsWithSameSectionOf.addAll((await section.getMatching(things)).$1);
+          thingsWithSameSectionOf.addAll((await section.getMatching(thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)).$1);
         }
         filteredPerSection.add(thingsWithSameSectionOf);
       }
@@ -301,16 +309,23 @@ class SectionFS with _$SectionFS {
   }
 
   /// Use `getMatching(...).$1` to get the fist result (list of matching things) and `getMatching(...).$2` to get the second result (count of the matching things)
-  Future<(Set<ThingFS>, int)> getMatching(Set<ThingFS> things) async {
+  /// ThingsToMatch is the set of things that will be filtered by this section
+  Future<(Set<ThingFS>, int)> getMatching({required Set<ThingFS> thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
+    date = DateTime.now();
+    LoggedUserProvider.instance.user;
+    allDependencies = LoggedUserProvider.instance.dependencies;
+    allThings = LoggedUserProvider.instance.things;
+    thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
+
     switch (sectionOf) {
       case SectionOf.type:
         Set<ThingFS> t = {};
         // TODO: Handle this (task vs note vs behaviour change)
-        if (true) t = things;
+        if (true) t = thingsToMatch;
         return (t, t.length);
 
       case SectionOf.duration:
-        List<Set<ThingFS>> thingsByDuration = getThingsByDuration(things);
+        List<Set<ThingFS>> thingsByDuration = getThingsByDuration(thingsToMatch);
         Set<ThingFS> t = {};
         if ((sectionOfMin ?? 0) >= DurationEditor.minDurations[3] && (sectionOfMax ?? double.infinity) <= DurationEditor.maxDurations[3]!) {
           t = thingsByDuration[3];
@@ -329,36 +344,36 @@ class SectionFS with _$SectionFS {
       case SectionOf.readiness:
         Set<ThingFS> t = {};
         if (sectionOfId == _statusToDoId) {
-          t = things.where((element) => element.readyToDo()).toSet();
+          t = thingsToMatch.where((element) => element.readyToDo(date: date, user: user, allDependencies: allDependencies, allThings: allThings)).toSet();
         } else if (sectionOfId == _statusBlockedId) {
-          t = things.where((element) => element.blocked()).toSet();
+          t = thingsToMatch.where((element) => element.blocked(date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)).toSet();
         }
         return (t, t.length);
 
       case SectionOf.completion:
         Set<ThingFS> t = {};
         if (sectionOfId == _statusTemporallyFinishedId) {
-          t = things.where((element) => element.temporallyFinished()).toSet();
+          t = thingsToMatch.where((element) => element.temporallyFinished(date: date)).toSet();
         } else if (sectionOfId == _statusFinishedId) {
-          t = things.where((element) => element.finished()).toSet();
+          t = thingsToMatch.where((element) => element.finished(date: date)).toSet();
         } else if (sectionOfId == _statusNotStartedId) {
-          t = things.where((element) => element.notStarted()).toSet();
+          t = thingsToMatch.where((element) => element.notStarted(date: date)).toSet();
         } else if (sectionOfId == _statusOngoingId) {
-          t = things.where((element) => element.ongoing()).toSet();
+          t = thingsToMatch.where((element) => element.ongoing(date: date)).toSet();
         }
         return (t, t.length);
 
       case SectionOf.archive:
         Set<ThingFS> t = {};
         if (sectionOfId == _notDeletedId) {
-          t = things.where((element) => !element.deleted()).toSet();
+          t = thingsToMatch.where((element) => !element.deleted(date: date)).toSet();
         } else if (sectionOfId == _deletedId) {
-          t = things.where((element) => element.deleted()).toSet();
+          t = thingsToMatch.where((element) => element.deleted(date: date)).toSet();
         }
         return (t, t.length);
 
       case SectionOf.importance:
-        List<Set<ThingFS>> thingsByImportance = getThingsByImportance(things);
+        List<Set<ThingFS>> thingsByImportance = getThingsByImportance(thingsToMatch);
         Set<ThingFS> t = {};
         if ((sectionOfMin ?? 0) >= -0.25 && (sectionOfMax ?? double.infinity) <= 0.25) {
           t = thingsByImportance[0];
@@ -370,25 +385,25 @@ class SectionFS with _$SectionFS {
         return (t, t.length);
 
       case SectionOf.total:
-        return (things, things.length);
+        return (thingsToMatch, thingsToMatch.length);
 
       case SectionOf.timeRequired:
         if (sectionOfId == _requiredMinutesId) {
           int minutes = 0;
-          for (ThingFS element in things) {
+          for (ThingFS element in thingsToMatch) {
             minutes += element.expectedDuration.inMinutes;
           }
-          return (things, minutes);
+          return (thingsToMatch, minutes);
         }
         int hours = 0;
-        for (ThingFS element in things) {
+        for (ThingFS element in thingsToMatch) {
           hours += element.expectedDuration.inHours;
         }
-        return (things, sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil());
+        return (thingsToMatch, sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil());
 
       default:
         Debug.logWarning(true, "Unrecognized section: $sectionOf");
-        return (things, -1);
+        return (thingsToMatch, -1);
     }
   }
 

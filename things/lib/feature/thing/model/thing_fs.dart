@@ -331,11 +331,11 @@ class ThingFS with _$ThingFS {
 
   /// Nothing has been completed yet (has not been started)
   /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
-  bool notStarted() => completionDates.isEmpty;
+  bool notStarted({DateTime? date}) => completionDates.any((element) => element.isBefore(date ?? DateTime.now()));
 
   /// Partially completed (has been started and progress could be done now)
   /// This state is for Things that have been started but not finished. They may be waiting for the user to do them, a start date to pass, ...
-  bool ongoing({DateTime? date}) => !notStarted() && !temporallyOrFullyFinished(date: date);
+  bool ongoing({DateTime? date}) => !notStarted(date: date) && !temporallyOrFullyFinished(date: date);
 
   /// Done, but not final (has been started and temporally completed but not finished forever)
   /// All the work that could be done until this point has been done (taking into account wait periods, repetitions, ...)
