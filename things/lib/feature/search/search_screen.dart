@@ -7,7 +7,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/thing/thing_preview.dart";
+import "package:things/feature/user/model/user_fs.dart";
 
 @RoutePage()
 class SearchScreen extends StatefulWidget {
@@ -21,7 +21,7 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final Set<SectionFS> sections = {};
-  final Set<ThingFS> thingsToDisplay = {};
+  final Set<ThingFS> displayedThings = {};
 
   @override
   void initState() {
@@ -49,14 +49,14 @@ class _SearchScreenState extends State<SearchScreen> {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GroupOfSectionCards(sections: sections, thingsToDisplay: thingsToDisplay, onUpdate: _updateThingsToDisplay, sectionType: SectionType.filter),
-              GroupOfSectionCards(sections: sections, thingsToDisplay: thingsToDisplay, onUpdate: _updateThingsToDisplay, sectionType: SectionType.stat),
+              GroupOfSectionCards(sections: sections, displayedThings: displayedThings, onUpdate: _updateThingsToDisplay, sectionType: SectionType.filter),
+              GroupOfSectionCards(sections: sections, displayedThings: displayedThings, onUpdate: _updateThingsToDisplay, sectionType: SectionType.stat),
               Flexible(
                 child: ListView.builder(
                   shrinkWrap: true,
-                  itemCount: thingsToDisplay.length,
+                  itemCount: displayedThings.length,
                   itemBuilder: (BuildContext context, int index) {
-                    return Text(thingsToDisplay.elementAt(index).nameFormatted);
+                    return Text(displayedThings.elementAt(index).nameFormatted);
                     // return SmartPaddingCenterColumn(
                     //   child: ThingPreview(
                     //     thing: thingsToDisplay.elementAt(index),
@@ -76,15 +76,22 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Future<void> _updateThingsToDisplay({required Set<SectionFS> newSections}) async {
+    DateTime? date = DateTime.now();
+    UserFS? user = LoggedUserProvider.instance.user;
+    Set<DependencyFS>? allDependencies = LoggedUserProvider.instance.dependencies;
+    Set<ThingFS>? allThings =LoggedUserProvider.instance.things;
+    Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
+
     setState(() {
       sections.clear();
       sections.addAll(newSections);
     });
-    await SectionFS.getMatchingAny(sections: sections).then((Set<ThingFS> matching) {
+    // thingsToMatch are all the things that will be filtered.
+    await SectionFS.getMatchingAny(thingsToMatch: allThings, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, sections: sections).then((Set<ThingFS> matching) {
       try {
         setState(() {
-          thingsToDisplay.clear();
-          thingsToDisplay.addAll(matching);
+          displayedThings.clear();
+          displayedThings.addAll(matching);
         });
       } catch (e) {
         Debug.logWarning(true, "Error while updating things to display: $e");

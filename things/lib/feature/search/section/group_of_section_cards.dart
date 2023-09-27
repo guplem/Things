@@ -5,10 +5,10 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class GroupOfSectionCards extends StatelessWidget {
-  const GroupOfSectionCards({super.key, required this.sections, required this.thingsToDisplay, required this.onUpdate, required this.sectionType});
+  const GroupOfSectionCards({super.key, required this.sections, required this.displayedThings, required this.onUpdate, required this.sectionType});
 
   final Set<SectionFS> sections;
-  final Set<ThingFS> thingsToDisplay;
+  final Set<ThingFS> displayedThings;
   final Future<void> Function({required Set<SectionFS> newSections}) onUpdate;
   final SectionType sectionType;
 
@@ -28,7 +28,7 @@ class GroupOfSectionCards extends StatelessWidget {
                   children: sections.map((SectionFS section) {
                     return SectionCard(
                       section: section,
-                      thingsToDisplay: thingsToDisplay,
+                      displayedThings: displayedThings,
                       onUpdate: (SectionFS newSection) async {
                         Set<SectionFS> newSections = Set.from(this.sections);
                         newSections.remove(section);
