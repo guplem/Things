@@ -1,4 +1,6 @@
-import "package:flutter/cupertino.dart";
+// ignore_for_file: invalid_annotation_target
+
+import "package:flutter/material.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 
@@ -13,6 +15,7 @@ import "package:things/l10n/wrapper.dart";
 
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:uuid/uuid.dart";
 
 // MANDATORY PARTS (rename each line for each model)
 part "section_fs.freezed.dart";
@@ -26,15 +29,19 @@ part "section_fs.g.dart";
 @freezed
 class SectionFS with _$SectionFS {
   const factory SectionFS({
-    @Default("Section") String name,
-    @Default(0) int sortIndex,
-    @Default(-1) int group,
-    @Default(true) bool enabled,
+    String? id,
+    @Default("Section") final String name,
+    @Default(0) final int sortIndex,
+    @Default(-1) final int group,
+    @Default(true) final bool enabled,
     @Default(SectionType.filter) final SectionType type,
     @Default(SectionOf.type) final SectionOf sectionOf,
-    String? sectionOfId,
-    double? sectionOfMax,
-    double? sectionOfMin,
+    final String? sectionOfId,
+    final double? sectionOfMax,
+    final double? sectionOfMin,
+    @JsonKey(includeToJson: false, includeFromJson: false) final int? matchCount,
+    @JsonKey(includeToJson: false, includeFromJson: false) final Set<ThingFS>? matchingThings,
+    @JsonKey(includeToJson: false, includeFromJson: false) @Default(true) final bool invalidCache,
   }) = _SectionFS;
 
   // Empty constant constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
@@ -46,6 +53,10 @@ class SectionFS with _$SectionFS {
   String toString() {
     return toJson().toString();
   }
+
+  int get count => matchCount ?? matchingThings?.length ?? -1;
+
+  bool get canBeToggledOnAndOff => type != SectionType.stat;
 
   static const String _statusToDoId = "statusToDoId";
   static const String _statusBlockedId = "statusBlockedId";
@@ -68,7 +79,8 @@ class SectionFS with _$SectionFS {
     return {
       /////////////////////////////// FILTERS ///////////////////////////////
 
-      // const SectionFS(
+      // SectionFS(
+      // id: const Uuid().v1(),
       //   name: "Task",
       //   // Localize
       //   sortIndex: 0,
@@ -76,7 +88,8 @@ class SectionFS with _$SectionFS {
       //   sectionOf: SectionOf.type,
       //   enabled: true,
       // ),
-      // const SectionFS(
+      // SectionFS(
+      // id: const Uuid().v1(),
       //   name: "Note",
       //   // Localize
       //   sortIndex: 1,
@@ -84,7 +97,8 @@ class SectionFS with _$SectionFS {
       //   sectionOf: SectionOf.type,
       //   enabled: true,
       // ),
-      // const SectionFS(
+      // SectionFS(
+      // id: const Uuid().v1(),
       //   name: "Habit Change",
       //   // Localize
       //   sortIndex: 2,
@@ -94,6 +108,7 @@ class SectionFS with _$SectionFS {
       // ),
 
       SectionFS(
+        id: const Uuid().v1(),
         name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
         sortIndex: 3,
         type: SectionType.filter,
@@ -103,6 +118,7 @@ class SectionFS with _$SectionFS {
         sectionOfMin: DurationEditor.minDurations[3].toDouble(),
       ),
       SectionFS(
+        id: const Uuid().v1(),
         name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
         sortIndex: 4,
         type: SectionType.filter,
@@ -112,6 +128,7 @@ class SectionFS with _$SectionFS {
         sectionOfMin: DurationEditor.minDurations[2].toDouble(),
       ),
       SectionFS(
+        id: const Uuid().v1(),
         name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
         sortIndex: 5,
         type: SectionType.filter,
@@ -121,6 +138,7 @@ class SectionFS with _$SectionFS {
         sectionOfMin: DurationEditor.minDurations[1].toDouble(),
       ),
       SectionFS(
+        id: const Uuid().v1(),
         name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
         sortIndex: 6,
         type: SectionType.filter,
@@ -132,7 +150,8 @@ class SectionFS with _$SectionFS {
 
       // TODO: Groups
 
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Ready To do",
         // Localize
         sortIndex: 7,
@@ -141,7 +160,8 @@ class SectionFS with _$SectionFS {
         sectionOfId: _statusToDoId,
         enabled: false,
       ),
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Blocked",
         // Localize
         sortIndex: 8,
@@ -151,7 +171,8 @@ class SectionFS with _$SectionFS {
         enabled: false,
       ),
 
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Not Started",
         // Localize
         sortIndex: 9,
@@ -160,7 +181,8 @@ class SectionFS with _$SectionFS {
         sectionOfId: _statusNotStartedId,
         enabled: true,
       ),
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Ongoing",
         // Localize
         sortIndex: 10,
@@ -169,7 +191,8 @@ class SectionFS with _$SectionFS {
         sectionOfId: _statusOngoingId,
         enabled: true,
       ),
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Temporally Finished",
         // Localize
         sortIndex: 11,
@@ -178,7 +201,8 @@ class SectionFS with _$SectionFS {
         sectionOfId: _statusTemporallyFinishedId,
         enabled: true,
       ),
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Finished",
         // Localize
         sortIndex: 12,
@@ -189,6 +213,7 @@ class SectionFS with _$SectionFS {
       ),
 
       SectionFS(
+        id: const Uuid().v1(),
         name: localizedText(context).criticalFem(2),
         sortIndex: 13,
         type: SectionType.filter,
@@ -198,6 +223,7 @@ class SectionFS with _$SectionFS {
         sectionOfMin: 0.75,
       ),
       SectionFS(
+        id: const Uuid().v1(),
         name: localizedText(context).mandatoryFem(2),
         sortIndex: 14,
         type: SectionType.filter,
@@ -207,6 +233,7 @@ class SectionFS with _$SectionFS {
         sectionOfMin: 0.25,
       ),
       SectionFS(
+        id: const Uuid().v1(),
         name: localizedText(context).optional(2),
         sortIndex: 15,
         type: SectionType.filter,
@@ -216,7 +243,8 @@ class SectionFS with _$SectionFS {
         sectionOfMin: -0.25,
       ),
 
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Not Deleted",
         // Localize
         sortIndex: 16,
@@ -225,7 +253,8 @@ class SectionFS with _$SectionFS {
         sectionOfId: _notDeletedId,
         enabled: true,
       ),
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Deleted",
         // Localize
         sortIndex: 17,
@@ -237,7 +266,8 @@ class SectionFS with _$SectionFS {
 
       /////////////////////////////// STATS ///////////////////////////////
 
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Total",
         // Localize
         sortIndex: 1,
@@ -245,7 +275,8 @@ class SectionFS with _$SectionFS {
         sectionOf: SectionOf.total,
       ),
 
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Minutes Required",
         // Localize
         sortIndex: 2,
@@ -254,7 +285,8 @@ class SectionFS with _$SectionFS {
         sectionOfId: _requiredMinutesId,
       ),
 
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Hours Required",
         // Localize
         sortIndex: 3,
@@ -263,7 +295,8 @@ class SectionFS with _$SectionFS {
         sectionOfId: _requiredHoursId,
       ),
 
-      const SectionFS(
+      SectionFS(
+        id: const Uuid().v1(),
         name: "Working Days Required",
         // Localize
         sortIndex: 4,
@@ -275,12 +308,13 @@ class SectionFS with _$SectionFS {
   }
 
   /// ThingsToMatch is the set of things that will be filtered by the sections
-  static Future<Set<ThingFS>> getMatchingAny({required Set<ThingFS> thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SectionFS> sections}) async {
-    date = DateTime.now();
-    user = LoggedUserProvider.instance.user;
-    allDependencies = LoggedUserProvider.instance.dependencies;
-    allThings = LoggedUserProvider.instance.things;
-    thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
+  static Future<Set<ThingFS>> getMatchingAny({bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SectionFS> sections}) async {
+    date ??= DateTime.now();
+    user ??= LoggedUserProvider.instance.user;
+    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    allThings ??= LoggedUserProvider.instance.things;
+    thingsToMatch ??= allThings;
+    thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
     // Sections with different "sectionOf" use an AND operator with sections with other "sectionOf"
     // Sections with the same "sectionOf" use an OR operator with sections with the same "sectionOf"
@@ -290,7 +324,8 @@ class SectionFS with _$SectionFS {
       if (relatedSections.isNotEmpty) {
         Set<ThingFS> thingsWithSameSectionOf = {};
         for (SectionFS section in relatedSections) {
-          thingsWithSameSectionOf.addAll((await section.getMatching(thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)).$1);
+          thingsWithSameSectionOf.addAll((await section.getMatching(
+              forceInvalidCache: section.invalidCache || invalidateAllCaches || section.matchingThings == null, thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)));
         }
         filteredPerSection.add(thingsWithSameSectionOf);
       }
@@ -308,24 +343,47 @@ class SectionFS with _$SectionFS {
     return {};
   }
 
+  Future<Set<ThingFS>> getMatching({required bool forceInvalidCache, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
+    date ??= DateTime.now();
+    user ??= LoggedUserProvider.instance.user;
+    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    allThings ??= LoggedUserProvider.instance.things;
+    thingsToMatch ??= allThings;
+    thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
+
+    SectionFS? updatedSection;
+
+    if (invalidCache || forceInvalidCache || matchingThings == null) {
+      updatedSection = await _getUpdatedSectionWithMatching(thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
+    }
+
+    return updatedSection?.matchingThings ?? matchingThings ?? {};
+  }
+
   /// Use `getMatching(...).$1` to get the fist result (list of matching things) and `getMatching(...).$2` to get the second result (count of the matching things)
   /// ThingsToMatch is the set of things that will be filtered by this section
-  Future<(Set<ThingFS>, int)> getMatching({required Set<ThingFS> thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
-    date = DateTime.now();
-    LoggedUserProvider.instance.user;
-    allDependencies = LoggedUserProvider.instance.dependencies;
-    allThings = LoggedUserProvider.instance.things;
-    thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
+  Future<SectionFS> _getUpdatedSectionWithMatching({Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
+    date ??= DateTime.now();
+    user ??= LoggedUserProvider.instance.user;
+    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    allThings ??= LoggedUserProvider.instance.things;
+    thingsToMatch ??= allThings;
+    thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
+
+    Set<ThingFS>? matchingThings = {};
+    int? matchCount;
 
     switch (sectionOf) {
       case SectionOf.type:
         Set<ThingFS> t = {};
         // TODO: Handle this (task vs note vs behaviour change)
         if (true) t = thingsToMatch;
-        return (t, t.length);
+        matchingThings = t;
+        matchCount = null;
+        break;
 
       case SectionOf.duration:
-        List<Set<ThingFS>> thingsByDuration = getThingsByDuration(thingsToMatch);
+        List<Set<ThingFS>> thingsByDuration = _getThingsByDuration(thingsToMatch);
         Set<ThingFS> t = {};
         if ((sectionOfMin ?? 0) >= DurationEditor.minDurations[3] && (sectionOfMax ?? double.infinity) <= DurationEditor.maxDurations[3]!) {
           t = thingsByDuration[3];
@@ -336,7 +394,9 @@ class SectionFS with _$SectionFS {
         } else if ((sectionOfMin ?? 0) >= DurationEditor.minDurations[0] && (sectionOfMax ?? double.infinity) <= DurationEditor.maxDurations[0]!) {
           t = thingsByDuration[0];
         }
-        return (t, t.length);
+        matchingThings = t;
+        matchCount = null;
+        break;
 
       case SectionOf.group:
       // TODO: Handle this case.
@@ -348,7 +408,9 @@ class SectionFS with _$SectionFS {
         } else if (sectionOfId == _statusBlockedId) {
           t = thingsToMatch.where((element) => element.blocked(date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)).toSet();
         }
-        return (t, t.length);
+        matchingThings = t;
+        matchCount = null;
+        break;
 
       case SectionOf.completion:
         Set<ThingFS> t = {};
@@ -361,7 +423,9 @@ class SectionFS with _$SectionFS {
         } else if (sectionOfId == _statusOngoingId) {
           t = thingsToMatch.where((element) => element.ongoing(date: date)).toSet();
         }
-        return (t, t.length);
+        matchingThings = t;
+        matchCount = null;
+        break;
 
       case SectionOf.archive:
         Set<ThingFS> t = {};
@@ -370,10 +434,12 @@ class SectionFS with _$SectionFS {
         } else if (sectionOfId == _deletedId) {
           t = thingsToMatch.where((element) => element.deleted(date: date)).toSet();
         }
-        return (t, t.length);
+        matchingThings = t;
+        matchCount = null;
+        break;
 
       case SectionOf.importance:
-        List<Set<ThingFS>> thingsByImportance = getThingsByImportance(thingsToMatch);
+        List<Set<ThingFS>> thingsByImportance = _getThingsByImportance(thingsToMatch);
         Set<ThingFS> t = {};
         if ((sectionOfMin ?? 0) >= -0.25 && (sectionOfMax ?? double.infinity) <= 0.25) {
           t = thingsByImportance[0];
@@ -382,10 +448,14 @@ class SectionFS with _$SectionFS {
         } else if ((sectionOfMin ?? 0) >= 0.75 && (sectionOfMax ?? double.infinity) <= 1.25) {
           t = thingsByImportance[2];
         }
-        return (t, t.length);
+        matchingThings = t;
+        matchCount = null;
+        break;
 
       case SectionOf.total:
-        return (thingsToMatch, thingsToMatch.length);
+        matchingThings = thingsToMatch;
+        matchCount = null;
+        break;
 
       case SectionOf.timeRequired:
         if (sectionOfId == _requiredMinutesId) {
@@ -393,21 +463,30 @@ class SectionFS with _$SectionFS {
           for (ThingFS element in thingsToMatch) {
             minutes += element.expectedDuration.inMinutes;
           }
-          return (thingsToMatch, minutes);
+          matchingThings = thingsToMatch;
+          matchCount = minutes;
+          break;
         }
         int hours = 0;
         for (ThingFS element in thingsToMatch) {
           hours += element.expectedDuration.inHours;
         }
-        return (thingsToMatch, sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil());
+        matchingThings = thingsToMatch;
+        matchCount = sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil();
+        break;
 
       default:
         Debug.logWarning(true, "Unrecognized section: $sectionOf");
-        return (thingsToMatch, -1);
+        matchingThings = null;
+        matchCount = null;
+        break;
     }
+
+    return copyWith(matchingThings: matchingThings, matchCount: matchCount, invalidCache: false);
   }
 
-  List<Set<ThingFS>> getThingsByDuration(Set<ThingFS> thingsToDo) {
+  // TODO: Remove and calculate it dynamically with the section min and max in the "getMatching" method
+  List<Set<ThingFS>> _getThingsByDuration(Set<ThingFS> thingsToDo) {
     Set<ThingFS> short = {}, medium = {}, long = {}, veryLong = {};
     for (var thing in thingsToDo) {
       if ((thing.durationMin.inMinutes) < DurationEditor.minDurations[1]) {
@@ -424,7 +503,8 @@ class SectionFS with _$SectionFS {
     return [short, medium, long, veryLong];
   }
 
-  List<Set<ThingFS>> getThingsByImportance(Set<ThingFS> thingsToDo) {
+  // TODO: Remove and calculate it dynamically with the section min and max in the "getMatching" method
+  List<Set<ThingFS>> _getThingsByImportance(Set<ThingFS> thingsToDo) {
     Set<ThingFS> critical = {}, mandatory = {}, optional = {};
     for (var thing in thingsToDo) {
       if (thing.importance == 0) {
