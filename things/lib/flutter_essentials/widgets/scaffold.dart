@@ -66,8 +66,7 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         setState(() {
-          _showFloatingActionButton = widget.floatingActionButton != null &&
-              ((_scrollController.position.maxScrollExtent > 0) || (_scrollController.position.maxScrollExtent <= 0 && widget.showFloatingActionButtonIfNoScrollableContent));
+          _showFloatingActionButton = widget.floatingActionButton != null && ((_scrollController.position.maxScrollExtent > 0) || (_scrollController.position.maxScrollExtent <= 0 && widget.showFloatingActionButtonIfNoScrollableContent));
         });
       }
     });

@@ -20,6 +20,7 @@ SectionFS _$SectionFSFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$SectionFS {
+  String? get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   int get sortIndex => throw _privateConstructorUsedError;
   int get group => throw _privateConstructorUsedError;
@@ -29,6 +30,12 @@ mixin _$SectionFS {
   String? get sectionOfId => throw _privateConstructorUsedError;
   double? get sectionOfMax => throw _privateConstructorUsedError;
   double? get sectionOfMin => throw _privateConstructorUsedError;
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  int? get matchCount => throw _privateConstructorUsedError;
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  Set<ThingFS>? get matchingThings => throw _privateConstructorUsedError;
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  bool get invalidCache => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -42,7 +49,8 @@ abstract class $SectionFSCopyWith<$Res> {
       _$SectionFSCopyWithImpl<$Res, SectionFS>;
   @useResult
   $Res call(
-      {String name,
+      {String? id,
+      String name,
       int sortIndex,
       int group,
       bool enabled,
@@ -50,7 +58,12 @@ abstract class $SectionFSCopyWith<$Res> {
       SectionOf sectionOf,
       String? sectionOfId,
       double? sectionOfMax,
-      double? sectionOfMin});
+      double? sectionOfMin,
+      @JsonKey(includeToJson: false, includeFromJson: false) int? matchCount,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      Set<ThingFS>? matchingThings,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      bool invalidCache});
 }
 
 /// @nodoc
@@ -66,6 +79,7 @@ class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? id = freezed,
     Object? name = null,
     Object? sortIndex = null,
     Object? group = null,
@@ -75,8 +89,15 @@ class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
     Object? sectionOfId = freezed,
     Object? sectionOfMax = freezed,
     Object? sectionOfMin = freezed,
+    Object? matchCount = freezed,
+    Object? matchingThings = freezed,
+    Object? invalidCache = null,
   }) {
     return _then(_value.copyWith(
+      id: freezed == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -113,6 +134,18 @@ class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
           ? _value.sectionOfMin
           : sectionOfMin // ignore: cast_nullable_to_non_nullable
               as double?,
+      matchCount: freezed == matchCount
+          ? _value.matchCount
+          : matchCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      matchingThings: freezed == matchingThings
+          ? _value.matchingThings
+          : matchingThings // ignore: cast_nullable_to_non_nullable
+              as Set<ThingFS>?,
+      invalidCache: null == invalidCache
+          ? _value.invalidCache
+          : invalidCache // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 }
@@ -125,7 +158,8 @@ abstract class _$$_SectionFSCopyWith<$Res> implements $SectionFSCopyWith<$Res> {
   @override
   @useResult
   $Res call(
-      {String name,
+      {String? id,
+      String name,
       int sortIndex,
       int group,
       bool enabled,
@@ -133,7 +167,12 @@ abstract class _$$_SectionFSCopyWith<$Res> implements $SectionFSCopyWith<$Res> {
       SectionOf sectionOf,
       String? sectionOfId,
       double? sectionOfMax,
-      double? sectionOfMin});
+      double? sectionOfMin,
+      @JsonKey(includeToJson: false, includeFromJson: false) int? matchCount,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      Set<ThingFS>? matchingThings,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      bool invalidCache});
 }
 
 /// @nodoc
@@ -147,6 +186,7 @@ class __$$_SectionFSCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? id = freezed,
     Object? name = null,
     Object? sortIndex = null,
     Object? group = null,
@@ -156,8 +196,15 @@ class __$$_SectionFSCopyWithImpl<$Res>
     Object? sectionOfId = freezed,
     Object? sectionOfMax = freezed,
     Object? sectionOfMin = freezed,
+    Object? matchCount = freezed,
+    Object? matchingThings = freezed,
+    Object? invalidCache = null,
   }) {
     return _then(_$_SectionFS(
+      id: freezed == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -194,6 +241,18 @@ class __$$_SectionFSCopyWithImpl<$Res>
           ? _value.sectionOfMin
           : sectionOfMin // ignore: cast_nullable_to_non_nullable
               as double?,
+      matchCount: freezed == matchCount
+          ? _value.matchCount
+          : matchCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      matchingThings: freezed == matchingThings
+          ? _value._matchingThings
+          : matchingThings // ignore: cast_nullable_to_non_nullable
+              as Set<ThingFS>?,
+      invalidCache: null == invalidCache
+          ? _value.invalidCache
+          : invalidCache // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -202,7 +261,8 @@ class __$$_SectionFSCopyWithImpl<$Res>
 @JsonSerializable()
 class _$_SectionFS extends _SectionFS {
   const _$_SectionFS(
-      {this.name = "Section",
+      {this.id,
+      this.name = "Section",
       this.sortIndex = 0,
       this.group = -1,
       this.enabled = true,
@@ -210,12 +270,20 @@ class _$_SectionFS extends _SectionFS {
       this.sectionOf = SectionOf.type,
       this.sectionOfId,
       this.sectionOfMax,
-      this.sectionOfMin})
-      : super._();
+      this.sectionOfMin,
+      @JsonKey(includeToJson: false, includeFromJson: false) this.matchCount,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      final Set<ThingFS>? matchingThings,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      this.invalidCache = true})
+      : _matchingThings = matchingThings,
+        super._();
 
   factory _$_SectionFS.fromJson(Map<String, dynamic> json) =>
       _$$_SectionFSFromJson(json);
 
+  @override
+  final String? id;
   @override
   @JsonKey()
   final String name;
@@ -240,12 +308,30 @@ class _$_SectionFS extends _SectionFS {
   final double? sectionOfMax;
   @override
   final double? sectionOfMin;
+  @override
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  final int? matchCount;
+  final Set<ThingFS>? _matchingThings;
+  @override
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  Set<ThingFS>? get matchingThings {
+    final value = _matchingThings;
+    if (value == null) return null;
+    if (_matchingThings is EqualUnmodifiableSetView) return _matchingThings;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableSetView(value);
+  }
+
+  @override
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  final bool invalidCache;
 
   @override
   bool operator ==(dynamic other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$_SectionFS &&
+            (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.sortIndex, sortIndex) ||
                 other.sortIndex == sortIndex) &&
@@ -259,13 +345,32 @@ class _$_SectionFS extends _SectionFS {
             (identical(other.sectionOfMax, sectionOfMax) ||
                 other.sectionOfMax == sectionOfMax) &&
             (identical(other.sectionOfMin, sectionOfMin) ||
-                other.sectionOfMin == sectionOfMin));
+                other.sectionOfMin == sectionOfMin) &&
+            (identical(other.matchCount, matchCount) ||
+                other.matchCount == matchCount) &&
+            const DeepCollectionEquality()
+                .equals(other._matchingThings, _matchingThings) &&
+            (identical(other.invalidCache, invalidCache) ||
+                other.invalidCache == invalidCache));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, name, sortIndex, group, enabled,
-      type, sectionOf, sectionOfId, sectionOfMax, sectionOfMin);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      name,
+      sortIndex,
+      group,
+      enabled,
+      type,
+      sectionOf,
+      sectionOfId,
+      sectionOfMax,
+      sectionOfMin,
+      matchCount,
+      const DeepCollectionEquality().hash(_matchingThings),
+      invalidCache);
 
   @JsonKey(ignore: true)
   @override
@@ -283,7 +388,8 @@ class _$_SectionFS extends _SectionFS {
 
 abstract class _SectionFS extends SectionFS {
   const factory _SectionFS(
-      {final String name,
+      {final String? id,
+      final String name,
       final int sortIndex,
       final int group,
       final bool enabled,
@@ -291,12 +397,20 @@ abstract class _SectionFS extends SectionFS {
       final SectionOf sectionOf,
       final String? sectionOfId,
       final double? sectionOfMax,
-      final double? sectionOfMin}) = _$_SectionFS;
+      final double? sectionOfMin,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      final int? matchCount,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      final Set<ThingFS>? matchingThings,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      final bool invalidCache}) = _$_SectionFS;
   const _SectionFS._() : super._();
 
   factory _SectionFS.fromJson(Map<String, dynamic> json) =
       _$_SectionFS.fromJson;
 
+  @override
+  String? get id;
   @override
   String get name;
   @override
@@ -315,6 +429,15 @@ abstract class _SectionFS extends SectionFS {
   double? get sectionOfMax;
   @override
   double? get sectionOfMin;
+  @override
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  int? get matchCount;
+  @override
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  Set<ThingFS>? get matchingThings;
+  @override
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  bool get invalidCache;
   @override
   @JsonKey(ignore: true)
   _$$_SectionFSCopyWith<_$_SectionFS> get copyWith =>

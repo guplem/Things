@@ -7,6 +7,7 @@ part of 'section_fs.dart';
 // **************************************************************************
 
 _$_SectionFS _$$_SectionFSFromJson(Map<String, dynamic> json) => _$_SectionFS(
+      id: json['id'] as String?,
       name: json['name'] as String? ?? "Section",
       sortIndex: json['sortIndex'] as int? ?? 0,
       group: json['group'] as int? ?? -1,
@@ -22,6 +23,7 @@ _$_SectionFS _$$_SectionFSFromJson(Map<String, dynamic> json) => _$_SectionFS(
 
 Map<String, dynamic> _$$_SectionFSToJson(_$_SectionFS instance) =>
     <String, dynamic>{
+      'id': instance.id,
       'name': instance.name,
       'sortIndex': instance.sortIndex,
       'group': instance.group,
