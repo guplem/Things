@@ -24,10 +24,8 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        Provider(create: (context) => SearchProvider(sections: widget.sections)),
-      ],
+    return Provider(
+      create: (context) => SearchProvider(sections: widget.sections),
       child: ScaffoldCustom.scrollable(
         pageTitle: localizedText(context).thing(2),
         appBar: AppBar(title: Text(localizedText(context).thing(2)), actions: [
