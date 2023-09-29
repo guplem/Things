@@ -14,9 +14,6 @@ class SearchProvider {
   // late final Set<ValueNotifier<SectionFS>> _sections;
   late final Set<ValueNotifier<SectionFS>> _sections;
 
-  // ValueNotifier<Color> get color => _color; // A way to share the state of the provider without allowing direct modifications.
-  // final ValueNotifier<Color> _color = ValueNotifier<Color>(Colors.green); // Internal, private state of the provider.
-
   ValueNotifier<Set<ThingFS>> get displayedThings => _displayedThings; // A way to share the state of the provider without allowing direct modifications.
   final ValueNotifier<Set<ThingFS>> _displayedThings = ValueNotifier<Set<ThingFS>>({}); // Internal, private state of the provider.
 
@@ -39,8 +36,8 @@ class SearchProvider {
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
     sections ??= _sections.map((e) => e.value).toSet();
 
-    Set<SectionFS> sectionsWithUpdatedMatches =
-        await SectionFS.getAllSectionsWithUpdatedMatches(invalidateAllCaches: invalidateAllCaches, thingsToMatch: thingsToMatch, sections: sections, user: user, date: date, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
+    Set<SectionFS> sectionsWithUpdatedMatches = await SectionFS.getAllSectionsWithUpdatedMatches(
+        invalidateAllCaches: invalidateAllCaches, thingsToMatch: thingsToMatch, sections: sections, user: user, date: date, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
 
     // Sections with different "sectionOf" use an AND operator with sections with other "sectionOf"
     // Sections with the same "sectionOf" use an OR operator with sections with the same "sectionOf"
@@ -67,9 +64,7 @@ class SearchProvider {
 
     for (SectionFS section in sectionsWithUpdatedMatches) {
       updateSection(
-        updated: section.copyWith(
-          matchCount: section.matchCount ?? section.matchingThings?.where((element) => filtered.contains(element)).length,
-        ),
+        updated: section.copyWith(displayedNumber: section.calculateDisplayedNumber(outOf: filtered)),
         invalidateCahceAndUpdateDisplayedThings: false,
       );
     }
