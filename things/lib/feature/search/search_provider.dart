@@ -39,14 +39,14 @@ class SearchProvider {
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
     sections ??= _sections.map((e) => e.value).toSet();
 
-    Set<SectionFS> matchingPerSection =
-        await SectionFS.getMatchingPerSection(invalidateAllCaches: invalidateAllCaches, thingsToMatch: thingsToMatch, sections: sections, user: user, date: date, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
+    Set<SectionFS> sectionsWithUpdatedMatches =
+        await SectionFS.getAllSectionsWithUpdatedMatches(invalidateAllCaches: invalidateAllCaches, thingsToMatch: thingsToMatch, sections: sections, user: user, date: date, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
 
     // Sections with different "sectionOf" use an AND operator with sections with other "sectionOf"
     // Sections with the same "sectionOf" use an OR operator with sections with the same "sectionOf"
     Set<Set<ThingFS>> filteredPerSection = {};
     for (SectionOf sectionOf in SectionOf.values) {
-      Set<SectionFS> relatedSections = matchingPerSection.where((element) => element.sectionOf == sectionOf && element.enabled == true && element.type == SectionType.filter).toSet();
+      Set<SectionFS> relatedSections = sectionsWithUpdatedMatches.where((element) => element.sectionOf == sectionOf && element.enabled == true && element.type == SectionType.filter).toSet();
       if (relatedSections.isNotEmpty) {
         Set<ThingFS> thingsWithSameSectionOf = {};
         for (SectionFS section in relatedSections) {
@@ -65,7 +65,7 @@ class SearchProvider {
       }
     }
 
-    for (SectionFS section in matchingPerSection) {
+    for (SectionFS section in sectionsWithUpdatedMatches) {
       updateSection(
         updated: section.copyWith(
           matchCount: section.matchCount ?? section.matchingThings?.where((element) => filtered.contains(element)).length,
