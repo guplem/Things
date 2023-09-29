@@ -308,7 +308,7 @@ class SectionFS with _$SectionFS {
   }
 
   /// ThingsToMatch is the set of things that will be filtered by the sections
-  static Future<Set<SectionFS>> getMatchingPerSection({bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SectionFS> sections}) async {
+  static Future<Set<SectionFS>> getAllSectionsWithUpdatedMatches({bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SectionFS> sections}) async {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
