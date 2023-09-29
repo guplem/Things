@@ -17,7 +17,7 @@ class SectionCard extends StatelessWidget {
           return CustomCard(
             elevation: section.canBeToggledOnAndOff && section.enabled ? 2 : 0,
             color: !section.canBeToggledOnAndOff ? ThemeCustom.colorScheme(context).secondaryContainer : null,
-            onTap: section.canBeToggledOnAndOff ? () => getProvider<SearchProvider>(context, listen: false).switchEnabled(section) : null,
+            onTap: section.canBeToggledOnAndOff ? () => getProvider<SearchProvider>(context, listen: false, suppressSingletonWarning: true).switchEnabled(section) : null,
             child: Column(
               children: [
                 Text(section.name),

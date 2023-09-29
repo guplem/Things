@@ -10,13 +10,13 @@ class ListResults extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Set<ThingFS>>(
       valueListenable: getProvider<SearchProvider>(context, listen: true).displayedThings,
-      child: const Text("End of list results"),
       builder: (BuildContext context, Set<ThingFS> value, Widget? child) {
-        return Column(
-          children: [
-            ...value.map((e) => Text(e.nameFormatted)).toList(),
-            if (child != null) child,
-          ],
+        // return Column(children: value.map((e) => Text(e.nameFormatted)).toList());
+        return ListView.builder(
+          itemCount: value.length,
+          itemBuilder: (BuildContext context, int index) {
+            return Text(value.elementAt(index).nameFormatted);
+          },
         );
       },
     );
