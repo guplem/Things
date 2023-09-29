@@ -15,43 +15,23 @@ class GroupOfSectionCards extends StatelessWidget {
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: Builder(
-            builder: (BuildContext context) {
-              return Row(
-                children: getSplitSectionsIDs(context).map((List<String> sectionId) {
-                  return OutlinedCard(
-                    child: Row(
-                      children: sectionId.map((String sectionId) {
-                        return SectionCard(
-                          sectionId: sectionId,
-                        );
-                      }).toList(),
-                    ),
-                  );
-                }).toList(),
+          child: Row(
+            children: getProvider<SearchProvider>(context, listen: false, suppressSingletonWarning: true).getGroupedSectionsData(type: type).map((List<String> sectionId) {
+              return OutlinedCard(
+                child: Row(
+                  children: sectionId.map((String sectionId) {
+                    return SectionCard(
+                      sectionId: sectionId,
+                    );
+                  }).toList(),
+                ),
               );
-            },
+            }).toList(),
           ),
         ),
       ],
     );
   }
 
-  List<List<String>> getSplitSectionsIDs(BuildContext context) {
-    Set<SectionFS> sections = getProvider<SearchProvider>(context, listen: false, suppressSingletonWarning: true).getSectionsData(type: SectionType.stat);
-    sections.removeWhere((element) => element.id == null);
-    List<List<SectionFS>> splitSections = [];
-    for (var section in sections) {
-      if (splitSections.any((element) => element.first.sectionOf == section.sectionOf)) {
-        splitSections.firstWhere((element) => element.first.sectionOf == section.sectionOf).add(section);
-      } else {
-        splitSections.add([section]);
-      }
-    }
-    for (var element in splitSections) {
-      element.sort((SectionFS a, SectionFS b) => a.sortIndex - b.sortIndex);
-    }
-    splitSections.sort((List<SectionFS> a, List<SectionFS> b) => a.first.sortIndex - b.first.sortIndex);
-    return splitSections.map((e) => e.map((e) => e.id!).toList()).toList();
-  }
+// Set<SectionFS> sections = getProvider<SearchProvider>(context, listen: false, suppressSingletonWarning: true).getSectionsData(type: SectionType.stat);
 }

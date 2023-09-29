@@ -407,7 +407,7 @@ class SandboxRoute extends _i16.PageRouteInfo<void> {
 class SearchRoute extends _i16.PageRouteInfo<SearchRouteArgs> {
   SearchRoute({
     _i19.Key? key,
-    required Set<_i22.SectionFS>? sections,
+    required Set<_i22.SectionFS> sections,
     List<_i16.PageRouteInfo>? children,
   }) : super(
           SearchRoute.name,
@@ -432,7 +432,7 @@ class SearchRouteArgs {
 
   final _i19.Key? key;
 
-  final Set<_i22.SectionFS>? sections;
+  final Set<_i22.SectionFS> sections;
 
   @override
   String toString() {
