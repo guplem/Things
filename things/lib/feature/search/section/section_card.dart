@@ -21,7 +21,7 @@ class SectionCard extends StatelessWidget {
             child: Column(
               children: [
                 Text(section.name),
-                Text(section.count.toString()),
+                Text(section.displayedNumber.toString()),
               ],
             ),
           );

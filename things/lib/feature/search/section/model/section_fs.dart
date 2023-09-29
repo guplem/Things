@@ -39,7 +39,7 @@ class SectionFS with _$SectionFS {
     final String? sectionOfId,
     final double? sectionOfMax,
     final double? sectionOfMin,
-    @JsonKey(includeToJson: false, includeFromJson: false) final int? matchCount,
+    @JsonKey(includeToJson: false, includeFromJson: false) final int? displayedNumber,
     @JsonKey(includeToJson: false, includeFromJson: false) final Set<ThingFS>? matchingThings,
     @JsonKey(includeToJson: false, includeFromJson: false) @Default(true) final bool invalidCache,
   }) = _SectionFS;
@@ -53,8 +53,6 @@ class SectionFS with _$SectionFS {
   String toString() {
     return toJson().toString();
   }
-
-  int get count => matchCount ?? matchingThings?.length ?? -1;
 
   bool get canBeToggledOnAndOff => type != SectionType.stat;
 
@@ -308,7 +306,8 @@ class SectionFS with _$SectionFS {
   }
 
   /// ThingsToMatch is the set of things that will be filtered by the sections
-  static Future<Set<SectionFS>> getAllSectionsWithUpdatedMatches({bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SectionFS> sections}) async {
+  static Future<Set<SectionFS>> getAllSectionsWithUpdatedMatches(
+      {bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SectionFS> sections}) async {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
@@ -352,7 +351,6 @@ class SectionFS with _$SectionFS {
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
     Set<ThingFS>? matchingThings = {};
-    int? matchCount;
 
     switch (sectionOf) {
       case SectionOf.type:
@@ -360,7 +358,6 @@ class SectionFS with _$SectionFS {
         // TODO: Handle this (task vs note vs behaviour change)
         if (true) t = thingsToMatch;
         matchingThings = t;
-        matchCount = null;
         break;
 
       case SectionOf.duration:
@@ -376,7 +373,6 @@ class SectionFS with _$SectionFS {
           t = thingsByDuration[0];
         }
         matchingThings = t;
-        matchCount = null;
         break;
 
       case SectionOf.group:
@@ -390,7 +386,6 @@ class SectionFS with _$SectionFS {
           t = thingsToMatch.where((element) => element.blocked(date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)).toSet();
         }
         matchingThings = t;
-        matchCount = null;
         break;
 
       case SectionOf.completion:
@@ -405,7 +400,6 @@ class SectionFS with _$SectionFS {
           t = thingsToMatch.where((element) => element.ongoing(date: date)).toSet();
         }
         matchingThings = t;
-        matchCount = null;
         break;
 
       case SectionOf.archive:
@@ -416,7 +410,6 @@ class SectionFS with _$SectionFS {
           t = thingsToMatch.where((element) => element.deleted(date: date)).toSet();
         }
         matchingThings = t;
-        matchCount = null;
         break;
 
       case SectionOf.importance:
@@ -430,40 +423,23 @@ class SectionFS with _$SectionFS {
           t = thingsByImportance[2];
         }
         matchingThings = t;
-        matchCount = null;
         break;
 
       case SectionOf.total:
         matchingThings = thingsToMatch;
-        matchCount = null;
         break;
 
       case SectionOf.timeRequired:
-        if (sectionOfId == _requiredMinutesId) {
-          int minutes = 0;
-          for (ThingFS element in thingsToMatch) {
-            minutes += element.expectedDuration.inMinutes;
-          }
-          matchingThings = thingsToMatch;
-          matchCount = minutes;
-          break;
-        }
-        int hours = 0;
-        for (ThingFS element in thingsToMatch) {
-          hours += element.expectedDuration.inHours;
-        }
         matchingThings = thingsToMatch;
-        matchCount = sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil();
         break;
 
       default:
         Debug.logWarning(true, "Unrecognized section: $sectionOf");
         matchingThings = null;
-        matchCount = null;
         break;
     }
 
-    return copyWith(matchingThings: matchingThings, matchCount: matchCount, invalidCache: false);
+    return copyWith(matchingThings: matchingThings, displayedNumber: null, invalidCache: false);
   }
 
   // TODO: Remove and calculate it dynamically with the section min and max in the "getMatching" method
@@ -498,6 +474,35 @@ class SectionFS with _$SectionFS {
     }
 
     return [optional, mandatory, critical];
+  }
+
+  /// Returns a count of the Section taking into account all the things that are being displayed
+  /// Example, calculate the number of things that are "Finished" (out of the ones that will be displayed/filtered)
+  /// or, calculate the time it takes to complete all the things (out of the ones that will be displayed/filtered)
+  int? calculateDisplayedNumber({required Set<ThingFS> outOf}) {
+    if (type == SectionType.filter) {
+      return matchingThings?.where((element) => outOf.contains(element)).length;
+    } else {
+      switch (sectionOf) {
+        case SectionOf.total:
+          return outOf.length;
+
+        case SectionOf.timeRequired:
+          int minutes = 0;
+          for (ThingFS thing in outOf) {
+            minutes += thing.expectedDuration.inMinutes;
+          }
+          if (sectionOfId == _requiredMinutesId) {
+            return minutes;
+          }
+          int hours = (minutes/60).ceil();
+          return sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil();
+
+        default:
+          Debug.logWarning(true, "Section $sectionOf (which is a $type) has not been contemplated to be calculate its 'displayed number'");
+          return -1;
+      }
+    }
   }
 }
 

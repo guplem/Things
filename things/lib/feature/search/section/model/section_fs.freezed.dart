@@ -31,7 +31,7 @@ mixin _$SectionFS {
   double? get sectionOfMax => throw _privateConstructorUsedError;
   double? get sectionOfMin => throw _privateConstructorUsedError;
   @JsonKey(includeToJson: false, includeFromJson: false)
-  int? get matchCount => throw _privateConstructorUsedError;
+  int? get displayedNumber => throw _privateConstructorUsedError;
   @JsonKey(includeToJson: false, includeFromJson: false)
   Set<ThingFS>? get matchingThings => throw _privateConstructorUsedError;
   @JsonKey(includeToJson: false, includeFromJson: false)
@@ -59,7 +59,8 @@ abstract class $SectionFSCopyWith<$Res> {
       String? sectionOfId,
       double? sectionOfMax,
       double? sectionOfMin,
-      @JsonKey(includeToJson: false, includeFromJson: false) int? matchCount,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      int? displayedNumber,
       @JsonKey(includeToJson: false, includeFromJson: false)
       Set<ThingFS>? matchingThings,
       @JsonKey(includeToJson: false, includeFromJson: false)
@@ -89,7 +90,7 @@ class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
     Object? sectionOfId = freezed,
     Object? sectionOfMax = freezed,
     Object? sectionOfMin = freezed,
-    Object? matchCount = freezed,
+    Object? displayedNumber = freezed,
     Object? matchingThings = freezed,
     Object? invalidCache = null,
   }) {
@@ -134,9 +135,9 @@ class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
           ? _value.sectionOfMin
           : sectionOfMin // ignore: cast_nullable_to_non_nullable
               as double?,
-      matchCount: freezed == matchCount
-          ? _value.matchCount
-          : matchCount // ignore: cast_nullable_to_non_nullable
+      displayedNumber: freezed == displayedNumber
+          ? _value.displayedNumber
+          : displayedNumber // ignore: cast_nullable_to_non_nullable
               as int?,
       matchingThings: freezed == matchingThings
           ? _value.matchingThings
@@ -168,7 +169,8 @@ abstract class _$$_SectionFSCopyWith<$Res> implements $SectionFSCopyWith<$Res> {
       String? sectionOfId,
       double? sectionOfMax,
       double? sectionOfMin,
-      @JsonKey(includeToJson: false, includeFromJson: false) int? matchCount,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      int? displayedNumber,
       @JsonKey(includeToJson: false, includeFromJson: false)
       Set<ThingFS>? matchingThings,
       @JsonKey(includeToJson: false, includeFromJson: false)
@@ -196,7 +198,7 @@ class __$$_SectionFSCopyWithImpl<$Res>
     Object? sectionOfId = freezed,
     Object? sectionOfMax = freezed,
     Object? sectionOfMin = freezed,
-    Object? matchCount = freezed,
+    Object? displayedNumber = freezed,
     Object? matchingThings = freezed,
     Object? invalidCache = null,
   }) {
@@ -241,9 +243,9 @@ class __$$_SectionFSCopyWithImpl<$Res>
           ? _value.sectionOfMin
           : sectionOfMin // ignore: cast_nullable_to_non_nullable
               as double?,
-      matchCount: freezed == matchCount
-          ? _value.matchCount
-          : matchCount // ignore: cast_nullable_to_non_nullable
+      displayedNumber: freezed == displayedNumber
+          ? _value.displayedNumber
+          : displayedNumber // ignore: cast_nullable_to_non_nullable
               as int?,
       matchingThings: freezed == matchingThings
           ? _value._matchingThings
@@ -271,7 +273,8 @@ class _$_SectionFS extends _SectionFS {
       this.sectionOfId,
       this.sectionOfMax,
       this.sectionOfMin,
-      @JsonKey(includeToJson: false, includeFromJson: false) this.matchCount,
+      @JsonKey(includeToJson: false, includeFromJson: false)
+      this.displayedNumber,
       @JsonKey(includeToJson: false, includeFromJson: false)
       final Set<ThingFS>? matchingThings,
       @JsonKey(includeToJson: false, includeFromJson: false)
@@ -310,7 +313,7 @@ class _$_SectionFS extends _SectionFS {
   final double? sectionOfMin;
   @override
   @JsonKey(includeToJson: false, includeFromJson: false)
-  final int? matchCount;
+  final int? displayedNumber;
   final Set<ThingFS>? _matchingThings;
   @override
   @JsonKey(includeToJson: false, includeFromJson: false)
@@ -346,8 +349,8 @@ class _$_SectionFS extends _SectionFS {
                 other.sectionOfMax == sectionOfMax) &&
             (identical(other.sectionOfMin, sectionOfMin) ||
                 other.sectionOfMin == sectionOfMin) &&
-            (identical(other.matchCount, matchCount) ||
-                other.matchCount == matchCount) &&
+            (identical(other.displayedNumber, displayedNumber) ||
+                other.displayedNumber == displayedNumber) &&
             const DeepCollectionEquality()
                 .equals(other._matchingThings, _matchingThings) &&
             (identical(other.invalidCache, invalidCache) ||
@@ -368,7 +371,7 @@ class _$_SectionFS extends _SectionFS {
       sectionOfId,
       sectionOfMax,
       sectionOfMin,
-      matchCount,
+      displayedNumber,
       const DeepCollectionEquality().hash(_matchingThings),
       invalidCache);
 
@@ -399,7 +402,7 @@ abstract class _SectionFS extends SectionFS {
       final double? sectionOfMax,
       final double? sectionOfMin,
       @JsonKey(includeToJson: false, includeFromJson: false)
-      final int? matchCount,
+      final int? displayedNumber,
       @JsonKey(includeToJson: false, includeFromJson: false)
       final Set<ThingFS>? matchingThings,
       @JsonKey(includeToJson: false, includeFromJson: false)
@@ -431,7 +434,7 @@ abstract class _SectionFS extends SectionFS {
   double? get sectionOfMin;
   @override
   @JsonKey(includeToJson: false, includeFromJson: false)
-  int? get matchCount;
+  int? get displayedNumber;
   @override
   @JsonKey(includeToJson: false, includeFromJson: false)
   Set<ThingFS>? get matchingThings;
