@@ -308,7 +308,7 @@ class SectionFS with _$SectionFS {
   }
 
   /// ThingsToMatch is the set of things that will be filtered by the sections
-  static Future<Set<ThingFS>> getMatchingAny({bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SectionFS> sections}) async {
+  static Future<Set<SectionFS>> getMatchingPerSection({bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SectionFS> sections}) async {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
@@ -316,34 +316,14 @@ class SectionFS with _$SectionFS {
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
-    // Sections with different "sectionOf" use an AND operator with sections with other "sectionOf"
-    // Sections with the same "sectionOf" use an OR operator with sections with the same "sectionOf"
-    Set<Set<ThingFS>> filteredPerSection = {};
-    for (SectionOf sectionOf in SectionOf.values) {
-      Set<SectionFS> relatedSections = sections.where((element) => element.sectionOf == sectionOf && element.enabled == true && element.type == SectionType.filter).toSet();
-      if (relatedSections.isNotEmpty) {
-        Set<ThingFS> thingsWithSameSectionOf = {};
-        for (SectionFS section in relatedSections) {
-          thingsWithSameSectionOf.addAll((await section.getMatching(
-              forceInvalidCache: section.invalidCache || invalidateAllCaches || section.matchingThings == null, thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)));
-        }
-        filteredPerSection.add(thingsWithSameSectionOf);
-      }
+    Set<SectionFS> matchingPerSection = {};
+    for (SectionFS section in sections) {
+      matchingPerSection.add(await section.getMatching(forceInvalidCache: invalidateAllCaches, thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing));
     }
-
-    // return only those ThingFS that are in all the sets within filteredPerSection
-    if (filteredPerSection.isNotEmpty) {
-      Set<ThingFS> filtered = filteredPerSection.first;
-      for (Set<ThingFS> set in filteredPerSection) {
-        filtered = filtered.intersection(set);
-      }
-      return filtered;
-    }
-
-    return {};
+    return matchingPerSection;
   }
 
-  Future<Set<ThingFS>> getMatching({required bool forceInvalidCache, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
+  Future<SectionFS> getMatching({required bool forceInvalidCache, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
@@ -351,13 +331,14 @@ class SectionFS with _$SectionFS {
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
-    SectionFS? updatedSection;
+    SectionFS updatedSection = this;
 
     if (invalidCache || forceInvalidCache || matchingThings == null) {
+      Debug.logDev("Updating matching things of section with name '$name' and id: $id\nReason: ${invalidCache ? "invalidCache" : forceInvalidCache ? "forceInvalidCache" : "matchingThings == null"}");
       updatedSection = await _getUpdatedSectionWithMatching(thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
     }
 
-    return updatedSection?.matchingThings ?? matchingThings ?? {};
+    return updatedSection;
   }
 
   /// Use `getMatching(...).$1` to get the fist result (list of matching things) and `getMatching(...).$2` to get the second result (count of the matching things)

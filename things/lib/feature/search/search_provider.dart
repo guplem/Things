@@ -20,10 +20,10 @@ class SearchProvider {
   ValueNotifier<Set<ThingFS>> get displayedThings => _displayedThings; // A way to share the state of the provider without allowing direct modifications.
   final ValueNotifier<Set<ThingFS>> _displayedThings = ValueNotifier<Set<ThingFS>>({}); // Internal, private state of the provider.
 
-  void updateSection({required SectionFS updated}) {
+  void updateSection({required SectionFS updated, bool invalidateCahceAndUpdateDisplayedThings = true}) {
     ValueNotifier<SectionFS> sectionNotifier = _sections.firstWhere((element) => element.value.id == updated.id);
-    sectionNotifier.value = updated.copyWith(invalidCache: true);
-    updateDisplayedThings();
+    sectionNotifier.value = updated.copyWith(invalidCache: invalidateCahceAndUpdateDisplayedThings);
+    if (invalidateCahceAndUpdateDisplayedThings) updateDisplayedThings();
   }
 
   void switchEnabled(SectionFS section) {
@@ -39,7 +39,41 @@ class SearchProvider {
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
     sections ??= _sections.map((e) => e.value).toSet();
 
-    _displayedThings.value = await SectionFS.getMatchingAny(invalidateAllCaches: invalidateAllCaches, thingsToMatch: thingsToMatch, sections: sections, user: user, date: date, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
+    Set<SectionFS> matchingPerSection =
+        await SectionFS.getMatchingPerSection(invalidateAllCaches: invalidateAllCaches, thingsToMatch: thingsToMatch, sections: sections, user: user, date: date, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
+
+    // Sections with different "sectionOf" use an AND operator with sections with other "sectionOf"
+    // Sections with the same "sectionOf" use an OR operator with sections with the same "sectionOf"
+    Set<Set<ThingFS>> filteredPerSection = {};
+    for (SectionOf sectionOf in SectionOf.values) {
+      Set<SectionFS> relatedSections = matchingPerSection.where((element) => element.sectionOf == sectionOf && element.enabled == true && element.type == SectionType.filter).toSet();
+      if (relatedSections.isNotEmpty) {
+        Set<ThingFS> thingsWithSameSectionOf = {};
+        for (SectionFS section in relatedSections) {
+          thingsWithSameSectionOf.addAll(section.matchingThings ?? {});
+        }
+        filteredPerSection.add(thingsWithSameSectionOf);
+      }
+    }
+
+    // save only those ThingFS that are in all the sets within filteredPerSection
+    Set<ThingFS> filtered = {};
+    if (filteredPerSection.isNotEmpty) {
+      filtered = filteredPerSection.first;
+      for (Set<ThingFS> set in filteredPerSection) {
+        filtered = filtered.intersection(set);
+      }
+    }
+
+    for (SectionFS section in matchingPerSection) {
+      updateSection(
+        updated: section.copyWith(
+          matchCount: section.matchCount ?? section.matchingThings?.where((element) => filtered.contains(element)).length,
+        ),
+        invalidateCahceAndUpdateDisplayedThings: false,
+      );
+    }
+    _displayedThings.value = filtered;
   }
 
   Set<SectionFS> getSectionsData({SectionType? type}) {
@@ -70,9 +104,7 @@ class SearchProvider {
     return splitSections.map((e) => e.map((e) => e.id!).toList()).toList();
   }
 
-
   ValueNotifier<SectionFS> getSectionListenable({required String sectionId}) {
     return _sections.firstWhere((element) => element.value.id == sectionId);
   }
-
 }
