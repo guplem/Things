@@ -22,15 +22,23 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
+  SearchProvider? provider;
+
   @override
   Widget build(BuildContext context) {
     return Provider(
-      create: (context) => SearchProvider(sections: widget.sections),
+      create: (context) {
+        SearchProvider provider = SearchProvider(sections: widget.sections);
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          setState(() => this.provider = provider);
+        });
+        return provider;
+      },
       child: ScaffoldCustom.scrollable(
         pageTitle: localizedText(context).thing(2),
         appBar: AppBar(title: Text(localizedText(context).thing(2)), actions: [
           IconButton(
-            onPressed: () async => getProvider<SearchProvider>(context, listen: false).updateDisplayedThings(),
+            onPressed: provider == null ? null : () async => provider!.updateDisplayedThings(),
             icon: const Icon(Icons.refresh_rounded),
             tooltip: localizedText(context).refresh,
           )
@@ -41,8 +49,7 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               GroupOfSectionCards(type: SectionType.filter),
               GroupOfSectionCards(type: SectionType.stat),
-              ListResults(),
-              Text("--- END of elements in search scene --- ")
+              Flexible(child: ListResults()),
             ],
           );
         },
