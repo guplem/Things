@@ -6,6 +6,7 @@ import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:json_table/json_table.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/search/section/model/section_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
@@ -21,7 +22,10 @@ Widget debugWidget(BuildContext context) {
       spacing: ThemeCustom.spaceHorizontal,
       runSpacing: ThemeCustom.spaceHorizontal,
       children: [
-        OutlinedButton.icon(icon: const Icon(Icons.search_rounded), onPressed: () => context.router.navigate(SearchRoute(sections: null)), label: const Text("Search Page")),
+        OutlinedButton.icon(icon: const Icon(Icons.search_rounded), onPressed: () {
+          Set<SectionFS> sections = SectionFS.defaultSections(context);
+          context.router.navigate(SearchRoute(sections: sections));
+        }, label: const Text("Search Page")),
         ElevatedButton(
             onPressed: () => showDialog(
                 context: context,

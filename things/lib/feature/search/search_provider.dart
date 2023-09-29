@@ -6,13 +6,16 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
-class SearchProvider extends ChangeNotifier {
-  SearchProvider(BuildContext context) {
-    _sections = SectionFS.defaultSections(context).map((e) => ValueNotifier<SectionFS>(e)).toSet();
+class SearchProvider {
+  SearchProvider({required Set<SectionFS> sections}) {
+    _sections = sections.map((e) => ValueNotifier<SectionFS>(e)).toSet();
   }
 
-  /// Internal, private state of the provider.
+  // late final Set<ValueNotifier<SectionFS>> _sections;
   late final Set<ValueNotifier<SectionFS>> _sections;
+
+  // ValueNotifier<Color> get color => _color; // A way to share the state of the provider without allowing direct modifications.
+  // final ValueNotifier<Color> _color = ValueNotifier<Color>(Colors.green); // Internal, private state of the provider.
 
   ValueNotifier<Set<ThingFS>> get displayedThings => _displayedThings; // A way to share the state of the provider without allowing direct modifications.
   final ValueNotifier<Set<ThingFS>> _displayedThings = ValueNotifier<Set<ThingFS>>({}); // Internal, private state of the provider.
@@ -35,6 +38,7 @@ class SearchProvider extends ChangeNotifier {
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
     sections ??= _sections.map((e) => e.value).toSet();
+
     _displayedThings.value = await SectionFS.getMatchingAny(invalidateAllCaches: invalidateAllCaches, thingsToMatch: thingsToMatch, sections: sections, user: user, date: date, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
   }
 
@@ -48,29 +52,27 @@ class SearchProvider extends ChangeNotifier {
     return selected.map((e) => e.value).toSet();
   }
 
+  List<List<String>> getGroupedSectionsData({SectionType? type}) {
+    Set<SectionFS> sections = getSectionsData(type: type);
+    sections.removeWhere((element) => element.id == null);
+    List<List<SectionFS>> splitSections = [];
+    for (var section in sections) {
+      if (splitSections.any((element) => element.first.sectionOf == section.sectionOf)) {
+        splitSections.firstWhere((element) => element.first.sectionOf == section.sectionOf).add(section);
+      } else {
+        splitSections.add([section]);
+      }
+    }
+    for (var element in splitSections) {
+      element.sort((SectionFS a, SectionFS b) => a.sortIndex - b.sortIndex);
+    }
+    splitSections.sort((List<SectionFS> a, List<SectionFS> b) => a.first.sortIndex - b.first.sortIndex);
+    return splitSections.map((e) => e.map((e) => e.id!).toList()).toList();
+  }
+
+
   ValueNotifier<SectionFS> getSectionListenable({required String sectionId}) {
     return _sections.firstWhere((element) => element.value.id == sectionId);
   }
 
 }
-
-// FROM EXAMPLE: https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple#changenotifier
-//
-// /// The current total price of all items (assuming all items cost $42).
-// int get totalPrice => _items.length * 42;
-//
-// /// Adds [item] to cart. This and [removeAll] are the only ways to modify the
-// /// cart from the outside.
-// void add(Item item) {
-//   _items.add(item);
-//   // This call tells the widgets that are listening to this model to rebuild.
-//   notifyListeners();
-// }
-//
-// /// Removes all items from the cart.
-// void removeAll() {
-//   _items.clear();
-//   // This call tells the widgets that are listening to this model to rebuild.
-//   notifyListeners();
-// }
-
