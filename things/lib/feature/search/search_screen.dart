@@ -11,6 +11,8 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/search/list_results.dart";
 
+import "../../theme/theme_custom.dart";
+
 @RoutePage()
 class SearchScreen extends StatefulWidget {
   final Set<SectionFS> sections;
@@ -24,6 +26,7 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   SearchProvider? provider;
   late TextEditingController textSearchController;
+  bool selected = false;
 
   @override
   void initState() {
@@ -54,16 +57,36 @@ class _SearchScreenState extends State<SearchScreen> {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const GroupOfSectionCards(
-                type: SectionType.filter,
+              Column(
+                children: [
+                  ListTile(
+                    horizontalTitleGap: ThemeCustom.spaceHorizontal,
+                    // Space between leading and title/subtitle
+                    minVerticalPadding: 0,
+                    // Space between title/subtitle and top/bottom edges
+                    minLeadingWidth: 0,
+                    // Minimum size of the leading widget
+                    contentPadding: ThemeCustom.paddingInnerCard,
+                    // Padding around the card ListTile
+                    title: Text(localizedText(context).filtersAndStats),
+                    // subtitle: widget.explanation.isNullOrEmpty ? null : Text(widget.explanation),
+                    onTap: () => setState(() => selected = !selected),
+                    // Removed to prevent the edits from going away
+                    // leading: Image(image: widget.image.image),
+                    trailing: Icon(selected ? Icons.expand_less_rounded : Icons.expand_more_rounded),
+                    selected: selected,
+                  ),
+                  if (selected) const GroupOfSectionCards(type: SectionType.filter),
+                  if (selected) const GroupOfSectionCards(type: SectionType.stat),
+                  const Divider(height: 0),
+                ],
               ),
-              const GroupOfSectionCards(type: SectionType.stat),
               const Gap.vertical(),
               TextField(
                 controller: textSearchController,
                 decoration: InputDecoration(
                   labelText: localizedText(context).search,
-                  hintText: localizedText(context).search,
+                  hintText: localizedText(context).searchSomething(localizedText(context).thing(2)),
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(
                     onPressed: () {
@@ -75,7 +98,6 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
                 onChanged: (String value) => provider?.updateSearchText(value),
               ),
-              const Gap.vertical(),
               ValueListenableBuilder<List<ThingFS>>(
                   valueListenable: getProvider<SearchProvider>(context, listen: true).displayedThings,
                   builder: (BuildContext context, List<ThingFS> things, Widget? child) {

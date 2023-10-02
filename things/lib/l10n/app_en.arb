@@ -216,5 +216,6 @@
   "preferredGroups": "{count, plural, =1{Preferred group} other{Preferred groups}}",
   "doYouWantToGetANewActiveThing": "Do you want to get a new Thing to do?",
   "ofCalendar": "Calendar {timePeriod}",
-  "mustBeGreaterThan": "Must be greater than {min}"
+  "mustBeGreaterThan": "Must be greater than {min}",
+  "filtersAndStats": "Filters and stats"
 }

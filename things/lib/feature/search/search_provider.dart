@@ -10,6 +10,7 @@ import "package:things/flutter_essentials/library.dart";
 class SearchProvider {
   SearchProvider({required Set<SectionFS> sections}) {
     _sections = sections.map((e) => ValueNotifier<SectionFS>(e)).toSet();
+    updateDisplayedThings();
   }
 
   // late final Set<ValueNotifier<SectionFS>> _sections;
