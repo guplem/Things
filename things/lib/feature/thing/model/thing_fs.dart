@@ -551,7 +551,7 @@ class ThingFS with _$ThingFS {
     return _collection(groupId: user.activeThingGroup!).doc(user.activeThing!).stream();
   }
 
-  static List<ThingFS> thingsSearch({required String searchText, bool includeDeleted = false, int limit = 20}) {
+  static List<ThingFS> thingsSearch({required String searchText, Set<ThingFS>? things, int limit = 20}) {
     // Old: when things were searched in the database
     // // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
     // String filteredSearchText = searchText.trim();
@@ -562,7 +562,8 @@ class ThingFS with _$ThingFS {
     //     .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
     //     .future();
 
-    Set<ThingFS> choicesThings = includeDeleted ? LoggedUserProvider.instance.things : LoggedUserProvider.instance.thingsNotDeleted;
+    things ??= LoggedUserProvider.instance.things;
+    // Set<ThingFS> choicesThings = includeDeleted ? LoggedUserProvider.instance.things : LoggedUserProvider.instance.thingsNotDeleted;
 
     // Set<ThingFS> choicesThings =
     //   include == ThingStatus.active
@@ -576,7 +577,7 @@ class ThingFS with _$ThingFS {
     List<ExtractedResult<ThingFS>> results = extractTop<ThingFS>(
       query: searchText,
       limit: limit,
-      choices: choicesThings.toList(growable: false),
+      choices: things.toList(growable: false),
       getter: (thing) => "${thing.name?.toLowerCase()} ${thing.description?.toLowerCase()}",
       cutoff: 35, // out of 100 (?) - the higher the more accurate but less results
     );

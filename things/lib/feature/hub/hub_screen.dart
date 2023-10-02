@@ -1,14 +1,13 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-import "package:things/debug_tools.dart";
 import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/groups_list.dart";
 import "package:things/feature/hub/smart_panel/smart_panel.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/search/section/model/section_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/thing_preview.dart";
-import "package:things/feature/thing/things_search_bar.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/user/user_icon.dart";
 import "package:things/l10n/wrapper.dart";
@@ -38,7 +37,14 @@ class _HubScreenState extends State<HubScreen> {
     return ScaffoldCustom.scrollable(
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(
-        title: Text(localizedText(context).appSlogan),
+        title: OutlinedButton.icon(
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () {
+              Set<SectionFS> sections = SectionFS.defaultSections(context);
+              context.router.navigate(SearchRoute(sections: sections));
+            },
+            label: Text(localizedText(context).search)),
+        // Text(localizedText(context).appSlogan),
         actions: [
           getProvider<InternetConnectivityProvider>(context, listen: true).isConnected
               ? Tooltip(
@@ -79,9 +85,6 @@ class _HubScreenState extends State<HubScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Gap.vertical(),
-                const ThingsSearchBar(),
-                const Gap.vertical(),
-                debugWidget(context),
                 SmartPanel(
                   onTabUpdate: (value) => setState(() => selectedTab = value),
                 ),

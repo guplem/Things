@@ -5,14 +5,14 @@ import "package:things/feature/thing/thing_preview.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 
-class ThingsSearchBar extends StatefulWidget {
-  const ThingsSearchBar({super.key});
+class ThingsSearchBarWithSuggestions extends StatefulWidget {
+  const ThingsSearchBarWithSuggestions({super.key});
 
   @override
-  State<ThingsSearchBar> createState() => _ThingsSearchBarState();
+  State<ThingsSearchBarWithSuggestions> createState() => _ThingsSearchBarWithSuggestionsState();
 }
 
-class _ThingsSearchBarState extends State<ThingsSearchBar> {
+class _ThingsSearchBarWithSuggestionsState extends State<ThingsSearchBarWithSuggestions> {
   // Color? selectedColorSeed;
   List<ThingFS> searchHistory = <ThingFS>[];
 
@@ -25,7 +25,7 @@ class _ThingsSearchBarState extends State<ThingsSearchBar> {
   Iterable<Widget> getSuggestions(SearchController controller) {
     final String input = controller.value.text;
 
-    List<ThingFS> suggestions = ThingFS.thingsSearch(searchText: input, includeDeleted: false, limit: 10);
+    List<ThingFS> suggestions = ThingFS.thingsSearch(searchText: input, limit: 10);
 
     return suggestions.map(
       (ThingFS thing) => ThingPreview(thing: thing, onTap: () => handleTap(thing, controller)),
