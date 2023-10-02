@@ -23,6 +23,13 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   SearchProvider? provider;
+  late TextEditingController textSearchController;
+
+  @override
+  void initState() {
+    super.initState();
+    textSearchController = TextEditingController();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,18 +58,24 @@ class _SearchScreenState extends State<SearchScreen> {
                 type: SectionType.filter,
               ),
               const GroupOfSectionCards(type: SectionType.stat),
+              const Gap.vertical(),
               TextField(
+                controller: textSearchController,
                 decoration: InputDecoration(
                   labelText: localizedText(context).search,
                   hintText: localizedText(context).search,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(
-                    onPressed: () => provider?.updateSearchText(null),
+                    onPressed: () {
+                      provider?.updateSearchText(null);
+                      textSearchController.clear();
+                    },
                     icon: const Icon(Icons.clear_rounded),
                   ),
                 ),
                 onChanged: (String value) => provider?.updateSearchText(value),
               ),
+              const Gap.vertical(),
               ValueListenableBuilder<List<ThingFS>>(
                   valueListenable: getProvider<SearchProvider>(context, listen: true).displayedThings,
                   builder: (BuildContext context, List<ThingFS> things, Widget? child) {
