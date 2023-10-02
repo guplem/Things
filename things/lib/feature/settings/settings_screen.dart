@@ -10,6 +10,7 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:package_info_plus/package_info_plus.dart";
 import "package:url_launcher/url_launcher.dart";
+import "package:things/feature/dev_tools/debug_tools.dart";
 
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
@@ -57,6 +58,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ],
 
       children: [
+        const DebugTools(),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(

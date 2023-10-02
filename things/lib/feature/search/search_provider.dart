@@ -4,6 +4,7 @@ import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/flutter_essentials/library.dart";
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
 class SearchProvider {
@@ -14,8 +15,10 @@ class SearchProvider {
   // late final Set<ValueNotifier<SectionFS>> _sections;
   late final Set<ValueNotifier<SectionFS>> _sections;
 
-  ValueNotifier<Set<ThingFS>> get displayedThings => _displayedThings; // A way to share the state of the provider without allowing direct modifications.
-  final ValueNotifier<Set<ThingFS>> _displayedThings = ValueNotifier<Set<ThingFS>>({}); // Internal, private state of the provider.
+  ValueNotifier<List<ThingFS>> get displayedThings => _displayedThings; // A way to share the state of the provider without allowing direct modifications.
+  final ValueNotifier<List<ThingFS>> _displayedThings = ValueNotifier<List<ThingFS>>([]); // Internal, private state of the provider.
+
+  final ValueNotifier<String?> _searchText = ValueNotifier<String?>(null);
 
   void updateSection({required SectionFS updated, bool invalidateCahceAndUpdateDisplayedThings = true}) {
     ValueNotifier<SectionFS> sectionNotifier = _sections.firstWhere((element) => element.value.id == updated.id);
@@ -68,7 +71,7 @@ class SearchProvider {
         invalidateCahceAndUpdateDisplayedThings: false,
       );
     }
-    _displayedThings.value = filtered;
+    _displayedThings.value = _getSortedResults(things: filtered);
   }
 
   Set<SectionFS> getSectionsData({SectionType? type}) {
@@ -101,5 +104,16 @@ class SearchProvider {
 
   ValueNotifier<SectionFS> getSectionListenable({required String sectionId}) {
     return _sections.firstWhere((element) => element.value.id == sectionId);
+  }
+
+  List<ThingFS> _getSortedResults({required Set<ThingFS> things}) {
+    String? searchText = _searchText.value;
+    if (searchText == null) return things.toList();
+    return ThingFS.thingsSearch(searchText: searchText, things: things, limit: 50);
+  }
+
+  void updateSearchText(String? value) {
+    _searchText.value = value.trimAndSetNullIfEmpty;
+    updateDisplayedThings();
   }
 }

@@ -44,12 +44,30 @@ class _SearchScreenState extends State<SearchScreen> {
           )
         ]),
         bodyBuilder: (BuildContext context, ScrollController scrollController) {
-          return const Column(
+          return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GroupOfSectionCards(type: SectionType.filter),
-              GroupOfSectionCards(type: SectionType.stat),
-              Flexible(child: ListResults()),
+              const GroupOfSectionCards(
+                type: SectionType.filter,
+              ),
+              const GroupOfSectionCards(type: SectionType.stat),
+              TextField(
+                decoration: InputDecoration(
+                  labelText: localizedText(context).search,
+                  hintText: localizedText(context).search,
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: IconButton(
+                    onPressed: () => provider?.updateSearchText(null),
+                    icon: const Icon(Icons.clear_rounded),
+                  ),
+                ),
+                onChanged: (String value) => provider?.updateSearchText(value),
+              ),
+              ValueListenableBuilder<List<ThingFS>>(
+                  valueListenable: getProvider<SearchProvider>(context, listen: true).displayedThings,
+                  builder: (BuildContext context, List<ThingFS> things, Widget? child) {
+                    return Flexible(child: ListResults(things: things));
+                  }),
             ],
           );
         },
