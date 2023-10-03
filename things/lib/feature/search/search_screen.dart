@@ -1,5 +1,4 @@
 // ignore_for_file: unused_import
-
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
@@ -10,8 +9,7 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/search/list_results.dart";
-
-import "../../theme/theme_custom.dart";
+import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
 class SearchScreen extends StatefulWidget {
@@ -72,7 +70,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     // subtitle: widget.explanation.isNullOrEmpty ? null : Text(widget.explanation),
                     onTap: () => setState(() => selected = !selected),
                     // Removed to prevent the edits from going away
-                    // leading: Image(image: widget.image.image),
+                    leading: const Icon(Icons.filter_alt_rounded),
                     trailing: Icon(selected ? Icons.expand_less_rounded : Icons.expand_more_rounded),
                     selected: selected,
                   ),

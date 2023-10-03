@@ -32,7 +32,7 @@ void main() {
     Debug.log("Temporally finished test. Expects $temporallyFinished", ignoredFirstStackTraceRows: 3);
     expect(thing.temporallyFinished(date: date), temporallyFinished);
     Debug.log("Finished test. Expects $finished", ignoredFirstStackTraceRows: 3);
-    expect(thing.finished(date: date), finished);
+    expect(thing.fullyFinished(date: date), finished);
   }
 
   group("startDate", () {

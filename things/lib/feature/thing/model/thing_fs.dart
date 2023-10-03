@@ -108,7 +108,7 @@ class ThingFS with _$ThingFS {
 
   bool hasUnfinishedRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date, UserFS? user}) {
     user ??= LoggedUserProvider.instance.user;
-    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.finished(date: date) || t.temporallyFinished(date: date));
+    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.fullyFinished(date: date) || t.temporallyFinished(date: date));
     Iterable<ThingRef> notFinishedThingsRequiredByAnyOtherThing = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
 
     Iterable<DependencyFS> depThingsUponThingDepends = allDependencies.where((dependency) {
@@ -314,7 +314,7 @@ class ThingFS with _$ThingFS {
         (weeklySchedule != null && !weeklySchedule!.isDateIncluded(date)) ||
         !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user, date: date)) ||
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
-        finished(date: date) ||
+        fullyFinished(date: date) ||
         hasBeenRejectedRecently(user: user, date: date) ||
         hasUnfinishedRequirement(thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies, date: date, user: user) ||
         false); // Line just for code aesthetics
@@ -331,9 +331,9 @@ class ThingFS with _$ThingFS {
 
   /// Nothing has been completed yet (has not been started)
   /// This state is for Things that have not yet begun. They may be waiting for the user to do them, a start date to pass, ...
-  bool notStarted({DateTime? date}) => completionDates.any((element) => element.isBefore(date ?? DateTime.now()));
+  bool notStarted({DateTime? date}) => !completionDates.any((element) => element.isBefore(date ?? DateTime.now()));
 
-  /// Partially completed (has been started and progress could be done now)
+  /// Started but not finished (temporally nor fully), partially completed (has been started and progress could be done now)
   /// This state is for Things that have been started but not finished. They may be waiting for the user to do them, a start date to pass, ...
   bool ongoing({DateTime? date}) => !notStarted(date: date) && !temporallyOrFullyFinished(date: date);
 
@@ -364,7 +364,7 @@ class ThingFS with _$ThingFS {
 
   /// Final and never to be done again (has been fully completed)
   /// This state is for Things that have been fully completed and never should be required again. Those in this state should be ready to be archived/deleted or already deleted.
-  bool finished({DateTime? date}) {
+  bool fullyFinished({DateTime? date}) {
     date ??= DateTime.now();
 
     if (startDate != null && startDate!.isAfter(date)) return false;
@@ -377,7 +377,7 @@ class ThingFS with _$ThingFS {
   }
 
   /// Is in the state of being "temporally finished" or "finished"
-  bool temporallyOrFullyFinished({DateTime? date}) => temporallyFinished(date: date) || finished(date: date);
+  bool temporallyOrFullyFinished({DateTime? date}) => temporallyFinished(date: date) || fullyFinished(date: date);
 
   /// The Thing has been deleted
   bool deleted({DateTime? date}) => deletionDate != null && deletionDate!.isBefore(date ?? DateTime.now());

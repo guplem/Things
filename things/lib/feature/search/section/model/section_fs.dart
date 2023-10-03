@@ -393,7 +393,7 @@ class SectionFS with _$SectionFS {
         if (sectionOfId == _statusTemporallyFinishedId) {
           t = thingsToMatch.where((element) => element.temporallyFinished(date: date)).toSet();
         } else if (sectionOfId == _statusFinishedId) {
-          t = thingsToMatch.where((element) => element.finished(date: date)).toSet();
+          t = thingsToMatch.where((element) => element.fullyFinished(date: date)).toSet();
         } else if (sectionOfId == _statusNotStartedId) {
           t = thingsToMatch.where((element) => element.notStarted(date: date)).toSet();
         } else if (sectionOfId == _statusOngoingId) {
