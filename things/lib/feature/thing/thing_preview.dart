@@ -43,18 +43,15 @@ class ThingPreview extends StatelessWidget {
                     spacing: ThemeCustom.spaceHorizontal,
                     runSpacing: ThemeCustom.spaceVertical,
                     children: [
-                      if (thing.deadline != null) thingPropertyChip(context, icon: Icons.calendar_month_rounded, text: DateFormat.yMMMMd().add_Hm().format(thing.deadline!)),
-                      if (!notFinished)
-                        thingPropertyChip(context,
-                            icon: notFinished ? Icons.hourglass_top_rounded : Icons.check_circle_rounded, text: notFinished ? localizedText(context).waiting : localizedText(context).completed),
-                      if (thing.deadline == null && notFinished) const SizedBox.shrink(),
+                      if (thing.blocked() && notFinished) thingPropertyChip(context, icon: Icons.hourglass_top_rounded, text: "blocked", tooltip: null),
+                      getStatusChip(context),
+                      if (thing.deadline != null && !thing.temporallyOrFullyFinished()) thingPropertyChip(context, icon: Icons.calendar_month_rounded, text: DateFormat.yMMMMd().add_Hm().format(thing.deadline!)),
                       Wrap(
                         spacing: ThemeCustom.spaceHorizontal,
                         runSpacing: ThemeCustom.spaceVertical,
                         children: [
-                          if (notFinished || notFinished) thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, thing.durationMin, thing.durationMax)),
-                          if (notFinished && notFinished)
-                            thingPropertyChip(context, icon: thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, thing.importance)),
+                          if (notFinished) thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, thing.durationMin, thing.durationMax)),
+                          if (notFinished) thingPropertyChip(context, icon: thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, thing.importance)),
                         ],
                       )
                     ],
@@ -85,6 +82,49 @@ class ThingPreview extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget getStatusChip(BuildContext context) {
+    int status = thing.notStarted()
+        ? 0
+        : thing.ongoing()
+            ? 1
+            : thing.temporallyFinished()
+                ? 2
+                : thing.fullyFinished()
+                    ? 3
+                    : -1;
+
+    return thingPropertyChip(
+      context,
+      icon: status == 0
+          ? Icons.play_arrow_rounded
+          : status == 1
+              ? Icons.play_circle_fill_rounded
+              : status == 2
+                  ? Icons.hourglass_bottom_rounded
+                  : status == 3
+                      ? Icons.check_circle_rounded
+                      : Icons.error_rounded,
+      text: status == 0
+          ? localizedText(context).notStarted
+          : status == 1
+              ? localizedText(context).ongoing
+              : status == 2
+                  ? localizedText(context).temporallyFinished
+                  : status == 3
+                      ? localizedText(context).fullyFinished
+                      : localizedText(context).error,
+      tooltip: status == 0
+          ? localizedText(context).notStartedExplanation
+          : status == 1
+              ? localizedText(context).ongoingExplanation
+              : status == 2
+                  ? localizedText(context).temporallyFinishedExplanation
+                  : status == 3
+                      ? localizedText(context).fullyFinishedExplanation
+                      : localizedText(context).error,
     );
   }
 }

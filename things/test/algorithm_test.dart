@@ -60,7 +60,7 @@ void main() {
 
     test("Exclude finished Things", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), completionDates: [now]);
-      expect(thing.finished(date: now), true);
+      expect(thing.fullyFinished(date: now), true);
       exclusionTest(thingToBeExcluded: thing, user: const UserFS(), date: now);
     });
 

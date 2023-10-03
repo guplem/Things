@@ -21,10 +21,10 @@ class SearchProvider {
 
   final ValueNotifier<String?> _searchText = ValueNotifier<String?>(null);
 
-  void updateSection({required SectionFS updated, bool invalidateCahceAndUpdateDisplayedThings = true}) {
+  void updateSection({required SectionFS updated, bool invalidateCacheAndUpdateDisplayedThings = true}) {
     ValueNotifier<SectionFS> sectionNotifier = _sections.firstWhere((element) => element.value.id == updated.id);
-    sectionNotifier.value = updated.copyWith(invalidCache: invalidateCahceAndUpdateDisplayedThings);
-    if (invalidateCahceAndUpdateDisplayedThings) updateDisplayedThings();
+    sectionNotifier.value = updated.copyWith(invalidCache: invalidateCacheAndUpdateDisplayedThings);
+    if (invalidateCacheAndUpdateDisplayedThings) updateDisplayedThings();
   }
 
   void switchEnabled(SectionFS section) {
@@ -69,7 +69,7 @@ class SearchProvider {
     for (SectionFS section in sectionsWithUpdatedMatches) {
       updateSection(
         updated: section.copyWith(displayedNumber: section.calculateDisplayedNumber(outOf: filtered)),
-        invalidateCahceAndUpdateDisplayedThings: false,
+        invalidateCacheAndUpdateDisplayedThings: false,
       );
     }
     _displayedThings.value = _getSortedResults(things: filtered);
