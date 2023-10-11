@@ -1,6 +1,7 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
@@ -12,7 +13,6 @@ import "package:freezed_annotation/freezed_annotation.dart";
 
 // MANDATORY PARTS (rename each line for each model)
 part "user_fs.freezed.dart";
-
 part "user_fs.g.dart";
 
 // TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
@@ -35,6 +35,7 @@ class UserFS with _$UserFS {
     DateTime? activeThingSetDate,
     Duration? sessionDuration,
     @Default({}) Set<String> avoidedGroups,
+    ScheduleData? calendar,
   }) = _UserFS;
 
   //#region Definition
