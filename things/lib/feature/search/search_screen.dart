@@ -2,6 +2,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
+import "package:things/feature/calendar/calendar.dart";
 import "package:things/feature/search/search_provider.dart";
 import "package:things/feature/search/section/group_of_section_cards.dart";
 import "package:things/feature/search/section/model/section_fs.dart";
@@ -99,7 +100,8 @@ class _SearchScreenState extends State<SearchScreen> {
               ValueListenableBuilder<List<ThingFS>>(
                   valueListenable: getProvider<SearchProvider>(context, listen: true).displayedThings,
                   builder: (BuildContext context, List<ThingFS> things, Widget? child) {
-                    return Flexible(child: ListResults(things: things));
+                    return Calendar(highlightedThings: things);
+                    //return Flexible(child: ListResults(things: things));
                   }),
             ],
           );
