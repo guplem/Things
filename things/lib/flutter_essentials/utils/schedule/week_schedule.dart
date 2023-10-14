@@ -214,7 +214,7 @@ class WeekSchedule {
     date ??= DateTime.now();
 
     DateTime startTimeInTheDate = DateTime(date.year, date.month, date.day, timeFrame.start.hour, timeFrame.start.minute);
-    for (int i = date.weekday; i < date.weekday + 7; i++) {
+    for (int i = date.weekday; i <= date.weekday + 7; i++) {
       int scheduleWeekday = (i % 7 == 0) ? 7 : i % 7;
       DateTime startTimeInTheWeekday = startTimeInTheDate.add(Duration(days: i - date.weekday));
 
@@ -225,7 +225,7 @@ class WeekSchedule {
       }
     }
 
-    Debug.logWarning(true, "No next start date found for schedule $this and date $date (weekday ${date.weekday}).\n${toJson()}");
+    Debug.logWarning(true, "No next start date found for schedule with date $date (weekday ${date.weekday}).\n${toJson()}");
     return date;
   }
 
@@ -235,7 +235,7 @@ class WeekSchedule {
 
     DateTime endTimeInTheDate = DateTime(date.year, date.month, date.day, timeFrame.end.hour, timeFrame.end.minute);
 
-    for (int i = date.weekday; i < date.weekday + 7; i++) {
+    for (int i = date.weekday; i <= date.weekday + 7; i++) {
       int scheduleWeekday = (i % 7 == 0) ? 7 : i % 7;
       DateTime endTimeInTheWeekday = endTimeInTheDate.add(Duration(days: i - date.weekday));
 
@@ -246,7 +246,7 @@ class WeekSchedule {
       }
     }
 
-    Debug.logWarning(true, "No next end date found for schedule $this and date $date (weekday ${date.weekday}).\n${toJson()}");
+    Debug.logWarning(true, "No next end date found for schedule with date $date (weekday ${date.weekday}).\n${toJson()}");
     return date;
   }
 }
