@@ -9,7 +9,6 @@ import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/utils/debug.dart";
 
 class CalendarSchedule {
-
   static Future<List<CalendarBlock>?> getEntries({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) async {
     allThings ??= LoggedUserProvider.instance.things;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
@@ -23,53 +22,56 @@ class CalendarSchedule {
     }
 
     // Set the initial date of the calendar schedule
-    DateTime startTimeOfNextBlock = date;
+    DateTime startTimeOfNextBlock = user.calendarWeeklySchedule?.getNextDateIncluded(date: date) ?? date;
     if (user.calendarStartDate != null && user.calendarStartDate!.isAfter(date)) {
       startTimeOfNextBlock = user.calendarStartDate!;
     }
 
-    int iterationLimit = 20;
+    int iterationLimit = 200;
     int daysWithoutAddingNewThings = 0;
+    Debug.log(signature: "📅 ", messageColor: ColorsConsole.green, "Creating calendar schedule for ${allThings.length} things. Maximum number of iterations: $iterationLimit. Start date: $startTimeOfNextBlock");
+
     while (daysWithoutAddingNewThings < 7 && iterationLimit > 0 && allThings.length > blocks.fold<int>(0, (previousValue, element) => previousValue + element.things.length)) {
       // Save the end of the calendar block
       DateTime calendarBlockEnd = user.calendarWeeklySchedule!.getNextEndOfScheduleAfterDate(date: startTimeOfNextBlock);
 
       // Get the schedule for the block
-      List<ThingFS> scheduleForBlock = PrioritizationAlgorithm.getSchedule(start: startTimeOfNextBlock, endOfAvailableTime: calendarBlockEnd, thingsToSchedule: allThings, allDependencies: allDependencies);
-
+      List<ThingFS> thingsScheduledForBlock = PrioritizationAlgorithm.getSchedule(start: startTimeOfNextBlock, endOfAvailableTime: calendarBlockEnd, thingsToSchedule: allThings, allDependencies: allDependencies);
       // Add the Things suggested by  the schedule to the calendar schedule
-      CalendarBlock calendarBlock = CalendarBlock(
+      CalendarBlock newCalendarBlock = CalendarBlock(
         start: startTimeOfNextBlock,
-        things: scheduleForBlock,
+        things: thingsScheduledForBlock,
       );
-      blocks.add(calendarBlock);
+      Debug.logDev("Things scheduled for block (${thingsScheduledForBlock.length}), from $startTimeOfNextBlock to $calendarBlockEnd which resulted to actually be ${newCalendarBlock.endDateTime}:\n "
+          "${thingsScheduledForBlock.fold<String>("", (previousValue, element) => "$previousValue${element.id??"null"} (${element.expectedDuration.inMinutes}min), ")}");
+
+      blocks.add(newCalendarBlock);
 
       // Set the start of the next block
-      startTimeOfNextBlock = user.calendarWeeklySchedule!.getNextStartDate(date: calendarBlock.endDateTime);
+      startTimeOfNextBlock = user.calendarWeeklySchedule!.getNextStartDate(date: newCalendarBlock.endDateTime);
 
-      // Update Things
-      // Remove the Things that were scheduled
-      for (CalendarBlock block in blocks) {
-        allThings.removeWhere((thing) => block.things.contains(thing));
+      for (ThingFS thing in newCalendarBlock.things) {
+        allThings.removeWhere((element) => element.id == thing.id);
+        ThingFS completedThing = thing.copyWith(
+          completionDates: [...thing.completionDates, newCalendarBlock.endDateTimeOfThing(thing)],
+        );
+        allThings.add(completedThing);
       }
-      // Remove add back the completed things
-      for (CalendarBlock block in blocks) {
-        allThings.addAll(block.thingsWithExpectedCompletionDates);
-      }
+      Debug.logDev(signature: "✅ ", "Updated ${newCalendarBlock.things.length} things on the list of all things (adding an actual completion date). Total: ${allThings.length}");
 
       // Ensure the loop is still going
-      if (scheduleForBlock.isNotEmpty) {
+      if (thingsScheduledForBlock.isNotEmpty) {
         daysWithoutAddingNewThings = 0;
       } else {
         daysWithoutAddingNewThings++;
       }
-      Debug.logDev("Iterations left: $iterationLimit. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.things.length)}/${allThings.length}");
+      Debug.logDev(messageColor: ColorsConsole.yellow, "Iterations left: $iterationLimit. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.things.length)}/${allThings.length}");
       iterationLimit--;
     }
 
     Debug.logWarning(iterationLimit == 0, "CalendarSchedule: Iteration limit reached.");
+    Debug.log(signature: "📅 ", messageColor: ColorsConsole.green, "Calendar schedule generated. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.things.length)}/${allThings.length}. Iterations left: $iterationLimit.");
 
     return blocks;
   }
-
 }
