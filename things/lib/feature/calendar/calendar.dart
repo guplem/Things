@@ -9,6 +9,7 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/calendar/calendar_schedule.dart";
 import 'package:things/feature/calendar/things_block/calendar_block_widget.dart';
+import "package:things/flutter_essentials/library.dart";
 
 class Calendar extends StatefulWidget {
   const Calendar({super.key, this.highlightedThings});
@@ -20,34 +21,35 @@ class Calendar extends StatefulWidget {
 }
 
 class _CalendarState extends State<Calendar> {
-
   List<CalendarBlock> entries = [];
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ScheduleEditor(
-          initialValue: !LoggedUserProvider.instance.userIsLogged ? null : ScheduleData.fromUser(LoggedUserProvider.instance.user),
-          onUpdate: (ScheduleData newValue) {
-            UserFS.updateCalendar(newCalendar: newValue);
-          },
-        ),
-        ElevatedButton(
-            onPressed: () {
-              CalendarSchedule.getEntries().then((value) => setState(() {
-                    entries = value ?? [];
-                  }));
+    return SmartPaddingCenterColumn(
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          ScheduleEditor(
+            initialValue: !LoggedUserProvider.instance.userIsLogged ? null : ScheduleData.fromUser(LoggedUserProvider.instance.user),
+            onUpdate: (ScheduleData newValue) {
+              UserFS.updateCalendar(newCalendar: newValue);
             },
-            child: const Text("Refresh")),
-        ...entries.map(
-          (CalendarBlock block) => CalendarBlockWidget(
-            block: block,
-            highlightedThings: widget.highlightedThings?.where((element) => block.things.contains(element)).toList(),
           ),
-        ),
-      ],
+          ElevatedButton(
+              onPressed: () {
+                CalendarSchedule.getEntries().then((value) => setState(() {
+                      entries = value ?? [];
+                    }));
+              },
+              child: const Text("Refresh")),
+          ...entries.map(
+            (CalendarBlock block) => CalendarBlockWidget(
+              block: block,
+              highlightedThings: widget.highlightedThings?.where((element) => block.things.contains(element)).toList(),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
