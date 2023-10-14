@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:flutter/foundation.dart";
 import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:uuid/uuid.dart";
@@ -155,16 +155,7 @@ class WeekSchedule {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is WeekSchedule &&
-        other.id == id &&
-        other.timeFrame == timeFrame &&
-        other.monday == monday &&
-        other.tuesday == tuesday &&
-        other.wednesday == wednesday &&
-        other.thursday == thursday &&
-        other.friday == friday &&
-        other.saturday == saturday &&
-        other.sunday == sunday;
+    return other is WeekSchedule && other.id == id && other.timeFrame == timeFrame && other.monday == monday && other.tuesday == tuesday && other.wednesday == wednesday && other.thursday == thursday && other.friday == friday && other.saturday == saturday && other.sunday == sunday;
   }
 
   @override
@@ -193,23 +184,42 @@ class WeekSchedule {
     }
   }
 
-  DateTime getNextDateIncluded({required DateTime? date}) {
+  DateTime getNextStartDate({required DateTime? date}) {
     date ??= DateTime.now();
 
-    DateTime? foundDateTime;
+    DateTime startTimeInTheDate = DateTime(date.year, date.month, date.day, timeFrame.start.hour, timeFrame.start.minute);
+    for (int i = date.weekday; i < date.weekday + 7; i++) {
+      int scheduleWeekday = (i % 7 == 0) ? 7 : i % 7;
+      DateTime startTimeInTheWeekday = startTimeInTheDate.add(Duration(days: i - date.weekday));
 
-    for (int i = 0; i < 7; i++) {
-      final DateTime nextDate = date.add(Duration(days: i));
-      if (isDayOfDateIncluded(nextDate)) {
-        if (i == 0 && timeFrame.start.isBefore(TimeOfDay.fromDateTime(date))) {
-          foundDateTime = date;
-        } else {
-          foundDateTime = nextDate.copyWith(hour: timeFrame.start.hour, minute: timeFrame.start.minute, second: 0, millisecond: 0, microsecond: 0);
+      if (isDayIncluded(scheduleWeekday)) {
+        if (startTimeInTheWeekday.isAfter(date)) {
+          return startTimeInTheWeekday;
         }
-        break;
       }
     }
 
-    return foundDateTime ?? date;
+    Debug.logWarning(true, "No next start date found for schedule $this and date $date");
+    return date;
+  }
+
+  DateTime getNextEndDate({required DateTime? date}) {
+    date ??= DateTime.now();
+
+    DateTime endTimeInTheDate = DateTime(date.year, date.month, date.day, timeFrame.end.hour, timeFrame.end.minute);
+
+    for (int i = date.weekday; i < date.weekday + 7; i++) {
+      int scheduleWeekday = (i % 7 == 0) ? 7 : i % 7;
+      DateTime endTimeInTheWeekday = endTimeInTheDate.add(Duration(days: i - date.weekday));
+
+      if (isDayIncluded(scheduleWeekday)) {
+        if (endTimeInTheWeekday.isAfter(date)) {
+          return endTimeInTheWeekday;
+        }
+      }
+    }
+
+    Debug.logWarning(true, "No next end date found for schedule $this and date $date");
+    return date;
   }
 }

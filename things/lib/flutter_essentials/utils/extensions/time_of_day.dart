@@ -35,4 +35,9 @@ extension TimeOfDayExtensions on TimeOfDay {
     return parse(obj);
   }
 
+  DateTime asDateTime({DateTime? date}) {
+    date ??= DateTime.fromMicrosecondsSinceEpoch(0);
+    return DateTime(date.year, date.month, date.day, hour, minute);
+  }
+
 }
