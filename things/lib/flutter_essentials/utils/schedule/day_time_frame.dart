@@ -51,6 +51,8 @@ class DayTimeFrame {
     );
   }
 
+  Duration get duration => end.asDateTime().difference(start.asDateTime());
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is DayTimeFrame && runtimeType == other.runtimeType && start == other.start && end == other.end;
 

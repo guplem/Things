@@ -245,7 +245,7 @@ class ThingFS with _$ThingFS {
       expectedNext = startDate!;
     }
 
-    return weeklySchedule?.getNextDateIncluded(date: expectedNext) ?? expectedNext;
+    return weeklySchedule?.getNextStartDate(date: expectedNext) ?? expectedNext;
   }
 
   String get nameFormatted {

@@ -29,15 +29,15 @@ class WeeklySchedule {
     return !isDateIncluded(date);
   }
 
-  bool containsScheduleWithSameTimeFrame(DayTimeFrame timeFrame) {
-    if (isNullOrEmpty) return false;
-    for (final entry in list!) {
-      if (entry.timeFrame == timeFrame) {
-        return true;
-      }
-    }
-    return false;
-  }
+  // bool containsScheduleWithSameTimeFrame(DayTimeFrame timeFrame) {
+  //   if (isNullOrEmpty) return false;
+  //   for (final entry in list!) {
+  //     if (entry.timeFrame == timeFrame) {
+  //       return true;
+  //     }
+  //   }
+  //   return false;
+  // }
 
   void add(WeekSchedule weekSchedule) {
     list ??= [];
@@ -110,7 +110,7 @@ class WeeklySchedule {
     return WeeklySchedule(list == null ? null : [...list!]);
   }
 
-  DateTime getNextDateIncluded({required DateTime? date}) {
+  DateTime getNextStartDate({required DateTime? date}) {
     date ??= DateTime.now();
 
     DateTime? foundDateTime;
@@ -118,7 +118,26 @@ class WeeklySchedule {
     // Get the closest DateTime included in the WeekSchedule list to the given date
     if (list != null) {
       for (final WeekSchedule entry in list!) {
-        DateTime? dateTime = entry.getNextDateIncluded(date: date);
+        DateTime? dateTime = entry.getNextStartDate(date: date);
+        if (foundDateTime == null) {
+          foundDateTime = dateTime;
+        } else if (dateTime.isBefore(foundDateTime)) {
+          foundDateTime = dateTime;
+        }
+      }
+    }
+
+    return foundDateTime ?? date;
+  }
+
+  DateTime getNextEndOfScheduleAfterDate({required DateTime? date}) {
+    date ??= DateTime.now();
+
+    DateTime? foundDateTime;
+
+    if (list != null) {
+      for (final WeekSchedule entry in list!) {
+        DateTime? dateTime = entry.getNextEndDate(date: date);
         if (foundDateTime == null) {
           foundDateTime = dateTime;
         } else if (dateTime.isBefore(foundDateTime)) {
