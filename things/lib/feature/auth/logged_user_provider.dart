@@ -51,12 +51,14 @@ class LoggedUserProvider extends ChangeNotifier {
     return instance.groups.map((group) => group.id).contains(groupId);
   }
 
-  void updateSchedule({Duration? remainingAvailableTime, DateTime? start, bool notify = true, UserFS? user}) {
+  void updateSchedule({Duration? remainingAvailableTime, DateTime? start, bool notify = true, UserFS? user, Set<String>? avoidedGroups}) {
     start ??= DateTime.now();
     assert(user == null || remainingAvailableTime == null, "Either user or remainingAvailableTime must not be provided");
     assert(user != null || remainingAvailableTime != null, "Either user or remainingAvailableTime must be provided");
     remainingAvailableTime ??= user!.remainingAvailableTime(date: start); // If user is null, remainingAvailableTime must not be null
-    _schedule = PrioritizationAlgorithm.getSchedule(endOfAvailableTime: start.add(remainingAvailableTime), start: start);
+    assert(user != null || avoidedGroups != null, "Either user or avoidedGroups must be provided");
+    avoidedGroups ??= user!.avoidedGroups;
+    _schedule = PrioritizationAlgorithm.getSchedule(avoidedGroups:avoidedGroups, endOfAvailableTime: start.add(remainingAvailableTime), start: start);
     if (notify) notifyListeners();
   }
 

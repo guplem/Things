@@ -76,7 +76,7 @@ class PrioritizationAlgorithm {
   }
 
   /// Returns a list of the things, in order, predicted to be done by the user during the session
-  static List<ThingFS> getSchedule({Set<ThingFS>? thingsToSchedule, Set<DependencyFS>? allDependencies, DateTime? start, required DateTime endOfAvailableTime}) {
+  static List<ThingFS> getSchedule({Set<String>? avoidedGroups, Set<ThingFS>? thingsToSchedule, Set<DependencyFS>? allDependencies, DateTime? start, required DateTime endOfAvailableTime}) {
     // Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.blue, "Things IDs to schedule: ${thingsToSchedule?.map((e) => e.id).toList().join(", ")}");
     thingsToSchedule ??= LoggedUserProvider.instance.thingsNotCompleted;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
@@ -95,7 +95,7 @@ class PrioritizationAlgorithm {
 
     while (remainingTime.inMinutes > 0 && thingsToSchedule.isNotEmpty && iterations <= maxIterations) {
       iterations++;
-      ThingFS? bestThing = getBest(allThings: {...thingsToSchedule, ...completedThings}, allDependencies: allDependencies, availableTime: remainingTime, date: thingStart);
+      ThingFS? bestThing = getBest(allThings: {...thingsToSchedule, ...completedThings}, allDependencies: allDependencies, availableTime: remainingTime, date: thingStart, avoidedGroups: avoidedGroups);
       if (bestThing == null) {
         DateTime? newNewlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
         DateTime? newlyAvailableThingAt;

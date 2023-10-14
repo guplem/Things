@@ -36,7 +36,7 @@ class CalendarSchedule {
       DateTime calendarBlockEnd = user.calendarWeeklySchedule!.getNextEndOfScheduleAfterDate(date: startTimeOfNextBlock);
 
       // Get the schedule for the block
-      List<ThingFS> thingsScheduledForBlock = PrioritizationAlgorithm.getSchedule(start: startTimeOfNextBlock, endOfAvailableTime: calendarBlockEnd, thingsToSchedule: allThings, allDependencies: allDependencies);
+      List<ThingFS> thingsScheduledForBlock = PrioritizationAlgorithm.getSchedule(avoidedGroups: user.avoidedGroups, start: startTimeOfNextBlock, endOfAvailableTime: calendarBlockEnd, thingsToSchedule: allThings, allDependencies: allDependencies);
       // Add the Things suggested by  the schedule to the calendar schedule
       CalendarBlock newCalendarBlock = CalendarBlock(
         start: startTimeOfNextBlock,
