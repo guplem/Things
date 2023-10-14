@@ -224,7 +224,7 @@ class ThingFS with _$ThingFS {
       } else if (repetitionsUnit == TimePeriod.week) {
         DateTime newDate = fromDate.add(Duration(days: 8 - fromDate.weekday));
         nextProgrammedRepetitionWithoutWait = newDate.copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
-        Debug.log("nextProgrammedRepetitionWithoutWait: $nextProgrammedRepetitionWithoutWait. last: $last. date: $date");
+        // Debug.log("nextProgrammedRepetitionWithoutWait: $nextProgrammedRepetitionWithoutWait. last: $last. date: $date");
       } else if (repetitionsUnit == TimePeriod.month) {
         DateTime newDate = fromDate;
         // ignore: curly_braces_in_flow_control_structures

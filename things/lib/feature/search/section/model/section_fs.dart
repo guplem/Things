@@ -333,7 +333,7 @@ class SectionFS with _$SectionFS {
     SectionFS updatedSection = this;
 
     if (invalidCache || forceInvalidCache || matchingThings == null) {
-      Debug.logDev("Updating matching things of section with name '$name' and id: $id\nReason: ${invalidCache ? "invalidCache" : forceInvalidCache ? "forceInvalidCache" : "matchingThings == null"}");
+      // Debug.logDev("Updating matching things of section with name '$name' and id: $id\nReason: ${invalidCache ? "invalidCache" : forceInvalidCache ? "forceInvalidCache" : "matchingThings == null"}");
       updatedSection = await _getUpdatedSectionWithMatching(thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
     }
 

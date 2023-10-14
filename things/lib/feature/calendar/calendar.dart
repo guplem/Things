@@ -1,9 +1,14 @@
+// ignore_for_file: prefer_double_quotes
+
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/calendar/things_block/calendar_block_model.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/schedule/schedule_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/calendar/calendar_schedule.dart";
+import 'package:things/feature/calendar/things_block/calendar_block_widget.dart';
 
 class Calendar extends StatefulWidget {
   const Calendar({super.key, this.highlightedThings});
@@ -15,15 +20,34 @@ class Calendar extends StatefulWidget {
 }
 
 class _CalendarState extends State<Calendar> {
+
+  List<CalendarBlock> entries = [];
+
   @override
   Widget build(BuildContext context) {
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      ScheduleEditor(
-        initialValue: !LoggedUserProvider.instance.userIsLogged ? null : ScheduleData.fromUser(LoggedUserProvider.instance.user),
-        onUpdate: (ScheduleData newValue) {
-          UserFS.updateCalendar(newCalendar: newValue);
-        },
-      )
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ScheduleEditor(
+          initialValue: !LoggedUserProvider.instance.userIsLogged ? null : ScheduleData.fromUser(LoggedUserProvider.instance.user),
+          onUpdate: (ScheduleData newValue) {
+            UserFS.updateCalendar(newCalendar: newValue);
+          },
+        ),
+        ElevatedButton(
+            onPressed: () {
+              CalendarSchedule.getEntries().then((value) => setState(() {
+                    entries = value ?? [];
+                  }));
+            },
+            child: const Text("Refresh")),
+        ...entries.map(
+          (CalendarBlock block) => CalendarBlockWidget(
+            block: block,
+            highlightedThings: widget.highlightedThings?.where((element) => block.things.contains(element)).toList(),
+          ),
+        ),
+      ],
+    );
   }
 }
