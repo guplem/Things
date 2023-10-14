@@ -115,7 +115,7 @@ class _HubScreenState extends State<HubScreen> {
                         ),
                       if (sessionOngoing)
                         IconButton(
-                          onPressed: () => LoggedUserProvider.instance.updateSchedule(),
+                          onPressed: () => LoggedUserProvider.instance.updateSchedule(user: LoggedUserProvider.instance.user),
                           tooltip: localizedText(context).refresh,
                           icon: const Icon(Icons.refresh_rounded),
                         ),
