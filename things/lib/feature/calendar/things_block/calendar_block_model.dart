@@ -31,10 +31,10 @@ class CalendarBlock {
   }
 
   List<ThingFS> get thingsWithExpectedCompletionDates {
-    return things
-        .map((thing) => thing.copyWith(
-      completionDates: [...thing.completionDates, endDateTimeOfThing(thing)],
-    ))
-        .toList();
+    return things.map((thing) {
+      return thing.copyWith(
+        completionDates: [...thing.completionDates, endDateTimeOfThing(thing)],
+      );
+    }).toList();
   }
 }
