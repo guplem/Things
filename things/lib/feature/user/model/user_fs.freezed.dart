@@ -36,7 +36,9 @@ mixin _$UserFS {
   DateTime? get activeThingSetDate => throw _privateConstructorUsedError;
   Duration? get sessionDuration => throw _privateConstructorUsedError;
   Set<String> get avoidedGroups => throw _privateConstructorUsedError;
-  ScheduleData? get calendar => throw _privateConstructorUsedError;
+  WeeklySchedule? get calendarWeeklySchedule =>
+      throw _privateConstructorUsedError;
+  DateTime? get calendarStartDate => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -62,7 +64,8 @@ abstract class $UserFSCopyWith<$Res> {
       DateTime? activeThingSetDate,
       Duration? sessionDuration,
       Set<String> avoidedGroups,
-      ScheduleData? calendar});
+      WeeklySchedule? calendarWeeklySchedule,
+      DateTime? calendarStartDate});
 }
 
 /// @nodoc
@@ -91,7 +94,8 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
     Object? activeThingSetDate = freezed,
     Object? sessionDuration = freezed,
     Object? avoidedGroups = null,
-    Object? calendar = freezed,
+    Object? calendarWeeklySchedule = freezed,
+    Object? calendarStartDate = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -146,10 +150,14 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
           ? _value.avoidedGroups
           : avoidedGroups // ignore: cast_nullable_to_non_nullable
               as Set<String>,
-      calendar: freezed == calendar
-          ? _value.calendar
-          : calendar // ignore: cast_nullable_to_non_nullable
-              as ScheduleData?,
+      calendarWeeklySchedule: freezed == calendarWeeklySchedule
+          ? _value.calendarWeeklySchedule
+          : calendarWeeklySchedule // ignore: cast_nullable_to_non_nullable
+              as WeeklySchedule?,
+      calendarStartDate: freezed == calendarStartDate
+          ? _value.calendarStartDate
+          : calendarStartDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ) as $Val);
   }
 }
@@ -174,7 +182,8 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
       DateTime? activeThingSetDate,
       Duration? sessionDuration,
       Set<String> avoidedGroups,
-      ScheduleData? calendar});
+      WeeklySchedule? calendarWeeklySchedule,
+      DateTime? calendarStartDate});
 }
 
 /// @nodoc
@@ -200,7 +209,8 @@ class __$$_UserFSCopyWithImpl<$Res>
     Object? activeThingSetDate = freezed,
     Object? sessionDuration = freezed,
     Object? avoidedGroups = null,
-    Object? calendar = freezed,
+    Object? calendarWeeklySchedule = freezed,
+    Object? calendarStartDate = freezed,
   }) {
     return _then(_$_UserFS(
       id: freezed == id
@@ -255,10 +265,14 @@ class __$$_UserFSCopyWithImpl<$Res>
           ? _value._avoidedGroups
           : avoidedGroups // ignore: cast_nullable_to_non_nullable
               as Set<String>,
-      calendar: freezed == calendar
-          ? _value.calendar
-          : calendar // ignore: cast_nullable_to_non_nullable
-              as ScheduleData?,
+      calendarWeeklySchedule: freezed == calendarWeeklySchedule
+          ? _value.calendarWeeklySchedule
+          : calendarWeeklySchedule // ignore: cast_nullable_to_non_nullable
+              as WeeklySchedule?,
+      calendarStartDate: freezed == calendarStartDate
+          ? _value.calendarStartDate
+          : calendarStartDate // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
   }
 }
@@ -280,7 +294,8 @@ class _$_UserFS extends _UserFS {
       this.activeThingSetDate,
       this.sessionDuration,
       final Set<String> avoidedGroups = const {},
-      this.calendar})
+      this.calendarWeeklySchedule,
+      this.calendarStartDate})
       : _avoidedGroups = avoidedGroups,
         super._();
 
@@ -326,11 +341,13 @@ class _$_UserFS extends _UserFS {
   }
 
   @override
-  final ScheduleData? calendar;
+  final WeeklySchedule? calendarWeeklySchedule;
+  @override
+  final DateTime? calendarStartDate;
 
   @override
   String toString() {
-    return 'UserFS(id: $id, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, activeThingSetDate: $activeThingSetDate, sessionDuration: $sessionDuration, avoidedGroups: $avoidedGroups, calendar: $calendar)';
+    return 'UserFS(id: $id, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, activeThingSetDate: $activeThingSetDate, sessionDuration: $sessionDuration, avoidedGroups: $avoidedGroups, calendarWeeklySchedule: $calendarWeeklySchedule, calendarStartDate: $calendarStartDate)';
   }
 
   @override
@@ -362,8 +379,10 @@ class _$_UserFS extends _UserFS {
                 other.sessionDuration == sessionDuration) &&
             const DeepCollectionEquality()
                 .equals(other._avoidedGroups, _avoidedGroups) &&
-            (identical(other.calendar, calendar) ||
-                other.calendar == calendar));
+            (identical(other.calendarWeeklySchedule, calendarWeeklySchedule) ||
+                other.calendarWeeklySchedule == calendarWeeklySchedule) &&
+            (identical(other.calendarStartDate, calendarStartDate) ||
+                other.calendarStartDate == calendarStartDate));
   }
 
   @JsonKey(ignore: true)
@@ -383,7 +402,8 @@ class _$_UserFS extends _UserFS {
       activeThingSetDate,
       sessionDuration,
       const DeepCollectionEquality().hash(_avoidedGroups),
-      calendar);
+      calendarWeeklySchedule,
+      calendarStartDate);
 
   @JsonKey(ignore: true)
   @override
@@ -414,7 +434,8 @@ abstract class _UserFS extends UserFS {
       final DateTime? activeThingSetDate,
       final Duration? sessionDuration,
       final Set<String> avoidedGroups,
-      final ScheduleData? calendar}) = _$_UserFS;
+      final WeeklySchedule? calendarWeeklySchedule,
+      final DateTime? calendarStartDate}) = _$_UserFS;
   const _UserFS._() : super._();
 
   factory _UserFS.fromJson(Map<String, dynamic> json) = _$_UserFS.fromJson;
@@ -446,7 +467,9 @@ abstract class _UserFS extends UserFS {
   @override
   Set<String> get avoidedGroups;
   @override
-  ScheduleData? get calendar;
+  WeeklySchedule? get calendarWeeklySchedule;
+  @override
+  DateTime? get calendarStartDate;
   @override
   @JsonKey(ignore: true)
   _$$_UserFSCopyWith<_$_UserFS> get copyWith =>
