@@ -1,5 +1,3 @@
-// ignore_for_file: prefer_double_quotes
-
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
@@ -8,7 +6,7 @@ import "package:things/feature/schedule/schedule_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
 import "package:things/feature/calendar/calendar_schedule.dart";
-import 'package:things/feature/calendar/things_block/calendar_block_widget.dart';
+import "package:things/feature/calendar/things_block/calendar_block_widget.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class Calendar extends StatefulWidget {
@@ -26,29 +24,40 @@ class _CalendarState extends State<Calendar> {
   @override
   Widget build(BuildContext context) {
     return SmartPaddingCenterColumn(
-      child: ListView(
+      child: ListView.builder(
         shrinkWrap: true,
-        children: [
-          ScheduleEditor(
-            initialValue: !LoggedUserProvider.instance.userIsLogged ? null : ScheduleData.fromUser(LoggedUserProvider.instance.user),
-            onUpdate: (ScheduleData newValue) {
-              UserFS.updateCalendar(newCalendar: newValue);
-            },
-          ),
-          ElevatedButton(
+        itemCount: entries.length + 2, // Add 2 for ScheduleEditor and Refresh button
+        itemBuilder: (BuildContext context, int index) {
+          if (index == 0) {
+            return ScheduleEditor(
+              initialValue: !LoggedUserProvider.instance.userIsLogged
+                  ? null
+                  : ScheduleData.fromUser(LoggedUserProvider.instance.user),
+              onUpdate: (ScheduleData newValue) {
+                UserFS.updateCalendar(newCalendar: newValue);
+              },
+            );
+          } else if (index == 1) {
+            return ElevatedButton(
               onPressed: () {
                 CalendarSchedule.getEntries().then((value) => setState(() {
-                      entries = value ?? [];
-                    }));
+                  entries = value ?? [];
+                }));
               },
-              child: const Text("Refresh")),
-          ...entries.map(
-            (CalendarBlock block) => CalendarBlockWidget(
-              block: block,
-              highlightedThings: widget.highlightedThings?.where((element) => block.things.contains(element)).toList(),
-            ),
-          ),
-        ],
+              child: const Text("Refresh"),
+            );
+          }
+          index -= 2; // Adjust the index for CalendarBlockWidget
+          if (index < entries.length) {
+            return CalendarBlockWidget(
+              block: entries[index],
+              highlightedThings: widget.highlightedThings
+                  ?.where((element) => entries[index].things.contains(element))
+                  .toList(),
+            );
+          }
+          return null; // Return null for any unexpected index (shouldn't happen)
+        },
       ),
     );
   }
