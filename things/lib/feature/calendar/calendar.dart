@@ -4,7 +4,6 @@ import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/schedule/schedule_editor.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/user/model/user_fs.dart";
-import "package:things/flutter_essentials/library.dart";
 
 class Calendar extends StatefulWidget {
   const Calendar({super.key, this.highlightedThings});
