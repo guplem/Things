@@ -13,6 +13,7 @@ import "package:freezed_annotation/freezed_annotation.dart";
 
 // MANDATORY PARTS (rename each line for each model)
 part "user_fs.freezed.dart";
+
 part "user_fs.g.dart";
 
 // TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
@@ -96,10 +97,7 @@ class UserFS with _$UserFS {
     }
 
     if (changes.isNotEmpty) {
-      _loggedUserDocReference()
-          .update(changes)
-          .then((_) => Debug.logSuccessUpload("Logged user updated in FS with the local data: ${changes.toString()}"))
-          .catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
+      _loggedUserDocReference().update(changes).then((_) => Debug.logSuccessUpload("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
     }
   }
 
@@ -142,13 +140,12 @@ class UserFS with _$UserFS {
     Map<String, dynamic> thingJson = UserFS(calendarStartDate: newCalendar?.start, calendarWeeklySchedule: newCalendar?.weeklySchedule).toJson();
     _loggedUserDocReference()
         .update({
-      "calendarStartDate": thingJson["calendarStartDate"],
-      "calendarWeeklySchedule": thingJson["calendarWeeklySchedule"],
-    })
+          "calendarStartDate": thingJson["calendarStartDate"],
+          "calendarWeeklySchedule": thingJson["calendarWeeklySchedule"],
+        })
         .then((_) => Debug.logSuccessUpload("Updated thing to have a calendar of 'Start: ${thingJson["calendarStartDate"]},\n Weekly Schedule: ${thingJson["calendarWeeklySchedule"]}'"))
         .catchError((error) => Debug.logError("Failed to update thing to have a calendar of '${thingJson["calendarStartDate"]},\n ${thingJson["calendarWeeklySchedule"]}'"));
   }
-
 
   static void setGroupPreference({required String groupId, required bool isPreferred}) {
     Set<String> avoidedGroupsIds = LoggedUserProvider.instance.avoidedGroupsIds;
@@ -206,13 +203,32 @@ class UserFS with _$UserFS {
     return await usersFuture(userIDs: (await GroupFS.groupFuture(groupId: groupId))!.members);
   }
 
-  static Duration getRemainingSessionTime({required UserFS user, DateTime? date}) {
-    if (user.sessionDuration == null || user.sessionStart == null) return Duration.zero;
+  Duration remainingAvailableTime({DateTime? date}) {
     date ??= DateTime.now();
+
+    Duration remainingSessionTime = _getRemainingSessionTime(user: this, date: date);
+    Duration remainingCalendarTime = _getRemainingCalendarTime(user: this, date: date);
+
+    if (remainingSessionTime > remainingCalendarTime) {
+      return remainingSessionTime;
+    } else {
+      return remainingCalendarTime;
+    }
+  }
+
+  static Duration _getRemainingSessionTime({required UserFS user, required DateTime date}) {
+    if (user.sessionDuration == null || user.sessionStart == null) return Duration.zero;
     Duration elapsedTime = date.difference(user.sessionStart!); // 10:00 - 7:00 = 3:00
     if (elapsedTime.isNegative) return Duration.zero;
     Duration remainingSessionTime = user.sessionDuration! - elapsedTime;
     return remainingSessionTime.isNegative ? Duration.zero : remainingSessionTime;
+  }
+
+  Duration _getRemainingCalendarTime({required UserFS user, required DateTime date}) {
+    if (user.calendarWeeklySchedule?.isDateIncluded(date) ?? false) {
+      return date.difference(calendarWeeklySchedule!.getNextEndOfScheduleAfterDate(date: date));
+    }
+    return Duration.zero;
   }
 
 //#endregion

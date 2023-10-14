@@ -19,8 +19,6 @@ class _NoActiveThingState extends State<NoActiveThing> {
   late UserFS quickUser;
   late int quickThings;
 
-  UserFS get quickUserNow => quickUser.copyWith(sessionStart: DateTime.now());
-
   @override
   void initState() {
     super.initState();
@@ -53,7 +51,7 @@ class _NoActiveThingState extends State<NoActiveThing> {
                 label: Text(localizedText(context).quickThing),
                 icon: const Icon(Icons.bolt_rounded),
                 onPressed: () {
-                  PrioritizationAlgorithm.updateActiveThing(context, user: quickUserNow);
+                  PrioritizationAlgorithm.updateActiveThing(context);
                   setState(() => quickThings = getQuickThingsToDo());
                 },
               ),
@@ -64,6 +62,6 @@ class _NoActiveThingState extends State<NoActiveThing> {
   }
 
   int getQuickThingsToDo() {
-    return PrioritizationAlgorithm.getThingsToDo(user: quickUserNow, includeOnlyThoseThatCanBeDoneAtGivenDate: true).length;
+    return PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: true).length;
   }
 }

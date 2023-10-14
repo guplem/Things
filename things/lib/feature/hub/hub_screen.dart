@@ -106,7 +106,7 @@ class _HubScreenState extends State<HubScreen> {
                 // SCHEDULE
                 if (selectedTab == 0) ...[
                   Builder(builder: (context) {
-                    bool sessionOngoing = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user).inSeconds > 0;
+                    bool sessionOngoing = getProvider<LoggedUserProvider>(context, listen: true).user.remainingAvailableTime().inSeconds > 0;
                     bool scheduleSet = getProvider<LoggedUserProvider>(context, listen: true).scheduleSet;
                     return Row(children: [
                       if ((sessionOngoing && !scheduleSet) || getProvider<LoggedUserProvider>(context, listen: true).schedule.isNotEmpty)

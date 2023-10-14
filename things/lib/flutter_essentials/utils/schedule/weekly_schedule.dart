@@ -110,6 +110,28 @@ class WeeklySchedule {
     return WeeklySchedule(list == null ? null : [...list!]);
   }
 
+  /// Returns the next instant included in the schedule
+  DateTime getNextDateIncluded({required DateTime? date}) {
+    date ??= DateTime.now();
+
+    DateTime? foundDateTime;
+
+    // Get the closest DateTime included in the WeekSchedule list to the given date
+    if (list != null) {
+      for (final WeekSchedule entry in list!) {
+        DateTime? dateTime = entry.getNextDateIncluded(date: date);
+        if (foundDateTime == null) {
+          foundDateTime = dateTime;
+        } else if (dateTime.isBefore(foundDateTime)) {
+          foundDateTime = dateTime;
+        }
+      }
+    }
+
+    return foundDateTime ?? date;
+  }
+
+  /// Returns the next start date of the schedule
   DateTime getNextStartDate({required DateTime? date}) {
     date ??= DateTime.now();
 
@@ -130,6 +152,7 @@ class WeeklySchedule {
     return foundDateTime ?? date;
   }
 
+  /// Returns the next end date of the schedule
   DateTime getNextEndOfScheduleAfterDate({required DateTime? date}) {
     date ??= DateTime.now();
 

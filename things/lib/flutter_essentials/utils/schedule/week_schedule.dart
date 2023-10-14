@@ -1,7 +1,11 @@
+// ignore_for_file: unused_import
+
 import "package:flutter/foundation.dart";
+import "package:flutter/material.dart";
 import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:uuid/uuid.dart";
+import "package:weekday_selector/weekday_selector.dart";
 
 part "week_schedule.g.dart";
 
@@ -184,6 +188,28 @@ class WeekSchedule {
     }
   }
 
+  /// Returns the next instant in the schedule after the given date.
+  DateTime getNextDateIncluded({required DateTime? date}) {
+    date ??= DateTime.now();
+
+    DateTime? foundDateTime;
+
+    for (int i = 0; i < 7; i++) {
+      final DateTime nextDate = date.add(Duration(days: i));
+      if (isDayOfDateIncluded(nextDate)) {
+        if (i == 0 && timeFrame.start.isBefore(TimeOfDay.fromDateTime(date))) {
+          foundDateTime = date;
+        } else {
+          foundDateTime = nextDate.copyWith(hour: timeFrame.start.hour, minute: timeFrame.start.minute, second: 0, millisecond: 0, microsecond: 0);
+        }
+        break;
+      }
+    }
+
+    return foundDateTime ?? date;
+  }
+
+  /// Returns the next start date in the schedule after the given date.
   DateTime getNextStartDate({required DateTime? date}) {
     date ??= DateTime.now();
 
@@ -199,10 +225,11 @@ class WeekSchedule {
       }
     }
 
-    Debug.logWarning(true, "No next start date found for schedule $this and date $date");
+    Debug.logWarning(true, "No next start date found for schedule $this and date $date (weekday ${date.weekday}).\n${toJson()}");
     return date;
   }
 
+  /// Returns the next end date in the schedule after the given date.
   DateTime getNextEndDate({required DateTime? date}) {
     date ??= DateTime.now();
 
@@ -219,7 +246,7 @@ class WeekSchedule {
       }
     }
 
-    Debug.logWarning(true, "No next end date found for schedule $this and date $date");
+    Debug.logWarning(true, "No next end date found for schedule $this and date $date (weekday ${date.weekday}).\n${toJson()}");
     return date;
   }
 }

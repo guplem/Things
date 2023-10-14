@@ -100,14 +100,13 @@ class ThingFS with _$ThingFS {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
-  bool isThereEnoughTime({required Duration? remainingSessionDuration}) {
-    if (remainingSessionDuration == null || remainingSessionDuration.inSeconds < 1) return true;
-    bool? enough = durationMin.inSeconds < remainingSessionDuration.inSeconds;
+  bool isThereEnoughTime({required Duration? remainingAvailableDuration}) {
+    if (remainingAvailableDuration == null || remainingAvailableDuration.inSeconds < 1) return true;
+    bool? enough = durationMin.inSeconds < remainingAvailableDuration.inSeconds;
     return enough;
   }
 
-  bool hasUnfinishedRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date, UserFS? user}) {
-    user ??= LoggedUserProvider.instance.user;
+  bool hasUnfinishedRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date}) {
     thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.fullyFinished(date: date) || t.temporallyFinished(date: date));
     Iterable<ThingRef> notFinishedThingsRequiredByAnyOtherThing = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
 
@@ -127,13 +126,12 @@ class ThingFS with _$ThingFS {
     return false;
   }
 
-  bool hasBeenRejectedRecently({required UserFS user, DateTime? date}) {
+  bool hasBeenRejectedRecently({DateTime? date}) {
     if (lastRejection == null) return false;
     date ??= DateTime.now();
     if (lastRejection!.isAfter(date)) return false; // Should not be possible... but just in case...
     DateTime limitDateTime = date.subtract(const Duration(minutes: 15));
     if (lastRejection!.isAfter(limitDateTime)) return true;
-    if (UserFS.getRemainingSessionTime(user: user).inSeconds > 0 && lastRejection!.isAfter(user.sessionStart ?? limitDateTime)) return true;
     return false;
   }
 
@@ -245,7 +243,7 @@ class ThingFS with _$ThingFS {
       expectedNext = startDate!;
     }
 
-    return weeklySchedule?.getNextStartDate(date: expectedNext) ?? expectedNext;
+    return weeklySchedule?.getNextDateIncluded(date: expectedNext) ?? expectedNext;
   }
 
   String get nameFormatted {
@@ -287,9 +285,9 @@ class ThingFS with _$ThingFS {
   }
 
   /// Returns the importance of the Thing, taking into account if the user has avoided the group of the Thing
-  double importanceComputed(UserFS? user) {
-    user ??= LoggedUserProvider.instance.user;
-    return importance * (user.avoidedGroups.contains(groupId) ? 0.9 : 1);
+  double importanceComputed(Set<String>? avoidedGroups) {
+    if (avoidedGroups == null) return importance;
+    return importance * (avoidedGroups.contains(groupId) ? 0.9 : 1);
   }
 
   //#endregion
@@ -301,9 +299,9 @@ class ThingFS with _$ThingFS {
   /// Waiting for something (can NOT be done right now)
   /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement to be met before they can begin.
   /// This stat may be used by fully completed Thing
-  bool blocked({UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) {
+  bool blocked({DateTime? date,  DateTime? endAvailableTime, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) {
     date ??= DateTime.now();
-    user ??= LoggedUserProvider.instance.user;
+    endAvailableTime ??= date.add(LoggedUserProvider.instance.user.remainingAvailableTime(date: date));
     allDependencies ??= LoggedUserProvider.instance.dependencies;
     allThings ??= LoggedUserProvider.instance.things;
     thingsThatAreRequiredByAnyOtherThing ??= getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
@@ -312,19 +310,19 @@ class ThingFS with _$ThingFS {
         (startDate != null && startDate!.isAfter(date)) ||
         (deletionDate != null && deletionDate!.isBefore(date)) ||
         (weeklySchedule != null && !weeklySchedule!.isDateIncluded(date)) ||
-        !isThereEnoughTime(remainingSessionDuration: UserFS.getRemainingSessionTime(user: user, date: date)) ||
+        !isThereEnoughTime(remainingAvailableDuration: endAvailableTime.difference(date) ) ||
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         fullyFinished(date: date) ||
-        hasBeenRejectedRecently(user: user, date: date) ||
-        hasUnfinishedRequirement(thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies, date: date, user: user) ||
+        hasBeenRejectedRecently(date: date) ||
+        hasUnfinishedRequirement(thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies, date: date) ||
         false); // Line just for code aesthetics
   }
 
   /// Ready to be started (can be done right now)
   /// This state is for Things that are ready to be done
   /// This stat may be used by Things that are not fully completed
-  bool readyToDo({UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies}) {
-    return !blocked(user: user, date: date, allDependencies: allDependencies, allThings: allThings);
+  bool readyToDo({UserFS? user, DateTime? endAvailableTime, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies}) {
+    return !blocked(date: date, endAvailableTime: endAvailableTime, allDependencies: allDependencies, allThings: allThings);
   }
 
   // --- Completion --- // How much of the Thing has been done?

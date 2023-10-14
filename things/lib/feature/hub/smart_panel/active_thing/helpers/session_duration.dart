@@ -1,3 +1,5 @@
+// ignore_for_file: unused_import
+
 import "dart:async";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
@@ -49,7 +51,7 @@ class _SessionDurationState extends State<SessionDuration> {
             OutlinedButton(
               onPressed: () => showSessionDurationPicker(context),
               child: Builder(builder: (context) {
-                Duration remainingTime = UserFS.getRemainingSessionTime(user: getProvider<LoggedUserProvider>(context, listen: true).user);
+                Duration remainingTime = getProvider<LoggedUserProvider>(context, listen: true).user.remainingAvailableTime();
                 if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
                 return Text(remainingTime.asStringFormatted);
               }),

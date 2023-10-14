@@ -151,7 +151,7 @@ class DebugTools extends StatelessWidget {
                 showDialog(
                     context: context,
                     builder: (context) {
-                      ThingFS? best = PrioritizationAlgorithm.getBest();
+                      ThingFS? best = PrioritizationAlgorithm.getBest(availableTime: const Duration(days: 300));
                       Set<ThingFS> things = best != null ? {best} : {};
                       return AlertDialog(
                         title: Row(
