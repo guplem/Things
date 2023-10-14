@@ -20,8 +20,8 @@ class ScheduleData {
 
   factory ScheduleData.fromUser(UserFS user){
     return ScheduleData(
-      start: user.calendar?.start,
-      weeklySchedule: user.calendar?.weeklySchedule.copy() ?? WeeklySchedule(),
+      start: user.calendarStartDate,
+      weeklySchedule: user.calendarWeeklySchedule?.copy() ?? WeeklySchedule(),
     );
   }
 

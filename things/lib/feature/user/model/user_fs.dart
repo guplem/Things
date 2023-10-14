@@ -35,7 +35,8 @@ class UserFS with _$UserFS {
     DateTime? activeThingSetDate,
     Duration? sessionDuration,
     @Default({}) Set<String> avoidedGroups,
-    ScheduleData? calendar,
+    WeeklySchedule? calendarWeeklySchedule,
+    DateTime? calendarStartDate,
   }) = _UserFS;
 
   //#region Definition
@@ -136,6 +137,18 @@ class UserFS with _$UserFS {
         .then((_) => Debug.logSuccessUpload("Session duration of logged user updated to '$newSessionDuration'"))
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
   }
+
+  static void updateCalendar({required ScheduleData? newCalendar}) {
+    Map<String, dynamic> thingJson = UserFS(calendarStartDate: newCalendar?.start, calendarWeeklySchedule: newCalendar?.weeklySchedule).toJson();
+    _loggedUserDocReference()
+        .update({
+      "calendarStartDate": thingJson["calendarStartDate"],
+      "calendarWeeklySchedule": thingJson["calendarWeeklySchedule"],
+    })
+        .then((_) => Debug.logSuccessUpload("Updated thing to have a calendar of 'Start: ${thingJson["calendarStartDate"]},\n Weekly Schedule: ${thingJson["calendarWeeklySchedule"]}'"))
+        .catchError((error) => Debug.logError("Failed to update thing to have a calendar of '${thingJson["calendarStartDate"]},\n ${thingJson["calendarWeeklySchedule"]}'"));
+  }
+
 
   static void setGroupPreference({required String groupId, required bool isPreferred}) {
     Set<String> avoidedGroupsIds = LoggedUserProvider.instance.avoidedGroupsIds;
