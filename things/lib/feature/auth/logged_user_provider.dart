@@ -33,7 +33,7 @@ class LoggedUserProvider extends ChangeNotifier {
       // The user must be the same (same ID) in order to have the schedule working properly with the streams of dependencies, groups, things, ...
       if (user != null && user.id == _user?.id) {
         if (_schedule == null || _user?.activeThing != user.activeThing || _user?.sessionDuration != user.sessionDuration || _user?.sessionStart != user.sessionStart) {
-          updateSchedule(user: user, notify: false);
+          updateSchedule(remainingAvailableTime: user.remainingAvailableTime(), notify: false);
         }
       } else {
         _schedule = null;
@@ -51,8 +51,12 @@ class LoggedUserProvider extends ChangeNotifier {
     return instance.groups.map((group) => group.id).contains(groupId);
   }
 
-  void updateSchedule({UserFS? user, bool notify = true}) {
-    _schedule = PrioritizationAlgorithm.getSchedule(user: user);
+  void updateSchedule({Duration? remainingAvailableTime, DateTime? start, bool notify = true, UserFS? user}) {
+    start ??= DateTime.now();
+    assert(user == null || remainingAvailableTime == null, "Either user or remainingAvailableTime must not be provided");
+    assert(user != null || remainingAvailableTime != null, "Either user or remainingAvailableTime must be provided");
+    remainingAvailableTime ??= user!.remainingAvailableTime(date: start); // If user is null, remainingAvailableTime must not be null
+    _schedule = PrioritizationAlgorithm.getSchedule(endOfAvailableTime: start.add(remainingAvailableTime), start: start);
     if (notify) notifyListeners();
   }
 

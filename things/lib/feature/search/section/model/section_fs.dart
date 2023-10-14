@@ -383,7 +383,7 @@ class SectionFS with _$SectionFS {
         if (sectionOfId == _statusToDoId) {
           t = thingsToMatch.where((element) => element.readyToDo(date: date, user: user, allDependencies: allDependencies, allThings: allThings)).toSet();
         } else if (sectionOfId == _statusBlockedId) {
-          t = thingsToMatch.where((element) => element.blocked(date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)).toSet();
+          t = thingsToMatch.where((element) => element.blocked(date: date, endAvailableTime: user == null ? null : date?.add(user.remainingAvailableTime(date: date)), allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)).toSet();
         }
         matchingThings = t;
         break;

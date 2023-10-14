@@ -5,7 +5,6 @@ import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/model/thing_reference.dart";
-import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:uuid/uuid.dart";
 
@@ -15,15 +14,15 @@ void main() {
   String id() => uuid.v1();
   LoggedUserProvider(); // Initialize logged user provider to be able to call its instance during tests
 
-  void testStatus({UserFS? user, required bool blocked, required bool temporallyFinished, required bool finished, required ThingFS thing, DateTime? date, Set<DependencyFS> allDependencies = const {}, Set<ThingFS> otherThings = const {}}) {
-    user ??= const UserFS();
+  void testStatus({required bool blocked, required bool temporallyFinished, required bool finished, required ThingFS thing, DateTime? date, DateTime? endDate, Set<DependencyFS> allDependencies = const {}, Set<ThingFS> otherThings = const {}}) {
     date ??= now;
+    endDate ??= date.add(const Duration(days: 5000));
 
     Debug.log(" --- Testing thing: $thing", ignoredFirstStackTraceRows: 3, signature: "🧾");
 
     // Readiness tests
     Debug.log("Blocked test. Expects $blocked", ignoredFirstStackTraceRows: 3);
-    expect(thing.blocked(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), blocked);
+    expect(thing.blocked(date: date, endAvailableTime: endDate, allDependencies: allDependencies, allThings: {thing, ...otherThings}), blocked);
     // Not necessary since it is automatically tested by the blocked test because this is he inverse
     // Debug.log("Ready to do test. Expects ${!blocked}");
     // expect(thing.readyToDo(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), !blocked);
@@ -216,40 +215,34 @@ void main() {
     test("During this session, if it was a long time ago", () {
       Duration session = const Duration(hours: 10);
       ThingFS rejectedDuringSession = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract((session * 0.5)));
-      UserFS user = UserFS(sessionStart: now.subtract((session * 0.8)), sessionDuration: session);
-      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: rejectedDuringSession, user: user);
+      testStatus(blocked: false, temporallyFinished: false, finished: false, thing: rejectedDuringSession, date: now.subtract((session * 0.8)), endDate: now.add(session), );
     });
   });
 
   group("duration", () {
     test("short", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 1), durationMax: const Duration(minutes: 2));
-      UserFS user = UserFS(sessionDuration: const Duration(minutes: 10), sessionStart: now);
-      testStatus(user: user, blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: now, endDate: now.add(const Duration(minutes: 10)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
     test("long", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 10), durationMax: const Duration(minutes: 20));
-      UserFS user = UserFS(sessionDuration: const Duration(minutes: 1), sessionStart: now);
-      testStatus(user: user, blocked: true, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: now, endDate: now.add(const Duration(minutes: 1)), blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
 
     test("in range", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 10), durationMax: const Duration(minutes: 20));
-      UserFS user = UserFS(sessionDuration: const Duration(minutes: 15), sessionStart: now);
-      testStatus(user: user, blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: now, endDate: now.add(const Duration(minutes: 15)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
     test("not enough time", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 10), durationMax: const Duration(minutes: 15));
-      UserFS user = UserFS(sessionDuration: const Duration(minutes: 20), sessionStart: now.subtract(const Duration(minutes: 16)));
-      testStatus(user: user, blocked: true, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: now, endDate: now.add(const Duration(minutes: 4)), blocked: true, temporallyFinished: false, finished: false, thing: thing);
     });
 
     test("session finished", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 40));
-      UserFS user = UserFS(sessionDuration: const Duration(minutes: 45), sessionStart: now.subtract(const Duration(hours: 1)));
-      testStatus(user: user, blocked: false, temporallyFinished: false, finished: false, thing: thing);
+      testStatus(date: now.subtract(const Duration(hours: 1)), endDate: now.add(const Duration(minutes: 45)), blocked: false, temporallyFinished: false, finished: false, thing: thing);
     });
 
     test("No session", () {
