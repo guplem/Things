@@ -40,7 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
-          UserFS.saveLocalUpdatesOfLoggedUser();
+          UserFS.saveLocalFirebaseAuthUserToDatabase();
           context.router.pop();
         }),
       ),
@@ -48,7 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       actions: [
         AuthStateChangeAction((BuildContext context, Object? user) {
           if (user != null) {
-            UserFS.saveLocalUpdatesOfLoggedUser();
+            UserFS.saveLocalFirebaseAuthUserToDatabase();
           }
         }),
         SignedOutAction((BuildContext context) {
