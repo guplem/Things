@@ -79,7 +79,7 @@ class UserFS with _$UserFS {
   }
 
   /// Applies the changes done to the user in the local AuthUI of firebase to the firestore database
-  static void saveLocalUpdatesOfLoggedUser() {
+  static void saveLocalFirebaseAuthUserToDatabase() {
     UserFS loggedUser = LoggedUserProvider.instance.user;
 
     Map<Object, Object?> changes = {};
