@@ -225,5 +225,7 @@
   "doYouWantToGetANewActiveThing": "¿Quieres obtener una nueva Cosa para hacer?",
   "ofCalendar": "{timePeriod} de calendario",
   "mustBeGreaterThan": "Debe ser mayor que {min}",
-  "filtersAndStats": "Filtros y estadísticas"
+  "filtersAndStats": "Filtros y estadísticas",
+  "list": "Llista",
+  "calendar": "Calendario"
 }
