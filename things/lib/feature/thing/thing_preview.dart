@@ -22,13 +22,17 @@ class ThingPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Debug.logWarning(thing.deletionDate != null, "Showing a ThingPreview of a thing that has been deleted: '${thing.id}', ThingTrashPreview should be used instead.");
     bool notFinished = !thing.temporallyOrFullyFinished();
+
+    final status = getStatus(thing);
+    final statusIcon = getStatusIcon(status);
+    final statusText = getStatusText(context, status);
+    final statusTooltip = getStatusTooltip(context, status);
 
     return Hero(
       tag: "thing-${thing.id ?? thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
-        onTap: onTap != null ? () => onTap!() : () => context.router.navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)),
+        onTap: onTap != null ? () => onTap!() : () => context.router.navigate(ThingRoute(thing: thing, thingId: thing.id ?? thing.creationId, groupId: thing.groupId)),
         child: Column(
           children: [
             Column(
@@ -44,7 +48,7 @@ class ThingPreview extends StatelessWidget {
                     runSpacing: ThemeCustom.spaceVertical,
                     children: [
                       if (thing.blocked() && notFinished) thingPropertyChip(context, icon: Icons.hourglass_top_rounded, text: "blocked", tooltip: null),
-                      getStatusChip(context),
+                      thingPropertyChip(context, icon: statusIcon, text: statusText, tooltip: statusTooltip),
                       if (thing.deadline != null && !thing.temporallyOrFullyFinished()) thingPropertyChip(context, icon: Icons.calendar_month_rounded, text: DateFormat.yMMMMd().add_Hm().format(thing.deadline!)),
                       Wrap(
                         spacing: ThemeCustom.spaceHorizontal,
@@ -85,46 +89,57 @@ class ThingPreview extends StatelessWidget {
     );
   }
 
-  Widget getStatusChip(BuildContext context) {
-    int status = thing.notStarted()
-        ? 0
-        : thing.ongoing()
-            ? 1
-            : thing.temporallyFinished()
-                ? 2
-                : thing.fullyFinished()
-                    ? 3
-                    : -1;
-
-    return thingPropertyChip(
-      context,
-      icon: status == 0
-          ? Icons.play_arrow_rounded
-          : status == 1
-              ? Icons.play_circle_fill_rounded
-              : status == 2
-                  ? Icons.hourglass_bottom_rounded
-                  : status == 3
-                      ? Icons.check_circle_rounded
-                      : Icons.error_rounded,
-      text: status == 0
-          ? localizedText(context).notStarted
-          : status == 1
-              ? localizedText(context).ongoing
-              : status == 2
-                  ? localizedText(context).temporallyFinished
-                  : status == 3
-                      ? localizedText(context).fullyFinished
-                      : localizedText(context).error,
-      tooltip: status == 0
-          ? localizedText(context).notStartedExplanation
-          : status == 1
-              ? localizedText(context).ongoingExplanation
-              : status == 2
-                  ? localizedText(context).temporallyFinishedExplanation
-                  : status == 3
-                      ? localizedText(context).fullyFinishedExplanation
-                      : localizedText(context).error,
-    );
+  int getStatus(ThingFS thing) {
+    if (thing.notStarted()) return 0;
+    if (thing.ongoing()) return 1;
+    if (thing.temporallyFinished()) return 2;
+    if (thing.fullyFinished()) return 3;
+    return -1;
   }
+
+  IconData getStatusIcon(int status) {
+    switch (status) {
+      case 0:
+        return Icons.play_arrow_rounded;
+      case 1:
+        return Icons.play_circle_fill_rounded;
+      case 2:
+        return Icons.hourglass_bottom_rounded;
+      case 3:
+        return Icons.check_circle_rounded;
+      default:
+        return Icons.error_rounded;
+    }
+  }
+
+  String getStatusText(BuildContext context, int status) {
+    switch (status) {
+      case 0:
+        return localizedText(context).notStarted;
+      case 1:
+        return localizedText(context).ongoing;
+      case 2:
+        return localizedText(context).temporallyFinished;
+      case 3:
+        return localizedText(context).fullyFinished;
+      default:
+        return localizedText(context).error;
+    }
+  }
+
+  String getStatusTooltip(BuildContext context, int status) {
+    switch (status) {
+      case 0:
+        return localizedText(context).notStartedExplanation;
+      case 1:
+        return localizedText(context).ongoingExplanation;
+      case 2:
+        return localizedText(context).temporallyFinishedExplanation;
+      case 3:
+        return localizedText(context).fullyFinishedExplanation;
+      default:
+        return localizedText(context).error;
+    }
+  }
+
 }

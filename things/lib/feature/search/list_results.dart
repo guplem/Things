@@ -13,8 +13,7 @@ class ListResults extends StatelessWidget {
       child: ListView.builder(
         itemCount: things.length,
         itemBuilder: (BuildContext context, int index) {
-          // return ThingPreview(thing: things[index], key: ValueKey(things[index].id));
-          return CustomCard(child: Text(things[index].nameFormatted));
+          return ThingPreview(thing: things[index], key: ValueKey(things[index].id));
         },
       ),
     );
