@@ -14,20 +14,22 @@ import "package:things/flutter_essentials/library.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class ThingPreview extends StatelessWidget {
-  const ThingPreview({required this.thing, this.bidirectionalDependencies, Key? key, this.onTap}) : super(key: key);
+
+  const ThingPreview({required this.thing, this.bidirectionalDependencies, Key? key, this.onTap, this.lightweight = false}) : super(key: key);
 
   final ThingFS thing;
   final Set<DependencyFS>? bidirectionalDependencies;
   final Function()? onTap;
+  final bool lightweight;
 
   @override
   Widget build(BuildContext context) {
     bool notFinished = !thing.temporallyOrFullyFinished();
 
-    final status = getStatus(thing);
-    final statusIcon = getStatusIcon(status);
-    final statusText = getStatusText(context, status);
-    final statusTooltip = getStatusTooltip(context, status);
+    final statusCompletion = getCompletionStatus(thing);
+    final statusCompletionIcon = getCompletionStatusIcon(statusCompletion);
+    final statusCompletionText = getCompletionStatusText(context, statusCompletion);
+    final statusCompletionTooltip = getCompletionStatusTooltip(context, statusCompletion);
 
     return Hero(
       tag: "thing-${thing.id ?? thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
@@ -39,7 +41,7 @@ class ThingPreview extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
+                if (!lightweight) SizedBox(
                   width: double.infinity,
                   child: Wrap(
                     alignment: WrapAlignment.spaceBetween,
@@ -48,7 +50,7 @@ class ThingPreview extends StatelessWidget {
                     runSpacing: ThemeCustom.spaceVertical,
                     children: [
                       if (thing.blocked() && notFinished) thingPropertyChip(context, icon: Icons.hourglass_top_rounded, text: "blocked", tooltip: null),
-                      thingPropertyChip(context, icon: statusIcon, text: statusText, tooltip: statusTooltip),
+                      thingPropertyChip(context, icon: statusCompletionIcon, text: statusCompletionText, tooltip: statusCompletionTooltip),
                       if (thing.deadline != null && !thing.temporallyOrFullyFinished()) thingPropertyChip(context, icon: Icons.calendar_month_rounded, text: DateFormat.yMMMMd().add_Hm().format(thing.deadline!)),
                       Wrap(
                         spacing: ThemeCustom.spaceHorizontal,
@@ -89,7 +91,7 @@ class ThingPreview extends StatelessWidget {
     );
   }
 
-  int getStatus(ThingFS thing) {
+  int getCompletionStatus(ThingFS thing) {
     if (thing.notStarted()) return 0;
     if (thing.ongoing()) return 1;
     if (thing.temporallyFinished()) return 2;
@@ -97,7 +99,7 @@ class ThingPreview extends StatelessWidget {
     return -1;
   }
 
-  IconData getStatusIcon(int status) {
+  IconData getCompletionStatusIcon(int status) {
     switch (status) {
       case 0:
         return Icons.play_arrow_rounded;
@@ -112,7 +114,7 @@ class ThingPreview extends StatelessWidget {
     }
   }
 
-  String getStatusText(BuildContext context, int status) {
+  String getCompletionStatusText(BuildContext context, int status) {
     switch (status) {
       case 0:
         return localizedText(context).notStarted;
@@ -127,7 +129,7 @@ class ThingPreview extends StatelessWidget {
     }
   }
 
-  String getStatusTooltip(BuildContext context, int status) {
+  String getCompletionStatusTooltip(BuildContext context, int status) {
     switch (status) {
       case 0:
         return localizedText(context).notStartedExplanation;

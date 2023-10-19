@@ -1,3 +1,5 @@
+import "package:flutter/foundation.dart";
+import "package:statsfl/statsfl.dart";
 import "package:things/constants.dart";
 import "package:universal_io/io.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
@@ -41,7 +43,12 @@ Future<void> main() async {
   ]);
 
   //
-  runApp(const MyApp());
+  runApp(
+    StatsFl(
+      isEnabled: kDebugMode,
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatefulWidget {
