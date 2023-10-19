@@ -95,7 +95,6 @@ class _SearchScreenState extends State<SearchScreen> {
                   ],
                 ),
                 const Gap.vertical(),
-                if (filtersOpen) searchWidget(),
                 TabBar(
                   tabs: [
                     Tab(
