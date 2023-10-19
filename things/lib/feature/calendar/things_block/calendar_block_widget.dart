@@ -15,7 +15,7 @@ class CalendarBlockWidget extends StatelessWidget {
       Text(block.start.toString(), style: const TextStyle(fontSize: 20)),
       Text("Things: ${block.things.length}"),
       ...block.things.map((thing) {
-        return ThingPreview(thing: thing);
+        return ThingPreview(thing: thing, lightweight: true);
       }),
     ]);
   }
