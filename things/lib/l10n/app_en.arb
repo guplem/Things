@@ -224,5 +224,7 @@
   "doYouWantToGetANewActiveThing": "Do you want to get a new Thing to do?",
   "ofCalendar": "Calendar {timePeriod}",
   "mustBeGreaterThan": "Must be greater than {min}",
-  "filtersAndStats": "Filters and stats"
+  "filtersAndStats": "Filters and stats",
+  "list": "List",
+  "calendar": "Calendar"
 }
