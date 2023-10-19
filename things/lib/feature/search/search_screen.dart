@@ -107,18 +107,18 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                   ],
                 ),
-                ValueListenableBuilder<List<ThingFS>>(
-                    valueListenable: getProvider<SearchProvider>(context, listen: true).displayedThings,
-                    builder: (BuildContext context, List<ThingFS> things, Widget? child) {
-                      return Flexible(
-                        child: TabBarView(
+                Flexible(
+                  child: ValueListenableBuilder<List<ThingFS>>(
+                      valueListenable: getProvider<SearchProvider>(context, listen: true).displayedThings,
+                      builder: (BuildContext context, List<ThingFS> things, Widget? child) {
+                        return TabBarView(
                           children: [
-                            Flexible(child: ListResults(things: things)),
-                            Flexible(child: Calendar(highlightedThings: things)),
+                            ListResults(things: things),
+                            Calendar(highlightedThings: things),
                           ],
-                        ),
-                      );
-                    }),
+                        );
+                      }),
+                ),
               ],
             ),
           );
