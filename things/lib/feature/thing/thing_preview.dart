@@ -13,8 +13,7 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:url_launcher/url_launcher.dart";
 
-class ThingPreview extends StatelessWidget {
-
+class ThingPreview extends StatefulWidget {
   const ThingPreview({required this.thing, this.bidirectionalDependencies, Key? key, this.onTap, this.lightweight = false}) : super(key: key);
 
   final ThingFS thing;
@@ -23,49 +22,64 @@ class ThingPreview extends StatelessWidget {
   final bool lightweight;
 
   @override
-  Widget build(BuildContext context) {
-    bool notFinished = !thing.temporallyOrFullyFinished();
+  State<ThingPreview> createState() => _ThingPreviewState();
+}
 
-    final statusCompletion = getCompletionStatus(thing);
-    final statusCompletionIcon = getCompletionStatusIcon(statusCompletion);
-    final statusCompletionText = getCompletionStatusText(context, statusCompletion);
-    final statusCompletionTooltip = getCompletionStatusTooltip(context, statusCompletion);
+class _ThingPreviewState extends State<ThingPreview> {
+  late final bool finished = widget.thing.temporallyOrFullyFinished();
+  late final bool blocked = widget.thing.blocked();
+
+  late final int statusCompletion = getCompletionStatus(widget.thing);
+  late final IconData statusCompletionIcon;
+
+  @override
+  void initState() {
+    super.initState();
+    statusCompletionIcon = getCompletionStatusIcon(statusCompletion);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // This two methods should be called on every build method since they use context to get data from an inherited widget (localizations.dart), which acts like Theme.of(... and should be rebuilt every time the theme changes
+    final String statusCompletionText = getCompletionStatusText(context, statusCompletion);
+    final String statusCompletionTooltip = getCompletionStatusTooltip(context, statusCompletion);
 
     return Hero(
-      tag: "thing-${thing.id ?? thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
+      tag: "thing-${widget.thing.id ?? widget.thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
-        onTap: onTap != null ? () => onTap!() : () => context.router.navigate(ThingRoute(thing: thing, thingId: thing.id ?? thing.creationId, groupId: thing.groupId)),
+        onTap: widget.onTap != null ? () => widget.onTap!() : () => context.router.navigate(ThingRoute(thing: widget.thing, thingId: widget.thing.id ?? widget.thing.creationId, groupId: widget.thing.groupId)),
         child: Column(
           children: [
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (!lightweight) SizedBox(
-                  width: double.infinity,
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    runAlignment: WrapAlignment.spaceBetween,
-                    spacing: ThemeCustom.spaceHorizontal,
-                    runSpacing: ThemeCustom.spaceVertical,
-                    children: [
-                      if (thing.blocked() && notFinished) thingPropertyChip(context, icon: Icons.hourglass_top_rounded, text: "blocked", tooltip: null),
-                      thingPropertyChip(context, icon: statusCompletionIcon, text: statusCompletionText, tooltip: statusCompletionTooltip),
-                      if (thing.deadline != null && !thing.temporallyOrFullyFinished()) thingPropertyChip(context, icon: Icons.calendar_month_rounded, text: DateFormat.yMMMMd().add_Hm().format(thing.deadline!)),
-                      Wrap(
-                        spacing: ThemeCustom.spaceHorizontal,
-                        runSpacing: ThemeCustom.spaceVertical,
-                        children: [
-                          if (notFinished) thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, thing.durationMin, thing.durationMax)),
-                          if (notFinished) thingPropertyChip(context, icon: thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, thing.importance)),
-                        ],
-                      )
-                    ],
+                if (!widget.lightweight)
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      runAlignment: WrapAlignment.spaceBetween,
+                      spacing: ThemeCustom.spaceHorizontal,
+                      runSpacing: ThemeCustom.spaceVertical,
+                      children: [
+                        if (blocked && !finished) thingPropertyChip(context, icon: Icons.hourglass_top_rounded, text: "blocked", tooltip: null),
+                        thingPropertyChip(context, icon: statusCompletionIcon, text: statusCompletionText, tooltip: statusCompletionTooltip),
+                        if (widget.thing.deadline != null && !finished) thingPropertyChip(context, icon: Icons.calendar_month_rounded, text: DateFormat.yMMMMd().add_Hm().format(widget.thing.deadline!)),
+                        Wrap(
+                          spacing: ThemeCustom.spaceHorizontal,
+                          runSpacing: ThemeCustom.spaceVertical,
+                          children: [
+                            if (!finished) thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, widget.thing.durationMin, widget.thing.durationMax)),
+                            if (!finished) thingPropertyChip(context, icon: widget.thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, widget.thing.importance)),
+                          ],
+                        )
+                      ],
+                    ),
                   ),
-                ),
                 const Gap.verticalNewSection(),
                 Linkify(
-                  text: thing.name?.capitalizeFirstLetter() ?? "",
+                  text: widget.thing.name?.capitalizeFirstLetter() ?? "",
                   style: ThemeCustom.textTheme(context).headlineSmall,
                   linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
                   onOpen: (link) async => launchUrl(Uri.parse(link.url)),
@@ -73,9 +87,9 @@ class ThingPreview extends StatelessWidget {
                   useMouseRegion: true,
                 ),
                 const Gap.vertical(),
-                if (thing.description != null)
+                if (widget.thing.description != null)
                   Linkify(
-                    text: thing.description!.capitalizeFirstLetter()!,
+                    text: widget.thing.description!.capitalizeFirstLetter()!,
                     linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
                     onOpen: (link) async => launchUrl(Uri.parse(link.url)),
                     maxLines: 2,
@@ -143,5 +157,4 @@ class ThingPreview extends StatelessWidget {
         return localizedText(context).error;
     }
   }
-
 }
