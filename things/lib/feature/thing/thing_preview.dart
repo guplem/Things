@@ -6,7 +6,7 @@ import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/importance/importance_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/thing/thing_helper.dart";
+import "package:things/feature/thing/thing_property_chip.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
@@ -26,23 +26,47 @@ class ThingPreview extends StatefulWidget {
 }
 
 class _ThingPreviewState extends State<ThingPreview> {
-  late final bool finished = widget.thing.temporallyOrFullyFinished();
-  late final bool blocked = widget.thing.blocked();
-
-  late final int statusCompletion = getCompletionStatus(widget.thing);
+  // This is done so this calculations do not have to be done on every frame, improving the performance
+  late final bool finished;
+  late final bool blocked;
+  late final int statusCompletion;
   late final IconData statusCompletionIcon;
+  late final List<Widget>? thingPropertiesWrapElements;
+  bool wrapElementsInitialized = false;
 
   @override
   void initState() {
     super.initState();
+    finished = widget.thing.temporallyOrFullyFinished();
+    blocked = widget.thing.blocked();
+    statusCompletion = getCompletionStatus(widget.thing);
     statusCompletionIcon = getCompletionStatusIcon(statusCompletion);
   }
 
   @override
   Widget build(BuildContext context) {
-    // This two methods should be called on every build method since they use context to get data from an inherited widget (localizations.dart), which acts like Theme.of(... and should be rebuilt every time the theme changes
     final String statusCompletionText = getCompletionStatusText(context, statusCompletion);
     final String statusCompletionTooltip = getCompletionStatusTooltip(context, statusCompletion);
+
+    if (!wrapElementsInitialized) {
+      thingPropertiesWrapElements = [
+        if (blocked && !finished) const ThingPropertyChip(icon: Icons.hourglass_top_rounded, text: "blocked", tooltip: null),
+        ThingPropertyChip(icon: statusCompletionIcon, text: statusCompletionText, tooltip: statusCompletionTooltip),
+        if (widget.thing.deadline != null && !finished) ThingPropertyChip(icon: Icons.calendar_month_rounded, text: DateFormat.yMMMMd().add_Hm().format(widget.thing.deadline!)),
+        Wrap(
+          spacing: ThemeCustom.spaceHorizontal,
+          runSpacing: ThemeCustom.spaceVertical,
+          children: [
+            if (!finished) ThingPropertyChip(icon: Icons.timer_rounded, text: getDurationText(context, widget.thing.durationMin, widget.thing.durationMax)),
+            if (!finished) ThingPropertyChip(icon: widget.thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, widget.thing.importance)),
+          ],
+        ),
+      ];
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() => wrapElementsInitialized = true);
+      });
+    }
 
     return Hero(
       tag: "thing-${widget.thing.id ?? widget.thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
@@ -62,19 +86,7 @@ class _ThingPreviewState extends State<ThingPreview> {
                       runAlignment: WrapAlignment.spaceBetween,
                       spacing: ThemeCustom.spaceHorizontal,
                       runSpacing: ThemeCustom.spaceVertical,
-                      children: [
-                        if (blocked && !finished) thingPropertyChip(context, icon: Icons.hourglass_top_rounded, text: "blocked", tooltip: null),
-                        thingPropertyChip(context, icon: statusCompletionIcon, text: statusCompletionText, tooltip: statusCompletionTooltip),
-                        if (widget.thing.deadline != null && !finished) thingPropertyChip(context, icon: Icons.calendar_month_rounded, text: DateFormat.yMMMMd().add_Hm().format(widget.thing.deadline!)),
-                        Wrap(
-                          spacing: ThemeCustom.spaceHorizontal,
-                          runSpacing: ThemeCustom.spaceVertical,
-                          children: [
-                            if (!finished) thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, widget.thing.durationMin, widget.thing.durationMax)),
-                            if (!finished) thingPropertyChip(context, icon: widget.thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, widget.thing.importance)),
-                          ],
-                        )
-                      ],
+                      children: thingPropertiesWrapElements!,
                     ),
                   ),
                 const Gap.verticalNewSection(),
