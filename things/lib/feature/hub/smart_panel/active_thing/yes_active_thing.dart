@@ -7,7 +7,7 @@ import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/importance/importance_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/thing/thing_helper.dart";
+import "package:things/feature/thing/thing_property_chip.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
@@ -57,8 +57,8 @@ class _YesActiveThingState extends State<YesActiveThing> {
                     spacing: ThemeCustom.spaceHorizontal,
                     runSpacing: ThemeCustom.spaceVertical,
                     children: [
-                      thingPropertyChip(context, icon: Icons.timer_rounded, text: getDurationText(context, widget.thing.durationMin, widget.thing.durationMax)),
-                      thingPropertyChip(context, icon: widget.thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, widget.thing.importance)),
+                      ThingPropertyChip(icon: Icons.timer_rounded, text: getDurationText(context, widget.thing.durationMin, widget.thing.durationMax)),
+                      ThingPropertyChip(icon: widget.thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, widget.thing.importance)),
                     ],
                   )
                 ],
