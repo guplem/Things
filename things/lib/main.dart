@@ -46,6 +46,7 @@ Future<void> main() async {
   runApp(
     StatsFl(
       isEnabled: kDebugMode,
+      align: Alignment.bottomLeft,
       child: const MyApp(),
     ),
   );

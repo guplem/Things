@@ -226,5 +226,7 @@
   "mustBeGreaterThan": "Must be greater than {min}",
   "filtersAndStats": "Filters and stats",
   "list": "List",
-  "calendar": "Calendar"
+  "calendar": "Calendar",
+  "calendarConfiguration": "Calendar configuration",
+  "calendarConfigurationDescription": "Select the time frames where you will be available to do Things"
 }

@@ -33,7 +33,7 @@ class LoggedUserProvider extends ChangeNotifier {
       // The user must be the same (same ID) in order to have the schedule working properly with the streams of dependencies, groups, things, ...
       if (user != null && user.id == _user?.id) {
         if (_schedule == null || _user?.activeThing != user.activeThing || _user?.sessionDuration != user.sessionDuration || _user?.sessionStart != user.sessionStart) {
-          updateSchedule(remainingAvailableTime: user.remainingAvailableTime(), notify: false);
+          updateSchedule(user: _user, notify: true); // "Notify" was "false" before but idk why...
         }
       } else {
         _schedule = null;
