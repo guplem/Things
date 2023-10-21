@@ -45,19 +45,19 @@ class _CalendarState extends State<Calendar> {
                   context.router.navigate(const CalendarConfigurationRoute());
                 },
                 child: const Text("Set schedule"),
-
               ),
             ],
           ),
         ),
         Flexible(
-          child: ListView.builder(
-            shrinkWrap: true,
+          child: PageView.builder(
             itemCount: entries.length,
             itemBuilder: (BuildContext context, int index) {
-              return CalendarBlockWidget(
-                block: entries[index],
-                highlightedThings: widget.highlightedThings?.where((element) => entries[index].things.contains(element)).toList(),
+              return SingleChildScrollView(
+                child: CalendarBlockWidget(
+                  block: entries[index],
+                  highlightedThings: widget.highlightedThings?.where((element) => entries[index].things.contains(element)).toList(),
+                ),
               );
             },
           ),
