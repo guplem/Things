@@ -227,5 +227,7 @@
   "mustBeGreaterThan": "Debe ser mayor que {min}",
   "filtersAndStats": "Filtros y estadísticas",
   "list": "Llista",
-  "calendar": "Calendario"
+  "calendar": "Calendario",
+  "calendarConfiguration": "Configuración del calendario",
+  "calendarConfigurationDescription": "Selecciona el horario en el que estarás disponible para hacer Cosas"
 }
