@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:intl/intl.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
@@ -12,7 +13,7 @@ class CalendarBlockWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(block.start.toString(), style: const TextStyle(fontSize: 20)),
+      Text(DateFormat.yMMMMd().add_Hm().format(block.start), style: const TextStyle(fontSize: 20)),
       Text("Things: ${block.things.length}"),
       ...block.things.map((thing) {
         return ThingPreview(thing: thing, lightweight: true);

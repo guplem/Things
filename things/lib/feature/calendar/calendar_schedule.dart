@@ -1,5 +1,6 @@
 // ignore_for_file: always_use_package_imports
 
+import "package:flutter/foundation.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -9,11 +10,27 @@ import "package:things/feature/user/model/user_fs.dart";
 import "package:things/flutter_essentials/utils/debug.dart";
 
 class CalendarSchedule {
+
   static Future<List<CalendarBlock>?> getEntries({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) async {
     allThings ??= LoggedUserProvider.instance.things;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
     user ??= LoggedUserProvider.instance.user;
     date ??= DateTime.now();
+
+    // Use the compute function to run _getEntries in a separate isolate (AKA thread). Running it in a Future really only waits for the main thread to "have a moment" to compute it, potentially blocking it.
+    return await compute(_getEntries, {
+      "allThings": allThings.map((e) => e.copyWith()).toSet(),
+      "allDependencies": allDependencies.map((e) => e.copyWith()).toSet(),
+      "user": user.copyWith(),
+      "date": date.copyWith(),
+    });
+  }
+
+  static Future<List<CalendarBlock>?> _getEntries(Map<String, dynamic> params) async {
+    Set<ThingFS> allThings = params["allThings"];
+    Set<DependencyFS> allDependencies = params["allDependencies"];
+    UserFS user = params["user"];
+    DateTime date = params["date"];
 
     List<CalendarBlock> blocks = [];
 
@@ -32,6 +49,10 @@ class CalendarSchedule {
     Debug.log(signature: "📅 ", messageColor: ColorsConsole.green, "Creating calendar schedule for ${allThings.length} things. Maximum number of iterations: $iterationLimit. Start date: $startTimeOfNextBlock");
 
     while (daysWithoutAddingNewThings < 7 && iterationLimit > 0 && allThings.length > blocks.fold<int>(0, (previousValue, element) => previousValue + element.things.length)) {
+
+      // Wait for the UI to update, so it is not fully frozen while in the tool
+      await Future.delayed(Duration.zero);
+
       // Save the end of the calendar block
       DateTime calendarBlockEnd = user.calendarWeeklySchedule!.getNextEndOfScheduleAfterDate(date: startTimeOfNextBlock);
 
