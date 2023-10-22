@@ -19,6 +19,7 @@ class Calendar extends StatefulWidget {
 
 class _CalendarState extends State<Calendar> {
   List<CalendarBlock> entries = [];
+  bool loading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -32,12 +33,25 @@ class _CalendarState extends State<Calendar> {
             mainAxisSize: MainAxisSize.min,
             children: [
               OutlinedButton(
-                onPressed: () {
+                onPressed: loading? null : () async {
+                  setState(() => loading = true);
                   CalendarSchedule.getEntries().then((value) {
-                    setState(() => entries = value ?? []);
+                    setState(() {
+                      entries = value ?? [];
+                      loading = false;
+                    });
                   });
                 },
-                child: const Text("Refresh"),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text("Refresh"),
+                    if (loading) const Gap.horizontal(),
+                    if (loading) const LoadingSpinnerIndicator(small: true),
+                  ],
+                ),
               ),
               const Gap.horizontal(),
               ElevatedButton(
