@@ -73,44 +73,41 @@ class _ThingPreviewState extends State<ThingPreview> {
       child: FilledCard(
         onTap: widget.onTap != null ? () => widget.onTap!() : () => context.router.navigate(ThingRoute(thing: widget.thing, thingId: widget.thing.id ?? widget.thing.creationId, groupId: widget.thing.groupId)),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (!widget.lightweight)
-                  SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      runAlignment: WrapAlignment.spaceBetween,
-                      spacing: ThemeCustom.spaceHorizontal,
-                      runSpacing: ThemeCustom.spaceVertical,
-                      children: thingPropertiesWrapElements!,
-                    ),
-                  ),
-                const Gap.verticalNewSection(),
-                Linkify(
-                  text: widget.thing.name?.capitalizeFirstLetter() ?? "",
-                  style: ThemeCustom.textTheme(context).headlineSmall,
-                  linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
-                  onOpen: (link) async => launchUrl(Uri.parse(link.url)),
-                  options: const LinkifyOptions(removeWww: true),
-                  useMouseRegion: true,
+            if (!widget.lightweight)
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  runAlignment: WrapAlignment.spaceBetween,
+                  spacing: ThemeCustom.spaceHorizontal,
+                  runSpacing: ThemeCustom.spaceVertical,
+                  children: thingPropertiesWrapElements!,
                 ),
-                const Gap.vertical(),
-                if (widget.thing.description != null)
-                  Linkify(
-                    text: widget.thing.description!.capitalizeFirstLetter()!,
-                    linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
-                    onOpen: (link) async => launchUrl(Uri.parse(link.url)),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    options: const LinkifyOptions(removeWww: true),
-                  ),
-                const Gap.vertical(),
-              ],
+              ),
+            const Gap.verticalNewSection(),
+            Linkify(
+              text: widget.thing.name?.capitalizeFirstLetter() ?? "",
+              style: ThemeCustom.textTheme(context).headlineSmall,
+              linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+              onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+              options: const LinkifyOptions(removeWww: true),
+              useMouseRegion: true,
             ),
+            const Gap.vertical(),
+            if (widget.thing.description != null)
+              Linkify(
+                text: widget.thing.description!.capitalizeFirstLetter()!,
+                linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+                onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                options: const LinkifyOptions(removeWww: true),
+              ),
+            const Gap.vertical(),
           ],
         ),
       ),
