@@ -14,12 +14,13 @@ import "package:things/flutter_essentials/library.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class ThingPreview extends StatefulWidget {
-  const ThingPreview({required this.thing, this.bidirectionalDependencies, Key? key, this.onTap, this.lightweight = false}) : super(key: key);
+  const ThingPreview({required this.thing, this.bidirectionalDependencies, Key? key, this.onTap, this.lightweight = false, this.highlighted = true}) : super(key: key);
 
   final ThingFS thing;
   final Set<DependencyFS>? bidirectionalDependencies;
   final Function()? onTap;
   final bool lightweight;
+  final bool highlighted;
 
   @override
   State<ThingPreview> createState() => _ThingPreviewState();
@@ -72,6 +73,9 @@ class _ThingPreviewState extends State<ThingPreview> {
       tag: "thing-${widget.thing.id ?? widget.thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
         onTap: widget.onTap != null ? () => widget.onTap!() : () => context.router.navigate(ThingRoute(thing: widget.thing, thingId: widget.thing.id ?? widget.thing.creationId, groupId: widget.thing.groupId)),
+        color: widget.highlighted ? null : ThemeCustom.colorScheme(context).background,
+        textColor: widget.highlighted ? null : ThemeCustom.colorScheme(context).onBackground,
+        outlined: !widget.highlighted,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.start,

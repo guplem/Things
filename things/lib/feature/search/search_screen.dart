@@ -114,7 +114,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         return TabBarView(
                           children: [
                             ListResults(things: things),
-                            Calendar(highlightedThings: things),
+                            Calendar(highlightedThings: things.map((e) => e.id ?? "").toSet()),
                           ],
                         );
                       }),
