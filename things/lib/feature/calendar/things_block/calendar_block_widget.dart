@@ -12,7 +12,7 @@ class CalendarBlockWidget extends StatelessWidget {
   const CalendarBlockWidget({super.key, required this.block, this.highlightedThings});
 
   final CalendarBlock block;
-  final List<ThingFS>? highlightedThings;
+  final Set<String>? highlightedThings;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +55,7 @@ class CalendarBlockWidget extends StatelessWidget {
                     Text("(${getDurationText(context, entry.value.durationMin, entry.value.durationMax)})"),
                   ],
                 ),
-                ThingPreview(thing: entry.value, lightweight: true),
+                ThingPreview(thing: entry.value, lightweight: true, highlighted: highlightedThings?.contains(entry.value.id) ?? false),
               ],
             ),
           );
