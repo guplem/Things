@@ -39,7 +39,7 @@ class CalendarSchedule {
     }
 
     // Set the initial date of the calendar schedule
-    DateTime startTimeOfNextBlock = user.calendarWeeklySchedule?.getNextDateIncluded(date: date) ?? date;
+    DateTime startTimeOfNextBlock = user.calendarWeeklySchedule!.getNextDateIncluded(date: date);
     if (user.calendarStartDate != null && user.calendarStartDate!.isAfter(date)) {
       startTimeOfNextBlock = user.calendarStartDate!;
     }
@@ -64,7 +64,7 @@ class CalendarSchedule {
         start: startTimeOfNextBlock,
         things: thingsScheduledForBlock,
       );
-      Debug.logDev("Things scheduled for block (${thingsScheduledForBlock.length}), from $startTimeOfNextBlock to $calendarBlockEndMax which resulted to actually be ${newCalendarBlock.end}:\n "
+      Debug.logDev("Things scheduled for block (${thingsScheduledForBlock.length}), from $startTimeOfNextBlock to $calendarBlockEndMax which resulted to actually be from ${newCalendarBlock.start} to ${newCalendarBlock.end} (duration = ${newCalendarBlock.end.difference(newCalendarBlock.start)}):\n "
           "${thingsScheduledForBlock.fold<String>("", (previousValue, element) => "$previousValue${element.id??"null"} (${element.expectedDuration.inMinutes}min), ")}");
 
       blocks.add(newCalendarBlock);

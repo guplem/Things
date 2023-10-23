@@ -3,7 +3,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:things/flutter_essentials/library.dart";
 
 void main() {
-  group("Week Schedule", () {
+  group("Single (Week) Schedule", () {
 
     group("Next Start", () {
       // Before - If the schedule with time 10-12 has Monday and Tuesday, and the date is Monday 09:30, it will return Monday 10:00
@@ -33,6 +33,36 @@ void main() {
         DateTime date = DateTime(2023, 10, 17, 12, 30); // Tuesday 12:30
         DateTime nextStart = weekSchedule.getNextStartDate(date: date);
         expect(nextStart, DateTime(2023, 10, 23, 10, 00)); // Monday 10:00
+      });
+    });
+
+    group("Next included",() {
+      test("Getting next included date from before day schedule", () {
+        WeekSchedule weekSchedule = WeekSchedule(const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)), monday: true, wednesday: true);
+        DateTime date = DateTime(2023, 10, 17, 09, 00); // Tuesday 09:00
+        DateTime nextIncluded = weekSchedule.getNextDateIncluded(date: date);
+        expect(nextIncluded, DateTime(2023, 10, 18, 10, 00)); // Wednesday 10:00
+      });
+
+      test("Getting next included date from before but same day schedule", () {
+        WeekSchedule weekSchedule = WeekSchedule(const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)), monday: true, wednesday: true);
+        DateTime date = DateTime(2023, 10, 18, 09, 00); // Wednesday 09:00
+        DateTime nextIncluded = weekSchedule.getNextDateIncluded(date: date);
+        expect(nextIncluded, DateTime(2023, 10, 18, 10, 00)); // Wednesday 10:00
+      });
+
+      test("Getting next included date from after but same day schedule", () {
+        WeekSchedule weekSchedule = WeekSchedule(const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)), monday: true, wednesday: true);
+        DateTime date = DateTime(2023, 10, 18, 18, 00); // Wednesday 18:00
+        DateTime nextIncluded = weekSchedule.getNextDateIncluded(date: date);
+        expect(nextIncluded, DateTime(2023, 10, 23, 10, 00)); // Monday 10:00
+      });
+
+      test("Getting next included date from during day schedule", () {
+        WeekSchedule weekSchedule = WeekSchedule(const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)), monday: true, wednesday: true);
+        DateTime date = DateTime(2023, 10, 18, 11, 00); // Wednesday 11:00
+        DateTime nextIncluded = weekSchedule.getNextDateIncluded(date: date);
+        expect(nextIncluded, DateTime(2023, 10, 18, 11, 00)); // Wednesday 11:00
       });
     });
 
@@ -69,7 +99,7 @@ void main() {
 
   });
 
-  group("Weekly Schedule - Next start and end dates", () {
+  group("Weekly Schedule (multiple week schedules)", () {
 
     group("Next Start", () {
       // Before - If the schedule has Monday and Wednesday 10-15 and the date is Monday 09:00, it will return Monday 10:00
@@ -125,6 +155,42 @@ void main() {
         DateTime nextStart = weeklySchedule.getNextStartDate(date: date);
         expect(nextStart, DateTime(2023, 10, 23, 11, 00)); // Monday 11:00
       });
+    });
+
+    group("Next included", ()  {
+
+      test("Getting next included date from before day schedule", () {
+        WeekSchedule weekSchedule = WeekSchedule(const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)), monday: true, wednesday: true);
+        WeeklySchedule weeklySchedule = WeeklySchedule([weekSchedule]);
+        DateTime date = DateTime(2023, 10, 17, 09, 00); // Tuesday 09:00
+        DateTime nextIncluded = weeklySchedule.getNextDateIncluded(date: date);
+        expect(nextIncluded, DateTime(2023, 10, 18, 10, 00)); // Wednesday 10:00
+      });
+
+      test("Getting next included date from before but same day schedule", () {
+        WeekSchedule weekSchedule = WeekSchedule(const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)), monday: true, wednesday: true);
+        WeeklySchedule weeklySchedule = WeeklySchedule([weekSchedule]);
+        DateTime date = DateTime(2023, 10, 18, 09, 00); // Wednesday 09:00
+        DateTime nextIncluded = weeklySchedule.getNextDateIncluded(date: date);
+        expect(nextIncluded, DateTime(2023, 10, 18, 10, 00)); // Wednesday 10:00
+      });
+
+      test("Getting next included date from after but same day schedule", () {
+        WeekSchedule weekSchedule = WeekSchedule(const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)), monday: true, wednesday: true);
+        WeeklySchedule weeklySchedule = WeeklySchedule([weekSchedule]);
+        DateTime date = DateTime(2023, 10, 18, 18, 00); // Wednesday 18:00
+        DateTime nextIncluded = weeklySchedule.getNextDateIncluded(date: date);
+        expect(nextIncluded, DateTime(2023, 10, 23, 10, 00)); // Monday 10:00
+      });
+
+      test("Getting next included date from during day schedule", () {
+        WeekSchedule weekSchedule = WeekSchedule(const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)), monday: true, wednesday: true);
+        WeeklySchedule weeklySchedule = WeeklySchedule([weekSchedule]);
+        DateTime date = DateTime(2023, 10, 18, 11, 00); // Wednesday 11:00
+        DateTime nextIncluded = weeklySchedule.getNextDateIncluded(date: date);
+        expect(nextIncluded, DateTime(2023, 10, 18, 11, 00)); // Wednesday 11:00
+      });
+
     });
 
     group("Next End", () {
