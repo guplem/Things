@@ -229,5 +229,7 @@
   "list": "Llista",
   "calendar": "Calendario",
   "calendarConfiguration": "Configuración del calendario",
-  "calendarConfigurationDescription": "Selecciona el horario en el que estarás disponible para hacer Cosas"
+  "calendarConfigurationDescription": "Selecciona el horario en el que estarás disponible para hacer Cosas",
+  "today": "Hoy",
+  "tomorrow": "Mañana"
 }

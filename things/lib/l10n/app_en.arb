@@ -228,5 +228,7 @@
   "list": "List",
   "calendar": "Calendar",
   "calendarConfiguration": "Calendar configuration",
-  "calendarConfigurationDescription": "Select the time frames where you will be available to do Things"
+  "calendarConfigurationDescription": "Select the time frames where you will be available to do Things",
+  "today": "Today",
+  "tomorrow": "Tomorrow"
 }
