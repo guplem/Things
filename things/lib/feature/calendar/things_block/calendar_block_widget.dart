@@ -9,10 +9,11 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
 class CalendarBlockWidget extends StatelessWidget {
-  const CalendarBlockWidget({super.key, required this.block, this.highlightedThings});
+  const CalendarBlockWidget({super.key, required this.block, this.highlightedThings, required this.onNext, required this.onPrevious});
 
   final CalendarBlock block;
   final Set<String>? highlightedThings;
+  final Function()? onNext, onPrevious;
 
   @override
   Widget build(BuildContext context) {
@@ -23,18 +24,31 @@ class CalendarBlockWidget extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        OutlinedCard(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Text(getDateText(date: start, context: context), style: const TextStyle(fontSize: 20)),
-              const Gap.vertical(),
-              Text("${DateFormat.Hm().format(start)} - ${DateFormat.Hm().format(end)} (${duration.inHours}h ${duration.inMinutes.remainder(60)}m)"),
-              // Text("Things: ${block.thingsSchedule.length}"),
-            ],
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            IconButton(
+              onPressed: onPrevious,
+              icon: const Icon(Icons.arrow_back_ios_rounded),
+            ),
+            OutlinedCard(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(getDateText(date: start, context: context), style: const TextStyle(fontSize: 20)),
+                  const Gap.vertical(),
+                  Text("${DateFormat.Hm().format(start)} - ${DateFormat.Hm().format(end)} (${duration.inHours}h ${duration.inMinutes.remainder(60)}m)"),
+                  // Text("Things: ${block.thingsSchedule.length}"),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: onNext,
+              icon: const Icon(Icons.arrow_forward_ios_rounded),
+            ),
+          ],
         ),
         ...block.thingsSchedule.entries.map((MapEntry<DateTime, ThingFS> entry) {
           return Padding(
