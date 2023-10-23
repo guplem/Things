@@ -17,12 +17,18 @@ class Calendar extends StatefulWidget {
   State<Calendar> createState() => _CalendarState();
 }
 
-class _CalendarState extends State<Calendar> {
+class _CalendarState extends State<Calendar> with AutomaticKeepAliveClientMixin<Calendar> {
   List<CalendarBlock> entries = [];
   bool loading = false;
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    // It is mandatory to call this method top be able to use AutomaticKeepAliveClientMixin to keep the state of the widget between tabs
+    super.build(context);
+
     return Column(
       children: [
         Padding(
@@ -33,15 +39,17 @@ class _CalendarState extends State<Calendar> {
             mainAxisSize: MainAxisSize.min,
             children: [
               OutlinedButton(
-                onPressed: loading? null : () async {
-                  setState(() => loading = true);
-                  CalendarSchedule.getEntries().then((value) {
-                    setState(() {
-                      entries = value ?? [];
-                      loading = false;
-                    });
-                  });
-                },
+                onPressed: loading
+                    ? null
+                    : () async {
+                        setState(() => loading = true);
+                        CalendarSchedule.getEntries().then((value) {
+                          setState(() {
+                            entries = value ?? [];
+                            loading = false;
+                          });
+                        });
+                      },
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
