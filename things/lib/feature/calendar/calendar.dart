@@ -21,6 +21,11 @@ class _CalendarState extends State<Calendar> with AutomaticKeepAliveClientMixin<
   List<CalendarBlock> entries = [];
   bool loading = false;
 
+  late PageController pageController;
+
+  final Duration pageSwitchDuration = kThemeAnimationDuration * 2;
+  final Curve pageSwitchCurve = Curves.easeInOut;
+
   @override
   bool get wantKeepAlive => true;
 
@@ -37,6 +42,14 @@ class _CalendarState extends State<Calendar> with AutomaticKeepAliveClientMixin<
         });
       });
     }
+
+    pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    pageController.dispose();
+    super.dispose();
   }
 
   @override
@@ -95,11 +108,18 @@ class _CalendarState extends State<Calendar> with AutomaticKeepAliveClientMixin<
         Flexible(
           child: PageView.builder(
             itemCount: entries.length,
+            controller: pageController,
             itemBuilder: (BuildContext context, int index) {
               return SingleChildScrollView(
                 child: CalendarBlockWidget(
                   block: entries[index],
                   highlightedThings: widget.highlightedThings.where((String element) => entries[index].things.map((e) => e.id).contains(element)).toSet(),
+                  onNext: index >= entries.length-1 ? null : () {
+                    pageController.nextPage(duration: pageSwitchDuration, curve: pageSwitchCurve);
+                  },
+                  onPrevious: index <= 0 ? null : () {
+                    pageController.previousPage(duration: pageSwitchDuration, curve: pageSwitchCurve);
+                  },
                 ),
               );
             },
