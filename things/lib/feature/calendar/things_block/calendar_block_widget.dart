@@ -5,6 +5,7 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
 class CalendarBlockWidget extends StatelessWidget {
@@ -20,7 +21,7 @@ class CalendarBlockWidget extends StatelessWidget {
     Duration duration = end.difference(start);
 
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(DateFormat.yMMMMd().format(start), style: const TextStyle(fontSize: 20) ),
+      Text(getDateText(date: start, context: context), style: const TextStyle(fontSize: 20) ),
       Text("${DateFormat.Hm().format(start)} - ${DateFormat.Hm().format(end)} (${duration.inHours}h ${duration.inMinutes.remainder(60)}m)"),
       Text("Things: ${block.thingsSchedule.length}"),
       ...block.thingsSchedule.entries.map((MapEntry<DateTime, ThingFS> entry) {
@@ -36,6 +37,7 @@ class CalendarBlockWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  const Gap.horizontal(),
                   Text(DateFormat.Hm().format(entry.key)),
                   const Gap.horizontal(),
                   Text("(${getDurationText(context, entry.value.durationMin, entry.value.durationMax)})"),
@@ -47,5 +49,14 @@ class CalendarBlockWidget extends StatelessWidget {
         );
       }),
     ]);
+  }
+
+  String getDateText({required DateTime date,required BuildContext context}) {
+    // If it is today, return today, if it is tomorrow, return tomorrow. Otherwise return formatted date
+
+    DateTime now = DateTime.now();
+    if (date.isSameDay(now)) return localizedText(context).today;
+    if (date.isSameDay(now.add(const Duration(days: 1)))) return localizedText(context).tomorrow;
+    return DateFormat.MMMMd().format(date);
   }
 }
