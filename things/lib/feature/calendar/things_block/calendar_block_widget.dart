@@ -20,38 +20,51 @@ class CalendarBlockWidget extends StatelessWidget {
     DateTime end = block.end;
     Duration duration = end.difference(start);
 
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(getDateText(date: start, context: context), style: const TextStyle(fontSize: 20) ),
-      Text("${DateFormat.Hm().format(start)} - ${DateFormat.Hm().format(end)} (${duration.inHours}h ${duration.inMinutes.remainder(60)}m)"),
-      Text("Things: ${block.thingsSchedule.length}"),
-      ...block.thingsSchedule.entries.map((MapEntry<DateTime, ThingFS> entry) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        OutlinedCard(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Gap.horizontal(),
-                  Text(DateFormat.Hm().format(entry.key)),
-                  const Gap.horizontal(),
-                  Text("(${getDurationText(context, entry.value.durationMin, entry.value.durationMax)})"),
-                ],
-              ),
-              ThingPreview(thing: entry.value, lightweight: true),
+              Text(getDateText(date: start, context: context), style: const TextStyle(fontSize: 20)),
+              const Gap.vertical(),
+              Text("${DateFormat.Hm().format(start)} - ${DateFormat.Hm().format(end)} (${duration.inHours}h ${duration.inMinutes.remainder(60)}m)"),
+              // Text("Things: ${block.thingsSchedule.length}"),
             ],
           ),
-        );
-      }),
-    ]);
+        ),
+        ...block.thingsSchedule.entries.map((MapEntry<DateTime, ThingFS> entry) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Gap.horizontal(),
+                    Text(DateFormat.Hm().format(entry.key)),
+                    const Gap.horizontal(),
+                    Text("(${getDurationText(context, entry.value.durationMin, entry.value.durationMax)})"),
+                  ],
+                ),
+                ThingPreview(thing: entry.value, lightweight: true),
+              ],
+            ),
+          );
+        }),
+      ],
+    );
   }
 
-  String getDateText({required DateTime date,required BuildContext context}) {
+  String getDateText({required DateTime date, required BuildContext context}) {
     // If it is today, return today, if it is tomorrow, return tomorrow. Otherwise return formatted date
 
     DateTime now = DateTime.now();
