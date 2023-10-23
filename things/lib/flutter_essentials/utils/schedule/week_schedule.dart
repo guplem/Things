@@ -198,7 +198,12 @@ class WeekSchedule {
       final DateTime nextDate = date.add(Duration(days: i));
       if (isDayOfDateIncluded(nextDate)) {
         if (i == 0 && timeFrame.start.isBefore(TimeOfDay.fromDateTime(date))) {
-          foundDateTime = date;
+          if (timeFrame.end.isAfter(TimeOfDay.fromDateTime(date))) {
+            foundDateTime = date;
+            break;
+          } else {
+            continue; // Avoid reaching "break" statement
+          }
         } else {
           foundDateTime = nextDate.copyWith(hour: timeFrame.start.hour, minute: timeFrame.start.minute, second: 0, millisecond: 0, microsecond: 0);
         }
