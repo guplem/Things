@@ -5,6 +5,7 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/calendar/calendar_schedule.dart";
 import "package:things/feature/calendar/things_block/calendar_block_widget.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 
@@ -25,6 +26,21 @@ class _CalendarState extends State<Calendar> with AutomaticKeepAliveClientMixin<
   bool get wantKeepAlive => true;
 
   @override
+  void initState() {
+    super.initState();
+
+    if (entries.isEmpty) {
+      loading = true;
+      CalendarSchedule.getEntries().then((value) {
+        setState(() {
+          entries = value ?? [];
+          loading = false;
+        });
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     // It is mandatory to call this method top be able to use AutomaticKeepAliveClientMixin to keep the state of the widget between tabs
     super.build(context);
@@ -34,9 +50,8 @@ class _CalendarState extends State<Calendar> with AutomaticKeepAliveClientMixin<
         Padding(
           padding: ThemeCustom.paddingStandard,
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
             children: [
               OutlinedButton(
                 onPressed: loading
@@ -50,16 +65,7 @@ class _CalendarState extends State<Calendar> with AutomaticKeepAliveClientMixin<
                           });
                         });
                       },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text("Refresh"),
-                    if (loading) const Gap.horizontal(),
-                    if (loading) const LoadingSpinnerIndicator(small: true),
-                  ],
-                ),
+                child: Text(localizedText(context).refresh),
               ),
               const Gap.horizontal(),
               ElevatedButton(
@@ -71,6 +77,22 @@ class _CalendarState extends State<Calendar> with AutomaticKeepAliveClientMixin<
             ],
           ),
         ),
+        if (loading)
+          Padding(
+            padding: ThemeCustom.paddingStandard,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(localizedText(context).loading(localizedText(context).calendar)),
+                const Gap.horizontal(),
+                const LoadingSpinnerIndicator(small: true),
+              ],
+            ),
+          ),
+        if (loading) const Divider(),
+        if (loading) const Gap.horizontal(),
         Flexible(
           child: PageView.builder(
             itemCount: entries.length,
