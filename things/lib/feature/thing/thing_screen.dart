@@ -10,6 +10,8 @@ import "package:things/feature/dependency/model/dependency_fs.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/frequency/frequency_editor.dart";
+import "package:things/feature/group/group_selector.dart";
+import "package:things/feature/group/model/group_fs.dart";
 import "package:things/feature/importance/importance_editor.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
@@ -104,6 +106,52 @@ class _ThingScreenState extends State<ThingScreen> {
         appBar: AppBar(
           title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
           actions: [
+            if (savedThing?.id != null)
+              IconButton(
+                tooltip: localizedText(context).switchGroup,
+                icon: const Icon(Icons.change_circle_rounded),
+                onPressed: hasModifications
+                    ? null
+                    : () {
+                        // Open popup to select a new group
+                        DataWidget.inPopup(
+                          context,
+                          title: localizedText(context).selectTheMasc(localizedText(context).group(1)),
+                          editor: GroupSelector(
+                            initialValue: savedThing!.groupId,
+                            excludeFromResults: {savedThing!.groupId},
+                            onUpdate: (GroupFS newGroup) async {
+                              context.router.pop();
+                              if (newGroup.id == null) return;
+
+                              ThingFS thingInNewGroup = await ThingFS.create(thing: savedThing!.copyWith(id: null, groupId: newGroup.id!));
+                              if (thingInNewGroup.id == null) return;
+
+                              ThingFS.deleteHard(thing: savedThing!);
+
+                              // Dependencies
+                              Set<DependencyFS> allDependenciesRelatedToThisThing = {...?savedDependenciesBidirectional};
+                              Set<DependencyFS> updatedDependencies = {};
+                              for (DependencyFS dep in allDependenciesRelatedToThisThing) {
+                                if (dep.required.thingId == savedThing!.id) {
+                                  updatedDependencies.add(dep.copyWith(
+                                    required: dep.required.copyWith(groupId: newGroup.id!, thingId: thingInNewGroup.id!),
+                                  ));
+                                } else if (dep.dependent.thingId == savedThing!.id) {
+                                  updatedDependencies.add(dep.copyWith(
+                                    dependent: dep.dependent.copyWith(groupId: newGroup.id!, thingId: thingInNewGroup.id!),
+                                  ));
+                                }
+                              }
+                              DependencyFS.overrideMany(dependencies: updatedDependencies);
+
+                              // Replace Route
+                              context.router.pop();
+                            },
+                          ),
+                        );
+                      },
+              ),
             if (savedThing != null)
               IconButton(
                 tooltip: localizedText(context).delete,
@@ -186,14 +234,9 @@ class _ThingScreenState extends State<ThingScreen> {
                       children: [
                         if (kDebugMode) Text("CAN BE DONE RIGHT NOW (not blocked): ${savedThing?.readyToDo()}"),
                         const Gap.vertical(),
-                        Hero(
-                            tag: "thing-${widget.thingId}",
-                            child: DataWidget.inCard(
-                                title: null, editor: TextFormFieldCustom(initialValue: savedThing?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
+                        Hero(tag: "thing-${widget.thingId}", child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: savedThing?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
                         const Gap.vertical(),
-                        DataWidget.inCard(
-                            title: null,
-                            editor: TextFormFieldCustom(initialValue: savedThing?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
+                        DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: savedThing?.description, onUpdate: (text) => setState(() => description = text), label: localizedText(context).description)),
                         const Gap.vertical(),
                         DataWidget.inCard(
                           title: localizedText(context).duration,
@@ -438,9 +481,7 @@ class _ThingScreenState extends State<ThingScreen> {
     bool dependenciesHaveBeenModified = savedDependenciesBidirectional == null
         ? false
         : /*(savedDependenciesBidirectional == null) ||*/
-        (finalDependenciesBidirectional.length != savedDependenciesBidirectional?.length) ||
-            (finalDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) ||
-            (savedDependenciesBidirectional!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
+        (finalDependenciesBidirectional.length != savedDependenciesBidirectional?.length) || (finalDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) || (savedDependenciesBidirectional!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
 
     // Debug.logDev("savedThing != newThing: ${(savedThing != newThing)}");
     // if (dependenciesHaveBeenModified) {
