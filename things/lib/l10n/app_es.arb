@@ -36,6 +36,7 @@
   "createNewMasc": "Crear nuevo {name}",
   "details": "Detalles",
   "groupSelection": "Selección de grupo",
+  "switchGroup": "Cambiar de grupo",
   "somethingWentWrongWith": "Algo salió mal con {explanation}",
   "error": "Error",
   "member": "{count, plural, =1{Miembro} other{Miembros}}",
