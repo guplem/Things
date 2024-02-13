@@ -7,6 +7,7 @@ import "package:things/feature/thing/thing_preview.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/prioritization_algorithm.dart";
+import "package:uuid/uuid.dart";
 
 @RoutePage()
 class ThingsScreen extends StatefulWidget {
@@ -43,6 +44,7 @@ class _ThingsScreenState extends State<ThingsScreen> {
             itemBuilder: (BuildContext context, int index) {
               return SmartPaddingCenterColumn(
                 child: ThingPreview(
+                  key: ValueKey(thingsToDisplay[index].id ?? const Uuid().v4()),
                   thing: thingsToDisplay[index],
                   bidirectionalDependencies: LoggedUserProvider.instance.dependencies
                       .where((element) => DependencyFS.isThingRequired(element, thingsToDisplay[index].asRef()) || DependencyFS.isThingDependent(element, thingsToDisplay[index].asRef()))

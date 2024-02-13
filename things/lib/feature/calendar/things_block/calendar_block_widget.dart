@@ -7,6 +7,7 @@ import "package:things/feature/calendar/things_block/calendar_block_model.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
+import "package:uuid/uuid.dart";
 
 class CalendarBlockWidget extends StatelessWidget {
   const CalendarBlockWidget({super.key, required this.block, this.highlightedThings, required this.onNext, required this.onPrevious});
@@ -69,7 +70,7 @@ class CalendarBlockWidget extends StatelessWidget {
                     Text("(${getDurationText(context, entry.value.durationMin, entry.value.durationMax)})"),
                   ],
                 ),
-                ThingPreview(thing: entry.value, lightweight: true, highlighted: highlightedThings?.contains(entry.value.id) ?? false),
+                ThingPreview(key: ValueKey(entry.value.id ?? const Uuid().v4()), thing: entry.value, lightweight: true, highlighted: highlightedThings?.contains(entry.value.id) ?? false),
               ],
             ),
           );
