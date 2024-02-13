@@ -73,7 +73,7 @@ class _ThingPreviewState extends State<ThingPreview> {
       tag: "thing-${widget.thing.id ?? widget.thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
         onTap: widget.onTap != null ? () => widget.onTap!() : () => context.router.navigate(ThingRoute(thing: widget.thing, thingId: widget.thing.id ?? widget.thing.creationId, groupId: widget.thing.groupId)),
-        color: widget.highlighted ? null : ThemeCustom.colorScheme(context).background,
+        color: widget.highlighted ? finished ? ThemeCustom.colorScheme(context).tertiaryContainer.withOpacity(0.5) : null : ThemeCustom.colorScheme(context).background,
         textColor: widget.highlighted ? null : ThemeCustom.colorScheme(context).onBackground,
         outlined: !widget.highlighted,
         child: Column(
