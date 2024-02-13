@@ -232,7 +232,7 @@ class _ThingScreenState extends State<ThingScreen> {
                     )
                   : Column(
                       children: [
-                        if (kDebugMode) Text("CAN BE DONE RIGHT NOW (not blocked): ${savedThing?.readyToDo()}"),
+                        if (kDebugMode && savedThing != null) Text(savedThing!.readyToDo() ? "This is NOT blocked" : "This is blocked"),
                         const Gap.vertical(),
                         Hero(tag: "thing-${widget.thingId}", child: DataWidget.inCard(title: null, editor: TextFormFieldCustom(initialValue: savedThing?.name, onUpdate: (text) => setState(() => name = text), label: localizedText(context).name))),
                         const Gap.vertical(),
