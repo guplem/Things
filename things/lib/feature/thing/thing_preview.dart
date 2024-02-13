@@ -14,7 +14,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class ThingPreview extends StatefulWidget {
-  const ThingPreview({required this.thing, this.bidirectionalDependencies, Key? key, this.onTap, this.lightweight = false, this.highlighted = true}) : super(key: key);
+  const ThingPreview({required this.thing, this.bidirectionalDependencies, required Key? key, this.onTap, this.lightweight = false, this.highlighted = true}) : super(key: key);
 
   final ThingFS thing;
   final Set<DependencyFS>? bidirectionalDependencies;

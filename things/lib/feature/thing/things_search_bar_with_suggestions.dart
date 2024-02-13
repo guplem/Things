@@ -4,6 +4,7 @@ import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
+import "package:uuid/uuid.dart";
 
 class ThingsSearchBarWithSuggestions extends StatefulWidget {
   const ThingsSearchBarWithSuggestions({super.key});
@@ -18,7 +19,7 @@ class _ThingsSearchBarWithSuggestionsState extends State<ThingsSearchBarWithSugg
 
   Iterable<Widget> getHistoryList(SearchController controller) {
     return searchHistory.map(
-      (ThingFS thing) => ThingPreview(thing: thing, onTap: () => handleTap(thing, controller)),
+      (ThingFS thing) => ThingPreview(key: ValueKey(thing.id ?? const Uuid().v4()), thing: thing, onTap: () => handleTap(thing, controller)),
     );
   }
 
@@ -28,7 +29,7 @@ class _ThingsSearchBarWithSuggestionsState extends State<ThingsSearchBarWithSugg
     List<ThingFS> suggestions = ThingFS.thingsSearch(searchText: input, limit: 10);
 
     return suggestions.map(
-      (ThingFS thing) => ThingPreview(thing: thing, onTap: () => handleTap(thing, controller)),
+      (ThingFS thing) => ThingPreview(key: ValueKey(thing.id ?? const Uuid().v4()), thing: thing, onTap: () => handleTap(thing, controller)),
     );
   }
 

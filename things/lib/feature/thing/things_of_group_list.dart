@@ -10,6 +10,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
+import "package:uuid/uuid.dart";
 
 class ThingsOfGroupList extends StatelessWidget {
   final String groupId;
@@ -84,6 +85,7 @@ class ThingsOfGroupList extends StatelessWidget {
                           if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
                           if (thingsFS.isNotEmpty) // To avoid creation of preview if there is no things, but still display the title
                             ThingPreview(
+                              key: ValueKey(thingsFS[index].id ?? const Uuid().v4()),
                               thing: thingsFS[index],
                               bidirectionalDependencies: groupBidirectionalDependencies
                                   .where((element) => DependencyFS.isThingRequired(element, thingsFS[index].asRef()) || DependencyFS.isThingDependent(element, thingsFS[index].asRef()))

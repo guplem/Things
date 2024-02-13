@@ -15,6 +15,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:auto_route/auto_route.dart";
 import "package:things/theme/theme_custom.dart";
+import "package:uuid/uuid.dart";
 
 @RoutePage()
 class HubScreen extends StatefulWidget {
@@ -124,6 +125,7 @@ class _HubScreenState extends State<HubScreen> {
                   Column(
                     children: (getProvider<LoggedUserProvider>(context, listen: true).schedule)
                         .map((e) => ThingPreview(
+                              key: ValueKey(e.id ?? const Uuid().v4()),
                               thing: e,
                               onTap: () => UserFS.updateActiveThing(newThing: e, removeActiveThingIfEqualsGivenThing: false),
                             ))
