@@ -290,6 +290,35 @@ class ThingFS with _$ThingFS {
     return importance * (avoidedGroups.contains(groupId) ? 0.9 : 1);
   }
 
+  int compareForSorting(ThingFS other, {DateTime? date}) {
+    date ??= DateTime.now();
+
+    // Prioritize those not fully finished
+    int sortFinishState = (other.fullyFinished(date: date) ? -1 : 1).compareTo((fullyFinished(date: date) ? -1 : 1));
+    if (sortFinishState != 0) return sortFinishState;
+    // Prioritize those not temporally finished
+    int sortTemporallyFinishState = (other.temporallyFinished(date: date) ? -1 : 1).compareTo((temporallyFinished(date: date) ? -1 : 1));
+    if (sortTemporallyFinishState != 0) return sortTemporallyFinishState;
+    // Sort by last completion date
+    int sortLastCompletionDate = (other.completionDates.lastOrNull ?? date).compareTo(completionDates.lastOrNull ?? date);
+    if (sortLastCompletionDate != 0) return sortLastCompletionDate;
+    // Sort by importance
+    int sortImportance = other.importance.compareTo(importance);
+    if (sortImportance != 0) return sortImportance;
+    // Sort by deadline
+    int sortDeadline = (other.urgency(date) ?? 1).compareTo(urgency(date) ?? 1);
+    if (sortDeadline != 0) return sortDeadline;
+    // Sort by duration
+    int sortDuration = other.expectedDuration.compareTo(expectedDuration);
+    if (sortDuration != 0) return sortDuration;
+    // Sort by name
+    int sortName = nameFormatted.compareTo(other.nameFormatted);
+    if (sortName != 0) return sortName;
+
+    // Fallback, just in case
+    return id!.compareTo(other.id!);
+  }
+
   //#endregion
 
   //#region STATUS Thing states checker
@@ -299,7 +328,7 @@ class ThingFS with _$ThingFS {
   /// Waiting for something (can NOT be done right now)
   /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement to be met before they can begin.
   /// This stat may be used by fully completed Thing
-  bool blocked({DateTime? date,  DateTime? endAvailableTime, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) {
+  bool blocked({DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) {
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserProvider.instance.user.remainingAvailableTime(date: date));
     allDependencies ??= LoggedUserProvider.instance.dependencies;
@@ -310,7 +339,7 @@ class ThingFS with _$ThingFS {
         (startDate != null && startDate!.isAfter(date)) ||
         (deletionDate != null && deletionDate!.isBefore(date)) ||
         (weeklySchedule != null && !weeklySchedule!.isDateIncluded(date)) ||
-        !isThereEnoughTime(remainingAvailableDuration: endAvailableTime.difference(date) ) ||
+        !isThereEnoughTime(remainingAvailableDuration: endAvailableTime.difference(date)) ||
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         fullyFinished(date: date) ||
         hasBeenRejectedRecently(date: date) ||

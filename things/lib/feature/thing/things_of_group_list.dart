@@ -36,7 +36,7 @@ class ThingsOfGroupList extends StatelessWidget {
         if (thingsSnapshot.data?.isNotEmpty ?? false) {
           thingsFS = thingsSnapshot.data?.toList() ?? [];
           thingsFS.removeWhere((ThingFS thing) => thing.deletionDate != null);
-          thingsFS.sort((b, a) => (a.completionDates.lastOrNull ?? DateTime.now()).compareTo(b.completionDates.lastOrNull ?? DateTime.now()));
+          thingsFS.sort((ThingFS a, ThingFS b) => a.compareForSorting(b));
         }
 
         return StreamBuilder(
