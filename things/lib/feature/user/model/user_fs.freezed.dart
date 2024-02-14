@@ -39,6 +39,10 @@ mixin _$UserFS {
   WeeklySchedule? get calendarWeeklySchedule =>
       throw _privateConstructorUsedError;
   DateTime? get calendarStartDate => throw _privateConstructorUsedError;
+  int get daysUntilAutomaticDeletionOfFinalizedThings =>
+      throw _privateConstructorUsedError;
+  int get daysUntilPermanentDeletionOfDeletedThings =>
+      throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -65,7 +69,9 @@ abstract class $UserFSCopyWith<$Res> {
       Duration? sessionDuration,
       Set<String> avoidedGroups,
       WeeklySchedule? calendarWeeklySchedule,
-      DateTime? calendarStartDate});
+      DateTime? calendarStartDate,
+      int daysUntilAutomaticDeletionOfFinalizedThings,
+      int daysUntilPermanentDeletionOfDeletedThings});
 }
 
 /// @nodoc
@@ -96,6 +102,8 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
     Object? avoidedGroups = null,
     Object? calendarWeeklySchedule = freezed,
     Object? calendarStartDate = freezed,
+    Object? daysUntilAutomaticDeletionOfFinalizedThings = null,
+    Object? daysUntilPermanentDeletionOfDeletedThings = null,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -158,6 +166,16 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
           ? _value.calendarStartDate
           : calendarStartDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      daysUntilAutomaticDeletionOfFinalizedThings: null ==
+              daysUntilAutomaticDeletionOfFinalizedThings
+          ? _value.daysUntilAutomaticDeletionOfFinalizedThings
+          : daysUntilAutomaticDeletionOfFinalizedThings // ignore: cast_nullable_to_non_nullable
+              as int,
+      daysUntilPermanentDeletionOfDeletedThings: null ==
+              daysUntilPermanentDeletionOfDeletedThings
+          ? _value.daysUntilPermanentDeletionOfDeletedThings
+          : daysUntilPermanentDeletionOfDeletedThings // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -183,7 +201,9 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
       Duration? sessionDuration,
       Set<String> avoidedGroups,
       WeeklySchedule? calendarWeeklySchedule,
-      DateTime? calendarStartDate});
+      DateTime? calendarStartDate,
+      int daysUntilAutomaticDeletionOfFinalizedThings,
+      int daysUntilPermanentDeletionOfDeletedThings});
 }
 
 /// @nodoc
@@ -211,6 +231,8 @@ class __$$_UserFSCopyWithImpl<$Res>
     Object? avoidedGroups = null,
     Object? calendarWeeklySchedule = freezed,
     Object? calendarStartDate = freezed,
+    Object? daysUntilAutomaticDeletionOfFinalizedThings = null,
+    Object? daysUntilPermanentDeletionOfDeletedThings = null,
   }) {
     return _then(_$_UserFS(
       id: freezed == id
@@ -273,6 +295,16 @@ class __$$_UserFSCopyWithImpl<$Res>
           ? _value.calendarStartDate
           : calendarStartDate // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      daysUntilAutomaticDeletionOfFinalizedThings: null ==
+              daysUntilAutomaticDeletionOfFinalizedThings
+          ? _value.daysUntilAutomaticDeletionOfFinalizedThings
+          : daysUntilAutomaticDeletionOfFinalizedThings // ignore: cast_nullable_to_non_nullable
+              as int,
+      daysUntilPermanentDeletionOfDeletedThings: null ==
+              daysUntilPermanentDeletionOfDeletedThings
+          ? _value.daysUntilPermanentDeletionOfDeletedThings
+          : daysUntilPermanentDeletionOfDeletedThings // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -295,7 +327,9 @@ class _$_UserFS extends _UserFS {
       this.sessionDuration,
       final Set<String> avoidedGroups = const {},
       this.calendarWeeklySchedule,
-      this.calendarStartDate})
+      this.calendarStartDate,
+      this.daysUntilAutomaticDeletionOfFinalizedThings = 7,
+      this.daysUntilPermanentDeletionOfDeletedThings = 30})
       : _avoidedGroups = avoidedGroups,
         super._();
 
@@ -344,10 +378,16 @@ class _$_UserFS extends _UserFS {
   final WeeklySchedule? calendarWeeklySchedule;
   @override
   final DateTime? calendarStartDate;
+  @override
+  @JsonKey()
+  final int daysUntilAutomaticDeletionOfFinalizedThings;
+  @override
+  @JsonKey()
+  final int daysUntilPermanentDeletionOfDeletedThings;
 
   @override
   String toString() {
-    return 'UserFS(id: $id, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, activeThingSetDate: $activeThingSetDate, sessionDuration: $sessionDuration, avoidedGroups: $avoidedGroups, calendarWeeklySchedule: $calendarWeeklySchedule, calendarStartDate: $calendarStartDate)';
+    return 'UserFS(id: $id, activeThing: $activeThing, activeThingGroup: $activeThingGroup, displayName: $displayName, email: $email, photoURL: $photoURL, materialVersion: $materialVersion, useLightMode: $useLightMode, colorSelected: $colorSelected, sessionStart: $sessionStart, activeThingSetDate: $activeThingSetDate, sessionDuration: $sessionDuration, avoidedGroups: $avoidedGroups, calendarWeeklySchedule: $calendarWeeklySchedule, calendarStartDate: $calendarStartDate, daysUntilAutomaticDeletionOfFinalizedThings: $daysUntilAutomaticDeletionOfFinalizedThings, daysUntilPermanentDeletionOfDeletedThings: $daysUntilPermanentDeletionOfDeletedThings)';
   }
 
   @override
@@ -382,7 +422,15 @@ class _$_UserFS extends _UserFS {
             (identical(other.calendarWeeklySchedule, calendarWeeklySchedule) ||
                 other.calendarWeeklySchedule == calendarWeeklySchedule) &&
             (identical(other.calendarStartDate, calendarStartDate) ||
-                other.calendarStartDate == calendarStartDate));
+                other.calendarStartDate == calendarStartDate) &&
+            (identical(other.daysUntilAutomaticDeletionOfFinalizedThings,
+                    daysUntilAutomaticDeletionOfFinalizedThings) ||
+                other.daysUntilAutomaticDeletionOfFinalizedThings ==
+                    daysUntilAutomaticDeletionOfFinalizedThings) &&
+            (identical(other.daysUntilPermanentDeletionOfDeletedThings,
+                    daysUntilPermanentDeletionOfDeletedThings) ||
+                other.daysUntilPermanentDeletionOfDeletedThings ==
+                    daysUntilPermanentDeletionOfDeletedThings));
   }
 
   @JsonKey(ignore: true)
@@ -403,7 +451,9 @@ class _$_UserFS extends _UserFS {
       sessionDuration,
       const DeepCollectionEquality().hash(_avoidedGroups),
       calendarWeeklySchedule,
-      calendarStartDate);
+      calendarStartDate,
+      daysUntilAutomaticDeletionOfFinalizedThings,
+      daysUntilPermanentDeletionOfDeletedThings);
 
   @JsonKey(ignore: true)
   @override
@@ -435,7 +485,9 @@ abstract class _UserFS extends UserFS {
       final Duration? sessionDuration,
       final Set<String> avoidedGroups,
       final WeeklySchedule? calendarWeeklySchedule,
-      final DateTime? calendarStartDate}) = _$_UserFS;
+      final DateTime? calendarStartDate,
+      final int daysUntilAutomaticDeletionOfFinalizedThings,
+      final int daysUntilPermanentDeletionOfDeletedThings}) = _$_UserFS;
   const _UserFS._() : super._();
 
   factory _UserFS.fromJson(Map<String, dynamic> json) = _$_UserFS.fromJson;
@@ -470,6 +522,10 @@ abstract class _UserFS extends UserFS {
   WeeklySchedule? get calendarWeeklySchedule;
   @override
   DateTime? get calendarStartDate;
+  @override
+  int get daysUntilAutomaticDeletionOfFinalizedThings;
+  @override
+  int get daysUntilPermanentDeletionOfDeletedThings;
   @override
   @JsonKey(ignore: true)
   _$$_UserFSCopyWith<_$_UserFS> get copyWith =>

@@ -24,6 +24,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late int materialVersion;
   late ThemeMode themeMode;
   late Color colorSelected;
+  late int daysUntilAutomaticDeletionOfFinalizedThings;
+  late int daysUntilPermanentDeletionOfDeletedThings;
+
+  String? daysUntilAutomaticDeletionOfFinalizedThingsError;
+  String? daysUntilPermanentDeletionOfDeletedThingsError;
 
   @override
   void initState() {
@@ -31,6 +36,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     colorSelected = Color(LoggedUserProvider.instance.user.colorSelected);
     bool? useLightMode = LoggedUserProvider.instance.user.useLightMode;
     themeMode = useLightMode == null ? ThemeMode.system : (useLightMode ? ThemeMode.light : ThemeMode.dark);
+    daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserProvider.instance.user.daysUntilAutomaticDeletionOfFinalizedThings;
+    daysUntilPermanentDeletionOfDeletedThings = LoggedUserProvider.instance.user.daysUntilPermanentDeletionOfDeletedThings;
+
     super.initState();
   }
 
@@ -126,6 +134,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+          child: TextFormField(
+            initialValue: daysUntilAutomaticDeletionOfFinalizedThings.toString(),
+            keyboardType: TextInputType.number,
+            // controller: controllerAutomaticDeletionFinalizedThings,
+            decoration: InputDecoration(
+              labelText: localizedText(context).timeUntilAutomaticDeletionOfFinalizedThings,
+              suffixText: localizedText(context).day(2),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(ThemeCustom.borderRadiusStandardValue)),
+              errorText: daysUntilAutomaticDeletionOfFinalizedThingsError,
+            ),
+            onChanged: (String newValue) {
+              int? newValueInt = int.tryParse(newValue);
+              setState(() {
+                if (newValueInt == null) {
+                  daysUntilAutomaticDeletionOfFinalizedThingsError = localizedText(context).invalid;
+                } else {
+                  daysUntilAutomaticDeletionOfFinalizedThingsError = null;
+                  daysUntilAutomaticDeletionOfFinalizedThings = newValueInt;
+                  saveUserSettingsInFS();
+                }
+              });
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+          child: TextFormField(
+            initialValue: daysUntilPermanentDeletionOfDeletedThings.toString(),
+            keyboardType: TextInputType.number,
+            // controller: controllerAutomaticDeletionFinalizedThings,
+            decoration: InputDecoration(
+              labelText: localizedText(context).timeUntilPermanentDeletionOfDeletedThings,
+              suffixText: localizedText(context).day(2),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(ThemeCustom.borderRadiusStandardValue)),
+              errorText: daysUntilPermanentDeletionOfDeletedThingsError,
+            ),
+            onChanged: (String newValue) {
+              int? newValueInt = int.tryParse(newValue);
+              setState(() {
+                if (newValueInt == null) {
+                  daysUntilPermanentDeletionOfDeletedThingsError = localizedText(context).invalid;
+                } else {
+                  daysUntilPermanentDeletionOfDeletedThingsError = null;
+                  daysUntilPermanentDeletionOfDeletedThings = newValueInt;
+                  saveUserSettingsInFS();
+                }
+              });
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
           child: FilledButton.tonalIcon(
             icon: const Icon(Icons.delete_rounded),
             label: Text(localizedText(context).trash),
@@ -152,10 +212,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return kDebugMode ? Text("DevMode\n$appName ($packageName)\nUpdate built on top of v $version build $buildNumber", textAlign: TextAlign.center) : Text("v$version ($buildNumber)");
               }),
         ), // VERSION
-        if (kDebugMode) Padding(
-          padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical),
-          child: FilledButton.tonalIcon(onPressed: () => context.router.navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
-        ),
+        if (kDebugMode)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical),
+            child: FilledButton.tonalIcon(onPressed: () => context.router.navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
+          ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
@@ -213,6 +274,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       colorSelected: colorSelected.value,
       useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
       materialVersion: materialVersion,
+      daysUntilAutomaticDeletionOfFinalizedThings: daysUntilAutomaticDeletionOfFinalizedThings,
+      daysUntilPermanentDeletionOfDeletedThings: daysUntilPermanentDeletionOfDeletedThings,
     ));
   }
 

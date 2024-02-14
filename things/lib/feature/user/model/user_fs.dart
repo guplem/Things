@@ -38,6 +38,8 @@ class UserFS with _$UserFS {
     @Default({}) Set<String> avoidedGroups,
     WeeklySchedule? calendarWeeklySchedule,
     DateTime? calendarStartDate,
+    @Default(7) int daysUntilAutomaticDeletionOfFinalizedThings,
+    @Default(30) int daysUntilPermanentDeletionOfDeletedThings,
   }) = _UserFS;
 
   //#region Definition

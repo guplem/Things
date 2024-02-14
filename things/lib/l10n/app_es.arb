@@ -232,5 +232,7 @@
   "calendarConfiguration": "Configuración del calendario",
   "calendarConfigurationDescription": "Selecciona el horario en el que estarás disponible para hacer Cosas",
   "today": "Hoy",
-  "tomorrow": "Mañana"
+  "tomorrow": "Mañana",
+  "timeUntilAutomaticDeletionOfFinalizedThings": "Enviar a la papelera las Cosas finalizadas después de",
+  "timeUntilPermanentDeletionOfDeletedThings": "Eliminar permanentemente las Cosas después de"
 }

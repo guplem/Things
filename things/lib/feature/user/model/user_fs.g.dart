@@ -36,6 +36,10 @@ _$_UserFS _$$_UserFSFromJson(Map<String, dynamic> json) => _$_UserFS(
       calendarStartDate: json['calendarStartDate'] == null
           ? null
           : DateTime.parse(json['calendarStartDate'] as String),
+      daysUntilAutomaticDeletionOfFinalizedThings:
+          json['daysUntilAutomaticDeletionOfFinalizedThings'] as int? ?? 7,
+      daysUntilPermanentDeletionOfDeletedThings:
+          json['daysUntilPermanentDeletionOfDeletedThings'] as int? ?? 30,
     );
 
 Map<String, dynamic> _$$_UserFSToJson(_$_UserFS instance) => <String, dynamic>{
@@ -54,4 +58,8 @@ Map<String, dynamic> _$$_UserFSToJson(_$_UserFS instance) => <String, dynamic>{
       'avoidedGroups': instance.avoidedGroups.toList(),
       'calendarWeeklySchedule': instance.calendarWeeklySchedule?.toJson(),
       'calendarStartDate': instance.calendarStartDate?.toIso8601String(),
+      'daysUntilAutomaticDeletionOfFinalizedThings':
+          instance.daysUntilAutomaticDeletionOfFinalizedThings,
+      'daysUntilPermanentDeletionOfDeletedThings':
+          instance.daysUntilPermanentDeletionOfDeletedThings,
     };
