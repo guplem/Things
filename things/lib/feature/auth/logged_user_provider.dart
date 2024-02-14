@@ -21,8 +21,7 @@ class LoggedUserProvider extends ChangeNotifier {
 
   void setAndNotifyIfUpdated(UserFS? user) {
     if (_user != user) {
-      Debug.logWarning(user?.id != FirebaseAuth.instance.currentUser?.uid,
-          "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${_user?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
+      Debug.logWarning(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${_user?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
       if (user?.id != _user?.id) {
         Debug.logUpdate("User streams have been updated");
@@ -58,7 +57,7 @@ class LoggedUserProvider extends ChangeNotifier {
     remainingAvailableTime ??= user!.remainingAvailableTime(date: start); // If user is null, remainingAvailableTime must not be null
     assert(user != null || avoidedGroups != null, "Either user or avoidedGroups must be provided");
     avoidedGroups ??= user!.avoidedGroups;
-    _schedule = PrioritizationAlgorithm.getSchedule(avoidedGroups:avoidedGroups, endOfAvailableTime: start.add(remainingAvailableTime), start: start);
+    _schedule = PrioritizationAlgorithm.getSchedule(avoidedGroups: avoidedGroups, endOfAvailableTime: start.add(remainingAvailableTime), start: start);
     if (notify) notifyListeners();
   }
 
@@ -106,10 +105,7 @@ class LoggedUserProvider extends ChangeNotifier {
       setAndNotifyIfUpdated(newUser);
       if (newUser != null) {
         UserFS.saveLocalFirebaseAuthUserToDatabase();
-        DynamicTheme.instance.updateTheme(
-            color: Color(newUser.colorSelected),
-            themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark),
-            materialVersion: newUser.materialVersion);
+        DynamicTheme.instance.updateTheme(color: Color(newUser.colorSelected), themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark), materialVersion: newUser.materialVersion);
       }
     });
   }
@@ -141,13 +137,14 @@ class LoggedUserProvider extends ChangeNotifier {
 
     // Setup new stream and subscription if user is not null
     _groupsStream = GroupFS.groupsOfUserStream(userId: user.id);
-    _groupsStreamSubscription = _groupsStream.listen((data) {
-      if (data.length != _groups.length || data.any((element) => !_groups.contains(element))) {
-        _setupThingsStream(data);
-        _setupDependenciesStream(data);
+    _groupsStreamSubscription = _groupsStream.listen((groups) {
+      if (groups.length != _groups.length || groups.any((element) => !_groups.contains(element))) {
+        Debug.logDev("Groups have been updated. Notifying listeners.");
+        _setupThingsStream(groups);
+        _setupDependenciesStream(groups);
         notifyListeners();
       }
-      _groups = data;
+      _groups = groups;
     });
   }
 
@@ -169,6 +166,9 @@ class LoggedUserProvider extends ChangeNotifier {
 
   Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings(allThings: things, allDependencies: dependencies);
 
+  // The idea being that it will reset on every session. To avoid loops. Automatic action re-triggers the stream and the stream re-triggers the automatic action and so on.
+  Set<String> _thingsThatHaveBeenAlreadyProcessedForAutomaticActions = {};
+
   void _setupThingsStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription
     _thingsStreamSubscription?.cancel();
@@ -182,7 +182,21 @@ class LoggedUserProvider extends ChangeNotifier {
     // Setup new stream and subscription if groups is not null
     _thingsStream = ThingFS.thingsOfGroupsStream(groups: groups);
     _thingsStreamSubscription = _thingsStream.listen((Set<ThingFS> data) {
+      Debug.logDev("Things have been updated. Notifying listeners.");
+
       _things = data;
+
+      for (ThingFS thing in data) {
+        if (!_thingsThatHaveBeenAlreadyProcessedForAutomaticActions.contains(thing.id) && thing.id != null) {
+          _thingsThatHaveBeenAlreadyProcessedForAutomaticActions.add(thing.id!);
+
+          thing.doAutomaticActions(
+            daysFromFinalizedUntilSoftDeleted: user.daysUntilAutomaticDeletionOfFinalizedThings,
+            daysFromSoftDeletedToPermanentlyDeleted: user.daysUntilPermanentDeletionOfDeletedThings,
+          );
+        }
+      }
+
     });
   }
 
