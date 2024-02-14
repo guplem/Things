@@ -299,6 +299,9 @@ class ThingFS with _$ThingFS {
     // Prioritize those not temporally finished
     int sortTemporallyFinishState = (other.temporallyFinished(date: date) ? -1 : 1).compareTo((temporallyFinished(date: date) ? -1 : 1));
     if (sortTemporallyFinishState != 0) return sortTemporallyFinishState;
+    // Prioritize those not blocked // Disabled because it is too much resource intensive
+    // int sortBlockedState = (other.blocked(date: date) ? -1 : 1).compareTo((blocked(date: date) ? -1 : 1));
+    // if (sortBlockedState != 0) return sortBlockedState;
     // Sort by last completion date
     int sortLastCompletionDate = (other.completionDates.lastOrNull ?? date).compareTo(completionDates.lastOrNull ?? date);
     if (sortLastCompletionDate != 0) return sortLastCompletionDate;
