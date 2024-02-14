@@ -231,5 +231,7 @@
   "calendarConfiguration": "Calendar configuration",
   "calendarConfigurationDescription": "Select the time frames where you will be available to do Things",
   "today": "Today",
-  "tomorrow": "Tomorrow"
+  "tomorrow": "Tomorrow",
+  "timeUntilAutomaticDeletionOfFinalizedThings": "Move finished Things to the trash after",
+  "timeUntilPermanentDeletionOfDeletedThings": "Permanently delete things after"
 }
