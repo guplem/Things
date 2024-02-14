@@ -454,7 +454,7 @@ class ThingFS with _$ThingFS {
         .update({
           "deletionDate": thingJson["deletionDate"],
         })
-        .then((_) => Debug.logSuccessUpload("Updated thing to be soft deleted with date '$resultDeletionDate'"))
+        .then((_) => Debug.logSuccessUpload("Updated thing ${thing.id} to be soft deleted with date '$resultDeletionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
 
     if (isBeingDeleted && thing.id != null) {
@@ -467,6 +467,31 @@ class ThingFS with _$ThingFS {
   static void deleteHard({required ThingFS thing}) {
     _thingDocReference(thingReference: thing.asRef()).delete();
     if (thing.id != null) DependencyFS.deleteAllFromThing(thingRef: thing.asRef());
+  }
+
+  void doAutomaticActions({required int daysFromFinalizedUntilSoftDeleted, required int daysFromSoftDeletedToPermanentlyDeleted, DateTime? date}) {
+    date ??= DateTime.now();
+
+    // Automatic deletion of finalized things
+    if (deletionDate == null && fullyFinished(date: date)) {
+      DateTime? timeToSoftDelete = lastCompletionDate?.add(Duration(days: daysFromFinalizedUntilSoftDeleted));
+      if (timeToSoftDelete != null && timeToSoftDelete.isBefore(date)) {
+        Debug.log("Soft deleting (automatically) finalized thing $this. time since finalized: ${date.difference(lastCompletionDate!).inDays} days.");
+        deleteSoftSwitch(thing: this, forceDeleted: true);
+        return;
+      }
+    }
+
+    // Automatic permanent deleting of soft deleted things
+    if (deletionDate != null) {
+      DateTime? timeToPermanentlyDelete = deletionDate!.add(Duration(days: daysFromSoftDeletedToPermanentlyDeleted));
+      if (timeToPermanentlyDelete.isBefore(date)) {
+        Debug.log("Permanently deleting (automatically) thing $this. time since soft deleted: ${date.difference(deletionDate!).inDays} days.");
+        deleteHard(thing: this);
+        return;
+      }
+    }
+
   }
 
   static void completed({required ThingFS thing, DateTime? date}) {
