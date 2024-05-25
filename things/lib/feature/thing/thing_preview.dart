@@ -51,7 +51,7 @@ class _ThingPreviewState extends State<ThingPreview> {
 
     if (!wrapElementsInitialized) {
       thingPropertiesWrapElements = [
-        if (blocked && !finished) const ThingPropertyChip(icon: Icons.hourglass_top_rounded, text: "blocked", tooltip: null),
+        if (blocked && !finished) ThingPropertyChip(icon: Icons.hourglass_top_rounded, text: localizedText(context).blocked, tooltip: null),
         ThingPropertyChip(icon: statusCompletionIcon, text: statusCompletionText, tooltip: statusCompletionTooltip),
         if (widget.thing.deadline != null && !finished) ThingPropertyChip(icon: Icons.calendar_month_rounded, text: DateFormat.yMMMMd().add_Hm().format(widget.thing.deadline!)),
         Wrap(

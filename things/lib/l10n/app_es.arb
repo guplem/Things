@@ -215,6 +215,7 @@
   "notStartedExplanation": "La Cosa no se ha iniciado todavía",
   "recurrent": "Recurrente",
   "waiting": "Esperando",
+  "blocked": "Bloqueado",
   "quickThing": "Cosa rápida",
   "quickThingExplanation": "Obtén una Cosa rápida para hacer ahora mismo",
   "thingsThatCanBeDoneNow": "Cosas que se pueden hacer ahora mismo",
