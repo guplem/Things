@@ -212,7 +212,7 @@ class SectionFS with _$SectionFS {
 
       SectionFS(
         id: const Uuid().v1(),
-        name: localizedText(context).criticalFem(2),
+        name: localizedText(context).importanceMaxFem(2),
         sortIndex: 13,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
@@ -222,18 +222,28 @@ class SectionFS with _$SectionFS {
       ),
       SectionFS(
         id: const Uuid().v1(),
-        name: localizedText(context).mandatoryFem(2),
+        name: localizedText(context).importanceMidFem(2),
         sortIndex: 14,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
         enabled: false,
         sectionOfMax: 0.75,
+        sectionOfMin: 0.5,
+      ),
+      SectionFS(
+        id: const Uuid().v1(),
+        name: localizedText(context).importanceMinFem(2),
+        sortIndex: 15,
+        type: SectionType.filter,
+        sectionOf: SectionOf.importance,
+        enabled: false,
+        sectionOfMax: 0.5,
         sectionOfMin: 0.25,
       ),
       SectionFS(
         id: const Uuid().v1(),
-        name: localizedText(context).optional(2),
-        sortIndex: 15,
+        name: localizedText(context).importanceNoneFem(2),
+        sortIndex: 16,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
         enabled: false,
@@ -245,7 +255,7 @@ class SectionFS with _$SectionFS {
         id: const Uuid().v1(),
         name: "Not Deleted",
         // Localize
-        sortIndex: 16,
+        sortIndex: 17,
         type: SectionType.filter,
         sectionOf: SectionOf.archive,
         sectionOfId: _notDeletedId,
@@ -255,7 +265,7 @@ class SectionFS with _$SectionFS {
         id: const Uuid().v1(),
         name: "Deleted",
         // Localize
-        sortIndex: 17,
+        sortIndex: 18,
         type: SectionType.filter,
         sectionOf: SectionOf.archive,
         sectionOfId: _deletedId,

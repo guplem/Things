@@ -1,22 +1,26 @@
 import "package:flutter/material.dart";
 import "package:things/l10n/wrapper.dart";
 
-String getImportanceText(BuildContext context, double importance, {bool femenine = true}) {
-  if (importance == 0) {
-    return localizedText(context).optional(1);
-  } else if (importance == 1) {
-    return femenine ? localizedText(context).criticalFem(1) : localizedText(context).criticalMasc(1);
+String getImportanceLabel(BuildContext context, double importance, {bool feminine = true, bool singular = true}) {
+  if (importance < 0.25) {
+    return feminine ? localizedText(context).importanceNoneFem(singular ? 1 : 2) : localizedText(context).importanceNoneMasc(singular ? 1 : 2);
+  } else if (importance < 0.5) {
+    return feminine ? localizedText(context).importanceMinFem(singular ? 1 : 2) : localizedText(context).importanceMinMasc(singular ? 1 : 2);
+  } else if (importance < 0.75) {
+    return feminine ? localizedText(context).importanceMidFem(singular ? 1 : 2) : localizedText(context).importanceMidMasc(singular ? 1 : 2);
   } else {
-    return femenine ? localizedText(context).mandatoryFem(1) : localizedText(context).mandatoryMasc(1);
+    return feminine ? localizedText(context).importanceMaxFem(singular ? 1 : 2) : localizedText(context).importanceMaxMasc(singular ? 1 : 2);
   }
 }
 
 String getImportanceExplanation(BuildContext context, double importance) {
-  if (importance == 0) {
-    return localizedText(context).optionalExplanation;
-  } else if (importance == 1) {
-    return localizedText(context).criticalExplanation;
+  if (importance < 0.25) {
+    return localizedText(context).importanceNoneExplanation;
+  } else if (importance < 0.5) {
+    return localizedText(context).importanceMinExplanation;
+  } else if (importance < 0.75) {
+    return localizedText(context).importanceMidExplanation;
   } else {
-    return localizedText(context).mandatoryExplanation;
+    return localizedText(context).importanceMaxExplanation;
   }
 }
