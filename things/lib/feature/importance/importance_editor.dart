@@ -1,7 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/importance/importance_helper.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ImportanceEditor extends DataWidget {
@@ -21,16 +20,6 @@ class ImportanceEditor extends DataWidget {
 
 class _ImportanceEditorState extends State<ImportanceEditor> {
   late double importance;
-
-  String get labelOfCurrentImportance {
-    if (importance < 1 / 3) {
-      return localizedText(context).optional(1);
-    } else if (importance <= 1 - 1 / 3) {
-      return localizedText(context).mandatoryFem(1);
-    } else {
-      return localizedText(context).criticalFem(1);
-    }
-  }
 
   @override
   void initState() {
@@ -53,10 +42,10 @@ class _ImportanceEditorState extends State<ImportanceEditor> {
                 widget.onUpdate(value);
               });
             },
-            label: labelOfCurrentImportance,
+            label: getImportanceLabel(context, importance, feminine: true),
             min: 0.0,
             max: 1.0,
-            divisions: 2,
+            divisions: 3,
           ),
           Text(getImportanceExplanation(context, importance)),
         ],

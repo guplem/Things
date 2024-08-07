@@ -59,7 +59,7 @@ class _ThingPreviewState extends State<ThingPreview> {
           runSpacing: ThemeCustom.spaceVertical,
           children: [
             if (!finished) ThingPropertyChip(icon: Icons.timer_rounded, text: getDurationText(context, widget.thing.durationMin, widget.thing.durationMax)),
-            if (!finished) ThingPropertyChip(icon: widget.thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceText(context, widget.thing.importance)),
+            if (!finished) ThingPropertyChip(icon: widget.thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceLabel(context, widget.thing.importance)),
           ],
         ),
       ];

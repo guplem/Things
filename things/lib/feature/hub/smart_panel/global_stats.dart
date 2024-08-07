@@ -31,21 +31,27 @@ class GlobalStats extends StatelessWidget {
           children: [
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 1, importanceMax: 1)),
+              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0.75, importanceMax: 1.25)),
+              quantity: thingsByImportance[3].length,
+              title: localizedText(context).importanceMaxFem(thingsByImportance[3].length),
+            ),
+            thingQuantity(
+              context,
+              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0.5, importanceMax: 0.75)),
               quantity: thingsByImportance[2].length,
-              title: localizedText(context).criticalFem(thingsByImportance[2].length),
+              title: localizedText(context).importanceMidFem(thingsByImportance[2].length),
             ),
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0.5, importanceMax: 0.5)),
+              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0.25, importanceMax: 0.5)),
               quantity: thingsByImportance[1].length,
-              title: localizedText(context).mandatoryFem(thingsByImportance[1].length),
+              title: localizedText(context).importanceMinFem(thingsByImportance[1].length),
             ),
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0, importanceMax: 0)),
+              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: -0.25, importanceMax: 0.25)),
               quantity: thingsByImportance[0].length,
-              title: localizedText(context).optional(thingsByImportance[0].length),
+              title: localizedText(context).importanceNoneFem(thingsByImportance[0].length),
             ),
           ],
         ),
@@ -101,18 +107,20 @@ class GlobalStats extends StatelessWidget {
   }
 
   List<Set<ThingFS>> getThingsQuantityByImportance(Set<ThingFS> thingsToDo) {
-    Set<ThingFS> critical = {}, mandatory = {}, optional = {};
+    Set<ThingFS> max = {}, mid = {}, min = {}, none = {};
     for (var thing in thingsToDo) {
-      if (thing.importance == 0) {
-        optional.add(thing);
-      } else if (thing.importance == 1) {
-        critical.add(thing);
+      if (thing.importance <= 0.25) {
+        none.add(thing);
+      } else if (thing.importance < 0.5) {
+        min.add(thing);
+      } else if (thing.importance <= 0.75) {
+        mid.add(thing);
       } else {
-        mandatory.add(thing);
+        max.add(thing);
       }
     }
 
-    return [optional, mandatory, critical];
+    return [none, min, mid, max];
   }
 
   List<Set<ThingFS>> getThingsQuantityByDuration(Set<ThingFS> thingsToDo) {
