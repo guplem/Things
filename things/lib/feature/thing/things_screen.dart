@@ -72,7 +72,6 @@ class _ThingsScreenState extends State<ThingsScreen> {
       // Filter importance
       if (widget.importanceMin != null && thing.importance < widget.importanceMin!) return false;
       if (widget.importanceMax != null && thing.importance > widget.importanceMax!) return false;
-      if (widget.importanceMax != null && thing.importance > widget.importanceMax!) return false;
       // All OK
       return true;
     }).toList();

@@ -24,3 +24,15 @@ String getImportanceExplanation(BuildContext context, double importance) {
     return localizedText(context).importanceMaxExplanation;
   }
 }
+
+IconData getImportanceIcon(BuildContext context, double importance) {
+  if (importance < 0.25) {
+    return Icons.local_cafe_rounded;
+  } else if (importance < 0.5) {
+    return Icons.grade;
+  } else if (importance < 0.75) {
+    return Icons.priority_high_rounded;
+  } else {
+    return Icons.whatshot_rounded;
+  }
+}
