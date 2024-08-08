@@ -47,7 +47,16 @@ class _ImportanceEditorState extends State<ImportanceEditor> {
             max: 1.0,
             divisions: 3,
           ),
-          Text(getImportanceExplanation(context, importance)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(getImportanceIcon(context, importance)),
+              const Gap.horizontal(),
+              Flexible(child: Text(getImportanceExplanation(context, importance))),
+            ],
+          ),
         ],
       ),
     );
