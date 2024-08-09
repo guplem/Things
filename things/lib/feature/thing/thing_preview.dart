@@ -58,8 +58,17 @@ class _ThingPreviewState extends State<ThingPreview> {
           spacing: ThemeCustom.spaceHorizontal,
           runSpacing: ThemeCustom.spaceVertical,
           children: [
-            if (!finished) ThingPropertyChip(icon: Icons.timer_rounded, text: getDurationText(context, widget.thing.durationMin, widget.thing.durationMax)),
-            if (!finished) ThingPropertyChip(icon: getImportanceIcon(context, widget.thing.importance), text: getImportanceLabel(context, widget.thing.importance)),
+            if (!finished)
+              ThingPropertyChip(
+                icon: Icons.timer_rounded,
+                text: getDurationText(context, widget.thing.durationMin, widget.thing.durationMax),
+              ),
+            if (!finished)
+              ThingPropertyChip(
+                icon: getImportanceIcon(context, widget.thing.importance),
+                text: getImportanceLabel(context, widget.thing.importance) + (!isExpectedImportanceValue(widget.thing.importance) ? " (${widget.thing.importance})" : ""),
+                color: isExpectedImportanceValue(widget.thing.importance) ? null : ThemeCustom.colorScheme(context).errorContainer,
+              ),
           ],
         ),
       ];
@@ -73,7 +82,11 @@ class _ThingPreviewState extends State<ThingPreview> {
       tag: "thing-${widget.thing.id ?? widget.thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
         onTap: widget.onTap != null ? () => widget.onTap!() : () => context.router.navigate(ThingRoute(thing: widget.thing, thingId: widget.thing.id ?? widget.thing.creationId, groupId: widget.thing.groupId)),
-        color: widget.highlighted ? finished ? ThemeCustom.colorScheme(context).tertiaryContainer.withOpacity(0.5) : null : ThemeCustom.colorScheme(context).background,
+        color: widget.highlighted
+            ? finished
+                ? ThemeCustom.colorScheme(context).tertiaryContainer.withOpacity(0.5)
+                : null
+            : ThemeCustom.colorScheme(context).background,
         textColor: widget.highlighted ? null : ThemeCustom.colorScheme(context).onBackground,
         outlined: !widget.highlighted,
         child: Column(

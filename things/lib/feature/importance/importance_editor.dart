@@ -36,6 +36,7 @@ class _ImportanceEditorState extends State<ImportanceEditor> {
         children: [
           Slider(
             value: importance,
+            activeColor: isExpectedImportanceValue(importance) ? null : Theme.of(context).colorScheme.error,
             onChanged: (double value) {
               setState(() {
                 importance = value;
