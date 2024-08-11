@@ -6,7 +6,8 @@ part of 'group_fs.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$_GroupFS _$$_GroupFSFromJson(Map<String, dynamic> json) => _$_GroupFS(
+_$GroupFSImpl _$$GroupFSImplFromJson(Map<String, dynamic> json) =>
+    _$GroupFSImpl(
       id: json['id'] as String?,
       creationId: json['creationId'] as String? ?? "",
       name: json['name'] as String?,
@@ -15,7 +16,7 @@ _$_GroupFS _$$_GroupFSFromJson(Map<String, dynamic> json) => _$_GroupFS(
           (json['members'] as List<dynamic>).map((e) => e as String).toSet(),
     );
 
-Map<String, dynamic> _$$_GroupFSToJson(_$_GroupFS instance) =>
+Map<String, dynamic> _$$GroupFSImplToJson(_$GroupFSImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
       'creationId': instance.creationId,

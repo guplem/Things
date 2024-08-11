@@ -12,7 +12,7 @@ part of 'thing_fs.dart';
 T _$identity<T>(T value) => value;
 
 final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 ThingFS _$ThingFSFromJson(Map<String, dynamic> json) {
   return _ThingFS.fromJson(json);
@@ -45,8 +45,12 @@ mixin _$ThingFS {
       throw _privateConstructorUsedError; // How much time(s), after it is completed, must pass before it can be recommended again
   TimePeriod get waitUnit => throw _privateConstructorUsedError;
 
+  /// Serializes this ThingFS to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of ThingFS
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $ThingFSCopyWith<ThingFS> get copyWith => throw _privateConstructorUsedError;
 }
 
@@ -86,6 +90,8 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of ThingFS
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -186,10 +192,10 @@ class _$ThingFSCopyWithImpl<$Res, $Val extends ThingFS>
 }
 
 /// @nodoc
-abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
-  factory _$$_ThingFSCopyWith(
-          _$_ThingFS value, $Res Function(_$_ThingFS) then) =
-      __$$_ThingFSCopyWithImpl<$Res>;
+abstract class _$$ThingFSImplCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
+  factory _$$ThingFSImplCopyWith(
+          _$ThingFSImpl value, $Res Function(_$ThingFSImpl) then) =
+      __$$ThingFSImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call(
@@ -214,12 +220,15 @@ abstract class _$$_ThingFSCopyWith<$Res> implements $ThingFSCopyWith<$Res> {
 }
 
 /// @nodoc
-class __$$_ThingFSCopyWithImpl<$Res>
-    extends _$ThingFSCopyWithImpl<$Res, _$_ThingFS>
-    implements _$$_ThingFSCopyWith<$Res> {
-  __$$_ThingFSCopyWithImpl(_$_ThingFS _value, $Res Function(_$_ThingFS) _then)
+class __$$ThingFSImplCopyWithImpl<$Res>
+    extends _$ThingFSCopyWithImpl<$Res, _$ThingFSImpl>
+    implements _$$ThingFSImplCopyWith<$Res> {
+  __$$ThingFSImplCopyWithImpl(
+      _$ThingFSImpl _value, $Res Function(_$ThingFSImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of ThingFS
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -242,7 +251,7 @@ class __$$_ThingFSCopyWithImpl<$Res>
     Object? wait = null,
     Object? waitUnit = null,
   }) {
-    return _then(_$_ThingFS(
+    return _then(_$ThingFSImpl(
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
@@ -321,8 +330,8 @@ class __$$_ThingFSCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_ThingFS extends _ThingFS {
-  const _$_ThingFS(
+class _$ThingFSImpl extends _ThingFS {
+  const _$ThingFSImpl(
       {this.id,
       this.creationId = "",
       required this.groupId,
@@ -333,7 +342,7 @@ class _$_ThingFS extends _ThingFS {
       this.startDate,
       this.finishDate,
       this.weeklySchedule,
-      this.importance = 0.5,
+      this.importance = 2 / 3,
       this.lastRejection,
       this.durationMin = Duration.zero,
       this.durationMax = const Duration(minutes: 5),
@@ -344,8 +353,8 @@ class _$_ThingFS extends _ThingFS {
       : _completionDates = completionDates,
         super._();
 
-  factory _$_ThingFS.fromJson(Map<String, dynamic> json) =>
-      _$$_ThingFSFromJson(json);
+  factory _$ThingFSImpl.fromJson(Map<String, dynamic> json) =>
+      _$$ThingFSImplFromJson(json);
 
   @override
   final String? id;
@@ -411,10 +420,10 @@ class _$_ThingFS extends _ThingFS {
   }
 
   @override
-  bool operator ==(dynamic other) {
+  bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$_ThingFS &&
+            other is _$ThingFSImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.creationId, creationId) ||
                 other.creationId == creationId) &&
@@ -449,7 +458,7 @@ class _$_ThingFS extends _ThingFS {
                 other.waitUnit == waitUnit));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -472,15 +481,17 @@ class _$_ThingFS extends _ThingFS {
       wait,
       waitUnit);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of ThingFS
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$_ThingFSCopyWith<_$_ThingFS> get copyWith =>
-      __$$_ThingFSCopyWithImpl<_$_ThingFS>(this, _$identity);
+  _$$ThingFSImplCopyWith<_$ThingFSImpl> get copyWith =>
+      __$$ThingFSImplCopyWithImpl<_$ThingFSImpl>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_ThingFSToJson(
+    return _$$ThingFSImplToJson(
       this,
     );
   }
@@ -505,18 +516,18 @@ abstract class _ThingFS extends ThingFS {
       final int repetitions,
       final TimePeriod repetitionsUnit,
       final int wait,
-      final TimePeriod waitUnit}) = _$_ThingFS;
+      final TimePeriod waitUnit}) = _$ThingFSImpl;
   const _ThingFS._() : super._();
 
-  factory _ThingFS.fromJson(Map<String, dynamic> json) = _$_ThingFS.fromJson;
+  factory _ThingFS.fromJson(Map<String, dynamic> json) = _$ThingFSImpl.fromJson;
 
   @override
   String? get id;
   @override
   String get creationId;
   @override
-  String get groupId;
-  @override // Not stored in database, only for use in the front-end
+  String get groupId; // Not stored in database, only for use in the front-end
+  @override
   String? get name;
   @override
   String? get description;
@@ -526,9 +537,9 @@ abstract class _ThingFS extends ThingFS {
   DateTime? get deletionDate;
   @override
   DateTime? get startDate;
-  @override
 
   /// Can be the endDate or the deadline, so try to use those instead while fetching data but use this one when saving data
+  @override
   DateTime? get finishDate;
   @override
   WeeklySchedule? get weeklySchedule;
@@ -541,15 +552,19 @@ abstract class _ThingFS extends ThingFS {
   @override
   Duration get durationMax;
   @override
-  int get repetitions;
-  @override // How many times should be done (repetitions per given unit)
-  TimePeriod get repetitionsUnit;
-  @override // The time period in which it should be done [repetitions] times
-  int get wait;
-  @override // How much time(s), after it is completed, must pass before it can be recommended again
-  TimePeriod get waitUnit;
+  int get repetitions; // How many times should be done (repetitions per given unit)
   @override
-  @JsonKey(ignore: true)
-  _$$_ThingFSCopyWith<_$_ThingFS> get copyWith =>
+  TimePeriod
+      get repetitionsUnit; // The time period in which it should be done [repetitions] times
+  @override
+  int get wait; // How much time(s), after it is completed, must pass before it can be recommended again
+  @override
+  TimePeriod get waitUnit;
+
+  /// Create a copy of ThingFS
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$ThingFSImplCopyWith<_$ThingFSImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

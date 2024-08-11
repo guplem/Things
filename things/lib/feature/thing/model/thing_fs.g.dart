@@ -6,7 +6,8 @@ part of 'thing_fs.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
+_$ThingFSImpl _$$ThingFSImplFromJson(Map<String, dynamic> json) =>
+    _$ThingFSImpl(
       id: json['id'] as String?,
       creationId: json['creationId'] as String? ?? "",
       groupId: json['groupId'] as String,
@@ -29,26 +30,26 @@ _$_ThingFS _$$_ThingFSFromJson(Map<String, dynamic> json) => _$_ThingFS(
           ? null
           : WeeklySchedule.fromJson(
               json['weeklySchedule'] as Map<String, dynamic>),
-      importance: (json['importance'] as num?)?.toDouble() ?? 0.5,
+      importance: (json['importance'] as num?)?.toDouble() ?? 2 / 3,
       lastRejection: json['lastRejection'] == null
           ? null
           : DateTime.parse(json['lastRejection'] as String),
       durationMin: json['durationMin'] == null
           ? Duration.zero
-          : Duration(microseconds: json['durationMin'] as int),
+          : Duration(microseconds: (json['durationMin'] as num).toInt()),
       durationMax: json['durationMax'] == null
           ? const Duration(minutes: 5)
-          : Duration(microseconds: json['durationMax'] as int),
-      repetitions: json['repetitions'] as int? ?? 1,
+          : Duration(microseconds: (json['durationMax'] as num).toInt()),
+      repetitions: (json['repetitions'] as num?)?.toInt() ?? 1,
       repetitionsUnit:
           $enumDecodeNullable(_$TimePeriodEnumMap, json['repetitionsUnit']) ??
               TimePeriod.total,
-      wait: json['wait'] as int? ?? 0,
+      wait: (json['wait'] as num?)?.toInt() ?? 0,
       waitUnit: $enumDecodeNullable(_$TimePeriodEnumMap, json['waitUnit']) ??
           TimePeriod.day,
     );
 
-Map<String, dynamic> _$$_ThingFSToJson(_$_ThingFS instance) =>
+Map<String, dynamic> _$$ThingFSImplToJson(_$ThingFSImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
       'creationId': instance.creationId,

@@ -6,16 +6,16 @@ part of 'user_fs.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$_UserFS _$$_UserFSFromJson(Map<String, dynamic> json) => _$_UserFS(
+_$UserFSImpl _$$UserFSImplFromJson(Map<String, dynamic> json) => _$UserFSImpl(
       id: json['id'] as String?,
       activeThing: json['activeThing'] as String?,
       activeThingGroup: json['activeThingGroup'] as String?,
       displayName: json['displayName'] as String?,
       email: json['email'] as String?,
       photoURL: json['photoURL'] as String?,
-      materialVersion: json['materialVersion'] as int? ?? 3,
+      materialVersion: (json['materialVersion'] as num?)?.toInt() ?? 3,
       useLightMode: json['useLightMode'] as bool?,
-      colorSelected: json['colorSelected'] as int? ?? 0xFF009688,
+      colorSelected: (json['colorSelected'] as num?)?.toInt() ?? 0xFF009688,
       sessionStart: json['sessionStart'] == null
           ? null
           : DateTime.parse(json['sessionStart'] as String),
@@ -24,7 +24,7 @@ _$_UserFS _$$_UserFSFromJson(Map<String, dynamic> json) => _$_UserFS(
           : DateTime.parse(json['activeThingSetDate'] as String),
       sessionDuration: json['sessionDuration'] == null
           ? null
-          : Duration(microseconds: json['sessionDuration'] as int),
+          : Duration(microseconds: (json['sessionDuration'] as num).toInt()),
       avoidedGroups: (json['avoidedGroups'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toSet() ??
@@ -37,12 +37,17 @@ _$_UserFS _$$_UserFSFromJson(Map<String, dynamic> json) => _$_UserFS(
           ? null
           : DateTime.parse(json['calendarStartDate'] as String),
       daysUntilAutomaticDeletionOfFinalizedThings:
-          json['daysUntilAutomaticDeletionOfFinalizedThings'] as int? ?? 7,
+          (json['daysUntilAutomaticDeletionOfFinalizedThings'] as num?)
+                  ?.toInt() ??
+              7,
       daysUntilPermanentDeletionOfDeletedThings:
-          json['daysUntilPermanentDeletionOfDeletedThings'] as int? ?? 30,
+          (json['daysUntilPermanentDeletionOfDeletedThings'] as num?)
+                  ?.toInt() ??
+              30,
     );
 
-Map<String, dynamic> _$$_UserFSToJson(_$_UserFS instance) => <String, dynamic>{
+Map<String, dynamic> _$$UserFSImplToJson(_$UserFSImpl instance) =>
+    <String, dynamic>{
       'id': instance.id,
       'activeThing': instance.activeThing,
       'activeThingGroup': instance.activeThingGroup,

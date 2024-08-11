@@ -37,7 +37,7 @@ IconData getImportanceIcon(double importance) {
   }
 }
 
-bool isExpectedImportanceValue(double? value) {
+bool isExpectedImportanceValue(double value) {
   if (value == null) return false;
 
   int roundedValue = (value * 100).truncate();

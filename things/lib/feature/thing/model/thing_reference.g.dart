@@ -6,12 +6,13 @@ part of 'thing_reference.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$_ThingRef _$$_ThingRefFromJson(Map<String, dynamic> json) => _$_ThingRef(
+_$ThingRefImpl _$$ThingRefImplFromJson(Map<String, dynamic> json) =>
+    _$ThingRefImpl(
       thingId: json['thingId'] as String,
       groupId: json['groupId'] as String,
     );
 
-Map<String, dynamic> _$$_ThingRefToJson(_$_ThingRef instance) =>
+Map<String, dynamic> _$$ThingRefImplToJson(_$ThingRefImpl instance) =>
     <String, dynamic>{
       'thingId': instance.thingId,
       'groupId': instance.groupId,
