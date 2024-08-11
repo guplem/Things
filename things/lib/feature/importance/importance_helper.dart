@@ -25,7 +25,7 @@ String getImportanceExplanation(BuildContext context, double importance) {
   }
 }
 
-IconData getImportanceIcon(BuildContext context, double importance) {
+IconData getImportanceIcon(double importance) {
   if (importance < 0.25) {
     return Icons.local_cafe_rounded;
   } else if (importance < 0.5) {
