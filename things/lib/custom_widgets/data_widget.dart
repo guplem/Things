@@ -10,7 +10,7 @@ abstract class DataWidget extends StatefulWidget {
   final Function onUpdate;
   final dynamic initialValue;
 
-  const DataWidget({Key? key, required this.onUpdate, required this.initialValue}) : super(key: key);
+  const DataWidget({super.key, required this.onUpdate, required this.initialValue});
 
   static void inPopup(BuildContext context, {required String? title, required DataWidget editor}) {
     showDialog(
