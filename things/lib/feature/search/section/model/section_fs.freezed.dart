@@ -12,7 +12,7 @@ part of 'section_fs.dart';
 T _$identity<T>(T value) => value;
 
 final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 SectionFS _$SectionFSFromJson(Map<String, dynamic> json) {
   return _SectionFS.fromJson(json);
@@ -37,8 +37,12 @@ mixin _$SectionFS {
   @JsonKey(includeToJson: false, includeFromJson: false)
   bool get invalidCache => throw _privateConstructorUsedError;
 
+  /// Serializes this SectionFS to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of SectionFS
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $SectionFSCopyWith<SectionFS> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -77,6 +81,8 @@ class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of SectionFS
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -152,10 +158,11 @@ class _$SectionFSCopyWithImpl<$Res, $Val extends SectionFS>
 }
 
 /// @nodoc
-abstract class _$$_SectionFSCopyWith<$Res> implements $SectionFSCopyWith<$Res> {
-  factory _$$_SectionFSCopyWith(
-          _$_SectionFS value, $Res Function(_$_SectionFS) then) =
-      __$$_SectionFSCopyWithImpl<$Res>;
+abstract class _$$SectionFSImplCopyWith<$Res>
+    implements $SectionFSCopyWith<$Res> {
+  factory _$$SectionFSImplCopyWith(
+          _$SectionFSImpl value, $Res Function(_$SectionFSImpl) then) =
+      __$$SectionFSImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call(
@@ -178,13 +185,15 @@ abstract class _$$_SectionFSCopyWith<$Res> implements $SectionFSCopyWith<$Res> {
 }
 
 /// @nodoc
-class __$$_SectionFSCopyWithImpl<$Res>
-    extends _$SectionFSCopyWithImpl<$Res, _$_SectionFS>
-    implements _$$_SectionFSCopyWith<$Res> {
-  __$$_SectionFSCopyWithImpl(
-      _$_SectionFS _value, $Res Function(_$_SectionFS) _then)
+class __$$SectionFSImplCopyWithImpl<$Res>
+    extends _$SectionFSCopyWithImpl<$Res, _$SectionFSImpl>
+    implements _$$SectionFSImplCopyWith<$Res> {
+  __$$SectionFSImplCopyWithImpl(
+      _$SectionFSImpl _value, $Res Function(_$SectionFSImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of SectionFS
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -202,7 +211,7 @@ class __$$_SectionFSCopyWithImpl<$Res>
     Object? matchingThings = freezed,
     Object? invalidCache = null,
   }) {
-    return _then(_$_SectionFS(
+    return _then(_$SectionFSImpl(
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
@@ -261,8 +270,8 @@ class __$$_SectionFSCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_SectionFS extends _SectionFS {
-  const _$_SectionFS(
+class _$SectionFSImpl extends _SectionFS {
+  const _$SectionFSImpl(
       {this.id,
       this.name = "Section",
       this.sortIndex = 0,
@@ -282,8 +291,8 @@ class _$_SectionFS extends _SectionFS {
       : _matchingThings = matchingThings,
         super._();
 
-  factory _$_SectionFS.fromJson(Map<String, dynamic> json) =>
-      _$$_SectionFSFromJson(json);
+  factory _$SectionFSImpl.fromJson(Map<String, dynamic> json) =>
+      _$$SectionFSImplFromJson(json);
 
   @override
   final String? id;
@@ -330,10 +339,10 @@ class _$_SectionFS extends _SectionFS {
   final bool invalidCache;
 
   @override
-  bool operator ==(dynamic other) {
+  bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$_SectionFS &&
+            other is _$SectionFSImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.sortIndex, sortIndex) ||
@@ -357,7 +366,7 @@ class _$_SectionFS extends _SectionFS {
                 other.invalidCache == invalidCache));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -375,15 +384,17 @@ class _$_SectionFS extends _SectionFS {
       const DeepCollectionEquality().hash(_matchingThings),
       invalidCache);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of SectionFS
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$_SectionFSCopyWith<_$_SectionFS> get copyWith =>
-      __$$_SectionFSCopyWithImpl<_$_SectionFS>(this, _$identity);
+  _$$SectionFSImplCopyWith<_$SectionFSImpl> get copyWith =>
+      __$$SectionFSImplCopyWithImpl<_$SectionFSImpl>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_SectionFSToJson(
+    return _$$SectionFSImplToJson(
       this,
     );
   }
@@ -406,11 +417,11 @@ abstract class _SectionFS extends SectionFS {
       @JsonKey(includeToJson: false, includeFromJson: false)
       final Set<ThingFS>? matchingThings,
       @JsonKey(includeToJson: false, includeFromJson: false)
-      final bool invalidCache}) = _$_SectionFS;
+      final bool invalidCache}) = _$SectionFSImpl;
   const _SectionFS._() : super._();
 
   factory _SectionFS.fromJson(Map<String, dynamic> json) =
-      _$_SectionFS.fromJson;
+      _$SectionFSImpl.fromJson;
 
   @override
   String? get id;
@@ -441,8 +452,11 @@ abstract class _SectionFS extends SectionFS {
   @override
   @JsonKey(includeToJson: false, includeFromJson: false)
   bool get invalidCache;
+
+  /// Create a copy of SectionFS
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
-  _$$_SectionFSCopyWith<_$_SectionFS> get copyWith =>
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$SectionFSImplCopyWith<_$SectionFSImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

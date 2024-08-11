@@ -6,11 +6,12 @@ part of 'section_fs.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$_SectionFS _$$_SectionFSFromJson(Map<String, dynamic> json) => _$_SectionFS(
+_$SectionFSImpl _$$SectionFSImplFromJson(Map<String, dynamic> json) =>
+    _$SectionFSImpl(
       id: json['id'] as String?,
       name: json['name'] as String? ?? "Section",
-      sortIndex: json['sortIndex'] as int? ?? 0,
-      group: json['group'] as int? ?? -1,
+      sortIndex: (json['sortIndex'] as num?)?.toInt() ?? 0,
+      group: (json['group'] as num?)?.toInt() ?? -1,
       enabled: json['enabled'] as bool? ?? true,
       type: $enumDecodeNullable(_$SectionTypeEnumMap, json['type']) ??
           SectionType.filter,
@@ -21,7 +22,7 @@ _$_SectionFS _$$_SectionFSFromJson(Map<String, dynamic> json) => _$_SectionFS(
       sectionOfMin: (json['sectionOfMin'] as num?)?.toDouble(),
     );
 
-Map<String, dynamic> _$$_SectionFSToJson(_$_SectionFS instance) =>
+Map<String, dynamic> _$$SectionFSImplToJson(_$SectionFSImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,

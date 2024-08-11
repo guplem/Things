@@ -12,7 +12,7 @@ part of 'group_fs.dart';
 T _$identity<T>(T value) => value;
 
 final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 GroupFS _$GroupFSFromJson(Map<String, dynamic> json) {
   return _GroupFS.fromJson(json);
@@ -26,8 +26,12 @@ mixin _$GroupFS {
   String? get description => throw _privateConstructorUsedError;
   Set<String> get members => throw _privateConstructorUsedError;
 
+  /// Serializes this GroupFS to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of GroupFS
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $GroupFSCopyWith<GroupFS> get copyWith => throw _privateConstructorUsedError;
 }
 
@@ -54,6 +58,8 @@ class _$GroupFSCopyWithImpl<$Res, $Val extends GroupFS>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of GroupFS
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -89,10 +95,10 @@ class _$GroupFSCopyWithImpl<$Res, $Val extends GroupFS>
 }
 
 /// @nodoc
-abstract class _$$_GroupFSCopyWith<$Res> implements $GroupFSCopyWith<$Res> {
-  factory _$$_GroupFSCopyWith(
-          _$_GroupFS value, $Res Function(_$_GroupFS) then) =
-      __$$_GroupFSCopyWithImpl<$Res>;
+abstract class _$$GroupFSImplCopyWith<$Res> implements $GroupFSCopyWith<$Res> {
+  factory _$$GroupFSImplCopyWith(
+          _$GroupFSImpl value, $Res Function(_$GroupFSImpl) then) =
+      __$$GroupFSImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call(
@@ -104,12 +110,15 @@ abstract class _$$_GroupFSCopyWith<$Res> implements $GroupFSCopyWith<$Res> {
 }
 
 /// @nodoc
-class __$$_GroupFSCopyWithImpl<$Res>
-    extends _$GroupFSCopyWithImpl<$Res, _$_GroupFS>
-    implements _$$_GroupFSCopyWith<$Res> {
-  __$$_GroupFSCopyWithImpl(_$_GroupFS _value, $Res Function(_$_GroupFS) _then)
+class __$$GroupFSImplCopyWithImpl<$Res>
+    extends _$GroupFSCopyWithImpl<$Res, _$GroupFSImpl>
+    implements _$$GroupFSImplCopyWith<$Res> {
+  __$$GroupFSImplCopyWithImpl(
+      _$GroupFSImpl _value, $Res Function(_$GroupFSImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of GroupFS
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -119,7 +128,7 @@ class __$$_GroupFSCopyWithImpl<$Res>
     Object? description = freezed,
     Object? members = null,
   }) {
-    return _then(_$_GroupFS(
+    return _then(_$GroupFSImpl(
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
@@ -146,8 +155,8 @@ class __$$_GroupFSCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_GroupFS extends _GroupFS {
-  const _$_GroupFS(
+class _$GroupFSImpl extends _GroupFS {
+  const _$GroupFSImpl(
       {this.id,
       this.creationId = "",
       this.name,
@@ -156,8 +165,8 @@ class _$_GroupFS extends _GroupFS {
       : _members = members,
         super._();
 
-  factory _$_GroupFS.fromJson(Map<String, dynamic> json) =>
-      _$$_GroupFSFromJson(json);
+  factory _$GroupFSImpl.fromJson(Map<String, dynamic> json) =>
+      _$$GroupFSImplFromJson(json);
 
   @override
   final String? id;
@@ -182,10 +191,10 @@ class _$_GroupFS extends _GroupFS {
   }
 
   @override
-  bool operator ==(dynamic other) {
+  bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$_GroupFS &&
+            other is _$GroupFSImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.creationId, creationId) ||
                 other.creationId == creationId) &&
@@ -195,20 +204,22 @@ class _$_GroupFS extends _GroupFS {
             const DeepCollectionEquality().equals(other._members, _members));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, creationId, name,
       description, const DeepCollectionEquality().hash(_members));
 
-  @JsonKey(ignore: true)
+  /// Create a copy of GroupFS
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$_GroupFSCopyWith<_$_GroupFS> get copyWith =>
-      __$$_GroupFSCopyWithImpl<_$_GroupFS>(this, _$identity);
+  _$$GroupFSImplCopyWith<_$GroupFSImpl> get copyWith =>
+      __$$GroupFSImplCopyWithImpl<_$GroupFSImpl>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_GroupFSToJson(
+    return _$$GroupFSImplToJson(
       this,
     );
   }
@@ -220,10 +231,10 @@ abstract class _GroupFS extends GroupFS {
       final String creationId,
       final String? name,
       final String? description,
-      required final Set<String> members}) = _$_GroupFS;
+      required final Set<String> members}) = _$GroupFSImpl;
   const _GroupFS._() : super._();
 
-  factory _GroupFS.fromJson(Map<String, dynamic> json) = _$_GroupFS.fromJson;
+  factory _GroupFS.fromJson(Map<String, dynamic> json) = _$GroupFSImpl.fromJson;
 
   @override
   String? get id;
@@ -235,8 +246,11 @@ abstract class _GroupFS extends GroupFS {
   String? get description;
   @override
   Set<String> get members;
+
+  /// Create a copy of GroupFS
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
-  _$$_GroupFSCopyWith<_$_GroupFS> get copyWith =>
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$GroupFSImplCopyWith<_$GroupFSImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

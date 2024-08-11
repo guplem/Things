@@ -41,7 +41,7 @@ class ThingFS with _$ThingFS {
     /// Can be the endDate or the deadline, so try to use those instead while fetching data but use this one when saving data
     final DateTime? finishDate,
     WeeklySchedule? weeklySchedule,
-    @Default(0.5) double importance,
+    @Default(2/3) double importance,
     DateTime? lastRejection,
     @Default(Duration.zero) Duration durationMin,
     @Default(Duration(minutes: 5)) Duration durationMax,

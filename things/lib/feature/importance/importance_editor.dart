@@ -34,6 +34,7 @@ class _ImportanceEditorState extends State<ImportanceEditor> {
       child: Column(
         // crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(importance.toString()),
           Slider(
             value: importance,
             activeColor: isExpectedImportanceValue(importance) ? null : Theme.of(context).colorScheme.error,

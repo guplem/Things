@@ -12,7 +12,7 @@ part of 'user_fs.dart';
 T _$identity<T>(T value) => value;
 
 final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 UserFS _$UserFSFromJson(Map<String, dynamic> json) {
   return _UserFS.fromJson(json);
@@ -44,8 +44,12 @@ mixin _$UserFS {
   int get daysUntilPermanentDeletionOfDeletedThings =>
       throw _privateConstructorUsedError;
 
+  /// Serializes this UserFS to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of UserFS
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $UserFSCopyWith<UserFS> get copyWith => throw _privateConstructorUsedError;
 }
 
@@ -84,6 +88,8 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of UserFS
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -181,9 +187,10 @@ class _$UserFSCopyWithImpl<$Res, $Val extends UserFS>
 }
 
 /// @nodoc
-abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
-  factory _$$_UserFSCopyWith(_$_UserFS value, $Res Function(_$_UserFS) then) =
-      __$$_UserFSCopyWithImpl<$Res>;
+abstract class _$$UserFSImplCopyWith<$Res> implements $UserFSCopyWith<$Res> {
+  factory _$$UserFSImplCopyWith(
+          _$UserFSImpl value, $Res Function(_$UserFSImpl) then) =
+      __$$UserFSImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call(
@@ -207,12 +214,15 @@ abstract class _$$_UserFSCopyWith<$Res> implements $UserFSCopyWith<$Res> {
 }
 
 /// @nodoc
-class __$$_UserFSCopyWithImpl<$Res>
-    extends _$UserFSCopyWithImpl<$Res, _$_UserFS>
-    implements _$$_UserFSCopyWith<$Res> {
-  __$$_UserFSCopyWithImpl(_$_UserFS _value, $Res Function(_$_UserFS) _then)
+class __$$UserFSImplCopyWithImpl<$Res>
+    extends _$UserFSCopyWithImpl<$Res, _$UserFSImpl>
+    implements _$$UserFSImplCopyWith<$Res> {
+  __$$UserFSImplCopyWithImpl(
+      _$UserFSImpl _value, $Res Function(_$UserFSImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of UserFS
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -234,7 +244,7 @@ class __$$_UserFSCopyWithImpl<$Res>
     Object? daysUntilAutomaticDeletionOfFinalizedThings = null,
     Object? daysUntilPermanentDeletionOfDeletedThings = null,
   }) {
-    return _then(_$_UserFS(
+    return _then(_$UserFSImpl(
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
@@ -311,8 +321,8 @@ class __$$_UserFSCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_UserFS extends _UserFS {
-  const _$_UserFS(
+class _$UserFSImpl extends _UserFS {
+  const _$UserFSImpl(
       {this.id,
       this.activeThing,
       this.activeThingGroup,
@@ -333,8 +343,8 @@ class _$_UserFS extends _UserFS {
       : _avoidedGroups = avoidedGroups,
         super._();
 
-  factory _$_UserFS.fromJson(Map<String, dynamic> json) =>
-      _$$_UserFSFromJson(json);
+  factory _$UserFSImpl.fromJson(Map<String, dynamic> json) =>
+      _$$UserFSImplFromJson(json);
 
   @override
   final String? id;
@@ -391,10 +401,10 @@ class _$_UserFS extends _UserFS {
   }
 
   @override
-  bool operator ==(dynamic other) {
+  bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$_UserFS &&
+            other is _$UserFSImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.activeThing, activeThing) ||
                 other.activeThing == activeThing) &&
@@ -433,7 +443,7 @@ class _$_UserFS extends _UserFS {
                     daysUntilPermanentDeletionOfDeletedThings));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -455,15 +465,17 @@ class _$_UserFS extends _UserFS {
       daysUntilAutomaticDeletionOfFinalizedThings,
       daysUntilPermanentDeletionOfDeletedThings);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of UserFS
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$_UserFSCopyWith<_$_UserFS> get copyWith =>
-      __$$_UserFSCopyWithImpl<_$_UserFS>(this, _$identity);
+  _$$UserFSImplCopyWith<_$UserFSImpl> get copyWith =>
+      __$$UserFSImplCopyWithImpl<_$UserFSImpl>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_UserFSToJson(
+    return _$$UserFSImplToJson(
       this,
     );
   }
@@ -487,18 +499,18 @@ abstract class _UserFS extends UserFS {
       final WeeklySchedule? calendarWeeklySchedule,
       final DateTime? calendarStartDate,
       final int daysUntilAutomaticDeletionOfFinalizedThings,
-      final int daysUntilPermanentDeletionOfDeletedThings}) = _$_UserFS;
+      final int daysUntilPermanentDeletionOfDeletedThings}) = _$UserFSImpl;
   const _UserFS._() : super._();
 
-  factory _UserFS.fromJson(Map<String, dynamic> json) = _$_UserFS.fromJson;
+  factory _UserFS.fromJson(Map<String, dynamic> json) = _$UserFSImpl.fromJson;
 
   @override
   String? get id;
   @override
-  String? get activeThing;
-  @override // ID of the active thing
-  String? get activeThingGroup;
-  @override // ID of the group of the active thing
+  String? get activeThing; // ID of the active thing
+  @override
+  String? get activeThingGroup; // ID of the group of the active thing
+  @override
   String? get displayName;
   @override
   String? get email;
@@ -507,8 +519,8 @@ abstract class _UserFS extends UserFS {
   @override
   int get materialVersion;
   @override
-  bool? get useLightMode;
-  @override // If null, it means "system"
+  bool? get useLightMode; // If null, it means "system"
+  @override
   int get colorSelected;
   @override
   DateTime? get sessionStart;
@@ -526,8 +538,11 @@ abstract class _UserFS extends UserFS {
   int get daysUntilAutomaticDeletionOfFinalizedThings;
   @override
   int get daysUntilPermanentDeletionOfDeletedThings;
+
+  /// Create a copy of UserFS
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
-  _$$_UserFSCopyWith<_$_UserFS> get copyWith =>
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$UserFSImplCopyWith<_$UserFSImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

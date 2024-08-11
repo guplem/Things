@@ -12,7 +12,7 @@ part of 'thing_reference.dart';
 T _$identity<T>(T value) => value;
 
 final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 ThingRef _$ThingRefFromJson(Map<String, dynamic> json) {
   return _ThingRef.fromJson(json);
@@ -23,8 +23,12 @@ mixin _$ThingRef {
   String get thingId => throw _privateConstructorUsedError;
   String get groupId => throw _privateConstructorUsedError;
 
+  /// Serializes this ThingRef to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of ThingRef
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $ThingRefCopyWith<ThingRef> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -47,6 +51,8 @@ class _$ThingRefCopyWithImpl<$Res, $Val extends ThingRef>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of ThingRef
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -67,30 +73,33 @@ class _$ThingRefCopyWithImpl<$Res, $Val extends ThingRef>
 }
 
 /// @nodoc
-abstract class _$$_ThingRefCopyWith<$Res> implements $ThingRefCopyWith<$Res> {
-  factory _$$_ThingRefCopyWith(
-          _$_ThingRef value, $Res Function(_$_ThingRef) then) =
-      __$$_ThingRefCopyWithImpl<$Res>;
+abstract class _$$ThingRefImplCopyWith<$Res>
+    implements $ThingRefCopyWith<$Res> {
+  factory _$$ThingRefImplCopyWith(
+          _$ThingRefImpl value, $Res Function(_$ThingRefImpl) then) =
+      __$$ThingRefImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call({String thingId, String groupId});
 }
 
 /// @nodoc
-class __$$_ThingRefCopyWithImpl<$Res>
-    extends _$ThingRefCopyWithImpl<$Res, _$_ThingRef>
-    implements _$$_ThingRefCopyWith<$Res> {
-  __$$_ThingRefCopyWithImpl(
-      _$_ThingRef _value, $Res Function(_$_ThingRef) _then)
+class __$$ThingRefImplCopyWithImpl<$Res>
+    extends _$ThingRefCopyWithImpl<$Res, _$ThingRefImpl>
+    implements _$$ThingRefImplCopyWith<$Res> {
+  __$$ThingRefImplCopyWithImpl(
+      _$ThingRefImpl _value, $Res Function(_$ThingRefImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of ThingRef
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? thingId = null,
     Object? groupId = null,
   }) {
-    return _then(_$_ThingRef(
+    return _then(_$ThingRefImpl(
       thingId: null == thingId
           ? _value.thingId
           : thingId // ignore: cast_nullable_to_non_nullable
@@ -105,11 +114,12 @@ class __$$_ThingRefCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_ThingRef extends _ThingRef {
-  const _$_ThingRef({required this.thingId, required this.groupId}) : super._();
+class _$ThingRefImpl extends _ThingRef {
+  const _$ThingRefImpl({required this.thingId, required this.groupId})
+      : super._();
 
-  factory _$_ThingRef.fromJson(Map<String, dynamic> json) =>
-      _$$_ThingRefFromJson(json);
+  factory _$ThingRefImpl.fromJson(Map<String, dynamic> json) =>
+      _$$ThingRefImplFromJson(json);
 
   @override
   final String thingId;
@@ -117,27 +127,29 @@ class _$_ThingRef extends _ThingRef {
   final String groupId;
 
   @override
-  bool operator ==(dynamic other) {
+  bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$_ThingRef &&
+            other is _$ThingRefImpl &&
             (identical(other.thingId, thingId) || other.thingId == thingId) &&
             (identical(other.groupId, groupId) || other.groupId == groupId));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, thingId, groupId);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of ThingRef
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$_ThingRefCopyWith<_$_ThingRef> get copyWith =>
-      __$$_ThingRefCopyWithImpl<_$_ThingRef>(this, _$identity);
+  _$$ThingRefImplCopyWith<_$ThingRefImpl> get copyWith =>
+      __$$ThingRefImplCopyWithImpl<_$ThingRefImpl>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_ThingRefToJson(
+    return _$$ThingRefImplToJson(
       this,
     );
   }
@@ -146,17 +158,21 @@ class _$_ThingRef extends _ThingRef {
 abstract class _ThingRef extends ThingRef {
   const factory _ThingRef(
       {required final String thingId,
-      required final String groupId}) = _$_ThingRef;
+      required final String groupId}) = _$ThingRefImpl;
   const _ThingRef._() : super._();
 
-  factory _ThingRef.fromJson(Map<String, dynamic> json) = _$_ThingRef.fromJson;
+  factory _ThingRef.fromJson(Map<String, dynamic> json) =
+      _$ThingRefImpl.fromJson;
 
   @override
   String get thingId;
   @override
   String get groupId;
+
+  /// Create a copy of ThingRef
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
-  _$$_ThingRefCopyWith<_$_ThingRef> get copyWith =>
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$ThingRefImplCopyWith<_$ThingRefImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

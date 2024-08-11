@@ -12,7 +12,7 @@ part of 'dependency_fs.dart';
 T _$identity<T>(T value) => value;
 
 final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
 DependencyFS _$DependencyFSFromJson(Map<String, dynamic> json) {
   return _DependencyFS.fromJson(json);
@@ -24,8 +24,12 @@ mixin _$DependencyFS {
   ThingRef get required => throw _privateConstructorUsedError;
   String? get id => throw _privateConstructorUsedError;
 
+  /// Serializes this DependencyFS to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of DependencyFS
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $DependencyFSCopyWith<DependencyFS> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -52,6 +56,8 @@ class _$DependencyFSCopyWithImpl<$Res, $Val extends DependencyFS>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of DependencyFS
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -75,6 +81,8 @@ class _$DependencyFSCopyWithImpl<$Res, $Val extends DependencyFS>
     ) as $Val);
   }
 
+  /// Create a copy of DependencyFS
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ThingRefCopyWith<$Res> get dependent {
@@ -83,6 +91,8 @@ class _$DependencyFSCopyWithImpl<$Res, $Val extends DependencyFS>
     });
   }
 
+  /// Create a copy of DependencyFS
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ThingRefCopyWith<$Res> get required {
@@ -93,11 +103,11 @@ class _$DependencyFSCopyWithImpl<$Res, $Val extends DependencyFS>
 }
 
 /// @nodoc
-abstract class _$$_DependencyFSCopyWith<$Res>
+abstract class _$$DependencyFSImplCopyWith<$Res>
     implements $DependencyFSCopyWith<$Res> {
-  factory _$$_DependencyFSCopyWith(
-          _$_DependencyFS value, $Res Function(_$_DependencyFS) then) =
-      __$$_DependencyFSCopyWithImpl<$Res>;
+  factory _$$DependencyFSImplCopyWith(
+          _$DependencyFSImpl value, $Res Function(_$DependencyFSImpl) then) =
+      __$$DependencyFSImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call({ThingRef dependent, ThingRef required, String? id});
@@ -109,13 +119,15 @@ abstract class _$$_DependencyFSCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$_DependencyFSCopyWithImpl<$Res>
-    extends _$DependencyFSCopyWithImpl<$Res, _$_DependencyFS>
-    implements _$$_DependencyFSCopyWith<$Res> {
-  __$$_DependencyFSCopyWithImpl(
-      _$_DependencyFS _value, $Res Function(_$_DependencyFS) _then)
+class __$$DependencyFSImplCopyWithImpl<$Res>
+    extends _$DependencyFSCopyWithImpl<$Res, _$DependencyFSImpl>
+    implements _$$DependencyFSImplCopyWith<$Res> {
+  __$$DependencyFSImplCopyWithImpl(
+      _$DependencyFSImpl _value, $Res Function(_$DependencyFSImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of DependencyFS
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -123,7 +135,7 @@ class __$$_DependencyFSCopyWithImpl<$Res>
     Object? required = null,
     Object? id = freezed,
   }) {
-    return _then(_$_DependencyFS(
+    return _then(_$DependencyFSImpl(
       dependent: null == dependent
           ? _value.dependent
           : dependent // ignore: cast_nullable_to_non_nullable
@@ -142,12 +154,12 @@ class __$$_DependencyFSCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_DependencyFS implements _DependencyFS {
-  const _$_DependencyFS(
+class _$DependencyFSImpl implements _DependencyFS {
+  const _$DependencyFSImpl(
       {required this.dependent, required this.required, this.id});
 
-  factory _$_DependencyFS.fromJson(Map<String, dynamic> json) =>
-      _$$_DependencyFSFromJson(json);
+  factory _$DependencyFSImpl.fromJson(Map<String, dynamic> json) =>
+      _$$DependencyFSImplFromJson(json);
 
   @override
   final ThingRef dependent;
@@ -162,10 +174,10 @@ class _$_DependencyFS implements _DependencyFS {
   }
 
   @override
-  bool operator ==(dynamic other) {
+  bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$_DependencyFS &&
+            other is _$DependencyFSImpl &&
             (identical(other.dependent, dependent) ||
                 other.dependent == dependent) &&
             (identical(other.required, required) ||
@@ -173,19 +185,21 @@ class _$_DependencyFS implements _DependencyFS {
             (identical(other.id, id) || other.id == id));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, dependent, required, id);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of DependencyFS
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$_DependencyFSCopyWith<_$_DependencyFS> get copyWith =>
-      __$$_DependencyFSCopyWithImpl<_$_DependencyFS>(this, _$identity);
+  _$$DependencyFSImplCopyWith<_$DependencyFSImpl> get copyWith =>
+      __$$DependencyFSImplCopyWithImpl<_$DependencyFSImpl>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_DependencyFSToJson(
+    return _$$DependencyFSImplToJson(
       this,
     );
   }
@@ -195,10 +209,10 @@ abstract class _DependencyFS implements DependencyFS {
   const factory _DependencyFS(
       {required final ThingRef dependent,
       required final ThingRef required,
-      final String? id}) = _$_DependencyFS;
+      final String? id}) = _$DependencyFSImpl;
 
   factory _DependencyFS.fromJson(Map<String, dynamic> json) =
-      _$_DependencyFS.fromJson;
+      _$DependencyFSImpl.fromJson;
 
   @override
   ThingRef get dependent;
@@ -206,8 +220,11 @@ abstract class _DependencyFS implements DependencyFS {
   ThingRef get required;
   @override
   String? get id;
+
+  /// Create a copy of DependencyFS
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
-  _$$_DependencyFSCopyWith<_$_DependencyFS> get copyWith =>
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$DependencyFSImplCopyWith<_$DependencyFSImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
