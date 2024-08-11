@@ -33,40 +33,39 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.2 # To use Cupertino icons (not really in use, but can be handy)
-  firebase_core: ^2.13.1 # To have access to Firebase (base package)
+  cupertino_icons: ^1.0.8 # To use Cupertino icons (not really in use, but can be handy)
+  firebase_core: ^3.3.0 # To have access to Firebase (base package)
 
-  firebase_auth: ^4.6.2 # To have authentication
-  firebase_ui_auth: ^1.6.5 # To have UI for authentication
-  firebase_ui_oauth: ^1.4.2 # To have UI for authentication using any oauth (base package)
-  firebase_ui_oauth_google: ^1.0.21 # To have UI for authentication using Google
+  firebase_auth: ^5.1.4 # To have authentication
+  firebase_ui_auth: ^1.15.0 # To have UI for authentication
+  firebase_ui_oauth: ^1.5.3 # To have UI for authentication using any oauth (base package)
+  firebase_ui_oauth_google: ^1.3.3 # To have UI for authentication using Google
   #google_sign_in: ^5.4.1 # I think it is no longer needed
 
-  cloud_firestore: ^4.8.0 # To have access to (Firebase) Firestore (base package)
-  firebase_ui_firestore: 1.4.0 # WaitingForUpdate: upgrade once this is fixed https://stackoverflow.com/questions/76266412/no-named-parameter-with-the-name-datarowmaxheight-firebase-ui-firestore-f
-  # To have UI related to (Firebase) Firestore common operations (like paginated infinite scroll, ...)
+  cloud_firestore: ^5.2.1 # To have access to (Firebase) Firestore (base package)
+  firebase_ui_firestore: 1.6.4  # To have UI related to (Firebase) Firestore common operations (like paginated infinite scroll, ...)
 
-  freezed: ^2.1.0+1 # To generate models easily and effectively for Firestore objects (documents)
+  freezed: ^2.5.7 # To generate models easily and effectively for Firestore objects (documents)
   freezed_annotation: any # To generate models easily and effectively for Firestore objects (documents)
-  json_annotation: ^4.7.0 # To generate models easily and effectively for Firestore objects (documents)
+  json_annotation: ^4.9.0 # To generate models easily and effectively for Firestore objects (documents)
 
-  url_launcher: ^6.1.6 # To launch URLs in browsers
-  provider: ^6.0.3 # To manage state
+  url_launcher: ^6.3.0 # To launch URLs in browsers
+  provider: ^6.1.2 # To manage state
   image_stack: ^2.1.1 # To show a stack of images like for users of the group
-  async: ^2.10.0 # To work with asynchronous computations
-  http: ^0.13.5
-  universal_io: ^2.0.4
-  internet_connection_checker_plus: ^1.0.1 # To check if the user has internet connection
-  visibility_detector: ^0.4.0 # To detect if a widget is visible on the screen
-  animate_do: ^3.0.2 # To animate widgets
+  async: ^2.11.0 # To work with asynchronous computations
+  http: ^1.2.2
+  universal_io: ^2.2.2
+  internet_connection_checker_plus: ^2.5.1 # To check if the user has internet connection
+  visibility_detector: ^0.4.0+2 # To detect if a widget is visible on the screen
+  animate_do: ^3.3.4 # To animate widgets
   shimmer: ^3.0.0 # To show a shimmer effect when loading
   intl: any # To have app localizations
   flutter_localizations: # To have app localizations
     sdk: flutter # To have app localizations (flutter_localizations package)
-  auto_route: ^7.3.2 # To navigate
-  uuid: ^3.0.7 # To generate unique IDs (like for Creation IDs)
-  rxdart: ^0.27.7 # To be able to merge Streams
-  package_info_plus: ^4.0.0 # To get app version info (like version, name, ...)
+  auto_route: ^8.3.0 # To navigate
+  uuid: ^4.4.2 # To generate unique IDs (like for Creation IDs)
+  rxdart: ^0.28.0 # To be able to merge Streams
+  package_info_plus: ^8.0.2 # To get app version info (like version, name, ...)
   json_table: ^2.0.1 # Used for debugging purposes, like showing a table with information related to Things, etc
   fuzzywuzzy: ^1.1.6 # To do proper text search (like for searching for Things)
   # This was a temporary solution to use a fork PR where non ascii characters were properly handled. https://github.com/SphericalKat/dart-fuzzywuzzy/pull/10
@@ -75,9 +74,13 @@ dependencies:
   #     url: https://github.com/Kal-Elx/dart-fuzzywuzzy.git
   #     ref: fc70dd42f1d526ec3634af81598991173e272e09
   flutter_linkify: ^6.0.0 #To make links pretty and clickable in a widget similar to Text
-  weekday_selector: ^1.1.0 #To display the days of the week and be able to select/deselect them. used in schedule of Things
+  # weekday_selector: ^1.1.0 #To display the days of the week and be able to select/deselect them. used in schedule of Things
+  weekday_selector: # Temporary solution awaiting the release of a new version including the following PR: https://github.com/smaho-engineering/weekday_selector/pull/12
+    git:
+      url: https://github.com/smaho-engineering/weekday_selector.git
+      ref: e9c604a8cabb04ea3a169c3379c270c59810e4b0
   flutter_heatmap_calendar: ^1.0.5 # To display calendar of the completion dates
-  statsfl: ^2.3.0
+  statsfl: ^2.3.0 # To display FPS counter/monitor
 
 dev_dependencies:
   flutter_test:
@@ -88,12 +91,12 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^2.0.0
-  build_runner: ^2.2.0
-  json_serializable: ^6.3.1
-  auto_route_generator: ^7.1.1
+  flutter_lints: ^4.0.0
+  build_runner: ^2.4.12
+  json_serializable: ^6.8.0
+  auto_route_generator: ^8.1.0
   flutter_launcher_icons: ^0.13.1 # To handle the icons of the app. Config below, run command: flutter pub run flutter_launcher_icons
-  change_app_package_name: ^1.1.0 # To change the package name of the app. Run command: flutter pub run change_app_package_name:main com.custom.package.name
+  change_app_package_name: ^1.3.0 # To change the package name of the app. Run command: flutter pub run change_app_package_name:main com.custom.package.name
   app_rename: ^0.0.1 # To rename the app. Run command: flutter pub run rename_app:main all="My App Name"
 
 flutter_launcher_icons:

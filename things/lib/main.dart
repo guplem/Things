@@ -42,7 +42,6 @@ Future<void> main() async {
     GoogleProvider(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
   ]);
 
-  //
   runApp(
     StatsFl(
       isEnabled: kDebugMode,

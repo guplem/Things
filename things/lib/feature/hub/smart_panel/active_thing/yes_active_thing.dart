@@ -16,7 +16,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class YesActiveThing extends StatefulWidget {
-  const YesActiveThing({Key? key, required this.thing}) : super(key: key);
+  const YesActiveThing({required this.thing, super.key});
   final ThingFS thing;
 
   @override

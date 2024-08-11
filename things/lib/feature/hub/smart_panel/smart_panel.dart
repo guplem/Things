@@ -9,7 +9,7 @@ import "package:things/theme/theme_custom.dart";
 class SmartPanel extends StatefulWidget {
   final void Function(int value) onTabUpdate;
 
-  const SmartPanel({Key? key, required this.onTabUpdate}) : super(key: key);
+  const SmartPanel({required this.onTabUpdate, super.key});
 
   @override
   State<SmartPanel> createState() => _SmartPanelState();
