@@ -2,9 +2,9 @@ import "package:auto_route/auto_route.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:firebase_ui_auth/firebase_ui_auth.dart";
+import "package:things/feature/user/data/user_repository.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/user/model/user_fs.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/dynamic_theme.dart";
@@ -48,7 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
-          UserFS.saveLocalFirebaseAuthUserToDatabase();
+          UserRepository.saveLocalFirebaseAuthUserToDatabase();
           context.router.pop();
         }),
       ),
@@ -56,7 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       actions: [
         AuthStateChangeAction((BuildContext context, Object? user) {
           if (user != null) {
-            UserFS.saveLocalFirebaseAuthUserToDatabase();
+            UserRepository.saveLocalFirebaseAuthUserToDatabase();
           }
         }),
         SignedOutAction((BuildContext context) {
@@ -270,7 +270,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void saveUserSettingsInFS() {
-    UserFS.overrideData(LoggedUserProvider.instance.user.copyWith(
+    UserRepository.overrideData(LoggedUserProvider.instance.user.copyWith(
       colorSelected: colorSelected.value,
       useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
       materialVersion: materialVersion,

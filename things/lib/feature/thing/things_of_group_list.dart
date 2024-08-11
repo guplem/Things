@@ -1,9 +1,12 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/group/model/group_fs.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/dependency/data/dependency_repository.dart";
+import "package:things/feature/group/data/group_fs.dart";
+import "package:things/feature/group/data/group_repository.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/user/user_members_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
@@ -22,7 +25,7 @@ class ThingsOfGroupList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<Set<ThingFS>>(
-      stream: ThingFS.thingsInGroupStream(groupId: groupId),
+      stream: ThingRepository.thingsInGroupStream(groupId: groupId),
       builder: (BuildContext context, AsyncSnapshot<Set<ThingFS>> thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
@@ -40,7 +43,7 @@ class ThingsOfGroupList extends StatelessWidget {
         }
 
         return StreamBuilder(
-            stream: DependencyFS.dependenciesOfGroupStream(groupId: groupId),
+            stream: DependencyRepository.dependenciesOfGroupStream(groupId: groupId),
             builder: (context, AsyncSnapshot<Set<DependencyFS>> snapshotDependencies) {
               if (snapshotDependencies.hasError) {
                 return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshotDependencies.error}"));
@@ -66,7 +69,7 @@ class ThingsOfGroupList extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
                               child: StreamBuilder<GroupFS?>(
-                                  stream: GroupFS.groupStream(groupId: groupId),
+                                  stream: GroupRepository.groupStream(groupId: groupId),
                                   builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
                                     return Row(
                                       children: [

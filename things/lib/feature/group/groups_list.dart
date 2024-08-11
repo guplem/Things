@@ -1,9 +1,10 @@
 import "package:flutter/material.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/group_preview.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/group/data/group_fs.dart";
 
 class GroupsList extends StatelessWidget {
   const GroupsList({Key? key}) : super(key: key);
@@ -11,7 +12,7 @@ class GroupsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<Set<GroupFS>>(
-      stream: GroupFS.groupsOfUserStream(),
+      stream: GroupRepository.groupsOfUserStream(),
       builder: (BuildContext context, AsyncSnapshot<Set<GroupFS>> groupsSnapshot) {
         if (groupsSnapshot.hasError) {
           return Text('${localizedText(context).somethingWentWrongWith("groups stream: ")} ${groupsSnapshot.error}');

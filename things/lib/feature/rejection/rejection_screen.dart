@@ -1,17 +1,19 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
-import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/frequency/frequency_editor.dart";
 import "package:things/feature/importance/importance_editor.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/schedule/schedule_editor.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/status_editor.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_reference.dart";
+import "package:things/feature/user/data/user_repository.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
@@ -57,7 +59,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingFS.thingFuture(thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId)),
+      loadFunction: () => ThingRepository.thingFuture(thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId)),
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
@@ -76,9 +78,9 @@ class _RejectionScreenState extends State<RejectionScreen> {
     ).then((_) {
       FlutterShortcuts.ensureResourceLoaded<Set<DependencyFS>>(
         resourceOriginal: widget.requiredDependencies?.toSet(),
-        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingRef: savedThing!.asRef()),
+        loadFunction: () => DependencyRepository.dependenciesOfThingFuture(thingRef: savedThing!.asRef()),
         onceLoaded: (dependenciesLoaded) => setState(() {
-          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
+          requiredDependencies = DependencyRepository.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           savedRequiredDependencies = requiredDependencies ?? {};
           Debug.logSuccessDownload("Loaded requirements (dependencies) of thing: ${savedRequiredDependencies?.length ?? -1} ");
         }),
@@ -345,40 +347,40 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
       // Duration
       if (durationMin != null && durationMax != null && (durationMin != savedThing!.durationMin || durationMax != savedThing!.durationMax)) {
-        ThingFS.durationChange(
+        ThingRepository.durationChange(
           thingReference: savedThing!.asRef(),
           durationMin: durationMin!,
           durationMax: durationMax!,
         );
         if (LoggedUserProvider.instance.user.sessionDuration == null || LoggedUserProvider.instance.user.sessionDuration! > newThing.expectedDuration) {
-          UserFS.updateSessionDuration(newSessionDuration: newThing.expectedDuration);
+          UserRepository.updateSessionDuration(newSessionDuration: newThing.expectedDuration);
         }
       }
 
       // Completed
-      if ((isFinished ?? false) && !savedThing!.temporallyOrFullyFinished()) ThingFS.completed(thing: savedThing!);
+      if ((isFinished ?? false) && !savedThing!.temporallyOrFullyFinished()) ThingRepository.completed(thing: savedThing!);
 
       // Schedule
       ScheduleData newSchedule = ScheduleData(start: startDate, weeklySchedule: weeklySchedule ?? WeeklySchedule());
-      if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingFS.scheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
+      if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingRepository.scheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
 
       // Importance
-      if (importance != null && importance != savedThing!.importance) ThingFS.importanceChange(thingReference: savedThing!.asRef(), importance: importance!);
+      if (importance != null && importance != savedThing!.importance) ThingRepository.importanceChange(thingReference: savedThing!.asRef(), importance: importance!);
 
       // Frequency
       FrequencyData newFrequency = FrequencyData(waitUnit: frequency!.waitUnit, repetitionsUnit: frequency!.repetitionsUnit, repetitions: frequency!.repetitions, wait: frequency!.wait);
-      if (newFrequency != FrequencyData.fromThing(savedThing!)) ThingFS.frequencyChange(thingReference: savedThing!.asRef(), frequency: newFrequency);
+      if (newFrequency != FrequencyData.fromThing(savedThing!)) ThingRepository.frequencyChange(thingReference: savedThing!.asRef(), frequency: newFrequency);
     }
 
     Set<DependencyFS> requiredDependenciesToSave = requiredDependencies ?? {};
-    Set<DependencyFS> dependenciesBidirectionalInDatabase = await DependencyFS.dependenciesOfThingFuture(thingRef: savedThing!.asRef());
-    Set<DependencyFS> dependenciesRequiredInDatabase = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesBidirectionalInDatabase, thingId: widget.thingId);
+    Set<DependencyFS> dependenciesBidirectionalInDatabase = await DependencyRepository.dependenciesOfThingFuture(thingRef: savedThing!.asRef());
+    Set<DependencyFS> dependenciesRequiredInDatabase = DependencyRepository.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesBidirectionalInDatabase, thingId: widget.thingId);
     Set<DependencyFS> removedDependencies = dependenciesRequiredInDatabase.where((element) => !requiredDependenciesToSave.contains(element)).toSet();
 
     if (requiredDependenciesToSave.any((dep) => !savedRequiredDependencies!.contains(dep))) {
-      DependencyFS.overrideMany(dependencies: requiredDependenciesToSave);
+      DependencyRepository.overrideMany(dependencies: requiredDependenciesToSave);
     }
-    DependencyFS.deleteMany(dependencies: removedDependencies);
+    DependencyRepository.deleteMany(dependencies: removedDependencies);
 
     if (_willBeDeleted) _deleteWarning();
 
@@ -482,7 +484,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
   /// Soft deletes the thing and pops the page
   void _delete() {
-    ThingFS.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
+    ThingRepository.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
     context.router.popUntilPoppedRouteWithName(RejectionRoute.name);
   }
 
@@ -514,9 +516,9 @@ class _RejectionScreenState extends State<RejectionScreen> {
           ),
         );
       } else {
-        ThingFS.reject(thingReference: thingReference);
+        ThingRepository.reject(thingReference: thingReference);
         if (LoggedUserProvider.instance.user.activeThing == thingReference.thingId) {
-          UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
+          UserRepository.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
         }
         context.router.popUntilPoppedRouteWithName(RejectionRoute.name);
       }

@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
-import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/group/data/group_fs.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -35,7 +36,7 @@ class _ThingsSelectorState extends State<GroupSelector> {
 
     FlutterShortcuts.ensureResourceLoaded<Set<GroupFS>>(
         resourceOriginal: null,
-        loadFunction: () => GroupFS.groupsOfUserFuture(),
+        loadFunction: () => GroupRepository.groupsOfUserFuture(),
         onceLoaded: (Set<GroupFS>? groups) {
           setState(() => options = groups ?? /* Placeholder */ {});
         });

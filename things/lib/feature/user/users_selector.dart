@@ -1,7 +1,8 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/user/data/user_repository.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -74,7 +75,7 @@ class _UsersSelectorState extends State<UsersSelector> {
           onChanged: (newSearchText) async {
             // Debug.log("Search text changed. New text: '$newSearchText'");
             if (selected != null && newSearchText.isNotEmpty) {
-              Set<UserFS> users = await UserFS.usersSearchFuture(newSearchText);
+              Set<UserFS> users = await UserRepository.usersSearchFuture(newSearchText);
               users.removeWhere((element) => selected!.contains(element));
               setState(() {
                 resultOfSearch = users.where((element) => !widget.excludeFromResults.contains(element.id)).toSet();

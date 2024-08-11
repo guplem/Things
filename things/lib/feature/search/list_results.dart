@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/flutter_essentials/library.dart";
 

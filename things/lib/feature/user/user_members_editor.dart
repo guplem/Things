@@ -3,9 +3,10 @@ import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/user_icon.dart";
 import "package:things/feature/user/users_selector.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
@@ -44,7 +45,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Set<UserFS>>(
-      future: UserFS.usersFuture(userIDs: members ?? {}),
+      future: UserRepository.usersFuture(userIDs: members ?? {}),
       builder: ((BuildContext context, AsyncSnapshot<Set<UserFS>> snapshot) {
         return ShimmerEffect(
           enabled: !snapshot.hasData || widget.initialValue == null,

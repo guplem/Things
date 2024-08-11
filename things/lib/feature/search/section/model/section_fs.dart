@@ -1,7 +1,7 @@
 // ignore_for_file: invalid_annotation_target
 
 import "package:flutter/material.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
@@ -13,8 +13,8 @@ import "package:things/feature/duration/duration_helper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 
-import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:uuid/uuid.dart";
 
 // MANDATORY PARTS (rename each line for each model)

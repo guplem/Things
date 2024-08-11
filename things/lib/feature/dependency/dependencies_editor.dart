@@ -1,9 +1,9 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/dependency/dependency_preview.dart";
-import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/things_selector.dart";
 import "package:things/flutter_essentials/library.dart";

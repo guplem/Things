@@ -1,9 +1,10 @@
 import "package:flutter/material.dart";
 import "package:things/feature/search/section/model/section_fs.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
@@ -110,7 +111,7 @@ class SearchProvider {
   List<ThingFS> _getSortedResults({required Set<ThingFS> things}) {
     String? searchText = _searchText.value;
     if (searchText == null) return things.toList();
-    return ThingFS.thingsSearch(searchText: searchText, things: things, limit: 50);
+    return ThingRepository.thingsSearch(searchText: searchText, things: things, limit: 50);
   }
 
   void updateSearchText(String? value) {

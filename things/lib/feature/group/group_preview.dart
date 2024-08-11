@@ -2,9 +2,10 @@ import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/user_members_editor.dart";
-import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/group/data/group_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -56,7 +57,7 @@ class GroupPreview extends StatelessWidget {
                       hideUsersInPreview: [LoggedUserProvider.instance.user.id??"dummyId"],
                       initialValue: group.members,
                       onUpdate: (newMembers) {
-                        GroupFS.updateMembers(groupId: group.id!, newMembers: newMembers);
+                        GroupRepository.updateMembers(groupId: group.id!, newMembers: newMembers);
                       }),
                   IconButton(
                     onPressed: () => ThingCreation.openInDialog(context, groupOfThing: group.id),

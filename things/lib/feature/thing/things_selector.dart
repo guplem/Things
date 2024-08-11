@@ -1,7 +1,8 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
@@ -37,7 +38,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
     FlutterShortcuts.ensureResourceLoaded<Set<ThingFS>>(
         resourceOriginal: null,
-        loadFunction: () => ThingFS.thingsFuture(thingReferences: widget.initialValue),
+        loadFunction: () => ThingRepository.thingsFuture(thingReferences: widget.initialValue),
         onceLoaded: (Set<ThingFS>? things) {
           setState(() {
             selected = things ?? /* Placeholder */ {};
@@ -92,7 +93,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
             enabled: selected != null,
             onChanged: (newSearchText) async {
               if (selected != null && newSearchText.isNotEmpty) {
-                List<ThingFS> things = ThingFS.thingsSearch(searchText: newSearchText, /*groupId: widget.groupOfSearch, */  things: LoggedUserProvider.instance.thingsNotDeleted);
+                List<ThingFS> things = ThingRepository.thingsSearch(searchText: newSearchText, /*groupId: widget.groupOfSearch, */  things: LoggedUserProvider.instance.thingsNotDeleted);
                 things.removeWhere((element) => selected!.contains(element));
                 setState(() {
                   resultOfSearch = things.where((element) => !widget.excludeFromResults.contains(element.id)).toSet();

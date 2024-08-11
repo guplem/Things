@@ -2,10 +2,11 @@ import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/fields/text_form_field_custom.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
-import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/group/data/group_fs.dart";
 
 class GroupCreation extends StatefulWidget {
   const GroupCreation({Key? key, required this.onCreation, required this.onCancel}) : super(key: key);
@@ -66,7 +67,7 @@ class _GroupCreationState extends State<GroupCreation> {
                   ? null
                   : () {
                       setState(() => creating = true);
-                      widget.onCreation(GroupFS.create(group: GroupFS(name: name?.trimAndSetNullIfEmpty, members: {LoggedUserProvider.instance.user.id!})));
+                      widget.onCreation(GroupRepository.create(group: GroupFS(name: name?.trimAndSetNullIfEmpty, members: {LoggedUserProvider.instance.user.id!})));
                     },
               child: Text(localizedText(context).createNewMasc(localizedText(context).group(1))),
             ),

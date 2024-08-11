@@ -6,16 +6,18 @@ import "package:intl/intl.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/completion/completion_editor.dart";
 import "package:things/feature/completion/completion_helper.dart";
-import "package:things/feature/dependency/model/dependency_fs.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/frequency/frequency_editor.dart";
 import "package:things/feature/group/group_selector.dart";
-import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/importance/importance_editor.dart";
 import "package:things/feature/schedule/schedule_data.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -63,7 +65,7 @@ class _ThingScreenState extends State<ThingScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingFS.thingFuture(thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
+      loadFunction: () => ThingRepository.thingFuture(thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
@@ -83,11 +85,11 @@ class _ThingScreenState extends State<ThingScreen> {
     ).then((_) {
       FlutterShortcuts.ensureResourceLoaded<Set<DependencyFS>>(
         resourceOriginal: widget.dependenciesBidirectional?.toSet(),
-        loadFunction: () => DependencyFS.dependenciesOfThingFuture(thingRef: savedThing!.asRef()),
+        loadFunction: () => DependencyRepository.dependenciesOfThingFuture(thingRef: savedThing!.asRef()),
         onceLoaded: (dependenciesLoaded) => setState(() {
           savedDependenciesBidirectional = dependenciesLoaded ?? {};
-          dependentDependencies = DependencyFS.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
-          requiredDependencies = DependencyFS.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
+          dependentDependencies = DependencyRepository.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
+          requiredDependencies = DependencyRepository.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
         }),
       );
@@ -124,10 +126,10 @@ class _ThingScreenState extends State<ThingScreen> {
                               context.router.pop();
                               if (newGroup.id == null) return;
 
-                              ThingFS thingInNewGroup = await ThingFS.create(thing: savedThing!.copyWith(id: null, groupId: newGroup.id!));
+                              ThingFS thingInNewGroup = await ThingRepository.create(thing: savedThing!.copyWith(id: null, groupId: newGroup.id!));
                               if (thingInNewGroup.id == null) return;
 
-                              ThingFS.deleteHard(thing: savedThing!);
+                              ThingRepository.deleteHard(thing: savedThing!);
 
                               // Dependencies
                               Set<DependencyFS> allDependenciesRelatedToThisThing = {...?savedDependenciesBidirectional};
@@ -143,7 +145,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                   ));
                                 }
                               }
-                              DependencyFS.overrideMany(dependencies: updatedDependencies);
+                              DependencyRepository.overrideMany(dependencies: updatedDependencies);
 
                               // Replace Route
                               context.router.pop();
@@ -375,16 +377,16 @@ class _ThingScreenState extends State<ThingScreen> {
     });
 
     ThingFS newThing = getUpdatedThing()!;
-    if (newThing != savedThing) ThingFS.overrideData(thing: newThing);
+    if (newThing != savedThing) ThingRepository.overrideData(thing: newThing);
 
     Set<DependencyFS> allDependenciesBidirectional = {...dependentDependencies ?? [], ...requiredDependencies ?? []};
-    Set<DependencyFS> dependenciesInDatabase = await DependencyFS.dependenciesOfThingFuture(thingRef: savedThing!.asRef());
+    Set<DependencyFS> dependenciesInDatabase = await DependencyRepository.dependenciesOfThingFuture(thingRef: savedThing!.asRef());
     Set<DependencyFS> removedDependencies = dependenciesInDatabase.where((element) => !allDependenciesBidirectional.contains(element)).toSet();
 
     if (allDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) {
-      DependencyFS.overrideMany(dependencies: allDependenciesBidirectional);
+      DependencyRepository.overrideMany(dependencies: allDependenciesBidirectional);
     }
-    DependencyFS.deleteMany(dependencies: removedDependencies);
+    DependencyRepository.deleteMany(dependencies: removedDependencies);
 
     setState(() {
       saving = false;
@@ -451,7 +453,7 @@ class _ThingScreenState extends State<ThingScreen> {
         if (dep.required.thingId == savedThing!.id) return true;
         if (alreadyScanned.contains(dep.required)) continue; // Avoids fetching the same data multiple times from the database
         alreadyScanned.add(dep.required);
-        bool? ret = await recursiveCheck(dependencies: await DependencyFS.dependenciesOfThingFuture(thingRef: dep.required));
+        bool? ret = await recursiveCheck(dependencies: await DependencyRepository.dependenciesOfThingFuture(thingRef: dep.required));
         if (ret != null) return ret;
       }
       return null;
@@ -497,7 +499,7 @@ class _ThingScreenState extends State<ThingScreen> {
 
   /// Soft deletes the thing and pops the page
   void _delete() {
-    ThingFS.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
+    ThingRepository.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
     context.router.popUntilPoppedRouteWithName(ThingRoute.name);
   }
 }

@@ -1,64 +1,24 @@
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:things/feature/group/data/group_fs.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:things/flutter_essentials/library.dart";
-
-// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
-// MANDATORY IMPORTS
-import "package:freezed_annotation/freezed_annotation.dart";
 import "package:uuid/uuid.dart";
 
-// MANDATORY PARTS (rename each line for each model)
-part "group_fs.freezed.dart";
-
-part "group_fs.g.dart";
-
-// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
-// https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
-// https://stackoverflow.com/a/68079031/7927429
-
-@freezed
-class GroupFS with _$GroupFS {
-
-  const factory GroupFS({
-    String? id,
-    @Default("") String creationId,
-    String? name,
-    String? description,
-    required Set<String> members,
-  }) = _GroupFS;
-  //#region Definition
-
-  // Empty constant constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const GroupFS._();
-
-  factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
+class GroupRepository {
+  // Private constructor so it cannot be instantiated
+  GroupRepository._();
 
   static final CollectionReference<GroupFS> _collection = FirebaseFirestore.instance.collection("groups").withConverter<GroupFS>(
-        fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
-        toFirestore: (dataObj, _) {
-          Map<String, dynamic> json = dataObj.toJson();
-          // json.remove("members"); json.addAll({"members": dataObj.members.map((e) => e.toJson()).toList()}); // Removed because in method "getStreamGroupsOfLoggedUser" I couldn't figure out how to search within a property in an json inside an array
-          json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
-          return json;
-        },
-      );
+    fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
+    toFirestore: (dataObj, _) {
+      Map<String, dynamic> json = dataObj.toJson();
+      // json.remove("members"); json.addAll({"members": dataObj.members.map((e) => e.toJson()).toList()}); // Removed because in method "getStreamGroupsOfLoggedUser" I couldn't figure out how to search within a property in an json inside an array
+      json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
+      return json;
+    },
+  );
 
   static DocumentReference<GroupFS> _groupDocReference({required String groupId}) => _collection.doc(groupId);
-
-  String get nameFormatted {
-    String? retName = name?.trimAndSetNullIfEmpty.capitalizeFirstLetter();
-    retName ??= description?.trimAndSetNullIfEmpty.capitalizeFirstLetter();
-
-    const maxLength = 40;
-    if (retName != null && retName.length > maxLength) {
-      retName = "${retName.substring(0, maxLength)}...";
-    }
-
-    return retName ?? (id == null ? "CreationID: $creationId" : "ID: $id");
-  }
-
-
-  //#endregion
 
   //#region Update
 
@@ -128,4 +88,5 @@ class GroupFS with _$GroupFS {
   }
 
 //#endregion
+
 }

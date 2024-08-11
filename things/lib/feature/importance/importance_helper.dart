@@ -38,8 +38,6 @@ IconData getImportanceIcon(double importance) {
 }
 
 bool isExpectedImportanceValue(double value) {
-  if (value == null) return false;
-
   int roundedValue = (value * 100).truncate();
   return roundedValue == 0 || roundedValue == 33 || roundedValue == 66 || roundedValue == 100;
 }
