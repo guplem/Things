@@ -3,9 +3,7 @@ import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/group/model/group_fs.dart";
-import "package:things/feature/importance/importance_helper.dart";
 import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_property_chip.dart";
 import "package:things/prioritization_algorithm.dart";
@@ -57,8 +55,8 @@ class _YesActiveThingState extends State<YesActiveThing> {
                     spacing: ThemeCustom.spaceHorizontal,
                     runSpacing: ThemeCustom.spaceVertical,
                     children: [
-                      ThingPropertyChip(icon: Icons.timer_rounded, text: getDurationText(context, widget.thing.durationMin, widget.thing.durationMax)),
-                      ThingPropertyChip(icon: widget.thing.importance < 0.3 ? Icons.local_cafe_rounded : Icons.priority_high_rounded, text: getImportanceLabel(context, widget.thing.importance)),
+                      ThingPropertyChip.duration(durationMin: widget.thing.durationMin, durationMax: widget.thing.durationMax, context: context),
+                      ThingPropertyChip.importance(importance: widget.thing.importance, context: context),
                     ],
                   )
                 ],

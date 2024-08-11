@@ -53,7 +53,7 @@ class _ImportanceEditorState extends State<ImportanceEditor> {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(getImportanceIcon(context, importance)),
+              Icon(getImportanceIcon(importance)),
               const Gap.horizontal(),
               Flexible(child: Text(getImportanceExplanation(context, importance))),
             ],
