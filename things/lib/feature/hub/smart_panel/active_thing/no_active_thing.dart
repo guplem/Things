@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/duration/duration_editor.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/theme/theme_custom.dart";

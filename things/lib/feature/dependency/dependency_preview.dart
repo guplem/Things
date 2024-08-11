@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -14,7 +15,7 @@ class DependencyPreview extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return FutureBuilder<ThingFS?>(
-        future: ThingFS.thingFuture(thingReference: thingToDisplay),
+        future: ThingRepository.thingFuture(thingReference: thingToDisplay),
         builder: (context, snapshot) {
           return ShimmerEffect(
             enabled: !snapshot.hasData && snapshot.connectionState == ConnectionState.waiting,

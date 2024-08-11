@@ -1,42 +1,13 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:rxdart/rxdart.dart";
-import "package:things/feature/group/model/group_fs.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/group/data/group_fs.dart";
+import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 
-// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
-// MANDATORY IMPORTS
-import "package:freezed_annotation/freezed_annotation.dart";
-
-// MANDATORY PARTS (rename each line for each model)
-part "dependency_fs.freezed.dart";
-
-part "dependency_fs.g.dart";
-
-// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
-// https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
-// https://stackoverflow.com/a/68079031/7927429
-
-enum DependencyManagement {
-  // To add/remove things that this thing *depends* upon (this thing needs other things to be completed before)
-  required,
-  // To add/remove things that *require* this thing (need this thing to be completed before)
-  dependents,
-}
-
-@freezed
-class DependencyFS with _$DependencyFS {
-  //#region Definition
-
-  /// The [required] field points to things that should be completed
-  /// before the [dependent] thing can be completed.
-  const factory DependencyFS({
-    required ThingRef dependent,
-    required ThingRef required,
-    String? id,
-  }) = _DependencyFS;
-
-  factory DependencyFS.fromJson(Map<String, Object?> json) => _$DependencyFSFromJson(json);
+class DependencyRepository {
+  // Private constructor so it cannot be instantiated
+  DependencyRepository._();
 
   static final CollectionReference<DependencyFS> _collection = FirebaseFirestore.instance.collection("dependencies").withConverter<DependencyFS>(
         fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
@@ -49,12 +20,6 @@ class DependencyFS with _$DependencyFS {
 
   // ignore: unused_element
   static DocumentReference<DependencyFS> _dependencyDocReference({required String dependencyId}) => _collection.doc(dependencyId);
-
-  static bool isThingDependent(DependencyFS dependency, ThingRef thingRef) => dependency.dependent.thingId == thingRef.thingId && dependency.dependent.groupId == thingRef.groupId;
-
-  static bool isThingRequired(DependencyFS dependency, ThingRef thingRef) => dependency.required.thingId == thingRef.thingId && dependency.required.groupId == thingRef.groupId;
-
-  //#endregion
 
   //#region Update
 
@@ -85,10 +50,7 @@ class DependencyFS with _$DependencyFS {
       }
     }
 
-    batch
-        .commit()
-        .onError((error, stackTrace) => Debug.logError("Failed to commit batch edit (type: $editMode) of dependencies '${dependencies.map((e) => e.id).toString()}': $error"))
-        .then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done"));
+    batch.commit().onError((error, stackTrace) => Debug.logError("Failed to commit batch edit (type: $editMode) of dependencies '${dependencies.map((e) => e.id).toString()}': $error")).then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done"));
   }
 
   static void overrideMany({required Set<DependencyFS> dependencies}) {
@@ -106,20 +68,12 @@ class DependencyFS with _$DependencyFS {
       Debug.logSuccessUpload("Dependency Added: ${dependency.toJson()}");
     } else {
       // If it is an already existing dependency
-      _collection
-          .doc(dependency.id)
-          .set(dependency)
-          .then((_) => Debug.logSuccessUpload("Dependency updated (set): ${dependency.toJson()}"))
-          .catchError((error) => Debug.logError("Failed to update (set) dependency '${dependency.id}': $error"));
+      _collection.doc(dependency.id).set(dependency).then((_) => Debug.logSuccessUpload("Dependency updated (set): ${dependency.toJson()}")).catchError((error) => Debug.logError("Failed to update (set) dependency '${dependency.id}': $error"));
     }
   }
 
   static void delete({required String dependencyId}) {
-    _collection
-        .doc(dependencyId)
-        .delete()
-        .then((_) => Debug.logSuccessUpload("Dependency Deleted: $dependencyId"))
-        .catchError((error) => Debug.logError("Failed to delete dependency '$dependencyId': $error"));
+    _collection.doc(dependencyId).delete().then((_) => Debug.logSuccessUpload("Dependency Deleted: $dependencyId")).catchError((error) => Debug.logError("Failed to delete dependency '$dependencyId': $error"));
   }
 
   static void deleteAllFromThing({required ThingRef? thingRef}) {
@@ -131,14 +85,12 @@ class DependencyFS with _$DependencyFS {
   //#region Fetching
 
   /// Get the DependencyFSs where the given thing depends on other things
-  static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required ThingRef? thingRef}) =>
-      _collection.where("dependent.thingId", isEqualTo: thingRef?.thingId).where("dependent.groupId", isEqualTo: thingRef?.groupId);
+  static Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required ThingRef? thingRef}) => _collection.where("dependent.thingId", isEqualTo: thingRef?.thingId).where("dependent.groupId", isEqualTo: thingRef?.groupId);
 
   static Stream<Set<DependencyFS>> _dependenciesWhereThingIsDependentStream({required ThingRef? thingRef}) => _dependenciesWhereThingIsDependentQuery(thingRef: thingRef).stream();
 
   /// Get the DependencyFSs where the given thing is the required for another one
-  static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required ThingRef? thingRef}) =>
-      _collection.where("required.thingId", isEqualTo: thingRef?.thingId).where("required.groupId", isEqualTo: thingRef?.groupId);
+  static Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required ThingRef? thingRef}) => _collection.where("required.thingId", isEqualTo: thingRef?.thingId).where("required.groupId", isEqualTo: thingRef?.groupId);
 
   static Stream<Set<DependencyFS>> _dependenciesWhereThingIsRequiredStream({required ThingRef? thingRef}) => _dependenciesWhereThingIsRequiredQuery(thingRef: thingRef).stream();
 
@@ -201,9 +153,9 @@ class DependencyFS with _$DependencyFS {
       (List<Set<DependencyFS>> streamResult) => streamResult.expand((groupDependencies) => groupDependencies).toSet(),
     );
   }
-}
 
 //#endregion
+}
 
 enum EditMode {
   update,

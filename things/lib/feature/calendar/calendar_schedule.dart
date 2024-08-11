@@ -3,10 +3,10 @@
 import "package:flutter/foundation.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/prioritization_algorithm.dart";
-import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/utils/debug.dart";
 
 class CalendarSchedule {

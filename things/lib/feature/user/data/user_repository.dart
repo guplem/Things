@@ -1,53 +1,15 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
-import "package:things/feature/group/model/group_fs.dart";
-import "package:things/feature/schedule/schedule_data.dart";
-import "package:things/feature/thing/model/thing_reference.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/group/data/group_repository.dart";
+import "package:things/feature/schedule/schedule_data.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/user/data/user_fs.dart";
+import "package:things/flutter_essentials/library.dart";
 
-// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
-// MANDATORY IMPORTS
-import "package:freezed_annotation/freezed_annotation.dart";
-
-// MANDATORY PARTS (rename each line for each model)
-part "user_fs.freezed.dart";
-
-part "user_fs.g.dart";
-
-// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
-// https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
-// https://stackoverflow.com/a/68079031/7927429
-
-@freezed
-class UserFS with _$UserFS {
-  const factory UserFS({
-    String? id,
-    String? activeThing, // ID of the active thing
-    String? activeThingGroup, // ID of the group of the active thing
-    String? displayName,
-    String? email,
-    String? photoURL,
-    @Default(3) int materialVersion,
-    bool? useLightMode, // If null, it means "system"
-    @Default(0xFF009688) /*teal*/ int colorSelected,
-    DateTime? sessionStart,
-    DateTime? activeThingSetDate,
-    Duration? sessionDuration,
-    @Default({}) Set<String> avoidedGroups,
-    WeeklySchedule? calendarWeeklySchedule,
-    DateTime? calendarStartDate,
-    @Default(7) int daysUntilAutomaticDeletionOfFinalizedThings,
-    @Default(30) int daysUntilPermanentDeletionOfDeletedThings,
-  }) = _UserFS;
-
-  //#region Definition
-
-  // Empty constant constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const UserFS._();
-
-  factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
+class UserRepository {
+  // Private constructor so it cannot be instantiated
+  UserRepository._();
 
   static final CollectionReference<UserFS> _collection = FirebaseFirestore.instance.collection("users").withConverter<UserFS>(
         fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
@@ -59,10 +21,6 @@ class UserFS with _$UserFS {
       );
 
   static DocumentReference<UserFS> _loggedUserDocReference() => _collection.doc(FirebaseAuth.instance.currentUser!.uid);
-
-  ThingRef? get activeThingRef => activeThing != null && activeThingGroup != null ? ThingRef(thingId: activeThing!, groupId: activeThingGroup!) : null;
-
-  //#endregion
 
   //#region Update
   // The only updatable user must be the logged one.
@@ -202,35 +160,7 @@ class UserFS with _$UserFS {
   }
 
   static Future<Set<UserFS>> membersOfGroupFuture({required String groupId}) async {
-    return await usersFuture(userIDs: (await GroupFS.groupFuture(groupId: groupId))!.members);
-  }
-
-  Duration remainingAvailableTime({DateTime? date}) {
-    date ??= DateTime.now();
-
-    Duration remainingSessionTime = _getRemainingSessionTime(user: this, date: date);
-    Duration remainingCalendarTime = _getRemainingCalendarTime(user: this, date: date);
-
-    if (remainingSessionTime > remainingCalendarTime) {
-      return remainingSessionTime;
-    } else {
-      return remainingCalendarTime;
-    }
-  }
-
-  static Duration _getRemainingSessionTime({required UserFS user, required DateTime date}) {
-    if (user.sessionDuration == null || user.sessionStart == null) return Duration.zero;
-    Duration elapsedTime = date.difference(user.sessionStart!); // 10:00 - 7:00 = 3:00
-    if (elapsedTime.isNegative) return Duration.zero;
-    Duration remainingSessionTime = user.sessionDuration! - elapsedTime;
-    return remainingSessionTime.isNegative ? Duration.zero : remainingSessionTime;
-  }
-
-  Duration _getRemainingCalendarTime({required UserFS user, required DateTime date}) {
-    if (user.calendarWeeklySchedule?.isDateIncluded(date) ?? false) {
-      return date.difference(calendarWeeklySchedule!.getNextEndOfScheduleAfterDate(date: date));
-    }
-    return Duration.zero;
+    return await usersFuture(userIDs: (await GroupRepository.groupFuture(groupId: groupId))!.members);
   }
 
 //#endregion

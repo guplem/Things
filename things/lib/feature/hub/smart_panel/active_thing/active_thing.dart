@@ -5,7 +5,8 @@ import "package:things/feature/hub/smart_panel/active_thing/helpers/groups_prefe
 import "package:things/feature/hub/smart_panel/active_thing/helpers/session_duration.dart";
 import "package:things/feature/hub/smart_panel/active_thing/no_active_thing.dart";
 import "package:things/feature/hub/smart_panel/active_thing/yes_active_thing.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -17,7 +18,7 @@ class ActiveThing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<ThingFS?>(
-        stream: ThingFS.activeThingOfUserStream(user: getProvider<LoggedUserProvider>(context, listen: true).user),
+        stream: ThingRepository.activeThingOfUserStream(user: getProvider<LoggedUserProvider>(context, listen: true).user),
         builder: (context, thingSnapshot) {
           ThingFS? thing = thingSnapshot.data;
           return Column(

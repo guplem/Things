@@ -7,8 +7,8 @@ import "package:flutter/services.dart";
 import "package:json_table/json_table.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/search/section/model/section_fs.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/user/data/user_repository.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/router/app_router.gr.dart";
@@ -211,7 +211,7 @@ class DebugTools extends StatelessWidget {
               child: const Text("Sorted Things")),
           TextButton(
             onPressed: () {
-              UserFS.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
+              UserRepository.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
             },
             child: const Text("Remove active"),
           ),

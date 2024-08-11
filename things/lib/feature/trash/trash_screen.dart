@@ -1,9 +1,10 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/thing_trash_preview.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/group/group_selected_editor.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
@@ -44,7 +45,7 @@ class _TrashScreenState extends State<TrashScreen> {
                   const SizedBox(height: ThemeCustom.spaceVertical / 2),
                   if (selectedGroupId != null)
                     StreamBuilder<Set<ThingFS>>(
-                      stream: ThingFS.thingsInGroupStream(groupId: selectedGroupId!),
+                      stream: ThingRepository.thingsInGroupStream(groupId: selectedGroupId!),
                       builder: (context, thingsSnapshot) {
                         if (thingsSnapshot.hasError) {
                           return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));

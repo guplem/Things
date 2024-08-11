@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/group/data/group_fs.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/things_of_group_list.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -25,7 +26,7 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
     super.initState();
     FlutterShortcuts.ensureResourceLoaded(
       resourceOriginal: widget.group,
-      loadFunction: () => GroupFS.groupFuture(groupId: widget.groupId),
+      loadFunction: () => GroupRepository.groupFuture(groupId: widget.groupId),
       onceLoaded: (GroupFS? groupLoaded) {
         setState(() {
           group = groupLoaded!;

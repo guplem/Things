@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/group/model/group_fs.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/group/data/group_fs.dart";
+import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/prioritization_algorithm.dart";
@@ -37,7 +37,7 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
               label: Text(group.nameFormatted),
               onSelected: (bool state) {
                 // Update in database
-                UserFS.setGroupPreference(groupId: group.id!, isPreferred: state);
+                UserRepository.setGroupPreference(groupId: group.id!, isPreferred: state);
 
                 // Ask in the user if want to change the active thing if the group of the active thing is being avoided or a new group is being added
                 if (state == true || LoggedUserProvider.instance.user.activeThingGroup == group.id) {

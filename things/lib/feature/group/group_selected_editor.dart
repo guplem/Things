@@ -1,8 +1,9 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/group/group_selector.dart";
-import "package:things/feature/group/model/group_fs.dart";
+import "package:things/feature/group/data/group_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
@@ -31,7 +32,7 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
       children: [
         if (groupId != null)
           FutureBuilder<GroupFS?>(
-              future: GroupFS.groupFuture(groupId: groupId!),
+              future: GroupRepository.groupFuture(groupId: groupId!),
               builder: (context, snapshot) {
                 GroupFS? group = snapshot.data;
                 return ShimmerEffect(

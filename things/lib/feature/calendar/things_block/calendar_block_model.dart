@@ -1,7 +1,7 @@
 // ignore_for_file: always_use_package_imports
 
 import "dart:collection";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class CalendarBlock {

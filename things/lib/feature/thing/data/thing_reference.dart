@@ -1,7 +1,7 @@
 // FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
 import "package:freezed_annotation/freezed_annotation.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
 
 // MANDATORY PARTS (rename each line for each model)
 part "thing_reference.freezed.dart";

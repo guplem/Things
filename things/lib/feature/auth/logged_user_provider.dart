@@ -1,11 +1,15 @@
 import "dart:async";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
+import "package:things/feature/dependency/data/dependency_repository.dart";
+import "package:things/feature/group/data/group_repository.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/user/data/user_repository.dart";
 import "package:things/prioritization_algorithm.dart";
-import "package:things/feature/dependency/model/dependency_fs.dart";
-import "package:things/feature/group/model/group_fs.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/group/data/group_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/dynamic_theme.dart";
 
@@ -98,13 +102,13 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if user is not null
-    instance._userStream = UserFS.loggedUserStream();
+    instance._userStream = UserRepository.loggedUserStream();
     instance._userStreamSubscription = instance._userStream.listen((UserFS? newUser) {
       Debug.logSuccessDownload("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
 
       setAndNotifyIfUpdated(newUser);
       if (newUser != null) {
-        UserFS.saveLocalFirebaseAuthUserToDatabase();
+        UserRepository.saveLocalFirebaseAuthUserToDatabase();
         DynamicTheme.instance.updateTheme(color: Color(newUser.colorSelected), themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark), materialVersion: newUser.materialVersion);
       }
     });
@@ -136,7 +140,7 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if user is not null
-    _groupsStream = GroupFS.groupsOfUserStream(userId: user.id);
+    _groupsStream = GroupRepository.groupsOfUserStream(userId: user.id);
     _groupsStreamSubscription = _groupsStream.listen((groups) {
       if (groups.length != _groups.length || groups.any((element) => !_groups.contains(element))) {
         Debug.logDev("Groups have been updated. Notifying listeners.");
@@ -180,7 +184,7 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if groups is not null
-    _thingsStream = ThingFS.thingsOfGroupsStream(groups: groups);
+    _thingsStream = ThingRepository.thingsOfGroupsStream(groups: groups);
     _thingsStreamSubscription = _thingsStream.listen((Set<ThingFS> data) {
       Debug.logDev("Things have been updated. Notifying listeners.");
 
@@ -222,7 +226,7 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if groups is not null
-    _dependenciesStream = DependencyFS.dependenciesOfGroupsStream(groups: groups);
+    _dependenciesStream = DependencyRepository.dependenciesOfGroupsStream(groups: groups);
     _dependenciesStreamSubscription = _dependenciesStream.listen((Set<DependencyFS> data) {
       _dependencies = data;
     });

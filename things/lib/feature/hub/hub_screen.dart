@@ -6,10 +6,11 @@ import "package:things/feature/group/groups_list.dart";
 import "package:things/feature/hub/smart_panel/smart_panel.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/search/section/model/section_fs.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/thing_preview.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/user/data/user_repository.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/user_icon.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -133,7 +134,7 @@ class _HubScreenState extends State<HubScreen> {
                         return ThingPreview(
                           key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
                           thing: thing,
-                          onTap: () => UserFS.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
+                          onTap: () => UserRepository.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
                         );
                       }).toList(),
                     );

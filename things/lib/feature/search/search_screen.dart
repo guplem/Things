@@ -6,7 +6,7 @@ import "package:things/feature/calendar/calendar.dart";
 import "package:things/feature/search/search_provider.dart";
 import "package:things/feature/search/section/group_of_section_cards.dart";
 import "package:things/feature/search/section/model/section_fs.dart";
-import "package:things/feature/thing/model/thing_fs.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/search/list_results.dart";

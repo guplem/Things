@@ -5,7 +5,8 @@ import "package:flutter/gestures.dart";
 import "package:flutter/material.dart";
 import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/user/model/user_fs.dart";
+import "package:things/feature/user/data/user_repository.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
@@ -135,7 +136,7 @@ class _AuthScreenState extends State<AuthScreen> {
         }
 
         return StreamBuilder<UserFS?>(
-          stream: UserFS.loggedUserStream(),
+          stream: UserRepository.loggedUserStream(),
           builder: (BuildContext context, AsyncSnapshot<UserFS?> snapshot) {
             if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData) {
               UserFS loggedUser = snapshot.data!;
@@ -145,7 +146,7 @@ class _AuthScreenState extends State<AuthScreen> {
               });
             } else if (snapshot.connectionState != ConnectionState.waiting && !snapshot.hasData) {
               // User does not exist
-              UserFS.create();
+              UserRepository.create();
             }
             if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) {
               if (widget.onResult != null) {
