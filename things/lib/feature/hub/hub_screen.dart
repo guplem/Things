@@ -6,6 +6,7 @@ import "package:things/feature/group/groups_list.dart";
 import "package:things/feature/hub/smart_panel/smart_panel.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/search/section/model/section_fs.dart";
+import "package:things/feature/thing/model/thing_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/user/model/user_fs.dart";
@@ -105,7 +106,7 @@ class _HubScreenState extends State<HubScreen> {
                 ],
 
                 // SCHEDULE
-                if (selectedTab == 0) ...[
+                if (selectedTab == 0) ...<Widget>[
                   Builder(builder: (context) {
                     bool sessionOngoing = getProvider<LoggedUserProvider>(context, listen: true).user.remainingAvailableTime().inSeconds > 0;
                     bool scheduleSet = getProvider<LoggedUserProvider>(context, listen: true).scheduleSet;
@@ -122,15 +123,21 @@ class _HubScreenState extends State<HubScreen> {
                         ),
                     ]);
                   }),
-                  Column(
-                    children: (getProvider<LoggedUserProvider>(context, listen: true).schedule)
-                        .map((e) => ThingPreview(
-                              key: ValueKey(e.id ?? const Uuid().v4()),
-                              thing: e,
-                              onTap: () => UserFS.updateActiveThing(newThing: e, removeActiveThingIfEqualsGivenThing: false),
-                            ))
-                        .toList(),
-                  ),
+                  Builder(builder: (context) {
+                    List<ThingFS> scheduledThings = getProvider<LoggedUserProvider>(context, listen: true).schedule;
+                    Map<String, int> appearanceCount = {};
+                    return Column(
+                      children: scheduledThings.map((ThingFS thing) {
+                        appearanceCount[thing.id!] = appearanceCount[thing.id!] == null ? 1 : appearanceCount[thing.id]! + 1;
+                        String keySuffix = appearanceCount[thing.id] == 1 ? "" : "-${appearanceCount[thing.id]}";
+                        return ThingPreview(
+                          key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
+                          thing: thing,
+                          onTap: () => UserFS.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
+                        );
+                      }).toList(),
+                    );
+                  }),
                 ]
               ],
             ),

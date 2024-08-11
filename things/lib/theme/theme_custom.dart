@@ -7,13 +7,13 @@ class ThemeCustom {
 
   // ROOT VALUES
   /// Space that must exist between cards (from M3 specs)
-  static const double spaceVertical = 8; //Should be 8
+  static const double spaceVertical = 8; // Original value: 8
   /// An in-between space intended to be used when an equal (horizontally and vertically) padding is needed
-  static const double spaceSquared = spaceVertical * 1.5; //Should be 12
+  static const double spaceSquared = spaceVertical * 1.5; // Original value: 12
   /// Used for padding a whole page or elements inside elements (like cards in a full-page scaffold)
-  static const double spaceHorizontal = spaceVertical * 1.6; //Originally, it was intended to be 16, but it felt like too much
+  static const double spaceHorizontal = spaceVertical * 1.6; // Original value: 16
   /// Used to separate element that are in the same horizontal row one next to the other
-  static const double spaceInlineHorizontal = spaceVertical; //Should be 16
+  static const double spaceInlineHorizontal = spaceVertical; // Original value: 16
 
   //COMMON SPACES
   /// https://m3.material.io/components/cards/specs#:~:text=16dp-,Padding%20between%20cards,-8dp%20max (M3 specs)
@@ -31,6 +31,8 @@ class ThemeCustom {
   static BorderRadius borderRadiusStandard = BorderRadius.circular(borderRadiusStandardValue);
   static BorderRadius borderRadiusFullyRounded = BorderRadius.circular(999999);
   static double borderRadiusStandardValue = 12; //INFO: https://m3.material.io/styles/shape/shape-scale-tokens
+
+  static String text = "TEST";
 
   // THEME SETTINGS
   static ThemeData get defaultTheme => getTheme(color: defaultSeedColor, themeMode: defaultThemeMode, materialVersion: defaultMaterialVersion);

@@ -12,7 +12,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 
 class ActiveThing extends StatelessWidget {
-  const ActiveThing({Key? key}) : super(key: key);
+  const ActiveThing({super.key});
 
   @override
   Widget build(BuildContext context) {

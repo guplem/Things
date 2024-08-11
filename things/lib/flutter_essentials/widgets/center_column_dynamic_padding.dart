@@ -6,7 +6,7 @@ class SmartPaddingCenterColumn extends StatelessWidget {
   final int elevation;
   final bool padding;
 
-  const SmartPaddingCenterColumn({this.elevation = 0, Key? key, this.child, this.padding = true}) : super(key: key);
+  const SmartPaddingCenterColumn({this.elevation = 0, this.child, this.padding = true, super.key});
 
   @override
   Widget build(BuildContext context) {

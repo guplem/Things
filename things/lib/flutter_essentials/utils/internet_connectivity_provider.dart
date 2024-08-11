@@ -8,14 +8,14 @@ class InternetConnectivityProvider extends ChangeNotifier {
   InternetConnectivityProvider() {
     instance = this; // Singleton pattern
 
-    listener = InternetConnectionCheckerPlus().onStatusChange.listen(
-      (InternetConnectionStatus status) {
+    listener = InternetConnection().onStatusChange.listen(
+      (InternetStatus status) {
         switch (status) {
-          case InternetConnectionStatus.connected:
+          case InternetStatus.connected:
             // ignore: avoid_print
             setAndNotifyIfUpdated(true);
             break;
-          case InternetConnectionStatus.disconnected:
+          case InternetStatus.disconnected:
             setAndNotifyIfUpdated(false);
             break;
         }
@@ -35,7 +35,7 @@ class InternetConnectivityProvider extends ChangeNotifier {
   // actively listen for status updates
   // https://pub.dev/packages/internet_connection_checker/example#:~:text=//%20actively%20listen%20for%20status%20updates
   // Using alternative package due to a lack of support for web: https://github.com/RounakTadvi/internet_connection_checker/issues/15#issuecomment-1225363963
-  late StreamSubscription<InternetConnectionStatus> listener;
+  late StreamSubscription<InternetStatus> listener;
 
   void setAndNotifyIfUpdated(bool isConnected) {
     if (_isConnected != isConnected) {
