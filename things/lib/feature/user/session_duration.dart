@@ -15,7 +15,7 @@ void showSessionDurationPicker(BuildContext context) {
       final now = DateTime.now();
       final durationToday = DateTime(now.year, now.month, now.day, t.hour, t.minute, now.second, now.millisecond, now.microsecond).difference(now);
       final durationTomorrow = DateTime(now.year, now.month, now.day + 1, t.hour, t.minute, now.second, now.millisecond, now.microsecond).difference(now);
-      UserRepository.updateSessionDuration(newSessionDuration: durationToday.isNegative ? durationTomorrow : durationToday);
+      UserRepository().updateSessionDuration(newSessionDuration: durationToday.isNegative ? durationTomorrow : durationToday);
       if (LoggedUserProvider.instance.user.activeThing == null && selected != TimeOfDay.fromDateTime(now)) {
         // Delay it to ensure that the session duration has been properly updated
         Future.delayed(const Duration(milliseconds: 500), () => PrioritizationAlgorithm.updateActiveThing(context));

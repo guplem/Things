@@ -25,7 +25,7 @@ class ThingsOfGroupList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<Set<ThingFS>>(
-      stream: ThingRepository.thingsInGroupStream(groupId: groupId),
+      stream: ThingRepository().thingsInGroupStream(groupId: groupId),
       builder: (BuildContext context, AsyncSnapshot<Set<ThingFS>> thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
@@ -43,7 +43,7 @@ class ThingsOfGroupList extends StatelessWidget {
         }
 
         return StreamBuilder(
-            stream: DependencyRepository.dependenciesOfGroupStream(groupId: groupId),
+            stream: DependencyRepository().dependenciesOfGroupStream(groupId: groupId),
             builder: (context, AsyncSnapshot<Set<DependencyFS>> snapshotDependencies) {
               if (snapshotDependencies.hasError) {
                 return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshotDependencies.error}"));
@@ -69,7 +69,7 @@ class ThingsOfGroupList extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
                               child: StreamBuilder<GroupFS?>(
-                                  stream: GroupRepository.groupStream(groupId: groupId),
+                                  stream: GroupRepository().groupStream(groupId: groupId),
                                   builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
                                     return Row(
                                       children: [

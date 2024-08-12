@@ -67,7 +67,7 @@ class _GroupCreationState extends State<GroupCreation> {
                   ? null
                   : () {
                       setState(() => creating = true);
-                      widget.onCreation(GroupRepository.create(group: GroupFS(name: name?.trimAndSetNullIfEmpty, members: {LoggedUserProvider.instance.user.id!})));
+                      widget.onCreation(GroupRepository().create(group: GroupFS(name: name?.trimAndSetNullIfEmpty, members: {LoggedUserProvider.instance.user.id!})));
                     },
               child: Text(localizedText(context).createNewMasc(localizedText(context).group(1))),
             ),

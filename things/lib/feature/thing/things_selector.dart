@@ -38,7 +38,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
     FlutterShortcuts.ensureResourceLoaded<Set<ThingFS>>(
         resourceOriginal: null,
-        loadFunction: () => ThingRepository.thingsFuture(thingReferences: widget.initialValue),
+        loadFunction: () => ThingRepository().thingsFuture(thingReferences: widget.initialValue),
         onceLoaded: (Set<ThingFS>? things) {
           setState(() {
             selected = things ?? /* Placeholder */ {};
@@ -93,7 +93,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
             enabled: selected != null,
             onChanged: (newSearchText) async {
               if (selected != null && newSearchText.isNotEmpty) {
-                List<ThingFS> things = ThingRepository.thingsSearch(searchText: newSearchText, /*groupId: widget.groupOfSearch, */  things: LoggedUserProvider.instance.thingsNotDeleted);
+                List<ThingFS> things = ThingRepository().thingsSearch(searchText: newSearchText, /*groupId: widget.groupOfSearch, */  things: LoggedUserProvider.instance.thingsNotDeleted);
                 things.removeWhere((element) => selected!.contains(element));
                 setState(() {
                   resultOfSearch = things.where((element) => !widget.excludeFromResults.contains(element.id)).toSet();

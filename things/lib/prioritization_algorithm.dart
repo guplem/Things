@@ -130,7 +130,7 @@ class PrioritizationAlgorithm {
     } else {
       ThingFS? selectedThing = PrioritizationAlgorithm.getBest(availableTime: Duration(seconds: availableTimeInSeconds));
       if (selectedThing != null) {
-        UserRepository.updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
+        UserRepository().updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
       } else {
         showDialog(
             context: context,

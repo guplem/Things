@@ -102,13 +102,13 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if user is not null
-    instance._userStream = UserRepository.loggedUserStream();
+    instance._userStream = UserRepository().loggedUserStream();
     instance._userStreamSubscription = instance._userStream.listen((UserFS? newUser) {
       Debug.logSuccessDownload("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
 
       setAndNotifyIfUpdated(newUser);
       if (newUser != null) {
-        UserRepository.saveLocalFirebaseAuthUserToDatabase();
+        UserRepository().saveLocalFirebaseAuthUserToDatabase();
         DynamicTheme.instance.updateTheme(color: Color(newUser.colorSelected), themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark), materialVersion: newUser.materialVersion);
       }
     });
@@ -140,7 +140,7 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if user is not null
-    _groupsStream = GroupRepository.groupsOfUserStream(userId: user.id);
+    _groupsStream = GroupRepository().groupsOfUserStream(userId: user.id);
     _groupsStreamSubscription = _groupsStream.listen((groups) {
       if (groups.length != _groups.length || groups.any((element) => !_groups.contains(element))) {
         Debug.logDev("Groups have been updated. Notifying listeners.");
@@ -184,7 +184,7 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if groups is not null
-    _thingsStream = ThingRepository.thingsOfGroupsStream(groups: groups);
+    _thingsStream = ThingRepository().thingsOfGroupsStream(groups: groups);
     _thingsStreamSubscription = _thingsStream.listen((Set<ThingFS> data) {
       Debug.logDev("Things have been updated. Notifying listeners.");
 
@@ -226,7 +226,7 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if groups is not null
-    _dependenciesStream = DependencyRepository.dependenciesOfGroupsStream(groups: groups);
+    _dependenciesStream = DependencyRepository().dependenciesOfGroupsStream(groups: groups);
     _dependenciesStreamSubscription = _dependenciesStream.listen((Set<DependencyFS> data) {
       _dependencies = data;
     });

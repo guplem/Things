@@ -57,7 +57,7 @@ class GroupPreview extends StatelessWidget {
                       hideUsersInPreview: [LoggedUserProvider.instance.user.id??"dummyId"],
                       initialValue: group.members,
                       onUpdate: (newMembers) {
-                        GroupRepository.updateMembers(groupId: group.id!, newMembers: newMembers);
+                        GroupRepository().updateMembers(groupId: group.id!, newMembers: newMembers);
                       }),
                   IconButton(
                     onPressed: () => ThingCreation.openInDialog(context, groupOfThing: group.id),

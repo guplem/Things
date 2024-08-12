@@ -111,7 +111,7 @@ class SearchProvider {
   List<ThingFS> _getSortedResults({required Set<ThingFS> things}) {
     String? searchText = _searchText.value;
     if (searchText == null) return things.toList();
-    return ThingRepository.thingsSearch(searchText: searchText, things: things, limit: 50);
+    return ThingRepository().thingsSearch(searchText: searchText, things: things, limit: 50);
   }
 
   void updateSearchText(String? value) {

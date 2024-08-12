@@ -65,7 +65,7 @@ class _ThingScreenState extends State<ThingScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingRepository.thingFuture(thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
+      loadFunction: () => ThingRepository().thingFuture(thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
@@ -85,11 +85,11 @@ class _ThingScreenState extends State<ThingScreen> {
     ).then((_) {
       FlutterShortcuts.ensureResourceLoaded<Set<DependencyFS>>(
         resourceOriginal: widget.dependenciesBidirectional?.toSet(),
-        loadFunction: () => DependencyRepository.dependenciesOfThingFuture(thingRef: savedThing!.asRef()),
+        loadFunction: () => DependencyRepository().dependenciesOfThingFuture(thingRef: savedThing!.asRef()),
         onceLoaded: (dependenciesLoaded) => setState(() {
           savedDependenciesBidirectional = dependenciesLoaded ?? {};
-          dependentDependencies = DependencyRepository.getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
-          requiredDependencies = DependencyRepository.getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
+          dependentDependencies = DependencyRepository().getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
+          requiredDependencies = DependencyRepository().getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
         }),
       );
@@ -126,10 +126,10 @@ class _ThingScreenState extends State<ThingScreen> {
                               context.router.pop();
                               if (newGroup.id == null) return;
 
-                              ThingFS thingInNewGroup = await ThingRepository.create(thing: savedThing!.copyWith(id: null, groupId: newGroup.id!));
+                              ThingFS thingInNewGroup = await ThingRepository().create(thing: savedThing!.copyWith(id: null, groupId: newGroup.id!));
                               if (thingInNewGroup.id == null) return;
 
-                              ThingRepository.deleteHard(thing: savedThing!);
+                              ThingRepository().deleteHard(thing: savedThing!);
 
                               // Dependencies
                               Set<DependencyFS> allDependenciesRelatedToThisThing = {...?savedDependenciesBidirectional};
@@ -145,7 +145,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                   ));
                                 }
                               }
-                              DependencyRepository.overrideMany(dependencies: updatedDependencies);
+                              DependencyRepository().overrideMany(dependencies: updatedDependencies);
 
                               // Replace Route
                               context.router.pop();
@@ -377,16 +377,16 @@ class _ThingScreenState extends State<ThingScreen> {
     });
 
     ThingFS newThing = getUpdatedThing()!;
-    if (newThing != savedThing) ThingRepository.overrideData(thing: newThing);
+    if (newThing != savedThing) ThingRepository().overrideData(thing: newThing);
 
     Set<DependencyFS> allDependenciesBidirectional = {...dependentDependencies ?? [], ...requiredDependencies ?? []};
-    Set<DependencyFS> dependenciesInDatabase = await DependencyRepository.dependenciesOfThingFuture(thingRef: savedThing!.asRef());
+    Set<DependencyFS> dependenciesInDatabase = await DependencyRepository().dependenciesOfThingFuture(thingRef: savedThing!.asRef());
     Set<DependencyFS> removedDependencies = dependenciesInDatabase.where((element) => !allDependenciesBidirectional.contains(element)).toSet();
 
     if (allDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) {
-      DependencyRepository.overrideMany(dependencies: allDependenciesBidirectional);
+      DependencyRepository().overrideMany(dependencies: allDependenciesBidirectional);
     }
-    DependencyRepository.deleteMany(dependencies: removedDependencies);
+    DependencyRepository().deleteMany(dependencies: removedDependencies);
 
     setState(() {
       saving = false;
@@ -453,7 +453,7 @@ class _ThingScreenState extends State<ThingScreen> {
         if (dep.required.thingId == savedThing!.id) return true;
         if (alreadyScanned.contains(dep.required)) continue; // Avoids fetching the same data multiple times from the database
         alreadyScanned.add(dep.required);
-        bool? ret = await recursiveCheck(dependencies: await DependencyRepository.dependenciesOfThingFuture(thingRef: dep.required));
+        bool? ret = await recursiveCheck(dependencies: await DependencyRepository().dependenciesOfThingFuture(thingRef: dep.required));
         if (ret != null) return ret;
       }
       return null;
@@ -499,7 +499,7 @@ class _ThingScreenState extends State<ThingScreen> {
 
   /// Soft deletes the thing and pops the page
   void _delete() {
-    ThingRepository.deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
+    ThingRepository().deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
     context.router.popUntilPoppedRouteWithName(ThingRoute.name);
   }
 }

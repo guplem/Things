@@ -48,7 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
-          UserRepository.saveLocalFirebaseAuthUserToDatabase();
+          UserRepository().saveLocalFirebaseAuthUserToDatabase();
           context.router.pop();
         }),
       ),
@@ -56,7 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       actions: [
         AuthStateChangeAction((BuildContext context, Object? user) {
           if (user != null) {
-            UserRepository.saveLocalFirebaseAuthUserToDatabase();
+            UserRepository().saveLocalFirebaseAuthUserToDatabase();
           }
         }),
         SignedOutAction((BuildContext context) {
@@ -270,7 +270,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void saveUserSettingsInFS() {
-    UserRepository.overrideData(LoggedUserProvider.instance.user.copyWith(
+    UserRepository().overrideData(LoggedUserProvider.instance.user.copyWith(
       colorSelected: colorSelected.value,
       useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
       materialVersion: materialVersion,
