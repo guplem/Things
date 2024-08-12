@@ -14,26 +14,16 @@ class GroupRepository extends iRepository<GroupFS> {
   factory GroupRepository() => _instance ??= GroupRepository._();
 
   // Private constructor
-  GroupRepository._();
-
-  @override
-  @protected
-  List<FirestoreLocation> collectionPath([List<String>? documents]) {
-    if (documents != null && documents.isNotEmpty) {
-      // TODO: Update after the import of the Utils: `if (!documents.isNullOrEmpty) {`
-      Debug.logError("The path for the groups collection must be empty.");
-      // TODO: Turn into assertion with new Debug class
-    }
-
-    return [FirestoreLocation("groups")];
-  }
-
-  CollectionReference<GroupFS>? _collection;
+  GroupRepository._()
+      : super(
+          repositoryName: "GroupRepository",
+          collectionPath: ["groups"],
+        );
 
   @override
   @protected
   CollectionReference<GroupFS> collectionReference([List<String>? documents]) {
-    _collection ??= collectionPointer(collectionPath(documents)).withConverter<GroupFS>(
+    cachedCollectionsReference[getCachedCollectionReferenceKey(documents)] ??= collectionPath(documents).withConverter<GroupFS>(
       fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toJson();
@@ -43,18 +33,7 @@ class GroupRepository extends iRepository<GroupFS> {
       },
     );
 
-    return _collection!;
-  }
-
-  @override
-  @protected
-  DocumentReference<GroupFS> documentReference(List<String> documentsPath) {
-    if (documentsPath.length != 1) {
-      Debug.logError("The path for the group document must contain exactly 1 document: groupId.");
-      // TODO: Turn into assertion with new Debug class
-    }
-
-    return collectionReference().doc(documentsPath[0]);
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(documents)]!;
   }
 
   //#region Update

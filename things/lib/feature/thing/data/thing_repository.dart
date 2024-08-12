@@ -24,27 +24,16 @@ class ThingRepository extends iRepository<ThingFS> {
   factory ThingRepository() => _instance ??= ThingRepository._();
 
   // Private constructor
-  ThingRepository._();
-
-  @override
-  @protected
-  List<FirestoreLocation> collectionPath([List<String>? documents]) {
-    if (documents == null || documents.length != 1) {
-      Debug.logError("The path for the things collection must contain exactly 1 document: groupId.");
-      // TODO: Turn into assertion with new Debug class
-    }
-
-    return [FirestoreLocation("groups", documents![0]), FirestoreLocation("things")];
-  }
-
-  final Map<String, CollectionReference<ThingFS>> _collections = {};
+  ThingRepository._()
+      : super(
+          repositoryName: "ThingRepository",
+          collectionPath: ["groups", "things"],
+        );
 
   @override
   @protected
   CollectionReference<ThingFS> collectionReference([List<String>? documents]) {
-    String collectionIdentifier = documents?.join("/") ?? ""; // Even though there should be only one document, it is still a list
-
-    _collections[collectionIdentifier] ??= collectionPointer(collectionPath(documents)).withConverter<ThingFS>(
+    cachedCollectionsReference[getCachedCollectionReferenceKey(documents)] ??= collectionPath(documents).withConverter<ThingFS>(
       fromFirestore: (DocumentSnapshot<Map<String, dynamic>> snapshot, _) {
         Map<String, dynamic> json = snapshot.data()!;
 
@@ -80,17 +69,7 @@ class ThingRepository extends iRepository<ThingFS> {
       },
     );
 
-    return _collections[collectionIdentifier]!;
-  }
-
-  @override
-  @protected
-  DocumentReference<ThingFS> documentReference(List<String> documentsPath) {
-    if (documentsPath.length != 2) {
-      Debug.logError("The path for the thing document must contain exactly 2 documents: groupId, thingId.");
-      // TODO: Turn into assertion with new Debug class
-    }
-    return collectionReference([documentsPath[0]]).doc(documentsPath[1]);
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(documents)]!;
   }
 
   //#region Fetching
