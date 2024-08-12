@@ -13,6 +13,8 @@ class FirestoreLocation {
 }
 
 abstract class iRepository<T> {
+  // #region BASIC CONFIGURATION
+
   iRepository({
     required this.repositoryName,
     required List<String> collectionPath,
@@ -31,7 +33,6 @@ abstract class iRepository<T> {
   /// The documents parameter exists because a collection can be inside a document and so on.
   /// The collections names are provided in the constructor of the repository.
   List<FirestoreLocation> _collectionFirestoreLocation([List<String>? documents]) {
-
     int documentsLength = documents != null ? documents.length : 0;
     int requiredDocumentsLength = _collectionPath.length - 1;
 
@@ -101,7 +102,6 @@ abstract class iRepository<T> {
   /// The documents parameter points to the document to be referenced. And it is a list because a document can be inside a document and so on.
   @protected
   DocumentReference<T> documentReference(List<String> documents) {
-
     int documentsLength = documents.length;
     int requiredDocumentsLength = _collectionPath.length;
 
@@ -115,35 +115,39 @@ abstract class iRepository<T> {
     return collectionRef.doc(documents.last);
   }
 
-// // CRUD operations
-// // Create
-// Future<T> create(T item);
-//
-// Future<List<T>> createMany(List<T> items);
-//
-// // Read
-// Future<T?> get(String id);
-//
-// Stream<T?> getStream(String id);
-//
-// Future<List<T>> getAll();
-//
-// Stream<List<T>> getAllStream();
-//
-// // Update
-// Future<void> update(T item);
-//
-// Future<void> updateMany(List<T> items);
-//
-// // Delete
-// Future<void> delete(String id);
-//
-// Future<void> deleteMany(List<String> ids);
-//
-// // Query
-// Query<T> query();
-//
-// Future<List<T>> queryFuture(Query<T> query);
-//
-// Stream<List<T>> queryStream(Query<T> query);
+  // #endregion
+
+  // #region OPERATIONS
+
+// FetchSingleFuture
+  Future<T?> fetchSingle(String id) {
+    return documentReference([id]).future();
+  }
+
+// FetchSingleStream
+  Stream<T?> fetchSingleStream(String id) {
+    return documentReference([id]).stream();
+  }
+// FetchManyFuture
+// FetchManyStream
+
+// FetchAllFuture (collection)
+// FetchAllStream (collection)
+
+// CreateSingle
+// CreateMany
+
+// UpdateSingle
+// UpdateMany
+
+// SetSingle
+// SetMany
+
+// DeleteSoftSingle
+// DeleteSoftMany
+
+// DeleteHardSingle
+// DeleteHardMany
+
+// #endregion
 }
