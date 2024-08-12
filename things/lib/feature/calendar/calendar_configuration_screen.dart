@@ -26,7 +26,7 @@ class CalendarConfigurationScreen extends StatelessWidget {
             ScheduleEditor(
               initialValue: !LoggedUserProvider.instance.userIsLogged ? null : ScheduleData.fromUser(LoggedUserProvider.instance.user),
               onUpdate: (ScheduleData newValue) {
-                UserRepository.updateCalendar(newCalendar: newValue);
+                UserRepository().updateCalendar(newCalendar: newValue);
               },
             ),
           ],

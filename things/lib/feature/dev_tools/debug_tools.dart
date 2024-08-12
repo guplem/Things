@@ -211,7 +211,7 @@ class DebugTools extends StatelessWidget {
               child: const Text("Sorted Things")),
           TextButton(
             onPressed: () {
-              UserRepository.updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
+              UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
             },
             child: const Text("Remove active"),
           ),

@@ -41,7 +41,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
                 runSpacing: ThemeCustom.spaceVertical,
                 children: [
                   FutureBuilder<GroupFS?>(
-                      future: GroupRepository.groupFuture(groupId: widget.thing.groupId),
+                      future: GroupRepository().groupFuture(groupId: widget.thing.groupId),
                       builder: (BuildContext context, AsyncSnapshot<GroupFS?> snapshot) {
                         GroupFS? group = snapshot.data;
                         return ShimmerEffect(
@@ -100,7 +100,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
             FilledButton.icon(
               icon: const Icon(Icons.check_circle_rounded),
               onPressed: () {
-                ThingRepository.completed(thing: widget.thing);
+                ThingRepository().completed(thing: widget.thing);
               },
               label: Text(localizedText(context).done),
             ),

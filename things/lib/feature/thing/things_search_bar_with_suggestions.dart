@@ -27,7 +27,7 @@ class _ThingsSearchBarWithSuggestionsState extends State<ThingsSearchBarWithSugg
   Iterable<Widget> getSuggestions(SearchController controller) {
     final String input = controller.value.text;
 
-    List<ThingFS> suggestions = ThingRepository.thingsSearch(searchText: input, limit: 10);
+    List<ThingFS> suggestions = ThingRepository().thingsSearch(searchText: input, limit: 10);
 
     return suggestions.map(
       (ThingFS thing) => ThingPreview(key: ValueKey(thing.id ?? const Uuid().v4()), thing: thing, onTap: () => handleTap(thing, controller)),

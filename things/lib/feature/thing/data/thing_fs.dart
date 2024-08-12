@@ -60,7 +60,7 @@ class ThingFS with _$ThingFS {
       DateTime? timeToSoftDelete = lastCompletionDate?.add(Duration(days: daysFromFinalizedUntilSoftDeleted));
       if (timeToSoftDelete != null && timeToSoftDelete.isBefore(date)) {
         Debug.log("Soft deleting (automatically) finalized thing $this. time since finalized: ${date.difference(lastCompletionDate!).inDays} days.");
-        ThingRepository.deleteSoftSwitch(thing: this, forceDeleted: true);
+        ThingRepository().deleteSoftSwitch(thing: this, forceDeleted: true);
         return;
       }
     }
@@ -70,7 +70,7 @@ class ThingFS with _$ThingFS {
       DateTime? timeToPermanentlyDelete = deletionDate!.add(Duration(days: daysFromSoftDeletedToPermanentlyDeleted));
       if (timeToPermanentlyDelete.isBefore(date)) {
         Debug.log("Permanently deleting (automatically) thing $this. time since soft deleted: ${date.difference(deletionDate!).inDays} days.");
-        ThingRepository.deleteHard(thing: this);
+        ThingRepository().deleteHard(thing: this);
         return;
       }
     }

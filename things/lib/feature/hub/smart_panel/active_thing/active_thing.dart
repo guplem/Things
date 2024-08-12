@@ -18,7 +18,7 @@ class ActiveThing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<ThingFS?>(
-        stream: ThingRepository.activeThingOfUserStream(user: getProvider<LoggedUserProvider>(context, listen: true).user),
+        stream: ThingRepository().activeThingOfUserStream(user: getProvider<LoggedUserProvider>(context, listen: true).user),
         builder: (context, thingSnapshot) {
           ThingFS? thing = thingSnapshot.data;
           return Column(

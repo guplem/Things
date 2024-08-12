@@ -37,7 +37,7 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
               label: Text(group.nameFormatted),
               onSelected: (bool state) {
                 // Update in database
-                UserRepository.setGroupPreference(groupId: group.id!, isPreferred: state);
+                UserRepository().setGroupPreference(groupId: group.id!, isPreferred: state);
 
                 // Ask in the user if want to change the active thing if the group of the active thing is being avoided or a new group is being added
                 if (state == true || LoggedUserProvider.instance.user.activeThingGroup == group.id) {

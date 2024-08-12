@@ -134,7 +134,7 @@ class _HubScreenState extends State<HubScreen> {
                         return ThingPreview(
                           key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
                           thing: thing,
-                          onTap: () => UserRepository.updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
+                          onTap: () => UserRepository().updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
                         );
                       }).toList(),
                     );

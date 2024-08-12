@@ -136,7 +136,7 @@ class _AuthScreenState extends State<AuthScreen> {
         }
 
         return StreamBuilder<UserFS?>(
-          stream: UserRepository.loggedUserStream(),
+          stream: UserRepository().loggedUserStream(),
           builder: (BuildContext context, AsyncSnapshot<UserFS?> snapshot) {
             if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData) {
               UserFS loggedUser = snapshot.data!;
@@ -146,7 +146,7 @@ class _AuthScreenState extends State<AuthScreen> {
               });
             } else if (snapshot.connectionState != ConnectionState.waiting && !snapshot.hasData) {
               // User does not exist
-              UserRepository.create();
+              UserRepository().create();
             }
             if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) {
               if (widget.onResult != null) {

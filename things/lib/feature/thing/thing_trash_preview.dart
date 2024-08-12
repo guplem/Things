@@ -60,7 +60,7 @@ class ThingTrashPreview extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () {
-                    ThingRepository.deleteHard(thing: thing);
+                    ThingRepository().deleteHard(thing: thing);
                     context.router.pop();
                   },
                   child: Text(localizedText(context).delete),
@@ -73,7 +73,7 @@ class ThingTrashPreview extends StatelessWidget {
         IconButton(
           tooltip: localizedText(context).restore,
           padding: EdgeInsets.zero,
-          onPressed: () => ThingRepository.deleteSoftSwitch(thing: thing, forceDeleted: false),
+          onPressed: () => ThingRepository().deleteSoftSwitch(thing: thing, forceDeleted: false),
           icon: const Icon(Icons.restore_from_trash_rounded),
         ),
       ],
