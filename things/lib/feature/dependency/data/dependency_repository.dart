@@ -15,26 +15,16 @@ class DependencyRepository extends iRepository<DependencyFS> {
   factory DependencyRepository() => _instance ??= DependencyRepository._();
 
   // Private constructor
-  DependencyRepository._();
-
-  @override
-  @protected
-  List<FirestoreLocation> collectionPath([List<String>? documents]) {
-    if (documents != null && documents.isNotEmpty) {
-      // TODO: Update after the import of the Utils: `if (!documents.isNullOrEmpty) {`
-      Debug.logError("The path for the dependencies collection must be empty.");
-      // TODO: Turn into assertion with new Debug class
-    }
-
-    return [FirestoreLocation("dependencies")];
-  }
-
-  CollectionReference<DependencyFS>? _collection;
+  DependencyRepository._()
+      : super(
+          repositoryName: "DependencyRepository",
+          collectionPath: ["dependencies"],
+        );
 
   @override
   @protected
   CollectionReference<DependencyFS> collectionReference([List<String>? documents]) {
-    _collection ??= collectionPointer(collectionPath(documents)).withConverter<DependencyFS>(
+    cachedCollectionsReference[getCachedCollectionReferenceKey(documents)] ??= collectionPath(documents).withConverter<DependencyFS>(
       fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toJson();
@@ -43,19 +33,7 @@ class DependencyRepository extends iRepository<DependencyFS> {
       },
     );
 
-    return _collection!;
-  }
-
-  // ignore: unused_element
-  @override
-  @protected
-  DocumentReference<DependencyFS> documentReference(List<String> documentsPath) {
-    if (documentsPath.length != 1) {
-      Debug.logError("The path for the dependency document must contain exactly 1 document: dependencyId.");
-      // TODO: Turn into assertion with new Debug class
-    }
-
-    return collectionReference().doc(documentsPath[0]);
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(documents)]!;
   }
 
   //#region Update

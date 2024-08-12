@@ -17,26 +17,16 @@ class UserRepository extends iRepository<UserFS> {
   factory UserRepository() => _instance ??= UserRepository._();
 
   // Private constructor
-  UserRepository._();
-
-  @override
-  @protected
-  List<FirestoreLocation> collectionPath([List<String>? documents]) {
-    if (documents != null && documents.isNotEmpty) {
-      // TODO: Update after the import of the Utils: `if (!documents.isNullOrEmpty) {`
-      Debug.logError("The path for the users collection must be empty.");
-      // TODO: Turn into assertion with new Debug class
-    }
-
-    return [FirestoreLocation("users")];
-  }
-
-  CollectionReference<UserFS>? _collection;
+  UserRepository._()
+      : super(
+          repositoryName: "UserRepository",
+          collectionPath: ["users"],
+        );
 
   @override
   @protected
   CollectionReference<UserFS> collectionReference([List<String>? documents]) {
-    _collection ??= collectionPointer(collectionPath(documents)).withConverter<UserFS>(
+    cachedCollectionsReference[getCachedCollectionReferenceKey(documents)] ??= collectionPath(documents).withConverter<UserFS>(
       fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toJson();
@@ -45,18 +35,7 @@ class UserRepository extends iRepository<UserFS> {
       },
     );
 
-    return _collection!;
-  }
-
-  @override
-  @protected
-  DocumentReference<UserFS> documentReference(List<String> documentsPath) {
-    if (documentsPath.length != 1) {
-      Debug.logError("The path for the user document must contain exactly 1 document: userId.");
-      // TODO: Turn into assertion with new Debug class
-    }
-
-    return collectionReference().doc(documentsPath[0]);
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(documents)]!;
   }
 
   DocumentReference<UserFS> documentReferenceLoggedUser() => documentReference([FirebaseAuth.instance.currentUser!.uid]);
