@@ -15,7 +15,7 @@ class FirestoreLocation {
 }
 
 abstract class iRepository<T extends dynamic> {
-  // #region BASIC CONFIGURATION
+// #region BASIC CONFIGURATION
 
   iRepository({
     required this.repositoryName,
@@ -117,9 +117,9 @@ abstract class iRepository<T extends dynamic> {
     return collectionRef.doc(documentIds.last);
   }
 
-  // #endregion
+// #endregion
 
-  // #region OPERATIONS
+// #region OPERATIONS
 
   /// Fetches a single object (from a single ID).
   /// If the future is wanted, do `fetchSingle(...).future()`.
@@ -156,8 +156,6 @@ abstract class iRepository<T extends dynamic> {
       (List<Set<T>> streamResult) => streamResult.expand((all) => all).toSet(),
     );
   }
-
-// TODO: "Update" method. To only update a list/map of fields, not the full object) // MAYBE not necessary
 
   /// Full update or create objects within the collection of the repository given a list of previous document IDs.
   /// If the future is wanted of the updated/created objects, do `set(...).future()`.
