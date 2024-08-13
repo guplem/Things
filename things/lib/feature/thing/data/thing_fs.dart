@@ -70,7 +70,7 @@ class ThingFS with _$ThingFS {
       DateTime? timeToPermanentlyDelete = deletionDate!.add(Duration(days: daysFromSoftDeletedToPermanentlyDeleted));
       if (timeToPermanentlyDelete.isBefore(date)) {
         Debug.log("Permanently deleting (automatically) thing $this. time since soft deleted: ${date.difference(deletionDate!).inDays} days.");
-        ThingRepository().deleteHard(thing: this);
+        ThingRepository().deleteHard(previousDocumentIds: [groupId], documentIds: {id!});
         return;
       }
     }

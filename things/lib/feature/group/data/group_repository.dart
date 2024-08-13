@@ -22,8 +22,8 @@ class GroupRepository extends iRepository<GroupFS> {
 
   @override
   @protected
-  CollectionReference<GroupFS> collectionReference([List<String>? documents]) {
-    cachedCollectionsReference[getCachedCollectionReferenceKey(documents)] ??= collectionPath(documents).withConverter<GroupFS>(
+  CollectionReference<GroupFS> collectionReference([List<String>? previousDocumentIds]) {
+    cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)] ??= collectionPath(previousDocumentIds).withConverter<GroupFS>(
       fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toJson();
@@ -33,7 +33,7 @@ class GroupRepository extends iRepository<GroupFS> {
       },
     );
 
-    return cachedCollectionsReference[getCachedCollectionReferenceKey(documents)]!;
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
   }
 
   //#region Update

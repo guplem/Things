@@ -65,7 +65,7 @@ class _ThingScreenState extends State<ThingScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingRepository().thingFuture(thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
+      loadFunction: () => ThingRepository().fetchSingle([widget.groupId, widget.thingId]),
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
@@ -126,10 +126,10 @@ class _ThingScreenState extends State<ThingScreen> {
                               context.router.pop();
                               if (newGroup.id == null) return;
 
-                              ThingFS thingInNewGroup = await ThingRepository().create(thing: savedThing!.copyWith(id: null, groupId: newGroup.id!));
+                              ThingFS thingInNewGroup = (await ((await ThingRepository().set(objects: {savedThing!.copyWith(id: null, groupId: newGroup.id!)})).future())).first;
                               if (thingInNewGroup.id == null) return;
 
-                              ThingRepository().deleteHard(thing: savedThing!);
+                              ThingRepository().deleteHard(previousDocumentIds: [savedThing!.groupId], documentIds: {savedThing!.id!});
 
                               // Dependencies
                               Set<DependencyFS> allDependenciesRelatedToThisThing = {...?savedDependenciesBidirectional};
@@ -377,7 +377,7 @@ class _ThingScreenState extends State<ThingScreen> {
     });
 
     ThingFS newThing = getUpdatedThing()!;
-    if (newThing != savedThing) ThingRepository().overrideData(thing: newThing);
+    if (newThing != savedThing) ThingRepository().set(objects: {newThing}, previousDocumentIds: [newThing.groupId]);
 
     Set<DependencyFS> allDependenciesBidirectional = {...dependentDependencies ?? [], ...requiredDependencies ?? []};
     Set<DependencyFS> dependenciesInDatabase = await DependencyRepository().dependenciesOfThingFuture(thingRef: savedThing!.asRef());

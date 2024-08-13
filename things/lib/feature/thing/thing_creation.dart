@@ -1,4 +1,5 @@
 import "package:auto_route/auto_route.dart";
+import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/fields/text_form_field_custom.dart";
 import "package:things/feature/group/group_selected_editor.dart";
@@ -63,22 +64,25 @@ class _ThingCreationState extends State<ThingCreation> {
           autofocus: selectedGroupId != null,
         ),
         const Gap.verticalNewSection(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(onPressed: creating ? null : () => widget.onCancel(), child: Text(localizedText(context).cancel)),
-              const Gap.horizontal(),
-              FilledButton(
-                onPressed: (creating || name.isNullOrEmpty || selectedGroupId == null)
-                    ? null
-                    : () {
-                        setState(() => creating = true);
-                        widget.onCreation(ThingRepository().create(thing: ThingFS(groupId: selectedGroupId!, name: name?.trimAndSetNullIfEmpty)));
-                      },
-                child: Text(localizedText(context).createNewFem(localizedText(context).thing(1))),
-              ),
-            ],
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            TextButton(onPressed: creating ? null : () => widget.onCancel(), child: Text(localizedText(context).cancel)),
+            const Gap.horizontal(),
+            FilledButton(
+              onPressed: (creating || name.isNullOrEmpty || selectedGroupId == null)
+                  ? null
+                  : () async {
+                      setState(() => creating = true);
+                      ThingFS thing = ThingFS(groupId: selectedGroupId!, name: name?.trimAndSetNullIfEmpty);
+
+                      final Query<ThingFS> queryOfResults = await ThingRepository().set(objects: {thing}, previousDocumentIds: [selectedGroupId!]);
+                      widget.onCreation((await queryOfResults.future()).first);
+                    },
+              child: Text(localizedText(context).createNewFem(localizedText(context).thing(1))),
+            ),
+          ],
+        ),
       ],
     );
   }

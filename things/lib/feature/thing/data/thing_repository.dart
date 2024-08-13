@@ -2,11 +2,9 @@ import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 import "package:fuzzywuzzy/model/extracted_result.dart";
-import "package:rxdart/rxdart.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/frequency/frequency_data.dart";
-import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
@@ -14,7 +12,6 @@ import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/i_repository.dart";
-import "package:uuid/uuid.dart";
 
 class ThingRepository extends iRepository<ThingFS> {
   // Static private reference to the instance
@@ -32,15 +29,15 @@ class ThingRepository extends iRepository<ThingFS> {
 
   @override
   @protected
-  CollectionReference<ThingFS> collectionReference([List<String>? documents]) {
-    cachedCollectionsReference[getCachedCollectionReferenceKey(documents)] ??= collectionPath(documents).withConverter<ThingFS>(
+  CollectionReference<ThingFS> collectionReference([List<String>? previousDocumentIds]) {
+    cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)] ??= collectionPath(previousDocumentIds).withConverter<ThingFS>(
       fromFirestore: (DocumentSnapshot<Map<String, dynamic>> snapshot, _) {
         Map<String, dynamic> json = snapshot.data()!;
 
         ThingFS ret = ThingFS.fromJson({
           ...json,
           "id": snapshot.id,
-          "groupId": documents![0],
+          "groupId": previousDocumentIds![0],
         });
 
         // TODO: This should be deleted after a (long) while, after no Things with "Priority" field in the database are left
@@ -69,18 +66,12 @@ class ThingRepository extends iRepository<ThingFS> {
       },
     );
 
-    return cachedCollectionsReference[getCachedCollectionReferenceKey(documents)]!;
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
   }
 
   //#region Fetching
 
-  Query<ThingFS> _thingsInGroupQuery({required String groupId}) => collectionReference([groupId]);
-
-  Stream<Set<ThingFS>> thingsInGroupStream({required String groupId}) => _thingsInGroupQuery(groupId: groupId).stream();
-
-  Future<Set<ThingFS>> thingsInGroupFuture({required String groupId}) async => await _thingsInGroupQuery(groupId: groupId).future();
-
-  Stream<ThingFS?> activeThingOfUserStream({required UserFS user}) {
+  Stream<ThingFS?> activeThingOfUser({required UserFS user}) {
     if (user.activeThingGroup.isNullOrEmpty || user.activeThing.isNullOrEmpty) return Stream.value(null);
     return documentReference([user.activeThingGroup!, user.activeThing!]).stream();
   }
@@ -90,6 +81,7 @@ class ThingRepository extends iRepository<ThingFS> {
     // // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
     // String filteredSearchText = searchText.trim();
     // if (filteredSearchText.isNullOrEmpty) return {};
+    // Query<ThingFS> _thingsInGroupQuery({required String groupId}) = collectionReference([groupId]);
     // return await _thingsInGroupQuery(groupId: groupId)
     //     // .where("deletionDate", isNull: true)
     //     .where("name", isGreaterThanOrEqualTo: filteredSearchText)
@@ -119,66 +111,11 @@ class ThingRepository extends iRepository<ThingFS> {
     return results.map((e) => e.choice).toList();
   }
 
-  Future<Set<ThingFS>> thingsFuture({required Set<ThingRef> thingReferences}) async {
-    if (thingReferences.isEmpty) return {};
-    String firstGroupId = thingReferences.elementAt(0).groupId;
-    if (thingReferences.map((e) => e.groupId).firstWhereOrNull((value) => value != firstGroupId) != null) {
-      throw UnimplementedError("The fetching of things from multiple groups is not implemented yet");
-    }
-    List<String> thingsIDs = thingReferences.map((e) => e.thingId).toList();
-    if (thingReferences.length > 10) throw UnimplementedError("The fetching of more than 10 things is not implemented yet");
-    List<String> sublist = thingsIDs.length > 10 ? thingsIDs.sublist(0, 10) : thingsIDs; // To avoid huge lags
-    return await _thingsInGroupQuery(groupId: firstGroupId).where(FieldPath.documentId, whereIn: sublist).future();
-  }
 
-  Future<ThingFS?> thingFuture({required ThingRef thingReference}) async {
-    Set<ThingFS> allData = await _thingsInGroupQuery(groupId: thingReference.groupId).where(FieldPath.documentId, isEqualTo: thingReference.thingId).future();
-    if (allData.isEmpty) return null;
-    if (allData.length > 1) Debug.logError("More than one thing with the same ID retrieved from FS");
-    return allData.first;
-  }
-
-  Stream<Set<ThingFS>> thingsOfGroupsStream({required Set<GroupFS>? groups}) {
-    if (groups == null || groups.isEmpty) return Stream.value({});
-
-    return CombineLatestStream(
-      List.generate(groups.length, (index) => thingsInGroupStream(groupId: groups.elementAt(index).id!)),
-      (List<Set<ThingFS>> streamResult) => streamResult.expand((thingsOfGroup) => thingsOfGroup).toSet(),
-    );
-  }
 
 //#endregion
 
   //#region Update
-
-  Future<ThingFS> create({required ThingFS thing}) async {
-    if (thing.id != null) {
-      Debug.logWarning(true, "The thing already exists: ${thing.toJson()}");
-      return thing;
-    }
-
-    Uuid uuid = const Uuid();
-    String creationId = uuid.v1(); // Generate a v1 (time-based) id
-
-    ThingFS thingWithCreationId = thing.copyWith(creationId: creationId);
-    collectionReference([thing.groupId]).add(thingWithCreationId);
-    Debug.logSuccessUpload("Thing created (added): ${thing.toJson()}");
-
-    // Get the reference to the created thing
-    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    Set<ThingFS> fetchedCreatedThings = await _thingsInGroupQuery(groupId: thing.groupId).where("creationId", isEqualTo: creationId).limit(1).future();
-    return fetchedCreatedThings.first;
-  }
-
-  void overrideData({required ThingFS thing}) {
-    if (thing.id == null) {
-      // If it is a new thing
-      Debug.logError("Thing creation must be handled by the [create] method");
-    } else {
-      // If it is a new thing
-      collectionReference([thing.groupId]).doc(thing.id).set(thing).then((_) => Debug.logSuccessUpload("Thing updated (set): ${thing.toJson()}")).catchError((error) => Debug.logError("Failed to update (set) thing '${thing.id}'. ERROR: $error"));
-    }
-  }
 
   /// Marks the thing as deleted, but does not erase it from the database
   void deleteSoftSwitch({required ThingFS thing, bool? forceDeleted}) {
@@ -201,10 +138,13 @@ class ThingRepository extends iRepository<ThingFS> {
     }
   }
 
-  /// Deletes it from the database
-  void deleteHard({required ThingFS thing}) {
-    documentReference([thing.asRef().groupId, thing.asRef().thingId]).delete();
-    if (thing.id != null) DependencyRepository().deleteAllFromThing(thingRef: thing.asRef());
+
+  @override
+  Future<void> deleteHard({List<String>? previousDocumentIds, required Set<String> documentIds}) async {
+    await super.deleteHard(documentIds: documentIds, previousDocumentIds: previousDocumentIds);
+    for (String id in documentIds) {
+      DependencyRepository().deleteAllFromThing(thingRef: ThingRef(thingId: id, groupId: previousDocumentIds!.last));
+    }
   }
 
   void completed({required ThingFS thing, DateTime? date}) {

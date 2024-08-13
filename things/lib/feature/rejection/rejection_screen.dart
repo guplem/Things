@@ -59,7 +59,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingRepository().thingFuture(thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId)),
+      loadFunction: () => ThingRepository().fetchSingle([widget.groupId, widget.thingId]).future(),
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
