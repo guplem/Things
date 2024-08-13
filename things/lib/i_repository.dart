@@ -14,6 +14,7 @@ class FirestoreLocation {
   FirestoreLocation(this.collection, [this.documentId]);
 }
 
+// ignore: camel_case_types
 abstract class iRepository<T extends dynamic> {
 // #region BASIC CONFIGURATION
 
