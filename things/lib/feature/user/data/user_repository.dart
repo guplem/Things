@@ -25,8 +25,8 @@ class UserRepository extends iRepository<UserFS> {
 
   @override
   @protected
-  CollectionReference<UserFS> collectionReference([List<String>? documents]) {
-    cachedCollectionsReference[getCachedCollectionReferenceKey(documents)] ??= collectionPath(documents).withConverter<UserFS>(
+  CollectionReference<UserFS> collectionReference([List<String>? previousDocumentIds]) {
+    cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)] ??= collectionPath(previousDocumentIds).withConverter<UserFS>(
       fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toJson();
@@ -35,7 +35,7 @@ class UserRepository extends iRepository<UserFS> {
       },
     );
 
-    return cachedCollectionsReference[getCachedCollectionReferenceKey(documents)]!;
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
   }
 
   DocumentReference<UserFS> documentReferenceLoggedUser() => documentReference([FirebaseAuth.instance.currentUser!.uid]);

@@ -60,7 +60,7 @@ class ThingTrashPreview extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () {
-                    ThingRepository().deleteHard(thing: thing);
+                    ThingRepository().deleteHard(previousDocumentIds: [thing.groupId], documentIds: {thing.id!} );
                     context.router.pop();
                   },
                   child: Text(localizedText(context).delete),

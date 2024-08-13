@@ -45,7 +45,7 @@ class _TrashScreenState extends State<TrashScreen> {
                   const SizedBox(height: ThemeCustom.spaceVertical / 2),
                   if (selectedGroupId != null)
                     StreamBuilder<Set<ThingFS>>(
-                      stream: ThingRepository().thingsInGroupStream(groupId: selectedGroupId!),
+                      stream: ThingRepository().fetchAll(previousDocumentIds: [selectedGroupId!]).stream(),
                       builder: (context, thingsSnapshot) {
                         if (thingsSnapshot.hasError) {
                           return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));

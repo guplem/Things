@@ -1,7 +1,9 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
+import "package:rxdart/rxdart.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:uuid/uuid.dart";
 
 /// Each of the elements of the path to a Firestore location.
 /// Composed by a collection name and an optional document ID (used only when the target element is a document and not an entire collection).
@@ -12,7 +14,7 @@ class FirestoreLocation {
   FirestoreLocation(this.collection, [this.documentId]);
 }
 
-abstract class iRepository<T> {
+abstract class iRepository<T extends dynamic> {
   // #region BASIC CONFIGURATION
 
   iRepository({
@@ -32,8 +34,8 @@ abstract class iRepository<T> {
   /// Returns the path/route in Firestore to a collection given a list of documents.
   /// The documents parameter exists because a collection can be inside a document and so on.
   /// The collections names are provided in the constructor of the repository.
-  List<FirestoreLocation> _collectionFirestoreLocation([List<String>? documents]) {
-    int documentsLength = documents != null ? documents.length : 0;
+  List<FirestoreLocation> _collectionFirestoreLocation([List<String>? previousDocumentIds]) {
+    int documentsLength = previousDocumentIds != null ? previousDocumentIds.length : 0;
     int requiredDocumentsLength = _collectionPath.length - 1;
 
     if (documentsLength != requiredDocumentsLength) {
@@ -43,7 +45,7 @@ abstract class iRepository<T> {
 
     List<FirestoreLocation> path = [];
     for (int i = 0; i < _collectionPath.length; i++) {
-      path.add(FirestoreLocation(_collectionPath[i], documents != null && i < documents.length ? documents[i] : null));
+      path.add(FirestoreLocation(_collectionPath[i], previousDocumentIds != null && i < previousDocumentIds.length ? previousDocumentIds[i] : null));
     }
 
     return path;
@@ -53,10 +55,10 @@ abstract class iRepository<T> {
   /// This should only be used to create a collection reference, which will have the converters.
   /// The documents parameter exists because a collection can be inside a document and so on.
   @protected
-  CollectionReference collectionPath([List<String>? documents]) {
+  CollectionReference collectionPath([List<String>? previousDocumentIds]) {
     // FirebaseFirestore.instance.collection("groups").doc(parentCollectionId).collection("things")
 
-    List<FirestoreLocation> path = _collectionFirestoreLocation(documents);
+    List<FirestoreLocation> path = _collectionFirestoreLocation(previousDocumentIds);
 
     CollectionReference? lastCollection;
     DocumentReference? lastDocument;
@@ -88,21 +90,21 @@ abstract class iRepository<T> {
 
   /// Returns a key to be used in the cachedCollectionsReference map.
   @protected
-  String getCachedCollectionReferenceKey(List<String>? documents) {
-    return documents?.join("/") ?? "";
+  String getCachedCollectionReferenceKey(List<String>? previousDocumentIds) {
+    return previousDocumentIds?.join("/") ?? "";
   }
 
   /// Returns a reference to a collection given a list of documents.
   /// This reference has a converter that maps Firestore documents to Dart objects.
   @protected
-  CollectionReference<T> collectionReference([List<String>? documents]);
+  CollectionReference<T> collectionReference([List<String>? previousDocumentIds]);
 
   /// Returns a reference to a document given a list of documents.
   /// This reference has a converter that maps Firestore documents to Dart objects thanks to using the collection reference internally.
   /// The documents parameter points to the document to be referenced. And it is a list because a document can be inside a document and so on.
   @protected
-  DocumentReference<T> documentReference(List<String> documents) {
-    int documentsLength = documents.length;
+  DocumentReference<T> documentReference(List<String> documentIds) {
+    int documentsLength = documentIds.length;
     int requiredDocumentsLength = _collectionPath.length;
 
     if (documentsLength != requiredDocumentsLength) {
@@ -110,44 +112,88 @@ abstract class iRepository<T> {
       Debug.logError("To obtain the reference for the document of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.");
     }
 
-    List<String> collectionPath = documents.sublist(0, documents.length - 1);
+    List<String> collectionPath = documentIds.sublist(0, documentIds.length - 1);
     CollectionReference<T> collectionRef = collectionReference(collectionPath);
-    return collectionRef.doc(documents.last);
+    return collectionRef.doc(documentIds.last);
   }
 
   // #endregion
 
   // #region OPERATIONS
 
-// FetchSingleFuture
-  Future<T?> fetchSingle(String id) {
-    return documentReference([id]).future();
+  /// Fetches a single object (from a single ID).
+  /// If the future is wanted, do `fetchSingle(...).future()`.
+  /// If the stream is wanted, do `fetchSingle(...).stream()`.
+  DocumentReference<T?> fetchSingle(List<String> documentIds) {
+    return documentReference(documentIds);
   }
 
-// FetchSingleStream
-  Stream<T?> fetchSingleStream(String id) {
-    return documentReference([id]).stream();
+  /// Fetches many objects (from a set of IDs).
+  /// If the future is wanted, do `fetchMany(...).future()`.
+  /// If the stream is wanted, do `fetchMany(...).stream()`.
+  /// Note: the documentIds must all be from the same collection, specified by the previousDocumentIds.
+  Query<T> fetchMany({List<String>? previousDocumentIds, required Set<String> documentIds}) {
+    return collectionReference(previousDocumentIds).where(FieldPath.documentId, whereIn: documentIds);
   }
-// FetchManyFuture
-// FetchManyStream
 
-// FetchAllFuture (collection)
-// FetchAllStream (collection)
+  /// Fetches all objects within the collection of the repository.
+  /// If the future is wanted, do `fetchAll(...).future()`.
+  /// If the stream is wanted, do `fetchAll(...).stream()`.
+  CollectionReference<T> fetchAll({List<String>? previousDocumentIds}) {
+    return collectionReference(previousDocumentIds);
+  }
 
-// CreateSingle
-// CreateMany
+  Stream<Set<T>> fetchAllFromManyStream({required Set<List<String>> previousDocumentIds}) {
+    if (previousDocumentIds.isEmpty) return Stream.value({});
 
-// UpdateSingle
-// UpdateMany
+    final Iterable<Stream<Set<T>>> list = List.generate(previousDocumentIds.length, (index) {
+      final CollectionReference<T> collectionReference = fetchAll(previousDocumentIds: previousDocumentIds.elementAt(index));
+      return collectionReference.stream();
+    });
 
-// SetSingle
-// SetMany
+    return CombineLatestStream(
+      list,
+      (List<Set<T>> streamResult) => streamResult.expand((all) => all).toSet(),
+    );
+  }
 
-// DeleteSoftSingle
-// DeleteSoftMany
+// TODO: "Update" method. To only update a list/map of fields, not the full object) // MAYBE not necessary
 
-// DeleteHardSingle
-// DeleteHardMany
+  /// Full update or create objects within the collection of the repository given a list of previous document IDs.
+  /// If the future is wanted of the updated/created objects, do `set(...).future()`.
+  /// If the stream is wanted of the updated/created objects, do `set(...).stream()`.
+  Future<Query<T>> set({required Set<T> objects, List<String>? previousDocumentIds}) async {
+    Set<T> objectsToCreate = objects.where((T element) => element.id == null).map((T toCreate) => toCreate.copyWith(creationId: const Uuid().v1()) as T).toSet();
+    Set<T> objectsToUpdate = objects.where((element) => element.id != null).toSet();
+
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+    for (T object in objectsToCreate) {
+      batch.set(collectionReference(previousDocumentIds).doc(), object);
+    }
+    for (T object in objectsToUpdate) {
+      batch.set(collectionReference(previousDocumentIds).doc(object.id), object);
+    }
+    await batch.commit();
+    Debug.logSuccessUpload("$repositoryName objects set. Created: ${objectsToCreate.length}, Updated: ${objectsToUpdate.length}");
+
+    // Get the references to the updated /created things
+    return collectionReference(previousDocumentIds).where(
+      Filter.or(
+        // https://firebase.google.com/docs/firestore/query-data/queries#or_queries
+        Filter(FieldPath.documentId, whereIn: objectsToUpdate.map((e) => e.id).toSet()),
+        Filter("creationId", whereIn: objectsToCreate.map((e) => e.creationId).toSet()),
+      ),
+    );
+  }
+
+  /// Fully deletes from the database the objects within the collection of the repository given a list of previous document IDs.
+  Future<void> deleteHard({List<String>? previousDocumentIds, required Set<String> documentIds}) async {
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+    for (String id in documentIds) {
+      batch.delete(collectionReference(previousDocumentIds).doc(id));
+    }
+    await batch.commit();
+  }
 
 // #endregion
 }

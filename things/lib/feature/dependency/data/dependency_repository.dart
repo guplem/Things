@@ -23,8 +23,8 @@ class DependencyRepository extends iRepository<DependencyFS> {
 
   @override
   @protected
-  CollectionReference<DependencyFS> collectionReference([List<String>? documents]) {
-    cachedCollectionsReference[getCachedCollectionReferenceKey(documents)] ??= collectionPath(documents).withConverter<DependencyFS>(
+  CollectionReference<DependencyFS> collectionReference([List<String>? previousDocumentIds]) {
+    cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)] ??= collectionPath(previousDocumentIds).withConverter<DependencyFS>(
       fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toJson();
@@ -33,7 +33,7 @@ class DependencyRepository extends iRepository<DependencyFS> {
       },
     );
 
-    return cachedCollectionsReference[getCachedCollectionReferenceKey(documents)]!;
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
   }
 
   //#region Update
