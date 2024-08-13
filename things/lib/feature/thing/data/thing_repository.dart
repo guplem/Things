@@ -69,7 +69,7 @@ class ThingRepository extends iRepository<ThingFS> {
     return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
   }
 
-  //#region Fetching
+//#region Fetching
 
   Stream<ThingFS?> activeThingOfUser({required UserFS user}) {
     if (user.activeThingGroup.isNullOrEmpty || user.activeThing.isNullOrEmpty) return Stream.value(null);
@@ -111,11 +111,17 @@ class ThingRepository extends iRepository<ThingFS> {
     return results.map((e) => e.choice).toList();
   }
 
-
-
 //#endregion
 
-  //#region Update
+//#region Update
+
+  @override
+  Future<void> deleteHard({List<String>? previousDocumentIds, required Set<String> documentIds}) async {
+    await super.deleteHard(documentIds: documentIds, previousDocumentIds: previousDocumentIds);
+    for (String id in documentIds) {
+      DependencyRepository().deleteAllFromThing(thingRef: ThingRef(thingId: id, groupId: previousDocumentIds!.last));
+    }
+  }
 
   /// Marks the thing as deleted, but does not erase it from the database
   void deleteSoftSwitch({required ThingFS thing, bool? forceDeleted}) {
@@ -135,15 +141,6 @@ class ThingRepository extends iRepository<ThingFS> {
     if (isBeingDeleted && thing.id != null) {
       // Dependencies are "hard" deleted (can not be recovered), it would be nice to have them soft deleted instead
       DependencyRepository().deleteAllFromThing(thingRef: thing.asRef());
-    }
-  }
-
-
-  @override
-  Future<void> deleteHard({List<String>? previousDocumentIds, required Set<String> documentIds}) async {
-    await super.deleteHard(documentIds: documentIds, previousDocumentIds: previousDocumentIds);
-    for (String id in documentIds) {
-      DependencyRepository().deleteAllFromThing(thingRef: ThingRef(thingId: id, groupId: previousDocumentIds!.last));
     }
   }
 
