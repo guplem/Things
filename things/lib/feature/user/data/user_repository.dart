@@ -38,25 +38,68 @@ class UserRepository extends iRepository<UserFS> {
     return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
   }
 
-  DocumentReference<UserFS> documentReferenceLoggedUser() => documentReference([FirebaseAuth.instance.currentUser!.uid]);
+//#region Fetching
 
-  //#region Update
-  // The only updatable user must be the logged one.
+  /// Try ti use LoggedUserProvider instead
+  DocumentReference<UserFS?> fetchLoggedUser() => documentReference([FirebaseAuth.instance.currentUser!.uid]);
 
-  void overrideData(UserFS userFS) {
-    if (FirebaseAuth.instance.currentUser!.uid != userFS.id) {
-      Debug.logError("Trying to update a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | User to update: ${userFS.id}");
-      return;
+  Future<Set<UserFS>> usersSearchFuture(String searchText) async {
+    String filteredSearchText = searchText.trim();
+    if (filteredSearchText.isNullOrEmpty) return {};
+    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
+    return await collectionReference().where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();
+  }
+
+  Future<Query<UserFS>> membersOfGroup({required String groupId}) async {
+    return fetchMany(documentIds: (await GroupRepository().fetchSingle([groupId]).future())!.members);
+  }
+
+//#endregion
+
+//#region Update
+
+  /// Creates the user if it does not exist yet.
+  /// If the user already exists, it will not be created again and the existing user will be returned.
+  /// If the future is wanted of the created object, do `create().future()`.
+  /// If the stream is wanted of the created object, do `create().stream()`.
+  Future<DocumentReference<UserFS?>> create() async {
+    String userId = FirebaseAuth.instance.currentUser!.uid;
+    UserFS? dbUser = await fetchSingle([userId]).future();
+
+    Debug.logWarning(dbUser != null, "Trying to recreate user that already exists: $userId");
+
+    if (dbUser == null) {
+      documentReference([userId]).set(const UserFS());
+      Debug.logSuccessUpload("User created: $userId");
     }
 
-    documentReferenceLoggedUser() // This ensures that the modification is done to the logged user
-        .set(userFS)
-        .then((_) => Debug.logSuccessUpload("User updated (set): ${userFS.toJson()}"))
-        .catchError((error) => Debug.logError("Failed to update (set) logged user '${FirebaseAuth.instance.currentUser!.uid}'. ERROR: $error"));
+    return fetchSingle([userId]);
+  }
+
+  /// Full update of objects within the collection of the repository given a list of previous document IDs.
+  /// If the future is wanted of the updated/created objects, do `set(...).future()`.
+  /// If the stream is wanted of the updated/created objects, do `set(...).stream()`.
+  @override
+  Future<Query<UserFS>> set({required Set<UserFS> objects, List<String>? previousDocumentIds}) async {
+    if (objects.any((user) => user.id != FirebaseAuth.instance.currentUser!.uid)) {
+      Debug.logError("Trying to update a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | Unexpected users to update: ${objects.where((user) => user.id != FirebaseAuth.instance.currentUser!.uid).map((user) => user.id).toList().join(", ")}");
+      // Avoid continuing with the update
+      throw Exception("Trying to update a user that is not the logged one.");
+    }
+
+    // Throw error if the user is new, UserRepository "set" method must not be used to create users
+    if (objects.any((user) => user.id == null)) {
+      Debug.logError('Trying to create a user using the method "set". Use the method "create" instead.');
+      // Avoid continuing with the update
+      throw Exception("Trying to create a user using the method 'set'.");
+    }
+
+    return await super.set(objects: objects, previousDocumentIds: previousDocumentIds);
   }
 
   /// Applies the changes done to the user in the local AuthUI of firebase to the firestore database
-  void saveLocalFirebaseAuthUserToDatabase() {
+  /// This does not use a "set" because it is not a full update, it is just to keep the data in sync without overwriting the whole document.
+  void updateDatabaseWithFirebaseAuthUserData() {
     UserFS loggedUser = LoggedUserProvider.instance.user;
 
     Map<Object, Object?> changes = {};
@@ -74,10 +117,11 @@ class UserRepository extends iRepository<UserFS> {
     }
 
     if (changes.isNotEmpty) {
-      documentReferenceLoggedUser().update(changes).then((_) => Debug.logSuccessUpload("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
+      fetchLoggedUser().update(changes).then((_) => Debug.logSuccessUpload("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
     }
   }
 
+  /// Partially updates the user with the new thing and group, and removes the active thing if it is the same as the new thing (if specified in the method parameter)
   void updateActiveThing({required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
     UserFS newUser = LoggedUserProvider.instance.user;
 
@@ -92,7 +136,7 @@ class UserRepository extends iRepository<UserFS> {
     }
 
     Map<String, dynamic> userJson = UserFS(activeThing: finalNewThing, activeThingGroup: finalNewGroup, activeThingSetDate: DateTime.now()).toJson();
-    documentReferenceLoggedUser()
+    fetchLoggedUser()
         .update({
           "activeThing": userJson["activeThing"],
           "activeThingGroup": userJson["activeThingGroup"],
@@ -104,7 +148,7 @@ class UserRepository extends iRepository<UserFS> {
 
   void updateSessionDuration({required Duration newSessionDuration}) {
     Map<String, dynamic> userJson = UserFS(sessionDuration: newSessionDuration, sessionStart: DateTime.now()).toJson();
-    documentReferenceLoggedUser()
+    fetchLoggedUser()
         .update({
           "sessionDuration": userJson["sessionDuration"],
           "sessionStart": userJson["sessionStart"],
@@ -115,7 +159,7 @@ class UserRepository extends iRepository<UserFS> {
 
   void updateCalendar({required ScheduleData? newCalendar}) {
     Map<String, dynamic> thingJson = UserFS(calendarStartDate: newCalendar?.start, calendarWeeklySchedule: newCalendar?.weeklySchedule).toJson();
-    documentReferenceLoggedUser()
+    fetchLoggedUser()
         .update({
           "calendarStartDate": thingJson["calendarStartDate"],
           "calendarWeeklySchedule": thingJson["calendarWeeklySchedule"],
@@ -124,7 +168,7 @@ class UserRepository extends iRepository<UserFS> {
         .catchError((error) => Debug.logError("Failed to update thing to have a calendar of '${thingJson["calendarStartDate"]},\n ${thingJson["calendarWeeklySchedule"]}'"));
   }
 
-  void setGroupPreference({required String groupId, required bool isPreferred}) {
+  void updateGroupPreference({required String groupId, required bool isPreferred}) {
     Set<String> avoidedGroupsIds = LoggedUserProvider.instance.avoidedGroupsIds;
     if (isPreferred) {
       avoidedGroupsIds.removeWhere((id) => id == groupId);
@@ -132,52 +176,12 @@ class UserRepository extends iRepository<UserFS> {
       avoidedGroupsIds.add(groupId);
     }
     Map<String, dynamic> userJson = UserFS(avoidedGroups: avoidedGroupsIds).toJson();
-    documentReferenceLoggedUser()
+    fetchLoggedUser()
         .update({
           "avoidedGroups": userJson["avoidedGroups"],
         })
         .then((_) => Debug.logSuccessUpload("Avoided groups of logged user updated to '$avoidedGroupsIds'"))
         .catchError((error) => Debug.logError("Failed to update avoided groups of logged user updated to '$avoidedGroupsIds': $error"));
-  }
-
-  void create() {
-    String userId = FirebaseAuth.instance.currentUser!.uid;
-    collectionReference().doc(userId).future<UserFS>().then((UserFS? value) {
-      Debug.logWarning(value != null, "Trying to recreate user that already exists: $userId");
-      if (value == null) {
-        collectionReference().doc(userId).set(const UserFS());
-        Debug.logSuccessUpload("User created: $userId");
-      }
-    });
-  }
-
-  //#endregion
-
-  //#region Fetching
-
-  /// Try ti use LoggedUserProvider instead
-  Stream<UserFS?> loggedUserStream() => documentReferenceLoggedUser().stream();
-
-  // Should not be used, use LoggedUserProvider instead
-  // Future<UserFS?> loggedUserFuture() async {
-  //   return (await _loggedUserDocReference().future()).data();
-  // }
-
-  Future<Set<UserFS>> usersFuture({required Set<String> userIDs}) async {
-    //TODO: Do multiple searches if group.members.length > 10 https://stackoverflow.com/a/64603480/7927429 // LIKE: getStreamThings
-    Set<String> sublist = userIDs.length > 10 /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? userIDs.skip(0).take(10).toSet() : userIDs;
-    return await collectionReference().where(FieldPath.documentId, whereIn: sublist).future();
-  }
-
-  Future<Set<UserFS>> usersSearchFuture(String searchText) async {
-    String filteredSearchText = searchText.trim();
-    if (filteredSearchText.isNullOrEmpty) return {};
-    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    return await collectionReference().where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();
-  }
-
-  Future<Set<UserFS>> membersOfGroupFuture({required String groupId}) async {
-    return await usersFuture(userIDs: (await GroupRepository().fetchSingle([groupId]).future())!.members);
   }
 
 //#endregion
