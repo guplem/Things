@@ -177,7 +177,7 @@ class UserRepository extends iRepository<UserFS> {
   }
 
   Future<Set<UserFS>> membersOfGroupFuture({required String groupId}) async {
-    return await usersFuture(userIDs: (await GroupRepository().groupFuture(groupId: groupId))!.members);
+    return await usersFuture(userIDs: (await GroupRepository().fetchSingle([groupId]).future())!.members);
   }
 
 //#endregion

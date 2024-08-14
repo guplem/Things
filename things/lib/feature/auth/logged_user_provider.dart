@@ -140,7 +140,7 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if user is not null
-    _groupsStream = GroupRepository().groupsOfUserStream(userId: user.id);
+    _groupsStream = GroupRepository().groupsOfUser(userId: user.id).stream();
     _groupsStreamSubscription = _groupsStream.listen((groups) {
       if (groups.length != _groups.length || groups.any((element) => !_groups.contains(element))) {
         Debug.logDev("Groups have been updated. Notifying listeners.");
