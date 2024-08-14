@@ -12,7 +12,7 @@ class GroupsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<Set<GroupFS>>(
-      stream: GroupRepository().groupsOfUserStream(),
+      stream: GroupRepository().groupsOfUser().stream(),
       builder: (BuildContext context, AsyncSnapshot<Set<GroupFS>> groupsSnapshot) {
         if (groupsSnapshot.hasError) {
           return Text('${localizedText(context).somethingWentWrongWith("groups stream: ")} ${groupsSnapshot.error}');

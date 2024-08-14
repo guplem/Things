@@ -41,7 +41,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
                 runSpacing: ThemeCustom.spaceVertical,
                 children: [
                   FutureBuilder<GroupFS?>(
-                      future: GroupRepository().groupFuture(groupId: widget.thing.groupId),
+                      future: GroupRepository().fetchSingle([widget.thing.groupId]).future(),
                       builder: (BuildContext context, AsyncSnapshot<GroupFS?> snapshot) {
                         GroupFS? group = snapshot.data;
                         return ShimmerEffect(

@@ -65,9 +65,10 @@ class _GroupCreationState extends State<GroupCreation> {
             FilledButton(
               onPressed: (creating || name.isNullOrEmpty)
                   ? null
-                  : () {
+                  : () async {
                       setState(() => creating = true);
-                      widget.onCreation(GroupRepository().create(group: GroupFS(name: name?.trimAndSetNullIfEmpty, members: {LoggedUserProvider.instance.user.id!})));
+                      final queryCreatedGroups = await GroupRepository().set(objects: { GroupFS(name: name?.trimAndSetNullIfEmpty, members: {LoggedUserProvider.instance.user.id!})});
+                      widget.onCreation((await queryCreatedGroups.future()).first);
                     },
               child: Text(localizedText(context).createNewMasc(localizedText(context).group(1))),
             ),

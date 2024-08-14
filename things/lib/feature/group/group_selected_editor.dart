@@ -32,7 +32,7 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
       children: [
         if (groupId != null)
           FutureBuilder<GroupFS?>(
-              future: GroupRepository().groupFuture(groupId: groupId!),
+              future: GroupRepository().fetchSingle([groupId!]).future(),
               builder: (context, snapshot) {
                 GroupFS? group = snapshot.data;
                 return ShimmerEffect(

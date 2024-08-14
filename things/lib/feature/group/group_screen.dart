@@ -43,7 +43,7 @@ class _GroupScreenState extends State<GroupScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<GroupFS?>(
       resourceOriginal: widget.group,
-      loadFunction: () => GroupRepository().groupFuture(groupId: widget.groupId),
+      loadFunction: () => GroupRepository().fetchSingle([widget.groupId]).future(),
       onceLoaded: (GroupFS? groupLoaded) {
         setState(() {
           savedGroup = groupLoaded!;
@@ -168,7 +168,7 @@ class _GroupScreenState extends State<GroupScreen> {
     });
 
     GroupFS newGroup = getUpdatedGroup()!;
-    if (newGroup != savedGroup) GroupRepository().overrideData(group: newGroup);
+    if (newGroup != savedGroup) GroupRepository().set(objects: {newGroup});
 
     setState(() {
       saving = false;
@@ -207,7 +207,7 @@ class _GroupScreenState extends State<GroupScreen> {
 
   /// Soft deletes the thing and pops the page
   void _delete() {
-    GroupRepository().delete(groupId: widget.groupId);
+    GroupRepository().deleteHard(documentIds: {widget.groupId});
     // context.router.popUntilPoppedRouteWithName(GroupRoute.name);
     // An extra pop is usually needed, but might not always be needed (Only when this page is accessed form another group-related screen like ThingsOfGroupScreen)
     // So... pop all when deleting a group:

@@ -4,7 +4,6 @@ import "package:things/feature/group/data/group_fs.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/i_repository.dart";
-import "package:uuid/uuid.dart";
 
 class GroupRepository extends iRepository<GroupFS> {
   // Static private reference to the instance
@@ -36,61 +35,17 @@ class GroupRepository extends iRepository<GroupFS> {
     return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
   }
 
-  //#region Update
+//#region Fetching
 
-  Future<GroupFS> create({required GroupFS group}) async {
-    if (group.id != null) {
-      Debug.logWarning(true, "The group already exists: ${group.toJson()}");
-      return group;
-    }
+  Query<GroupFS> groupsOfUser({String? userId}) => collectionReference().where("members", arrayContains: userId ?? FirebaseAuth.instance.currentUser?.uid ?? "userNotSignedIn");
 
-    Uuid uuid = const Uuid();
-    String creationId = uuid.v1(); // Generate a v1 (time-based) id
+//#endregion
 
-    GroupFS groupWithCreationId = group.copyWith(creationId: creationId);
-    collectionReference().add(groupWithCreationId);
-    Debug.logSuccessUpload("Group created (added): ${group.toJson()}");
-
-    // Get the reference to the created group
-    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    Set<GroupFS> fetchedCreatedGroups = await _groupsOfUserQuery(userId: group.members.first).where("creationId", isEqualTo: creationId).limit(1).future();
-    return fetchedCreatedGroups.first;
-  }
-
-  void overrideData({required GroupFS group}) async {
-    if (group.id == null) {
-      // If it is a new group
-      Debug.logError("Group creation must be handled by the [create] method");
-    } else {
-      // If it is an already existing group
-      collectionReference().doc(group.id).set(group).then((_) => Debug.logSuccessUpload("Group updated (set): ${group.toJson()}")).catchError((error) => Debug.logError("Failed to update (set) group '${group.id}': $error"));
-    }
-  }
-
-  void delete({required String groupId}) {
-    collectionReference().doc(groupId).delete().then((_) => Debug.logSuccessUpload("Group Deleted: $groupId")).catchError((error) => Debug.logError("Failed to delete group '$groupId': $error"));
-  }
+//#region Update
 
   void updateMembers({required String groupId, required Iterable<String> newMembers}) {
     Map<String, dynamic> groupJson = GroupFS(id: groupId, members: newMembers.toSet()).toJson();
     documentReference([groupId]).update({"members": groupJson["members"]}).then((_) => Debug.logSuccessUpload("Members of group $groupId updated to '${newMembers.toString()}'")).catchError((error) => Debug.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error"));
-  }
-
-  //#endregion
-
-  //#region Fetching
-
-  Query<GroupFS> _groupsOfUserQuery({String? userId}) => collectionReference().where("members", arrayContains: userId ?? FirebaseAuth.instance.currentUser?.uid ?? "userNotSignedIn");
-
-  Stream<Set<GroupFS>> groupsOfUserStream({String? userId}) => _groupsOfUserQuery(userId: userId).stream();
-
-  Future<Set<GroupFS>> groupsOfUserFuture({String? userId}) async => await _groupsOfUserQuery(userId: userId).future();
-
-  Stream<GroupFS?> groupStream({required String groupId}) => documentReference([groupId]).stream();
-
-  Future<GroupFS?> groupFuture({required String groupId}) async {
-    GroupFS? fetched = await documentReference([groupId]).future();
-    return fetched;
   }
 
 //#endregion

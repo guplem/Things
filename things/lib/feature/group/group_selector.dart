@@ -36,7 +36,7 @@ class _ThingsSelectorState extends State<GroupSelector> {
 
     FlutterShortcuts.ensureResourceLoaded<Set<GroupFS>>(
         resourceOriginal: null,
-        loadFunction: () => GroupRepository().groupsOfUserFuture(),
+        loadFunction: () => GroupRepository().groupsOfUser().future(),
         onceLoaded: (Set<GroupFS>? groups) {
           setState(() => options = groups ?? /* Placeholder */ {});
         });

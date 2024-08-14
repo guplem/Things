@@ -69,7 +69,7 @@ class ThingsOfGroupList extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
                               child: StreamBuilder<GroupFS?>(
-                                  stream: GroupRepository().groupStream(groupId: groupId),
+                                  stream: GroupRepository().fetchSingle([groupId]).stream(),
                                   builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
                                     return Row(
                                       children: [
