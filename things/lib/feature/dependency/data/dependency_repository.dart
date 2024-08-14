@@ -36,117 +36,87 @@ class DependencyRepository extends iRepository<DependencyFS> {
     return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
   }
 
-  //#region Update
-
-  void _batchEdit(EditMode editMode, {required Set<DependencyFS> dependencies}) {
-    if (dependencies.isEmpty) return;
-
-    WriteBatch batch = FirebaseFirestore.instance.batch();
-
-    for (DependencyFS dependency in dependencies) {
-      late DocumentReference<DependencyFS> docRef;
-      if (dependency.id == null) {
-        docRef = collectionReference().doc();
-      } else {
-        docRef = collectionReference().doc(dependency.id);
-      }
-      switch (editMode) {
-        case EditMode.update:
-          throw UnimplementedError();
-          // batch.update(docRef, dependency.toJson()); ??
-          // ignore: dead_code
-          break;
-        case EditMode.set:
-          batch.set(docRef, dependency);
-          break;
-        case EditMode.delete:
-          batch.delete(docRef);
-          break;
-      }
-    }
-
-    batch.commit().onError((error, stackTrace) => Debug.logError("Failed to commit batch edit (type: $editMode) of dependencies '${dependencies.map((e) => e.id).toString()}': $error")).then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done"));
-  }
-
-  void overrideMany({required Set<DependencyFS> dependencies}) {
-    _batchEdit(EditMode.set, dependencies: dependencies);
-  }
-
-  void deleteMany({required Set<DependencyFS> dependencies}) {
-    _batchEdit(EditMode.delete, dependencies: dependencies.toSet());
-  }
-
-  void overrideData({required DependencyFS dependency}) {
-    if (dependency.id == null) {
-      // If it is a new dependency
-      collectionReference().add(dependency);
-      Debug.logSuccessUpload("Dependency Added: ${dependency.toJson()}");
-    } else {
-      // If it is an already existing dependency
-      collectionReference().doc(dependency.id).set(dependency).then((_) => Debug.logSuccessUpload("Dependency updated (set): ${dependency.toJson()}")).catchError((error) => Debug.logError("Failed to update (set) dependency '${dependency.id}': $error"));
-    }
-  }
-
-  void delete({required String dependencyId}) {
-    collectionReference().doc(dependencyId).delete().then((_) => Debug.logSuccessUpload("Dependency Deleted: $dependencyId")).catchError((error) => Debug.logError("Failed to delete dependency '$dependencyId': $error"));
-  }
-
-  void deleteAllFromThing({required ThingRef? thingRef}) {
-    dependenciesOfThingFuture(thingRef: thingRef).then((dependencies) => deleteMany(dependencies: dependencies));
-  }
-
-  //#endregion
-
-  //#region Fetching
+//#region Fetching
 
   /// Get the DependencyFSs where the given thing depends on other things
-  Query<DependencyFS> _dependenciesWhereThingIsDependentQuery({required ThingRef? thingRef}) => collectionReference().where("dependent.thingId", isEqualTo: thingRef?.thingId).where("dependent.groupId", isEqualTo: thingRef?.groupId);
-
-  Stream<Set<DependencyFS>> _dependenciesWhereThingIsDependentStream({required ThingRef? thingRef}) => _dependenciesWhereThingIsDependentQuery(thingRef: thingRef).stream();
+  Query<DependencyFS> dependenciesWhereThingIsDependent({required ThingRef? thingRef}) => collectionReference().where("dependent.thingId", isEqualTo: thingRef?.thingId).where("dependent.groupId", isEqualTo: thingRef?.groupId);
 
   /// Get the DependencyFSs where the given thing is the required for another one
-  Query<DependencyFS> _dependenciesWhereThingIsRequiredQuery({required ThingRef? thingRef}) => collectionReference().where("required.thingId", isEqualTo: thingRef?.thingId).where("required.groupId", isEqualTo: thingRef?.groupId);
+  Query<DependencyFS> dependenciesWhereThingIsRequired({required ThingRef? thingRef}) => collectionReference().where("required.thingId", isEqualTo: thingRef?.thingId).where("required.groupId", isEqualTo: thingRef?.groupId);
 
-  Stream<Set<DependencyFS>> _dependenciesWhereThingIsRequiredStream({required ThingRef? thingRef}) => _dependenciesWhereThingIsRequiredQuery(thingRef: thingRef).stream();
+  // Stream<Set<DependencyFS>> dependenciesOfThingStream({required ThingRef? thingRef}) {
+  //   if (thingRef == null) return Stream.value({});
+  //
+  //   return CombineLatestStream(
+  //     [
+  //       dependenciesWhereThingIsDependent(thingRef: thingRef).stream<DependencyFS>(),
+  //       dependenciesWhereThingIsRequired(thingRef: thingRef).stream<DependencyFS>(),
+  //     ],
+  //     (List<Set<DependencyFS>> streamResult) => streamResult.expand((dependencies) => dependencies).toSet(),
+  //   );
+  // }
+  //
+  // Future<Set<DependencyFS>> dependenciesOfThingFuture({required ThingRef? thingRef}) async {
+  //   return {...(await dependenciesWhereThingIsDependent(thingRef: thingRef).future()), ...(await dependenciesWhereThingIsRequired(thingRef: thingRef).future())};
+  // }
 
-  Stream<Set<DependencyFS>> dependenciesOfThingStream({required ThingRef? thingRef}) {
-    if (thingRef == null) return Stream.value({});
-
-    return CombineLatestStream(
-      [
-        _dependenciesWhereThingIsDependentStream(thingRef: thingRef),
-        _dependenciesWhereThingIsRequiredStream(thingRef: thingRef),
-      ],
-      (List<Set<DependencyFS>> streamResult) => streamResult.expand((dependencies) => dependencies).toSet(),
+  /// Get all the dependencies of the given thing
+  /// This is a bidirectional query, so it will return all the dependencies where the thing is dependent and where the thing is required
+  Query<DependencyFS> dependenciesOfThing({required ThingRef? thingRef}) {
+    return collectionReference().where(
+      Filter.or(
+        // Dependencies where the thing is dependent
+        Filter.and(
+          Filter("dependent.thingId", isEqualTo: thingRef?.thingId),
+          Filter("dependent.groupId", isEqualTo: thingRef?.groupId),
+        ),
+        // Dependencies where the thing is required
+        Filter.and(
+          Filter("required.thingId", isEqualTo: thingRef?.thingId),
+          Filter("required.groupId", isEqualTo: thingRef?.groupId),
+        ),
+      ),
     );
   }
 
-  Future<Set<DependencyFS>> dependenciesOfThingFuture({required ThingRef? thingRef}) async {
-    return {...(await _dependenciesWhereThingIsDependentQuery(thingRef: thingRef).future()), ...(await _dependenciesWhereThingIsRequiredQuery(thingRef: thingRef).future())};
-  }
-
   /// Get the DependencyFSs where things of the given group depend on other things
-  Query<DependencyFS> _dependenciesWhereGroupIsDependentQuery({required String? groupId}) => collectionReference().where("dependent.groupId", isEqualTo: groupId);
-
-  Stream<Set<DependencyFS>> _dependenciesWhereGroupIsDependentStream({required String? groupId}) => _dependenciesWhereGroupIsDependentQuery(groupId: groupId).stream();
+  Query<DependencyFS> dependenciesWhereGroupIsDependent({required String? groupId}) => collectionReference().where("dependent.groupId", isEqualTo: groupId);
 
   /// Get the DependencyFSs where things of the the given group are required by another things
-  Query<DependencyFS> _dependenciesWhereGroupIsRequiredQuery({required String? groupId}) => collectionReference().where("required.groupId", isEqualTo: groupId);
+  Query<DependencyFS> dependenciesWhereGroupIsRequired({required String? groupId}) => collectionReference().where("required.groupId", isEqualTo: groupId);
 
-  Stream<Set<DependencyFS>> _dependenciesWhereGroupIsRequiredStream({required String? groupId}) => _dependenciesWhereGroupIsRequiredQuery(groupId: groupId).stream();
+  // // There is no support for "or" queries, so merging two is required:
+  // // https://firebase.flutter.dev/docs/firestore/usage/#:~:text=the%20previous%20section.-,Logical%20OR%20queries,-.%20In%20this%20case
+  // // https://stackoverflow.com/a/58192843/7927429
+  // Stream<Set<DependencyFS>> dependenciesOfGroupStream({required String? groupId}) {
+  //   if (groupId.isNullOrEmpty) return Stream.value({});
+  //
+  //   return CombineLatestStream(
+  //     [
+  //       dependenciesWhereGroupIsDependent(groupId: groupId).stream<DependencyFS>(),
+  //       dependenciesWhereGroupIsRequired(groupId: groupId).stream<DependencyFS>(),
+  //     ],
+  //     (List<Set<DependencyFS>> streamResult) => streamResult.expand((dependencies) => dependencies).toSet(),
+  //   );
+  // }
 
-  // There is no support for "or" queries, so merging two is required:
-  // https://firebase.flutter.dev/docs/firestore/usage/#:~:text=the%20previous%20section.-,Logical%20OR%20queries,-.%20In%20this%20case
-  // https://stackoverflow.com/a/58192843/7927429
-  Stream<Set<DependencyFS>> dependenciesOfGroupStream({required String? groupId}) {
-    if (groupId.isNullOrEmpty) return Stream.value({});
+  Query<DependencyFS> dependenciesOfGroup({required String? groupId}) {
+    return collectionReference().where(
+      Filter.or(
+        // Dependencies where the group is dependent
+        Filter("dependent.groupId", isEqualTo: groupId),
+        // Dependencies where the group is required
+        Filter("required.groupId", isEqualTo: groupId),
+      ),
+    );
+  }
+
+  Stream<Set<DependencyFS>> dependenciesOfGroupsStream({required Set<GroupFS>? groups}) {
+    if (groups == null || groups.isEmpty) return Stream.value({});
 
     return CombineLatestStream(
-      [
-        _dependenciesWhereGroupIsDependentStream(groupId: groupId),
-        _dependenciesWhereGroupIsRequiredStream(groupId: groupId),
-      ],
-      (List<Set<DependencyFS>> streamResult) => streamResult.expand((dependencies) => dependencies).toSet(),
+      List.generate(groups.length, (index) => dependenciesOfGroup(groupId: groups.elementAt(index).id!).stream<DependencyFS>()),
+      (List<Set<DependencyFS>> streamResult) => streamResult.expand((groupDependencies) => groupDependencies).toSet(),
     );
   }
 
@@ -160,20 +130,76 @@ class DependencyRepository extends iRepository<DependencyFS> {
     return dependenciesBidirectional.where((dependency) => dependency.dependent.thingId == thingId).toSet();
   }
 
-  Stream<Set<DependencyFS>> dependenciesOfGroupsStream({required Set<GroupFS>? groups}) {
-    if (groups == null || groups.isEmpty) return Stream.value({});
+//#endregion
 
-    return CombineLatestStream(
-      List.generate(groups.length, (index) => dependenciesOfGroupStream(groupId: groups.elementAt(index).id!)),
-      (List<Set<DependencyFS>> streamResult) => streamResult.expand((groupDependencies) => groupDependencies).toSet(),
-    );
+//#region Update
+
+  // void _batchEdit(EditMode editMode, {required Set<DependencyFS> dependencies}) {
+  //   if (dependencies.isEmpty) return;
+  //
+  //   WriteBatch batch = FirebaseFirestore.instance.batch();
+  //
+  //   for (DependencyFS dependency in dependencies) {
+  //     late DocumentReference<DependencyFS> docRef;
+  //     if (dependency.id == null) {
+  //       docRef = collectionReference().doc();
+  //     } else {
+  //       docRef = collectionReference().doc(dependency.id);
+  //     }
+  //     switch (editMode) {
+  //       case EditMode.update:
+  //         throw UnimplementedError();
+  //         // batch.update(docRef, dependency.toJson()); ??
+  //         // ignore: dead_code
+  //         break;
+  //       case EditMode.set:
+  //         batch.set(docRef, dependency);
+  //         break;
+  //       case EditMode.delete:
+  //         batch.delete(docRef);
+  //         break;
+  //     }
+  //   }
+  //
+  //   batch.commit().onError((error, stackTrace) => Debug.logError("Failed to commit batch edit (type: $editMode) of dependencies '${dependencies.map((e) => e.id).toString()}': $error")).then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done"));
+  // }
+
+  // TODO: remove, just use set
+  void overrideMany({required Set<DependencyFS> dependencies}) {
+    // _batchEdit(EditMode.set, dependencies: dependencies);
+    super.set(objects: dependencies);
+  }
+
+  // TODO: remove, just use deleteHard
+  void deleteMany({required Set<DependencyFS> dependencies}) {
+    // _batchEdit(EditMode.delete, dependencies: dependencies.toSet());
+    deleteHard(documentIds: dependencies.map((e) => e.id!).toSet());
+  }
+
+  // TODO: remove, just use set
+  void overrideData({required DependencyFS dependency}) {
+    // if (dependency.id == null) {
+    //   // If it is a new dependency
+    //   collectionReference().add(dependency);
+    //   Debug.logSuccessUpload("Dependency Added: ${dependency.toJson()}");
+    // } else {
+    //   // If it is an already existing dependency
+    //   collectionReference().doc(dependency.id).set(dependency).then((_) => Debug.logSuccessUpload("Dependency updated (set): ${dependency.toJson()}")).catchError((error) => Debug.logError("Failed to update (set) dependency '${dependency.id}': $error"));
+    // }
+
+    super.set(objects: {dependency});
+  }
+
+  // TODO: remove, just use deleteHard
+  void delete({required String dependencyId}) {
+    // collectionReference().doc(dependencyId).delete().then((_) => Debug.logSuccessUpload("Dependency Deleted: $dependencyId")).catchError((error) => Debug.logError("Failed to delete dependency '$dependencyId': $error"));
+    deleteHard(documentIds: {dependencyId});
+  }
+
+  Future<void> deleteAllFromThing({required ThingRef? thingRef}) async {
+    Set<DependencyFS> dependencies = await dependenciesOfThing(thingRef: thingRef).future<DependencyFS>();
+    deleteHard(documentIds: dependencies.map((e) => e.id!).toSet());
   }
 
 //#endregion
-}
-
-enum EditMode {
-  update,
-  set,
-  delete,
 }

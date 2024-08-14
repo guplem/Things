@@ -43,7 +43,7 @@ class ThingsOfGroupList extends StatelessWidget {
         }
 
         return StreamBuilder(
-            stream: DependencyRepository().dependenciesOfGroupStream(groupId: groupId),
+            stream: DependencyRepository().dependenciesOfGroup(groupId: groupId).stream<DependencyFS>(),
             builder: (context, AsyncSnapshot<Set<DependencyFS>> snapshotDependencies) {
               if (snapshotDependencies.hasError) {
                 return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshotDependencies.error}"));
