@@ -102,13 +102,13 @@ class LoggedUserProvider extends ChangeNotifier {
     }
 
     // Setup new stream and subscription if user is not null
-    instance._userStream = UserRepository().loggedUserStream();
+    instance._userStream = UserRepository().fetchLoggedUser().stream();
     instance._userStreamSubscription = instance._userStream.listen((UserFS? newUser) {
       Debug.logSuccessDownload("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
 
       setAndNotifyIfUpdated(newUser);
       if (newUser != null) {
-        UserRepository().saveLocalFirebaseAuthUserToDatabase();
+        UserRepository().updateDatabaseWithFirebaseAuthUserData();
         DynamicTheme.instance.updateTheme(color: Color(newUser.colorSelected), themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark), materialVersion: newUser.materialVersion);
       }
     });

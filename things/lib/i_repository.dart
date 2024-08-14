@@ -134,7 +134,13 @@ abstract class iRepository<T extends dynamic> {
   /// If the stream is wanted, do `fetchMany(...).stream()`.
   /// Note: the documentIds must all be from the same collection, specified by the previousDocumentIds.
   Query<T> fetchMany({List<String>? previousDocumentIds, required Set<String> documentIds}) {
-    return collectionReference(previousDocumentIds).where(FieldPath.documentId, whereIn: documentIds);
+    // https://stackoverflow.com/a/64603480/7927429 // https://firebase.google.com/docs/firestore/query-data/queries#in_not-in_and_array-contains-any
+    // Firestore has a hard limit of 30 elements in an "in" query.
+    const int limit = 30;
+    Debug.logWarning(documentIds.length > limit, "The number of document IDs to fetch is greater than 30. This is not supported by Firestore. Only 30 will be fetched.");
+    //TODO: Do multiple searches if documentIds.length > limit (something like this maybe? https://stackoverflow.com/a/74932140/7927429 )
+    Set<String> sublist = documentIds.length > limit /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? documentIds.skip(0).take(limit).toSet() : documentIds;
+    return collectionReference(previousDocumentIds).where(FieldPath.documentId, whereIn: sublist);
   }
 
   /// Fetches all objects within the collection of the repository.
@@ -166,11 +172,11 @@ abstract class iRepository<T extends dynamic> {
     Set<T> objectsToUpdate = objects.where((element) => element.id != null).toSet();
 
     WriteBatch batch = FirebaseFirestore.instance.batch();
-    for (T object in objectsToCreate) {
-      batch.set(collectionReference(previousDocumentIds).doc(), object);
+    for (T toCreate in objectsToCreate) {
+      batch.set(collectionReference(previousDocumentIds).doc(), toCreate);
     }
-    for (T object in objectsToUpdate) {
-      batch.set(collectionReference(previousDocumentIds).doc(object.id), object);
+    for (T toUpdate in objectsToUpdate) {
+      batch.set(collectionReference(previousDocumentIds).doc(toUpdate.id), toUpdate);
     }
     await batch.commit();
     Debug.logSuccessUpload("$repositoryName objects set. Created: ${objectsToCreate.length}, Updated: ${objectsToUpdate.length}");

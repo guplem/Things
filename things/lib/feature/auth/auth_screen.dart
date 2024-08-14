@@ -136,7 +136,7 @@ class _AuthScreenState extends State<AuthScreen> {
         }
 
         return StreamBuilder<UserFS?>(
-          stream: UserRepository().loggedUserStream(),
+          stream: UserRepository().fetchLoggedUser().stream(),
           builder: (BuildContext context, AsyncSnapshot<UserFS?> snapshot) {
             if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData) {
               UserFS loggedUser = snapshot.data!;

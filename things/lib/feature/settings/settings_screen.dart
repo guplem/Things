@@ -48,7 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
-          UserRepository().saveLocalFirebaseAuthUserToDatabase();
+          UserRepository().updateDatabaseWithFirebaseAuthUserData();
           context.router.pop();
         }),
       ),
@@ -56,7 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       actions: [
         AuthStateChangeAction((BuildContext context, Object? user) {
           if (user != null) {
-            UserRepository().saveLocalFirebaseAuthUserToDatabase();
+            UserRepository().updateDatabaseWithFirebaseAuthUserData();
           }
         }),
         SignedOutAction((BuildContext context) {
@@ -270,13 +270,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void saveUserSettingsInFS() {
-    UserRepository().overrideData(LoggedUserProvider.instance.user.copyWith(
-      colorSelected: colorSelected.value,
-      useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
-      materialVersion: materialVersion,
-      daysUntilAutomaticDeletionOfFinalizedThings: daysUntilAutomaticDeletionOfFinalizedThings,
-      daysUntilPermanentDeletionOfDeletedThings: daysUntilPermanentDeletionOfDeletedThings,
-    ));
+    UserRepository().set(objects: {
+      LoggedUserProvider.instance.user.copyWith(
+        colorSelected: colorSelected.value,
+        useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
+        materialVersion: materialVersion,
+        daysUntilAutomaticDeletionOfFinalizedThings: daysUntilAutomaticDeletionOfFinalizedThings,
+        daysUntilPermanentDeletionOfDeletedThings: daysUntilPermanentDeletionOfDeletedThings,
+      )
+    });
   }
 
   RelativeRect getColorPickerMenuPosition(BuildContext context) {
