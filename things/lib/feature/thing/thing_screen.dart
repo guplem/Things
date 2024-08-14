@@ -85,7 +85,7 @@ class _ThingScreenState extends State<ThingScreen> {
     ).then((_) {
       FlutterShortcuts.ensureResourceLoaded<Set<DependencyFS>>(
         resourceOriginal: widget.dependenciesBidirectional?.toSet(),
-        loadFunction: () => DependencyRepository().dependenciesOfThingFuture(thingRef: savedThing!.asRef()),
+        loadFunction: () => DependencyRepository().dependenciesOfThing(thingRef: savedThing!.asRef()).future<DependencyFS>(),
         onceLoaded: (dependenciesLoaded) => setState(() {
           savedDependenciesBidirectional = dependenciesLoaded ?? {};
           dependentDependencies = DependencyRepository().getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
@@ -380,7 +380,7 @@ class _ThingScreenState extends State<ThingScreen> {
     if (newThing != savedThing) ThingRepository().set(objects: {newThing}, previousDocumentIds: [newThing.groupId]);
 
     Set<DependencyFS> allDependenciesBidirectional = {...dependentDependencies ?? [], ...requiredDependencies ?? []};
-    Set<DependencyFS> dependenciesInDatabase = await DependencyRepository().dependenciesOfThingFuture(thingRef: savedThing!.asRef());
+    Set<DependencyFS> dependenciesInDatabase = await DependencyRepository().dependenciesOfThing(thingRef: savedThing!.asRef()).future<DependencyFS>();
     Set<DependencyFS> removedDependencies = dependenciesInDatabase.where((element) => !allDependenciesBidirectional.contains(element)).toSet();
 
     if (allDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) {
@@ -453,7 +453,7 @@ class _ThingScreenState extends State<ThingScreen> {
         if (dep.required.thingId == savedThing!.id) return true;
         if (alreadyScanned.contains(dep.required)) continue; // Avoids fetching the same data multiple times from the database
         alreadyScanned.add(dep.required);
-        bool? ret = await recursiveCheck(dependencies: await DependencyRepository().dependenciesOfThingFuture(thingRef: dep.required));
+        bool? ret = await recursiveCheck(dependencies: await DependencyRepository().dependenciesOfThing(thingRef: dep.required).future<DependencyFS>());
         if (ret != null) return ret;
       }
       return null;
