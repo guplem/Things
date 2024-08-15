@@ -134,12 +134,13 @@ abstract class iRepository<T extends dynamic> {
   /// If the stream is wanted, do `fetchMany(...).stream()`.
   /// Note: the documentIds must all be from the same collection, specified by the previousDocumentIds.
   Query<T> fetchMany({List<String>? previousDocumentIds, required Set<String> documentIds}) {
+    if (documentIds.isEmpty) return collectionReference(previousDocumentIds).where(FieldPath.documentId, isEqualTo: "null"); // Should not be any // TODO: There must be a better way to do this
     // https://stackoverflow.com/a/64603480/7927429 // https://firebase.google.com/docs/firestore/query-data/queries#in_not-in_and_array-contains-any
     // Firestore has a hard limit of 30 elements in an "in" query.
     const int limit = 30;
     Debug.logWarning(documentIds.length > limit, "The number of document IDs to fetch is greater than 30. This is not supported by Firestore. Only 30 will be fetched.");
     //TODO: Do multiple searches if documentIds.length > limit (something like this maybe? https://stackoverflow.com/a/74932140/7927429 )
-    Set<String> sublist = documentIds.length > limit /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? documentIds.skip(0).take(limit).toSet() : documentIds;
+    Set<String> sublist = documentIds.length > limit /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? documentIds.take(limit).toSet() : documentIds;
     return collectionReference(previousDocumentIds).where(FieldPath.documentId, whereIn: sublist);
   }
 
@@ -172,21 +173,38 @@ abstract class iRepository<T extends dynamic> {
     Set<T> objectsToUpdate = objects.where((element) => element.id != null).toSet();
 
     WriteBatch batch = FirebaseFirestore.instance.batch();
+
+    if (objectsToCreate.isNotEmpty) Debug.logDev("Creating $repositoryName objects: ${objectsToCreate.length}");
     for (T toCreate in objectsToCreate) {
       batch.set(collectionReference(previousDocumentIds).doc(), toCreate);
     }
+
+    if (objectsToUpdate.isNotEmpty) Debug.logDev("Updating $repositoryName objects: ${objectsToUpdate.length}");
     for (T toUpdate in objectsToUpdate) {
       batch.set(collectionReference(previousDocumentIds).doc(toUpdate.id), toUpdate);
     }
+
     await batch.commit();
     Debug.logSuccessUpload("$repositoryName objects set. Created: ${objectsToCreate.length}, Updated: ${objectsToUpdate.length}");
 
+    // https://stackoverflow.com/a/64603480/7927429 // https://firebase.google.com/docs/firestore/query-data/queries#in_not-in_and_array-contains-any
+    // Firestore has a hard limit of 30 elements in an "in" query.
+    Debug.logWarning(objectsToCreate.length > 30, "The number of objects to create is greater than 30. So fetching them is not supported by Firestore.");
+    Debug.logWarning(objectsToUpdate.length > 30, "The number of objects to update is greater than 30. So fetching them is not supported by Firestore.");
+
     // Get the references to the updated /created things
+
+    if (objectsToCreate.isEmpty) {
+      return collectionReference(previousDocumentIds).where(FieldPath.documentId, whereIn: objectsToUpdate.take(30).map((e) => e.id).toSet());
+    }
+    if (objectsToUpdate.isEmpty) {
+      return collectionReference(previousDocumentIds).where("creationId", whereIn: objectsToCreate.take(30).map((e) => e.creationId).toSet());
+    }
     return collectionReference(previousDocumentIds).where(
       Filter.or(
-        // https://firebase.google.com/docs/firestore/query-data/queries#or_queries
-        Filter(FieldPath.documentId, whereIn: objectsToUpdate.map((e) => e.id).toSet()),
-        Filter("creationId", whereIn: objectsToCreate.map((e) => e.creationId).toSet()),
+        // https://firebase.google.com/docs/firestore/query-data/queries#dart_12
+        Filter(FieldPath.documentId, whereIn: objectsToUpdate.take(30).map((e) => e.id).toSet()),
+        Filter("creationId", whereIn: objectsToCreate.take(30).map((e) => e.creationId).toSet()),
       ),
     );
   }
@@ -198,6 +216,7 @@ abstract class iRepository<T extends dynamic> {
       batch.delete(collectionReference(previousDocumentIds).doc(id));
     }
     await batch.commit();
+    Debug.logSuccess("Deleted $repositoryName objects: ${documentIds.length}");
   }
 
 // #endregion

@@ -1,4 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:things/flutter_essentials/library.dart";
 
 extension QueryExtensions on Query {
   Stream<Set<T>> stream<T>() {
@@ -6,6 +7,12 @@ extension QueryExtensions on Query {
   }
 
   Future<Set<T>> future<T>() async {
-    return (await get()).docs.map((doc) => doc.data() as T).toSet();
+    final result = await get().onError((error, stackTrace) {
+      Debug.logError("Error getting contents of a query: $error");
+      throw error!;
+    });
+
+    return result.docs.map((doc) => doc.data() as T).toSet();
   }
+
 }

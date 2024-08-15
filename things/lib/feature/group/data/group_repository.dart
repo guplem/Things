@@ -37,7 +37,9 @@ class GroupRepository extends iRepository<GroupFS> {
 
 //#region Fetching
 
-  Query<GroupFS> groupsOfUser({String? userId}) => collectionReference().where("members", arrayContains: userId ?? FirebaseAuth.instance.currentUser?.uid ?? "userNotSignedIn");
+  Query<GroupFS> groupsOfUser({String? userId}) {
+    return collectionReference().where("members", arrayContains: userId ?? FirebaseAuth.instance.currentUser?.uid ?? "userNotSignedIn");
+  }
 
 //#endregion
 

@@ -24,9 +24,9 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
   @override
   void initState() {
     super.initState();
-    FlutterShortcuts.ensureResourceLoaded(
+    FlutterShortcuts.ensureResourceLoaded<GroupFS>(
       resourceOriginal: widget.group,
-      loadFunction: () => GroupRepository().fetchSingle([widget.groupId]).future(),
+      loadFunction: () => GroupRepository().fetchSingle([widget.groupId]).future<GroupFS>(),
       onceLoaded: (GroupFS? groupLoaded) {
         setState(() {
           group = groupLoaded!;
