@@ -88,9 +88,10 @@ class FlutterShortcuts {
   // }
 
   /// This will load the resource with the given loadFunction and then call the afterLoad with the result.
-  static Future<T?> ensureResourceLoaded<T>({required T? resourceOriginal, required Function loadFunction, Function(T?)? onceLoaded}) async {
+  static Future<T?> ensureResourceLoaded<T>({required T? resourceOriginal, required Future<T?> Function() loadFunction, Function(T?)? onceLoaded}) async {
     T? resource = resourceOriginal;
     resource ??= await loadFunction();
+    Debug.logWarning(resource == null, "Resource could not be loaded.");
     if (onceLoaded != null) await onceLoaded(resource);
     return resource;
   }
