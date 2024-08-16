@@ -1,36 +1,23 @@
-// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
-// MANDATORY IMPORTS
-import "package:freezed_annotation/freezed_annotation.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 
-// MANDATORY PARTS (rename each line for each model)
-part "thing_reference.freezed.dart";
-part "thing_reference.g.dart";
+// dart_mappable CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// MANDATORY IMPORTS
+import "package:dart_mappable/dart_mappable.dart";
 
-// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
-// https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
-// https://stackoverflow.com/a/68079031/7927429
+// MANDATORY PART
+part "thing_reference.mapper.dart";
 
-@freezed
-/// Represents the minimum amount of data required to identify a thing
+// TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
-class ThingRef with _$ThingRef {
+@MappableClass(discriminatorValue: "ThingRef") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
+class ThingRef with ThingRefMappable {
+  late final String thingId;
+  late final String groupId;
 
-  const factory ThingRef({
-    required String thingId,
-    required String groupId,
-  }) = _ThingRef;
-
-  // Empty constant constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const ThingRef._();
-
-  factory ThingRef.fromJson(Map<String, dynamic> json) => _$ThingRefFromJson(json);
+  ThingRef({
+    required this.thingId,
+    required this.groupId,
+  });
 
   factory ThingRef.ofThing(ThingFS thing) => ThingRef(thingId: thing.id!, groupId: thing.groupId);
-
-  @override
-  String toString() {
-    return toJson().toString();
-  }
-
 }

@@ -23,17 +23,17 @@ class DependencyRepository extends iRepository<DependencyFS> {
 
   @override
   @protected
-  CollectionReference<DependencyFS> collectionReference([List<String>? previousDocumentIds]) {
-    cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)] ??= collectionPath(previousDocumentIds).withConverter<DependencyFS>(
-      fromFirestore: (snapshot, _) => DependencyFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
+  CollectionReference<DependencyFS> collectionReference([List<String>? parentDocumentIds]) {
+    cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)] ??= collectionPath(parentDocumentIds).withConverter<DependencyFS>(
+      fromFirestore: (snapshot, _) => DependencyFSMapper.fromMap({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (dataObj, _) {
-        Map<String, dynamic> json = dataObj.toJson();
+        Map<String, dynamic> json = dataObj.toMap();
         json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
         return json;
       },
     );
 
-    return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
 
 //#region Fetching
@@ -144,7 +144,7 @@ class DependencyRepository extends iRepository<DependencyFS> {
   //     if (dependency.id == null) {
   //       docRef = collectionReference().doc();
   //     } else {
-  //       docRef = collectionReference().doc(dependency.id);
+  //       docRef = /*Use documentReference instead*/ collectionReference().doc(dependency.id);
   //     }
   //     switch (editMode) {
   //       case EditMode.update:

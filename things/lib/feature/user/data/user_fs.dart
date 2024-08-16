@@ -1,45 +1,76 @@
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/data/firestore_document.dart";
 
-// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// dart_mappable CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
-import "package:freezed_annotation/freezed_annotation.dart";
+import "package:dart_mappable/dart_mappable.dart";
 
-// MANDATORY PARTS (rename each line for each model)
-part "user_fs.freezed.dart";
+// MANDATORY PART
+part "user_fs.mapper.dart";
 
-part "user_fs.g.dart";
+// TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
-// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
-// https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
-// https://stackoverflow.com/a/68079031/7927429
+@MappableClass(discriminatorValue: "User") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
+class UserFS extends FirestoreDocument with UserFSMappable {
+  /// The [activeThing] field points to the ID of the thing that is currently being worked on.
+  @MappableField(key: "activeThing")
+  late final String? activeThing;
 
-@freezed
-class UserFS with _$UserFS {
-  const factory UserFS({
-    String? id,
-    String? activeThing, // ID of the active thing
-    String? activeThingGroup, // ID of the group of the active thing
-    String? displayName,
-    String? email,
-    String? photoURL,
-    @Default(3) int materialVersion,
-    bool? useLightMode, // If null, it means "system"
-    @Default(0xFF009688) /*teal*/ int colorSelected,
-    DateTime? sessionStart,
-    DateTime? activeThingSetDate,
-    Duration? sessionDuration,
-    @Default({}) Set<String> avoidedGroups,
-    WeeklySchedule? calendarWeeklySchedule,
-    DateTime? calendarStartDate,
-    @Default(7) int daysUntilAutomaticDeletionOfFinalizedThings,
-    @Default(30) int daysUntilPermanentDeletionOfDeletedThings,
-  }) = _UserFS;
+  /// The [activeThingGroup] field points to the ID of the group of the active thing.
+  @MappableField(key: "activeThingGroup")
+  late final String? activeThingGroup;
+  @MappableField(key: "displayName")
+  late final String? displayName;
+  @MappableField(key: "email")
+  late final String? email;
+  @MappableField(key: "photoURL")
+  late final String? photoURL;
+  @MappableField(key: "materialVersion")
+  late final int materialVersion;
 
-  // Empty constant constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const UserFS._();
+  /// If null, it means "system"
+  @MappableField(key: "useLightMode")
+  late final bool? useLightMode;
+  @MappableField(key: "colorSelected")
+  late final int colorSelected;
+  @MappableField(key: "sessionStart")
+  late final DateTime? sessionStart;
+  @MappableField(key: "activeThingSetDate")
+  late final DateTime? activeThingSetDate;
+  @MappableField(key: "sessionDuration")
+  late final Duration? sessionDuration;
+  @MappableField(key: "avoidedGroups")
+  late final Set<String> avoidedGroups;
+  @MappableField(key: "calendarWeeklySchedule")
+  late final WeeklySchedule? calendarWeeklySchedule;
+  @MappableField(key: "calendarStartDate")
+  late final DateTime? calendarStartDate;
+  @MappableField(key: "daysUntilAutomaticDeletionOfFinalizedThings")
+  late final int daysUntilAutomaticDeletionOfFinalizedThings;
+  @MappableField(key: "daysUntilPermanentDeletionOfDeletedThings")
+  late final int daysUntilPermanentDeletionOfDeletedThings;
 
-  factory UserFS.fromJson(Map<String, Object?> json) => _$UserFSFromJson(json);
+  UserFS({
+    super.id,
+    super.creationId,
+    this.activeThing,
+    this.activeThingGroup,
+    this.displayName,
+    this.email,
+    this.photoURL,
+    this.materialVersion = 3,
+    this.useLightMode,
+    this.colorSelected = 0xFF009688, // teal
+    this.sessionStart,
+    this.activeThingSetDate,
+    this.sessionDuration,
+    this.avoidedGroups = const {},
+    this.calendarWeeklySchedule,
+    this.calendarStartDate,
+    this.daysUntilAutomaticDeletionOfFinalizedThings = 7,
+    this.daysUntilPermanentDeletionOfDeletedThings = 30,
+  });
 
   ThingRef? get activeThingRef => activeThing != null && activeThingGroup != null ? ThingRef(thingId: activeThing!, groupId: activeThingGroup!) : null;
 

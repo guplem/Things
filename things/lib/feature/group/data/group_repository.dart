@@ -21,18 +21,18 @@ class GroupRepository extends iRepository<GroupFS> {
 
   @override
   @protected
-  CollectionReference<GroupFS> collectionReference([List<String>? previousDocumentIds]) {
-    cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)] ??= collectionPath(previousDocumentIds).withConverter<GroupFS>(
-      fromFirestore: (snapshot, _) => GroupFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
-      toFirestore: (dataObj, _) {
-        Map<String, dynamic> json = dataObj.toJson();
+  CollectionReference<GroupFS> collectionReference([List<String>? parentDocumentIds]) {
+    cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)] ??= collectionPath(parentDocumentIds).withConverter<GroupFS>(
+      fromFirestore: (snapshot, _) => GroupFSMapper.fromMap({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
+      toFirestore: (GroupFS dataObj, _) {
+        Map<String, dynamic> json = dataObj.toMap();
         // json.remove("members"); json.addAll({"members": dataObj.members.map((e) => e.toJson()).toList()}); // Removed because in method "getStreamGroupsOfLoggedUser" I couldn't figure out how to search within a property in an json inside an array
         json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
         return json;
       },
     );
 
-    return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
 
 //#region Fetching
@@ -46,7 +46,7 @@ class GroupRepository extends iRepository<GroupFS> {
 //#region Update
 
   void updateMembers({required String groupId, required Iterable<String> newMembers}) {
-    Map<String, dynamic> groupJson = GroupFS(id: groupId, members: newMembers.toSet()).toJson();
+    Map<String, dynamic> groupJson = GroupFS(id: groupId, members: newMembers.toSet()).toMap();
     documentReference([groupId]).update({"members": groupJson["members"]}).then((_) => Debug.logSuccessUpload("Members of group $groupId updated to '${newMembers.toString()}'")).catchError((error) => Debug.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error"));
   }
 

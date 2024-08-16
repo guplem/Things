@@ -129,7 +129,7 @@ class _ThingScreenState extends State<ThingScreen> {
                               ThingFS thingInNewGroup = (await ((await ThingRepository().set(objects: {savedThing!.copyWith(id: null, groupId: newGroup.id!)})).future())).first;
                               if (thingInNewGroup.id == null) return;
 
-                              ThingRepository().deleteHard(previousDocumentIds: [savedThing!.groupId], documentIds: {savedThing!.id!});
+                              ThingRepository().deleteHard(parentDocumentIds: [savedThing!.groupId], documentIds: {savedThing!.id!});
 
                               // Dependencies
                               Set<DependencyFS> allDependenciesRelatedToThisThing = {...?savedDependenciesBidirectional};
@@ -377,7 +377,7 @@ class _ThingScreenState extends State<ThingScreen> {
     });
 
     ThingFS newThing = getUpdatedThing()!;
-    if (newThing != savedThing) ThingRepository().set(objects: {newThing}, previousDocumentIds: [newThing.groupId]);
+    if (newThing != savedThing) ThingRepository().set(objects: {newThing}, parentDocumentIds: [newThing.groupId]);
 
     Set<DependencyFS> allDependenciesBidirectional = {...dependentDependencies ?? [], ...requiredDependencies ?? []};
     Set<DependencyFS> dependenciesInDatabase = await DependencyRepository().dependenciesOfThing(thingRef: savedThing!.asRef()).future<DependencyFS>();

@@ -25,7 +25,7 @@ class ThingsOfGroupList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<Set<ThingFS>>(
-      stream: ThingRepository().fetchAll(previousDocumentIds: [groupId]).stream(),
+      stream: ThingRepository().fetchAll(parentDocumentIds: [groupId]).stream(),
       builder: (BuildContext context, AsyncSnapshot<Set<ThingFS>> thingsSnapshot) {
         if (thingsSnapshot.hasError) {
           return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));

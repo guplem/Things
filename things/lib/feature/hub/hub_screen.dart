@@ -1,4 +1,3 @@
-import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/group/group_creation.dart";
@@ -10,7 +9,6 @@ import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/user/data/user_repository.dart";
-import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/user_icon.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -28,11 +26,6 @@ class HubScreen extends StatefulWidget {
 }
 
 class _HubScreenState extends State<HubScreen> {
-  final CollectionReference usersCollection = FirebaseFirestore.instance.collection("users").withConverter<UserFS>(
-        fromFirestore: (snapshot, _) => UserFS.fromJson(snapshot.data()!),
-        toFirestore: (dataObj, _) => dataObj.toJson(),
-      );
-
   int selectedTab = 0;
 
   @override

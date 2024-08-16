@@ -1,17 +1,14 @@
+import "package:things/data/firestore_document.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 
-// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// dart_mappable CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
-import "package:freezed_annotation/freezed_annotation.dart";
+import "package:dart_mappable/dart_mappable.dart";
 
-// MANDATORY PARTS (rename each line for each model)
-part "dependency_fs.freezed.dart";
+// MANDATORY PART
+part "dependency_fs.mapper.dart";
 
-part "dependency_fs.g.dart";
-
-// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
-// https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
-// https://stackoverflow.com/a/68079031/7927429
+// TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
 enum DependencyManagement {
   // To add/remove things that this thing *depends* upon (this thing needs other things to be completed before)
@@ -20,17 +17,21 @@ enum DependencyManagement {
   dependents,
 }
 
-@freezed
-class DependencyFS with _$DependencyFS {
+@MappableClass(discriminatorValue: "Dependency") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
+class DependencyFS extends FirestoreDocument with DependencyFSMappable {
+  @MappableField(key: "dependent")
+  late final ThingRef dependent;
+  @MappableField(key: "required")
+  late final ThingRef required;
+
   /// The [required] field points to things that should be completed
   /// before the [dependent] thing can be completed.
-  const factory DependencyFS({
+  DependencyFS({
+    super.id,
+    super.creationId,
     required ThingRef dependent,
     required ThingRef required,
-    String? id,
-  }) = _DependencyFS;
-
-  factory DependencyFS.fromJson(Map<String, Object?> json) => _$DependencyFSFromJson(json);
+  });
 
   static bool isThingDependent(DependencyFS dependency, ThingRef thingRef) => dependency.dependent.thingId == thingRef.thingId && dependency.dependent.groupId == thingRef.groupId;
 

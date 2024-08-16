@@ -12,16 +12,12 @@ class ThingsSelector extends DataWidget {
   final String groupOfSearch;
 
   const ThingsSelector({
-    Key? key,
-    required Set<ThingRef> initialValue,
-    required Function(Set<ThingFS> newValue) onUpdate,
+    super.key,
+    required Set<ThingRef> super.initialValue,
+    required Function(Set<ThingFS> newValue) super.onUpdate,
     required this.excludeFromResults,
     required this.groupOfSearch,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+  });
 
   @override
   State<ThingsSelector> createState() => _ThingsSelectorState();
@@ -40,7 +36,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
         resourceOriginal: null,
         loadFunction: () => ThingRepository().fetchMany(
               documentIds: widget.initialValue.map((e) => e.thingId).toList(),
-              previousDocumentIds: widget.initialValue.first.groupId,
+              parentDocumentIds: widget.initialValue.first.groupId,
             ).future(),
         onceLoaded: (Set<ThingFS>? things) {
           setState(() {

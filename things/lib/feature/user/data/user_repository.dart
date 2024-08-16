@@ -25,17 +25,17 @@ class UserRepository extends iRepository<UserFS> {
 
   @override
   @protected
-  CollectionReference<UserFS> collectionReference([List<String>? previousDocumentIds]) {
-    cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)] ??= collectionPath(previousDocumentIds).withConverter<UserFS>(
-      fromFirestore: (snapshot, _) => UserFS.fromJson({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
+  CollectionReference<UserFS> collectionReference([List<String>? parentDocumentIds]) {
+    cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)] ??= collectionPath(parentDocumentIds).withConverter<UserFS>(
+      fromFirestore: (snapshot, _) => UserFSMapper.fromMap({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (dataObj, _) {
-        Map<String, dynamic> json = dataObj.toJson();
+        Map<String, dynamic> json = dataObj.toMap();
         json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
         return json;
       },
     );
 
-    return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
 
 //#region Fetching
@@ -69,7 +69,7 @@ class UserRepository extends iRepository<UserFS> {
     Debug.logWarning(dbUser != null, "Trying to recreate user that already exists: $userId");
 
     if (dbUser == null) {
-      documentReference([userId]).set(const UserFS());
+      documentReference([userId]).set(UserFS());
       Debug.logSuccessUpload("User created: $userId");
     }
 
@@ -80,7 +80,7 @@ class UserRepository extends iRepository<UserFS> {
   /// If the future is wanted of the updated/created objects, do `set(...).future()`.
   /// If the stream is wanted of the updated/created objects, do `set(...).stream()`.
   @override
-  Future<Query<UserFS>> set({required Set<UserFS> objects, List<String>? previousDocumentIds}) async {
+  Future<Query<UserFS>> set({required Set<UserFS> objects, List<String>? parentDocumentIds}) async {
     if (objects.any((user) => user.id != FirebaseAuth.instance.currentUser!.uid)) {
       Debug.logError("Trying to update a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | Unexpected users to update: ${objects.where((user) => user.id != FirebaseAuth.instance.currentUser!.uid).map((user) => user.id).toList().join(", ")}");
       // Avoid continuing with the update
@@ -94,7 +94,7 @@ class UserRepository extends iRepository<UserFS> {
       throw Exception("Trying to create a user using the method 'set'.");
     }
 
-    return await super.set(objects: objects, previousDocumentIds: previousDocumentIds);
+    return await super.set(objects: objects, parentDocumentIds: parentDocumentIds);
   }
 
   /// Applies the changes done to the user in the local AuthUI of firebase to the firestore database
@@ -135,7 +135,7 @@ class UserRepository extends iRepository<UserFS> {
       }
     }
 
-    Map<String, dynamic> userJson = UserFS(activeThing: finalNewThing, activeThingGroup: finalNewGroup, activeThingSetDate: DateTime.now()).toJson();
+    Map<String, dynamic> userJson = UserFS(activeThing: finalNewThing, activeThingGroup: finalNewGroup, activeThingSetDate: DateTime.now()).toMap();
     fetchLoggedUser()
         .update({
           "activeThing": userJson["activeThing"],
@@ -147,7 +147,7 @@ class UserRepository extends iRepository<UserFS> {
   }
 
   void updateSessionDuration({required Duration newSessionDuration}) {
-    Map<String, dynamic> userJson = UserFS(sessionDuration: newSessionDuration, sessionStart: DateTime.now()).toJson();
+    Map<String, dynamic> userJson = UserFS(sessionDuration: newSessionDuration, sessionStart: DateTime.now()).toMap();
     fetchLoggedUser()
         .update({
           "sessionDuration": userJson["sessionDuration"],
@@ -158,7 +158,7 @@ class UserRepository extends iRepository<UserFS> {
   }
 
   void updateCalendar({required ScheduleData? newCalendar}) {
-    Map<String, dynamic> thingJson = UserFS(calendarStartDate: newCalendar?.start, calendarWeeklySchedule: newCalendar?.weeklySchedule).toJson();
+    Map<String, dynamic> thingJson = UserFS(calendarStartDate: newCalendar?.start, calendarWeeklySchedule: newCalendar?.weeklySchedule).toMap();
     fetchLoggedUser()
         .update({
           "calendarStartDate": thingJson["calendarStartDate"],
@@ -175,7 +175,7 @@ class UserRepository extends iRepository<UserFS> {
     } else {
       avoidedGroupsIds.add(groupId);
     }
-    Map<String, dynamic> userJson = UserFS(avoidedGroups: avoidedGroupsIds).toJson();
+    Map<String, dynamic> userJson = UserFS(avoidedGroups: avoidedGroupsIds).toMap();
     fetchLoggedUser()
         .update({
           "avoidedGroups": userJson["avoidedGroups"],
