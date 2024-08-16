@@ -5,49 +5,85 @@ import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/data/firestore_document.dart";
 
-// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// dart_mappable CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
-import "package:freezed_annotation/freezed_annotation.dart";
+import "package:dart_mappable/dart_mappable.dart";
 
-// MANDATORY PARTS (rename each line for each model)
-part "thing_fs.freezed.dart";
+// MANDATORY PART
+part "thing_fs.mapper.dart";
 
-part "thing_fs.g.dart";
+// TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
-// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
-// https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
-// https://stackoverflow.com/a/68079031/7927429
+@MappableClass(discriminatorValue: "Thing") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
+class ThingFS extends FirestoreDocument with ThingFSMappable {
+  late final String groupId; // Not stored in database, only for use in the front-end
+  @MappableField(key: "name")
+  late final String? name;
+  @MappableField(key: "description")
+  late final String? description;
+  @MappableField(key: "completionDates")
+  late final List<DateTime> completionDates;
+  @MappableField(key: "deletionDate")
+  late final DateTime? deletionDate;
+  @MappableField(key: "startDate")
+  late final DateTime? startDate;
 
-@freezed
-class ThingFS with _$ThingFS {
-  const factory ThingFS({
-    String? id,
-    @Default("") String creationId,
-    required String groupId, // Not stored in database, only for use in the front-end
-    String? name,
-    String? description,
-    @Default([]) List<DateTime> completionDates,
-    DateTime? deletionDate,
-    DateTime? startDate,
+  /// Can act as the endDate or the deadline of the Thing. So, while accessing data, use those instead. However, the data should be saved in this value (finishDate).
+  @MappableField(key: "finishDate")
+  late final DateTime? finishDate;
+  @MappableField(key: "weeklySchedule")
+  late final WeeklySchedule? weeklySchedule;
+  @MappableField(key: "importance")
+  late final double importance;
+  @MappableField(key: "lastRejection")
+  late final DateTime? lastRejection;
+  @MappableField(key: "durationMin")
+  late final Duration durationMin;
+  @MappableField(key: "durationMax")
+  late final Duration durationMax;
 
-    /// Can be the endDate or the deadline, so try to use those instead while fetching data but use this one when saving data
-    final DateTime? finishDate,
-    WeeklySchedule? weeklySchedule,
-    @Default(2 / 3) double importance,
-    DateTime? lastRejection,
-    @Default(Duration.zero) Duration durationMin,
-    @Default(Duration(minutes: 5)) Duration durationMax,
-    @Default(1) int repetitions, // How many times should be done (repetitions per given unit)
-    @Default(TimePeriod.total) TimePeriod repetitionsUnit, // The time period in which it should be done [repetitions] times
-    @Default(0) int wait, // How much time(s), after it is completed, must pass before it can be recommended again
-    @Default(TimePeriod.day) TimePeriod waitUnit, // The time period which should be waited [wait] times to recommend again
-  }) = _ThingFS;
+  /// How many times should be done - repetitions per given unit
+  @MappableField(key: "repetitions")
+  late final int repetitions;
+  @MappableField(key: "repetitionsUnit")
 
-  // Empty constant constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const ThingFS._();
+  /// The time period in which it should be done [repetitions] times
+  late final TimePeriod repetitionsUnit;
+  @MappableField(key: "wait")
 
-  factory ThingFS.fromJson(Map<String, Object?> json) => _$ThingFSFromJson(json);
+  /// How much time in seconds, after it is completed, must pass before it can be recommended again
+  late final int wait;
+  @MappableField(key: "waitUnit")
+
+  /// The time period which should be waited [wait] times to recommend again
+  @MappableField(key: "waitUnit")
+  late final TimePeriod waitUnit;
+
+  ThingFS({
+    super.id,
+    super.creationId,
+    required this.groupId,
+    this.name,
+    this.description,
+    this.completionDates = const [],
+    this.deletionDate,
+    this.startDate,
+    this.finishDate,
+    this.weeklySchedule,
+    this.importance = 2 / 3,
+    this.lastRejection,
+    this.durationMin = Duration.zero,
+    this.durationMax = const Duration(minutes: 5),
+    this.repetitions = 1,
+    this.repetitionsUnit = TimePeriod.total,
+    this.wait = 0,
+    this.waitUnit = TimePeriod.day,
+  });
+
+  @override
+  List<String> get parentDocumentIds => [groupId];
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
@@ -70,7 +106,7 @@ class ThingFS with _$ThingFS {
       DateTime? timeToPermanentlyDelete = deletionDate!.add(Duration(days: daysFromSoftDeletedToPermanentlyDeleted));
       if (timeToPermanentlyDelete.isBefore(date)) {
         Debug.log("Permanently deleting (automatically) thing $this. time since soft deleted: ${date.difference(deletionDate!).inDays} days.");
-        ThingRepository().deleteHard(previousDocumentIds: [groupId], documentIds: {id!});
+        ThingRepository().deleteHard(parentDocumentIds: [groupId], documentIds: {id!});
         return;
       }
     }

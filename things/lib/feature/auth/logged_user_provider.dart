@@ -185,7 +185,7 @@ class LoggedUserProvider extends ChangeNotifier {
 
     // Setup new stream and subscription if groups is not null
     final Set<List<String>> allRoutes = groups.map((group) => [group.id!]).toSet();
-    _thingsStream = ThingRepository().fetchAllFromManyStream(previousDocumentIds: allRoutes);
+    _thingsStream = ThingRepository().fetchAllFromManyStream(parentDocumentIds: allRoutes);
     _thingsStreamSubscription = _thingsStream.listen((Set<ThingFS> data) {
       Debug.logDev("Things have been updated. Notifying listeners.");
 

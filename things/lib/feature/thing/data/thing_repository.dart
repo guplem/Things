@@ -29,15 +29,15 @@ class ThingRepository extends iRepository<ThingFS> {
 
   @override
   @protected
-  CollectionReference<ThingFS> collectionReference([List<String>? previousDocumentIds]) {
-    cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)] ??= collectionPath(previousDocumentIds).withConverter<ThingFS>(
+  CollectionReference<ThingFS> collectionReference([List<String>? parentDocumentIds]) {
+    cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)] ??= collectionPath(parentDocumentIds).withConverter<ThingFS>(
       fromFirestore: (DocumentSnapshot<Map<String, dynamic>> snapshot, _) {
         Map<String, dynamic> json = snapshot.data()!;
 
-        ThingFS ret = ThingFS.fromJson({
+        ThingFS ret = ThingFSMapper.fromMap({
           ...json,
           "id": snapshot.id,
-          "groupId": previousDocumentIds![0],
+          "groupId": parentDocumentIds![0],
         });
 
         // TODO: This should be deleted after a (long) while, after no Things with "Priority" field in the database are left
@@ -59,14 +59,14 @@ class ThingRepository extends iRepository<ThingFS> {
       },
       // Because they are not stored as a property in the database, it is the document "name" and collection "name"
       toFirestore: (dataObj, _) {
-        Map<String, dynamic> json = dataObj.toJson();
+        Map<String, dynamic> json = dataObj.toMap();
         json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
         json.remove("groupId"); // Because the GROUP is not stored as a property in the database, it is the collection "name"
         return json;
       },
     );
 
-    return cachedCollectionsReference[getCachedCollectionReferenceKey(previousDocumentIds)]!;
+    return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
 
 //#region Fetching
@@ -116,10 +116,10 @@ class ThingRepository extends iRepository<ThingFS> {
 //#region Update
 
   @override
-  Future<void> deleteHard({List<String>? previousDocumentIds, required Set<String> documentIds}) async {
-    await super.deleteHard(documentIds: documentIds, previousDocumentIds: previousDocumentIds);
+  Future<void> deleteHard({List<String>? parentDocumentIds, required Set<String> documentIds}) async {
+    await super.deleteHard(documentIds: documentIds, parentDocumentIds: parentDocumentIds);
     for (String id in documentIds) {
-      DependencyRepository().deleteAllFromThing(thingRef: ThingRef(thingId: id, groupId: previousDocumentIds!.last));
+      DependencyRepository().deleteAllFromThing(thingRef: ThingRef(thingId: id, groupId: parentDocumentIds!.last));
     }
   }
 
@@ -130,7 +130,7 @@ class ThingRepository extends iRepository<ThingFS> {
       UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now() : null;
-    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, deletionDate: resultDeletionDate).toJson();
+    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, deletionDate: resultDeletionDate).toMap();
     documentReference([thing.asRef().groupId, thing.asRef().thingId])
         .update({
           "deletionDate": thingJson["deletionDate"],
@@ -151,7 +151,7 @@ class ThingRepository extends iRepository<ThingFS> {
     List<DateTime> completionDates = [...thing.completionDates];
     completionDates.add(date ?? DateTime.now());
     completionDates.sort();
-    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toJson();
+    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toMap();
     documentReference([thing.asRef().groupId, thing.asRef().thingId])
         .update({
           "completionDates": thingJson["completionDates"],
@@ -163,7 +163,7 @@ class ThingRepository extends iRepository<ThingFS> {
   void removeCompleted({required ThingFS thing, required DateTime date}) {
     List<DateTime> completionDates = [...thing.completionDates];
     completionDates.remove(date);
-    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toJson();
+    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toMap();
     documentReference([thing.asRef().groupId, thing.asRef().thingId])
         .update({
           "completionDates": thingJson["completionDates"],
@@ -174,7 +174,7 @@ class ThingRepository extends iRepository<ThingFS> {
 
   void reject({required ThingRef thingReference}) {
     DateTime rejectionDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, lastRejection: rejectionDate).toJson();
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, lastRejection: rejectionDate).toMap();
     documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "lastRejection": thingJson["lastRejection"],
@@ -184,7 +184,7 @@ class ThingRepository extends iRepository<ThingFS> {
   }
 
   void durationChange({required ThingRef thingReference, required Duration durationMin, required Duration durationMax}) {
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, durationMin: durationMin, durationMax: durationMax).toJson();
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, durationMin: durationMin, durationMax: durationMax).toMap();
     documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "durationMin": thingJson["durationMin"],
@@ -195,7 +195,7 @@ class ThingRepository extends iRepository<ThingFS> {
   }
 
   void importanceChange({required ThingRef thingReference, required double importance}) {
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, importance: importance).toJson();
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, importance: importance).toMap();
     documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "priority": null,
@@ -206,7 +206,7 @@ class ThingRepository extends iRepository<ThingFS> {
   }
 
   void scheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, weeklySchedule: schedule?.weeklySchedule).toJson();
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, weeklySchedule: schedule?.weeklySchedule).toMap();
     documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "startDate": thingJson["startDate"],
@@ -225,7 +225,7 @@ class ThingRepository extends iRepository<ThingFS> {
       repetitions: frequency.repetitions,
       wait: frequency.wait,
       finishDate: frequency.finishDate,
-    ).toJson();
+    ).toMap();
     documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "repetitionsUnit": thingJson["repetitionsUnit"],

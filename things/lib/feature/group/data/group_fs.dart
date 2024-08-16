@@ -1,32 +1,31 @@
+import "package:things/data/firestore_document.dart";
 import "package:things/flutter_essentials/library.dart";
 
-// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// dart_mappable CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
 // MANDATORY IMPORTS
-import "package:freezed_annotation/freezed_annotation.dart";
+import "package:dart_mappable/dart_mappable.dart";
 
-// MANDATORY PARTS (rename each line for each model)
-part "group_fs.freezed.dart";
+// MANDATORY PART
+part "group_fs.mapper.dart";
 
-part "group_fs.g.dart";
+// TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
-// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
-// https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
-// https://stackoverflow.com/a/68079031/7927429
+@MappableClass(discriminatorValue: "Group") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
+class GroupFS extends FirestoreDocument with GroupFSMappable {
+  @MappableField(key: "name")
+  late final String? name;
+  @MappableField(key: "description")
+  late final String? description;
+  @MappableField(key: "members")
+  late final Set<String> members;
 
-@freezed
-class GroupFS with _$GroupFS {
-  const factory GroupFS({
-    String? id,
-    @Default("") String creationId,
-    String? name,
-    String? description,
-    required Set<String> members,
-  }) = _GroupFS;
-
-  // Empty constant constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const GroupFS._();
-
-  factory GroupFS.fromJson(Map<String, Object?> json) => _$GroupFSFromJson(json);
+  GroupFS({
+    super.id,
+    super.creationId,
+    this.name,
+    this.description,
+    this.members = const {},
+  });
 
   String get nameFormatted {
     String? retName = name?.trimAndSetNullIfEmpty.capitalizeFirstLetter();
@@ -36,6 +35,8 @@ class GroupFS with _$GroupFS {
     if (retName != null && retName.length > maxLength) {
       retName = "${retName.substring(0, maxLength)}...";
     }
+
+    GroupFSMapper._f$members.key;
 
     return retName ?? (id == null ? "CreationID: $creationId" : "ID: $id");
   }
