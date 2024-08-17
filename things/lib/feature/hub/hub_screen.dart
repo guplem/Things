@@ -4,7 +4,7 @@ import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/groups_list.dart";
 import "package:things/feature/hub/smart_panel/smart_panel.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/search/section/model/section_fs.dart";
+import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/thing_preview.dart";
@@ -36,7 +36,7 @@ class _HubScreenState extends State<HubScreen> {
         title: OutlinedButton.icon(
             icon: const Icon(Icons.search_rounded),
             onPressed: () {
-              Set<SectionFS> sections = SectionFS.defaultSections(context);
+              Set<SearchSection> sections = SearchSection.defaultSections(context);
               context.router.navigate(SearchRoute(sections: sections));
             },
             label: Text(localizedText(context).search)),

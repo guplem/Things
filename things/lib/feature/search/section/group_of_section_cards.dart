@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/feature/search/search_provider.dart";
-import "package:things/feature/search/section/model/section_fs.dart";
+import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/search/section/section_card.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -33,5 +33,5 @@ class GroupOfSectionCards extends StatelessWidget {
     );
   }
 
-// Set<SectionFS> sections = getProvider<SearchProvider>(context, listen: false, suppressSingletonWarning: true).getSectionsData(type: SectionType.stat);
+// Set<Section> sections = getProvider<SearchProvider>(context, listen: false, suppressSingletonWarning: true).getSectionsData(type: SectionType.stat);
 }
