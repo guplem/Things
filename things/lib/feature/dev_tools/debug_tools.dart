@@ -6,7 +6,7 @@ import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:json_table/json_table.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/search/section/model/section_fs.dart";
+import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/l10n/wrapper.dart";
@@ -29,7 +29,7 @@ class DebugTools extends StatelessWidget {
           OutlinedButton.icon(
               icon: const Icon(Icons.search_rounded),
               onPressed: () {
-                Set<SectionFS> sections = SectionFS.defaultSections(context);
+                Set<SearchSection> sections = SearchSection.defaultSections(context);
                 context.router.navigate(SearchRoute(sections: sections));
               },
               label: const Text("Search Page")),

@@ -23,7 +23,8 @@ import 'package:things/feature/group/group_screen.dart' as _i3;
 import 'package:things/feature/hub/hub_screen.dart' as _i4;
 import 'package:things/feature/rejection/rejection_screen.dart' as _i8;
 import 'package:things/feature/search/search_screen.dart' as _i10;
-import 'package:things/feature/search/section/model/section_fs.dart' as _i23;
+import 'package:things/feature/search/section/model/search_section.dart'
+    as _i23;
 import 'package:things/feature/settings/settings_screen.dart' as _i11;
 import 'package:things/feature/thing/data/thing_fs.dart' as _i21;
 import 'package:things/feature/thing/thing_screen.dart' as _i12;
@@ -429,7 +430,7 @@ class SandboxRoute extends _i17.PageRouteInfo<void> {
 class SearchRoute extends _i17.PageRouteInfo<SearchRouteArgs> {
   SearchRoute({
     _i20.Key? key,
-    required Set<_i23.SectionFS> sections,
+    required Set<_i23.SearchSection> sections,
     List<_i17.PageRouteInfo>? children,
   }) : super(
           SearchRoute.name,
@@ -454,7 +455,7 @@ class SearchRouteArgs {
 
   final _i20.Key? key;
 
-  final Set<_i23.SectionFS> sections;
+  final Set<_i23.SearchSection> sections;
 
   @override
   String toString() {

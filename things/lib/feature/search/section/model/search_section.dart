@@ -1,12 +1,9 @@
 // ignore_for_file: invalid_annotation_target
 
+import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
-
-// FREEZED CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
-// MANDATORY IMPORTS
-import "package:freezed_annotation/freezed_annotation.dart";
 
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/duration/duration_helper.dart";
@@ -17,42 +14,39 @@ import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:uuid/uuid.dart";
 
-// MANDATORY PARTS (rename each line for each model)
-part "section_fs.freezed.dart";
+part "search_section.mapper.dart";
 
-part "section_fs.g.dart";
+@MappableClass()
+class SearchSection with SearchSectionMappable {
+  final String? id;
+  final String name;
+  final int sortIndex;
+  final int group;
+  final bool enabled;
+  final SectionType type;
+  final SectionOf sectionOf;
+  final String? sectionOfId;
+  final double? sectionOfMax;
+  final double? sectionOfMin;
+  final int? displayedNumber; // includeToJson: false, includeFromJson: false
+  final Set<ThingFS>? matchingThings; // includeToJson: false, includeFromJson: false
+  final bool invalidCache; // includeToJson: false, includeFromJson: false
 
-// TO GENERATE ADDITIONAL necessary CLASSES : dart run build_runner build --delete-conflicting-outputs
-// https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
-// https://stackoverflow.com/a/68079031/7927429
-
-@freezed
-class SectionFS with _$SectionFS {
-  const factory SectionFS({
-    String? id,
-    @Default("Section") final String name,
-    @Default(0) final int sortIndex,
-    @Default(-1) final int group,
-    @Default(true) final bool enabled,
-    @Default(SectionType.filter) final SectionType type,
-    @Default(SectionOf.type) final SectionOf sectionOf,
-    final String? sectionOfId,
-    final double? sectionOfMax,
-    final double? sectionOfMin,
-    @JsonKey(includeToJson: false, includeFromJson: false) final int? displayedNumber,
-    @JsonKey(includeToJson: false, includeFromJson: false) final Set<ThingFS>? matchingThings,
-    @JsonKey(includeToJson: false, includeFromJson: false) @Default(true) final bool invalidCache,
-  }) = _SectionFS;
-
-  // Empty constant constructor. Must not have any parameter. Needed to be able to add non-static methods and getters
-  const SectionFS._();
-
-  factory SectionFS.fromJson(Map<String, Object?> json) => _$SectionFSFromJson(json);
-
-  @override
-  String toString() {
-    return toJson().toString();
-  }
+  SearchSection({
+    this.id,
+    this.name = "Section",
+    this.sortIndex = 0,
+    this.group = -1,
+    this.enabled = true,
+    this.type = SectionType.filter,
+    this.sectionOf = SectionOf.type,
+    this.sectionOfId,
+    this.sectionOfMax,
+    this.sectionOfMin,
+    this.displayedNumber,
+    this.matchingThings,
+    this.invalidCache = true,
+  });
 
   bool get canBeToggledOnAndOff => type != SectionType.stat;
 
@@ -73,11 +67,11 @@ class SectionFS with _$SectionFS {
   static const String _deletedId = "deletedId";
   static const String _notDeletedId = "notDeletedId";
 
-  static Set<SectionFS> defaultSections(BuildContext context) {
+  static Set<SearchSection> defaultSections(BuildContext context) {
     return {
       /////////////////////////////// FILTERS ///////////////////////////////
 
-      // SectionFS(
+      // Section(
       // id: const Uuid().v1(),
       //   name: "Task",
       //   // Localize
@@ -86,7 +80,7 @@ class SectionFS with _$SectionFS {
       //   sectionOf: SectionOf.type,
       //   enabled: true,
       // ),
-      // SectionFS(
+      // Section(
       // id: const Uuid().v1(),
       //   name: "Note",
       //   // Localize
@@ -95,7 +89,7 @@ class SectionFS with _$SectionFS {
       //   sectionOf: SectionOf.type,
       //   enabled: true,
       // ),
-      // SectionFS(
+      // Section(
       // id: const Uuid().v1(),
       //   name: "Habit Change",
       //   // Localize
@@ -105,7 +99,7 @@ class SectionFS with _$SectionFS {
       //   enabled: true,
       // ),
 
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
         sortIndex: 3,
@@ -115,7 +109,7 @@ class SectionFS with _$SectionFS {
         sectionOfMax: DurationEditor.maxDurations[3] == null ? null : DurationEditor.maxDurations[3]!.toDouble(),
         sectionOfMin: DurationEditor.minDurations[3].toDouble(),
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
         sortIndex: 4,
@@ -125,7 +119,7 @@ class SectionFS with _$SectionFS {
         sectionOfMax: DurationEditor.maxDurations[2] == null ? null : DurationEditor.maxDurations[2]!.toDouble(),
         sectionOfMin: DurationEditor.minDurations[2].toDouble(),
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
         sortIndex: 5,
@@ -135,7 +129,7 @@ class SectionFS with _$SectionFS {
         sectionOfMax: DurationEditor.maxDurations[1] == null ? null : DurationEditor.maxDurations[1]!.toDouble(),
         sectionOfMin: DurationEditor.minDurations[1].toDouble(),
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
         sortIndex: 6,
@@ -148,7 +142,7 @@ class SectionFS with _$SectionFS {
 
       // TODO: Groups
 
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Ready To do",
         // Localize
@@ -158,7 +152,7 @@ class SectionFS with _$SectionFS {
         sectionOfId: _statusToDoId,
         enabled: false,
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Blocked",
         // Localize
@@ -169,7 +163,7 @@ class SectionFS with _$SectionFS {
         enabled: false,
       ),
 
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Not Started",
         // Localize
@@ -179,7 +173,7 @@ class SectionFS with _$SectionFS {
         sectionOfId: _statusNotStartedId,
         enabled: true,
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Ongoing",
         // Localize
@@ -189,7 +183,7 @@ class SectionFS with _$SectionFS {
         sectionOfId: _statusOngoingId,
         enabled: true,
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Temporally Finished",
         // Localize
@@ -199,7 +193,7 @@ class SectionFS with _$SectionFS {
         sectionOfId: _statusTemporallyFinishedId,
         enabled: true,
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Finished",
         // Localize
@@ -210,7 +204,7 @@ class SectionFS with _$SectionFS {
         enabled: false,
       ),
 
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: localizedText(context).importanceMaxFem(2),
         sortIndex: 13,
@@ -220,7 +214,7 @@ class SectionFS with _$SectionFS {
         sectionOfMax: 1.25,
         sectionOfMin: 0.75,
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: localizedText(context).importanceMidFem(2),
         sortIndex: 14,
@@ -230,7 +224,7 @@ class SectionFS with _$SectionFS {
         sectionOfMax: 0.75,
         sectionOfMin: 0.5,
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: localizedText(context).importanceMinFem(2),
         sortIndex: 15,
@@ -240,7 +234,7 @@ class SectionFS with _$SectionFS {
         sectionOfMax: 0.5,
         sectionOfMin: 0.25,
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: localizedText(context).importanceNoneFem(2),
         sortIndex: 16,
@@ -251,7 +245,7 @@ class SectionFS with _$SectionFS {
         sectionOfMin: -0.25,
       ),
 
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Not Deleted",
         // Localize
@@ -261,7 +255,7 @@ class SectionFS with _$SectionFS {
         sectionOfId: _notDeletedId,
         enabled: true,
       ),
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Deleted",
         // Localize
@@ -274,7 +268,7 @@ class SectionFS with _$SectionFS {
 
       /////////////////////////////// STATS ///////////////////////////////
 
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Total",
         // Localize
@@ -283,7 +277,7 @@ class SectionFS with _$SectionFS {
         sectionOf: SectionOf.total,
       ),
 
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Minutes Required",
         // Localize
@@ -293,7 +287,7 @@ class SectionFS with _$SectionFS {
         sectionOfId: _requiredMinutesId,
       ),
 
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Hours Required",
         // Localize
@@ -303,7 +297,7 @@ class SectionFS with _$SectionFS {
         sectionOfId: _requiredHoursId,
       ),
 
-      SectionFS(
+      SearchSection(
         id: const Uuid().v1(),
         name: "Working Days Required",
         // Localize
@@ -316,8 +310,8 @@ class SectionFS with _$SectionFS {
   }
 
   /// ThingsToMatch is the set of things that will be filtered by the sections
-  static Future<Set<SectionFS>> getAllSectionsWithUpdatedMatches(
-      {bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SectionFS> sections}) async {
+  static Future<Set<SearchSection>> getAllSectionsWithUpdatedMatches(
+      {bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SearchSection> sections}) async {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
@@ -325,14 +319,14 @@ class SectionFS with _$SectionFS {
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
-    Set<SectionFS> matchingPerSection = {};
-    for (SectionFS section in sections) {
+    Set<SearchSection> matchingPerSection = {};
+    for (SearchSection section in sections) {
       matchingPerSection.add(await section.getMatching(forceInvalidCache: invalidateAllCaches, thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing));
     }
     return matchingPerSection;
   }
 
-  Future<SectionFS> getMatching({required bool forceInvalidCache, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
+  Future<SearchSection> getMatching({required bool forceInvalidCache, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
@@ -340,7 +334,7 @@ class SectionFS with _$SectionFS {
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
-    SectionFS updatedSection = this;
+    SearchSection updatedSection = this;
 
     if (invalidCache || forceInvalidCache || matchingThings == null) {
       // Debug.logDev("Updating matching things of section with name '$name' and id: $id\nReason: ${invalidCache ? "invalidCache" : forceInvalidCache ? "forceInvalidCache" : "matchingThings == null"}");
@@ -352,7 +346,7 @@ class SectionFS with _$SectionFS {
 
   /// Use `getMatching(...).$1` to get the fist result (list of matching things) and `getMatching(...).$2` to get the second result (count of the matching things)
   /// ThingsToMatch is the set of things that will be filtered by this section
-  Future<SectionFS> _getUpdatedSectionWithMatching({Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
+  Future<SearchSection> _getUpdatedSectionWithMatching({Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
     date ??= DateTime.now();
     user ??= LoggedUserProvider.instance.user;
     allDependencies ??= LoggedUserProvider.instance.dependencies;
@@ -393,7 +387,9 @@ class SectionFS with _$SectionFS {
         if (sectionOfId == _statusToDoId) {
           t = thingsToMatch.where((element) => element.readyToDo(date: date, user: user, allDependencies: allDependencies, allThings: allThings)).toSet();
         } else if (sectionOfId == _statusBlockedId) {
-          t = thingsToMatch.where((element) => element.blocked(date: date, endAvailableTime: user == null ? null : date?.add(user.remainingAvailableTime(date: date)), allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)).toSet();
+          t = thingsToMatch
+              .where((element) => element.blocked(date: date, endAvailableTime: user == null ? null : date?.add(user.remainingAvailableTime(date: date)), allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing))
+              .toSet();
         }
         matchingThings = t;
         break;
@@ -505,7 +501,7 @@ class SectionFS with _$SectionFS {
           if (sectionOfId == _requiredMinutesId) {
             return minutes;
           }
-          int hours = (minutes/60).ceil();
+          int hours = (minutes / 60).ceil();
           return sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil();
 
         default:
@@ -516,30 +512,21 @@ class SectionFS with _$SectionFS {
   }
 }
 
+@MappableEnum(mode: ValuesMode.indexed)
 enum SectionType {
-  @JsonValue(0)
   filter,
-  @JsonValue(1)
   stat
 }
 
+@MappableEnum(mode: ValuesMode.indexed)
 enum SectionOf {
-  @JsonValue(0)
   type,
-  @JsonValue(1)
   importance,
-  @JsonValue(2)
   duration,
-  @JsonValue(3)
   group,
-  @JsonValue(4)
   readiness,
-  @JsonValue(5)
   completion,
-  @JsonValue(6)
   archive,
-  @JsonValue(7)
   total,
-  @JsonValue(8)
   timeRequired,
 }
