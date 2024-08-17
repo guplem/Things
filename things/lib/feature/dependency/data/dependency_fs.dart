@@ -20,17 +20,17 @@ enum DependencyManagement {
 @MappableClass(discriminatorValue: "Dependency") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
 class DependencyFS extends FirestoreDocument with DependencyFSMappable {
   @MappableField(key: "dependent")
-  late final ThingRef dependent;
+  final ThingRef dependent;
   @MappableField(key: "required")
-  late final ThingRef required;
+  final ThingRef required;
 
   /// The [required] field points to things that should be completed
   /// before the [dependent] thing can be completed.
   DependencyFS({
     super.id,
     super.creationId,
-    required ThingRef dependent,
-    required ThingRef required,
+    required this.dependent,
+    required this.required,
   });
 
   static bool isThingDependent(DependencyFS dependency, ThingRef thingRef) => dependency.dependent.thingId == thingRef.thingId && dependency.dependent.groupId == thingRef.groupId;

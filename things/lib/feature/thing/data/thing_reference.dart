@@ -12,9 +12,9 @@ part "thing_reference.mapper.dart";
 @MappableClass()
 class ThingRef with ThingRefMappable {
   @MappableField(key: "thingId")
-  late final String thingId;
+  final String thingId;
   @MappableField(key: "groupId")
-  late final String groupId;
+  final String groupId;
 
   ThingRef({
     required this.thingId,
