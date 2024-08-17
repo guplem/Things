@@ -14,6 +14,8 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = ThingFSMapper._());
       FirestoreDocumentMapper.ensureInitialized().addSubMapper(_instance!);
+      WeeklyScheduleMapper.ensureInitialized();
+      TimePeriodMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -179,6 +181,8 @@ abstract class ThingFSCopyWith<$R, $In extends ThingFS, $Out>
     implements FirestoreDocumentCopyWith<$R, $In, $Out> {
   ListCopyWith<$R, DateTime, ObjectCopyWith<$R, DateTime, DateTime>>
       get completionDates;
+  WeeklyScheduleCopyWith<$R, WeeklySchedule, WeeklySchedule>?
+      get weeklySchedule;
   @override
   $R call(
       {String? id,
@@ -216,6 +220,10 @@ class _ThingFSCopyWithImpl<$R, $Out>
           $value.completionDates,
           (v, t) => ObjectCopyWith(v, $identity, t),
           (v) => call(completionDates: v));
+  @override
+  WeeklyScheduleCopyWith<$R, WeeklySchedule, WeeklySchedule>?
+      get weeklySchedule => $value.weeklySchedule?.copyWith
+          .$chain((v) => call(weeklySchedule: v));
   @override
   $R call(
           {Object? id = $none,

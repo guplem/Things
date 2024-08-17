@@ -1,7 +1,7 @@
 import "package:things/data/firestore_document.dart";
 import "package:things/flutter_essentials/library.dart";
 
-// dart_mappable CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
 import "package:dart_mappable/dart_mappable.dart";
 

@@ -1,19 +1,25 @@
-import "package:freezed_annotation/freezed_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 
-part "weekly_schedule.g.dart";
+// dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
+// MANDATORY IMPORTS
+import "package:dart_mappable/dart_mappable.dart";
 
-@JsonSerializable()
-class WeeklySchedule {
+// MANDATORY PART
+part "weekly_schedule.mapper.dart";
+
+@MappableClass()
+class WeeklySchedule with WeeklyScheduleMappable {
+
+  @MappableField(key: "list")
   List<WeekSchedule>? list;
 
   WeeklySchedule([this.list]);
 
-  /// Connect the generated [_$WeeklyScheduleFromJson] function to the `fromJson` factory.
-  factory WeeklySchedule.fromJson(Map<String, dynamic> json) => _$WeeklyScheduleFromJson(json);
-
-  /// Connect the generated [_$WeeklyScheduleToJson] function to the `toJson` method.
-  Map<String, dynamic> toJson() => _$WeeklyScheduleToJson(this);
+  // /// Connect the generated [_$WeeklyScheduleFromJson] function to the `fromJson` factory.
+  // factory WeeklySchedule.fromJson(Map<String, dynamic> json) => _$WeeklyScheduleFromJson(json);
+  //
+  // /// Connect the generated [_$WeeklyScheduleToJson] function to the `toJson` method.
+  // Map<String, dynamic> toJson() => _$WeeklyScheduleToJson(this);
 
   bool isDateIncluded(DateTime date) {
     if (isNullOrEmpty) return true;

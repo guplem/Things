@@ -14,6 +14,7 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = UserFSMapper._());
       FirestoreDocumentMapper.ensureInitialized().addSubMapper(_instance!);
+      WeeklyScheduleMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -186,6 +187,8 @@ extension UserFSValueCopy<$R, $Out> on ObjectCopyWith<$R, UserFS, $Out> {
 
 abstract class UserFSCopyWith<$R, $In extends UserFS, $Out>
     implements FirestoreDocumentCopyWith<$R, $In, $Out> {
+  WeeklyScheduleCopyWith<$R, WeeklySchedule, WeeklySchedule>?
+      get calendarWeeklySchedule;
   @override
   $R call(
       {String? id,
@@ -215,6 +218,10 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
 
   @override
   late final ClassMapperBase<UserFS> $mapper = UserFSMapper.ensureInitialized();
+  @override
+  WeeklyScheduleCopyWith<$R, WeeklySchedule, WeeklySchedule>?
+      get calendarWeeklySchedule => $value.calendarWeeklySchedule?.copyWith
+          .$chain((v) => call(calendarWeeklySchedule: v));
   @override
   $R call(
           {Object? id = $none,

@@ -2,23 +2,37 @@
 
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
-import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:uuid/uuid.dart";
 import "package:weekday_selector/weekday_selector.dart";
 
-part "week_schedule.g.dart";
+// dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
+// MANDATORY IMPORTS
+import "package:dart_mappable/dart_mappable.dart";
 
-@JsonSerializable()
-class WeekSchedule {
+// MANDATORY PART
+part "week_schedule.mapper.dart";
+
+@MappableClass()
+class WeekSchedule with WeekScheduleMappable {
+
+  @MappableField(key: "id")
   late final String id;
+  @MappableField(key: "timeFrame")
   final DayTimeFrame timeFrame;
+  @MappableField(key: "monday")
   final bool monday;
+  @MappableField(key: "tuesday")
   final bool tuesday;
+  @MappableField(key: "wednesday")
   final bool wednesday;
+  @MappableField(key: "thursday")
   final bool thursday;
+  @MappableField(key: "friday")
   final bool friday;
+  @MappableField(key: "saturday")
   final bool saturday;
+  @MappableField(key: "sunday")
   final bool sunday;
 
   WeekSchedule(
@@ -94,10 +108,6 @@ class WeekSchedule {
         sunday: true,
       );
 
-  factory WeekSchedule.fromJson(Map<String, dynamic> json) => _$WeekScheduleFromJson(json);
-
-  Map<String, dynamic> toJson() => _$WeekScheduleToJson(this);
-
   bool isDayIncluded(int day) {
     switch (day) {
       case 1:
@@ -130,41 +140,6 @@ class WeekSchedule {
 
   bool isDayOfDateExcluded(DateTime date) {
     return !isDayOfDateIncluded(date);
-  }
-
-  WeekSchedule copyWith({
-    DayTimeFrame? timeFrame,
-    bool? monday,
-    bool? tuesday,
-    bool? wednesday,
-    bool? thursday,
-    bool? friday,
-    bool? saturday,
-    bool? sunday,
-  }) {
-    return WeekSchedule(
-      id: id,
-      timeFrame ?? this.timeFrame,
-      monday: monday ?? this.monday,
-      tuesday: tuesday ?? this.tuesday,
-      wednesday: wednesday ?? this.wednesday,
-      thursday: thursday ?? this.thursday,
-      friday: friday ?? this.friday,
-      saturday: saturday ?? this.saturday,
-      sunday: sunday ?? this.sunday,
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-
-    return other is WeekSchedule && other.id == id && other.timeFrame == timeFrame && other.monday == monday && other.tuesday == tuesday && other.wednesday == wednesday && other.thursday == thursday && other.friday == friday && other.saturday == saturday && other.sunday == sunday;
-  }
-
-  @override
-  int get hashCode {
-    return id.hashCode ^ monday.hashCode ^ tuesday.hashCode ^ wednesday.hashCode ^ thursday.hashCode ^ friday.hashCode ^ saturday.hashCode ^ sunday.hashCode;
   }
 
   WeekSchedule getWithSwitchedDay(int tapped) {
