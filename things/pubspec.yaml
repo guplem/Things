@@ -44,10 +44,7 @@ dependencies:
 
   cloud_firestore: ^5.2.1 # To have access to (Firebase) Firestore (base package)
   firebase_ui_firestore: 1.6.4  # To have UI related to (Firebase) Firestore common operations (like paginated infinite scroll, ...)
-
-  freezed: ^2.5.7 # To generate models easily and effectively for Firestore objects (documents)
-  freezed_annotation: any # To generate models easily and effectively for Firestore objects (documents)
-  json_annotation: ^4.9.0 # To generate models easily and effectively for Firestore objects (documents)
+  dart_mappable: ^4.2.2 # To generate models easily and effectively for Firestore objects (documents)
 
   url_launcher: ^6.3.0 # To launch URLs in browsers
   provider: ^6.1.2 # To manage state
@@ -81,7 +78,6 @@ dependencies:
       ref: e9c604a8cabb04ea3a169c3379c270c59810e4b0
   flutter_heatmap_calendar: ^1.0.5 # To display calendar of the completion dates
   statsfl: ^2.3.0 # To display FPS counter/monitor
-  dart_mappable: ^4.2.2
 
 dev_dependencies:
   flutter_test:
@@ -99,7 +95,7 @@ dev_dependencies:
   flutter_launcher_icons: ^0.13.1 # To handle the icons of the app. Config below, run command: flutter pub run flutter_launcher_icons
   change_app_package_name: ^1.3.0 # To change the package name of the app. Run command: flutter pub run change_app_package_name:main com.custom.package.name
   app_rename: ^0.0.1 # To rename the app. Run command: flutter pub run rename_app:main all="My App Name"
-  dart_mappable_builder: ^4.2.3
+  dart_mappable_builder: ^4.2.3 # To generate models easily and effectively for Firestore objects (documents)
 
 flutter_launcher_icons:
   android: "launcher_icon"
