@@ -13,11 +13,11 @@ part "group_fs.mapper.dart";
 @MappableClass(discriminatorValue: "Group") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
 class GroupFS extends FirestoreDocument with GroupFSMappable {
   @MappableField(key: "name")
-  late final String? name;
+  final String? name;
   @MappableField(key: "description")
-  late final String? description;
+  final String? description;
   @MappableField(key: "members")
-  late final Set<String> members;
+  final Set<String> members;
 
   GroupFS({
     super.id,

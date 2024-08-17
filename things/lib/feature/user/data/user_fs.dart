@@ -15,41 +15,41 @@ part "user_fs.mapper.dart";
 class UserFS extends FirestoreDocument with UserFSMappable {
   /// The [activeThing] field points to the ID of the thing that is currently being worked on.
   @MappableField(key: "activeThing")
-  late final String? activeThing;
+  final String? activeThing;
 
   /// The [activeThingGroup] field points to the ID of the group of the active thing.
   @MappableField(key: "activeThingGroup")
-  late final String? activeThingGroup;
+  final String? activeThingGroup;
   @MappableField(key: "displayName")
-  late final String? displayName;
+  final String? displayName;
   @MappableField(key: "email")
-  late final String? email;
+  final String? email;
   @MappableField(key: "photoURL")
-  late final String? photoURL;
+  final String? photoURL;
   @MappableField(key: "materialVersion")
-  late final int materialVersion;
+  final int materialVersion;
 
   /// If null, it means "system"
   @MappableField(key: "useLightMode")
-  late final bool? useLightMode;
+  final bool? useLightMode;
   @MappableField(key: "colorSelected")
-  late final int colorSelected;
+  final int colorSelected;
   @MappableField(key: "sessionStart")
-  late final DateTime? sessionStart;
+  final DateTime? sessionStart;
   @MappableField(key: "activeThingSetDate")
-  late final DateTime? activeThingSetDate;
+  final DateTime? activeThingSetDate;
   @MappableField(key: "sessionDuration")
-  late final Duration? sessionDuration;
+  final Duration? sessionDuration;
   @MappableField(key: "avoidedGroups")
-  late final Set<String> avoidedGroups;
+  final Set<String> avoidedGroups;
   @MappableField(key: "calendarWeeklySchedule")
-  late final WeeklySchedule? calendarWeeklySchedule;
+  final WeeklySchedule? calendarWeeklySchedule;
   @MappableField(key: "calendarStartDate")
-  late final DateTime? calendarStartDate;
+  final DateTime? calendarStartDate;
   @MappableField(key: "daysUntilAutomaticDeletionOfFinalizedThings")
-  late final int daysUntilAutomaticDeletionOfFinalizedThings;
+  final int daysUntilAutomaticDeletionOfFinalizedThings;
   @MappableField(key: "daysUntilPermanentDeletionOfDeletedThings")
-  late final int daysUntilPermanentDeletionOfDeletedThings;
+  final int daysUntilPermanentDeletionOfDeletedThings;
 
   UserFS({
     super.id,
@@ -64,7 +64,7 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     this.colorSelected = 0xFF009688, // teal
     this.sessionStart,
     this.activeThingSetDate,
-    this.sessionDuration,
+    this.sessionDuration, // THE PROBLEM
     this.avoidedGroups = const {},
     this.calendarWeeklySchedule,
     this.calendarStartDate,

@@ -19,17 +19,16 @@ import "package:things/l10n/wrapper.dart";
 // MAPPERS
 import "package:dart_mappable/dart_mappable.dart";
 
-
 // ignore: depend_on_referenced_packages
 import "package:flutter_localizations/flutter_localizations.dart";
 import "package:flutter_gen/gen_l10n/app_localizations.dart";
-
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Configure custom mappers:
   MapperContainer.globals.use(const TimeOfDayMapper());
+  MapperContainer.globals.use(const DurationMapper());
 
   // Configure firebase
   await Firebase.initializeApp(

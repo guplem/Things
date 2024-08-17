@@ -19,47 +19,47 @@ part "thing_fs.mapper.dart";
 @MappableClass(discriminatorValue: "Thing") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
 class ThingFS extends FirestoreDocument with ThingFSMappable {
   @MappableField(key: "groupId")
-  late final String groupId; // Not stored in database, only for use in the front-end
+  final String groupId; // Not stored in database, only for use in the front-end
   @MappableField(key: "name")
-  late final String? name;
+  final String? name;
   @MappableField(key: "description")
-  late final String? description;
+  final String? description;
   @MappableField(key: "completionDates")
-  late final List<DateTime> completionDates;
+  final List<DateTime> completionDates;
   @MappableField(key: "deletionDate")
-  late final DateTime? deletionDate;
+  final DateTime? deletionDate;
   @MappableField(key: "startDate")
-  late final DateTime? startDate;
+  final DateTime? startDate;
 
   /// Can act as the endDate or the deadline of the Thing. So, while accessing data, use those instead. However, the data should be saved in this value (finishDate).
   @MappableField(key: "finishDate")
-  late final DateTime? finishDate;
+  final DateTime? finishDate;
   @MappableField(key: "weeklySchedule")
-  late final WeeklySchedule? weeklySchedule;
+  final WeeklySchedule? weeklySchedule;
   @MappableField(key: "importance")
-  late final double importance;
+  final double importance;
   @MappableField(key: "lastRejection")
-  late final DateTime? lastRejection;
+  final DateTime? lastRejection;
   @MappableField(key: "durationMin")
-  late final Duration durationMin;
+  final Duration durationMin;
   @MappableField(key: "durationMax")
-  late final Duration durationMax;
+  final Duration durationMax;
 
   /// How many times should be done - repetitions per given unit
   @MappableField(key: "repetitions")
-  late final int repetitions;
+  final int repetitions;
 
   /// The time period in which it should be done [repetitions] times
   @MappableField(key: "repetitionsUnit")
-  late final TimePeriod repetitionsUnit;
+  final TimePeriod repetitionsUnit;
 
   /// How much time in seconds, after it is completed, must pass before it can be recommended again
   @MappableField(key: "wait")
-  late final int wait;
+  final int wait;
 
   /// The time period which should be waited [wait] times to recommend again
   @MappableField(key: "waitUnit")
-  late final TimePeriod waitUnit;
+  final TimePeriod waitUnit;
 
   ThingFS({
     super.id,

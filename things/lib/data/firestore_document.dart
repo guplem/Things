@@ -10,13 +10,13 @@ part "firestore_document.mapper.dart";
 @MappableClass(discriminatorKey: "documentType")
 class FirestoreDocument with FirestoreDocumentMappable {
   @MappableField(key: "id")
-  late final String? id;
+  final String? id;
   @MappableField(key: "creationId")
-  late final String creationId;
+  final String creationId;
 
   FirestoreDocument({
-    String? id,
-    String creationId = "",
+    this.id,
+    this.creationId = "",
   });
 
   List<String> get path {
@@ -25,5 +25,4 @@ class FirestoreDocument with FirestoreDocumentMappable {
   }
 
   List<String> get parentDocumentIds => [];
-
 }

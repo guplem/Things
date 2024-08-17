@@ -3,13 +3,13 @@ import "package:dart_mappable/dart_mappable.dart";
 
 part "my_class.mapper.dart";
 
+/// Just a demo class used to copy pate to LLMs
 @MappableClass()
 class MyClass with MyClassMappable {
-
   @MappableField(key: "name")
-  late final String name;
+  final String name;
 
-  late final TimePeriod timePeriod;
+  final TimePeriod timePeriod;
 
   MyClass(this.name, this.timePeriod);
 }
