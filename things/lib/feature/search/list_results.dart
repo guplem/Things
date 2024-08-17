@@ -4,7 +4,7 @@ import "package:things/feature/thing/thing_preview.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ListResults extends StatelessWidget {
-  const ListResults({Key? key, required this.things}) : super(key: key);
+  const ListResults({super.key, required this.things});
   final List<ThingFS> things;
 
   @override

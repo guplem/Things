@@ -27,7 +27,7 @@ import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
 class ThingScreen extends StatefulWidget {
-  const ThingScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.dependenciesBidirectional, Key? key}) : super(key: key);
+  const ThingScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.dependenciesBidirectional, super.key});
 
   final String groupId;
   final String thingId;
@@ -65,7 +65,7 @@ class _ThingScreenState extends State<ThingScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingRepository().fetchSingle([widget.groupId, widget.thingId]).future<ThingFS>(),
+      loadFunction: ThingRepository().fetchSingle([widget.groupId, widget.thingId]).future,
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
@@ -85,7 +85,7 @@ class _ThingScreenState extends State<ThingScreen> {
     ).then((_) {
       FlutterShortcuts.ensureResourceLoaded<Set<DependencyFS>>(
         resourceOriginal: widget.dependenciesBidirectional?.toSet(),
-        loadFunction: () => DependencyRepository().dependenciesOfThing(thingRef: savedThing!.asRef()).future<DependencyFS>(),
+        loadFunction: DependencyRepository().dependenciesOfThing(thingRef: savedThing!.asRef()).future,
         onceLoaded: (dependenciesLoaded) => setState(() {
           savedDependenciesBidirectional = dependenciesLoaded ?? {};
           dependentDependencies = DependencyRepository().getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
@@ -123,7 +123,7 @@ class _ThingScreenState extends State<ThingScreen> {
                             initialValue: savedThing!.groupId,
                             excludeFromResults: {savedThing!.groupId},
                             onUpdate: (GroupFS newGroup) async {
-                              context.router.pop();
+                              context.router.maybePop();
                               if (newGroup.id == null) return;
 
                               ThingFS thingInNewGroup = (await ((await ThingRepository().set(objects: {savedThing!.copyWith(id: null, groupId: newGroup.id!)})).future())).first;
@@ -148,7 +148,7 @@ class _ThingScreenState extends State<ThingScreen> {
                               DependencyRepository().overrideMany(dependencies: updatedDependencies);
 
                               // Replace Route
-                              context.router.pop();
+                              context.router.maybePop();
                             },
                           ),
                         );
@@ -168,7 +168,7 @@ class _ThingScreenState extends State<ThingScreen> {
                             content: Text(localizedText(context).deleteWarning(savedThing?.nameFormatted ?? localizedText(context).thing(1))),
                             actions: [
                               TextButton(
-                                onPressed: () => context.router.pop(),
+                                onPressed: () => context.router.maybePop(),
                                 child: Text(localizedText(context).cancel),
                               ),
                               FilledButton(
@@ -181,7 +181,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                               content: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
                                               actions: [
                                                 FilledButton(
-                                                  onPressed: () => context.router.pop(),
+                                                  onPressed: () => context.router.maybePop(),
                                                   child: Text(localizedText(context).cancel),
                                                 ),
                                                 TextButton(
@@ -246,7 +246,7 @@ class _ThingScreenState extends State<ThingScreen> {
                           editor: DurationEditor(
                             emptySelectionAllowed: true,
                             initialValue: savedThing?.expectedDuration,
-                            onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+                            onUpdate: (newValue) => setState(() {durationMin = newValue?.min; durationMax = newValue?.max;}),
                           ),
                         ),
                         const Gap.vertical(),
@@ -434,7 +434,7 @@ class _ThingScreenState extends State<ThingScreen> {
           content: Text(localizedText(context).circularDependenciesHaveBeenCreated),
           actions: [
             TextButton(
-              onPressed: () => context.router.pop(),
+              onPressed: () => context.router.maybePop(),
               child: Text(localizedText(context).accept),
             ),
           ],

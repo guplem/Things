@@ -11,13 +11,13 @@ class RejectionReason extends StatefulWidget {
   final String? selectedText;
 
   const RejectionReason({
-    Key? key,
+    super.key,
     required this.image,
     this.explanation = "",
     required this.title,
     required this.child,
     this.selectedText,
-  }) : super(key: key);
+  });
 
   @override
   State<RejectionReason> createState() => _RejectionReasonState();

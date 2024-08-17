@@ -8,7 +8,7 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class NoActiveThing extends StatefulWidget {
-  const NoActiveThing({Key? key}) : super(key: key);
+  const NoActiveThing({super.key});
 
   @override
   State<NoActiveThing> createState() => _NoActiveThingState();

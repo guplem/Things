@@ -35,14 +35,17 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   try {
+    // ATTENTION: It says its deprecated, but the documentation suggests it is still needed...
+    // TODO: Remove this "warning ignore"
+    // ignore: deprecated_member_use
     await FirebaseFirestore.instance.enablePersistence(); //https://firebase.flutter.dev/docs/firestore/usage/#access-data-offline
   } catch (e) {
     Debug.logWarning(true, "Expected Error: ${e.toString()}", asAssertion: false);
   }
   FirebaseFirestore.instance.settings = const Settings(
-    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED, // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
     persistenceEnabled: true,
-  ); // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
+  );
   FirebaseUIAuth.configureProviders([
     EmailAuthProvider(),
     // UniversalEmailSignInProvider(), // Used to allow sign in to the same account even if the user has never signed in with that provider before. Like if they don't remember it. However, it is causing issue sin the profile screen (settings)
@@ -59,7 +62,7 @@ Future<void> main() async {
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
 
   @override
   State<MyApp> createState() => _MyAppState();

@@ -11,7 +11,7 @@ import "package:things/router/app_router.gr.dart";
 
 @RoutePage()
 class GroupScreen extends StatefulWidget {
-  const GroupScreen({@PathParam("groupId") required this.groupId, this.group, Key? key}) : super(key: key);
+  const GroupScreen({@PathParam("groupId") required this.groupId, this.group, super.key});
 
   final GroupFS? group;
   final String groupId;
@@ -43,7 +43,7 @@ class _GroupScreenState extends State<GroupScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<GroupFS?>(
       resourceOriginal: widget.group,
-      loadFunction: () => GroupRepository().fetchSingle([widget.groupId]).future(),
+      loadFunction: GroupRepository().fetchSingle([widget.groupId]).future,
       onceLoaded: (GroupFS? groupLoaded) {
         setState(() {
           savedGroup = groupLoaded!;
@@ -84,7 +84,7 @@ class _GroupScreenState extends State<GroupScreen> {
                                 content: Text(localizedText(context).deleteWarning(savedGroup?.nameFormatted ?? localizedText(context).group(1).toLowerCase())),
                                 actions: [
                                   TextButton(
-                                    onPressed: () => context.router.pop(),
+                                    onPressed: () => context.router.maybePop(),
                                     child: Text(localizedText(context).cancel),
                                   ),
                                   FilledButton(

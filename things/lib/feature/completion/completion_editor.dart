@@ -3,19 +3,15 @@ import "package:intl/intl.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
 
-class CompletionEditor extends DataWidget {
+class CompletionEditor extends DataWidget<List<DateTime>?, List<DateTime>> {
   final DateTime selectedDate;
 
   const CompletionEditor({
-    Key? key,
-    required List<DateTime>? initialValue,
-    required Function(List<DateTime> newValue) onUpdate,
+    super.key,
+    required super.initialValue,
+    required super.onUpdate,
     required this.selectedDate,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+  }) ;
 
   @override
   State<CompletionEditor> createState() => _CompletionEditorState();

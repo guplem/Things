@@ -4,6 +4,7 @@ import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/duration/min_max_duration.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/frequency/frequency_editor.dart";
 import "package:things/feature/importance/importance_editor.dart";
@@ -23,7 +24,7 @@ import "package:things/flutter_essentials/library.dart";
 
 @RoutePage()
 class RejectionScreen extends StatefulWidget {
-  const RejectionScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.requiredDependencies, Key? key}) : super(key: key);
+  const RejectionScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, this.thing, this.requiredDependencies, super.key});
 
   final String groupId;
   final String thingId;
@@ -59,7 +60,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     // Load resources
     FlutterShortcuts.ensureResourceLoaded<ThingFS?>(
       resourceOriginal: widget.thing,
-      loadFunction: () => ThingRepository().fetchSingle([widget.groupId, widget.thingId]).future(),
+      loadFunction: ThingRepository().fetchSingle([widget.groupId, widget.thingId]).future,
       onceLoaded: (thingLoaded) {
         setState(() {
           savedThing = thingLoaded!;
@@ -78,7 +79,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     ).then((_) {
       FlutterShortcuts.ensureResourceLoaded<Set<DependencyFS>>(
         resourceOriginal: widget.requiredDependencies?.toSet(),
-        loadFunction: () => DependencyRepository().dependenciesOfThing(thingRef: savedThing!.asRef()).future<DependencyFS>(),
+        loadFunction: DependencyRepository().dependenciesOfThing(thingRef: savedThing!.asRef()).future,
         onceLoaded: (dependenciesLoaded) => setState(() {
           requiredDependencies = DependencyRepository().getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           savedRequiredDependencies = requiredDependencies ?? {};
@@ -121,11 +122,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                 onPressed: saving ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
                 tooltip: localizedText(context).getANewActiveThing,
                 label: Row(
-                  children: [
-                    (saving) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.autorenew_rounded),
-                    if (saving) const Gap.horizontal(),
-                    Text("  ${localizedText(context).reject} ")
-                  ], // Spaces for proper positioning of icon-text inside the button
+                  children: [(saving) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.autorenew_rounded), if (saving) const Gap.horizontal(), Text("  ${localizedText(context).reject} ")], // Spaces for proper positioning of icon-text inside the button
                 ),
               ),
         bodyBuilder: (BuildContext context, ScrollController scrollController) {
@@ -201,7 +198,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             editor: DurationEditor(
                               initialValue: savedThing?.expectedDuration,
                               emptySelectionAllowed: true,
-                              onUpdate: (newValueMin, newValueMax) => setState(() => {durationMin = newValueMin, durationMax = newValueMax}),
+                              onUpdate: (MinMaxDuration? newValue) => setState(
+                                () {
+                                  durationMin = newValue?.min;
+                                  durationMax = newValue?.max;
+                                },
+                              ),
                             ),
                             title: localizedText(context).thingTimeRejectionTitle,
                             explanation: localizedText(context).thingTimeRejectionExplanation,
@@ -217,7 +219,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                             context,
                             editor: ScheduleEditor(
                               initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing!),
-                              onUpdate: (newValue) => setState(() {
+                              onUpdate: (ScheduleData newValue) => setState(() {
                                 startDate = newValue.start;
                                 weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
                               }),
@@ -432,9 +434,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     if (savedRequiredDependencies == null) return false;
     Set<DependencyFS> finalDependenciesBidirectional = requiredDependencies ?? {};
-    bool dependenciesHaveBeenModified = (finalDependenciesBidirectional.length != savedRequiredDependencies!.length) ||
-        (finalDependenciesBidirectional.any((dep) => !savedRequiredDependencies!.contains(dep))) ||
-        (savedRequiredDependencies!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
+    bool dependenciesHaveBeenModified =
+        (finalDependenciesBidirectional.length != savedRequiredDependencies!.length) || (finalDependenciesBidirectional.any((dep) => !savedRequiredDependencies!.contains(dep))) || (savedRequiredDependencies!.any((dep) => !finalDependenciesBidirectional.contains(dep)));
 
     return savedThing != newThing || dependenciesHaveBeenModified;
   }
@@ -449,7 +450,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         content: Text(localizedText(context).deleteWarning(savedThing?.nameFormatted ?? localizedText(context).thing(1))),
         actions: [
           TextButton(
-            onPressed: () => context.router.pop(),
+            onPressed: () => context.router.maybePop(),
             child: Text(localizedText(context).cancel),
           ),
           FilledButton(
@@ -462,7 +463,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           content: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
                           actions: [
                             FilledButton(
-                              onPressed: () => context.router.pop(),
+                              onPressed: () => context.router.maybePop(),
                               child: Text(localizedText(context).cancel),
                             ),
                             TextButton(
@@ -503,7 +504,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
             content: Text(localizedText(context).rejectWarningWithoutUpdate),
             actions: [
               FilledButton(
-                onPressed: () => context.router.pop(),
+                onPressed: () => context.router.maybePop(),
                 child: Text(localizedText(context).cancel),
               ),
               TextButton(

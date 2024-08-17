@@ -664,8 +664,8 @@ class _SwitchesState extends State<Switches> {
   bool value1 = true;
   bool value2 = true;
 
-  final MaterialStateProperty<Icon?> thumbIcon = MaterialStateProperty.resolveWith<Icon?>((states) {
-    if (states.contains(MaterialState.selected)) {
+  final WidgetStateProperty<Icon?> thumbIcon = WidgetStateProperty.resolveWith<Icon?>((states) {
+    if (states.contains(WidgetState.selected)) {
       return const Icon(Icons.check);
     }
     return const Icon(Icons.close);
@@ -691,8 +691,8 @@ class _SwitchesState extends State<Switches> {
               Tooltip(
                 message: "Switch, with a dynamic thumbIcon",
                 child: Switch(
-                  thumbIcon: MaterialStateProperty.resolveWith<Icon>((states) {
-                    return states.contains(MaterialState.selected) ? const Icon(Icons.check) : const Icon(Icons.close);
+                  thumbIcon: WidgetStateProperty.resolveWith<Icon>((states) {
+                    return states.contains(WidgetState.selected) ? const Icon(Icons.check) : const Icon(Icons.close);
                   }),
                   value: value1,
                   onChanged: (value) {
@@ -1162,7 +1162,7 @@ class _IconToggleButtonState extends State<IconToggleButton> {
 ButtonStyle enabledFilledButtonStyle(bool selected, ColorScheme colors) {
   return IconButton.styleFrom(
     foregroundColor: selected ? colors.onPrimary : colors.primary,
-    backgroundColor: selected ? colors.primary : colors.surfaceVariant,
+    backgroundColor: selected ? colors.primary : colors.surfaceContainerHighest,
     disabledForegroundColor: colors.onSurface.withOpacity(0.38),
     disabledBackgroundColor: colors.onSurface.withOpacity(0.12),
     hoverColor: selected ? colors.onPrimary.withOpacity(0.08) : colors.primary.withOpacity(0.08),
@@ -1181,7 +1181,7 @@ ButtonStyle disabledFilledButtonStyle(bool selected, ColorScheme colors) {
 ButtonStyle enabledFilledTonalButtonStyle(bool selected, ColorScheme colors) {
   return IconButton.styleFrom(
     foregroundColor: selected ? colors.onSecondaryContainer : colors.onSurfaceVariant,
-    backgroundColor: selected ? colors.secondaryContainer : colors.surfaceVariant,
+    backgroundColor: selected ? colors.secondaryContainer : colors.surfaceContainerHighest,
     hoverColor: selected ? colors.onSecondaryContainer.withOpacity(0.08) : colors.onSurfaceVariant.withOpacity(0.08),
     focusColor: selected ? colors.onSecondaryContainer.withOpacity(0.12) : colors.onSurfaceVariant.withOpacity(0.12),
     highlightColor: selected ? colors.onSecondaryContainer.withOpacity(0.12) : colors.onSurfaceVariant.withOpacity(0.12),
@@ -1203,11 +1203,11 @@ ButtonStyle enabledOutlinedButtonStyle(bool selected, ColorScheme colors) {
     highlightColor: selected ? colors.onInverseSurface.withOpacity(0.12) : colors.onSurface.withOpacity(0.12),
     side: BorderSide(color: colors.outline),
   ).copyWith(
-    foregroundColor: MaterialStateProperty.resolveWith((states) {
-      if (states.contains(MaterialState.selected)) {
+    foregroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
         return colors.onInverseSurface;
       }
-      if (states.contains(MaterialState.pressed)) {
+      if (states.contains(WidgetState.pressed)) {
         return colors.onSurface;
       }
       return null;
@@ -1883,7 +1883,7 @@ class ComponentGroupDecoration extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+      color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 20.0),
         child: Center(

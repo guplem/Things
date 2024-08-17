@@ -19,7 +19,7 @@ class ShimmerEffect extends StatelessWidget {
   BorderRadius get shimmerRadius => fullyRounded ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard;
 
   const ShimmerEffect({
-    Key? key,
+    super.key,
     required this.enabled,
     required this.child,
     this.fill = false,
@@ -28,7 +28,7 @@ class ShimmerEffect extends StatelessWidget {
     this.fullyRounded = false,
     this.alignment,
     this.color,
-  }) : super(key: key);
+  });
 
   factory ShimmerEffect.lines({
     Key? key,
@@ -92,7 +92,7 @@ class ShimmerEffect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color baseColor = color ?? ThemeCustom.colorScheme(context).surfaceVariant;
+    final Color baseColor = color ?? ThemeCustom.colorScheme(context).surfaceContainerHighest;
     final Color highlightColor = baseColor.withOpacity(0.6);
     // Unassigned size is used for transition between colors: 1-baseColorSize-highlightColorSize
     const double baseColorSize = 0.8;

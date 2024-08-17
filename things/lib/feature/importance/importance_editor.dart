@@ -3,16 +3,12 @@ import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/importance/importance_helper.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class ImportanceEditor extends DataWidget {
+class ImportanceEditor extends DataWidget<double?, double> {
   const ImportanceEditor({
-    Key? key,
-    required double? initialValue,
-    required Function(double newValue) onUpdate,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+    super.key,
+    required super.initialValue,
+    required super.onUpdate,
+  });
 
   @override
   State<ImportanceEditor> createState() => _ImportanceEditorState();

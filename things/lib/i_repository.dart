@@ -9,7 +9,6 @@ import "package:uuid/uuid.dart";
 // https://firebase.flutter.dev/docs/firestore/usage/#typing-collectionreference-and-documentreference
 // https://stackoverflow.com/a/68079031/7927429
 
-
 /// Each of the elements of the path to a Firestore location.
 /// Composed by a collection name and an optional document ID (used only when the target element is a document and not an entire collection).
 class FirestoreLocation {
@@ -29,7 +28,7 @@ abstract class iRepository<T extends FirestoreDocument> {
   }) {
     if (collectionPath.isEmpty) {
       // TODO: Turn into assertion with new Debug class
-      Debug.logError("The collection path of $repositoryName must contain at least one element.");
+      Debug.logError("The collection path of $repositoryName must contain at least one element.", asException: false);
     }
     this._collectionPath = collectionPath;
   }
@@ -37,16 +36,17 @@ abstract class iRepository<T extends FirestoreDocument> {
   final String repositoryName;
   late final List<String> _collectionPath;
 
+  int get _requiredParentDocuments => _collectionPath.length - 1;
+
   /// Returns the path/route in Firestore to a collection given a list of documents.
   /// The documents parameter exists because a collection can be inside a document and so on.
   /// The collections names are provided in the constructor of the repository.
   List<FirestoreLocation> _collectionFirestoreLocation([List<String>? parentDocumentIds]) {
-    int documentsLength = parentDocumentIds != null ? parentDocumentIds.length : 0;
-    int requiredDocumentsLength = _collectionPath.length - 1;
+    int providedParents = parentDocumentIds != null ? parentDocumentIds.length : 0;
 
-    if (documentsLength != requiredDocumentsLength) {
+    if (providedParents != _requiredParentDocuments) {
       // TODO: Turn into assertion with new Debug class
-      Debug.logError("To obtain the path for the collection of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.");
+      Debug.logError("To obtain the path for the collection of the $repositoryName, $_requiredParentDocuments document${_requiredParentDocuments > 1 ? "s" : ""} must be provided.", asException: false);
     }
 
     List<FirestoreLocation> path = [];
@@ -115,7 +115,7 @@ abstract class iRepository<T extends FirestoreDocument> {
 
     if (documentsLength != requiredDocumentsLength) {
       // TODO: Turn into assertion with new Debug class
-      Debug.logError("To obtain the reference for the document of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.");
+      Debug.logError("To obtain the reference for the document of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.", asException: false);
     }
 
     List<String> collectionPath = documentIds.sublist(0, documentIds.length - 1);
@@ -139,7 +139,7 @@ abstract class iRepository<T extends FirestoreDocument> {
   /// If the stream is wanted, do `fetchMany(...).stream()`.
   /// Note: the documentIds must all be from the same collection, specified by the parentDocumentIds.
   Query<T> fetchMany({List<String>? parentDocumentIds, required Set<String> documentIds}) {
-    if (documentIds.isEmpty) return collectionReference(parentDocumentIds).where(FieldPath.documentId, isEqualTo: "null"); // Should not be any // TODO: There must be a better way to do this
+    if (documentIds.isEmpty) return collectionReference(List.generate(_requiredParentDocuments, (_) => const Uuid().v4() )).where(FieldPath.documentId, isEqualTo: const Uuid().v4()); // Should not be any // TODO: There must be a better way to do this
     // https://stackoverflow.com/a/64603480/7927429 // https://firebase.google.com/docs/firestore/query-data/queries#in_not-in_and_array-contains-any
     // Firestore has a hard limit of 30 elements in an "in" query.
     const int limit = 30;

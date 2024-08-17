@@ -5,17 +5,13 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:weekday_selector/weekday_selector.dart";
 
-class WeekScheduleEditor extends DataWidget {
+class WeekScheduleEditor extends DataWidget<WeekSchedule?, WeekSchedule?> {
   const WeekScheduleEditor({
-    Key? key,
-    required WeekSchedule? initialValue,
-    required Function(WeekSchedule? weekSchedule) onUpdate,
+    super.key,
+    required super.initialValue,
+    required super.onUpdate,
     this.allowRemove = true,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+  });
 
   @override
   State<WeekScheduleEditor> createState() => _DateEditorState();

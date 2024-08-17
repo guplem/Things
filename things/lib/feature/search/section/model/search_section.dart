@@ -106,7 +106,7 @@ class SearchSection with SearchSectionMappable {
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
         enabled: false,
-        sectionOfMax: DurationEditor.maxDurations[3] == null ? null : DurationEditor.maxDurations[3]!.toDouble(),
+        sectionOfMax: DurationEditor.maxDurations[3]?.toDouble(),
         sectionOfMin: DurationEditor.minDurations[3].toDouble(),
       ),
       SearchSection(
@@ -116,7 +116,7 @@ class SearchSection with SearchSectionMappable {
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
         enabled: false,
-        sectionOfMax: DurationEditor.maxDurations[2] == null ? null : DurationEditor.maxDurations[2]!.toDouble(),
+        sectionOfMax: DurationEditor.maxDurations[2]?.toDouble(),
         sectionOfMin: DurationEditor.minDurations[2].toDouble(),
       ),
       SearchSection(
@@ -126,7 +126,7 @@ class SearchSection with SearchSectionMappable {
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
         enabled: false,
-        sectionOfMax: DurationEditor.maxDurations[1] == null ? null : DurationEditor.maxDurations[1]!.toDouble(),
+        sectionOfMax: DurationEditor.maxDurations[1]?.toDouble(),
         sectionOfMin: DurationEditor.minDurations[1].toDouble(),
       ),
       SearchSection(
@@ -136,7 +136,7 @@ class SearchSection with SearchSectionMappable {
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
         enabled: false,
-        sectionOfMax: DurationEditor.maxDurations[0] == null ? null : DurationEditor.maxDurations[0]!.toDouble(),
+        sectionOfMax: DurationEditor.maxDurations[0]?.toDouble(),
         sectionOfMin: DurationEditor.minDurations[0].toDouble(),
       ),
 

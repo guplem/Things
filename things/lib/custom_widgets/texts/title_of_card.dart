@@ -6,7 +6,7 @@ class TitleOfCard extends StatelessWidget {
   final String title;
   final bool padding;
 
-  const TitleOfCard({required this.title, Key? key, this.padding = true}) : super(key: key);
+  const TitleOfCard({required this.title, super.key, this.padding = true});
 
   @override
   Widget build(BuildContext context) {

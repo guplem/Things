@@ -19,7 +19,7 @@ import "package:uuid/uuid.dart";
 
 @RoutePage()
 class HubScreen extends StatefulWidget {
-  const HubScreen({Key? key}) : super(key: key);
+  const HubScreen({super.key});
 
   @override
   State<HubScreen> createState() => _HubScreenState();

@@ -157,8 +157,8 @@ class ColorSchemeView extends StatelessWidget {
         divider,
         ColorGroup(
           children: [
-            ColorChip(label: "background", color: colorScheme.background, onColor: colorScheme.onBackground),
-            ColorChip(label: "onBackground", color: colorScheme.onBackground, onColor: colorScheme.background),
+            ColorChip(label: "background", color: colorScheme.surface, onColor: colorScheme.onSurface),
+            ColorChip(label: "onBackground", color: colorScheme.onSurface, onColor: colorScheme.surface),
           ],
         ),
         divider,
@@ -170,8 +170,8 @@ class ColorSchemeView extends StatelessWidget {
             // -- -- //
             ColorChip(label: "surface", color: colorScheme.surface, onColor: colorScheme.onSurface),
             ColorChip(label: "onSurface", color: colorScheme.onSurface, onColor: colorScheme.surface),
-            ColorChip(label: "surfaceVariant", color: colorScheme.surfaceVariant, onColor: colorScheme.onSurfaceVariant),
-            ColorChip(label: "onSurfaceVariant", color: colorScheme.onSurfaceVariant, onColor: colorScheme.surfaceVariant),
+            ColorChip(label: "surfaceVariant", color: colorScheme.surfaceContainerHighest, onColor: colorScheme.onSurfaceVariant),
+            ColorChip(label: "onSurfaceVariant", color: colorScheme.onSurfaceVariant, onColor: colorScheme.surfaceContainerHighest),
           ],
         ),
         divider,

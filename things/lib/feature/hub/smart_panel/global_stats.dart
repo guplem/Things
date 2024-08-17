@@ -10,7 +10,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 
 class GlobalStats extends StatelessWidget {
-  const GlobalStats({Key? key}) : super(key: key);
+  const GlobalStats({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -143,8 +143,8 @@ class GlobalStats extends StatelessWidget {
   Widget thingQuantity(BuildContext context, {required int quantity, required String title, Function? onTap}) {
     return CustomCard(
       elevation: 0,
-      color: ThemeCustom.colorScheme(context).background,
-      textColor: ThemeCustom.colorScheme(context).onBackground,
+      color: ThemeCustom.colorScheme(context).surface,
+      textColor: ThemeCustom.colorScheme(context).onSurface,
       onTap: onTap == null ? null : () => onTap(),
       child: Column(
         mainAxisSize: MainAxisSize.min,

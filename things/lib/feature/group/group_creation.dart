@@ -9,7 +9,7 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/feature/group/data/group_fs.dart";
 
 class GroupCreation extends StatefulWidget {
-  const GroupCreation({Key? key, required this.onCreation, required this.onCancel}) : super(key: key);
+  const GroupCreation({super.key, required this.onCreation, required this.onCancel});
 
   final void Function(Future<GroupFS>) onCreation;
   final void Function() onCancel;
@@ -23,10 +23,10 @@ class GroupCreation extends StatefulWidget {
       builder: (context) => AlertDialog(
         title: Text(localizedText(context).createNewMasc(localizedText(context).group(1))),
         content: GroupCreation(
-          onCancel: () => context.router.pop(),
+          onCancel: () => context.router.maybePop(),
           onCreation: (Future<GroupFS> groupFuture) async {
             GroupFS group = await groupFuture;
-            context.router.pop();
+            context.router.maybePop();
             context.router.navigate(GroupRoute(groupId: group.id!, group: group));
           },
         ),

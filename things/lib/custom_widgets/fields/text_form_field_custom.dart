@@ -3,20 +3,15 @@ import "package:things/custom_widgets/data_widget.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme_custom.dart";
 
-class TextFormFieldCustom extends DataWidget {
-
+class TextFormFieldCustom extends DataWidget<String?, String?> {
   const TextFormFieldCustom({
-    String? initialValue,
+    super.initialValue,
     required this.label,
-    Key? key,
+    super.key,
     this.enabled = true,
     this.autofocus = false,
-    required Function(String? text) onUpdate,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+    required super.onUpdate,
+  });
 
   final String label;
   final bool enabled, autofocus;

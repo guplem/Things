@@ -16,7 +16,7 @@ extension StackRouterExtensions on StackRouter {
 
   void popNextFrame<T extends Object?>([T? result]) {
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      pop(result);
+      maybePop(result);
     });
   }
 }

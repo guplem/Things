@@ -11,7 +11,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class ThingPreview extends StatefulWidget {
-  const ThingPreview({required this.thing, this.bidirectionalDependencies, required Key? key, this.onTap, this.lightweight = false, this.highlighted = true}) : super(key: key);
+  const ThingPreview({required this.thing, this.bidirectionalDependencies, required super.key, this.onTap, this.lightweight = false, this.highlighted = true});
 
   final ThingFS thing;
   final Set<DependencyFS>? bidirectionalDependencies;
@@ -70,8 +70,8 @@ class _ThingPreviewState extends State<ThingPreview> {
             ? finished
                 ? ThemeCustom.colorScheme(context).tertiaryContainer.withOpacity(0.5)
                 : null
-            : ThemeCustom.colorScheme(context).background,
-        textColor: widget.highlighted ? null : ThemeCustom.colorScheme(context).onBackground,
+            : ThemeCustom.colorScheme(context).surface,
+        textColor: widget.highlighted ? null : ThemeCustom.colorScheme(context).onSurface,
         outlined: !widget.highlighted,
         child: Column(
           mainAxisSize: MainAxisSize.min,

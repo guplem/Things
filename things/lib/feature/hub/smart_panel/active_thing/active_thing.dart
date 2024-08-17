@@ -25,8 +25,8 @@ class ActiveThing extends StatelessWidget {
             children: [
               CustomCard(
                 elevation: 0,
-                color: ThemeCustom.colorScheme(context).background,
-                textColor: ThemeCustom.colorScheme(context).onBackground,
+                color: ThemeCustom.colorScheme(context).surface,
+                textColor: ThemeCustom.colorScheme(context).onSurface,
                 onTap: thing != null ? () => context.router.navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
                 child: Builder(builder: (context) {
                   if (thingSnapshot.hasError) {
@@ -57,8 +57,8 @@ class ActiveThing extends StatelessWidget {
               const Gap.vertical(),
               CustomCard(
                 elevation: 0,
-                color: ThemeCustom.colorScheme(context).background,
-                textColor: ThemeCustom.colorScheme(context).onBackground,
+                color: ThemeCustom.colorScheme(context).surface,
+                textColor: ThemeCustom.colorScheme(context).onSurface,
                 child: const Column(children: [
                   SessionDuration(),
                   Gap.verticalNewSection(),

@@ -8,7 +8,7 @@ class UserIcon extends StatelessWidget {
   final Function? onPressed;
   final bool showTooltip;
 
-  const UserIcon({Key? key, required this.user, this.onPressed, this.showTooltip = true}) : super(key: key);
+  const UserIcon({super.key, required this.user, this.onPressed, this.showTooltip = true});
 
   @override
   Widget build(BuildContext context) {
@@ -22,14 +22,14 @@ class UserIcon extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Theme.of(context).colorScheme.surfaceVariant,
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               border: Border.all(
                 color: !isLoggedUser ? Color(user.colorSelected) : ThemeCustom.colorScheme(context).primary,
                 width: 2.5,
               ),
             ),
             child: CircleAvatar(
-              backgroundColor: user.photoURL != null ? ThemeCustom.colorScheme(context).surfaceVariant : ThemeCustom.colorScheme(context).primary,
+              backgroundColor: user.photoURL != null ? ThemeCustom.colorScheme(context).surfaceContainerHighest : ThemeCustom.colorScheme(context).primary,
               backgroundImage: user.photoURL == null ? null : Image.network(user.photoURL!, fit: BoxFit.fill).image,
               child: user.photoURL == null ? Icon(Icons.person_rounded, color: ThemeCustom.colorScheme(context).onPrimary) : const SizedBox.shrink(),
             ),

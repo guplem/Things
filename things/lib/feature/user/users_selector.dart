@@ -6,19 +6,15 @@ import "package:things/feature/user/data/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class UsersSelector extends DataWidget {
+class UsersSelector extends DataWidget<Set<UserFS>, Set<UserFS>> {
   final Set<String> excludeFromResults;
 
   const UsersSelector({
-    Key? key,
-    required Set<UserFS> initialValue,
+    super.key,
+    required super.initialValue,
     required this.excludeFromResults,
-    required Function(Set<UserFS> newValue) onUpdate,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+    required super.onUpdate,
+  });
 
   @override
   State<UsersSelector> createState() => _UsersSelectorState();
@@ -61,7 +57,7 @@ class _UsersSelectorState extends State<UsersSelector> {
                   ? null
                   : (state) => setState(() {
                         (state ?? false) ? selected!.add(user) : selected!.remove(user);
-                        widget.onUpdate(selected);
+                        widget.onUpdate(selected ?? {});
                       }),
             )),
         ShimmerEffect.lines(enabled: selected == null, lines: widget.initialValue.length),

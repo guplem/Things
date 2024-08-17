@@ -16,7 +16,7 @@ import "package:things/theme/theme_custom.dart";
 class SearchScreen extends StatefulWidget {
   final Set<SearchSection> sections;
 
-  const SearchScreen({Key? key, required this.sections}) : super(key: key);
+  const SearchScreen({super.key, required this.sections});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();

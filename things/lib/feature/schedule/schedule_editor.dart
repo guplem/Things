@@ -7,16 +7,12 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
-class ScheduleEditor extends DataWidget {
+class ScheduleEditor extends DataWidget<ScheduleData?, ScheduleData> {
   const ScheduleEditor({
-    Key? key,
-    required ScheduleData? initialValue,
-    required Function(ScheduleData scheduleData) onUpdate,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+    super.key,
+    required super.initialValue,
+    required super.onUpdate,
+  });
 
   @override
   State<ScheduleEditor> createState() => _DateEditorState();
@@ -68,8 +64,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                       if (start != null)
                         TextButton(
                             onPressed: () => showTimePicker(
-                                  initialTime:
-                                      TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+                                  initialTime: TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
                                   helpText: localizedText(context).selectStartTime,
                                   context: context,
                                 ).then((TimeOfDay? selected) {

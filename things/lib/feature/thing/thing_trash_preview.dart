@@ -8,7 +8,7 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ThingTrashPreview extends StatelessWidget {
-  const ThingTrashPreview({required this.thing, this.bidirectionalDependencies, Key? key}) : super(key: key);
+  const ThingTrashPreview({required this.thing, this.bidirectionalDependencies, super.key});
 
   final ThingFS thing;
   final Set<DependencyFS>? bidirectionalDependencies;
@@ -55,13 +55,13 @@ class ThingTrashPreview extends StatelessWidget {
               content: Text(localizedText(context).deletePermanentlyWarning(thing.nameFormatted)),
               actions: [
                 FilledButton(
-                  onPressed: () => context.router.pop(),
+                  onPressed: () => context.router.maybePop(),
                   child: Text(localizedText(context).cancel),
                 ),
                 TextButton(
                   onPressed: () {
                     ThingRepository().deleteHard(parentDocumentIds: [thing.groupId], documentIds: {thing.id!} );
-                    context.router.pop();
+                    context.router.maybePop();
                   },
                   child: Text(localizedText(context).delete),
                 ),

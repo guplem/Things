@@ -6,9 +6,11 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
-abstract class DataWidget extends StatefulWidget {
-  final Function onUpdate;
-  final dynamic initialValue;
+/// The first type parameter is the type of the initial value.
+/// The second type parameter is the type of the updated value.
+abstract class DataWidget<I, U> extends StatefulWidget {
+  final I initialValue;
+  final Function(U newValue) onUpdate;
 
   const DataWidget({super.key, required this.onUpdate, required this.initialValue});
 
@@ -18,7 +20,7 @@ abstract class DataWidget extends StatefulWidget {
       builder: (BuildContext context) => AlertDialog(
         title: title != null ? Text(title) : null,
         content: editor,
-        actions: [TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).okay))],
+        actions: [TextButton(onPressed: () => context.router.maybePop(), child: Text(localizedText(context).okay))],
       ),
     );
   }
