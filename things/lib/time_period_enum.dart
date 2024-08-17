@@ -1,5 +1,7 @@
 import "package:dart_mappable/dart_mappable.dart";
 
+part "time_period_enum.mapper.dart";
+
 @MappableEnum()
 enum TimePeriod {
   @MappableValue(0)
