@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:things/constants.dart";
+import "package:things/time_period_enum.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
 

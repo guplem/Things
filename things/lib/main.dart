@@ -1,6 +1,6 @@
 import "package:flutter/foundation.dart";
 import "package:statsfl/statsfl.dart";
-import "package:things/constants.dart";
+import "package:things/languages_values.dart";
 import "package:universal_io/io.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
@@ -16,12 +16,20 @@ import "package:things/theme/dynamic_theme.dart";
 import "package:things/firebase_options.dart";
 import "package:things/l10n/wrapper.dart";
 
+// MAPPERS
+import "package:dart_mappable/dart_mappable.dart";
+
+
 // ignore: depend_on_referenced_packages
 import "package:flutter_localizations/flutter_localizations.dart";
 import "package:flutter_gen/gen_l10n/app_localizations.dart";
 
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Configure custom mappers:
+  MapperContainer.globals.use(const TimeOfDayMapper());
 
   // Configure firebase
   await Firebase.initializeApp(

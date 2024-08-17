@@ -1,6 +1,6 @@
 import "package:things/feature/thing/data/thing_fs.dart";
 
-// dart_mappable CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
 import "package:dart_mappable/dart_mappable.dart";
 
@@ -9,9 +9,11 @@ part "thing_reference.mapper.dart";
 
 // TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
-@MappableClass(discriminatorValue: "ThingRef") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
+@MappableClass()
 class ThingRef with ThingRefMappable {
+  @MappableField(key: "thingId")
   late final String thingId;
+  @MappableField(key: "groupId")
   late final String groupId;
 
   ThingRef({

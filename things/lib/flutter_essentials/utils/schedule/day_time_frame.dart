@@ -1,23 +1,23 @@
 import "package:flutter/material.dart";
-import "package:json_annotation/json_annotation.dart";
 import "package:things/flutter_essentials/library.dart";
 
-part "day_time_frame.g.dart";
+// dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
+// MANDATORY IMPORTS
+import "package:dart_mappable/dart_mappable.dart";
 
-@JsonSerializable()
-class DayTimeFrame {
-  @JsonKey(fromJson: TimeOfDayExtensions.jsonToItem, toJson: TimeOfDayExtensions.itemToJson)
+// MANDATORY PART
+part "day_time_frame.mapper.dart";
+
+@MappableClass()
+class DayTimeFrame with DayTimeFrameMappable {
+  @MappableField(key: "start")
   final TimeOfDay start;
-  @JsonKey(fromJson: TimeOfDayExtensions.jsonToItem, toJson: TimeOfDayExtensions.itemToJson)
+  @MappableField(key: "end")
   final TimeOfDay end;
 
-  final String d = "DAYTIME";
+  // final String d = "DAYTIME";
 
   const DayTimeFrame({required this.start, required this.end});
-
-  factory DayTimeFrame.fromJson(Map<String, dynamic> json) => _$DayTimeFrameFromJson(json);
-
-  Map<String, dynamic> toJson() => _$DayTimeFrameToJson(this);
 
   bool isInRange(DateTime date) {
     TimeOfDay dateTime = TimeOfDay.fromDateTime(date);
@@ -44,18 +44,18 @@ class DayTimeFrame {
     return dateTime.isAfter(end);
   }
 
-  DayTimeFrame copyWith({TimeOfDay? start, TimeOfDay? end}) {
-    return DayTimeFrame(
-      start: start ?? this.start,
-      end: end ?? this.end,
-    );
-  }
+  // DayTimeFrame copyWith({TimeOfDay? start, TimeOfDay? end}) {
+  //   return DayTimeFrame(
+  //     start: start ?? this.start,
+  //     end: end ?? this.end,
+  //   );
+  // }
 
   Duration get duration => end.asDateTime().difference(start.asDateTime());
 
-  @override
-  bool operator ==(Object other) => identical(this, other) || other is DayTimeFrame && runtimeType == other.runtimeType && start == other.start && end == other.end;
-
-  @override
-  int get hashCode => start.hashCode ^ end.hashCode;
+  // @override
+  // bool operator ==(Object other) => identical(this, other) || other is DayTimeFrame && runtimeType == other.runtimeType && start == other.start && end == other.end;
+  //
+  // @override
+  // int get hashCode => start.hashCode ^ end.hashCode;
 }

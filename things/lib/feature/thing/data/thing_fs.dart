@@ -1,4 +1,4 @@
-import "package:things/constants.dart";
+import "package:things/time_period_enum.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
@@ -7,7 +7,7 @@ import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/data/firestore_document.dart";
 
-// dart_mappable CONFIGURATION: https://pub.dev/packages/freezed#creating-a-model-using-freezed
+// dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
 import "package:dart_mappable/dart_mappable.dart";
 
@@ -18,6 +18,7 @@ part "thing_fs.mapper.dart";
 
 @MappableClass(discriminatorValue: "Thing") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
 class ThingFS extends FirestoreDocument with ThingFSMappable {
+  @MappableField(key: "groupId")
   late final String groupId; // Not stored in database, only for use in the front-end
   @MappableField(key: "name")
   late final String? name;
@@ -47,15 +48,14 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// How many times should be done - repetitions per given unit
   @MappableField(key: "repetitions")
   late final int repetitions;
-  @MappableField(key: "repetitionsUnit")
 
   /// The time period in which it should be done [repetitions] times
+  @MappableField(key: "repetitionsUnit")
   late final TimePeriod repetitionsUnit;
-  @MappableField(key: "wait")
 
   /// How much time in seconds, after it is completed, must pass before it can be recommended again
+  @MappableField(key: "wait")
   late final int wait;
-  @MappableField(key: "waitUnit")
 
   /// The time period which should be waited [wait] times to recommend again
   @MappableField(key: "waitUnit")

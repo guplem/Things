@@ -27,7 +27,10 @@ class UserRepository extends iRepository<UserFS> {
   @protected
   CollectionReference<UserFS> collectionReference([List<String>? parentDocumentIds]) {
     cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)] ??= collectionPath(parentDocumentIds).withConverter<UserFS>(
-      fromFirestore: (snapshot, _) => UserFSMapper.fromMap({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
+      fromFirestore: (snapshot, _) {
+        Debug.logDev("UserRepository - fromFirestore: ${snapshot.data()}");
+        return UserFSMapper.fromMap({...snapshot.data()!, "id": snapshot.id});
+      }, // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toMap();
         json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"

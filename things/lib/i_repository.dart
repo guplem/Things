@@ -1,6 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
-import "package:freezed_annotation/freezed_annotation.dart";
 import "package:rxdart/rxdart.dart";
 import "package:things/data/firestore_document.dart";
 import "package:things/flutter_essentials/library.dart";
