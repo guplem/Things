@@ -6,7 +6,7 @@ class SwitchButton extends StatefulWidget {
   final Widget child;
   final void Function(bool)? onUpdate;
 
-  const SwitchButton({Key? key, required this.selected, required this.child, required this.onUpdate}) : super(key: key);
+  const SwitchButton({super.key, required this.selected, required this.child, required this.onUpdate});
 
   @override
   State<SwitchButton> createState() => _SwitchButtonState();

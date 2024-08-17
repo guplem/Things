@@ -27,26 +27,24 @@ class ScaffoldCustom extends StatefulWidget {
     this.body,
     this.appBar,
     this.showAppBarInWeb = true,
-    Key? key,
+    super.key,
     this.isInBottomSheet = false,
     this.floatingActionButton,
     this.showFloatingActionButtonIfNoScrollableContent = true,
   })  : bodyBuilder = null,
-        assert(body != null),
-        super(key: key);
+        assert(body != null);
 
   const ScaffoldCustom.scrollable({
     required this.pageTitle,
     this.appBar,
     this.showAppBarInWeb = true,
-    Key? key,
+    super.key,
     this.isInBottomSheet = false,
     this.floatingActionButton,
     this.showFloatingActionButtonIfNoScrollableContent = true,
     required this.bodyBuilder,
   })  : body = null,
-        assert(bodyBuilder != null),
-        super(key: key);
+        assert(bodyBuilder != null);
 
   @override
   State<ScaffoldCustom> createState() => _ScaffoldCustomState();

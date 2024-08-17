@@ -9,7 +9,7 @@ class FlutterShortcuts {
     return await showModalBottomSheet(
       context: context,
       isScrollControlled: isScrollControlled,
-      backgroundColor: ThemeCustom.colorScheme(context).background,
+      backgroundColor: ThemeCustom.colorScheme(context).surface,
       isDismissible: false,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.only(topLeft: ThemeCustom.borderRadiusStandard.topLeft, topRight: ThemeCustom.borderRadiusStandard.topRight),
@@ -26,7 +26,7 @@ class FlutterShortcuts {
               top: true,
               child: Column(
                 children: [
-                  Row(children: [IconButton(onPressed: () => context.router.pop(), icon: const Icon(Icons.close_rounded))]),
+                  Row(children: [IconButton(onPressed: () => context.router.maybePop(), icon: const Icon(Icons.close_rounded))]),
                   child,
                   const Gap.vertical(),
                 ],

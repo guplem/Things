@@ -5,7 +5,7 @@ import "package:things/l10n/wrapper.dart";
 
 @RoutePage()
 class PageNotFoundScreen extends StatelessWidget {
-  const PageNotFoundScreen({Key? key}) : super(key: key);
+  const PageNotFoundScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

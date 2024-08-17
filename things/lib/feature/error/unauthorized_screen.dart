@@ -5,7 +5,7 @@ import "package:things/l10n/wrapper.dart";
 
 @RoutePage()
 class UnauthorizedScreen extends StatelessWidget {
-  const UnauthorizedScreen({Key? key}) : super(key: key);
+  const UnauthorizedScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

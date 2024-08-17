@@ -5,7 +5,7 @@ import "package:things/l10n/wrapper.dart";
 
 @RoutePage()
 class LogoutScreen extends StatelessWidget {
-  const LogoutScreen({Key? key}) : super(key: key);
+  const LogoutScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -10,7 +10,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.gr.dart";
 
 class ThingCreation extends StatefulWidget {
-  const ThingCreation({Key? key, required this.onCreation, required this.onCancel, required this.groupOfThing}) : super(key: key);
+  const ThingCreation({super.key, required this.onCreation, required this.onCancel, required this.groupOfThing});
 
   final void Function(Future<ThingFS>) onCreation;
   final void Function() onCancel;
@@ -26,10 +26,10 @@ class ThingCreation extends StatefulWidget {
         title: Text(localizedText(context).createNewFem(localizedText(context).thing(1))),
         content: ThingCreation(
           groupOfThing: groupOfThing,
-          onCancel: () => context.router.pop(),
+          onCancel: () => context.router.maybePop(),
           onCreation: (Future<ThingFS> thingFuture) async {
             ThingFS thing = await thingFuture;
-            context.router.pop();
+            context.router.maybePop();
             context.router.navigate(ThingRoute(thingId: thing.id!, groupId: thing.groupId, thing: thing));
           },
         ),

@@ -12,7 +12,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
 
 class GroupPreview extends StatelessWidget {
-  const GroupPreview({required this.group, Key? key}) : super(key: key);
+  const GroupPreview({required this.group, super.key});
 
   final GroupFS group;
 

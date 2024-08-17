@@ -9,7 +9,7 @@ import "package:things/l10n/wrapper.dart";
 
 @RoutePage()
 class ThingsOfGroupScreen extends StatefulWidget {
-  const ThingsOfGroupScreen({Key? key, @PathParam("groupId") required this.groupId, this.group}) : super(key: key);
+  const ThingsOfGroupScreen({super.key, @PathParam("groupId") required this.groupId, this.group});
 
   final String groupId;
   final GroupFS? group;
@@ -26,7 +26,7 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
     super.initState();
     FlutterShortcuts.ensureResourceLoaded<GroupFS>(
       resourceOriginal: widget.group,
-      loadFunction: () => GroupRepository().fetchSingle([widget.groupId]).future<GroupFS>(),
+      loadFunction: GroupRepository().fetchSingle([widget.groupId]).future,
       onceLoaded: (GroupFS? groupLoaded) {
         setState(() {
           group = groupLoaded!;

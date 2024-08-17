@@ -14,7 +14,7 @@ import "package:things/feature/dev_tools/debug_tools.dart";
 
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({Key? key}) : super(key: key);
+  const SettingsScreen({super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -49,7 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
           UserRepository().updateDatabaseWithFirebaseAuthUserData();
-          context.router.pop();
+          context.router.maybePop();
         }),
       ),
       // no providerConfigs property - global configuration will be used instead
@@ -104,7 +104,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       position: RelativeRect.fromLTRB(MediaQuery.of(context).size.width / 1.9, 0, double.infinity, 0),
                       //getColorPickerMenuPosition(context), //const RelativeRect.fromLTRB(100, 100, 100, 100),
                       initialValue: colorSelected,
-                      color: ThemeCustom.colorScheme(context).surfaceVariant,
+                      color: ThemeCustom.colorScheme(context).surfaceContainerHighest,
                       items: List<PopupMenuItem<Color>>.generate(DynamicTheme.colorOptions.length, (int index) {
                         return PopupMenuItem<Color>(
                             value: DynamicTheme.colorOptions[index],

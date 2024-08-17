@@ -7,7 +7,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/group/data/group_fs.dart";
 
 class GroupsList extends StatelessWidget {
-  const GroupsList({Key? key}) : super(key: key);
+  const GroupsList({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -7,16 +7,14 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/auth/logged_user_provider.dart";
 
-class ThingsSelector extends DataWidget {
+class ThingsSelector extends DataWidget<Set<ThingRef>, Set<ThingRef>> {
   final Set<String> excludeFromResults;
-  final String groupOfSearch;
 
   const ThingsSelector({
     super.key,
-    required Set<ThingRef> super.initialValue,
-    required Function(Set<ThingFS> newValue) super.onUpdate,
+    required super.initialValue,
+    required super.onUpdate,
     required this.excludeFromResults,
-    required this.groupOfSearch,
   });
 
   @override
@@ -34,10 +32,13 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
     FlutterShortcuts.ensureResourceLoaded<Set<ThingFS>>(
         resourceOriginal: null,
-        loadFunction: () => ThingRepository().fetchMany(
-              documentIds: widget.initialValue.map((e) => e.thingId).toList(),
-              parentDocumentIds: widget.initialValue.first.groupId,
-            ).future(),
+        loadFunction: () async {
+          Set<String> documents = widget.initialValue.map((e) => e.thingId).toSet();
+          String? groupId = widget.initialValue.firstOrNull?.groupId;
+          List<String> parents = groupId == null ? [] : [groupId];
+
+          return await (ThingRepository().fetchMany(documentIds: documents, parentDocumentIds: parents).future());
+        },
         onceLoaded: (Set<ThingFS>? things) {
           setState(() {
             selected = things ?? /* Placeholder */ {};
@@ -53,6 +54,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
   @override
   Widget build(BuildContext context) {
+    // return Text("HOLA");
     return AnimatedSize(
       duration: kThemeAnimationDuration,
       child: Column(
@@ -77,7 +79,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                                 ? null
                                 : (state) => setState(() {
                                       (state ?? false) ? selected!.add(thing) : selected!.remove(thing);
-                                      widget.onUpdate(selected);
+                                      widget.onUpdate(selected?.map((e) => e.asRef()).toSet() ?? {});
                                     })))
                         .toList()),
               ),
@@ -92,7 +94,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
             enabled: selected != null,
             onChanged: (newSearchText) async {
               if (selected != null && newSearchText.isNotEmpty) {
-                List<ThingFS> things = ThingRepository().thingsSearch(searchText: newSearchText, /*groupId: widget.groupOfSearch, */ things: LoggedUserProvider.instance.thingsNotDeleted);
+                List<ThingFS> things = ThingRepository().thingsSearch(searchText: newSearchText, things: LoggedUserProvider.instance.thingsNotDeleted);
                 things.removeWhere((element) => selected!.contains(element));
                 setState(() {
                   resultOfSearch = things.where((element) => !widget.excludeFromResults.contains(element.id)).toSet();

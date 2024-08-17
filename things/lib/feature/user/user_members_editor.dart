@@ -11,21 +11,17 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
-class UserMembersEditor extends DataWidget {
+class UserMembersEditor extends DataWidget<Set<String>?, Set<String>> {
   final bool showEditButton;
   final List<String>? hideUsersInPreview;
 
   const UserMembersEditor({
-    required Set<String>? initialValue,
-    required Function(Set<String> finalSelectedUsers) onUpdate,
+    required super.initialValue,
+    required super.onUpdate,
     this.showEditButton = true,
     this.hideUsersInPreview,
-    Key? key,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+    super.key,
+  });
 
   @override
   State<UserMembersEditor> createState() => _GroupMembersAreaState();
@@ -78,7 +74,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                                 onUpdate: (selectedUsers) {
                                   // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
                                   setState(() => members = selectedUsers.map((e) => e.id!).toSet());
-                                  widget.onUpdate(members);
+                                  widget.onUpdate(members!);
                                 },
                                 excludeFromResults: {LoggedUserProvider.instance.user.id ?? ""},
                               ),

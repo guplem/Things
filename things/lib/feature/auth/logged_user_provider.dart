@@ -171,7 +171,7 @@ class LoggedUserProvider extends ChangeNotifier {
   Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings(allThings: things, allDependencies: dependencies);
 
   // The idea being that it will reset on every session. To avoid loops. Automatic action re-triggers the stream and the stream re-triggers the automatic action and so on.
-  Set<String> _thingsThatHaveBeenAlreadyProcessedForAutomaticActions = {};
+  final Set<String> _thingsThatHaveBeenAlreadyProcessedForAutomaticActions = {};
 
   void _setupThingsStream(Set<GroupFS>? groups) {
     // Cancel previous stream subscription

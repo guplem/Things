@@ -176,7 +176,7 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
     return AppBar(
       title: useMaterial3 ? const Text("Material 3") : const Text("Material 2"),
       actions: [
-        IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => context.router.pop()),
+        IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => context.router.maybePop()),
         ...(!showMediumSizeLayout && !showLargeSizeLayout
             ? [
                 _BrightnessButton(

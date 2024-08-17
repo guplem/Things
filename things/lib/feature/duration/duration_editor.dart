@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
+import "package:things/feature/duration/min_max_duration.dart";
 import "package:things/flutter_essentials/library.dart";
 
 enum DurationOption {
@@ -9,22 +10,18 @@ enum DurationOption {
   veryLong, // > 1:30h
 }
 
-class DurationEditor extends DataWidget {
+class DurationEditor extends DataWidget<Duration?, MinMaxDuration?> {
   static List<int> minDurations = [0, 5, 30, 90];
   static List<int?> maxDurations = [5, 30, 90, 240];
   final bool emptySelectionAllowed;
 
   // initialValue is the initialValueMax, the initialValueMin is calculated automatically
   const DurationEditor({
-    Key? key,
+    super.key,
     required this.emptySelectionAllowed,
-    required Duration? initialValue,
-    required Function(Duration? minDuration, Duration? maxDuration) onUpdate,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+    required super.initialValue,
+    required super.onUpdate,
+  });
 
   @override
   State<DurationEditor> createState() => _DurationEditorState();
@@ -36,9 +33,8 @@ class _DurationEditorState extends State<DurationEditor> {
   @override
   Widget build(BuildContext context) {
     if (widget.initialValue != null && durationOptionSelected == null) {
-
       if (durationOptionSelected == null) {
-        double minutes = widget.initialValue.inMinutes as double;
+        double minutes = widget.initialValue!.inMinutes as double;
         if (DurationEditor.minDurations[0] <= minutes && minutes < DurationEditor.maxDurations[0]!) {
           durationOptionSelected = DurationOption.short;
         } else if (DurationEditor.minDurations[1] <= minutes && minutes < DurationEditor.maxDurations[1]!) {
@@ -91,7 +87,7 @@ class _DurationEditorState extends State<DurationEditor> {
 
               setState(() {
                 durationOptionSelected = newSelection.isNotEmpty ? newSelection.first : null;
-                widget.onUpdate(minDuration, maxDuration);
+                widget.onUpdate(MinMaxDuration(min: minDuration, max: maxDuration));
               });
             },
     );

@@ -2,16 +2,20 @@ import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/dependency/dependency_preview.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
-import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/things_selector.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class DependenciesEditor extends DataWidget {
-  const DependenciesEditor(
-      {required Set<DependencyFS>? initialValue, required this.manages, required this.thingId, required this.groupId, required Function(Set<DependencyFS> selected) onUpdate, Key? key})
-      : super(key: key, onUpdate: onUpdate, initialValue: initialValue);
+class DependenciesEditor extends DataWidget<Set<DependencyFS>?, Set<DependencyFS>> {
+  const DependenciesEditor({
+    required this.manages,
+    required this.thingId,
+    required this.groupId,
+    required super.onUpdate,
+    required super.initialValue,
+    super.key,
+  });
 
   final String? thingId, groupId;
   final DependencyManagement manages;
@@ -52,32 +56,31 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
           onPressed: dependencies == null || widget.thingId == null || widget.groupId == null
               ? null
               : () => DataWidget.inPopup(
-            context,
-            title: localizedText(context).selectSomething(localizedText(context).thing(2)),
-            editor: ThingsSelector(
-              groupOfSearch: widget.groupId!,
-              excludeFromResults: {widget.thingId!},
-              initialValue: dependencies!.map((e) => e.required).toSet(),
-              onUpdate: (Set<ThingFS> selectedThings) {
-                Set<DependencyFS> newDependencies = selectedThings
-                    .map((ThingFS thing) => DependencyFS(
-                  dependent: ThingRef(
-                    thingId: widget.manages == DependencyManagement.dependents ? thing.id! : widget.thingId!,
-                    groupId: widget.manages == DependencyManagement.dependents ? thing.groupId : widget.groupId!,
+                    context,
+                    title: localizedText(context).selectSomething(localizedText(context).thing(2)),
+                    editor: ThingsSelector(
+                      excludeFromResults: {widget.thingId!},
+                      initialValue: dependencies!.map((e) => e.required).toSet(),
+                      onUpdate: (selectedThings) {
+                        Set<DependencyFS> newDependencies = selectedThings.map((ThingRef thing) {
+                          return DependencyFS(
+                            dependent: ThingRef(
+                              thingId: widget.manages == DependencyManagement.dependents ? thing.thingId : widget.thingId!,
+                              groupId: widget.manages == DependencyManagement.dependents ? thing.groupId : widget.groupId!,
+                            ),
+                            required: ThingRef(
+                              thingId: widget.manages == DependencyManagement.dependents ? widget.thingId! : thing.thingId,
+                              groupId: widget.manages == DependencyManagement.dependents ? widget.groupId! : thing.groupId,
+                            ),
+                          );
+                        }).toSet();
+                        setState(() {
+                          dependencies = newDependencies;
+                          widget.onUpdate(newDependencies);
+                        });
+                      },
+                    ),
                   ),
-                  required: ThingRef(
-                    thingId: widget.manages == DependencyManagement.dependents ? widget.thingId! : thing.id!,
-                    groupId: widget.manages == DependencyManagement.dependents ? widget.groupId! : thing.groupId,
-                  ),
-                ))
-                    .toSet();
-                setState(() {
-                  dependencies = newDependencies;
-                  widget.onUpdate(newDependencies);
-                });
-              },
-            ),
-          ),
           icon: const Icon(Icons.add_circle_rounded),
         ),
         if (!(dependencies != null && widget.thingId != null && widget.groupId != null))
@@ -94,10 +97,10 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
               thingToDisplay: widget.manages == DependencyManagement.dependents ? dependency.dependent : dependency.required,
               onDelete: () {
                 dependencies = dependencies!.where((element) => element != dependency).toSet();
-                widget.onUpdate(dependencies);
+                widget.onUpdate(dependencies!);
               },
             );
-          }).toList(),
+          }),
       ],
     );
   }

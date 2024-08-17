@@ -139,7 +139,7 @@ class PrioritizationAlgorithm {
                 title: Text(localizedText(context).noThingToActivateFound),
                 content: Text(localizedText(context).noThingToActivateFoundExplanation),
                 actions: [
-                  TextButton(onPressed: () => context.router.pop(), child: Text(localizedText(context).okay)),
+                  TextButton(onPressed: () => context.router.maybePop(), child: Text(localizedText(context).okay)),
                 ],
               );
             });

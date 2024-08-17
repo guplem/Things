@@ -8,8 +8,8 @@ class TitleSection extends StatelessWidget {
   const TitleSection(
     this.text, {
     this.padded = true,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

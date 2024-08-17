@@ -7,7 +7,7 @@ import "package:things/flutter_essentials/library.dart";
 /// A screen to test stuff. Should be protected by the guard/middleware DebugGuard so it is not accessible in production.
 @RoutePage()
 class SandboxScreen extends StatefulWidget {
-  const SandboxScreen({Key? key}) : super(key: key);
+  const SandboxScreen({super.key});
 
   @override
   State<SandboxScreen> createState() => _SandboxScreenState();

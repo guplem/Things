@@ -4,22 +4,18 @@ import "package:things/l10n/wrapper.dart";
 
 enum Status { delete, complete }
 
-class StatusEditor extends DataWidget {
+class StatusEditor extends DataWidget<Status?, Status?> {
   final bool disableCompleteOption, disableDeleteOption, allowDeselectComplete, allowDeselectDelete;
 
   const StatusEditor({
-    Key? key,
-    required Status? initialValue,
-    required Function(Status? newStatus) onUpdate,
+    super.key,
+    required super.initialValue,
+    required super.onUpdate,
     this.disableCompleteOption = false,
     this.disableDeleteOption = false,
     this.allowDeselectComplete = true,
     this.allowDeselectDelete = true,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+  });
 
   @override
   State<StatusEditor> createState() => _ThingCreationEditorState();

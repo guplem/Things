@@ -5,19 +5,15 @@ import "package:things/feature/group/data/group_repository.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class GroupSelector extends DataWidget {
+class GroupSelector extends DataWidget<String?, GroupFS> {
   final Set<String> excludeFromResults;
 
   const GroupSelector({
-    Key? key,
-    required String? initialValue,
-    required Function(GroupFS newValue) onUpdate,
+    super.key,
+    required super.initialValue,
+    required super.onUpdate,
     required this.excludeFromResults,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+  });
 
   @override
   State<GroupSelector> createState() => _ThingsSelectorState();
@@ -36,7 +32,7 @@ class _ThingsSelectorState extends State<GroupSelector> {
 
     FlutterShortcuts.ensureResourceLoaded<Set<GroupFS>>(
         resourceOriginal: null,
-        loadFunction: () => GroupRepository().groupsOfUser().future(),
+        loadFunction: GroupRepository().groupsOfUser().future,
         onceLoaded: (Set<GroupFS>? groups) {
           setState(() => options = groups ?? /* Placeholder */ {});
         });
@@ -56,19 +52,16 @@ class _ThingsSelectorState extends State<GroupSelector> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Gap.verticalNewSection(),
-        ...(options ?? {})
-            .where((element) => !widget.excludeFromResults.contains(element.id))
-            .where((element) => searchTextController.text.isNullOrEmpty || (element.name ?? "").toLowerCase().contains(searchTextController.text.toLowerCase()))
-            .map((GroupFS group) => RadioListTile<String>(
-                  title: Text(group.nameFormatted),
-                  selected: selected == group.id,
-                  value: group.id ?? group.creationId,
-                  groupValue: selected,
-                  onChanged: (value) => setState(() {
-                    selected = value;
-                    widget.onUpdate(group);
-                  }),
-                )),
+        ...(options ?? {}).where((element) => !widget.excludeFromResults.contains(element.id)).where((element) => searchTextController.text.isNullOrEmpty || (element.name ?? "").toLowerCase().contains(searchTextController.text.toLowerCase())).map((GroupFS group) => RadioListTile<String>(
+              title: Text(group.nameFormatted),
+              selected: selected == group.id,
+              value: group.id ?? group.creationId,
+              groupValue: selected,
+              onChanged: (value) => setState(() {
+                selected = value;
+                widget.onUpdate(group);
+              }),
+            )),
         ShimmerEffect.lines(enabled: options == null, lines: 3),
         TextField(
           controller: searchTextController,

@@ -10,13 +10,13 @@ class SaveBeforeExitWarning extends StatelessWidget {
   final Function onSave;
 
   const SaveBeforeExitWarning({
-    Key? key,
+    super.key,
     required this.showWarning,
     required this.allowSave,
     required this.onSave,
     required this.currentRouteName,
     required this.scaffold,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

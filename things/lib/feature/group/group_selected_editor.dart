@@ -8,8 +8,12 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
-class GroupSelectedEditor extends DataWidget {
-  const GroupSelectedEditor({Key? key, required Function(String newGroup) onUpdate, required String? initialValue}) : super(key: key, initialValue: initialValue, onUpdate: onUpdate);
+class GroupSelectedEditor extends DataWidget<String?, String> {
+  const GroupSelectedEditor({
+    super.key,
+    required super.onUpdate,
+    required super.initialValue,
+  });
 
   @override
   State<GroupSelectedEditor> createState() => _GroupSelectedEditorState();
@@ -58,10 +62,10 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
       editor: GroupSelector(
         initialValue: groupId,
         excludeFromResults: const {},
-        onUpdate: (newValue) => setState(() {
+        onUpdate: (GroupFS newValue) => setState(() {
           groupId = newValue.id;
-          widget.onUpdate(newValue.id);
-          context.router.pop();
+          widget.onUpdate(newValue.id!);
+          context.router.maybePop();
         }),
       ),
     );

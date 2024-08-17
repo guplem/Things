@@ -20,7 +20,7 @@ class ThingsOfGroupList extends StatelessWidget {
   final GroupFS? group;
   final ScrollController scrollController;
 
-  const ThingsOfGroupList({Key? key, required this.groupId, this.group, required this.scrollController}) : super(key: key);
+  const ThingsOfGroupList({super.key, required this.groupId, this.group, required this.scrollController});
 
   @override
   Widget build(BuildContext context) {

@@ -4,7 +4,7 @@ import "package:things/theme/theme_custom.dart";
 
 // WaitingForUpdate: Once this issue is completed, delete this class. https://github.com/flutter/flutter/issues/119401
 class FilledCard extends StatelessWidget {
-  const FilledCard({Key? key, required this.child, this.onTap, this.padding, this.color, this.textColor, this.outlined = false, this.borderColor}) : super(key: key);
+  const FilledCard({super.key, required this.child, this.onTap, this.padding, this.color, this.textColor, this.outlined = false, this.borderColor});
 
   final Widget? child;
   final void Function()? onTap;

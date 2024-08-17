@@ -9,16 +9,12 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
-class FrequencyEditor extends DataWidget {
+class FrequencyEditor extends DataWidget<FrequencyData?, FrequencyData?> {
   const FrequencyEditor({
-    Key? key,
-    required FrequencyData? initialValue,
-    required Function(FrequencyData? newValue) onUpdate,
-  }) : super(
-          key: key,
-          onUpdate: onUpdate,
-          initialValue: initialValue,
-        );
+    super.key,
+    required super.initialValue,
+    required super.onUpdate,
+  });
 
   @override
   State<FrequencyEditor> createState() => _FrequencyEditorState();

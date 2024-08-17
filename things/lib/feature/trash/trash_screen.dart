@@ -12,7 +12,7 @@ import "package:things/theme/theme_custom.dart";
 class TrashScreen extends StatefulWidget {
   final String? selectedGroupId;
 
-  const TrashScreen({Key? key, this.selectedGroupId}) : super(key: key);
+  const TrashScreen({super.key, this.selectedGroupId});
 
   @override
   State<TrashScreen> createState() => _TrashScreenState();
@@ -64,7 +64,7 @@ class _TrashScreenState extends State<TrashScreen> {
 
                         return Column(
                           children: [
-                            if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingTrashPreview(thing: thing)).toList(),
+                            if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingTrashPreview(thing: thing)),
                           ],
                         );
                       },

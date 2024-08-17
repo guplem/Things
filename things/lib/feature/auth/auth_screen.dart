@@ -17,7 +17,7 @@ import "package:url_launcher/url_launcher.dart";
 class AuthScreen extends StatefulWidget {
   final void Function(bool didLogin)? onResult;
 
-  const AuthScreen({Key? key, this.onResult}) : super(key: key);
+  const AuthScreen({super.key, this.onResult});
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();

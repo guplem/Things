@@ -15,7 +15,7 @@ class ThingsScreen extends StatefulWidget {
   final double? importanceMin, importanceMax;
   final bool includeIfCompletedForNow, includeIfCanNotBeDoneRightNow;
 
-  const ThingsScreen({Key? key, this.durationMin, this.durationMax, this.importanceMin, this.importanceMax, this.includeIfCompletedForNow = true, this.includeIfCanNotBeDoneRightNow = true}) : super(key: key);
+  const ThingsScreen({super.key, this.durationMin, this.durationMax, this.importanceMin, this.importanceMax, this.includeIfCompletedForNow = true, this.includeIfCanNotBeDoneRightNow = true});
 
   @override
   State<ThingsScreen> createState() => _ThingsScreenState();
