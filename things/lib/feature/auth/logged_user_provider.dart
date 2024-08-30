@@ -195,7 +195,7 @@ class LoggedUserProvider extends ChangeNotifier {
         if (!_thingsThatHaveBeenAlreadyProcessedForAutomaticActions.contains(thing.id) && thing.id != null) {
           _thingsThatHaveBeenAlreadyProcessedForAutomaticActions.add(thing.id!);
 
-          thing.doAutomaticActions(
+          thing.processThingDeletionStages(
             daysFromFinalizedUntilSoftDeleted: user.daysUntilAutomaticDeletionOfFinalizedThings,
             daysFromSoftDeletedToPermanentlyDeleted: user.daysUntilPermanentDeletionOfDeletedThings,
           );

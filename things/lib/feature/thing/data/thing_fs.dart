@@ -87,8 +87,12 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
-  // TODO: Rename to: moveToTrashOrDeleteAutomatically
-  void doAutomaticActions({required int daysFromFinalizedUntilSoftDeleted, required int daysFromSoftDeletedToPermanentlyDeleted, DateTime? date}) {
+  /// The method performs two main actions:
+  ///  - Soft deletes finalized items after a certain period
+  ///  - Permanently deletes soft-deleted items after another period
+  ///
+  /// These actions are performed automatically based on time conditions
+  void processThingDeletionStages({required int daysFromFinalizedUntilSoftDeleted, required int daysFromSoftDeletedToPermanentlyDeleted, DateTime? date}) {
     date ??= DateTime.now();
 
     // Automatic deletion of finalized things
