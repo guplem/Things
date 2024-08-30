@@ -24,8 +24,8 @@ class SearchService {
   // late final Set<ValueNotifier<Section>> _sections;
   late final Set<ValueNotifier<SearchSection>> _sections;
 
-  ValueNotifier<List<ThingFS>> get displayedThings => _displayedThings; // A way to share the state of the provider without allowing direct modifications.
-  final ValueNotifier<List<ThingFS>> _displayedThings = ValueNotifier<List<ThingFS>>([]); // Internal, private state of the provider.
+  ValueNotifier<List<String>> get displayedThings => _displayedThings; // A way to share the state of the provider without allowing direct modifications.
+  final ValueNotifier<List<String>> _displayedThings = ValueNotifier<List<String>>([]); // Internal, private state of the provider.
 
   final ValueNotifier<String?> _searchText = ValueNotifier<String?>(null);
 
@@ -80,7 +80,7 @@ class SearchService {
         invalidateCacheAndUpdateDisplayedThings: false,
       );
     }
-    _displayedThings.value = _getSortedResults(things: filtered);
+    _displayedThings.value = _getSortedResults(things: filtered).map((e) => e.id!).toList();
   }
 
   Set<SearchSection> getSectionsData({SectionType? type}) {
