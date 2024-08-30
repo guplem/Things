@@ -1,4 +1,5 @@
 import "package:auto_route/auto_route.dart";
+import "package:flutter/widgets.dart";
 import "package:things/router/guards/access_guard.dart";
 import "package:things/router/guards/auth_guard.dart";
 import "package:things/router/guards/debug_guard.dart";
@@ -11,9 +12,17 @@ import "package:things/router/app_router.gr.dart";
 // Docs: https://github.com/Milad-Akarie/auto_route_library
 
 @AutoRouterConfig(replaceInRouteName: "Screen,Route")
-class AppRouter extends $AppRouter {
+class AppRouter extends $AppRouter /*implements AutoRouteGuard*/ {
   @override
   RouteType get defaultRouteType => const RouteType.material(); //.cupertino, .adaptive ..etc
+
+  BuildContext? get context => super.navigatorKey.currentContext;
+
+  factory AppRouter() => _instance;
+
+  static final AppRouter _instance = AppRouter.internal(GlobalKey<NavigatorState>());
+
+  AppRouter.internal(GlobalKey<NavigatorState> navigatorKey) : super(navigatorKey: navigatorKey);
 
   @override
   List<AutoRoute> get routes => [

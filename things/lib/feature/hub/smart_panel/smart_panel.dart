@@ -1,7 +1,8 @@
 import "package:flutter/material.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/hub/smart_panel/active_thing/active_thing.dart";
 import "package:things/feature/hub/smart_panel/global_stats.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
@@ -47,8 +48,13 @@ class _SmartPanelState extends State<SmartPanel> with TickerProviderStateMixin {
             }),
             tabs: <Widget>[
               Tab(
-                // icon: Badge(isLabelVisible: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == null, child: const Icon(Icons.task_alt_rounded)), // Icons.auto_awesome_rounded
-                icon: Badge(isLabelVisible: getProvider<LoggedUserProvider>(context, listen: true).user.activeThing == null, child: const Icon(Icons.schedule_rounded)), // Icons.auto_awesome_rounded
+                icon: ValueListenableBuilder<UserFS?>(
+                  valueListenable: LoggedUserService().userNotifier,
+                  builder: (BuildContext context, UserFS? user, Widget? child) {
+                    return Badge(isLabelVisible: user!.activeThing == null, child: child);
+                  },
+                  child: const Icon(Icons.schedule_rounded),
+                ), // Icons.auto_awesome_rounded
                 text: localizedText(context).session,
                 iconMargin: const EdgeInsets.only(bottom: 0.0),
               ),
@@ -61,11 +67,7 @@ class _SmartPanelState extends State<SmartPanel> with TickerProviderStateMixin {
             ],
           ),
           const Gap.vertical(),
-          AnimatedSwitcher(
-              duration: kThemeAnimationDuration,
-              child: _tabController.index == 0
-                  ? const ActiveThing()
-                  : const GlobalStats()),
+          AnimatedSwitcher(duration: kThemeAnimationDuration, child: _tabController.index == 0 ? const ActiveThing() : const GlobalStats()),
         ],
       ),
     );

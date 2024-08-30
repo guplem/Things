@@ -16,9 +16,10 @@ import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -139,7 +140,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         FilledButton.tonalIcon(
                           icon: const Icon(Icons.navigate_next_rounded),
                           label: Text(localizedText(context).restore),
-                          onPressed: () => context.router.replace(TrashRoute()),
+                          onPressed: () => AppRouter().replace(TrashRoute()),
                         )
                       ],
                     )
@@ -354,7 +355,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
           durationMin: durationMin!,
           durationMax: durationMax!,
         );
-        if (LoggedUserProvider.instance.user.sessionDuration == null || LoggedUserProvider.instance.user.sessionDuration! > newThing.expectedDuration) {
+        if (LoggedUserService().userNotifier.value!.sessionDuration == null || LoggedUserService().userNotifier.value!.sessionDuration! > newThing.expectedDuration) {
           UserRepository().updateSessionDuration(newSessionDuration: newThing.expectedDuration);
         }
       }
@@ -450,7 +451,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         content: Text(localizedText(context).deleteWarning(savedThing?.nameFormatted ?? localizedText(context).thing(1))),
         actions: [
           TextButton(
-            onPressed: () => context.router.maybePop(),
+            onPressed: () => AppRouter().maybePop(),
             child: Text(localizedText(context).cancel),
           ),
           FilledButton(
@@ -463,7 +464,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                           content: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
                           actions: [
                             FilledButton(
-                              onPressed: () => context.router.maybePop(),
+                              onPressed: () => AppRouter().maybePop(),
                               child: Text(localizedText(context).cancel),
                             ),
                             TextButton(
@@ -486,7 +487,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   /// Soft deletes the thing and pops the page
   void _delete() {
     ThingRepository().deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
-    context.router.popUntilPoppedRouteWithName(RejectionRoute.name);
+    AppRouter().popUntilPoppedRouteWithName(RejectionRoute.name);
   }
 
   void _rejectThing({required BuildContext context, required ThingRef thingReference, rejectingWithoutModificationsWarning = true}) {
@@ -504,7 +505,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
             content: Text(localizedText(context).rejectWarningWithoutUpdate),
             actions: [
               FilledButton(
-                onPressed: () => context.router.maybePop(),
+                onPressed: () => AppRouter().maybePop(),
                 child: Text(localizedText(context).cancel),
               ),
               TextButton(
@@ -518,10 +519,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
         );
       } else {
         ThingRepository().reject(thingReference: thingReference);
-        if (LoggedUserProvider.instance.user.activeThing == thingReference.thingId) {
+        if (LoggedUserService().userNotifier.value!.activeThing == thingReference.thingId) {
           UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
         }
-        context.router.popUntilPoppedRouteWithName(RejectionRoute.name);
+        AppRouter().popUntilPoppedRouteWithName(RejectionRoute.name);
       }
     });
   }

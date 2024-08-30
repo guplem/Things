@@ -7,7 +7,6 @@ import "package:flutter/material.dart";
 import "package:firebase_core/firebase_core.dart";
 import "package:provider/provider.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
 import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart";
 import "package:things/router/app_router.dart";
@@ -96,20 +95,17 @@ class _MyAppState extends State<MyApp> {
     Debug.logUpdate("Language set = '$systemLocale'", signature: "🗣️ ", maxStackTraceRows: 0);
   }
 
-  // make sure you don't initiate your router inside of the build function.
-  final _appRouter = AppRouter();
-
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         // Provider(create: (context) => SomeOtherClass()),
-        ChangeNotifierProvider(create: (context) => LoggedUserProvider()),
+        // ChangeNotifierProvider(create: (context) => LoggedUserProvider()), // It was in the past, now it is using ValueNotifiers
         ChangeNotifierProvider(create: (context) => InternetConnectivityProvider()),
       ],
       child: MaterialApp.router(
         // ROUTER
-        routerConfig: _appRouter.config(),
+        routerConfig: AppRouter().config(), //make sure you don't initiate your router inside of the build function if it is not singleton
         // THEME
         theme: themeData,
         themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,

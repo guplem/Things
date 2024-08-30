@@ -1,4 +1,3 @@
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
@@ -11,6 +10,7 @@ import "package:things/feature/user/user_members_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/thing_preview.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:uuid/uuid.dart";
@@ -79,7 +79,7 @@ class ThingsOfGroupList extends StatelessWidget {
                                         IconButton(
                                           tooltip: localizedText(context).edit,
                                           icon: const Icon(Icons.edit_rounded),
-                                          onPressed: () => context.router.navigate(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
+                                          onPressed: () => AppRouter().navigate(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
                                         ),
                                       ],
                                     );

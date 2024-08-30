@@ -1,6 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
@@ -46,7 +46,7 @@ class _ThingsScreenState extends State<ThingsScreen> {
                 child: ThingPreview(
                   key: ValueKey(thingsToDisplay[index].id ?? const Uuid().v4()),
                   thing: thingsToDisplay[index],
-                  bidirectionalDependencies: LoggedUserProvider.instance.dependencies
+                  bidirectionalDependencies: LoggedUserService().dependenciesNotifier.value
                       .where((element) => DependencyFS.isThingRequired(element, thingsToDisplay[index].asRef()) || DependencyFS.isThingDependent(element, thingsToDisplay[index].asRef()))
                       .toSet(),
                 ),
@@ -59,7 +59,7 @@ class _ThingsScreenState extends State<ThingsScreen> {
   }
 
   List<ThingFS> getThingsToDisplay() {
-    List<ThingFS> filtered = LoggedUserProvider.instance.things.where((thing) {
+    List<ThingFS> filtered = LoggedUserService().thingsNotifier.value.where((thing) {
       // Remove deleted and completed Things
       if (thing.deletionDate != null) return false;
       if (widget.includeIfCompletedForNow == false && thing.temporallyOrFullyFinished()) return false;

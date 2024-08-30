@@ -1,7 +1,7 @@
 // ignore_for_file: always_use_package_imports
 
 import "package:flutter/foundation.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/prioritization_algorithm.dart";
@@ -12,9 +12,9 @@ import "package:things/flutter_essentials/utils/debug.dart";
 class CalendarSchedule {
 
   static Future<List<CalendarBlock>?> getEntries({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) async {
-    allThings ??= LoggedUserProvider.instance.things;
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
-    user ??= LoggedUserProvider.instance.user;
+    allThings ??= LoggedUserService().thingsNotifier.value;
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    user ??= LoggedUserService().userNotifier.value!;
     date ??= DateTime.now();
 
     // Use the compute function to run _getEntries in a separate isolate (AKA thread). Running it in a Future really only waits for the main thread to "have a moment" to compute it, potentially blocking it.

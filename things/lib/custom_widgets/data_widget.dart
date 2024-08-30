@@ -1,9 +1,12 @@
+// ignore_for_file: unused_import
+
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/texts/title_of_card.dart";
 import "package:things/feature/rejection/rejection_reason.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
 
 /// The first type parameter is the type of the initial value.
@@ -20,7 +23,7 @@ abstract class DataWidget<I, U> extends StatefulWidget {
       builder: (BuildContext context) => AlertDialog(
         title: title != null ? Text(title) : null,
         content: editor,
-        actions: [TextButton(onPressed: () => context.router.maybePop(), child: Text(localizedText(context).okay))],
+        actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).okay))],
       ),
     );
   }

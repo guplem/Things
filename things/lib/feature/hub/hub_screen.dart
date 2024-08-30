@@ -3,15 +3,16 @@ import "package:things/custom_widgets/library.dart";
 import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/groups_list.dart";
 import "package:things/feature/hub/smart_panel/smart_panel.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
-import "package:things/feature/search/section/model/search_section.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/thing_preview.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/user_icon.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:auto_route/auto_route.dart";
 import "package:things/theme/theme_custom.dart";
@@ -36,8 +37,7 @@ class _HubScreenState extends State<HubScreen> {
         title: OutlinedButton.icon(
             icon: const Icon(Icons.search_rounded),
             onPressed: () {
-              Set<SearchSection> sections = SearchSection.defaultSections(context);
-              context.router.navigate(SearchRoute(sections: sections));
+              AppRouter().navigate(const SearchRoute());
             },
             label: Text(localizedText(context).search)),
         // Text(localizedText(context).appSlogan),
@@ -54,16 +54,20 @@ class _HubScreenState extends State<HubScreen> {
                     Icons.cloud_off_rounded,
                   )),
           const Gap.horizontal(),
-          // IconButton(onPressed: () => context.router.navigate(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
+          // IconButton(onPressed: () => AppRouter().navigate(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
           Padding(
             padding: const EdgeInsets.all(ThemeCustom.spaceVertical),
             child: Tooltip(
               message: localizedText(context).settings,
-              child: UserIcon(
-                onPressed: () => context.router.navigate(const SettingsRoute()),
-                user: getProvider<LoggedUserProvider>(context, listen: true).user,
-                showTooltip: false,
-              ),
+              child: ValueListenableBuilder<UserFS?>(
+                  valueListenable: LoggedUserService().userNotifier,
+                  builder: (BuildContext context, UserFS? user, Widget? child) {
+                    return UserIcon(
+                      onPressed: () => AppRouter().navigate(const SettingsRoute()),
+                      user: user!,
+                      showTooltip: false,
+                    );
+                  }),
             ),
           )
         ],
@@ -101,37 +105,46 @@ class _HubScreenState extends State<HubScreen> {
 
                 // SCHEDULE
                 if (selectedTab == 0) ...<Widget>[
-                  Builder(builder: (context) {
-                    bool sessionOngoing = getProvider<LoggedUserProvider>(context, listen: true).user.remainingAvailableTime().inSeconds > 0;
-                    bool scheduleSet = getProvider<LoggedUserProvider>(context, listen: true).scheduleSet;
-                    return Row(children: [
-                      if ((sessionOngoing && !scheduleSet) || getProvider<LoggedUserProvider>(context, listen: true).schedule.isNotEmpty)
-                        TitleSection(
-                          localizedText(context).schedule,
-                        ),
-                      if (sessionOngoing)
-                        IconButton(
-                          onPressed: () => LoggedUserProvider.instance.updateSchedule(user: LoggedUserProvider.instance.user),
-                          tooltip: localizedText(context).refresh,
-                          icon: const Icon(Icons.refresh_rounded),
-                        ),
-                    ]);
-                  }),
-                  Builder(builder: (context) {
-                    List<ThingFS> scheduledThings = getProvider<LoggedUserProvider>(context, listen: true).schedule;
-                    Map<String, int> appearanceCount = {};
-                    return Column(
-                      children: scheduledThings.map((ThingFS thing) {
-                        appearanceCount[thing.id!] = appearanceCount[thing.id!] == null ? 1 : appearanceCount[thing.id]! + 1;
-                        String keySuffix = appearanceCount[thing.id] == 1 ? "" : "-${appearanceCount[thing.id]}";
-                        return ThingPreview(
-                          key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
-                          thing: thing,
-                          onTap: () => UserRepository().updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
-                        );
-                      }).toList(),
-                    );
-                  }),
+                  ValueListenableBuilder<UserFS?>(
+                    valueListenable: LoggedUserService().userNotifier,
+                    builder: (BuildContext context, UserFS? user, Widget? child) {
+                      bool sessionOngoing = user!.remainingAvailableTime().inSeconds > 0;
+                      return ValueListenableBuilder<List<ThingFS>>(
+                          valueListenable: LoggedUserService().scheduleNotifier,
+                          builder: (BuildContext context, List<ThingFS> schedule, Widget? child) {
+                          return Row(children: [
+                            if ((sessionOngoing && schedule.isEmpty) || schedule.isNotEmpty)
+                              TitleSection(
+                                localizedText(context).schedule,
+                              ),
+                            if (sessionOngoing)
+                              IconButton(
+                                onPressed: () => LoggedUserService().updateSchedule(user: user),
+                                tooltip: localizedText(context).refresh,
+                                icon: const Icon(Icons.refresh_rounded),
+                              ),
+                          ]);
+                        }
+                      );
+                    },
+                  ),
+                  ValueListenableBuilder<List<ThingFS>>(
+                    valueListenable: LoggedUserService().scheduleNotifier,
+                    builder: (BuildContext context, List<ThingFS> schedule, Widget? child) {
+                      Map<String, int> appearanceCount = {};
+                      return Column(
+                        children: schedule.map((ThingFS thing) {
+                          appearanceCount[thing.id!] = appearanceCount[thing.id!] == null ? 1 : appearanceCount[thing.id]! + 1;
+                          String keySuffix = appearanceCount[thing.id] == 1 ? "" : "-${appearanceCount[thing.id]}";
+                          return ThingPreview(
+                            key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
+                            thing: thing,
+                            onTap: () => UserRepository().updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
                 ]
               ],
             ),

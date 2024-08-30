@@ -4,7 +4,8 @@ import "package:flutter/material.dart";
 import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/dynamic_theme.dart";
@@ -32,12 +33,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void initState() {
-    materialVersion = LoggedUserProvider.instance.user.materialVersion;
-    colorSelected = Color(LoggedUserProvider.instance.user.colorSelected);
-    bool? useLightMode = LoggedUserProvider.instance.user.useLightMode;
+    materialVersion = LoggedUserService().userNotifier.value!.materialVersion;
+    colorSelected = Color(LoggedUserService().userNotifier.value!.colorSelected);
+    bool? useLightMode = LoggedUserService().userNotifier.value!.useLightMode;
     themeMode = useLightMode == null ? ThemeMode.system : (useLightMode ? ThemeMode.light : ThemeMode.dark);
-    daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserProvider.instance.user.daysUntilAutomaticDeletionOfFinalizedThings;
-    daysUntilPermanentDeletionOfDeletedThings = LoggedUserProvider.instance.user.daysUntilPermanentDeletionOfDeletedThings;
+    daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserService().userNotifier.value!.daysUntilAutomaticDeletionOfFinalizedThings;
+    daysUntilPermanentDeletionOfDeletedThings = LoggedUserService().userNotifier.value!.daysUntilPermanentDeletionOfDeletedThings;
 
     super.initState();
   }
@@ -49,7 +50,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
           UserRepository().updateDatabaseWithFirebaseAuthUserData();
-          context.router.maybePop();
+          AppRouter().maybePop();
         }),
       ),
       // no providerConfigs property - global configuration will be used instead
@@ -60,8 +61,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           }
         }),
         SignedOutAction((BuildContext context) {
-          LoggedUserProvider.instance.setAndNotifyIfUpdated(null);
-          context.router.replaceAll([const LogoutRoute()]);
+          LoggedUserService().setAndNotifyIfUpdated(null);
+          AppRouter().replaceAll([const LogoutRoute()]);
         }),
       ],
 
@@ -189,7 +190,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: FilledButton.tonalIcon(
             icon: const Icon(Icons.delete_rounded),
             label: Text(localizedText(context).trash),
-            onPressed: () => context.router.navigate(TrashRoute()),
+            onPressed: () => AppRouter().navigate(TrashRoute()),
           ),
         ),
         Padding(
@@ -215,7 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (kDebugMode)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical),
-            child: FilledButton.tonalIcon(onPressed: () => context.router.navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
+            child: FilledButton.tonalIcon(onPressed: () => AppRouter().navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
           ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
@@ -271,7 +272,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void saveUserSettingsInFS() {
     UserRepository().set(objects: {
-      LoggedUserProvider.instance.user.copyWith(
+      LoggedUserService().userNotifier.value!.copyWith(
         colorSelected: colorSelected.value,
         useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
         materialVersion: materialVersion,

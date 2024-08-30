@@ -1,7 +1,7 @@
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.dart";
 
 class SaveBeforeExitWarning extends StatelessWidget {
   final Widget scaffold;
@@ -22,7 +22,7 @@ class SaveBeforeExitWarning extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !showWarning,
-      onPopInvokedWithResult: (bool didPop, dynamic popResult /*The result at context.router.maybePop(RESULT)*/) async {
+      onPopInvokedWithResult: (bool didPop, dynamic popResult /*The result at AppRouter().maybePop(RESULT)*/) async {
         if (didPop) {
           return;
         }
@@ -34,7 +34,7 @@ class SaveBeforeExitWarning extends StatelessWidget {
             content: Text(localizedText(context).saveChangesExitWarning),
             actions: [
               TextButton(
-                onPressed: () => context.router.maybePop(true),
+                onPressed: () => AppRouter().maybePop(true),
                 child: Text(localizedText(context).exitWithoutSaving),
               ),
               FilledButton(
@@ -42,7 +42,7 @@ class SaveBeforeExitWarning extends StatelessWidget {
                     ? null
                     : () {
                         onSave();
-                        context.router.maybePop(true);
+                        AppRouter().maybePop(true);
                       },
                 child: Text(localizedText(context).save),
               ),
@@ -51,7 +51,7 @@ class SaveBeforeExitWarning extends StatelessWidget {
         );
 
         if (shouldPop ?? false) {
-          context.router.popUntilPoppedRouteWithName(currentRouteName);
+          AppRouter().popUntilPoppedRouteWithName(currentRouteName);
         }
       },
       child: scaffold,

@@ -2,7 +2,7 @@ import "dart:math";
 import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
 import "package:things/custom_widgets/data_widget.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/user_icon.dart";
 import "package:things/feature/user/users_selector.dart";
@@ -76,7 +76,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                                   setState(() => members = selectedUsers.map((e) => e.id!).toSet());
                                   widget.onUpdate(members!);
                                 },
-                                excludeFromResults: {LoggedUserProvider.instance.user.id ?? ""},
+                                excludeFromResults: {LoggedUserService().userNotifier.value!.id ?? ""},
                               ),
                             ),
                     icon: const Icon(Icons.group_add_rounded)),
@@ -91,7 +91,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
     if (widget.hideUsersInPreview != null) {
       users.removeWhere((element) => widget.hideUsersInPreview!.contains(element.id));
     }
-    users.sort((a, b) => a.id == LoggedUserProvider.instance.user.id ? 1 : -1);
+    users.sort((a, b) => a.id == LoggedUserService().userNotifier.value!.id ? 1 : -1);
     List<Widget> toReturn = users.map((user) => UserIcon(user: user)).toList();
     return toReturn;
   }

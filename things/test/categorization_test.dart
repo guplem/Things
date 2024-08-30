@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
@@ -12,7 +12,7 @@ void main() {
   const Uuid uuid = Uuid();
   final DateTime now = DateTime(2000, 10, 20, 10); // Use this to avoid differences in test runs
   String id() => uuid.v1();
-  LoggedUserProvider(); // Initialize logged user provider to be able to call its instance during tests
+  LoggedUserService(); // Initialize logged user provider to be able to call its instance during tests
 
   void testStatus({required bool blocked, required bool temporallyFinished, required bool finished, required ThingFS thing, DateTime? date, DateTime? endDate, Set<DependencyFS> allDependencies = const {}, Set<ThingFS> otherThings = const {}}) {
     date ??= now;

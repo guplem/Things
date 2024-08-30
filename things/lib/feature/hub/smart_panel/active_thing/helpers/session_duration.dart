@@ -2,7 +2,7 @@
 
 import "dart:async";
 import "package:flutter/material.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/session_duration.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -50,11 +50,14 @@ class _SessionDurationState extends State<SessionDuration> {
             Text("${localizedText(context).sessionRemainingTime}:"),
             OutlinedButton(
               onPressed: () => showSessionDurationPicker(context),
-              child: Builder(builder: (context) {
-                Duration remainingTime = getProvider<LoggedUserProvider>(context, listen: true).user.remainingAvailableTime();
-                if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
-                return Text(remainingTime.asStringFormatted);
-              }),
+              child: ValueListenableBuilder<UserFS?>(
+                valueListenable: LoggedUserService().userNotifier,
+                builder: (BuildContext context, UserFS? user, Widget? child) {
+                  Duration remainingTime = user!.remainingAvailableTime();
+                  if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
+                  return Text(remainingTime.asStringFormatted);
+                },
+              ),
             ),
           ],
         ),

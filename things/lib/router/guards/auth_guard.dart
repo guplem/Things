@@ -1,5 +1,5 @@
 import "package:auto_route/auto_route.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -15,7 +15,7 @@ class AuthGuard extends AutoRouteGuard {
 
     bool userIsLogged = false;
     try {
-      userIsLogged = LoggedUserProvider.instance.userIsLogged;
+      userIsLogged = LoggedUserService().userIsLogged;
     } catch (e) {
       Debug.logWarning(true, "AuthGuard: userIsLogged error: ${e.toString()}\nIt might be expected if the app is starting for the first time.\n", asAssertion: false);
     }

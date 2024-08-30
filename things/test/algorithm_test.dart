@@ -3,7 +3,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:things/languages_values.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
@@ -16,7 +16,7 @@ void main() {
   const Uuid uuid = Uuid();
   final DateTime now = DateTime(2000, 10, 10, 10); // Use this to avoid differences in test runs
   String id() => uuid.v1();
-  LoggedUserProvider(); // Initialize logged user provider to be able to call its instance during tests
+  LoggedUserService(); // Initialize logged user provider to be able to call its instance during tests
 
   group("Exclusion and inclusion", () {
     void exclusionTest({required ThingFS thingToBeExcluded, Set<ThingFS> otherThings = const {}, Set<DependencyFS> dependencies = const {}, DateTime? date, bool includeOnlyThoseThatCanBeDoneAtGivenDate = true}) {

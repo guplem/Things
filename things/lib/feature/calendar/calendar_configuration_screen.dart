@@ -1,6 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/schedule/schedule_editor.dart";
 import "package:things/feature/user/data/user_repository.dart";
@@ -24,7 +24,7 @@ class CalendarConfigurationScreen extends StatelessWidget {
             Text(localizedText(context).calendarConfigurationDescription),
             const Gap.verticalNewSection(),
             ScheduleEditor(
-              initialValue: !LoggedUserProvider.instance.userIsLogged ? null : ScheduleData.fromUser(LoggedUserProvider.instance.user),
+              initialValue: !LoggedUserService().userIsLogged ? null : ScheduleData.fromUser(LoggedUserService().userNotifier.value!),
               onUpdate: (ScheduleData newValue) {
                 UserRepository().updateCalendar(newCalendar: newValue);
               },

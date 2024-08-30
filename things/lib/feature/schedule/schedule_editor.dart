@@ -48,7 +48,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                           onPressed: () => showDatePicker(
                                 initialDate: start ?? DateTime.now(),
                                 firstDate: DateTime.now(),
-                                // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+                                // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
                                 lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
                                 helpText: localizedText(context).selectStartDate,
                                 context: context,
@@ -64,7 +64,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                       if (start != null)
                         TextButton(
                             onPressed: () => showTimePicker(
-                                  initialTime: TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+                                  initialTime: TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
                                   helpText: localizedText(context).selectStartTime,
                                   context: context,
                                 ).then((TimeOfDay? selected) {
@@ -100,7 +100,7 @@ class _DateEditorState extends State<ScheduleEditor> {
             //               onPressed: () => showDatePicker(
             //                 initialDate: end ?? DateTime.now(),
             //                 firstDate: DateTime.now(),
-            //                 // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+            //                 // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
             //                 lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
             //                 helpText: localizedText(context).selectEndDate,
             //                 context: context,
@@ -117,7 +117,7 @@ class _DateEditorState extends State<ScheduleEditor> {
             //             TextButton(
             //                 onPressed: () => showTimePicker(
             //                   initialTime: TimeOfDay.fromDateTime(DateTime.now()),
-            //                   // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+            //                   // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
             //                   helpText: localizedText(context).selectEndTime,
             //                   context: context,
             //                 ).then((TimeOfDay? selected) {

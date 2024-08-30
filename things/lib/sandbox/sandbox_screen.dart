@@ -1,5 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -49,7 +50,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
           ),
           const Gap.horizontal(),
           OutlinedButton.icon(
-            onPressed: () => context.router.navigate(const Material3DemoRoute()),
+            onPressed: () => AppRouter().navigate(const Material3DemoRoute()),
             icon: const Icon(Icons.palette_rounded),
             label: const Text("M3 demo"),
           ),

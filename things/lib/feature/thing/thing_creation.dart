@@ -1,4 +1,3 @@
-import "package:auto_route/auto_route.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/fields/text_form_field_custom.dart";
@@ -7,6 +6,7 @@ import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 
 class ThingCreation extends StatefulWidget {
@@ -26,11 +26,11 @@ class ThingCreation extends StatefulWidget {
         title: Text(localizedText(context).createNewFem(localizedText(context).thing(1))),
         content: ThingCreation(
           groupOfThing: groupOfThing,
-          onCancel: () => context.router.maybePop(),
+          onCancel: () => AppRouter().maybePop(),
           onCreation: (Future<ThingFS> thingFuture) async {
             ThingFS thing = await thingFuture;
-            context.router.maybePop();
-            context.router.navigate(ThingRoute(thingId: thing.id!, groupId: thing.groupId, thing: thing));
+            AppRouter().maybePop();
+            AppRouter().navigate(ThingRoute(thingId: thing.id!, groupId: thing.groupId, thing: thing));
           },
         ),
       ),
