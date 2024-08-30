@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:intl/intl.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
@@ -54,25 +55,31 @@ class CalendarBlockWidget extends StatelessWidget {
         ...block.thingsSchedule.entries.map((MapEntry<DateTime, ThingFS> entry) {
           return Padding(
             padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Gap.horizontal(),
-                    Text(DateFormat.Hm().format(entry.key)),
-                    const Gap.horizontal(),
-                    Text("(${getDurationText(context, entry.value.durationMin, entry.value.durationMax)})"),
-                  ],
-                ),
-                ThingPreview(key: ValueKey(entry.value.id ?? const Uuid().v4()), thing: entry.value, lightweight: true, highlighted: highlightedThings?.contains(entry.value.id) ?? false),
-              ],
-            ),
+            child: ValueListenableBuilder<Set<ThingFS>>(
+                valueListenable: LoggedUserService().thingsNotifier,
+                builder: (BuildContext context, Set<ThingFS> thingsData, Widget? child) {
+                  ThingFS entryThing = thingsData.firstWhere((element) => element.id == entry.value.id, orElse: () => entry.value);
+
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Gap.horizontal(),
+                          Text(DateFormat.Hm().format(entry.key)),
+                          const Gap.horizontal(),
+                          Text("(${getDurationText(context, entryThing.durationMin, entryThing.durationMax)})"),
+                        ],
+                      ),
+                      ThingPreview(key: ValueKey(entryThing.id ?? const Uuid().v4()), thing: entryThing, lightweight: true, highlighted: highlightedThings?.contains(entryThing.id) ?? false),
+                    ],
+                  );
+                }),
           );
         }),
       ],

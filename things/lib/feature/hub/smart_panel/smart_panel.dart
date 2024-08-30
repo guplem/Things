@@ -48,9 +48,7 @@ class _SmartPanelState extends State<SmartPanel> with TickerProviderStateMixin {
             }),
             tabs: <Widget>[
               Tab(
-                icon: ValueListenableBuilder<UserFS?>(
-                  valueListenable: LoggedUserService().userNotifier,
-                  builder: (BuildContext context, UserFS? user, Widget? child) {
+                icon: gi
                     return Badge(isLabelVisible: user!.activeThing == null, child: child);
                   },
                   child: const Icon(Icons.schedule_rounded),
