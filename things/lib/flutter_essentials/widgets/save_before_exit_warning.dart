@@ -20,33 +20,38 @@ class SaveBeforeExitWarning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () {
-        if (showWarning) {
-          return showDialog(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: Text(localizedText(context).saveChanges),
-              content: Text(localizedText(context).saveChangesExitWarning),
-              actions: [
-                TextButton(
-                  onPressed: () => context.router.popUntilPoppedRouteWithName(currentRouteName),
-                  child: Text(localizedText(context).exitWithoutSaving),
-                ),
-                FilledButton(
-                  onPressed: !allowSave
-                      ? null
-                      : () {
-                          onSave();
-                          context.router.popUntilPoppedRouteWithName(currentRouteName);
-                        },
-                  child: Text(localizedText(context).save),
-                ),
-              ],
-            ),
-          ).then((value) => value ?? false);
-        } else {
-          return Future.value(true);
+    return PopScope(
+      canPop: !showWarning,
+      onPopInvokedWithResult: (bool didPop, dynamic popResult /*The result at context.router.maybePop(RESULT)*/) async {
+        if (didPop) {
+          return;
+        }
+
+        final bool? shouldPop = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(localizedText(context).saveChanges),
+            content: Text(localizedText(context).saveChangesExitWarning),
+            actions: [
+              TextButton(
+                onPressed: () => context.router.maybePop(true),
+                child: Text(localizedText(context).exitWithoutSaving),
+              ),
+              FilledButton(
+                onPressed: !allowSave
+                    ? null
+                    : () {
+                        onSave();
+                        context.router.maybePop(true);
+                      },
+                child: Text(localizedText(context).save),
+              ),
+            ],
+          ),
+        );
+
+        if (shouldPop ?? false) {
+          context.router.popUntilPoppedRouteWithName(currentRouteName);
         }
       },
       child: scaffold,
