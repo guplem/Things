@@ -140,7 +140,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         FilledButton.tonalIcon(
                           icon: const Icon(Icons.navigate_next_rounded),
                           label: Text(localizedText(context).restore),
-                          onPressed: () => AppRouter().replace(TrashRoute()),
+                          onPressed: () => AppRouter().replace(TrashRoute(selectedGroupId: savedThing!.groupId)),
                         )
                       ],
                     )
