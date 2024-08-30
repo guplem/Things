@@ -98,13 +98,13 @@ class _SearchScreenState extends State<SearchScreen> {
                 ],
               ),
               Flexible(
-                child: ValueListenableBuilder<List<String>>(
+                child: ValueListenableBuilder<List<ThingFS>>(
                     valueListenable: SearchService().displayedThings,
-                    builder: (BuildContext context, List<String> things, Widget? child) {
+                    builder: (BuildContext context, List<ThingFS> things, Widget? child) {
                       return TabBarView(
                         children: [
                           ListResults(things: things),
-                          Calendar(highlightedThings: things.toSet()),
+                          Calendar(highlightedThings: things.map((e) => e.id!).toSet()),
                         ],
                       );
                     }),
