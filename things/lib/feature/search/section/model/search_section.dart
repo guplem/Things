@@ -3,7 +3,7 @@
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/duration/duration_helper.dart";
@@ -12,6 +12,7 @@ import "package:things/l10n/wrapper.dart";
 
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/user/data/user_fs.dart";
+import "package:things/router/app_router.dart";
 import "package:uuid/uuid.dart";
 
 part "search_section.mapper.dart";
@@ -67,7 +68,9 @@ class SearchSection with SearchSectionMappable {
   static const String _deletedId = "deletedId";
   static const String _notDeletedId = "notDeletedId";
 
-  static Set<SearchSection> defaultSections(BuildContext context) {
+  static Set<SearchSection> defaultSections([BuildContext? context]) {
+    BuildContext contextFallback = context ?? AppRouter().context!;
+
     return {
       /////////////////////////////// FILTERS ///////////////////////////////
 
@@ -101,7 +104,7 @@ class SearchSection with SearchSectionMappable {
 
       SearchSection(
         id: const Uuid().v1(),
-        name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
+        name: getDurationText(contextFallback, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
         sortIndex: 3,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
@@ -111,7 +114,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
+        name: getDurationText(contextFallback, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
         sortIndex: 4,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
@@ -121,7 +124,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
+        name: getDurationText(contextFallback, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
         sortIndex: 5,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
@@ -131,7 +134,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: getDurationText(context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
+        name: getDurationText(contextFallback, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
         sortIndex: 6,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
@@ -206,7 +209,7 @@ class SearchSection with SearchSectionMappable {
 
       SearchSection(
         id: const Uuid().v1(),
-        name: localizedText(context).importanceMaxFem(2),
+        name: localizedText(contextFallback).importanceMaxFem(2),
         sortIndex: 13,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
@@ -216,7 +219,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: localizedText(context).importanceMidFem(2),
+        name: localizedText(contextFallback).importanceMidFem(2),
         sortIndex: 14,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
@@ -226,7 +229,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: localizedText(context).importanceMinFem(2),
+        name: localizedText(contextFallback).importanceMinFem(2),
         sortIndex: 15,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
@@ -236,7 +239,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: localizedText(context).importanceNoneFem(2),
+        name: localizedText(contextFallback).importanceNoneFem(2),
         sortIndex: 16,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
@@ -313,9 +316,9 @@ class SearchSection with SearchSectionMappable {
   static Future<Set<SearchSection>> getAllSectionsWithUpdatedMatches(
       {bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SearchSection> sections}) async {
     date ??= DateTime.now();
-    user ??= LoggedUserProvider.instance.user;
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
-    allThings ??= LoggedUserProvider.instance.things;
+    user ??= LoggedUserService().userNotifier.value!;
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allThings ??= LoggedUserService().thingsNotifier.value;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
@@ -328,9 +331,9 @@ class SearchSection with SearchSectionMappable {
 
   Future<SearchSection> getMatching({required bool forceInvalidCache, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
     date ??= DateTime.now();
-    user ??= LoggedUserProvider.instance.user;
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
-    allThings ??= LoggedUserProvider.instance.things;
+    user ??= LoggedUserService().userNotifier.value!;
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allThings ??= LoggedUserService().thingsNotifier.value;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
@@ -348,9 +351,9 @@ class SearchSection with SearchSectionMappable {
   /// ThingsToMatch is the set of things that will be filtered by this section
   Future<SearchSection> _getUpdatedSectionWithMatching({Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
     date ??= DateTime.now();
-    user ??= LoggedUserProvider.instance.user;
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
-    allThings ??= LoggedUserProvider.instance.things;
+    user ??= LoggedUserService().userNotifier.value!;
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allThings ??= LoggedUserService().thingsNotifier.value;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
@@ -513,10 +516,7 @@ class SearchSection with SearchSectionMappable {
 }
 
 @MappableEnum(mode: ValuesMode.indexed)
-enum SectionType {
-  filter,
-  stat
-}
+enum SectionType { filter, stat }
 
 @MappableEnum(mode: ValuesMode.indexed)
 enum SectionOf {

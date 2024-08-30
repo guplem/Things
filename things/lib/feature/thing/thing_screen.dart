@@ -21,6 +21,7 @@ import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/dependency/dependencies_editor.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/feature/schedule/schedule_editor.dart";
 import "package:things/theme/theme_custom.dart";
@@ -123,7 +124,7 @@ class _ThingScreenState extends State<ThingScreen> {
                             initialValue: savedThing!.groupId,
                             excludeFromResults: {savedThing!.groupId},
                             onUpdate: (GroupFS newGroup) async {
-                              context.router.maybePop();
+                              AppRouter().maybePop();
                               if (newGroup.id == null) return;
 
                               ThingFS thingInNewGroup = (await ((await ThingRepository().set(objects: {savedThing!.copyWith(id: null, groupId: newGroup.id!)})).future())).first;
@@ -148,7 +149,7 @@ class _ThingScreenState extends State<ThingScreen> {
                               DependencyRepository().overrideMany(dependencies: updatedDependencies);
 
                               // Replace Route
-                              context.router.maybePop();
+                              AppRouter().maybePop();
                             },
                           ),
                         );
@@ -168,7 +169,7 @@ class _ThingScreenState extends State<ThingScreen> {
                             content: Text(localizedText(context).deleteWarning(savedThing?.nameFormatted ?? localizedText(context).thing(1))),
                             actions: [
                               TextButton(
-                                onPressed: () => context.router.maybePop(),
+                                onPressed: () => AppRouter().maybePop(),
                                 child: Text(localizedText(context).cancel),
                               ),
                               FilledButton(
@@ -181,7 +182,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                               content: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
                                               actions: [
                                                 FilledButton(
-                                                  onPressed: () => context.router.maybePop(),
+                                                  onPressed: () => AppRouter().maybePop(),
                                                   child: Text(localizedText(context).cancel),
                                                 ),
                                                 TextButton(
@@ -207,7 +208,7 @@ class _ThingScreenState extends State<ThingScreen> {
           visible: allowSave,
           child: FloatingActionButton.extended(
             enableFeedback: !saving,
-            onPressed: saving ? null : () => _save().then((_) => context.router.popNextFrame()),
+            onPressed: saving ? null : () => _save().then((_) => AppRouter().popNextFrame()),
             tooltip: localizedText(context).saveTheFem(localizedText(context).thing(1)),
             label: Row(
               children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
@@ -228,7 +229,7 @@ class _ThingScreenState extends State<ThingScreen> {
                         FilledButton.tonalIcon(
                           icon: const Icon(Icons.navigate_next_rounded),
                           label: Text(localizedText(context).restore),
-                          onPressed: () => context.router.replace(TrashRoute()),
+                          onPressed: () => AppRouter().replace(TrashRoute()),
                         )
                       ],
                     )
@@ -348,7 +349,7 @@ class _ThingScreenState extends State<ThingScreen> {
                         const Gap.vertical(),
                         Align(
                           child: FilledButton(
-                            onPressed: saving || !allowSave ? null : () => _save().then((_) => context.router.popNextFrame()),
+                            onPressed: saving || !allowSave ? null : () => _save().then((_) => AppRouter().popNextFrame()),
                             child: Text(localizedText(context).saveTheFem(localizedText(context).thing(1))),
                           ),
                         ),
@@ -434,7 +435,7 @@ class _ThingScreenState extends State<ThingScreen> {
           content: Text(localizedText(context).circularDependenciesHaveBeenCreated),
           actions: [
             TextButton(
-              onPressed: () => context.router.maybePop(),
+              onPressed: () => AppRouter().maybePop(),
               child: Text(localizedText(context).accept),
             ),
           ],
@@ -500,6 +501,6 @@ class _ThingScreenState extends State<ThingScreen> {
   /// Soft deletes the thing and pops the page
   void _delete() {
     ThingRepository().deleteSoftSwitch(thing: savedThing!, forceDeleted: true);
-    context.router.popUntilPoppedRouteWithName(ThingRoute.name);
+    AppRouter().popUntilPoppedRouteWithName(ThingRoute.name);
   }
 }

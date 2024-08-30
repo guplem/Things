@@ -1,14 +1,14 @@
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_property_chip.dart";
 import "package:things/prioritization_algorithm.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -49,7 +49,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
                           child: ActionChip(
                             avatar: const Icon(Icons.groups_rounded),
                             label: Text(group?.nameFormatted ?? "Loading..."),
-                            onPressed: () => context.router.navigate(ThingsOfGroupRoute(groupId: widget.thing.groupId, group: group)),
+                            onPressed: () => AppRouter().navigate(ThingsOfGroupRoute(groupId: widget.thing.groupId, group: group)),
                           ),
                         );
                       }),
@@ -129,14 +129,14 @@ class _YesActiveThingState extends State<YesActiveThing> {
               actions: [
                 OutlinedButton.icon(
                   icon: const Icon(Icons.cancel_rounded),
-                  onPressed: () => context.router.maybePop(true),
+                  onPressed: () => AppRouter().maybePop(true),
                   label: Text(localizedText(context).reject),
                 ),
                 Tooltip(
                   message: localizedText(context).getNewThingToDoTooltip,
                   child: FilledButton.icon(
                     icon: const Icon(Icons.change_circle_rounded),
-                    onPressed: () => context.router.maybePop(false),
+                    onPressed: () => AppRouter().maybePop(false),
                     label: Text(localizedText(context).update),
                   ),
                 )
@@ -145,14 +145,14 @@ class _YesActiveThingState extends State<YesActiveThing> {
           });
     }
     if (continueRejection) {
-      context.router.navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
+      AppRouter().navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
     } else {
       PrioritizationAlgorithm.updateActiveThing(context);
     }
   }
 
   bool isActiveThingOld(ThingFS thing) {
-    Duration timeSinceStart = DateTime.now().difference(LoggedUserProvider.instance.user.activeThingSetDate ?? DateTime.now());
+    Duration timeSinceStart = DateTime.now().difference(LoggedUserService().userNotifier.value!.activeThingSetDate ?? DateTime.now());
     return timeSinceStart > (thing.durationMax * 1.5);
   }
 }

@@ -1,9 +1,9 @@
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/prioritization_algorithm.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -31,25 +31,25 @@ class GlobalStats extends StatelessWidget {
           children: [
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0.75, importanceMax: 1.25)),
+              onTap: () => AppRouter().navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0.75, importanceMax: 1.25)),
               quantity: thingsByImportance[3].length,
               title: localizedText(context).importanceMaxFem(thingsByImportance[3].length),
             ),
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0.5, importanceMax: 0.75)),
+              onTap: () => AppRouter().navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0.5, importanceMax: 0.75)),
               quantity: thingsByImportance[2].length,
               title: localizedText(context).importanceMidFem(thingsByImportance[2].length),
             ),
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0.25, importanceMax: 0.5)),
+              onTap: () => AppRouter().navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: 0.25, importanceMax: 0.5)),
               quantity: thingsByImportance[1].length,
               title: localizedText(context).importanceMinFem(thingsByImportance[1].length),
             ),
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: -0.25, importanceMax: 0.25)),
+              onTap: () => AppRouter().navigate(ThingsRoute(includeIfCanNotBeDoneRightNow: true, includeIfCompletedForNow: false, importanceMin: -0.25, importanceMax: 0.25)),
               quantity: thingsByImportance[0].length,
               title: localizedText(context).importanceNoneFem(thingsByImportance[0].length),
             ),
@@ -62,7 +62,7 @@ class GlobalStats extends StatelessWidget {
           children: [
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(
+              onTap: () => AppRouter().navigate(ThingsRoute(
                   includeIfCanNotBeDoneRightNow: true,
                   includeIfCompletedForNow: false,
                   durationMin: Duration(minutes: DurationEditor.minDurations[3]),
@@ -72,7 +72,7 @@ class GlobalStats extends StatelessWidget {
             ),
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(
+              onTap: () => AppRouter().navigate(ThingsRoute(
                   includeIfCanNotBeDoneRightNow: true,
                   includeIfCompletedForNow: false,
                   durationMin: Duration(minutes: DurationEditor.minDurations[2]),
@@ -82,7 +82,7 @@ class GlobalStats extends StatelessWidget {
             ),
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(
+              onTap: () => AppRouter().navigate(ThingsRoute(
                   includeIfCanNotBeDoneRightNow: true,
                   includeIfCompletedForNow: false,
                   durationMin: Duration(minutes: DurationEditor.minDurations[1]),
@@ -92,7 +92,7 @@ class GlobalStats extends StatelessWidget {
             ),
             thingQuantity(
               context,
-              onTap: () => context.router.navigate(ThingsRoute(
+              onTap: () => AppRouter().navigate(ThingsRoute(
                   includeIfCanNotBeDoneRightNow: true,
                   includeIfCompletedForNow: false,
                   durationMin: Duration(minutes: DurationEditor.minDurations[0]),

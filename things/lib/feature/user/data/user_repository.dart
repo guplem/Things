@@ -1,7 +1,7 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/foundation.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
@@ -42,7 +42,6 @@ class UserRepository extends iRepository<UserFS> {
 
 //#region Fetching
 
-  /// Try ti use LoggedUserProvider instead
   DocumentReference<UserFS?> fetchLoggedUser() => documentReference([FirebaseAuth.instance.currentUser!.uid]);
 
   Future<Set<UserFS>> usersSearchFuture(String searchText) async {
@@ -102,7 +101,7 @@ class UserRepository extends iRepository<UserFS> {
   /// Applies the changes done to the user in the local AuthUI of firebase to the firestore database
   /// This does not use a "set" because it is not a full update, it is just to keep the data in sync without overwriting the whole document.
   void updateDatabaseWithFirebaseAuthUserData() {
-    UserFS loggedUser = LoggedUserProvider.instance.user;
+    UserFS loggedUser = LoggedUserService().userNotifier.value!;
 
     Map<Object, Object?> changes = {};
 
@@ -125,7 +124,7 @@ class UserRepository extends iRepository<UserFS> {
 
   /// Partially updates the user with the new thing and group, and removes the active thing if it is the same as the new thing (if specified in the method parameter)
   void updateActiveThing({required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
-    UserFS newUser = LoggedUserProvider.instance.user;
+    UserFS newUser = LoggedUserService().userNotifier.value!;
 
     String? finalNewThing;
     String? finalNewGroup;
@@ -171,7 +170,7 @@ class UserRepository extends iRepository<UserFS> {
   }
 
   void updateGroupPreference({required String groupId, required bool isPreferred}) {
-    Set<String> avoidedGroupsIds = LoggedUserProvider.instance.avoidedGroupsIds;
+    Set<String> avoidedGroupsIds = LoggedUserService().avoidedGroupsIds;
     if (isPreferred) {
       avoidedGroupsIds.removeWhere((id) => id == groupId);
     } else {

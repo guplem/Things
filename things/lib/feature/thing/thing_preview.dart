@@ -1,10 +1,10 @@
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:things/feature/completion/completion_helper.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_property_chip.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -65,7 +65,7 @@ class _ThingPreviewState extends State<ThingPreview> {
     return Hero(
       tag: "thing-${widget.thing.id ?? widget.thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
-        onTap: widget.onTap != null ? () => widget.onTap!() : () => context.router.navigate(ThingRoute(thing: widget.thing, thingId: widget.thing.id ?? widget.thing.creationId, groupId: widget.thing.groupId)),
+        onTap: widget.onTap != null ? () => widget.onTap!() : () => AppRouter().navigate(ThingRoute(thing: widget.thing, thingId: widget.thing.id ?? widget.thing.creationId, groupId: widget.thing.groupId)),
         color: widget.highlighted
             ? finished
                 ? ThemeCustom.colorScheme(context).tertiaryContainer.withOpacity(0.5)

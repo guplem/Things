@@ -5,9 +5,14 @@ import "package:things/flutter_essentials/library.dart";
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
 class InternetConnectivityProvider extends ChangeNotifier {
-  InternetConnectivityProvider() {
-    instance = this; // Singleton pattern
+  // Static private reference to the instance
+  static InternetConnectivityProvider? _instance;
 
+  // Singleton pattern
+  factory InternetConnectivityProvider() => _instance ??= InternetConnectivityProvider._();
+
+  // Private constructor
+  InternetConnectivityProvider._() {
     listener = InternetConnection().onStatusChange.listen(
       (InternetStatus status) {
         switch (status) {
@@ -22,9 +27,6 @@ class InternetConnectivityProvider extends ChangeNotifier {
       },
     );
   }
-
-  /// Recommended to use this when notifications about updates are not required instead of using getProvider<InternetConnectivityProvider>(context, listen: false). Reason: avoid over use of context
-  static late final InternetConnectivityProvider instance; // Singleton pattern
 
   /// Internal, private state of the provider.
   bool _isConnected = false;

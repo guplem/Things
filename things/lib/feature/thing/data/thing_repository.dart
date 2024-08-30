@@ -2,7 +2,7 @@ import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 import "package:fuzzywuzzy/model/extracted_result.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/schedule/schedule_data.dart";
@@ -88,16 +88,16 @@ class ThingRepository extends iRepository<ThingFS> {
     //     .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
     //     .future();
 
-    things ??= LoggedUserProvider.instance.things;
-    // Set<ThingFS> choicesThings = includeDeleted ? LoggedUserProvider.instance.things : LoggedUserProvider.instance.thingsNotDeleted;
+    things ??= LoggedUserService().thingsNotifier.value;
+    // Set<ThingFS> choicesThings = includeDeleted ? LoggedUserProvider().things : LoggedUserProvider().thingsNotDeleted;
 
     // Set<ThingFS> choicesThings =
     //   include == ThingStatus.active
-    //     ? LoggedUserProvider.instance.thingsNotCompleted
+    //     ? LoggedUserProvider().thingsNotCompleted
     //     : (
     //         include == ThingStatus.completed
-    //             ? LoggedUserProvider.instance.thingsNotDeleted
-    //             : LoggedUserProvider.instance.things
+    //             ? LoggedUserProvider().thingsNotDeleted
+    //             : LoggedUserProvider().things
     //     );
 
     List<ExtractedResult<ThingFS>> results = extractTop<ThingFS>(
@@ -126,7 +126,7 @@ class ThingRepository extends iRepository<ThingFS> {
   /// Marks the thing as deleted, but does not erase it from the database
   void deleteSoftSwitch({required ThingFS thing, bool? forceDeleted}) {
     bool isBeingDeleted = forceDeleted ?? thing.deletionDate == null;
-    if (isBeingDeleted && LoggedUserProvider.instance.user.activeThing == thing.id) {
+    if (isBeingDeleted && LoggedUserService().userNotifier.value!.activeThing == thing.id) {
       UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now() : null;
@@ -145,7 +145,7 @@ class ThingRepository extends iRepository<ThingFS> {
   }
 
   void completed({required ThingFS thing, DateTime? date}) {
-    if (LoggedUserProvider.instance.user.activeThing == thing.id) {
+    if (LoggedUserService().userNotifier.value!.activeThing == thing.id) {
       UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
     List<DateTime> completionDates = [...thing.completionDates];

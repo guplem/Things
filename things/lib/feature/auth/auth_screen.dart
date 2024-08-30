@@ -4,10 +4,11 @@ import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
 import "package:flutter/material.dart";
 import "package:firebase_ui_auth/firebase_ui_auth.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -66,9 +67,7 @@ class _AuthScreenState extends State<AuthScreen> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
                 child: Text(
-                  action == AuthAction.signIn
-                      ? "${localizedText(context).welcome} ${localizedText(context).signInRequest}"
-                      : "${localizedText(context).welcome} ${localizedText(context).registerRequest}",
+                  action == AuthAction.signIn ? "${localizedText(context).welcome} ${localizedText(context).signInRequest}" : "${localizedText(context).welcome} ${localizedText(context).registerRequest}",
                 ),
               );
             },
@@ -88,12 +87,12 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     if (kDebugMode)
                       Padding(
-                        padding: ThemeCustom.paddingVertical*2,
+                        padding: ThemeCustom.paddingVertical * 2,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: <Widget>[
-                            FilledButton.icon(onPressed: () => context.router.navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
-                            OutlinedButton.icon(onPressed: () => context.router.navigate(const Material3DemoRoute()), icon: const Icon(Icons.palette_rounded), label: const Text("M3 demo")),
+                            FilledButton.icon(onPressed: () => AppRouter().navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
+                            OutlinedButton.icon(onPressed: () => AppRouter().navigate(const Material3DemoRoute()), icon: const Icon(Icons.palette_rounded), label: const Text("M3 demo")),
                           ],
                         ),
                       )
@@ -136,38 +135,46 @@ class _AuthScreenState extends State<AuthScreen> {
         }
 
         return StreamBuilder<UserFS?>(
+          // TODO: Check if this is the best way to do it, fetchLoggedUser stream should probably only be used in the LoggedUserService and UserRepository
           stream: UserRepository().fetchLoggedUser().stream(),
           builder: (BuildContext context, AsyncSnapshot<UserFS?> snapshot) {
             if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData) {
               UserFS loggedUser = snapshot.data!;
               // Post frame callback
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                LoggedUserProvider.instance.setAndNotifyIfUpdated(loggedUser);
+                LoggedUserService().setAndNotifyIfUpdated(loggedUser);
               });
             } else if (snapshot.connectionState != ConnectionState.waiting && !snapshot.hasData) {
               // User does not exist
               UserRepository().create();
             }
-            if (getProvider<LoggedUserProvider>(context, listen: true).userIsLogged) {
-              if (widget.onResult != null) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!didLoginFunctionCalled) {
-                    widget.onResult!(true);
-                    setState(() {
-                      didLoginFunctionCalled = true;
-                    });
-                  }
-                });
-              } else {
-                // Just in case, but shouldn't be necessary
-                context.router.replace(const HubRoute());
-              }
-            }
+
             // This message should not be visible (for long). Route should have be accessed immediately using the widget.onResult in the AuthGuard.
-            return ScaffoldCustom(
-              body: LoadingSpinnerIndicatorFullscreen(text: localizedText(context).loginSuccessful),
-              pageTitle: localizedText(context).loginSuccessful,
-            );
+            return ValueListenableBuilder<UserFS?>(
+                valueListenable: LoggedUserService().userNotifier,
+                child: ScaffoldCustom(
+                  body: LoadingSpinnerIndicatorFullscreen(text: localizedText(context).loginSuccessful),
+                  pageTitle: localizedText(context).loginSuccessful,
+                ),
+                builder: (BuildContext context, UserFS? value, Widget? child) {
+                  if (value != null) { // User is logged in
+                    if (widget.onResult != null) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (!didLoginFunctionCalled) {
+                          widget.onResult!(true);
+                          setState(() {
+                            didLoginFunctionCalled = true;
+                          });
+                        }
+                      });
+                    } else {
+                      // Just in case, but shouldn't be necessary
+                      AppRouter().replace(const HubRoute());
+                    }
+                  }
+
+                  return child!;
+                });
           },
         );
       },

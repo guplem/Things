@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
@@ -22,7 +22,7 @@ class _NoActiveThingState extends State<NoActiveThing> {
   @override
   void initState() {
     super.initState();
-    quickUser = LoggedUserProvider.instance.user.copyWith(sessionStart: DateTime.now(), sessionDuration: Duration(minutes: DurationEditor.minDurations[1]));
+    quickUser = LoggedUserService().userNotifier.value!.copyWith(sessionStart: DateTime.now(), sessionDuration: Duration(minutes: DurationEditor.minDurations[1]));
     quickThings = getQuickThingsToDo();
   }
 

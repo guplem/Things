@@ -6,6 +6,7 @@
 
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/m3_demo/color_palettes_screen.dart";
 import "package:things/theme/m3_demo/component_screen.dart";
@@ -176,7 +177,7 @@ class _Material3DemoScreenState extends State<Material3DemoScreen> with SingleTi
     return AppBar(
       title: useMaterial3 ? const Text("Material 3") : const Text("Material 2"),
       actions: [
-        IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => context.router.maybePop()),
+        IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => AppRouter().maybePop()),
         ...(!showMediumSizeLayout && !showLargeSizeLayout
             ? [
                 _BrightnessButton(

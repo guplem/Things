@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
@@ -52,7 +52,7 @@ class _UsersSelectorState extends State<UsersSelector> {
               value: selected?.contains(user) ?? false,
               selected: selected?.contains(user) ?? false,
               title: Text(user.displayName ?? localizedText(context).noSomethingExist(localizedText(context).name)),
-              enabled: user.id! != LoggedUserProvider.instance.user.id,
+              enabled: user.id! != LoggedUserService().userNotifier.value!.id,
               onChanged: selected == null
                   ? null
                   : (state) => setState(() {

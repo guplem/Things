@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/feature/search/section/model/search_section.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
@@ -8,9 +8,16 @@ import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
-class SearchProvider {
-  SearchProvider({required Set<SearchSection> sections}) {
-    _sections = sections.map((e) => ValueNotifier<SearchSection>(e)).toSet();
+class SearchService {
+  // Static private reference to the instance
+  static SearchService? _instance;
+
+  // Singleton pattern
+  factory SearchService() => _instance ??= SearchService._();
+
+  // Private constructor
+  SearchService._() {
+    _sections = SearchSection.defaultSections().map((e) => ValueNotifier<SearchSection>(e)).toSet();
     updateDisplayedThings();
   }
 
@@ -34,9 +41,9 @@ class SearchProvider {
 
   void updateDisplayedThings({bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, Set<SearchSection>? sections}) async {
     date ??= DateTime.now();
-    user ??= LoggedUserProvider.instance.user;
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
-    allThings ??= LoggedUserProvider.instance.things;
+    user ??= LoggedUserService().userNotifier.value!;
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allThings ??= LoggedUserService().thingsNotifier.value;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
     sections ??= _sections.map((e) => e.value).toSet();

@@ -5,7 +5,7 @@ import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 
 class ThingsSelector extends DataWidget<Set<ThingRef>, Set<ThingRef>> {
   final Set<String> excludeFromResults;
@@ -94,7 +94,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
             enabled: selected != null,
             onChanged: (newSearchText) async {
               if (selected != null && newSearchText.isNotEmpty) {
-                List<ThingFS> things = ThingRepository().thingsSearch(searchText: newSearchText, things: LoggedUserProvider.instance.thingsNotDeleted);
+                List<ThingFS> things = ThingRepository().thingsSearch(searchText: newSearchText, things: LoggedUserService().thingsNotDeleted);
                 things.removeWhere((element) => selected!.contains(element));
                 setState(() {
                   resultOfSearch = things.where((element) => !widget.excludeFromResults.contains(element.id)).toSet();

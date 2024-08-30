@@ -158,7 +158,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                     onPressed: () => showDatePicker(
                           initialDate: frequencyData?.finishDate ?? DateTime.now(),
                           firstDate: DateTime.now(),
-                          // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider.instance.user))),
+                          // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
                           lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
                           helpText: localizedText(context).selectEndDate,
                           context: context,

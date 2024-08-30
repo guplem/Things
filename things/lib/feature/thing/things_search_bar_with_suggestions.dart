@@ -1,8 +1,8 @@
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:uuid/uuid.dart";
@@ -54,7 +54,7 @@ class _ThingsSearchBarWithSuggestionsState extends State<ThingsSearchBarWithSugg
     controller.selection = TextSelection.collapsed(offset: controller.text.length);
     controller.closeView(thing.nameFormatted);
 
-    context.router.navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
+    AppRouter().navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
 
     setState(() {
       if (searchHistory.length >= 5) {

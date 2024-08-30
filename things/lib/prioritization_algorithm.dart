@@ -1,21 +1,21 @@
 import "dart:math";
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/session_duration.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.dart";
 
 class PrioritizationAlgorithm {
-  /// The algorithm REQUIRES to have ALL things and ALL dependencies related to the user. They can be obtained from LoggedUserProvider.instance
+  /// The algorithm REQUIRES to have ALL things and ALL dependencies related to the user. They can be obtained from LoggedUserProvider()
   static ThingFS? getBest({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, DateTime? date, Duration? availableTime, Set<String>? avoidedGroups}) {
-    allThings ??= LoggedUserProvider.instance.things;
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    allThings ??= LoggedUserService().thingsNotifier.value;
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
     date ??= DateTime.now();
-    availableTime ??= LoggedUserProvider.instance.user.remainingAvailableTime(date: date);
+    availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
     avoidedGroups ??= {};
 
     List<ThingFS> filteredThings = getThingsToDo(endAvailableTime: date.add(availableTime), thingsToFilter: allThings.toSet(), date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: true, allDependencies: allDependencies, allThings: allThings).toList();
@@ -78,8 +78,8 @@ class PrioritizationAlgorithm {
   /// Returns a list of the things, in order, predicted to be done by the user during the session
   static List<ThingFS> getSchedule({Set<String>? avoidedGroups, Set<ThingFS>? thingsToSchedule, Set<DependencyFS>? allDependencies, DateTime? start, required DateTime endOfAvailableTime}) {
     // Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.blue, "Things IDs to schedule: ${thingsToSchedule?.map((e) => e.id).toList().join(", ")}");
-    thingsToSchedule ??= LoggedUserProvider.instance.thingsNotCompleted;
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    thingsToSchedule ??= LoggedUserService().thingsNotCompleted;
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
     start ??= DateTime.now();
 
     // Ensure that thingsToSchedule does not contain duplicated data
@@ -123,7 +123,7 @@ class PrioritizationAlgorithm {
 
   /// Sets up a new active thing for the logged user
   static void updateActiveThing(BuildContext context, {Duration? remainingTime}) {
-    remainingTime ??= LoggedUserProvider.instance.user.remainingAvailableTime();
+    remainingTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime();
     int availableTimeInSeconds = remainingTime.inSeconds;
     if (availableTimeInSeconds <= 0) {
       showSessionDurationPicker(context);
@@ -139,7 +139,7 @@ class PrioritizationAlgorithm {
                 title: Text(localizedText(context).noThingToActivateFound),
                 content: Text(localizedText(context).noThingToActivateFoundExplanation),
                 actions: [
-                  TextButton(onPressed: () => context.router.maybePop(), child: Text(localizedText(context).okay)),
+                  TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).okay)),
                 ],
               );
             });
@@ -149,11 +149,11 @@ class PrioritizationAlgorithm {
 
   /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will remove all blocked things. If false, all Things that "require work" will be returned, no matter the dependencies, startDate, ...
   static Set<ThingFS> getThingsToDo({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsToFilter, DateTime? date, DateTime? endAvailableTime, bool includeOnlyThoseThatCanBeDoneAtGivenDate = false}) {
-    allThings ??= LoggedUserProvider.instance.things;
-    thingsToFilter ??= LoggedUserProvider.instance.things;
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    allThings ??= LoggedUserService().thingsNotifier.value;
+    thingsToFilter ??= LoggedUserService().thingsNotifier.value;
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
     date ??= DateTime.now();
-    endAvailableTime ??= date.add(LoggedUserProvider.instance.user.remainingAvailableTime(date: date));
+    endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
 
     Set<ThingFS> thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
@@ -186,10 +186,10 @@ class PrioritizationAlgorithm {
 
   /// Should never be used unless for debugging purposes, it can be very resource-intensive process
   static List<ThingFS> getSorted({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, DateTime? date, DateTime? endAvailableTime}) {
-    allThings ??= LoggedUserProvider.instance.things;
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
+    allThings ??= LoggedUserService().thingsNotifier.value;
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
     date ??= DateTime.now();
-    endAvailableTime ??= date.add(LoggedUserProvider.instance.user.remainingAvailableTime(date: date));
+    endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
     List<ThingFS> sorted = [];
 
     while (allThings.isNotEmpty) {

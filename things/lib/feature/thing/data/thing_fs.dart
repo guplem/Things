@@ -2,7 +2,7 @@ import "package:things/time_period_enum.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/data/firestore_document.dart";
@@ -152,8 +152,8 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   }
 
   static Set<ThingFS> getThoseThatAreRequiredByOtherThings({Set<DependencyFS>? allDependencies, Set<ThingFS>? allThings}) {
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
-    allThings ??= LoggedUserProvider.instance.things;
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allThings ??= LoggedUserService().thingsNotifier.value;
     List<ThingRef> referenceToThingsThatAreRequiredByOtherThing = allDependencies.map((e) => ThingRef(thingId: e.required.thingId, groupId: e.required.groupId)).toList();
     return allThings.where((element) => referenceToThingsThatAreRequiredByOtherThing.contains(element.asRef())).toSet();
   }
@@ -347,9 +347,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// This stat may be used by fully completed Thing
   bool blocked({DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) {
     date ??= DateTime.now();
-    endAvailableTime ??= date.add(LoggedUserProvider.instance.user.remainingAvailableTime(date: date));
-    allDependencies ??= LoggedUserProvider.instance.dependencies;
-    allThings ??= LoggedUserProvider.instance.things;
+    endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
+    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allThings ??= LoggedUserService().thingsNotifier.value;
     thingsThatAreRequiredByAnyOtherThing ??= getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
     return (false || // Line just for code aesthetics

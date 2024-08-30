@@ -1,12 +1,12 @@
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/user_members_editor.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
@@ -22,7 +22,7 @@ class GroupPreview extends StatelessWidget {
       tag: "group-${group.id ?? group.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
         onTap: () {
-          if (group.id != null) context.router.navigate(ThingsOfGroupRoute(groupId: group.id!, group: group));
+          if (group.id != null) AppRouter().navigate(ThingsOfGroupRoute(groupId: group.id!, group: group));
         },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,7 +37,7 @@ class GroupPreview extends StatelessWidget {
                 )),
                 IconButton(
                   icon: const Icon(Icons.edit_rounded),
-                  onPressed: () => context.router.navigate(GroupRoute(groupId: group.id!, group: group)),
+                  onPressed: () => AppRouter().navigate(GroupRoute(groupId: group.id!, group: group)),
                   tooltip: "${localizedText(context).edit} ${localizedText(context).group(1).toLowerCase()}",
                 )
               ],
@@ -54,7 +54,7 @@ class GroupPreview extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   UserMembersEditor(
-                      hideUsersInPreview: [LoggedUserProvider.instance.user.id??"dummyId"],
+                      hideUsersInPreview: [LoggedUserService().userNotifier.value!.id??"dummyId"],
                       initialValue: group.members,
                       onUpdate: (newMembers) {
                         GroupRepository().updateMembers(groupId: group.id!, newMembers: newMembers);

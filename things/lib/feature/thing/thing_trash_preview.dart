@@ -1,9 +1,9 @@
-import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -55,13 +55,13 @@ class ThingTrashPreview extends StatelessWidget {
               content: Text(localizedText(context).deletePermanentlyWarning(thing.nameFormatted)),
               actions: [
                 FilledButton(
-                  onPressed: () => context.router.maybePop(),
+                  onPressed: () => AppRouter().maybePop(),
                   child: Text(localizedText(context).cancel),
                 ),
                 TextButton(
                   onPressed: () {
                     ThingRepository().deleteHard(parentDocumentIds: [thing.groupId], documentIds: {thing.id!} );
-                    context.router.maybePop();
+                    AppRouter().maybePop();
                   },
                   child: Text(localizedText(context).delete),
                 ),

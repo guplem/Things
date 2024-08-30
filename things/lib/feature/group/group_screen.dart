@@ -1,12 +1,13 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-import "package:things/feature/auth/logged_user_provider.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/feature/user/user_members_editor.dart";
+import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 
 @RoutePage()
@@ -84,7 +85,7 @@ class _GroupScreenState extends State<GroupScreen> {
                                 content: Text(localizedText(context).deleteWarning(savedGroup?.nameFormatted ?? localizedText(context).group(1).toLowerCase())),
                                 actions: [
                                   TextButton(
-                                    onPressed: () => context.router.maybePop(),
+                                    onPressed: () => AppRouter().maybePop(),
                                     child: Text(localizedText(context).cancel),
                                   ),
                                   FilledButton(
@@ -103,8 +104,8 @@ class _GroupScreenState extends State<GroupScreen> {
                     onPressed: savedGroup == null
                         ? null
                         : () {
-                            GroupRepository().updateMembers(groupId: savedGroup!.id!, newMembers: savedGroup!.members.where((element) => element != LoggedUserProvider.instance.user.id));
-                            context.router.replaceAll([const HubRoute()]);
+                            GroupRepository().updateMembers(groupId: savedGroup!.id!, newMembers: savedGroup!.members.where((element) => element != LoggedUserService().userNotifier.value!.id));
+                            AppRouter().replaceAll([const HubRoute()]);
                           },
                   );
                 }
@@ -115,7 +116,7 @@ class _GroupScreenState extends State<GroupScreen> {
           visible: allowSave,
           child: FloatingActionButton.extended(
             enableFeedback: !saving,
-            onPressed: saving ? null : () => _save().then((_) => context.router.popNextFrame()),
+            onPressed: saving ? null : () => _save().then((_) => AppRouter().popNextFrame()),
             tooltip: localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase()),
             label: Row(
               children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
@@ -139,7 +140,7 @@ class _GroupScreenState extends State<GroupScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       FilledButton(
-                        onPressed: saving || !allowSave ? null : () => _save().then((_) => context.router.popNextFrame()),
+                        onPressed: saving || !allowSave ? null : () => _save().then((_) => AppRouter().popNextFrame()),
                         child: Text(localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase())),
                       ),
                     ],
@@ -208,9 +209,9 @@ class _GroupScreenState extends State<GroupScreen> {
   /// Soft deletes the thing and pops the page
   void _delete() {
     GroupRepository().deleteHard(documentIds: {widget.groupId});
-    // context.router.popUntilPoppedRouteWithName(GroupRoute.name);
+    // AppRouter().popUntilPoppedRouteWithName(GroupRoute.name);
     // An extra pop is usually needed, but might not always be needed (Only when this page is accessed form another group-related screen like ThingsOfGroupScreen)
     // So... pop all when deleting a group:
-    context.router.replaceAll([const HubRoute()]);
+    AppRouter().replaceAll([const HubRoute()]);
   }
 }

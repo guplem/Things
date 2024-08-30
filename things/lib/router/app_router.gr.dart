@@ -23,8 +23,6 @@ import 'package:things/feature/group/group_screen.dart' as _i3;
 import 'package:things/feature/hub/hub_screen.dart' as _i4;
 import 'package:things/feature/rejection/rejection_screen.dart' as _i8;
 import 'package:things/feature/search/search_screen.dart' as _i10;
-import 'package:things/feature/search/section/model/search_section.dart'
-    as _i23;
 import 'package:things/feature/settings/settings_screen.dart' as _i11;
 import 'package:things/feature/thing/data/thing_fs.dart' as _i21;
 import 'package:things/feature/thing/thing_screen.dart' as _i12;
@@ -119,13 +117,9 @@ abstract class $AppRouter extends _i17.RootStackRouter {
       );
     },
     SearchRoute.name: (routeData) {
-      final args = routeData.argsAs<SearchRouteArgs>();
       return _i17.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i10.SearchScreen(
-          key: args.key,
-          sections: args.sections,
-        ),
+        child: const _i10.SearchScreen(),
       );
     },
     SettingsRoute.name: (routeData) {
@@ -427,40 +421,16 @@ class SandboxRoute extends _i17.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i10.SearchScreen]
-class SearchRoute extends _i17.PageRouteInfo<SearchRouteArgs> {
-  SearchRoute({
-    _i20.Key? key,
-    required Set<_i23.SearchSection> sections,
-    List<_i17.PageRouteInfo>? children,
-  }) : super(
+class SearchRoute extends _i17.PageRouteInfo<void> {
+  const SearchRoute({List<_i17.PageRouteInfo>? children})
+      : super(
           SearchRoute.name,
-          args: SearchRouteArgs(
-            key: key,
-            sections: sections,
-          ),
           initialChildren: children,
         );
 
   static const String name = 'SearchRoute';
 
-  static const _i17.PageInfo<SearchRouteArgs> page =
-      _i17.PageInfo<SearchRouteArgs>(name);
-}
-
-class SearchRouteArgs {
-  const SearchRouteArgs({
-    this.key,
-    required this.sections,
-  });
-
-  final _i20.Key? key;
-
-  final Set<_i23.SearchSection> sections;
-
-  @override
-  String toString() {
-    return 'SearchRouteArgs{key: $key, sections: $sections}';
-  }
+  static const _i17.PageInfo<void> page = _i17.PageInfo<void>(name);
 }
 
 /// generated route for
