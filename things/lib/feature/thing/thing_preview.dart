@@ -92,7 +92,7 @@ class _ThingPreviewState extends State<ThingPreview> {
             const Gap.verticalNewSection(),
             Linkify(
               text: widget.thing.name?.capitalizeFirstLetter() ?? "",
-              style: ThemeCustom.textTheme(context).headlineSmall,
+              style: ThemeCustom.textTheme(context).headlineSmall!.copyWith(decoration: widget.thing.deleted() ? TextDecoration.lineThrough : null),
               linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
               onOpen: (link) async => launchUrl(Uri.parse(link.url)),
               options: const LinkifyOptions(removeWww: true),
@@ -102,7 +102,8 @@ class _ThingPreviewState extends State<ThingPreview> {
             if (widget.thing.description != null)
               Linkify(
                 text: widget.thing.description!.capitalizeFirstLetter()!,
-                linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+                style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(decoration: widget.thing.deleted() ? TextDecoration.lineThrough : null),
+                linkStyle: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
                 onOpen: (link) async => launchUrl(Uri.parse(link.url)),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
