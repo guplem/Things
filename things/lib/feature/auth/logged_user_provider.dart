@@ -48,11 +48,7 @@ class LoggedUserProvider extends ChangeNotifier {
     }
   }
 
-  static bool hasAccessToGroup(String groupId) {
-    Debug.logWarning(instance._user == null, "The user is null in LoggedUserProvider. Denied access to group '$groupId'.");
-    Debug.logWarning(instance.groups.isEmpty, "Groups stream is empty");
-    return instance.groups.map((group) => group.id).contains(groupId);
-  }
+
 
   void updateSchedule({Duration? remainingAvailableTime, DateTime? start, bool notify = true, UserFS? user, Set<String>? avoidedGroups}) {
     start ??= DateTime.now();
