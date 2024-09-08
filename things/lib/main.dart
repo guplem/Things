@@ -34,10 +34,9 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   try {
-    // ATTENTION: It says its deprecated, but the documentation suggests it is still needed...
-    // TODO: Remove this "warning ignore"
-    // ignore: deprecated_member_use
-    await FirebaseFirestore.instance.enablePersistence(); //https://firebase.flutter.dev/docs/firestore/usage/#access-data-offline
+    // TODO: Remove this "warning ignore" after this has been resolved: https://github.com/firebase/flutterfire/issues/13290
+    // ignore: deprecated_member_use // It says its deprecated, but the documentation suggests it is still needed...
+    await FirebaseFirestore.instance.enablePersistence();
   } catch (e) {
     Debug.logWarning(true, "Expected Error: ${e.toString()}", asAssertion: false);
   }
