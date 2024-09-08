@@ -381,10 +381,9 @@ class _RejectionScreenState extends State<RejectionScreen> {
     Set<DependencyFS> removedDependencies = dependenciesRequiredInDatabase.where((element) => !requiredDependenciesToSave.contains(element)).toSet();
 
     if (requiredDependenciesToSave.any((dep) => !savedRequiredDependencies!.contains(dep))) {
-      DependencyRepository().overrideMany(dependencies: requiredDependenciesToSave);
+      DependencyRepository().set(objects: requiredDependenciesToSave);
     }
-    DependencyRepository().deleteMany(dependencies: removedDependencies);
-
+    DependencyRepository().deleteHard(documentIds: removedDependencies.map((e) => e.id!).toSet());
     if (_willBeDeleted) _deleteWarning();
 
     setState(() {

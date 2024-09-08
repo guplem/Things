@@ -164,38 +164,6 @@ class DependencyRepository extends iRepository<DependencyFS> {
   //   batch.commit().onError((error, stackTrace) => Debug.logError("Failed to commit batch edit (type: $editMode) of dependencies '${dependencies.map((e) => e.id).toString()}': $error")).then((value) => Debug.logSuccessUpload("Batch edit (type: $editMode) of dependencies done"));
   // }
 
-  // TODO: remove, just use set
-  void overrideMany({required Set<DependencyFS> dependencies}) {
-    // _batchEdit(EditMode.set, dependencies: dependencies);
-    super.set(objects: dependencies);
-  }
-
-  // TODO: remove, just use deleteHard
-  void deleteMany({required Set<DependencyFS> dependencies}) {
-    // _batchEdit(EditMode.delete, dependencies: dependencies.toSet());
-    deleteHard(documentIds: dependencies.map((e) => e.id!).toSet());
-  }
-
-  // TODO: remove, just use set
-  void overrideData({required DependencyFS dependency}) {
-    // if (dependency.id == null) {
-    //   // If it is a new dependency
-    //   collectionReference().add(dependency);
-    //   Debug.logSuccessUpload("Dependency Added: ${dependency.toJson()}");
-    // } else {
-    //   // If it is an already existing dependency
-    //   collectionReference().doc(dependency.id).set(dependency).then((_) => Debug.logSuccessUpload("Dependency updated (set): ${dependency.toJson()}")).catchError((error) => Debug.logError("Failed to update (set) dependency '${dependency.id}': $error"));
-    // }
-
-    super.set(objects: {dependency});
-  }
-
-  // TODO: remove, just use deleteHard
-  void delete({required String dependencyId}) {
-    // collectionReference().doc(dependencyId).delete().then((_) => Debug.logSuccessUpload("Dependency Deleted: $dependencyId")).catchError((error) => Debug.logError("Failed to delete dependency '$dependencyId': $error"));
-    deleteHard(documentIds: {dependencyId});
-  }
-
   Future<void> deleteAllFromThing({required ThingRef? thingRef}) async {
     Set<DependencyFS> dependencies = await dependenciesOfThing(thingRef: thingRef).future<DependencyFS>();
     deleteHard(documentIds: dependencies.map((e) => e.id!).toSet());
