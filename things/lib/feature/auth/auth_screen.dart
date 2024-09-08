@@ -135,7 +135,6 @@ class _AuthScreenState extends State<AuthScreen> {
         }
 
         return StreamBuilder<UserFS?>(
-          // TODO: Check if this is the best way to do it, fetchLoggedUser stream should probably only be used in the LoggedUserService and UserRepository
           stream: UserRepository().fetchLoggedUser().stream(),
           builder: (BuildContext context, AsyncSnapshot<UserFS?> snapshot) {
             if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData) {
