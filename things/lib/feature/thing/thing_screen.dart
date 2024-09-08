@@ -146,7 +146,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                   ));
                                 }
                               }
-                              DependencyRepository().overrideMany(dependencies: updatedDependencies);
+                              DependencyRepository().set(objects: updatedDependencies);
 
                               // Replace Route
                               AppRouter().maybePop();
@@ -385,9 +385,9 @@ class _ThingScreenState extends State<ThingScreen> {
     Set<DependencyFS> removedDependencies = dependenciesInDatabase.where((element) => !allDependenciesBidirectional.contains(element)).toSet();
 
     if (allDependenciesBidirectional.any((dep) => !savedDependenciesBidirectional!.contains(dep))) {
-      DependencyRepository().overrideMany(dependencies: allDependenciesBidirectional);
+      DependencyRepository().set(objects: allDependenciesBidirectional);
     }
-    DependencyRepository().deleteMany(dependencies: removedDependencies);
+    DependencyRepository().deleteHard(documentIds: removedDependencies.map((e) => e.id!).toSet());
 
     setState(() {
       saving = false;
