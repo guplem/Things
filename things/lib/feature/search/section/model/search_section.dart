@@ -143,8 +143,6 @@ class SearchSection with SearchSectionMappable {
         sectionOfMin: DurationEditor.minDurations[0].toDouble(),
       ),
 
-      // TODO: Groups
-
       SearchSection(
         id: const Uuid().v1(),
         name: "Ready To do",
@@ -361,10 +359,7 @@ class SearchSection with SearchSectionMappable {
 
     switch (sectionOf) {
       case SectionOf.type:
-        Set<ThingFS> t = {};
-        // TODO: Handle this (task vs note vs behaviour change)
-        if (true) t = thingsToMatch;
-        matchingThings = t;
+        Debug.logDev("Filtering using a section of type ${type.name} has not been implemented yet");
         break;
 
       case SectionOf.duration:
@@ -383,7 +378,8 @@ class SearchSection with SearchSectionMappable {
         break;
 
       case SectionOf.group:
-      // TODO: Handle this case.
+        Debug.logDev("Filtering using a section of type ${type.name} has not been implemented yet");
+        break;
 
       case SectionOf.readiness:
         Set<ThingFS> t = {};
@@ -451,7 +447,6 @@ class SearchSection with SearchSectionMappable {
     return copyWith(matchingThings: matchingThings, displayedNumber: null, invalidCache: false);
   }
 
-  // TODO: Remove and calculate it dynamically with the section min and max in the "getMatching" method
   List<Set<ThingFS>> _getThingsByDuration(Set<ThingFS> thingsToDo) {
     Set<ThingFS> short = {}, medium = {}, long = {}, veryLong = {};
     for (var thing in thingsToDo) {
@@ -468,8 +463,7 @@ class SearchSection with SearchSectionMappable {
 
     return [short, medium, long, veryLong];
   }
-
-  // TODO: Remove and calculate it dynamically with the section min and max in the "getMatching" method
+  
   List<Set<ThingFS>> _getThingsByImportance(Set<ThingFS> thingsToDo) {
     Set<ThingFS> critical = {}, mandatory = {}, optional = {};
     for (var thing in thingsToDo) {

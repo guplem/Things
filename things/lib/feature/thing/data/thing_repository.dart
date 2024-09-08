@@ -40,13 +40,13 @@ class ThingRepository extends iRepository<ThingFS> {
           "groupId": parentDocumentIds![0],
         });
 
-        // TODO: This should be deleted after a (long) while, after no Things with "Priority" field in the database are left
+        // This could be deleted after a (long) while (like 2026), after no Things with "Priority" field in the database are left (now it's "importance")
         if (json["priority"] != null) {
           ret = ret.copyWith(importance: json["priority"] as double);
         }
         // delete until here
 
-        // TODO: This should be deleted after a (long) while (ideally after automatic delete of completed things), meant only for compatibility during the transition from single completion to array of completion dates
+        // This could be deleted after a (long) while (like 2026), meant only for compatibility during the transition from single completion to array of completion dates
         if (json["completionDate"] != null) {
           DateTime oldDate = DateTime.parse(json["completionDate"] as String);
           if (!ret.completionDates.contains(oldDate)) {

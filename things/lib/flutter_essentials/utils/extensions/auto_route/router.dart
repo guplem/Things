@@ -3,8 +3,6 @@ import "package:flutter/scheduler.dart";
 import "package:flutter/widgets.dart";
 
 extension StackRouterExtensions on StackRouter {
-  // TODO: Add into the AutoRouterX extension on BuildContext class from AutoRouter (file auto_router_x.dart), do a PR
-
   void popUntilPoppedRouteWithName(String routeName) {
     bool pagePopped = false;
     popUntil((Route route) {
@@ -14,7 +12,7 @@ extension StackRouterExtensions on StackRouter {
     });
   }
 
-  void popNextFrame<T extends Object?>([T? result]) {
+  void maybePopOnNextFrame<T extends Object?>([T? result]) {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       maybePop(result);
     });
