@@ -59,13 +59,13 @@ void main() {
   });
 
   group("Sorting", () {
-    void sortTest({required List<ThingFS> thingsInOrder, DateTime? date, Duration? endAvailableTime, Set<String>? avoidedGroups}) {
+    void sortTest({required List<ThingFS> thingsInOrder, DateTime? date, Duration? endAvailableTime, Set<String>? avoidedGroups, Set<DependencyFS> dependencies = const {}}) {
       date ??= now;
       endAvailableTime ??= const Duration(days: 5000);
       Set<ThingFS> remaining = {...thingsInOrder};
       Debug.log(" --- Sort test of things --- ", ignoredFirstStackTraceRows: 3, signature: "🧾");
       for (int i = 0; i < thingsInOrder.length - 1; i++) {
-        ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, allDependencies: {}, date: date, availableTime: endAvailableTime, avoidedGroups: avoidedGroups);
+        ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, allDependencies: dependencies, date: date, availableTime: endAvailableTime, avoidedGroups: avoidedGroups);
         Debug.log("Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.", ignoredFirstStackTraceRows: 3);
         expect(bestThing, thingsInOrder[i]);
         remaining.remove(bestThing);
@@ -136,6 +136,22 @@ void main() {
       ThingFS longDeadline = optional.copyWith(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 10)));
 
       sortTest(thingsInOrder: [critical, mandatory, shortDeadline, longDeadline]);
+    });
+
+    test("The importance must at least as high as the dependency with the highest importance", () {
+      ThingFS criticalBlocked = ThingFS(id: id(), groupId: id(), importance: 1);
+      ThingFS optional = ThingFS(id: id(), groupId: id(), importance: 0);
+      DependencyFS dependency = DependencyFS(id: id(), dependent: criticalBlocked.asRef(), required: optional.asRef());
+
+      sortTest(thingsInOrder: [optional, criticalBlocked], dependencies: {dependency});
+    });
+
+    test("The importance of the thing must not be altered by the importance of a dependency that has lower importance", () {
+      ThingFS optionalBlocked = ThingFS(id: id(), groupId: id(), importance: 0);
+      ThingFS mandatory = ThingFS(id: id(), groupId: id(), importance: 0.5);
+      DependencyFS dependency = DependencyFS(id: id(), dependent: optionalBlocked.asRef(), required: mandatory.asRef());
+
+      sortTest(thingsInOrder: [mandatory, optionalBlocked], dependencies: {dependency});
     });
 
     test("Sort first by deadline than by duration", () {

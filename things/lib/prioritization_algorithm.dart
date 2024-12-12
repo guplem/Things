@@ -18,10 +18,35 @@ class PrioritizationAlgorithm {
     availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
     avoidedGroups ??= {};
 
+    // For each Thing, calculate the importance of the Thing, considering the importance of the Things that are dependent on it
+    Map<ThingFS, double> importanceMap = {};
+    for (ThingFS thing in allThings) {
+      importanceMap[thing] = thing.importanceComputed(avoidedGroups);
+    }
+    for (DependencyFS dependency in allDependencies) {
+      ThingFS? requiredThing = allThings.firstWhereOrNull((thing) => thing.id == dependency.required.thingId);
+      ThingFS? dependentThing = allThings.firstWhereOrNull((thing) => thing.id == dependency.dependent.thingId);
+      if (requiredThing != null && dependentThing != null && !dependentThing.temporallyOrFullyFinished(date: date) && importanceMap[requiredThing]! < dependentThing.importanceComputed(avoidedGroups)) {
+        importanceMap[requiredThing] = dependentThing.importanceComputed(avoidedGroups);
+      }
+    }
+
+    // Filter the Things that can be done at the given date
     List<ThingFS> filteredThings = getThingsToDo(endAvailableTime: date.add(availableTime), thingsToFilter: allThings.toSet(), date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: true, allDependencies: allDependencies, allThings: allThings).toList();
 
-    // This code creates a list that contains all the elements in allThings that have the highest importance. The where method is used to filter the elements of allThings based on whether their importance is equal to the maximum importance of all elements in allThings. The reduce method is used to find the maximum importance of all elements in allThings, and this value is used as the filter criterion.
-    filteredThings = filteredThings.where((thing) => thing.importanceComputed(avoidedGroups) == filteredThings.map((e) => e.importanceComputed(avoidedGroups)).reduce(max)).toList();
+    // Further filter the Things keeping only those that have the highest importance.
+    // The "where" method is used to filter the elements of allThings based on whether their importance is equal to the maximum importance of all elements in allThings.
+    // The reduce method is used to find the maximum importance of all elements in allThings, and this value is used as the filter criterion.
+    filteredThings = filteredThings.where((thing) {
+      Map<ThingFS, double> importanceMapOfFilteredThings = {};
+      for (ThingFS thing in filteredThings) {
+        importanceMapOfFilteredThings[thing] = importanceMap[thing]!;
+      }
+      double maxImportanceAmongThings = importanceMapOfFilteredThings.values.reduce(max);
+
+      return importanceMapOfFilteredThings[thing] == maxImportanceAmongThings;
+    }).toList();
+
 
     //*************// Key comparisons - properties of the Thing that are essential //*************//
 
@@ -121,7 +146,7 @@ class PrioritizationAlgorithm {
     return scheduledThings;
   }
 
-  /// Sets up a new active thing for the logged user
+  /// Sets up a new active Thing for the logged user
   static void updateActiveThing(BuildContext context, {Duration? remainingTime}) {
     remainingTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime();
     int availableTimeInSeconds = remainingTime.inSeconds;
