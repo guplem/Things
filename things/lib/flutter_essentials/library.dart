@@ -36,3 +36,4 @@ export "package:things/flutter_essentials/utils/schedule/day_time_frame.dart";
 export "package:things/flutter_essentials/utils/schedule/week_schedule.dart";
 export "package:things/flutter_essentials/utils/schedule/weekly_schedule.dart";
 export "package:things/flutter_essentials/utils/extensions/map.dart";
+export "package:things/flutter_essentials/utils/switch_thumb_icon.dart";

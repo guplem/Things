@@ -83,6 +83,8 @@
   "main": "Principal",
   "color": "Color",
   "version": "Versión",
+  "preferences": "Preferencias",
+  "use24hourFormat": "Usar formato de 24 horas",
   "noSomethingHasBeenSelectedMasc": "No se ha seleccionado ningún {name}",
   "noSomethingHasBeenSelectedFem": "No se ha seleccionado ninguna {name}",
   "whoAreYouMissing": "¿Quién falta?",
