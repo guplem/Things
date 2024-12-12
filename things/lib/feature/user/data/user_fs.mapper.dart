@@ -84,6 +84,9 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
       Field('daysUntilPermanentDeletionOfDeletedThings',
           _$daysUntilPermanentDeletionOfDeletedThings,
           opt: true, def: 30);
+  static bool _$use24hourFormat(UserFS v) => v.use24hourFormat;
+  static const Field<UserFS, bool> _f$use24hourFormat =
+      Field('use24hourFormat', _$use24hourFormat, opt: true, def: true);
 
   @override
   final MappableFields<UserFS> fields = const {
@@ -107,6 +110,7 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
         _f$daysUntilAutomaticDeletionOfFinalizedThings,
     #daysUntilPermanentDeletionOfDeletedThings:
         _f$daysUntilPermanentDeletionOfDeletedThings,
+    #use24hourFormat: _f$use24hourFormat,
   };
 
   @override
@@ -138,7 +142,8 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
         daysUntilAutomaticDeletionOfFinalizedThings:
             data.dec(_f$daysUntilAutomaticDeletionOfFinalizedThings),
         daysUntilPermanentDeletionOfDeletedThings:
-            data.dec(_f$daysUntilPermanentDeletionOfDeletedThings));
+            data.dec(_f$daysUntilPermanentDeletionOfDeletedThings),
+        use24hourFormat: data.dec(_f$use24hourFormat));
   }
 
   @override
@@ -208,7 +213,8 @@ abstract class UserFSCopyWith<$R, $In extends UserFS, $Out>
       WeeklySchedule? calendarWeeklySchedule,
       DateTime? calendarStartDate,
       int? daysUntilAutomaticDeletionOfFinalizedThings,
-      int? daysUntilPermanentDeletionOfDeletedThings});
+      int? daysUntilPermanentDeletionOfDeletedThings,
+      bool? use24hourFormat});
   UserFSCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
 
@@ -241,7 +247,8 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
           Object? calendarWeeklySchedule = $none,
           Object? calendarStartDate = $none,
           int? daysUntilAutomaticDeletionOfFinalizedThings,
-          int? daysUntilPermanentDeletionOfDeletedThings}) =>
+          int? daysUntilPermanentDeletionOfDeletedThings,
+          bool? use24hourFormat}) =>
       $apply(FieldCopyWithData({
         if (id != $none) #id: id,
         if (creationId != null) #creationId: creationId,
@@ -266,7 +273,8 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
               daysUntilAutomaticDeletionOfFinalizedThings,
         if (daysUntilPermanentDeletionOfDeletedThings != null)
           #daysUntilPermanentDeletionOfDeletedThings:
-              daysUntilPermanentDeletionOfDeletedThings
+              daysUntilPermanentDeletionOfDeletedThings,
+        if (use24hourFormat != null) #use24hourFormat: use24hourFormat
       }));
   @override
   UserFS $make(CopyWithData data) => UserFS(
@@ -295,7 +303,8 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
           or: $value.daysUntilAutomaticDeletionOfFinalizedThings),
       daysUntilPermanentDeletionOfDeletedThings: data.get(
           #daysUntilPermanentDeletionOfDeletedThings,
-          or: $value.daysUntilPermanentDeletionOfDeletedThings));
+          or: $value.daysUntilPermanentDeletionOfDeletedThings),
+      use24hourFormat: data.get(#use24hourFormat, or: $value.use24hourFormat));
 
   @override
   UserFSCopyWith<$R2, UserFS, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t) =>

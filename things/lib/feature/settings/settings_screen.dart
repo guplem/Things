@@ -12,6 +12,7 @@ import "package:things/theme/dynamic_theme.dart";
 import "package:package_info_plus/package_info_plus.dart";
 import "package:url_launcher/url_launcher.dart";
 import "package:things/feature/dev_tools/debug_tools.dart";
+import "package:things/flutter_essentials/library.dart";
 
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
@@ -27,9 +28,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late Color colorSelected;
   late int daysUntilAutomaticDeletionOfFinalizedThings;
   late int daysUntilPermanentDeletionOfDeletedThings;
+  late bool use24hourFormat;
 
   String? daysUntilAutomaticDeletionOfFinalizedThingsError;
   String? daysUntilPermanentDeletionOfDeletedThingsError;
+
+
 
   @override
   void initState() {
@@ -39,6 +43,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     themeMode = useLightMode == null ? ThemeMode.system : (useLightMode ? ThemeMode.light : ThemeMode.dark);
     daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserService().userNotifier.value!.daysUntilAutomaticDeletionOfFinalizedThings;
     daysUntilPermanentDeletionOfDeletedThings = LoggedUserService().userNotifier.value!.daysUntilPermanentDeletionOfDeletedThings;
+    use24hourFormat = LoggedUserService().userNotifier.value!.use24hourFormat;
 
     super.initState();
   }
@@ -126,6 +131,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 }),
           ),
         ]),
+        Padding(
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
+          child: Text(
+            localizedText(context).preferences,
+            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+          child: SwitchListTile(
+            value: use24hourFormat,
+            thumbIcon: switchThumbIcon,
+            onChanged: (bool newValue) {
+              handleHourFormatChange(newValue);
+            },
+            title: Text(localizedText(context).use24hourFormat),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
@@ -270,6 +293,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  void handleHourFormatChange(bool newValue) {
+    setState(() {
+      use24hourFormat = newValue;
+      saveUserSettingsInFS();
+    });
+  }
+
   void saveUserSettingsInFS() {
     UserRepository().set(objects: {
       LoggedUserService().userNotifier.value!.copyWith(
@@ -278,6 +308,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         materialVersion: materialVersion,
         daysUntilAutomaticDeletionOfFinalizedThings: daysUntilAutomaticDeletionOfFinalizedThings,
         daysUntilPermanentDeletionOfDeletedThings: daysUntilPermanentDeletionOfDeletedThings,
+        use24hourFormat: use24hourFormat,
       )
     });
   }

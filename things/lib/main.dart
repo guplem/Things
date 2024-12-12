@@ -103,27 +103,37 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => InternetConnectivityProvider()),
       ],
       child: MaterialApp.router(
-        // ROUTER
-        routerConfig: AppRouter().config(), //make sure you don't initiate your router inside of the build function if it is not singleton
-        // THEME
-        theme: themeData,
-        themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
-        // LOCALES SETUP
-        locale: Locale.fromSubtags(languageCode: systemLocale),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [
-          Locale(english),
-          Locale(spanish),
-        ],
-        // OTHER
-        debugShowCheckedModeBanner: false,
-        onGenerateTitle: (context) => localizedText(context).appName,
-      ),
+          // ROUTER
+          routerConfig: AppRouter().config(),
+          //make sure you don't initiate your router inside of the build function if it is not singleton
+          // THEME
+          theme: themeData,
+          themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
+          // LOCALES SETUP
+          locale: Locale.fromSubtags(languageCode: systemLocale),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [
+            Locale(english),
+            Locale(spanish),
+          ],
+          // OTHER
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (context) => localizedText(context).appName,
+          builder: (context, child) {
+            if (child == null) Debug.logError("The child is unexpectedly null", signature: "🚼 ");
+            // To set the time format to 24 hours: https://stackoverflow.com/a/52012115/7927429
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                alwaysUse24HourFormat: true,
+              ),
+              child: child ?? const SizedBox(),
+            );
+          }),
     );
   }
 }
