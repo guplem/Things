@@ -49,6 +49,7 @@ class LoggedUserService {
         scheduleNotifier.value = [];
       }
 
+      // Assigning the new user notifies the listeners since it is a ValueNotifier
       userNotifier.value = user;
       Debug.logUpdate("User has been updated.");
     }
@@ -68,7 +69,9 @@ class LoggedUserService {
 
       setAndNotifyIfUpdated(newUser);
       if (newUser != null) {
+        // Seems unnecessary but it only updates the photoURL, email and displayName. If no changes on those are found, it does nothing.
         UserRepository().updateDatabaseWithFirebaseAuthUserData();
+
         DynamicTheme.instance.updateTheme(
           color: Color(newUser.colorSelected),
           themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark),
