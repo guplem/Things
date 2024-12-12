@@ -1,5 +1,7 @@
 import "package:flutter/foundation.dart";
 import "package:statsfl/statsfl.dart";
+import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/languages_values.dart";
 import "package:universal_io/io.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
@@ -126,12 +128,20 @@ class _MyAppState extends State<MyApp> {
           onGenerateTitle: (context) => localizedText(context).appName,
           builder: (context, child) {
             if (child == null) Debug.logError("The child is unexpectedly null", signature: "🚼 ");
-            // To set the time format to 24 hours: https://stackoverflow.com/a/52012115/7927429
-            return MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                alwaysUse24HourFormat: true,
-              ),
-              child: child ?? const SizedBox(),
+
+            // Update the App every time the user changes, but keep the child so not everything is rebuilt
+            return ValueListenableBuilder<UserFS?>(
+              valueListenable: LoggedUserService().userNotifier, // Listen to changes in user
+              child: child,
+              builder: (BuildContext context, UserFS? user, Widget? child) {
+                return MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    // To set the time format to 24 hours: https://stackoverflow.com/a/52012115/7927429
+                    alwaysUse24HourFormat: user?.use24hourFormat ?? false,
+                  ),
+                  child: child ?? const SizedBox(),
+                );
+              },
             );
           }),
     );
