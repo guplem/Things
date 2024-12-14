@@ -46,7 +46,7 @@ abstract class iRepository<T extends FirestoreDocument> {
 
     if (providedParents != _requiredParentDocuments) {
       // TODO: Turn into assertion with new Debug class
-      Debug.logError("To obtain the path for the collection of the $repositoryName, $_requiredParentDocuments document${_requiredParentDocuments > 1 ? "s" : ""} must be provided.", asException: false);
+      Debug.logError("To obtain the path for the collection of the $repositoryName, $_requiredParentDocuments document${_requiredParentDocuments > 1 ? "s" : ""} must be provided. Instead, $providedParents were provided.", asException: false, maxStackTraceRows: 10);
     }
 
     List<FirestoreLocation> path = [];

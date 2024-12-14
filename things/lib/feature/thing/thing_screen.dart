@@ -127,7 +127,7 @@ class _ThingScreenState extends State<ThingScreen> {
                               AppRouter().maybePop();
                               if (newGroup.id == null) return;
 
-                              ThingFS thingInNewGroup = (await ((await ThingRepository().set(objects: {savedThing!.copyWith(id: null, groupId: newGroup.id!)})).future())).first;
+                              ThingFS thingInNewGroup = (await ((await ThingRepository().set(objects: {savedThing!.copyWith(id: null, groupId: newGroup.id!)}, parentDocumentIds: [newGroup.id!])).future())).first;
                               if (thingInNewGroup.id == null) return;
 
                               ThingRepository().deleteHard(parentDocumentIds: [savedThing!.groupId], documentIds: {savedThing!.id!});
