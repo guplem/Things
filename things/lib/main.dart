@@ -52,20 +52,6 @@ Future<void> main() async {
     GoogleProvider(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
   ]);
 
-  Debug.log("log", maxStackTraceRows: 3);
-  Debug.logStart("logStart");
-  Debug.logSuccess("logSuccess");
-  Debug.logUploaded("logUploaded");
-  Debug.logDownloaded("logDownloaded");
-  Debug.logUpdate("logUpdate");
-  Debug.logDev("logDev");
-  Debug.logWarning("logWarning", asAssertionInDevelopment: false);
-  Debug.logWarningIf(true, "logWarningIf", asAssertionInDevelopment: false);
-  Debug.logError("logError", asException: false);
-  // Debug.logWarning("logWarning", asAssertionInDevelopment: true);
-  // Debug.logWarningIf(true, "logWarningIf", asAssertionInDevelopment: true);
-  // Debug.logError("logError", asException: true);
-
   runApp(
     StatsFl(
       isEnabled: kDebugMode,
@@ -107,7 +93,7 @@ class _MyAppState extends State<MyApp> {
     } catch (e) {
       systemLocale = english;
     }
-    Debug.logUpdate("Language set = '$systemLocale'", signature: "🗣️ ", maxStackTraceRows: 0);
+    Debug.logUpdate(systemLocale, signature: "🗣️ Language Set", maxStackTraceRows: 0);
   }
 
   @override
