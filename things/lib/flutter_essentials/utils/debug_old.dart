@@ -3,8 +3,6 @@ import "package:things/flutter_essentials/library.dart";
 
 // COLORS IN CONSOLE: https://stackoverflow.com/a/65622986
 
-
-
 @Deprecated("Use Debug instead.")
 class DebugOld {
   static String _getColorCode(ColorsConsole color) {
@@ -31,42 +29,35 @@ class DebugOld {
   }
 
   /// General/standard log message. Shouldn't be used to log successful operations, errors or updates. Instead it should be used to provide relevant information that do not fall in any of those categories, so it should be rarely used.
-  static void log(String message,
-      {String signature = "🪵 ", int ignoredFirstStackTraceRows = 3, int maxStackTraceRows = 1, bool printInRelease = false, ColorsConsole messageColor = ColorsConsole.standard}) {
+  static void log(String message, {String signature = "🪵 ", int ignoredFirstStackTraceRows = 3, int maxStackTraceRows = 1, bool printInRelease = false, ColorsConsole messageColor = ColorsConsole.standard}) {
     if (kDebugMode || printInRelease) {
       // ignore: avoid_print
-      print(
-          "${_getColorCode(messageColor)}$signature${_getMessageWithStackTrace(message + _getColorCode(ColorsConsole.standard), ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, showFullStackTrace: false)}");
+      print("${_getColorCode(messageColor)}$signature${_getMessageWithStackTrace(message + _getColorCode(ColorsConsole.standard), ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, showFullStackTrace: false)}");
     }
   }
 
   /// Used to log successful general operations that are not directly related to the upload or download of resources.
-  static void logSuccess(String message,
-      {String signature = "✔ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.green}) {
+  static void logSuccess(String message, {String signature = "✔ ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.green}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log successful upload operations.
-  static void logSuccessUpload(String message,
-      {String signature = "⬆️", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.blue}) {
+  static void logSuccessUpload(String message, {String signature = "⬆️", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.blue}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log successful download operations.
-  static void logSuccessDownload(String message,
-      {String signature = "⬇️", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.cyan}) {
+  static void logSuccessDownload(String message, {String signature = "⬇️", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.cyan}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to log updates on the state/configuration of the app.
-  static void logUpdate(String message,
-      {String signature = "🔄 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.white}) {
+  static void logUpdate(String message, {String signature = "🔄 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 4, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.white}) {
     log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
   /// Used to quickly debug things during development, this messages won't be printed in release mode.
-  static void logDev(String message,
-      {String signature = "🟥 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 3, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.magenta}) {
+  static void logDev(String message, {String signature = "🟥 ", int maxStackTraceRows = 1, int ignoredFirstStackTraceRows = 3, bool showFullStackTrace = false, ColorsConsole messageColor = ColorsConsole.magenta}) {
     if (kDebugMode) log(message, signature: signature, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows, maxStackTraceRows: maxStackTraceRows, messageColor: messageColor);
   }
 
