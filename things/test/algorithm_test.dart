@@ -63,10 +63,10 @@ void main() {
       date ??= now;
       endAvailableTime ??= const Duration(days: 5000);
       Set<ThingFS> remaining = {...thingsInOrder};
-      DebugOld.log(" --- Sort test of things --- ", ignoredFirstStackTraceRows: 3, signature: "🧾");
+      Debug.log(" --- Sort test of things --- ", ignoredFirstStackTraceRows: 3, signature: "🧾");
       for (int i = 0; i < thingsInOrder.length - 1; i++) {
         ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, allDependencies: dependencies, date: date, availableTime: endAvailableTime, avoidedGroups: avoidedGroups);
-        DebugOld.log("Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.", ignoredFirstStackTraceRows: 3);
+        Debug.log("Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.", ignoredFirstStackTraceRows: 3);
         expect(bestThing, thingsInOrder[i]);
         remaining.remove(bestThing);
       }

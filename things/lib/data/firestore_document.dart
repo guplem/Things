@@ -20,7 +20,7 @@ class FirestoreDocument with FirestoreDocumentMappable {
   });
 
   List<String> get path {
-    DebugOld.logWarning(id == null, "Trying to get a path of a document with no id (probably not saved yet)");
+    Debug.logWarningIf(id == null, "Trying to get a path of a document with no id (probably not saved yet)");
     return [...parentDocumentIds, id!];
   }
 

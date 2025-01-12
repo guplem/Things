@@ -135,8 +135,8 @@ class ThingRepository extends iRepository<ThingFS> {
         .update({
           "deletionDate": thingJson["deletionDate"],
         })
-        .then((_) => DebugOld.logSuccessUpload("Updated thing ${thing.id} to be soft deleted with date '$resultDeletionDate'"))
-        .catchError((error) => DebugOld.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
+        .then((_) => Debug.logUploaded("Updated thing ${thing.id} to be soft deleted with date '$resultDeletionDate'"))
+        .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
 
     if (isBeingDeleted && thing.id != null) {
       // Dependencies are "hard" deleted (can not be recovered), it would be nice to have them soft deleted instead
@@ -156,8 +156,8 @@ class ThingRepository extends iRepository<ThingFS> {
         .update({
           "completionDates": thingJson["completionDates"],
         })
-        .then((_) => DebugOld.logSuccessUpload("Updated thing to be completed with dates '$completionDates'"))
-        .catchError((error) => DebugOld.logError("Failed to update thing to be completed with dates '$completionDates': $error"));
+        .then((_) => Debug.logUploaded("Updated thing to be completed with dates '$completionDates'"))
+        .catchError((error) => Debug.logError("Failed to update thing to be completed with dates '$completionDates': $error"));
   }
 
   void removeCompleted({required ThingFS thing, required DateTime date}) {
@@ -168,8 +168,8 @@ class ThingRepository extends iRepository<ThingFS> {
         .update({
           "completionDates": thingJson["completionDates"],
         })
-        .then((_) => DebugOld.logSuccessUpload("Updated thing to be completed with completed date removed '$date'"))
-        .catchError((error) => DebugOld.logError("Failed to update thing to be completed with completed date removed '$date': $error"));
+        .then((_) => Debug.logUploaded("Updated thing to be completed with completed date removed '$date'"))
+        .catchError((error) => Debug.logError("Failed to update thing to be completed with completed date removed '$date': $error"));
   }
 
   void reject({required ThingRef thingReference}) {
@@ -179,8 +179,8 @@ class ThingRepository extends iRepository<ThingFS> {
         .update({
           "lastRejection": thingJson["lastRejection"],
         })
-        .then((_) => DebugOld.logSuccessUpload("Updated thing to be rejected for last time with date '$rejectionDate'"))
-        .catchError((error) => DebugOld.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
+        .then((_) => Debug.logUploaded("Updated thing to be rejected for last time with date '$rejectionDate'"))
+        .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
   }
 
   void durationChange({required ThingRef thingReference, required Duration durationMin, required Duration durationMax}) {
@@ -190,8 +190,8 @@ class ThingRepository extends iRepository<ThingFS> {
           "durationMin": thingJson["durationMin"],
           "durationMax": thingJson["durationMax"],
         })
-        .then((_) => DebugOld.logSuccessUpload("Updated thing to have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min"))
-        .catchError((error) => DebugOld.logError("Failed to update thing have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min: $error"));
+        .then((_) => Debug.logUploaded("Updated thing to have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min"))
+        .catchError((error) => Debug.logError("Failed to update thing have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min: $error"));
   }
 
   void importanceChange({required ThingRef thingReference, required double importance}) {
@@ -201,8 +201,8 @@ class ThingRepository extends iRepository<ThingFS> {
           "priority": null,
           "importance": thingJson["importance"],
         })
-        .then((_) => DebugOld.logSuccessUpload("Updated thing to have an importance of '$importance'"))
-        .catchError((error) => DebugOld.logError("Failed to update thing to have an importance of '$importance': $error"));
+        .then((_) => Debug.logUploaded("Updated thing to have an importance of '$importance'"))
+        .catchError((error) => Debug.logError("Failed to update thing to have an importance of '$importance': $error"));
   }
 
   void scheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
@@ -212,8 +212,8 @@ class ThingRepository extends iRepository<ThingFS> {
           "startDate": thingJson["startDate"],
           "weeklySchedule": thingJson["weeklySchedule"],
         })
-        .then((_) => DebugOld.logSuccessUpload("Updated thing to have a schedule of '$schedule'"))
-        .catchError((error) => DebugOld.logError("Failed to update thing to have a schedule of '$schedule': $error"));
+        .then((_) => Debug.logUploaded("Updated thing to have a schedule of '$schedule'"))
+        .catchError((error) => Debug.logError("Failed to update thing to have a schedule of '$schedule': $error"));
   }
 
   void frequencyChange({required ThingRef thingReference, required FrequencyData frequency}) {
@@ -234,8 +234,8 @@ class ThingRepository extends iRepository<ThingFS> {
           "wait": thingJson["wait"],
           "finishDate": thingJson["finishDate"],
         })
-        .then((_) => DebugOld.logSuccessUpload("Updated thing to have a frequency of '$frequency'"))
-        .catchError((error) => DebugOld.logError("Failed to update thing to have a frequency of '$frequency': $error"));
+        .then((_) => Debug.logUploaded("Updated thing to have a frequency of '$frequency'"))
+        .catchError((error) => Debug.logError("Failed to update thing to have a frequency of '$frequency': $error"));
   }
 
 //#endregion

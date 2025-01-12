@@ -91,7 +91,7 @@ class FlutterShortcuts {
   static Future<T?> ensureResourceLoaded<T>({required T? resourceOriginal, required Future<T?> Function() loadFunction, Function(T?)? onceLoaded}) async {
     T? resource = resourceOriginal;
     resource ??= await loadFunction();
-    DebugOld.logWarning(resource == null, "Resource could not be loaded.");
+    Debug.logWarningIf(resource == null, "Resource could not be loaded.");
     if (onceLoaded != null) await onceLoaded(resource);
     return resource;
   }

@@ -77,9 +77,9 @@ class _ThingCreationState extends State<ThingCreation> {
                       ThingFS thing = ThingFS(groupId: selectedGroupId!, name: name?.trimAndSetNullIfEmpty);
 
                       final Query<ThingFS> queryOfResults = await ThingRepository().set(objects: {thing}, parentDocumentIds: [selectedGroupId!]);
-                      DebugOld.log("Obtained Query of results: $queryOfResults");
+                      Debug.log("Obtained Query of results: $queryOfResults");
                       final Set<ThingFS> createdThings = await queryOfResults.future<ThingFS>();
-                      DebugOld.log("Created things: ${createdThings.map((e) => e.id).join(", ")}");
+                      Debug.log("Created things: ${createdThings.map((e) => e.id).join(", ")}");
                       widget.onCreation(Future.value(createdThings.first));
                     },
               child: Text(localizedText(context).createNewFem(localizedText(context).thing(1))),

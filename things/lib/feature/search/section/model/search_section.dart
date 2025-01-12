@@ -359,7 +359,7 @@ class SearchSection with SearchSectionMappable {
 
     switch (sectionOf) {
       case SectionOf.type:
-        DebugOld.logDev("Filtering using a section of type ${type.name} has not been implemented yet");
+        Debug.logDev("Filtering using a section of type ${type.name} has not been implemented yet");
         break;
 
       case SectionOf.duration:
@@ -378,7 +378,7 @@ class SearchSection with SearchSectionMappable {
         break;
 
       case SectionOf.group:
-        DebugOld.logDev("Filtering using a section of type ${type.name} has not been implemented yet");
+        Debug.logDev("Filtering using a section of type ${type.name} has not been implemented yet");
         break;
 
       case SectionOf.readiness:
@@ -439,7 +439,7 @@ class SearchSection with SearchSectionMappable {
         break;
 
       default:
-        DebugOld.logWarning(true, "Unrecognized section: $sectionOf");
+        Debug.logWarning("Unrecognized section: $sectionOf");
         matchingThings = null;
         break;
     }
@@ -502,7 +502,7 @@ class SearchSection with SearchSectionMappable {
           return sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil();
 
         default:
-          DebugOld.logWarning(true, "Section $sectionOf (which is a $type) has not been contemplated to be calculate its 'displayed number'");
+          Debug.logWarning("Section $sectionOf (which is a $type) has not been contemplated to be calculate its 'displayed number'");
           return -1;
       }
     }

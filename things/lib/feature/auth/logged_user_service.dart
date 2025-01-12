@@ -33,10 +33,10 @@ class LoggedUserService {
 
   void setAndNotifyIfUpdated(UserFS? user) {
     if (userNotifier.value != user) {
-      DebugOld.logWarning(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
+      Debug.logWarningIf(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
       if (user?.id != userNotifier.value?.id) {
-        DebugOld.logUpdate("User streams have been updated");
+        Debug.logUpdate("User streams have been updated");
         _setupUserStream(user);
         _setupGroupsStream(user);
       }
@@ -51,7 +51,7 @@ class LoggedUserService {
 
       // Assigning the new user notifies the listeners since it is a ValueNotifier
       userNotifier.value = user;
-      DebugOld.logUpdate("User has been updated.");
+      Debug.logUpdate("User has been updated.");
     }
   }
 
@@ -65,7 +65,7 @@ class LoggedUserService {
 
     _userStream = UserRepository().fetchLoggedUser().stream();
     _userStreamSubscription = _userStream.listen((UserFS? newUser) {
-      DebugOld.logSuccessDownload("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
+      Debug.logDownloaded("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
 
       setAndNotifyIfUpdated(newUser);
       if (newUser != null) {
@@ -127,7 +127,7 @@ class LoggedUserService {
     _groupsStream = GroupRepository().groupsOfUser(userId: user.id).stream();
     _groupsStreamSubscription = _groupsStream.listen((groups) {
       if (groups.length != groupsNotifier.value.length || groups.any((element) => !groupsNotifier.value.contains(element))) {
-        DebugOld.logDev("Groups have been updated.");
+        Debug.logDev("Groups have been updated.");
 
         _setupThingsStream(groups);
         _setupDependenciesStream(groups);
@@ -168,7 +168,7 @@ class LoggedUserService {
     final Set<List<String>> allRoutes = groups.map((group) => [group.id!]).toSet();
     _thingsStream = ThingRepository().fetchAllFromManyStream(parentDocumentIds: allRoutes);
     _thingsStreamSubscription = _thingsStream.listen((Set<ThingFS> data) {
-      DebugOld.logDev("Things have been updated.");
+      Debug.logDev("Things have been updated.");
 
       thingsNotifier.value = data;
 
@@ -204,7 +204,7 @@ class LoggedUserService {
 
     _dependenciesStream = DependencyRepository().dependenciesOfGroupsStream(groups: groups);
     _dependenciesStreamSubscription = _dependenciesStream.listen((Set<DependencyFS> data) {
-      DebugOld.logDev("Dependencies have been updated.");
+      Debug.logDev("Dependencies have been updated.");
       dependenciesNotifier.value = data;
     });
   }

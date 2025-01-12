@@ -40,7 +40,7 @@ Future<void> main() async {
     // ignore: deprecated_member_use // It says its deprecated, but the documentation suggests it is still needed...
     await FirebaseFirestore.instance.enablePersistence();
   } catch (e) {
-    DebugOld.logWarning(true, "Expected Error: ${e.toString()}", asAssertion: false);
+    Debug.logWarning("Expected Error: ${e.toString()}", asAssertionInDevelopment: false);
   }
   FirebaseFirestore.instance.settings = const Settings(
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED, // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
@@ -51,6 +51,18 @@ Future<void> main() async {
     // UniversalEmailSignInProvider(), // Used to allow sign in to the same account even if the user has never signed in with that provider before. Like if they don't remember it. However, it is causing issue sin the profile screen (settings)
     GoogleProvider(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
   ]);
+
+  DebugOld.log("log", maxStackTraceRows: 5);
+  Debug.log("log", maxStackTraceRows: 5);
+  Debug.logStart("logStart");
+  Debug.logSuccess("logSuccess");
+  Debug.logUploaded("logUploaded");
+  Debug.logDownloaded("logDownloaded");
+  Debug.logUpdate("logUpdate");
+  Debug.logDev("logDev");
+  Debug.logWarning("logWarning", asAssertionInDevelopment: false);
+  Debug.logWarningIf(true, "logWarningIf", asAssertionInDevelopment: false);
+  Debug.logError("logError", asException: false);
 
   runApp(
     StatsFl(
@@ -87,13 +99,13 @@ class _MyAppState extends State<MyApp> {
       systemLocale = Platform.localeName.split("_")[0];
       // Treat Catalan (ca), Galician (gl) and Basque (eu) as Spanish (es).
       if (systemLocale == catalan || systemLocale == galician || systemLocale == basque) {
-        DebugOld.log("Detected system language = '$systemLocale'. Switching to '$spanish'.", signature: "💱 ", maxStackTraceRows: 0);
+        Debug.log("Detected system language = '$systemLocale'. Switching to '$spanish'.", signature: "💱 ", maxStackTraceRows: 0);
         systemLocale = spanish;
       }
     } catch (e) {
       systemLocale = english;
     }
-    DebugOld.logUpdate("Language set = '$systemLocale'", signature: "🗣️ ", maxStackTraceRows: 0);
+    Debug.logUpdate("Language set = '$systemLocale'", signature: "🗣️ ", maxStackTraceRows: 0);
   }
 
   @override
@@ -127,7 +139,7 @@ class _MyAppState extends State<MyApp> {
           debugShowCheckedModeBanner: false,
           onGenerateTitle: (context) => localizedText(context).appName,
           builder: (context, child) {
-            if (child == null) DebugOld.logError("The child is unexpectedly null", signature: "🚼 ");
+            if (child == null) Debug.logError("The child is unexpectedly null", signature: "🚼 ");
 
             // Update the App every time the user changes, but keep the child so not everything is rebuilt
             return ValueListenableBuilder<UserFS?>(
