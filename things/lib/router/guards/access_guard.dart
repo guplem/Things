@@ -15,7 +15,7 @@ class AccessGuard extends AutoRouteGuard {
     if (groupId == null) {
       String params = "";
       resolver.route.pathParams.rawMap.forEach((key, value) => params += "\n - $key: $value");
-      Debug.logError(
+      DebugOld.logError(
           "The parameter '$parameterName' is null or non existent in the path to navigate to the route '${resolver.route.name}', which uses the $AccessGuard.\nParams were (${resolver.route.pathParams.rawMap.length}): $params");
       resolver.next(false);
       return;

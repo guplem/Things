@@ -51,7 +51,7 @@ class _GroupScreenState extends State<GroupScreen> {
           name = savedGroup?.name;
           description = savedGroup?.description;
           members = savedGroup?.members ?? {};
-          Debug.logSuccessDownload("Group loaded: ${savedGroup?.id}");
+          DebugOld.logSuccessDownload("Group loaded: ${savedGroup?.id}");
         });
       },
     );
@@ -161,8 +161,8 @@ class _GroupScreenState extends State<GroupScreen> {
 
   /// Saves the group with the modifications to the database
   Future<void> _save() async {
-    Debug.logWarning(!canBeSaved, "Group data is invalid, can not be saved.");
-    Debug.logWarning(!hasModifications, "Group has not been modified, no need to save.");
+    DebugOld.logWarning(!canBeSaved, "Group data is invalid, can not be saved.");
+    DebugOld.logWarning(!hasModifications, "Group has not been modified, no need to save.");
 
     setState(() {
       saving = true;

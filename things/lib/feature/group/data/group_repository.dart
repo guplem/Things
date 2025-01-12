@@ -47,7 +47,7 @@ class GroupRepository extends iRepository<GroupFS> {
 
   void updateMembers({required String groupId, required Iterable<String> newMembers}) {
     Map<String, dynamic> groupJson = GroupFS(id: groupId, members: newMembers.toSet()).toMap();
-    documentReference([groupId]).update({"members": groupJson["members"]}).then((_) => Debug.logSuccessUpload("Members of group $groupId updated to '${newMembers.toString()}'")).catchError((error) => Debug.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error"));
+    documentReference([groupId]).update({"members": groupJson["members"]}).then((_) => DebugOld.logSuccessUpload("Members of group $groupId updated to '${newMembers.toString()}'")).catchError((error) => DebugOld.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error"));
   }
 
 //#endregion

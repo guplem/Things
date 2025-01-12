@@ -17,7 +17,7 @@ class AuthGuard extends AutoRouteGuard {
     try {
       userIsLogged = LoggedUserService().userIsLogged;
     } catch (e) {
-      Debug.logWarning(true, "AuthGuard: userIsLogged error: ${e.toString()}\nIt might be expected if the app is starting for the first time.\n", asAssertion: false);
+      DebugOld.logWarning(true, "AuthGuard: userIsLogged error: ${e.toString()}\nIt might be expected if the app is starting for the first time.\n", asAssertion: false);
     }
 
     if (userIsLogged) {
@@ -26,12 +26,12 @@ class AuthGuard extends AutoRouteGuard {
       // Important: resolver.next() should only be called once.
     } else {
       // we redirect the user to our login page
-      Debug.log("Authentication is required. Navigating to AuthRoute");
+      DebugOld.log("Authentication is required. Navigating to AuthRoute");
       router.navigate(AuthRoute(onResult: (didLogin) {
         if (didLogin) {
-          Debug.logSuccess("Authentication successful");
+          DebugOld.logSuccess("Authentication successful");
         } else {
-          Debug.log("Authentication unsuccessful", messageColor: ColorsConsole.yellow);
+          DebugOld.log("Authentication unsuccessful", messageColor: ColorsConsole.yellow);
         }
         resolver.next(didLogin);
         router.removeWhere((route) => route.name == AuthRoute.name);

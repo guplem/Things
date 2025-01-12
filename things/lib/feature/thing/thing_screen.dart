@@ -80,7 +80,7 @@ class _ThingScreenState extends State<ThingScreen> {
           weeklySchedule = savedThing?.weeklySchedule?.copy();
           frequency = FrequencyData.fromThing(savedThing!);
           completionDates = [...(savedThing?.completionDates ?? [])];
-          Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
+          DebugOld.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
       },
     ).then((_) {
@@ -91,7 +91,7 @@ class _ThingScreenState extends State<ThingScreen> {
           savedDependenciesBidirectional = dependenciesLoaded ?? {};
           dependentDependencies = DependencyRepository().getDependentDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           requiredDependencies = DependencyRepository().getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
-          Debug.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
+          DebugOld.logSuccessDownload("Loaded dependencies. ${dependentDependencies?.length ?? -1} depend on this thing and ${requiredDependencies?.length ?? -1} are required by this thing");
         }),
       );
     });
@@ -369,9 +369,9 @@ class _ThingScreenState extends State<ThingScreen> {
 
   /// Saves the thing with the modifications to the database
   Future<void> _save() async {
-    Debug.logWarning(!(canBeSaved), "Thing data is invalid, can not be saved.");
-    Debug.logWarning(!hasModifications, "Thing has not been modified, no need to save.");
-    Debug.logWarning(hasCircularDependencies, "Thing has a circular dependency.");
+    DebugOld.logWarning(!(canBeSaved), "Thing data is invalid, can not be saved.");
+    DebugOld.logWarning(!hasModifications, "Thing has not been modified, no need to save.");
+    DebugOld.logWarning(hasCircularDependencies, "Thing has a circular dependency.");
 
     setState(() {
       saving = true;

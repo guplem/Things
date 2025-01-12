@@ -99,7 +99,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     if (deletionDate == null && fullyFinished(date: date)) {
       DateTime? timeToSoftDelete = lastCompletionDate?.add(Duration(days: daysFromFinalizedUntilSoftDeleted));
       if (timeToSoftDelete != null && timeToSoftDelete.isBefore(date)) {
-        Debug.log("Soft deleting (automatically) finalized thing $this. time since finalized: ${date.difference(lastCompletionDate!).inDays} days.");
+        DebugOld.log("Soft deleting (automatically) finalized thing $this. time since finalized: ${date.difference(lastCompletionDate!).inDays} days.");
         ThingRepository().deleteSoftSwitch(thing: this, forceDeleted: true);
         return;
       }
@@ -109,7 +109,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     if (deletionDate != null) {
       DateTime? timeToPermanentlyDelete = deletionDate!.add(Duration(days: daysFromSoftDeletedToPermanentlyDeleted));
       if (timeToPermanentlyDelete.isBefore(date)) {
-        Debug.log("Permanently deleting (automatically) thing $this. time since soft deleted: ${date.difference(deletionDate!).inDays} days.");
+        DebugOld.log("Permanently deleting (automatically) thing $this. time since soft deleted: ${date.difference(deletionDate!).inDays} days.");
         ThingRepository().deleteHard(parentDocumentIds: [groupId], documentIds: {id!});
         return;
       }

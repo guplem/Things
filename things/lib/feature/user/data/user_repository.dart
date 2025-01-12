@@ -67,11 +67,11 @@ class UserRepository extends iRepository<UserFS> {
     String userId = FirebaseAuth.instance.currentUser!.uid;
     UserFS? dbUser = await fetchSingle([userId]).future();
 
-    Debug.logWarning(dbUser != null, "Trying to recreate user that already exists: $userId");
+    DebugOld.logWarning(dbUser != null, "Trying to recreate user that already exists: $userId");
 
     if (dbUser == null) {
       documentReference([userId]).set(UserFS());
-      Debug.logSuccessUpload("User created: $userId");
+      DebugOld.logSuccessUpload("User created: $userId");
     }
 
     return fetchSingle([userId]);
@@ -83,14 +83,14 @@ class UserRepository extends iRepository<UserFS> {
   @override
   Future<Query<UserFS>> set({required Set<UserFS> objects, List<String>? parentDocumentIds}) async {
     if (objects.any((user) => user.id != FirebaseAuth.instance.currentUser!.uid)) {
-      Debug.logError("Trying to update a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | Unexpected users to update: ${objects.where((user) => user.id != FirebaseAuth.instance.currentUser!.uid).map((user) => user.id).toList().join(", ")}");
+      DebugOld.logError("Trying to update a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | Unexpected users to update: ${objects.where((user) => user.id != FirebaseAuth.instance.currentUser!.uid).map((user) => user.id).toList().join(", ")}");
       // Avoid continuing with the update
       throw Exception("Trying to update a user that is not the logged one.");
     }
 
     // Throw error if the user is new, UserRepository "set" method must not be used to create users
     if (objects.any((user) => user.id == null)) {
-      Debug.logError('Trying to create a user using the method "set". Use the method "create" instead.');
+      DebugOld.logError('Trying to create a user using the method "set". Use the method "create" instead.');
       // Avoid continuing with the update
       throw Exception("Trying to create a user using the method 'set'.");
     }
@@ -118,7 +118,7 @@ class UserRepository extends iRepository<UserFS> {
     }
 
     if (changes.isNotEmpty) {
-      fetchLoggedUser().update(changes).then((_) => Debug.logSuccessUpload("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
+      fetchLoggedUser().update(changes).then((_) => DebugOld.logSuccessUpload("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => DebugOld.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
     }
   }
 
@@ -143,8 +143,8 @@ class UserRepository extends iRepository<UserFS> {
           "activeThingGroup": userJson["activeThingGroup"],
           "activeThingSetDate": userJson["activeThingSetDate"],
         })
-        .then((_) => Debug.logSuccessUpload("Active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup'"))
-        .catchError((error) => Debug.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"));
+        .then((_) => DebugOld.logSuccessUpload("Active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup'"))
+        .catchError((error) => DebugOld.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"));
   }
 
   void updateSessionDuration({required Duration newSessionDuration}) {
@@ -154,8 +154,8 @@ class UserRepository extends iRepository<UserFS> {
           "sessionDuration": userJson["sessionDuration"],
           "sessionStart": userJson["sessionStart"],
         })
-        .then((_) => Debug.logSuccessUpload("Session duration of logged user updated to '$newSessionDuration'"))
-        .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
+        .then((_) => DebugOld.logSuccessUpload("Session duration of logged user updated to '$newSessionDuration'"))
+        .catchError((error) => DebugOld.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
   }
 
   void updateCalendar({required ScheduleData? newCalendar}) {
@@ -165,8 +165,8 @@ class UserRepository extends iRepository<UserFS> {
           "calendarStartDate": thingJson["calendarStartDate"],
           "calendarWeeklySchedule": thingJson["calendarWeeklySchedule"],
         })
-        .then((_) => Debug.logSuccessUpload("Updated thing to have a calendar of 'Start: ${thingJson["calendarStartDate"]},\n Weekly Schedule: ${thingJson["calendarWeeklySchedule"]}'"))
-        .catchError((error) => Debug.logError("Failed to update thing to have a calendar of '${thingJson["calendarStartDate"]},\n ${thingJson["calendarWeeklySchedule"]}'"));
+        .then((_) => DebugOld.logSuccessUpload("Updated thing to have a calendar of 'Start: ${thingJson["calendarStartDate"]},\n Weekly Schedule: ${thingJson["calendarWeeklySchedule"]}'"))
+        .catchError((error) => DebugOld.logError("Failed to update thing to have a calendar of '${thingJson["calendarStartDate"]},\n ${thingJson["calendarWeeklySchedule"]}'"));
   }
 
   void updateGroupPreference({required String groupId, required bool isPreferred}) {
@@ -181,8 +181,8 @@ class UserRepository extends iRepository<UserFS> {
         .update({
           "avoidedGroups": userJson["avoidedGroups"],
         })
-        .then((_) => Debug.logSuccessUpload("Avoided groups of logged user updated to '$avoidedGroupsIds'"))
-        .catchError((error) => Debug.logError("Failed to update avoided groups of logged user updated to '$avoidedGroupsIds': $error"));
+        .then((_) => DebugOld.logSuccessUpload("Avoided groups of logged user updated to '$avoidedGroupsIds'"))
+        .catchError((error) => DebugOld.logError("Failed to update avoided groups of logged user updated to '$avoidedGroupsIds': $error"));
   }
 
 //#endregion
