@@ -52,8 +52,7 @@ Future<void> main() async {
     GoogleProvider(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
   ]);
 
-  DebugOld.log("log", maxStackTraceRows: 5);
-  Debug.log("log", maxStackTraceRows: 5);
+  Debug.log("log", maxStackTraceRows: 3);
   Debug.logStart("logStart");
   Debug.logSuccess("logSuccess");
   Debug.logUploaded("logUploaded");
@@ -63,6 +62,9 @@ Future<void> main() async {
   Debug.logWarning("logWarning", asAssertionInDevelopment: false);
   Debug.logWarningIf(true, "logWarningIf", asAssertionInDevelopment: false);
   Debug.logError("logError", asException: false);
+  // Debug.logWarning("logWarning", asAssertionInDevelopment: true);
+  // Debug.logWarningIf(true, "logWarningIf", asAssertionInDevelopment: true);
+  // Debug.logError("logError", asException: true);
 
   runApp(
     StatsFl(
