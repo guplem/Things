@@ -34,12 +34,19 @@ class _HubScreenState extends State<HubScreen> {
     return ScaffoldCustom.scrollable(
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(
-        title: OutlinedButton.icon(
-            icon: const Icon(Icons.search_rounded),
-            onPressed: () {
-              AppRouter().navigate(const SearchRoute());
-            },
-            label: Text(localizedText(context).search)),
+        title: ValueListenableBuilder<Set<ThingFS>>(
+          valueListenable: LoggedUserService().thingsNotifier,
+          builder: (BuildContext context, Set<ThingFS> things, Widget? child) {
+            return OutlinedButton.icon(
+                icon: const Icon(Icons.search_rounded),
+                onPressed: things.isEmpty
+                    ? null
+                    : () {
+                        AppRouter().navigate(const SearchRoute());
+                      },
+                label: Text(localizedText(context).search));
+          },
+        ),
         // Text(localizedText(context).appSlogan),
         actions: [
           getProvider<InternetConnectivityProvider>(context, listen: true).isConnected
@@ -112,20 +119,19 @@ class _HubScreenState extends State<HubScreen> {
                       return ValueListenableBuilder<List<ThingFS>>(
                           valueListenable: LoggedUserService().scheduleNotifier,
                           builder: (BuildContext context, List<ThingFS> schedule, Widget? child) {
-                          return Row(children: [
-                            if ((sessionOngoing && schedule.isEmpty) || schedule.isNotEmpty)
-                              TitleSection(
-                                localizedText(context).schedule,
-                              ),
-                            if (sessionOngoing)
-                              IconButton(
-                                onPressed: () => LoggedUserService().updateSchedule(user: user),
-                                tooltip: localizedText(context).refresh,
-                                icon: const Icon(Icons.refresh_rounded),
-                              ),
-                          ]);
-                        }
-                      );
+                            return Row(children: [
+                              if ((sessionOngoing && schedule.isEmpty) || schedule.isNotEmpty)
+                                TitleSection(
+                                  localizedText(context).schedule,
+                                ),
+                              if (sessionOngoing)
+                                IconButton(
+                                  onPressed: () => LoggedUserService().updateSchedule(user: user),
+                                  tooltip: localizedText(context).refresh,
+                                  icon: const Icon(Icons.refresh_rounded),
+                                ),
+                            ]);
+                          });
                     },
                   ),
                   ValueListenableBuilder<List<ThingFS>>(
