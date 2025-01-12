@@ -15,7 +15,7 @@ class ThingTrashPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Debug.logWarning(thing.deletionDate == null, "Showing a ThingTrashPreview of a thing that has not been deleted: '${thing.id}', ThingPreview should be used instead.");
+    DebugOld.logWarning(thing.deletionDate == null, "Showing a ThingTrashPreview of a thing that has not been deleted: '${thing.id}', ThingPreview should be used instead.");
 
     return Hero(
       tag: "thing-${thing.id ?? thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations

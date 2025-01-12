@@ -30,7 +30,7 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
       onceLoaded: (GroupFS? groupLoaded) {
         setState(() {
           group = groupLoaded!;
-          Debug.logSuccessDownload("Group loaded: ${group?.id}");
+          DebugOld.logSuccessDownload("Group loaded: ${group?.id}");
         });
       },
     );

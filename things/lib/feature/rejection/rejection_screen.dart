@@ -74,7 +74,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
           isFinished = savedThing?.temporallyOrFullyFinished();
           isDeleted = savedThing?.deletionDate != null;
           frequency = FrequencyData.fromThing(savedThing!);
-          Debug.logSuccessDownload("Thing loaded: ${savedThing?.id}");
+          DebugOld.logSuccessDownload("Thing loaded: ${savedThing?.id}");
         });
       },
     ).then((_) {
@@ -84,7 +84,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
         onceLoaded: (dependenciesLoaded) => setState(() {
           requiredDependencies = DependencyRepository().getRequiredDependenciesOf(dependenciesBidirectional: dependenciesLoaded ?? {}, thingId: savedThing!.id);
           savedRequiredDependencies = requiredDependencies ?? {};
-          Debug.logSuccessDownload("Loaded requirements (dependencies) of thing: ${savedRequiredDependencies?.length ?? -1} ");
+          DebugOld.logSuccessDownload("Loaded requirements (dependencies) of thing: ${savedRequiredDependencies?.length ?? -1} ");
         }),
       );
     });
@@ -337,8 +337,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
   /// Saves the thing with the modifications to the database
   Future<void> _save() async {
-    Debug.logWarning(!canBeSaved, "Thing data is invalid, can not be saved.");
-    Debug.logWarning(!hasModifications, "Thing has not been modified, no need to save.");
+    DebugOld.logWarning(!canBeSaved, "Thing data is invalid, can not be saved.");
+    DebugOld.logWarning(!hasModifications, "Thing has not been modified, no need to save.");
 
     setState(() {
       saving = true;

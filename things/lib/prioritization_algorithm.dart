@@ -108,7 +108,7 @@ class PrioritizationAlgorithm {
     start ??= DateTime.now();
 
     // Ensure that thingsToSchedule does not contain duplicated data
-    Debug.logWarning(thingsToSchedule.map((e) => e.id).toSet().length != thingsToSchedule.length, "Duplicated elements in thingsToSchedule.");
+    DebugOld.logWarning(thingsToSchedule.map((e) => e.id).toSet().length != thingsToSchedule.length, "Duplicated elements in thingsToSchedule.");
 
     Duration remainingTime = endOfAvailableTime.difference(start);
 
@@ -142,7 +142,7 @@ class PrioritizationAlgorithm {
         thingsToSchedule.remove(bestThing);
       }
     }
-    Debug.logWarning(iterations >= maxIterations, "Exited schedule loop after $iterations iterations to avoid infinite loop. Something did probably go wrong.");
+    DebugOld.logWarning(iterations >= maxIterations, "Exited schedule loop after $iterations iterations to avoid infinite loop. Something did probably go wrong.");
     return scheduledThings;
   }
 

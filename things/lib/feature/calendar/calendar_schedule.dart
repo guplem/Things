@@ -4,10 +4,10 @@ import "package:flutter/foundation.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/user/data/user_fs.dart";
-import "package:things/flutter_essentials/utils/debug.dart";
 
 class CalendarSchedule {
 
@@ -46,7 +46,7 @@ class CalendarSchedule {
 
     int iterationLimit = 200;
     int daysWithoutAddingNewThings = 0;
-    Debug.log(signature: "📅 ", messageColor: ColorsConsole.green, "Creating calendar schedule for ${allThings.length} things. Maximum number of iterations: $iterationLimit. Start date: $startTimeOfNextBlock");
+    DebugOld.log(signature: "📅 ", messageColor: ColorsConsole.green, "Creating calendar schedule for ${allThings.length} things. Maximum number of iterations: $iterationLimit. Start date: $startTimeOfNextBlock");
 
     while (daysWithoutAddingNewThings < 7 && iterationLimit > 0 && allThings.length > blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)) {
 
@@ -64,7 +64,7 @@ class CalendarSchedule {
         start: startTimeOfNextBlock,
         things: thingsScheduledForBlock,
       );
-      Debug.logDev("Things scheduled for block (${thingsScheduledForBlock.length}), from $startTimeOfNextBlock to $calendarBlockEndMax which resulted to actually be from ${newCalendarBlock.start} to ${newCalendarBlock.end} (duration = ${newCalendarBlock.end.difference(newCalendarBlock.start)}):\n "
+      DebugOld.logDev("Things scheduled for block (${thingsScheduledForBlock.length}), from $startTimeOfNextBlock to $calendarBlockEndMax which resulted to actually be from ${newCalendarBlock.start} to ${newCalendarBlock.end} (duration = ${newCalendarBlock.end.difference(newCalendarBlock.start)}):\n "
           "${thingsScheduledForBlock.fold<String>("", (previousValue, element) => "$previousValue${element.id??"null"} (${element.expectedDuration.inMinutes}min), ")}");
 
       blocks.add(newCalendarBlock);
@@ -80,7 +80,7 @@ class CalendarSchedule {
         );
         allThings.add(completedThing);
       }
-      Debug.logDev(signature: "✅ ", "Updated ${newCalendarBlock.thingsSchedule.length} things on the list of all things (adding an actual completion date). Total: ${allThings.length}");
+      DebugOld.logDev(signature: "✅ ", "Updated ${newCalendarBlock.thingsSchedule.length} things on the list of all things (adding an actual completion date). Total: ${allThings.length}");
 
       // Ensure the loop is still OK to keep going (things still being added)
       if (thingsScheduledForBlock.isNotEmpty) {
@@ -88,12 +88,12 @@ class CalendarSchedule {
       } else {
         daysWithoutAddingNewThings++;
       }
-      Debug.logDev(messageColor: ColorsConsole.yellow, "Iterations left: $iterationLimit. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)}/${allThings.length}");
+      DebugOld.logDev(messageColor: ColorsConsole.yellow, "Iterations left: $iterationLimit. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)}/${allThings.length}");
       iterationLimit--;
     }
 
-    Debug.logWarning(iterationLimit == 0, "CalendarSchedule: Iteration limit reached.");
-    Debug.log(signature: "📅 ", messageColor: ColorsConsole.green, "Calendar schedule generated. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)}/${allThings.length}. Iterations left: $iterationLimit.");
+    DebugOld.logWarning(iterationLimit == 0, "CalendarSchedule: Iteration limit reached.");
+    DebugOld.log(signature: "📅 ", messageColor: ColorsConsole.green, "Calendar schedule generated. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)}/${allThings.length}. Iterations left: $iterationLimit.");
 
     return blocks;
   }

@@ -18,19 +18,19 @@ void main() {
     date ??= now;
     endDate ??= date.add(const Duration(days: 5000));
 
-    Debug.log(" --- Testing thing: $thing", ignoredFirstStackTraceRows: 3, signature: "🧾");
+    DebugOld.log(" --- Testing thing: $thing", ignoredFirstStackTraceRows: 3, signature: "🧾");
 
     // Readiness tests
-    Debug.log("Blocked test. Expects $blocked", ignoredFirstStackTraceRows: 3);
+    DebugOld.log("Blocked test. Expects $blocked", ignoredFirstStackTraceRows: 3);
     expect(thing.blocked(date: date, endAvailableTime: endDate, allDependencies: allDependencies, allThings: {thing, ...otherThings}), blocked);
     // Not necessary since it is automatically tested by the blocked test because this is he inverse
     // Debug.log("Ready to do test. Expects ${!blocked}");
     // expect(thing.readyToDo(date: date, user: user, allDependencies: allDependencies, allThings: {thing, ...otherThings}), !blocked);
 
     // Completion status tests
-    Debug.log("Temporally finished test. Expects $temporallyFinished", ignoredFirstStackTraceRows: 3);
+    DebugOld.log("Temporally finished test. Expects $temporallyFinished", ignoredFirstStackTraceRows: 3);
     expect(thing.temporallyFinished(date: date), temporallyFinished);
-    Debug.log("Finished test. Expects $finished", ignoredFirstStackTraceRows: 3);
+    DebugOld.log("Finished test. Expects $finished", ignoredFirstStackTraceRows: 3);
     expect(thing.fullyFinished(date: date), finished);
   }
 
