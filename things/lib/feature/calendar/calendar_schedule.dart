@@ -46,7 +46,7 @@ class CalendarSchedule {
 
     int iterationLimit = 200;
     int daysWithoutAddingNewThings = 0;
-    DebugOld.log(signature: "📅 ", messageColor: ColorsConsole.green, "Creating calendar schedule for ${allThings.length} things. Maximum number of iterations: $iterationLimit. Start date: $startTimeOfNextBlock");
+    Debug.log(signature: "📅 ", messageColor: ColorsConsole.green, "Creating calendar schedule for ${allThings.length} things. Maximum number of iterations: $iterationLimit. Start date: $startTimeOfNextBlock");
 
     while (daysWithoutAddingNewThings < 7 && iterationLimit > 0 && allThings.length > blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)) {
 
@@ -64,7 +64,7 @@ class CalendarSchedule {
         start: startTimeOfNextBlock,
         things: thingsScheduledForBlock,
       );
-      DebugOld.logDev("Things scheduled for block (${thingsScheduledForBlock.length}), from $startTimeOfNextBlock to $calendarBlockEndMax which resulted to actually be from ${newCalendarBlock.start} to ${newCalendarBlock.end} (duration = ${newCalendarBlock.end.difference(newCalendarBlock.start)}):\n "
+      Debug.logDev("Things scheduled for block (${thingsScheduledForBlock.length}), from $startTimeOfNextBlock to $calendarBlockEndMax which resulted to actually be from ${newCalendarBlock.start} to ${newCalendarBlock.end} (duration = ${newCalendarBlock.end.difference(newCalendarBlock.start)}):\n "
           "${thingsScheduledForBlock.fold<String>("", (previousValue, element) => "$previousValue${element.id??"null"} (${element.expectedDuration.inMinutes}min), ")}");
 
       blocks.add(newCalendarBlock);
@@ -80,7 +80,7 @@ class CalendarSchedule {
         );
         allThings.add(completedThing);
       }
-      DebugOld.logDev(signature: "✅ ", "Updated ${newCalendarBlock.thingsSchedule.length} things on the list of all things (adding an actual completion date). Total: ${allThings.length}");
+      Debug.logDev(signature: "✅ ", "Updated ${newCalendarBlock.thingsSchedule.length} things on the list of all things (adding an actual completion date). Total: ${allThings.length}");
 
       // Ensure the loop is still OK to keep going (things still being added)
       if (thingsScheduledForBlock.isNotEmpty) {
@@ -88,12 +88,12 @@ class CalendarSchedule {
       } else {
         daysWithoutAddingNewThings++;
       }
-      DebugOld.logDev(messageColor: ColorsConsole.yellow, "Iterations left: $iterationLimit. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)}/${allThings.length}");
+      Debug.logDev(messageColor: ColorsConsole.yellow, "Iterations left: $iterationLimit. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)}/${allThings.length}");
       iterationLimit--;
     }
 
-    DebugOld.logWarning(iterationLimit == 0, "CalendarSchedule: Iteration limit reached.");
-    DebugOld.log(signature: "📅 ", messageColor: ColorsConsole.green, "Calendar schedule generated. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)}/${allThings.length}. Iterations left: $iterationLimit.");
+    Debug.logWarningIf(iterationLimit == 0, "CalendarSchedule: Iteration limit reached.");
+    Debug.log(signature: "📅 ", messageColor: ColorsConsole.green, "Calendar schedule generated. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)}/${allThings.length}. Iterations left: $iterationLimit.");
 
     return blocks;
   }

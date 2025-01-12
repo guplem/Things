@@ -61,7 +61,7 @@ class WeeklySchedule with WeeklyScheduleMappable {
   void update(WeekSchedule weekSchedule) {
     if (list == null) return;
     int index = list!.indexWhere((element) => element.id == weekSchedule.id);
-    DebugOld.logWarning(index < 0, "Trying to update a WeekSchedule that does not exist");
+    Debug.logWarningIf(index < 0, "Trying to update a WeekSchedule that does not exist");
     if (index >= 0) {
       list![index] = weekSchedule;
     }

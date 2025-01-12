@@ -125,7 +125,7 @@ class WeekSchedule with WeekScheduleMappable {
       case 7:
         return sunday;
       default:
-        DebugOld.logWarning(true, "Unnexpected weekday number: $day");
+        Debug.logWarning("Unnexpected weekday number: $day");
         return false;
     }
   }
@@ -205,7 +205,7 @@ class WeekSchedule with WeekScheduleMappable {
       }
     }
 
-    DebugOld.logWarning(true, "No next start date found for schedule with date $date (weekday ${date.weekday}).\n${toJson()}");
+    Debug.logWarning("No next start date found for schedule with date $date (weekday ${date.weekday}).\n${toJson()}");
     return date;
   }
 
@@ -226,7 +226,7 @@ class WeekSchedule with WeekScheduleMappable {
       }
     }
 
-    DebugOld.logWarning(true, "No next end date found for schedule with date $date (weekday ${date.weekday}).\n${toJson()}");
+    Debug.logWarning("No next end date found for schedule with date $date (weekday ${date.weekday}).\n${toJson()}");
     return date;
   }
 }

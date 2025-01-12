@@ -28,7 +28,7 @@ abstract class iRepository<T extends FirestoreDocument> {
   }) {
     if (collectionPath.isEmpty) {
       // TODO: Turn into assertion with new Debug class
-      DebugOld.logError("The collection path of $repositoryName must contain at least one element.", asException: false);
+      Debug.logError("The collection path of $repositoryName must contain at least one element.", asException: false);
     }
     this._collectionPath = collectionPath;
   }
@@ -46,7 +46,7 @@ abstract class iRepository<T extends FirestoreDocument> {
 
     if (providedParents != _requiredParentDocuments) {
       // TODO: Turn into assertion with new Debug class
-      DebugOld.logError("To obtain the path for the collection of the $repositoryName, $_requiredParentDocuments document${_requiredParentDocuments > 1 ? "s" : ""} must be provided. Instead, $providedParents were provided.", asException: false, maxStackTraceRows: 10);
+      Debug.logError("To obtain the path for the collection of the $repositoryName, $_requiredParentDocuments document${_requiredParentDocuments > 1 ? "s" : ""} must be provided. Instead, $providedParents were provided.", asException: false, maxStackTraceRows: 10);
     }
 
     List<FirestoreLocation> path = [];
@@ -82,11 +82,11 @@ abstract class iRepository<T extends FirestoreDocument> {
       } else if (i == path.length - 1) {
         return lastCollection;
       } else {
-        DebugOld.logError("Document ID is required for all but the last FirestoreLocation in the path.");
+        Debug.logError("Document ID is required for all but the last FirestoreLocation in the path.");
       }
     }
 
-    DebugOld.logError("The last route in the path must contain only a collection, not a document.\nReturning the last collection ignoring the document in the last route.");
+    Debug.logError("The last route in the path must contain only a collection, not a document.\nReturning the last collection ignoring the document in the last route.");
     return lastCollection!;
   }
 
@@ -115,7 +115,7 @@ abstract class iRepository<T extends FirestoreDocument> {
 
     if (documentsLength != requiredDocumentsLength) {
       // TODO: Turn into assertion with new Debug class
-      DebugOld.logError("To obtain the reference for the document of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.", asException: false);
+      Debug.logError("To obtain the reference for the document of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.", asException: false);
     }
 
     List<String> collectionPath = documentIds.sublist(0, documentIds.length - 1);
@@ -146,7 +146,7 @@ abstract class iRepository<T extends FirestoreDocument> {
     // https://stackoverflow.com/a/64603480/7927429 // https://firebase.google.com/docs/firestore/query-data/queries#in_not-in_and_array-contains-any
     // Firestore has a hard limit of 30 elements in an "in" query.
     const int limit = 30;
-    DebugOld.logWarning(documentIds.length > limit, "The number of document IDs to fetch is greater than 30. This is not supported by Firestore. Only 30 will be fetched.");
+    Debug.logWarningIf(documentIds.length > limit, "The number of document IDs to fetch is greater than 30. This is not supported by Firestore. Only 30 will be fetched.");
     //TO-DO: Do multiple searches if documentIds.length > limit (something like this maybe? https://stackoverflow.com/a/74932140/7927429 )
     Set<String> sublist = documentIds.length > limit /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? documentIds.take(limit).toSet() : documentIds;
     return collectionReference(parentDocumentIds).where(FieldPath.documentId, whereIn: sublist);
@@ -182,23 +182,23 @@ abstract class iRepository<T extends FirestoreDocument> {
 
     WriteBatch batch = FirebaseFirestore.instance.batch();
 
-    if (objectsToCreate.isNotEmpty) DebugOld.logDev("Creating $repositoryName objects: ${objectsToCreate.length}");
+    if (objectsToCreate.isNotEmpty) Debug.logDev("Creating $repositoryName objects: ${objectsToCreate.length}");
     for (T toCreate in objectsToCreate) {
       batch.set(collectionReference(parentDocumentIds).doc(), toCreate);
     }
 
-    if (objectsToUpdate.isNotEmpty) DebugOld.logDev("Updating $repositoryName objects: ${objectsToUpdate.length}");
+    if (objectsToUpdate.isNotEmpty) Debug.logDev("Updating $repositoryName objects: ${objectsToUpdate.length}");
     for (T toUpdate in objectsToUpdate) {
       batch.set(collectionReference(parentDocumentIds).doc(toUpdate.id), toUpdate);
     }
 
     await batch.commit();
-    DebugOld.logSuccessUpload("$repositoryName objects set. Created: ${objectsToCreate.length}, Updated: ${objectsToUpdate.length}");
+    Debug.logUploaded("$repositoryName objects set. Created: ${objectsToCreate.length}, Updated: ${objectsToUpdate.length}");
 
     // https://stackoverflow.com/a/64603480/7927429 // https://firebase.google.com/docs/firestore/query-data/queries#in_not-in_and_array-contains-any
     // Firestore has a hard limit of 30 elements in an "in" query.
-    DebugOld.logWarning(objectsToCreate.length > 30, "The number of objects to create is greater than 30. So fetching them is not supported by Firestore.");
-    DebugOld.logWarning(objectsToUpdate.length > 30, "The number of objects to update is greater than 30. So fetching them is not supported by Firestore.");
+    Debug.logWarningIf(objectsToCreate.length > 30, "The number of objects to create is greater than 30. So fetching them is not supported by Firestore.");
+    Debug.logWarningIf(objectsToUpdate.length > 30, "The number of objects to update is greater than 30. So fetching them is not supported by Firestore.");
 
     // Get the references to the updated /created things
 
@@ -224,7 +224,7 @@ abstract class iRepository<T extends FirestoreDocument> {
       batch.delete(collectionReference(parentDocumentIds).doc(id));
     }
     await batch.commit();
-    DebugOld.logSuccess("Deleted $repositoryName objects: ${documentIds.length}");
+    Debug.logSuccess("Deleted $repositoryName objects: ${documentIds.length}");
   }
 
 // #endregion

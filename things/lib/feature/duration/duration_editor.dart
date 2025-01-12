@@ -44,7 +44,7 @@ class _DurationEditorState extends State<DurationEditor> {
         } else if (DurationEditor.minDurations[3] <= minutes) {
           durationOptionSelected = DurationOption.veryLong;
         } else {
-          DebugOld.logWarning(true, "Unexpected duration of thing: $minutes minutes");
+          Debug.logWarning("Unexpected duration of thing: $minutes minutes");
         }
       }
     }
