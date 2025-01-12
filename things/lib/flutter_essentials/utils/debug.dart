@@ -72,7 +72,7 @@ class Debug {
       stack = StackTrace.current;
       stack = stack.withoutLines(ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 2);
     }
-    stack = stack.withoutLines(maxStackTraceRows: maxStackTraceRows ?? _getMaxDefaultStackTraceRowsByType(logType));
+    stack = stack.withoutLines(maxStackTraceRows: maxStackTraceRows ?? _getMaxDefaultStackTraceRowsFor(logType));
 
     String printMsg = _getFormattedMessageWithStackTrace(stack: stack, messageColor: messageColor, logType: logType, signature: signature, message: message);
     if (useDebugPrint ?? true) {
@@ -123,7 +123,8 @@ class Debug {
   /// Use [asAssertionInDevelopment] to configure if the warning should be thrown as an assertion during development or just reported/printed.
   static void logWarning(String message, {String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint = false, StackTrace? stack, bool asAssertionInDevelopment = true}) {
     if (asAssertionInDevelopment && !kReleaseMode) {
-      assertion(message, showIf: true, signature: signature /*, stack: stack*/);
+      signature ??= _getSignatureFor(LogType.warning);
+      assertion(message, showIf: true, signature: signature);
     } else {
       if (!_shouldPrint(printInRelease)) return;
       log(message, stack: stack, logType: LogType.warning, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint);
@@ -135,7 +136,8 @@ class Debug {
   /// Use [asAssertionInDevelopment] to configure if the warning should be thrown as an assertion during development or just reported/printed.
   static void logWarningIf(bool showIf, String message, {StackTrace? stack, bool asAssertionInDevelopment = true, String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint = false}) {
     if (asAssertionInDevelopment && !kReleaseMode) {
-      assertion(message, showIf: showIf, signature: signature /*, stack: stack*/);
+      signature ??= _getSignatureFor(LogType.warning);
+      assertion(message, showIf: showIf, signature: signature);
     } else if (showIf) {
       logWarning(message, stack: stack, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint, asAssertionInDevelopment: false);
     }
@@ -147,8 +149,12 @@ class Debug {
   static void logError(String message, {bool asException = true, StackTrace? stack, String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint = false}) {
     if (!_shouldPrint(printInRelease)) return;
     if (asException) {
-      signature != null ? signature += ": " : signature ??= "";
+      signature ??= _getSignatureFor(LogType.error);
       stack ??= StackTrace.current.withoutLines(ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 2);
+      // This was a try to adding a new line before the error message, but it didn't help much with readability. (no new lines can be added to the throw message)
+      // if (kDebugMode) {
+      //   print("\n");
+      // }
       Error.throwWithStackTrace("$signature$message", stack);
     } else {
       log(message, logType: LogType.error, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint, stack: stack);
@@ -159,56 +165,92 @@ class Debug {
   /// In production code, assertions are ignored, and the arguments to assert aren’t evaluated.
   static void assertion(String message, {required bool showIf, String? signature}) {
     if (!showIf) return;
-    signature != null ? signature += ": " : signature ??= "";
-    assert(!showIf, "\n$signature$message\n");
+    // This was a try to adding a new line before the assertion message, but it didn't help much with readability. (no new lines can be added to the assert message)
+    // if (kDebugMode) {
+    //   print("\n");
+    // }
+    assert(!showIf, "$signature$message");
   }
 
-  /// Returns a string with the message with the appropriate colors, contents, ...
-  static String _getFormattedMessageWithStackTrace({required String message, required LogType? logType, required StackTrace stack, ColorsConsole? messageColor, String? signature}) {
+  static String _getSignatureFor(LogType? logType) {
+    String? signature;
+    switch (logType) {
+      case LogType.log:
+        signature ??= "🪵 - Log: ";
+        break;
+      case LogType.warning:
+        signature ??= "⚠️ - Warning: ";
+        break;
+      case LogType.error:
+        signature ??= "‼️ - ERROR: ";
+        break;
+      case LogType.start:
+        signature ??= "🔰 - Start: ";
+        break;
+      case LogType.success:
+        signature ??= "✔ - Success: ";
+        break;
+      case LogType.uploaded:
+        signature ??= "⬆️ - Uploaded: ";
+        break;
+      case LogType.downloaded:
+        signature ??= "⬇️ - Downloaded: ";
+        break;
+      case LogType.update:
+        signature ??= "🔄 - Update: ";
+        break;
+      case LogType.dev:
+        signature ??= "🤙🏽 - Dev: ";
+        break;
+      default:
+        signature ??= "";
+        break;
+    }
+    return signature;
+  }
+
+  static ColorsConsole _getColorFor(LogType? logType) {
+    ColorsConsole? messageColor;
     switch (logType) {
       case LogType.log:
         messageColor ??= ColorsConsole.standard;
-        signature ??= "🪵 - Log";
         break;
       case LogType.warning:
         messageColor ??= ColorsConsole.yellow;
-        signature ??= "⚠️ - Warning";
         break;
       case LogType.error:
         messageColor ??= ColorsConsole.red;
-        signature ??= "‼️ - ERROR";
         break;
       case LogType.start:
         messageColor ??= ColorsConsole.green;
-        signature ??= "🔰 - Start";
         break;
       case LogType.success:
         messageColor ??= ColorsConsole.green;
-        signature ??= "✔ - Success";
         break;
       case LogType.uploaded:
         messageColor ??= ColorsConsole.blue;
-        signature ??= "⬆️ - Uploaded";
         break;
       case LogType.downloaded:
         messageColor ??= ColorsConsole.cyan;
-        signature ??= "⬇️ - Downloaded";
         break;
       case LogType.update:
         messageColor ??= ColorsConsole.white;
-        signature ??= "🔄 - Update";
         break;
       case LogType.dev:
         messageColor ??= ColorsConsole.magenta;
-        signature ??= "🤙🏽 - Dev";
         break;
       default:
         messageColor ??= ColorsConsole.standard;
-        signature ??= "🖨️";
         break;
     }
+    return messageColor;
+  }
 
-    return "${_getColorCode(messageColor)}$signature: ${_getMessageWithStackTrace(message + _getColorCode(ColorsConsole.standard), stack: stack, showFullStackTrace: false)}";
+  /// Returns a string with the message with the appropriate colors, contents, stack trace, signature, ...
+  static String _getFormattedMessageWithStackTrace({required String message, required LogType? logType, required StackTrace stack, ColorsConsole? messageColor, String? signature, bool startWithNewLine = true}) {
+    signature ??= _getSignatureFor(logType);
+    messageColor ??= _getColorFor(logType);
+    return "${startWithNewLine ? "\n" : ""}${_getColorCode(messageColor)}$signature${_getMessageWithStackTrace(message + _getColorCode(ColorsConsole.standard), stack: stack, showFullStackTrace: false)}";
   }
 
   /// Returns a string with the message and the stack trace.
@@ -226,26 +268,26 @@ class Debug {
     String fullMessage = "$message\n";
 
     for (int i = 0; i < lines.length; i++) {
-      {
-        for (int t = i + 1; t > 0; t--) {
-          fullMessage = "$fullMessage\t";
-        }
+      if (list[i].trimAndSetNullIfEmpty == null) continue; // Skip empty lines
 
-        String callLoc = "";
-        if (!showFullStackTrace) {
-          final splitted = list[i].split(" ");
-          callLoc = "${splitted.lastOrNull} [${splitted.first.split('/').lastOrNull} ${splitted.length > 1 ? splitted[1] : ''}]${useTabsToSeparateLines ? ' \t' : '\n'}";
-        } else {
-          callLoc = '${list[i]}${useTabsToSeparateLines ? ' \t' : '\n'}';
-        }
-
-        fullMessage = "$fullMessage↖ $callLoc"; //↖ //⬑
+      for (int t = i + 1; t > 0; t--) {
+        fullMessage = "$fullMessage\t";
       }
+
+      String callLoc = "";
+      if (!showFullStackTrace) {
+        final split = list[i].split(" ");
+        callLoc = "${split.lastOrNull} [${split.first.split('/').lastOrNull} ${split.length > 1 ? split[1] : ''}]${useTabsToSeparateLines ? ' \t' : '\n'}";
+      } else {
+        callLoc = '${list[i]}${useTabsToSeparateLines ? ' \t' : '\n'}';
+      }
+
+      fullMessage = "$fullMessage↖ $callLoc"; //↖ //⬑
     }
     return fullMessage;
   }
 
-  static int _getMaxDefaultStackTraceRowsByType(LogType? logType) {
+  static int _getMaxDefaultStackTraceRowsFor(LogType? logType) {
     switch (logType) {
       case LogType.log:
         return 1;
