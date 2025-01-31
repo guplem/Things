@@ -67,8 +67,11 @@ class _GroupCreationState extends State<GroupCreation> {
                   ? null
                   : () async {
                       setState(() => creating = true);
-                      final queryCreatedGroups = await GroupRepository().set(objects: { GroupFS(name: name?.trimAndSetNullIfEmpty, members: {LoggedUserService().userNotifier.value!.id!})});
-                      widget.onCreation((await queryCreatedGroups.future()).first);
+                      final queryCreatedGroup = await GroupRepository().set(objects: { GroupFS(name: name?.trimAndSetNullIfEmpty, members: {LoggedUserService().userNotifier.value!.id!})});
+                      // Debug.log("Obtained Query of created group: $queryCreatedNeed");
+                      final Set<GroupFS> createdThings = await queryCreatedGroup.future<GroupFS>();
+                      // Debug.log("Created group: ${createdThings.map((e) => e.id).join(", ")}");
+                      widget.onCreation(Future.value(createdThings.first));
                     },
               child: Text(localizedText(context).createNewMasc(localizedText(context).group(1))),
             ),

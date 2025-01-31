@@ -15,7 +15,7 @@ class NeedRepository extends iRepository<NeedFS> {
   NeedRepository._()
       : super(
     repositoryName: "NeedRepository",
-    collectionPath: ["dependencies"],
+    collectionPath: ["needs"],
   );
 
   @override
