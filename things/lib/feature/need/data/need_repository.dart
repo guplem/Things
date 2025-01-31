@@ -4,7 +4,6 @@ import "package:things/feature/need/data/need_fs.dart";
 import "package:things/i_repository.dart";
 
 class NeedRepository extends iRepository<NeedFS> {
-
   // Static private reference to the instance
   static NeedRepository? _instance;
 
@@ -14,9 +13,9 @@ class NeedRepository extends iRepository<NeedFS> {
   // Private constructor
   NeedRepository._()
       : super(
-    repositoryName: "NeedRepository",
-    collectionPath: ["needs"],
-  );
+          repositoryName: "NeedRepository",
+          collectionPath: ["needs"],
+        );
 
   @override
   @protected
@@ -40,6 +39,4 @@ class NeedRepository extends iRepository<NeedFS> {
 //#region Update
 
 //#endregion
-
-
 }
