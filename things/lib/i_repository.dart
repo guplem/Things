@@ -128,15 +128,15 @@ abstract class iRepository<T extends FirestoreDocument> {
 // #region OPERATIONS
 
   /// Fetches a single object (from a single ID).
-  /// If the future is wanted, do `fetchSingle(...).future()`.
-  /// If the stream is wanted, do `fetchSingle(...).stream()`.
+  /// If the "future" is wanted, do `fetchSingle(...).future()`.
+  /// If the "stream" is wanted, do `fetchSingle(...).stream()`.
   DocumentReference<T?> fetchSingle(List<String> documentIds) {
     return documentReference(documentIds);
   }
 
   /// Fetches many objects (from a set of IDs).
-  /// If the future is wanted, do `fetchMany(...).future()`.
-  /// If the stream is wanted, do `fetchMany(...).stream()`.
+  /// If the "future" is wanted, do `fetchMany(...).future()`.
+  /// If the "stream" is wanted, do `fetchMany(...).stream()`.
   /// Note: the documentIds must all be from the same collection, specified by the parentDocumentIds.
   Query<T> fetchMany({List<String>? parentDocumentIds, required Set<String> documentIds}) {
     if (documentIds.isEmpty) {
@@ -148,13 +148,13 @@ abstract class iRepository<T extends FirestoreDocument> {
     const int limit = 30;
     Debug.logWarningIf(documentIds.length > limit, "The number of document IDs to fetch is greater than 30. This is not supported by Firestore. Only 30 will be fetched.");
     //TO-DO: Do multiple searches if documentIds.length > limit (something like this maybe? https://stackoverflow.com/a/74932140/7927429 )
-    Set<String> sublist = documentIds.length > limit /*if the check is removed, the "members.sublist(0,10)" won't work*/ ? documentIds.take(limit).toSet() : documentIds;
+    Set<String> sublist = documentIds.length > limit /*if the "check" is removed, the "members.sublist(0,10)" won't work*/ ? documentIds.take(limit).toSet() : documentIds;
     return collectionReference(parentDocumentIds).where(FieldPath.documentId, whereIn: sublist);
   }
 
   /// Fetches all objects within the collection of the repository.
-  /// If the future is wanted, do `fetchAll(...).future()`.
-  /// If the stream is wanted, do `fetchAll(...).stream()`.
+  /// If the "future" is wanted, do `fetchAll(...).future()`.
+  /// If the "stream" is wanted, do `fetchAll(...).stream()`.
   CollectionReference<T> fetchAll({List<String>? parentDocumentIds}) {
     return collectionReference(parentDocumentIds);
   }
@@ -174,8 +174,8 @@ abstract class iRepository<T extends FirestoreDocument> {
   }
 
   /// Full update or create objects within the collection of the repository given a list of parent document IDs (the ones that are previous in the path).
-  /// If the future is wanted of the updated/created objects, do `set(...).future()`.
-  /// If the stream is wanted of the updated/created objects, do `set(...).stream()`.
+  /// If the "future" is wanted of the updated/created objects, do `set(...).future()`.
+  /// If the "stream" is wanted of the updated/created objects, do `set(...).stream()`.
   Future<Query<T>> set({required Set<T> objects, List<String>? parentDocumentIds}) async {
     Set<T> objectsToCreate = objects.where((T element) => element.id == null).map((T toCreate) => toCreate.copyWith(creationId: const Uuid().v1()) as T).toSet();
     Set<T> objectsToUpdate = objects.where((element) => element.id != null).toSet();

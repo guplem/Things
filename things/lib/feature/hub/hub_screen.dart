@@ -61,7 +61,7 @@ class _HubScreenState extends State<HubScreen> {
                     Icons.cloud_off_rounded,
                   )),
           const Gap.horizontal(),
-          IconButton(onPressed: () => AppRouter().navigate(NeedsRoute()), icon: const Icon(Icons.fact_check_rounded)),
+          IconButton(onPressed: () => AppRouter().navigate(const NeedsRoute()), icon: const Icon(Icons.fact_check_rounded)),
           const Gap.horizontal(),
           // IconButton(onPressed: () => AppRouter().navigate(const SettingsRoute()), icon: const Icon(Icons.settings_rounded))
           Padding(

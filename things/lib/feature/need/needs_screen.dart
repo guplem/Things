@@ -2,6 +2,7 @@ import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/need/data/need_fs.dart";
 import "package:things/feature/need/data/need_repository.dart";
+import "package:things/feature/need/need_creation.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.dart";
@@ -68,7 +69,7 @@ class _NeedsScreenState extends State<NeedsScreen> {
               const Gap.vertical(),
               Align(
                 child: FilledButton.tonal(
-                  onPressed: () => {},//NeedCreation.openInDialog(context),
+                  onPressed: () => NeedCreation.openInDialog(context),
                   child: Text(localizedText(context).createNewFem(localizedText(context).need(1).toLowerCase())),
                 ),
               ),
