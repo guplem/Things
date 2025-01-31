@@ -7,6 +7,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
+import "package:things/feature/need/need_preview.dart";
 
 @RoutePage()
 class NeedsScreen extends StatefulWidget {
@@ -17,7 +18,6 @@ class NeedsScreen extends StatefulWidget {
 }
 
 class _NeedsScreenState extends State<NeedsScreen> {
-
   @override
   void initState() {
     super.initState();
@@ -40,7 +40,7 @@ class _NeedsScreenState extends State<NeedsScreen> {
             if (needsSnapshot.hasError) {
               return Text('${localizedText(context).somethingWentWrongWith("needs stream: ")} ${needsSnapshot.error}');
             }
-        
+
             if (needsSnapshot.connectionState == ConnectionState.waiting && !needsSnapshot.hasData) {
               // return Text(localizedText(context).loading(localizedText(context).need(2)));
               return ShimmerEffect(
@@ -54,7 +54,7 @@ class _NeedsScreenState extends State<NeedsScreen> {
             if (needsSnapshot.data?.isNotEmpty ?? false) {
               needsFS = needsSnapshot.data!;
             }
-        
+
             return Column(
               children: [
                 const Gap.vertical(),
@@ -64,8 +64,7 @@ class _NeedsScreenState extends State<NeedsScreen> {
                 ),
                 const Gap.vertical(),
                 ...needsFS.map((NeedFS need) {
-                  return Text("Need: ${need.name}");
-                  // return NeedPreview(need: need);
+                  return NeedPreview(need: need);
                 }),
                 const Gap.vertical(),
                 Align(
@@ -82,6 +81,4 @@ class _NeedsScreenState extends State<NeedsScreen> {
       ),
     );
   }
-
-
 }

@@ -67,12 +67,12 @@ class _NeedCreationState extends State<NeedCreation> {
                   ? null
                   : () async {
                       setState(() => creating = true);
-                      final Query<NeedFS> queryCreatedNeed = await NeedRepository().set(objects: { NeedFS(name: name!.trimAndSetNullIfEmpty!)});
+                      final Query<NeedFS> queryCreatedNeed = await NeedRepository().set(objects: {NeedFS(name: name!.trimAndSetNullIfEmpty!)});
                       // Debug.log("Obtained Query of created need: $queryCreatedNeed");
                       final Set<NeedFS> createdThings = await queryCreatedNeed.future<NeedFS>();
                       // Debug.log("Created need: ${createdThings.map((e) => e.id).join(", ")}");
                       widget.onCreation(Future.value(createdThings.first));
-              },
+                    },
               child: Text(localizedText(context).createNewMasc(localizedText(context).need(1))),
             ),
           ],
