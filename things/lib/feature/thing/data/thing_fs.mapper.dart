@@ -54,6 +54,9 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
   static double _$importance(ThingFS v) => v.importance;
   static const Field<ThingFS, double> _f$importance =
       Field('importance', _$importance, opt: true, def: 2 / 3);
+  static Set<String> _$needs(ThingFS v) => v.needs;
+  static const Field<ThingFS, Set<String>> _f$needs =
+      Field('needs', _$needs, opt: true, def: const {});
   static DateTime? _$lastRejection(ThingFS v) => v.lastRejection;
   static const Field<ThingFS, DateTime> _f$lastRejection =
       Field('lastRejection', _$lastRejection, opt: true);
@@ -91,6 +94,7 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
     #finishDate: _f$finishDate,
     #weeklySchedule: _f$weeklySchedule,
     #importance: _f$importance,
+    #needs: _f$needs,
     #lastRejection: _f$lastRejection,
     #durationMin: _f$durationMin,
     #durationMax: _f$durationMax,
@@ -121,6 +125,7 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
         finishDate: data.dec(_f$finishDate),
         weeklySchedule: data.dec(_f$weeklySchedule),
         importance: data.dec(_f$importance),
+        needs: data.dec(_f$needs),
         lastRejection: data.dec(_f$lastRejection),
         durationMin: data.dec(_f$durationMin),
         durationMax: data.dec(_f$durationMax),
@@ -196,6 +201,7 @@ abstract class ThingFSCopyWith<$R, $In extends ThingFS, $Out>
       DateTime? finishDate,
       WeeklySchedule? weeklySchedule,
       double? importance,
+      Set<String>? needs,
       DateTime? lastRejection,
       Duration? durationMin,
       Duration? durationMax,
@@ -237,6 +243,7 @@ class _ThingFSCopyWithImpl<$R, $Out>
           Object? finishDate = $none,
           Object? weeklySchedule = $none,
           double? importance,
+          Set<String>? needs,
           Object? lastRejection = $none,
           Duration? durationMin,
           Duration? durationMax,
@@ -256,6 +263,7 @@ class _ThingFSCopyWithImpl<$R, $Out>
         if (finishDate != $none) #finishDate: finishDate,
         if (weeklySchedule != $none) #weeklySchedule: weeklySchedule,
         if (importance != null) #importance: importance,
+        if (needs != null) #needs: needs,
         if (lastRejection != $none) #lastRejection: lastRejection,
         if (durationMin != null) #durationMin: durationMin,
         if (durationMax != null) #durationMax: durationMax,
@@ -277,6 +285,7 @@ class _ThingFSCopyWithImpl<$R, $Out>
       finishDate: data.get(#finishDate, or: $value.finishDate),
       weeklySchedule: data.get(#weeklySchedule, or: $value.weeklySchedule),
       importance: data.get(#importance, or: $value.importance),
+      needs: data.get(#needs, or: $value.needs),
       lastRejection: data.get(#lastRejection, or: $value.lastRejection),
       durationMin: data.get(#durationMin, or: $value.durationMin),
       durationMax: data.get(#durationMax, or: $value.durationMax),

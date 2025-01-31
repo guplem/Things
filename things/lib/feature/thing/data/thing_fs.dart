@@ -38,6 +38,8 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   final WeeklySchedule? weeklySchedule;
   @MappableField(key: "importance")
   final double importance;
+  @MappableField(key: "needs")
+  final Set<String> needs;
   @MappableField(key: "lastRejection")
   final DateTime? lastRejection;
   @MappableField(key: "durationMin")
@@ -73,6 +75,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     this.finishDate,
     this.weeklySchedule,
     this.importance = 2 / 3,
+    this.needs = const {},
     this.lastRejection,
     this.durationMin = Duration.zero,
     this.durationMax = const Duration(minutes: 5),
