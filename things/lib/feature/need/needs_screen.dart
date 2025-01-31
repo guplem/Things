@@ -33,50 +33,52 @@ class _NeedsScreenState extends State<NeedsScreen> {
           AppRouter().maybePop();
         }),
       ),
-      body: StreamBuilder<Set<NeedFS>>(
-        stream: NeedRepository().fetchAllFromManyStream(parentDocumentIds: {}),
-        builder: (BuildContext context, AsyncSnapshot<Set<NeedFS>> needsSnapshot) {
-          if (needsSnapshot.hasError) {
-            return Text('${localizedText(context).somethingWentWrongWith("needs stream: ")} ${needsSnapshot.error}');
-          }
-
-          if (needsSnapshot.connectionState == ConnectionState.waiting && !needsSnapshot.hasData) {
-            // return Text(localizedText(context).loading(localizedText(context).need(2)));
-            return ShimmerEffect(
-              enabled: true,
-              child: Column(
-                children: List.generate(3, (index) => const CustomCard(child: SizedBox(height: 120, width: double.infinity))),
-              ),
-            );
-          }
-          Set<NeedFS> needsFS = {};
-          if (needsSnapshot.data?.isNotEmpty ?? false) {
-            needsFS = needsSnapshot.data!;
-          }
-
-          return Column(
-            children: [
-              const Gap.vertical(),
-              Text(
-                localizedText(context).needsLongExplanation,
-                style: ThemeCustom.textTheme(context).bodySmall,
-              ),
-              const Gap.vertical(),
-              ...needsFS.map((NeedFS need) {
-                return Text("Need: ${need.name}");
-                // return NeedPreview(need: need);
-              }),
-              const Gap.vertical(),
-              Align(
-                child: FilledButton.tonal(
-                  onPressed: () => NeedCreation.openInDialog(context),
-                  child: Text(localizedText(context).createNewFem(localizedText(context).need(1).toLowerCase())),
+      body: SmartPaddingCenterColumn(
+        child: StreamBuilder<Set<NeedFS>>(
+          stream: NeedRepository().fetchAll().stream(),
+          builder: (BuildContext context, AsyncSnapshot<Set<NeedFS>> needsSnapshot) {
+            if (needsSnapshot.hasError) {
+              return Text('${localizedText(context).somethingWentWrongWith("needs stream: ")} ${needsSnapshot.error}');
+            }
+        
+            if (needsSnapshot.connectionState == ConnectionState.waiting && !needsSnapshot.hasData) {
+              // return Text(localizedText(context).loading(localizedText(context).need(2)));
+              return ShimmerEffect(
+                enabled: true,
+                child: Column(
+                  children: List.generate(3, (index) => const CustomCard(child: SizedBox(height: 120, width: double.infinity))),
                 ),
-              ),
-              const Gap.vertical(),
-            ].toList(),
-          );
-        },
+              );
+            }
+            Set<NeedFS> needsFS = {};
+            if (needsSnapshot.data?.isNotEmpty ?? false) {
+              needsFS = needsSnapshot.data!;
+            }
+        
+            return Column(
+              children: [
+                const Gap.vertical(),
+                Text(
+                  localizedText(context).needsLongExplanation,
+                  style: ThemeCustom.textTheme(context).bodySmall,
+                ),
+                const Gap.vertical(),
+                ...needsFS.map((NeedFS need) {
+                  return Text("Need: ${need.name}");
+                  // return NeedPreview(need: need);
+                }),
+                const Gap.vertical(),
+                Align(
+                  child: FilledButton.tonal(
+                    onPressed: () => NeedCreation.openInDialog(context),
+                    child: Text(localizedText(context).createNewFem(localizedText(context).need(1).toLowerCase())),
+                  ),
+                ),
+                const Gap.vertical(),
+              ].toList(),
+            );
+          },
+        ),
       ),
     );
   }
