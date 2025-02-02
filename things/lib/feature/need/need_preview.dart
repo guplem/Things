@@ -6,15 +6,37 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class NeedPreview extends StatelessWidget {
-  const NeedPreview({required this.need, super.key});
+class NeedPreview extends StatefulWidget {
+  const NeedPreview({this.need, required this.needId, this.onDelete, super.key});
 
-  final NeedFS need;
+  final NeedFS? need;
+  final String needId;
+  final void Function(String)? onDelete;
+
+  @override
+  State<NeedPreview> createState() => _NeedPreviewState();
+}
+
+class _NeedPreviewState extends State<NeedPreview> {
+  NeedFS? need;
+
+  @override
+  void initState() {
+    super.initState();
+
+    need = widget.need;
+
+    FlutterShortcuts.ensureResourceLoaded<NeedFS>(
+      resourceOriginal: need,
+      loadFunction: NeedRepository().fetchSingle([widget.needId]).future,
+      onceLoaded: (needLoaded) => setState(() => need = needLoaded),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Hero(
-      tag: "need-${need.id ?? need.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
+      tag: "need-${widget.need?.id ?? widget.need?.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
       child: FilledCard(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -23,10 +45,11 @@ class NeedPreview extends StatelessWidget {
             Expanded(
                 child: Padding(
               padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.5),
-              child: TitleSection(need.name, padded: false),
+              child: TitleSection(widget.need?.name ?? "", padded: false),
             )),
+            if (widget.onDelete != null)
             IconButton(
-              onPressed: need.id == null ? null : () => NeedRepository().deleteHard(documentIds: {need.id!}),
+              onPressed: (widget.need?.id == null) ? null : () => widget.onDelete!(widget.need!.id!),
               icon: const Icon(Icons.delete_rounded),
               tooltip: localizedText(context).delete,
               color: ThemeCustom.colorScheme(context).error,

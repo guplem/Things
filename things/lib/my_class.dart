@@ -3,7 +3,7 @@ import "package:dart_mappable/dart_mappable.dart";
 
 part "my_class.mapper.dart";
 
-/// Just a demo class used to copy pate to LLMs
+/// Just a demo class used to copy paste to LLMs
 @MappableClass()
 class MyClass with MyClassMappable {
   @MappableField(key: "name")

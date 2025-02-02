@@ -1,5 +1,8 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
+import "package:fuzzywuzzy/fuzzywuzzy.dart";
+import "package:fuzzywuzzy/model/extracted_result.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/need/data/need_fs.dart";
 import "package:things/i_repository.dart";
 
@@ -33,6 +36,20 @@ class NeedRepository extends iRepository<NeedFS> {
   }
 
 //#region Fetching
+
+  List<NeedFS> needsSearch({required String searchText, Set<NeedFS>? needs, int limit = 20}) {
+    needs ??= LoggedUserService().needsNotifier.value;
+
+    List<ExtractedResult<NeedFS>> results = extractTop<NeedFS>(
+      query: searchText,
+      limit: limit,
+      choices: needs.toList(growable: false),
+      getter: (thing) => thing.name.toLowerCase(),
+      cutoff: 40, // out of 100 (?) - the higher the more accurate but less results
+    );
+
+    return results.map((e) => e.choice).toList();
+  }
 
 //#endregion
 

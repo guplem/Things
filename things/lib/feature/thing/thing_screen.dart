@@ -14,6 +14,7 @@ import "package:things/feature/frequency/frequency_editor.dart";
 import "package:things/feature/group/group_selector.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/importance/importance_editor.dart";
+import "package:things/feature/need/needs_editor.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
@@ -50,6 +51,7 @@ class _ThingScreenState extends State<ThingScreen> {
   Set<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   Set<DependencyFS>? dependentDependencies; // Things that *depend* upon this thing to be able to be completed (this thing is required)
   double? importance;
+  Set<String>? needs;
   Duration? durationMin, durationMax;
   DateTime? startDate, endDate;
   WeeklySchedule? weeklySchedule;
@@ -73,6 +75,7 @@ class _ThingScreenState extends State<ThingScreen> {
           name = savedThing?.name;
           description = savedThing?.description;
           importance = savedThing?.importance;
+          needs = savedThing?.needs ?? {};
           durationMin = savedThing?.durationMin;
           durationMax = savedThing?.durationMax;
           startDate = savedThing?.startDate;
@@ -247,13 +250,25 @@ class _ThingScreenState extends State<ThingScreen> {
                           editor: DurationEditor(
                             emptySelectionAllowed: true,
                             initialValue: savedThing?.expectedDuration,
-                            onUpdate: (newValue) => setState(() {durationMin = newValue?.min; durationMax = newValue?.max;}),
+                            onUpdate: (newValue) => setState(() {
+                              durationMin = newValue?.min;
+                              durationMax = newValue?.max;
+                            }),
                           ),
                         ),
                         const Gap.vertical(),
                         DataWidget.inCard(
                           title: localizedText(context).importance(1),
                           editor: ImportanceEditor(initialValue: savedThing?.importance, onUpdate: (newValue) => setState(() => importance = newValue)),
+                        ),
+                        const Gap.vertical(),
+                        DataWidget.inCard(
+                          title: localizedText(context).need(2),
+                          helpMessage: localizedText(context).needsLongDescription,
+                          editor: NeedsEditor(
+                            initialValue: savedThing?.needs,
+                            onUpdate: (newValue) => setState(() => needs = newValue),
+                          ),
                         ),
                         const Gap.vertical(),
                         DataWidget.inCard(
@@ -404,6 +419,7 @@ class _ThingScreenState extends State<ThingScreen> {
       name: name,
       description: description,
       importance: importance ?? savedThing!.importance,
+      needs: needs ?? savedThing!.needs,
       durationMin: durationMin ?? savedThing!.durationMin,
       durationMax: durationMax ?? savedThing!.durationMax,
       startDate: startDate,

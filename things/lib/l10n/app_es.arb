@@ -243,6 +243,7 @@
   "timeUntilAutomaticDeletionOfFinalizedThings": "Enviar a la papelera las Cosas finalizadas después de",
   "timeUntilPermanentDeletionOfDeletedThings": "Eliminar permanentemente las Cosas después de",
   "need": "{count, plural, =1{Necesidad} other{Necesidades}}",
-  "needsLongExplanation": "Las necesidades son los elementos que requieres para hacer una Cosa. Pueden ser objetos, personas, lugares, condiciones climáticas, etc.",
-  "needsExplanation": "¿Qué necesitas para hacer esta Cosa?"
+  "needsLongDescription": "Las necesidades son los elementos que requieres para hacer una Cosa. Pueden ser objetos, personas, lugares, condiciones climáticas, etc.",
+  "needsDescription": "¿Qué necesitas para hacer esta Cosa?",
+  "addNeed": "Añadir una necesidad"
 }
