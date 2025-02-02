@@ -59,12 +59,16 @@ class _NeedsScreenState extends State<NeedsScreen> {
               children: [
                 const Gap.vertical(),
                 Text(
-                  localizedText(context).needsLongExplanation,
+                  localizedText(context).needsLongDescription,
                   style: ThemeCustom.textTheme(context).bodySmall,
                 ),
                 const Gap.vertical(),
                 ...needsFS.map((NeedFS need) {
-                  return NeedPreview(need: need);
+                  return NeedPreview(
+                    need: need,
+                    needId: need.id!,
+                    onDelete: (String needId) => NeedRepository().deleteHard(documentIds: {need.id!}),
+                  );
                 }),
                 const Gap.vertical(),
                 Align(

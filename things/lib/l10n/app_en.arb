@@ -242,6 +242,7 @@
   "timeUntilAutomaticDeletionOfFinalizedThings": "Move finished Things to the trash after",
   "timeUntilPermanentDeletionOfDeletedThings": "Permanently delete things after",
   "need": "{count, plural, =1{Need} other{Needs}}",
-  "needsLongExplanation": "Needs are the elements you require to do a Thing. They can be objects, people, places, weather conditions, etc.",
-  "needsExplanation": "What do you need to do this Thing?"
+  "needsLongDescription": "Needs are the elements you require to do a Thing. They can be objects, people, places, weather conditions, etc.",
+  "needsDescription": "What do you need to do this Thing?",
+  "addNeed": "Add a need"
 }

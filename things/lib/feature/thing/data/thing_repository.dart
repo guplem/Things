@@ -105,7 +105,7 @@ class ThingRepository extends iRepository<ThingFS> {
       limit: limit,
       choices: things.toList(growable: false),
       getter: (thing) => "${thing.name?.toLowerCase()} ${thing.description?.toLowerCase()}",
-      cutoff: 35, // out of 100 (?) - the higher the more accurate but less results
+      cutoff: 40, // out of 100 (?) - the higher the more accurate but less results
     );
 
     return results.map((e) => e.choice).toList();

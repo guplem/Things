@@ -3,6 +3,8 @@ import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/group/data/group_repository.dart";
+import "package:things/feature/need/data/need_fs.dart";
+import "package:things/feature/need/data/need_repository.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/prioritization_algorithm.dart";
@@ -131,6 +133,7 @@ class LoggedUserService {
 
         _setupThingsStream(groups);
         _setupDependenciesStream(groups);
+        _setupNeedsStream();
 
         groupsNotifier.value = groups;
       }
@@ -210,4 +213,25 @@ class LoggedUserService {
   }
 
 //#endregion
+
+//#region Needs
+
+  final ValueNotifier<Set<NeedFS>> needsNotifier = ValueNotifier<Set<NeedFS>>({});
+
+  Stream<Set<NeedFS>> get needsStream => _needsStream;
+  Stream<Set<NeedFS>> _needsStream = const Stream.empty();
+  StreamSubscription<Set<NeedFS>>? _needsStreamSubscription;
+
+  void _setupNeedsStream() {
+    _needsStreamSubscription?.cancel();
+
+    _needsStream = NeedRepository().fetchAll().stream();
+    _needsStreamSubscription = _needsStream.listen((Set<NeedFS> data) {
+      Debug.logDev("Needs have been updated.");
+      needsNotifier.value = data;
+    });
+  }
+
+//#endregion
+
 }
