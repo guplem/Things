@@ -29,7 +29,10 @@ class _NeedPreviewState extends State<NeedPreview> {
     FlutterShortcuts.ensureResourceLoaded<NeedFS>(
       resourceOriginal: need,
       loadFunction: NeedRepository().fetchSingle([widget.needId]).future,
-      onceLoaded: (needLoaded) => setState(() => need = needLoaded),
+      onceLoaded: (needLoaded) {
+        Debug.log("NeedPreview: Loaded ${needLoaded?.name}");
+        setState(() => need = needLoaded);
+      },
     );
   }
 
@@ -43,22 +46,18 @@ class _NeedPreviewState extends State<NeedPreview> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-                child: Padding(
-              padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.5),
-              child: TitleSection(widget.need?.name ?? "", padded: false),
-            )),
-            if (widget.onDelete != null)
-            IconButton(
-              onPressed: (widget.need?.id == null) ? null : () => widget.onDelete!(widget.need!.id!),
-              icon: const Icon(Icons.delete_rounded),
-              tooltip: localizedText(context).delete,
-              color: ThemeCustom.colorScheme(context).error,
+              child: Padding(
+                padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.5),
+                child: TitleSection(need?.name ?? "", padded: false),
+              ),
             ),
-            IconButton(
-              icon: const Icon(Icons.edit_rounded),
-              onPressed: () => {},
-              tooltip: "${localizedText(context).edit} ${localizedText(context).need(1).toLowerCase()}",
-            )
+            if (widget.onDelete != null)
+              IconButton(
+                onPressed: (need?.id == null) ? null : () => widget.onDelete!(widget.needId),
+                icon: const Icon(Icons.delete_rounded),
+                tooltip: localizedText(context).delete,
+                color: ThemeCustom.colorScheme(context).error,
+              ),
           ],
         ),
       ),
