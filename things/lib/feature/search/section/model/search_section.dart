@@ -384,7 +384,7 @@ class SearchSection with SearchSectionMappable {
       case SectionOf.readiness:
         Set<ThingFS> t = {};
         if (sectionOfId == _statusToDoId) {
-          t = thingsToMatch.where((element) => element.readyToDo(date: date, user: user, allDependencies: allDependencies, allThings: allThings)).toSet();
+          t = thingsToMatch.where((element) => element.readyToDo(date: date, allDependencies: allDependencies, allThings: allThings)).toSet();
         } else if (sectionOfId == _statusBlockedId) {
           t = thingsToMatch
               .where((element) => element.blocked(date: date, endAvailableTime: user == null ? null : date?.add(user.remainingAvailableTime(date: date)), allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing))

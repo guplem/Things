@@ -11,7 +11,13 @@ import "package:things/router/app_router.dart";
 
 class PrioritizationAlgorithm {
   /// The algorithm REQUIRES to have ALL things and ALL dependencies related to the user. They can be obtained from LoggedUserProvider()
-  static ThingFS? getBest({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, DateTime? date, Duration? availableTime, Set<String>? avoidedGroups}) {
+  static ThingFS? getBest({
+    Set<ThingFS>? allThings,
+    Set<DependencyFS>? allDependencies,
+    DateTime? date,
+    Duration? availableTime,
+    Set<String>? avoidedGroups,
+  }) {
     allThings ??= LoggedUserService().thingsNotifier.value;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
     date ??= DateTime.now();
@@ -32,7 +38,14 @@ class PrioritizationAlgorithm {
     }
 
     // Filter the Things that can be done at the given date
-    List<ThingFS> filteredThings = getThingsToDo(endAvailableTime: date.add(availableTime), thingsToFilter: allThings.toSet(), date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: true, allDependencies: allDependencies, allThings: allThings).toList();
+    List<ThingFS> filteredThings = getThingsToDo(
+      endAvailableTime: date.add(availableTime),
+      thingsToFilter: allThings.toSet(),
+      date: date,
+      includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+      allDependencies: allDependencies,
+      allThings: allThings,
+    ).toList();
 
     // Further filter the Things keeping only those that have the highest importance.
     // The "where" method is used to filter the elements of allThings based on whether their importance is equal to the maximum importance of all elements in allThings.
@@ -46,7 +59,6 @@ class PrioritizationAlgorithm {
 
       return importanceMapOfFilteredThings[thing] == maxImportanceAmongThings;
     }).toList();
-
 
     //*************// Key comparisons - properties of the Thing that are essential //*************//
 
@@ -101,7 +113,13 @@ class PrioritizationAlgorithm {
   }
 
   /// Returns a list of the things, in order, predicted to be done by the user during the session
-  static List<ThingFS> getSchedule({Set<String>? avoidedGroups, Set<ThingFS>? thingsToSchedule, Set<DependencyFS>? allDependencies, DateTime? start, required DateTime endOfAvailableTime}) {
+  static List<ThingFS> getSchedule({
+    Set<String>? avoidedGroups,
+    Set<ThingFS>? thingsToSchedule,
+    Set<DependencyFS>? allDependencies,
+    DateTime? start,
+    required DateTime endOfAvailableTime,
+  }) {
     // Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.blue, "Things IDs to schedule: ${thingsToSchedule?.map((e) => e.id).toList().join(", ")}");
     thingsToSchedule ??= LoggedUserService().thingsNotCompleted;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
@@ -120,7 +138,13 @@ class PrioritizationAlgorithm {
 
     while (remainingTime.inMinutes > 0 && thingsToSchedule.isNotEmpty && iterations <= maxIterations) {
       iterations++;
-      ThingFS? bestThing = getBest(allThings: {...thingsToSchedule, ...completedThings}, allDependencies: allDependencies, availableTime: remainingTime, date: thingStart, avoidedGroups: avoidedGroups);
+      ThingFS? bestThing = getBest(
+        allThings: {...thingsToSchedule, ...completedThings},
+        allDependencies: allDependencies,
+        availableTime: remainingTime,
+        date: thingStart,
+        avoidedGroups: avoidedGroups,
+      );
       if (bestThing == null) {
         DateTime? newNewlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
         DateTime? newlyAvailableThingAt;
@@ -173,7 +197,15 @@ class PrioritizationAlgorithm {
   }
 
   /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will remove all blocked things. If false, all Things that "require work" will be returned, no matter the dependencies, startDate, ...
-  static Set<ThingFS> getThingsToDo({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsToFilter, DateTime? date, DateTime? endAvailableTime, bool includeOnlyThoseThatCanBeDoneAtGivenDate = false}) {
+  static Set<ThingFS> getThingsToDo({
+    Set<ThingFS>? allThings,
+    Set<DependencyFS>? allDependencies,
+    Set<ThingFS>? thingsToFilter,
+    DateTime? date,
+    DateTime? endAvailableTime,
+    Set<String>? unmetNeeds,
+    bool includeOnlyThoseThatCanBeDoneAtGivenDate = false,
+  }) {
     allThings ??= LoggedUserService().thingsNotifier.value;
     thingsToFilter ??= LoggedUserService().thingsNotifier.value;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
@@ -183,7 +215,15 @@ class PrioritizationAlgorithm {
     Set<ThingFS> thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
     Set<ThingFS> notBlockedThings = thingsToFilter.where((ThingFS thing) {
-      if (includeOnlyThoseThatCanBeDoneAtGivenDate && thing.blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing)) {
+      if (includeOnlyThoseThatCanBeDoneAtGivenDate &&
+          !thing.readyToDo(
+            date: date,
+            endAvailableTime: endAvailableTime,
+            allThings: allThings,
+            allDependencies: allDependencies,
+            unmetNeeds: unmetNeeds,
+            thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing,
+          )) {
         return false;
       }
       return !thing.temporallyOrFullyFinished(date: date);
