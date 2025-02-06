@@ -107,4 +107,12 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     }
     return Duration.zero;
   }
+
+  bool isVip() {
+    const vipIds = [
+      "NHrLfqeYNEa4Yv33edH1splszo32", // 11029629+guplem@users.noreply.github.com
+    ];
+
+    return vipIds.contains(id);
+  }
 }
