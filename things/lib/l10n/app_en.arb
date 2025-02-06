@@ -244,5 +244,6 @@
   "need": "{count, plural, =1{Need} other{Needs}}",
   "needsLongDescription": "Needs are the elements you require to do a Thing. They can be objects, people, places, weather conditions, etc.",
   "needsDescription": "What do you need to do this Thing?",
-  "addNeed": "Add a need"
+  "addNeed": "Add a need",
+  "coveredNeeds": "{count, plural, =1{Covered need} other{Covered needs}}"
 }

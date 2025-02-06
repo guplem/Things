@@ -52,8 +52,8 @@ class UserFS extends FirestoreDocument with UserFSMappable {
   final int daysUntilPermanentDeletionOfDeletedThings;
   @MappableField(key: "use24hourFormat")
   final bool use24hourFormat;
-  @MappableField(key: "solvedNeeds")
-  final Set<String> solvedNeeds;
+  @MappableField(key: "unmetNeeds")
+  final Set<String> unmetNeeds;
 
   UserFS({
     super.id,
@@ -75,7 +75,7 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     this.daysUntilAutomaticDeletionOfFinalizedThings = 7,
     this.daysUntilPermanentDeletionOfDeletedThings = 30,
     this.use24hourFormat = true,
-    this.solvedNeeds = const {},
+    this.unmetNeeds = const {},
   });
 
   ThingRef? get activeThingRef => activeThing != null && activeThingGroup != null ? ThingRef(thingId: activeThing!, groupId: activeThingGroup!) : null;

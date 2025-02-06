@@ -185,5 +185,21 @@ class UserRepository extends iRepository<UserFS> {
         .catchError((error) => Debug.logError("Failed to update avoided groups of logged user updated to '$avoidedGroupsIds': $error"));
   }
 
+  void updateCoveredNeeds({required String needId, required bool isCovered}) {
+    Set<String> unmetNeedsIds = LoggedUserService().unmetNeedsIds;
+    if (isCovered) {
+      unmetNeedsIds.removeWhere((id) => id == needId);
+    } else {
+      unmetNeedsIds.add(needId);
+    }
+    Map<String, dynamic> userJson = UserFS(unmetNeeds: unmetNeedsIds).toMap();
+    fetchLoggedUser()
+        .update({
+          "unmetNeeds": userJson["unmetNeeds"],
+        })
+        .then((_) => Debug.logUploaded("Unmet needs of logged user updated to '$unmetNeedsIds'"))
+        .catchError((error) => Debug.logError("Failed to update unmet needs of logged user updated to '$unmetNeedsIds': $error"));
+  }
+
 //#endregion
 }
