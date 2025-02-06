@@ -4,7 +4,7 @@ import "package:things/router/guards/access_guard.dart";
 import "package:things/router/guards/auth_guard.dart";
 import "package:things/router/guards/debug_guard.dart";
 import "package:things/router/app_router.gr.dart";
-import "package:things/router/guards/vip_guard.dart";
+import "package:things/router/guards/admin_guard.dart";
 
 // Command to regenerate routes:
 // dart run build_runner build --delete-conflicting-outputs
@@ -38,7 +38,7 @@ class AppRouter extends $AppRouter /*implements AutoRouteGuard*/ {
         AutoRoute(page: SettingsRoute.page, path: "/settings", guards: [AuthGuard()]),
         AutoRoute(page: AuthRoute.page, path: "/auth"), // It is required to have the route listed here in order to be usable by guards (like AuthGuard)
         AutoRoute(page: TrashRoute.page, path: "/trash", guards: [AuthGuard()]),
-        AutoRoute(page: NeedsRoute.page, path: "/needs", guards: [AuthGuard(), VipGuard()]),
+        AutoRoute(page: NeedsRoute.page, path: "/needs", guards: [AuthGuard(), AdminGuard()]),
         AutoRoute(page: SandboxRoute.page, path: "/sandbox", guards: [DebugGuard()]),
         AutoRoute(page: Material3DemoRoute.page, path: "/m3demo", guards: [DebugGuard()]),
         AutoRoute(page: UnauthorizedRoute.page, path: "/unauthorized", guards: [DebugGuard()]),
