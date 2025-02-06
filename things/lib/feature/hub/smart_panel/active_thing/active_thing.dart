@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/hub/smart_panel/active_thing/helpers/covered_needs.dart";
 import "package:things/feature/hub/smart_panel/active_thing/helpers/groups_preference.dart";
 import "package:things/feature/hub/smart_panel/active_thing/helpers/session_duration.dart";
 import "package:things/feature/hub/smart_panel/active_thing/no_active_thing.dart";
@@ -12,6 +13,7 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+
 
 class ActiveThing extends StatelessWidget {
   const ActiveThing({super.key});
@@ -67,6 +69,8 @@ class ActiveThing extends StatelessWidget {
                         SessionDuration(),
                         Gap.verticalNewSection(),
                         GroupsPreference(),
+                        Gap.verticalNewSection(),
+                        CoveredNeeds(),
                       ]),
                     )
                   ],

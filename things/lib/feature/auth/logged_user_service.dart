@@ -218,6 +218,8 @@ class LoggedUserService {
 
   final ValueNotifier<Set<NeedFS>> needsNotifier = ValueNotifier<Set<NeedFS>>({});
 
+  Set<String> get unmetNeedsIds => {...userNotifier.value!.unmetNeeds};
+
   Stream<Set<NeedFS>> get needsStream => _needsStream;
   Stream<Set<NeedFS>> _needsStream = const Stream.empty();
   StreamSubscription<Set<NeedFS>>? _needsStreamSubscription;
