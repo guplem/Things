@@ -2,6 +2,7 @@
 
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:things/feature/need/data/need_fs.dart";
 import "package:things/languages_values.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -19,17 +20,47 @@ void main() {
   LoggedUserService(); // Initialize logged user provider to be able to call its instance during tests
 
   group("Exclusion and inclusion", () {
-    void exclusionTest({required ThingFS thingToBeExcluded, Set<ThingFS> otherThings = const {}, Set<DependencyFS> dependencies = const {}, DateTime? date, bool includeOnlyThoseThatCanBeDoneAtGivenDate = true}) {
+    void exclusionTest({
+      required ThingFS thingToBeExcluded,
+      Set<ThingFS> otherThings = const {},
+      Set<DependencyFS> dependencies = const {},
+      DateTime? date,
+      Set<String>? unmetNeeds,
+      bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
+    }) {
       date ??= now;
       DateTime end = date.add(const Duration(days: 5000));
-      Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(endAvailableTime: end, thingsToFilter: {thingToBeExcluded}, allThings: {thingToBeExcluded, ...otherThings}, allDependencies: dependencies, date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate);
+      Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(
+        endAvailableTime: end,
+        thingsToFilter: {thingToBeExcluded},
+        allThings: {thingToBeExcluded, ...otherThings},
+        allDependencies: dependencies,
+        date: date,
+        unmetNeeds: unmetNeeds,
+        includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate,
+      );
       expect(includedThings.contains(thingToBeExcluded), false);
     }
 
-    void inclusionTest({required ThingFS thingToBeIncluded, Set<ThingFS> otherThings = const {}, Set<DependencyFS> dependencies = const {}, DateTime? date, bool includeOnlyThoseThatCanBeDoneAtGivenDate = true}) {
+    void inclusionTest({
+      required ThingFS thingToBeIncluded,
+      Set<ThingFS> otherThings = const {},
+      Set<DependencyFS> dependencies = const {},
+      DateTime? date,
+      Set<String>? unmetNeeds,
+      bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
+    }) {
       date ??= now;
       DateTime end = date.add(const Duration(days: 5000));
-      Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(endAvailableTime: end, thingsToFilter: {thingToBeIncluded}, allThings: {thingToBeIncluded, ...otherThings}, allDependencies: dependencies, date: date, includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate);
+      Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(
+        endAvailableTime: end,
+        thingsToFilter: {thingToBeIncluded},
+        allThings: {thingToBeIncluded, ...otherThings},
+        allDependencies: dependencies,
+        date: date,
+        unmetNeeds: unmetNeeds,
+        includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate,
+      );
       expect(includedThings.contains(thingToBeIncluded), true);
     }
 
@@ -55,6 +86,24 @@ void main() {
       ThingFS thing = ThingFS(id: id(), groupId: id());
       expect(thing.readyToDo(date: now, allThings: {thing}, endAvailableTime: now.add(const Duration(days: 5000))), true);
       inclusionTest(thingToBeIncluded: thing, date: now);
+    });
+
+    test("Exclude things with uncovered needs", () {
+      NeedFS need1 = NeedFS(id: id(), name: "");
+      NeedFS need2 = NeedFS(id: id(), name: "");
+      ThingFS thing = ThingFS(id: id(), groupId: id(), needs: {need1.id!, need2.id!});
+      expect(thing.impossibleToDo(unmetNeeds: {need1.id!, need2.id!}), true);
+      expect(thing.impossibleToDo(unmetNeeds: {need1.id!}), true);
+      exclusionTest(thingToBeExcluded: thing, unmetNeeds: {need1.id!, need2.id!});
+      exclusionTest(thingToBeExcluded: thing, unmetNeeds: {need1.id!});
+    });
+
+    test("Include things with covered needs", () {
+      NeedFS need1 = NeedFS(id: id(), name: "");
+      NeedFS need2 = NeedFS(id: id(), name: "");
+      ThingFS thing = ThingFS(id: id(), groupId: id(), needs: {need1.id!, need2.id!});
+      expect(thing.impossibleToDo(unmetNeeds: {}), false);
+      inclusionTest(thingToBeIncluded: thing, unmetNeeds: {});
     });
   });
 
@@ -284,7 +333,7 @@ void main() {
 
       DependencyFS dependency = DependencyFS(id: id(), dependent: secondThing.asRef(), required: firstThing.asRef());
 
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {dependency}, start: now, endOfAvailableTime: now.add(const Duration(days: 10)) );
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {dependency}, start: now, endOfAvailableTime: now.add(const Duration(days: 10)));
 
       expect(result[0], firstThing);
       expect(result[1], secondThing);

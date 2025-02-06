@@ -3,7 +3,6 @@ import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/data/firestore_document.dart";
 
@@ -367,11 +366,18 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
         false); // Line just for code aesthetics
   }
 
+  /// Impossible to do because there is an unmet need.
+  /// This state is for Things that are impossible to be done. They have a need that is not met (covered) by the user right now.
+  /// This stat may be used by Things that are not fully completed
+  bool impossibleToDo({Set<String>? unmetNeeds}) {
+    return unmetNeeds?.any((need) => needs.contains(need)) ?? false;
+  }
+
   /// Ready to be started (can be done right now)
   /// This state is for Things that are ready to be done
   /// This stat may be used by Things that are not fully completed
-  bool readyToDo({UserFS? user, DateTime? endAvailableTime, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies}) {
-    return !blocked(date: date, endAvailableTime: endAvailableTime, allDependencies: allDependencies, allThings: allThings);
+  bool readyToDo({Set<String>? unmetNeeds, DateTime? endAvailableTime, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) {
+    return !blocked(date: date, endAvailableTime: endAvailableTime, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing) && !impossibleToDo(unmetNeeds: unmetNeeds);
   }
 
   // --- Completion --- // How much of the Thing has been done?
