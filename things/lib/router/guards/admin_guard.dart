@@ -2,10 +2,10 @@ import "package:auto_route/auto_route.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 
 /// A guard/middleware that allows navigation only to specific users.
-class VipGuard extends AutoRouteGuard {
+class AdminGuard extends AutoRouteGuard {
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
-    if (LoggedUserService().userNotifier.value?.isVip() ?? false) {
+    if (LoggedUserService().userNotifier.value?.isAdmin() ?? false) {
       resolver.next(true);
       // Important: resolver.next() should only be called once.
     } else {
