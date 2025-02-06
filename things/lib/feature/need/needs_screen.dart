@@ -65,6 +65,7 @@ class _NeedsScreenState extends State<NeedsScreen> {
                 const Gap.vertical(),
                 ...needsFS.map((NeedFS need) {
                   return NeedPreview(
+                    key: Key(need.id!),
                     need: need,
                     needId: need.id!,
                     onDelete: (String needId) => NeedRepository().deleteHard(documentIds: {need.id!}),
