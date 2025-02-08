@@ -141,6 +141,8 @@
   "thingStatusRejectionTitle": "Esta Cosa ya no es requerida",
   "thingStatusRejectionExplanation": "Marcar como completado o eliminar",
   "time": "Tiempo",
+  "thingNeedsRejectionTitle": "Hay una necesidad no cubierta",
+  "thingNeedsRejectionExplanation": "Añadir una necesidad para esta Cosa",
   "thingDependencyRejectionTitle": "Otra Cosa se debe completar antes",
   "thingDependencyRejectionExplanation": "Añadir un requisito para esta Cosa",
   "thingTimeRejectionTitle": "No hay suficiente tiempo",

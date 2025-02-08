@@ -8,6 +8,7 @@ import "package:things/feature/duration/min_max_duration.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/frequency/frequency_editor.dart";
 import "package:things/feature/importance/importance_editor.dart";
+import "package:things/feature/need/needs_editor.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/schedule/schedule_editor.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
@@ -43,6 +44,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   Set<DependencyFS>? requiredDependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
+  Set<String>? needs;
   double? importance;
   Duration? durationMin, durationMax;
   bool? isFinished, isDeleted;
@@ -167,6 +169,22 @@ class _RejectionScreenState extends State<RejectionScreen> {
                         TitleSection(localizedText(context).dependency(1), padded: true),
                         Column(children: [
                           const Gap.horizontal(),
+
+//// THING NEED ////
+
+                          DataWidget.inRejection(
+                            context,
+                            editor: NeedsEditor(
+                              initialValue: savedThing?.needs,
+                              onUpdate: (Set<String> newValue) => setState(() => needs = newValue),
+                            ),
+                            title: localizedText(context).thingNeedsRejectionTitle,
+                            explanation: localizedText(context).thingNeedsRejectionExplanation,
+                            image: Image.asset("assets/images/need.png"),
+                            selectedText: localizedText(context).thingTimeRejectionSelected,
+                          ),
+
+//// --- end --- ////
 
 //// THING REQUIREMENTS ////
 
@@ -348,6 +366,15 @@ class _RejectionScreenState extends State<RejectionScreen> {
     if (newThing != savedThing) {
       //AVOID OVERRIDING the full THING with ThingFS.overrideData(thing: newThing)
 
+      // Needs
+      if (needs != null && needs != savedThing!.needs) {
+        ThingRepository().needsChange(thingReference: savedThing!.asRef(), needs: needs!);
+        // If LoggedUserService().userNotifier.value!.unmetNeeds doesn't contain one of the needs, it should be added
+        if (LoggedUserService().userNotifier.value!.unmetNeeds.any((element) => !needs!.contains(element))) {
+          UserRepository().updateUnmetNeeds(newUnmetNeeds: LoggedUserService().userNotifier.value!.unmetNeeds.union(needs!));
+        }
+      }
+
       // Duration
       if (durationMin != null && durationMax != null && (durationMin != savedThing!.durationMin || durationMax != savedThing!.durationMax)) {
         ThingRepository().durationChange(
@@ -361,18 +388,26 @@ class _RejectionScreenState extends State<RejectionScreen> {
       }
 
       // Completed
-      if ((isFinished ?? false) && !savedThing!.temporallyOrFullyFinished()) ThingRepository().completed(thing: savedThing!);
+      if ((isFinished ?? false) && !savedThing!.temporallyOrFullyFinished()) {
+        ThingRepository().completed(thing: savedThing!);
+      }
 
       // Schedule
       ScheduleData newSchedule = ScheduleData(start: startDate, weeklySchedule: weeklySchedule ?? WeeklySchedule());
-      if (newSchedule != ScheduleData.fromThing(savedThing!)) ThingRepository().scheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
+      if (newSchedule != ScheduleData.fromThing(savedThing!)) {
+        ThingRepository().scheduleChange(thingReference: savedThing!.asRef(), schedule: newSchedule);
+      }
 
       // Importance
-      if (importance != null && importance != savedThing!.importance) ThingRepository().importanceChange(thingReference: savedThing!.asRef(), importance: importance!);
+      if (importance != null && importance != savedThing!.importance) {
+        ThingRepository().importanceChange(thingReference: savedThing!.asRef(), importance: importance!);
+      }
 
       // Frequency
       FrequencyData newFrequency = FrequencyData(waitUnit: frequency!.waitUnit, repetitionsUnit: frequency!.repetitionsUnit, repetitions: frequency!.repetitions, wait: frequency!.wait);
-      if (newFrequency != FrequencyData.fromThing(savedThing!)) ThingRepository().frequencyChange(thingReference: savedThing!.asRef(), frequency: newFrequency);
+      if (newFrequency != FrequencyData.fromThing(savedThing!)) {
+        ThingRepository().frequencyChange(thingReference: savedThing!.asRef(), frequency: newFrequency);
+      }
     }
 
     Set<DependencyFS> requiredDependenciesToSave = requiredDependencies ?? {};
@@ -401,6 +436,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       importance: importance ?? savedThing!.importance,
       durationMin: durationMin ?? savedThing!.durationMin,
       durationMax: durationMax ?? savedThing!.durationMax,
+      needs: needs ?? savedThing!.needs,
       startDate: startDate,
       finishDate: frequency?.finishDate,
       weeklySchedule: weeklySchedule ?? savedThing!.weeklySchedule,

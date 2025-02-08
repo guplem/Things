@@ -238,5 +238,15 @@ class ThingRepository extends iRepository<ThingFS> {
         .catchError((error) => Debug.logError("Failed to update thing to have a frequency of '$frequency': $error"));
   }
 
+  void needsChange({required ThingRef thingReference, required Set<String> needs}) {
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, needs: needs).toMap();
+    documentReference([thingReference.groupId, thingReference.thingId])
+        .update({
+          "needs": thingJson["needs"],
+        })
+        .then((_) => Debug.logUploaded("Updated thing to have needs of '$needs'"))
+        .catchError((error) => Debug.logError("Failed to update thing to have needs of '$needs': $error"));
+  }
+
 //#endregion
 }

@@ -192,14 +192,20 @@ class UserRepository extends iRepository<UserFS> {
     } else {
       unmetNeedsIds.add(needId);
     }
-    Map<String, dynamic> userJson = UserFS(unmetNeeds: unmetNeedsIds).toMap();
+    updateUnmetNeeds(newUnmetNeeds: unmetNeedsIds);
+  }
+
+  void updateUnmetNeeds({required Set<String> newUnmetNeeds}) {
+    Map<String, dynamic> userJson = UserFS(unmetNeeds: newUnmetNeeds).toMap();
     fetchLoggedUser()
         .update({
           "unmetNeeds": userJson["unmetNeeds"],
         })
-        .then((_) => Debug.logUploaded("Unmet needs of logged user updated to '$unmetNeedsIds'"))
-        .catchError((error) => Debug.logError("Failed to update unmet needs of logged user updated to '$unmetNeedsIds': $error"));
+        .then((_) => Debug.logUploaded("Unmet needs of logged user updated to '$newUnmetNeeds'"))
+        .catchError((error) => Debug.logError("Failed to update unmet needs of logged user updated to '$newUnmetNeeds': $error"));
   }
+
+
 
 //#endregion
 }
