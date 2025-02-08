@@ -31,7 +31,7 @@ class _CoveredNeedsState extends State<CoveredNeeds> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   alignment: WrapAlignment.center,
                   runAlignment: WrapAlignment.center,
-                  children: [Text("${localizedText(context).coveredNeeds(2)}:"), ...needsWidgets(needs, user!.unmetNeeds)],
+                  children: [Text("${localizedText(context).metNeeds(2)}:"), ...needsWidgets(needs, user!.unmetNeeds)],
                 );
               });
         });
