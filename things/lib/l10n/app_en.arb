@@ -124,6 +124,8 @@
   "thingStatusRejectionTitle": "This Thing is no longer required",
   "thingStatusRejectionExplanation": "Mark this things as completed or delete it",
   "time": "Time",
+  "thingNeedsRejectionTitle": "There is an unmet need",
+  "thingNeedsRejectionExplanation": "Add a need for this Thing",
   "thingDependencyRejectionTitle": "Another Thing must be completed before",
   "thingDependencyRejectionExplanation": "Add a requirement for this Thing",
   "thingTimeRejectionTitle": "Not enough time",
