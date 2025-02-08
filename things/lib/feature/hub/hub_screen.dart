@@ -61,7 +61,7 @@ class _HubScreenState extends State<HubScreen> {
                     Icons.cloud_off_rounded,
                   )),
           const Gap.horizontal(),
-          if (LoggedUserService().userNotifier.value!.isAdmin())
+          if (LoggedUserService().userNotifier.value!.hasAdminAccess())
             IconButton(
               onPressed: () => AppRouter().navigate(const NeedsRoute()),
               icon: const Icon(Icons.fact_check_rounded),

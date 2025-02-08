@@ -5,7 +5,7 @@ import "package:things/feature/auth/logged_user_service.dart";
 class AdminGuard extends AutoRouteGuard {
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
-    if (LoggedUserService().userNotifier.value?.isAdmin() ?? false) {
+    if (LoggedUserService().userNotifier.value?.hasAdminAccess() ?? false) {
       resolver.next(true);
       // Important: resolver.next() should only be called once.
     } else {
