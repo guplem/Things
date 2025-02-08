@@ -1,9 +1,9 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
-import "package:things/feature/need/need_preview.dart";
-import "package:things/feature/need/needs_selector.dart";
-import "package:things/l10n/wrapper.dart";
-import "package:things/flutter_essentials/library.dart";
+import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/need/data/need_fs.dart";
+import "package:things/feature/user/data/user_fs.dart";
+import "package:things/theme/theme_custom.dart";
 
 class NeedsEditor extends DataWidget<Set<String>?, Set<String>> {
   const NeedsEditor({
@@ -36,52 +36,49 @@ class _NeedsEditorState extends State<NeedsEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        TextButton.icon(
-          label: Text(
-            localizedText(context).addNeed,
-            softWrap: true,
-          ),
-          onPressed: needs == null
-              ? null
-              : () => DataWidget.inPopup(
-                    context,
-                    title: localizedText(context).selectSomething(localizedText(context).need(2)),
-                    editor: NeedsSelector(
-                      excludeFromResults: const {},
-                      initialValue: needs!,
-                      onUpdate: (selectedNeeds) {
-                        setState(() {
-                          needs = selectedNeeds;
-                          widget.onUpdate(selectedNeeds);
-                        });
-                      },
-                    ),
-                  ),
-          icon: const Icon(Icons.add_circle_rounded),
-        ),
-        if (needs == null)
-          ShimmerEffect.lines(
-            enabled: true,
-            lines: 1,
-            linesHeight: 50,
-            randomWidth: false,
-            fullyRoundedBorder: false,
-          ),
-        if (needs != null)
-          ...(needs ?? {}).map((String need) {
-            return NeedPreview(
-              needId: need,
-              onDelete: (String needId) {
-                needs = needs!.where((element) => element != need).toSet();
-                widget.onUpdate(needs!);
-              },
-            );
-          }),
-      ],
-    );
+    return ValueListenableBuilder<Set<NeedFS>>(
+        valueListenable: LoggedUserService().needsNotifier,
+        builder: (BuildContext context, Set<NeedFS> allNeeds, Widget? child) {
+          return ValueListenableBuilder<UserFS?>(
+              valueListenable: LoggedUserService().userNotifier,
+              builder: (BuildContext context, UserFS? user, Widget? child) {
+                return Wrap(
+                  spacing: ThemeCustom.spaceHorizontal,
+                  runSpacing: ThemeCustom.spaceVertical,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.center,
+                  runAlignment: WrapAlignment.center,
+                  children: needsWidgets(allNeeds, needs ?? {}),
+                );
+              });
+        });
+  }
+
+  List<Widget> needsWidgets(Set<NeedFS> needsSet, Set<String> selectedNeeds) {
+    needsSet.removeWhere((need) => need.id == null); // Remove needs without id (they are not valid)
+    List<NeedFS> allNeeds = needsSet.toList();
+    allNeeds.sort((a, b) => a.name.compareTo(b.name));
+
+    return allNeeds.map((need) {
+      return FilterChip(
+        selected: selectedNeeds.contains(need.id),
+        label: Text(need.name),
+        onSelected: (bool state) {
+
+          final newSelectedNeeds = Set<String>.from(selectedNeeds);
+
+          if (state) {
+            newSelectedNeeds.add(need.id!);
+          } else {
+            newSelectedNeeds.remove(need.id);
+          }
+
+          setState(() {
+            needs = newSelectedNeeds;
+            widget.onUpdate(newSelectedNeeds);
+          });
+        },
+      );
+    }).toList();
   }
 }

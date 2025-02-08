@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/data/firestore_document.dart";
@@ -108,11 +109,11 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     return Duration.zero;
   }
 
-  bool isAdmin() {
+  bool hasAdminAccess() {
     const adminIds = [
       "NHrLfqeYNEa4Yv33edH1splszo32", // guplem@gmail.com
     ];
 
-    return adminIds.contains(id);
+    return kDebugMode || adminIds.contains(id);
   }
 }
