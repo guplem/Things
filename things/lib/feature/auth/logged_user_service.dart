@@ -107,7 +107,7 @@ class LoggedUserService {
 //#endregion
 
 //#region Groups
-  final ValueNotifier<Set<GroupFS>> groupsNotifier = ValueNotifier<Set<GroupFS>>({});
+  final ValueNotifier<Set<ValueNotifier<GroupFS>>> groupNotifiers = ValueNotifier<Set<ValueNotifier<GroupFS>>>({});
 
   Stream<Set<GroupFS>> get groupsStream => _groupsStream;
   Stream<Set<GroupFS>> _groupsStream = const Stream.empty();
@@ -123,13 +123,33 @@ class LoggedUserService {
 
     _groupsStream = GroupRepository().groupsOfUser(userId: user.id).stream();
     _groupsStreamSubscription = _groupsStream.listen((groups) {
-      if (groups.length != groupsNotifier.value.length || groups.any((element) => !groupsNotifier.value.contains(element))) {
-        Debug.logDev("Groups have been updated.");
+      Debug.logDev("Groups have been updated.");
 
-        _setupThingsStream(groups);
-        _setupDependenciesStream(groups);
+      _setupThingsStream(groups);
+      _setupDependenciesStream(groups);
 
-        groupsNotifier.value = groups;
+      final Set<ValueNotifier<GroupFS>> newGroups = {};
+      final Set<ValueNotifier<GroupFS>> groupsToMaintain = {};
+
+      for (GroupFS group in groups) {
+        final ValueNotifier<GroupFS>? existingGroup = groupNotifiers.value.firstWhereOrNull((element) => element.value.id == group.id);
+        if (existingGroup != null) {
+          // The group already exists in the list
+          // We add it from the list of groups to maintain since it is still in use
+          groupsToMaintain.add(existingGroup);
+          if (existingGroup.value != group) {
+            // The group has changed, so we update it
+            existingGroup.value = group;
+          }
+        } else {
+          // The group is new
+          newGroups.add(ValueNotifier(group));
+        }
+      }
+
+      // We remove the groups that are not in the new list and add the new ones
+      if (newGroups.isNotEmpty || groupsToMaintain.length != groupNotifiers.value.length) {
+        groupNotifiers.value = {...newGroups, ...groupsToMaintain};
       }
     });
   }
