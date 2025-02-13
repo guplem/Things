@@ -67,13 +67,17 @@ class DebugTools extends StatelessWidget {
                       title: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("All groups (${LoggedUserService().groupsNotifier.value.length})"),
-                          IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserService().groupsNotifier.value.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
+                          Text("All groups (${LoggedUserService().groupNotifiers.value.length})"),
+                          IconButton(
+                            onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserService().groupNotifiers.value.map((e) => json.encode(e.value.toJson())).toList().toString())),
+                            icon: const Icon(Icons.copy_rounded),
+                            tooltip: localizedText(context).copy,
+                          ),
                         ],
                       ),
                       content: SingleChildScrollView(
                         child: JsonTable(
-                          LoggedUserService().groupsNotifier.value.map((e) => e.toJson()).toList(),
+                          LoggedUserService().groupNotifiers.value.map((e) => e.value.toJson()).toList(),
                           showColumnToggle: true,
                           rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
                           allowRowHighlight: true,
@@ -95,7 +99,11 @@ class DebugTools extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text("All dependencies (${LoggedUserService().dependenciesNotifier.value.length})"),
-                          IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserService().dependenciesNotifier.value.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy)
+                          IconButton(
+                            onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserService().dependenciesNotifier.value.map((e) => json.encode(e.toJson())).toList().toString())),
+                            icon: const Icon(Icons.copy_rounded),
+                            tooltip: localizedText(context).copy,
+                          )
                         ],
                       ),
                       content: SingleChildScrollView(
