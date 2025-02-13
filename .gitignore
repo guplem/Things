@@ -16,9 +16,12 @@
 .idea/
 
 # Visual Studio Code related
-.vscode/
-# Allow settings recursively
-!**/.vscode/settings.json
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
 
 # Flutter/Dart/Pub related
 **/doc/api/
