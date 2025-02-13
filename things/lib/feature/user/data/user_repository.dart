@@ -170,7 +170,7 @@ class UserRepository extends iRepository<UserFS> {
   }
 
   void updateGroupPreference({required String groupId, required bool isPreferred}) {
-    Set<String> avoidedGroupsIds = LoggedUserService().avoidedGroupsIds;
+    Set<String> avoidedGroupsIds = {...(LoggedUserService().userNotifier.value?.avoidedGroups ?? [])};
     if (isPreferred) {
       avoidedGroupsIds.removeWhere((id) => id == groupId);
     } else {
@@ -204,8 +204,6 @@ class UserRepository extends iRepository<UserFS> {
         .then((_) => Debug.logUploaded("Unmet needs of logged user updated to '$newUnmetNeeds'"))
         .catchError((error) => Debug.logError("Failed to update unmet needs of logged user updated to '$newUnmetNeeds': $error"));
   }
-
-
 
 //#endregion
 }

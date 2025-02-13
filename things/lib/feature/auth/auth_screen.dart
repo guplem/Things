@@ -141,7 +141,7 @@ class _AuthScreenState extends State<AuthScreen> {
               UserFS loggedUser = snapshot.data!;
               // Post frame callback
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                LoggedUserService().setAndNotifyIfUpdated(loggedUser);
+                LoggedUserService().setUser(loggedUser);
               });
             } else if (snapshot.connectionState != ConnectionState.waiting && !snapshot.hasData) {
               // User does not exist

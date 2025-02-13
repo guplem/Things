@@ -33,7 +33,7 @@ class LoggedUserService {
   Stream<UserFS?> _userStream = const Stream.empty();
   StreamSubscription<UserFS?>? _userStreamSubscription;
 
-  void setAndNotifyIfUpdated(UserFS? user) {
+  void setUser(UserFS? user) {
     if (userNotifier.value != user) {
       Debug.logWarningIf(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
@@ -41,6 +41,7 @@ class LoggedUserService {
         Debug.logUpdate("User streams have been updated");
         _setupUserStream(user);
         _setupGroupsStream(user);
+        _setupNeedsStream();
       }
 
       if (user != null && user.id == userNotifier.value?.id) {
@@ -51,7 +52,7 @@ class LoggedUserService {
         scheduleNotifier.value = [];
       }
 
-      // Assigning the new user notifies the listeners since it is a ValueNotifier
+      // Assigning the new user. It notifies the listeners since it is a ValueNotifier
       userNotifier.value = user;
       Debug.logUpdate("User has been updated.");
     }
@@ -69,7 +70,7 @@ class LoggedUserService {
     _userStreamSubscription = _userStream.listen((UserFS? newUser) {
       Debug.logDownloaded("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
 
-      setAndNotifyIfUpdated(newUser);
+      setUser(newUser);
       if (newUser != null) {
         // Seems unnecessary but it only updates the photoURL, email and displayName. If no changes on those are found, it does nothing.
         UserRepository().updateDatabaseWithFirebaseAuthUserData();
@@ -87,8 +88,6 @@ class LoggedUserService {
 
 //#region Schedule
   final ValueNotifier<List<ThingFS>> scheduleNotifier = ValueNotifier<List<ThingFS>>([]);
-
-  bool get scheduleExists => scheduleNotifier.value.isNotEmpty;
 
   void updateSchedule({Duration? remainingAvailableTime, DateTime? start, UserFS? user, Set<String>? avoidedGroups}) {
     start ??= DateTime.now();
@@ -110,10 +109,6 @@ class LoggedUserService {
 //#region Groups
   final ValueNotifier<Set<GroupFS>> groupsNotifier = ValueNotifier<Set<GroupFS>>({});
 
-  // Set<GroupFS> get avoidedGroups => {...groupsNotifier.value.where((element) => avoidedGroupsIds.contains(element.id))};
-
-  Set<String> get avoidedGroupsIds => {...userNotifier.value!.avoidedGroups};
-
   Stream<Set<GroupFS>> get groupsStream => _groupsStream;
   Stream<Set<GroupFS>> _groupsStream = const Stream.empty();
   StreamSubscription<Set<GroupFS>>? _groupsStreamSubscription;
@@ -133,7 +128,6 @@ class LoggedUserService {
 
         _setupThingsStream(groups);
         _setupDependenciesStream(groups);
-        _setupNeedsStream();
 
         groupsNotifier.value = groups;
       }
@@ -235,5 +229,4 @@ class LoggedUserService {
   }
 
 //#endregion
-
 }
