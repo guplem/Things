@@ -1,5 +1,7 @@
+import "dart:async";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -34,6 +36,52 @@ class GroupRepository extends iRepository<GroupFS> {
 
     return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
+
+//#region data STREAM
+
+  @override
+  void setupStream([dynamic data]) {
+    super._streamSubscription?.cancel();
+
+    if (!LoggedUserService().userIsLogged) {
+      super._stream = Stream.value({});
+      return;
+    }
+
+    super._stream = groupsOfUser().stream();
+    super._streamSubscription = super._stream.listen((groups) {
+      Debug.logDev("Groups have been updated.");
+
+      LoggedUserService().setupThingsStream(groups);
+      LoggedUserService().setupDependenciesStream(groups);
+
+      final Set<ValueNotifier<GroupFS>> newGroups = {};
+      final Set<ValueNotifier<GroupFS>> groupsToMaintain = {};
+
+      for (GroupFS group in groups) {
+        final ValueNotifier<GroupFS>? existingGroup = super.dataNotifiers.value.firstWhereOrNull((element) => element.value.id == group.id);
+        if (existingGroup != null) {
+          // The group already exists in the list
+          // We add it from the list of groups to maintain since it is still in use
+          groupsToMaintain.add(existingGroup);
+          if (existingGroup.value != group) {
+            // The group has changed, so we update it
+            existingGroup.value = group;
+          }
+        } else {
+          // The group is new
+          newGroups.add(ValueNotifier(group));
+        }
+      }
+
+      // We remove the groups that are not in the new list and add the new ones
+      if (newGroups.isNotEmpty || groupsToMaintain.length != super.dataNotifiers.value.length) {
+        super._dataNotifiers.value = {...newGroups, ...groupsToMaintain};
+      }
+    });
+  }
+
+//#endregion
 
 //#region Fetching
 

@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_fs.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -19,7 +20,7 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
-        valueListenable: LoggedUserService().groupNotifiers,
+        valueListenable: GroupRepository().dataNotifiers,
         builder: (BuildContext context, Set<ValueNotifier<GroupFS>> groups, Widget? child) {
           Debug.log("Building groups preference");
           return ValueListenableBuilder<UserFS?>(

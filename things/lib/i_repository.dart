@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:rxdart/rxdart.dart";
@@ -125,6 +126,19 @@ abstract class iRepository<T extends FirestoreDocument> {
 
 // #endregion
 
+// #region data STREAM
+
+  ValueNotifier<Set<ValueNotifier<T>>> get dataNotifiers => _dataNotifiers;
+  final ValueNotifier<Set<ValueNotifier<T>>> _dataNotifiers = ValueNotifier<Set<ValueNotifier<T>>>({});
+
+  Stream<Set<T>> get stream => _stream;
+  Stream<Set<T>> _stream = const Stream.empty();
+  StreamSubscription<Set<T>>? _streamSubscription;
+
+  void setupStream([dynamic data]);
+
+// #endregion
+
 // #region OPERATIONS
 
   /// Fetches a single object (from a single ID).
@@ -141,7 +155,7 @@ abstract class iRepository<T extends FirestoreDocument> {
   Query<T> fetchMany({List<String>? parentDocumentIds, required Set<String> documentIds}) {
     if (documentIds.isEmpty) {
       // TO-DO: There must be a better way to do this... Maybe a query that always returns nothing? But it does not seem possible
-      return collectionReference(List.generate(_requiredParentDocuments, (_) => const Uuid().v4() )).where(FieldPath.documentId, isEqualTo: const Uuid().v4());
+      return collectionReference(List.generate(_requiredParentDocuments, (_) => const Uuid().v4())).where(FieldPath.documentId, isEqualTo: const Uuid().v4());
     }
     // https://stackoverflow.com/a/64603480/7927429 // https://firebase.google.com/docs/firestore/query-data/queries#in_not-in_and_array-contains-any
     // Firestore has a hard limit of 30 elements in an "in" query.

@@ -1,5 +1,5 @@
 import "package:things/data/firestore_document.dart";
-import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
@@ -43,7 +43,7 @@ class GroupFS extends FirestoreDocument with GroupFSMappable {
   }
 
   static bool loggedUserHasAccessTo(String groupId) {
-    Debug.logWarningIf(LoggedUserService().groupNotifiers.value.isEmpty, "Groups stream is empty");
-    return LoggedUserService().groupNotifiers.value.map((group) => group.value.id).contains(groupId);
+    Debug.logWarningIf(GroupRepository().dataNotifiers.value.isEmpty, "Groups stream is empty");
+    return GroupRepository().dataNotifiers.value.map((group) => group.value.id).contains(groupId);
   }
 }
