@@ -5,6 +5,7 @@ import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:json_table/json_table.dart";
 import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/l10n/wrapper.dart";
@@ -67,9 +68,9 @@ class DebugTools extends StatelessWidget {
                       title: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("All groups (${LoggedUserService().groupNotifiers.value.length})"),
+                          Text("All groups (${GroupRepository().dataNotifiers.value.length})"),
                           IconButton(
-                            onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserService().groupNotifiers.value.map((e) => json.encode(e.value.toJson())).toList().toString())),
+                            onPressed: () => Clipboard.setData(ClipboardData(text: GroupRepository().dataNotifiers.value.map((e) => json.encode(e.value.toJson())).toList().toString())),
                             icon: const Icon(Icons.copy_rounded),
                             tooltip: localizedText(context).copy,
                           ),
@@ -77,7 +78,7 @@ class DebugTools extends StatelessWidget {
                       ),
                       content: SingleChildScrollView(
                         child: JsonTable(
-                          LoggedUserService().groupNotifiers.value.map((e) => e.value.toJson()).toList(),
+                          GroupRepository().dataNotifiers.value.map((e) => e.value.toJson()).toList(),
                           showColumnToggle: true,
                           rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
                           allowRowHighlight: true,

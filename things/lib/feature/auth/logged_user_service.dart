@@ -1,18 +1,18 @@
 import "dart:async";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/dependency/data/dependency_repository.dart";
+import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/need/data/need_fs.dart";
 import "package:things/feature/need/data/need_repository.dart";
-import "package:things/feature/thing/data/thing_repository.dart";
-import "package:things/feature/user/data/user_repository.dart";
-import "package:things/prioritization_algorithm.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
-import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
+import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/prioritization_algorithm.dart";
 import "package:things/theme/dynamic_theme.dart";
 
 class LoggedUserService {
@@ -37,13 +37,6 @@ class LoggedUserService {
     if (userNotifier.value != user) {
       Debug.logWarningIf(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
-      if (user?.id != userNotifier.value?.id) {
-        Debug.logUpdate("User streams have been updated");
-        _setupUserStream(user);
-        _setupGroupsStream(user);
-        _setupNeedsStream();
-      }
-
       if (user != null && user.id == userNotifier.value?.id) {
         if (scheduleNotifier.value.isEmpty || userNotifier.value?.activeThing != user.activeThing || userNotifier.value?.sessionDuration != user.sessionDuration || userNotifier.value?.sessionStart != user.sessionStart) {
           updateSchedule(user: userNotifier.value);
@@ -53,12 +46,17 @@ class LoggedUserService {
       }
 
       // Assigning the new user. It notifies the listeners since it is a ValueNotifier
-      userNotifier.value = user;
+      if (user?.id != userNotifier.value?.id) {
+        userNotifier.value = user;
+        setupUserStream(user);
+        GroupRepository().setupStream();
+        setupNeedsStream();
+      }
       Debug.logUpdate("User has been updated.");
     }
   }
 
-  void _setupUserStream(UserFS? user) {
+  void setupUserStream(UserFS? user) {
     _userStreamSubscription?.cancel();
 
     if (user == null) {
@@ -106,56 +104,6 @@ class LoggedUserService {
 
 //#endregion
 
-//#region Groups
-  final ValueNotifier<Set<ValueNotifier<GroupFS>>> groupNotifiers = ValueNotifier<Set<ValueNotifier<GroupFS>>>({});
-
-  Stream<Set<GroupFS>> get groupsStream => _groupsStream;
-  Stream<Set<GroupFS>> _groupsStream = const Stream.empty();
-  StreamSubscription<Set<GroupFS>>? _groupsStreamSubscription;
-
-  void _setupGroupsStream(UserFS? user) {
-    _groupsStreamSubscription?.cancel();
-
-    if (user == null) {
-      _groupsStream = Stream.value({});
-      return;
-    }
-
-    _groupsStream = GroupRepository().groupsOfUser(userId: user.id).stream();
-    _groupsStreamSubscription = _groupsStream.listen((groups) {
-      Debug.logDev("Groups have been updated.");
-
-      _setupThingsStream(groups);
-      _setupDependenciesStream(groups);
-
-      final Set<ValueNotifier<GroupFS>> newGroups = {};
-      final Set<ValueNotifier<GroupFS>> groupsToMaintain = {};
-
-      for (GroupFS group in groups) {
-        final ValueNotifier<GroupFS>? existingGroup = groupNotifiers.value.firstWhereOrNull((element) => element.value.id == group.id);
-        if (existingGroup != null) {
-          // The group already exists in the list
-          // We add it from the list of groups to maintain since it is still in use
-          groupsToMaintain.add(existingGroup);
-          if (existingGroup.value != group) {
-            // The group has changed, so we update it
-            existingGroup.value = group;
-          }
-        } else {
-          // The group is new
-          newGroups.add(ValueNotifier(group));
-        }
-      }
-
-      // We remove the groups that are not in the new list and add the new ones
-      if (newGroups.isNotEmpty || groupsToMaintain.length != groupNotifiers.value.length) {
-        groupNotifiers.value = {...newGroups, ...groupsToMaintain};
-      }
-    });
-  }
-
-//#endregion
-
 //#region Things
   final ValueNotifier<Set<ThingFS>> thingsNotifier = ValueNotifier<Set<ThingFS>>({});
 
@@ -174,7 +122,7 @@ class LoggedUserService {
 
   final Set<String> _thingsThatHaveBeenAlreadyProcessedForAutomaticActions = {};
 
-  void _setupThingsStream(Set<GroupFS>? groups) {
+  void setupThingsStream(Set<GroupFS>? groups) {
     _thingsStreamSubscription?.cancel();
 
     if (groups == null || groups.isEmpty) {
@@ -211,7 +159,7 @@ class LoggedUserService {
   Stream<Set<DependencyFS>> _dependenciesStream = const Stream.empty();
   StreamSubscription<Set<DependencyFS>>? _dependenciesStreamSubscription;
 
-  void _setupDependenciesStream(Set<GroupFS>? groups) {
+  void setupDependenciesStream(Set<GroupFS>? groups) {
     _dependenciesStreamSubscription?.cancel();
 
     if (groups == null || groups.isEmpty) {
@@ -238,7 +186,7 @@ class LoggedUserService {
   Stream<Set<NeedFS>> _needsStream = const Stream.empty();
   StreamSubscription<Set<NeedFS>>? _needsStreamSubscription;
 
-  void _setupNeedsStream() {
+  void setupNeedsStream() {
     _needsStreamSubscription?.cancel();
 
     _needsStream = NeedRepository().fetchAll().stream();
