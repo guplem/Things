@@ -10,8 +10,8 @@ import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
-import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
+import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/i_many_streamed_repository.dart";
 
@@ -77,7 +77,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
   void setupStream() {
     streamSubscription?.cancel();
 
-    final Set<GroupFS> groups = GroupRepository().dataNotifiers.value.map((e) => e.value).toSet();
+    final Set<GroupFS> groups = GroupRepository().data;
     if (groups.isEmpty) {
       dataNotifiers.value = {};
       stream = Stream.value({});
@@ -151,7 +151,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     //     .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
     //     .future();
 
-    things ??= LoggedUserService().thingsNotifier.value;
+    things ??= ThingRepository().data;
     // Set<ThingFS> choicesThings = includeDeleted ? LoggedUserProvider().things : LoggedUserProvider().thingsNotDeleted;
 
     // Set<ThingFS> choicesThings =

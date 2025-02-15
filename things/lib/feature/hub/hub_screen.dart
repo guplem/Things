@@ -1,20 +1,21 @@
+import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/groups_list.dart";
 import "package:things/feature/hub/smart_panel/smart_panel.dart";
-import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/user_icon.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
-import "package:auto_route/auto_route.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:uuid/uuid.dart";
 
@@ -34,9 +35,9 @@ class _HubScreenState extends State<HubScreen> {
     return ScaffoldCustom.scrollable(
       pageTitle: (localizedText(context).appSlogan),
       appBar: AppBar(
-        title: ValueListenableBuilder<Set<ThingFS>>(
-          valueListenable: LoggedUserService().thingsNotifier,
-          builder: (BuildContext context, Set<ThingFS> things, Widget? child) {
+        title: ValueListenableBuilder<Set<ValueNotifier<ThingFS>>>(
+          valueListenable: ThingRepository().dataNotifiers,
+          builder: (BuildContext context, Set<ValueNotifier<ThingFS>> things, Widget? child) {
             return OutlinedButton.icon(
                 icon: const Icon(Icons.search_rounded),
                 onPressed: things.isEmpty

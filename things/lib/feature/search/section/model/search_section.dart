@@ -2,16 +2,15 @@
 
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-
+import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/duration/duration_helper.dart";
+import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
-
-import "package:things/feature/dependency/data/dependency_fs.dart";
-import "package:things/feature/user/data/user_fs.dart";
 import "package:things/router/app_router.dart";
 import "package:uuid/uuid.dart";
 
@@ -316,7 +315,7 @@ class SearchSection with SearchSectionMappable {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
-    allThings ??= LoggedUserService().thingsNotifier.value;
+    allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
@@ -331,7 +330,7 @@ class SearchSection with SearchSectionMappable {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
-    allThings ??= LoggedUserService().thingsNotifier.value;
+    allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
@@ -351,7 +350,7 @@ class SearchSection with SearchSectionMappable {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
-    allThings ??= LoggedUserService().thingsNotifier.value;
+    allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
@@ -463,7 +462,7 @@ class SearchSection with SearchSectionMappable {
 
     return [short, medium, long, veryLong];
   }
-  
+
   List<Set<ThingFS>> _getThingsByImportance(Set<ThingFS> thingsToDo) {
     Set<ThingFS> critical = {}, mandatory = {}, optional = {};
     for (var thing in thingsToDo) {

@@ -1,4 +1,5 @@
 import "dart:async";
+
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
@@ -101,59 +102,6 @@ class LoggedUserService {
     );
   }
 
-//#endregion
-
-//#region Things
-  final ValueNotifier<Set<ThingFS>> thingsNotifier = ValueNotifier<Set<ThingFS>>({});
-
-// TODO: Remove/Move
-  Set<ThingFS> get thingsNotDeleted => thingsNotifier.value.where((element) => element.deletionDate == null).toSet();
-
-// TODO: Remove/Move
-  Set<ThingFS> get thingsNotCompleted => PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false).toSet();
-
-// TODO: Remove/Move
-  Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings(
-        allThings: thingsNotifier.value,
-        allDependencies: dependenciesNotifier.value,
-      );
-
-  Stream<Set<ThingFS>> get thingsStream => _thingsStream;
-  Stream<Set<ThingFS>> _thingsStream = const Stream.empty();
-  StreamSubscription<Set<ThingFS>>? _thingsStreamSubscription;
-
-  final Set<String> _thingsThatHaveBeenAlreadyProcessedForAutomaticActions = {};
-
-  void setupThingsStream(Set<GroupFS>? groups) {
-    _thingsStreamSubscription?.cancel();
-
-    if (groups == null || groups.isEmpty) {
-      _thingsStream = Stream.value({});
-      return;
-    }
-
-    final Set<List<String>> allRoutes = groups.map((group) => [group.id!]).toSet();
-    _thingsStream = ThingRepository().fetchAllFromManyStream(parentDocumentIds: allRoutes);
-    _thingsStreamSubscription = _thingsStream.listen((Set<ThingFS> data) {
-      Debug.logDev("Things have been updated.");
-
-      thingsNotifier.value = data;
-
-      for (ThingFS thing in data) {
-        if (!_thingsThatHaveBeenAlreadyProcessedForAutomaticActions.contains(thing.id) && thing.id != null) {
-          _thingsThatHaveBeenAlreadyProcessedForAutomaticActions.add(thing.id!);
-
-          thing.processThingDeletionStages(
-            daysFromFinalizedUntilSoftDeleted: userNotifier.value!.daysUntilAutomaticDeletionOfFinalizedThings,
-            daysFromSoftDeletedToPermanentlyDeleted: userNotifier.value!.daysUntilPermanentDeletionOfDeletedThings,
-          );
-        }
-      }
-    });
-  }
-
-//#endregion
-
 //#region Dependencies
   final ValueNotifier<Set<DependencyFS>> dependenciesNotifier = ValueNotifier<Set<DependencyFS>>({});
 
@@ -178,6 +126,18 @@ class LoggedUserService {
 
 //#endregion
 
-  // TODO: Remove
+// TODO: Remove
   Set<String> get unmetNeedsIds => {...userNotifier.value!.unmetNeeds};
+
+// TODO: Move to ThingRepository
+  Set<ThingFS> get thingsNotDeleted => ThingRepository().dataNotifiers.value.where((element) => element.value.deletionDate == null).map((e) => e.value).toSet();
+
+// TODO: Move to ThingRepository
+  Set<ThingFS> get thingsNotCompleted => PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false).toSet();
+
+// TODO: Move to ThingRepository
+  Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings(
+        allThings: ThingRepository().data,
+        allDependencies: dependenciesNotifier.value,
+      );
 }

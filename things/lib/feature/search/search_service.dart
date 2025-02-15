@@ -1,9 +1,9 @@
 import "package:flutter/material.dart";
-import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
-import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -43,7 +43,7 @@ class SearchService {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
-    allThings ??= LoggedUserService().thingsNotifier.value;
+    allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
     sections ??= _sections.map((e) => e.value).toSet();
