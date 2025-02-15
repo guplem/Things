@@ -1,8 +1,9 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:intl/intl.dart";
-import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -55,30 +56,34 @@ class CalendarBlockWidget extends StatelessWidget {
         ...block.thingsSchedule.entries.map((MapEntry<DateTime, ThingFS> entry) {
           return Padding(
             padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-            child: ValueListenableBuilder<Set<ThingFS>>(
-                valueListenable: LoggedUserService().thingsNotifier,
-                builder: (BuildContext context, Set<ThingFS> thingsData, Widget? child) {
-                  ThingFS entryThing = thingsData.firstWhere((element) => element.id == entry.value.id, orElse: () => entry.value);
+            child: ValueListenableBuilder<Set<ValueListenable<ThingFS>>>(
+                valueListenable: ThingRepository().dataNotifiers,
+                builder: (BuildContext context, Set<ValueListenable<ThingFS>> thingsData, Widget? child) {
+                  ValueListenable<ThingFS> entryThing = thingsData.firstWhere((element) => element.value.id == entry.value.id);
 
-                  return Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Gap.horizontal(),
-                          Text(DateFormat.Hm().format(entry.key)),
-                          const Gap.horizontal(),
-                          Text("(${getDurationText(context, entryThing.durationMin, entryThing.durationMax)})"),
-                        ],
-                      ),
-                      ThingPreview(key: ValueKey(entryThing.id ?? const Uuid().v4()), thing: entryThing, lightweight: true, highlighted: highlightedThings?.contains(entryThing.id) ?? false),
-                    ],
-                  );
+                  return ValueListenableBuilder<ThingFS>(
+                      valueListenable: entryThing,
+                      builder: (context, entryThingValue, child) {
+                        return Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Gap.horizontal(),
+                                Text(DateFormat.Hm().format(entry.key)),
+                                const Gap.horizontal(),
+                                Text("(${getDurationText(context, entryThingValue.durationMin, entryThingValue.durationMax)})"),
+                              ],
+                            ),
+                            ThingPreview(key: ValueKey(entryThingValue.id ?? const Uuid().v4()), thing: entryThingValue, lightweight: true, highlighted: highlightedThings?.contains(entryThingValue.id) ?? false),
+                          ],
+                        );
+                      });
                 }),
           );
         }),

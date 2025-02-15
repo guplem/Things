@@ -3,6 +3,7 @@ import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/need/data/need_fs.dart";
 import "package:things/feature/need/data/need_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -57,7 +58,7 @@ class _CoveredNeedsState extends State<CoveredNeeds> {
 
                 // Ask in the user if want to change the active thing if the need of the active thing is not covered
                 if (!state) {
-                  ThingFS? activeThing = LoggedUserService().thingsNotifier.value.firstWhereOrNull((thing) => thing.id == LoggedUserService().userNotifier.value!.activeThing);
+                  ThingFS? activeThing = ThingRepository().data.firstWhereOrNull((thing) => thing.id == LoggedUserService().userNotifier.value!.activeThing);
                   if (activeThing?.needs.contains(need.id) ?? false) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(localizedText(context).doYouWantToGetANewActiveThing),

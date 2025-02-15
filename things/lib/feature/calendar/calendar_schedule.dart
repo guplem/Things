@@ -4,15 +4,15 @@ import "package:flutter/foundation.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/user/data/user_fs.dart";
 
 class CalendarSchedule {
-
   static Future<List<CalendarBlock>?> getEntries({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) async {
-    allThings ??= LoggedUserService().thingsNotifier.value;
+    allThings ??= ThingRepository().data;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
     user ??= LoggedUserService().userNotifier.value!;
     date ??= DateTime.now();
@@ -49,7 +49,6 @@ class CalendarSchedule {
     Debug.log(signature: "📅 ", messageColor: ColorsConsole.green, "Creating calendar schedule for ${allThings.length} things. Maximum number of iterations: $iterationLimit. Start date: $startTimeOfNextBlock");
 
     while (daysWithoutAddingNewThings < 7 && iterationLimit > 0 && allThings.length > blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)) {
-
       // Wait for the UI to update, so it is not fully frozen while in the loop
       await Future.delayed(Duration.zero);
 
@@ -65,7 +64,7 @@ class CalendarSchedule {
         things: thingsScheduledForBlock,
       );
       Debug.logDev("Things scheduled for block (${thingsScheduledForBlock.length}), from $startTimeOfNextBlock to $calendarBlockEndMax which resulted to actually be from ${newCalendarBlock.start} to ${newCalendarBlock.end} (duration = ${newCalendarBlock.end.difference(newCalendarBlock.start)}):\n "
-          "${thingsScheduledForBlock.fold<String>("", (previousValue, element) => "$previousValue${element.id??"null"} (${element.expectedDuration.inMinutes}min), ")}");
+          "${thingsScheduledForBlock.fold<String>("", (previousValue, element) => "$previousValue${element.id ?? "null"} (${element.expectedDuration.inMinutes}min), ")}");
 
       blocks.add(newCalendarBlock);
 
@@ -93,7 +92,10 @@ class CalendarSchedule {
     }
 
     Debug.logWarningIf(iterationLimit == 0, "CalendarSchedule: Iteration limit reached.");
-    Debug.log(signature: "📅 ", messageColor: ColorsConsole.green, "Calendar schedule generated. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)}/${allThings.length}. Iterations left: $iterationLimit.");
+    Debug.log(
+        signature: "📅 ",
+        messageColor: ColorsConsole.green,
+        "Calendar schedule generated. Total blocks: ${blocks.length}. Total number of things in blocks: ${blocks.fold<int>(0, (previousValue, element) => previousValue + element.thingsSchedule.length)}/${allThings.length}. Iterations left: $iterationLimit.");
 
     return blocks;
   }

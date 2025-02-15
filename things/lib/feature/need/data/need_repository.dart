@@ -39,7 +39,7 @@ class NeedRepository extends iManyStreamedRepository<NeedFS> {
 //#region Fetching
 
   List<NeedFS> needsSearch({required String searchText, Set<NeedFS>? needs, int limit = 20}) {
-    needs ??= dataNotifiers.value.map((e) => e.value).toSet();
+    needs ??= data;
 
     List<ExtractedResult<NeedFS>> results = extractTop<NeedFS>(
       query: searchText,

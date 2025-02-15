@@ -1,8 +1,10 @@
 import "dart:math";
+
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/session_duration.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -18,7 +20,7 @@ class PrioritizationAlgorithm {
     Duration? availableTime,
     Set<String>? avoidedGroups,
   }) {
-    allThings ??= LoggedUserService().thingsNotifier.value;
+    allThings ??= ThingRepository().data;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
     date ??= DateTime.now();
     availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
@@ -206,8 +208,8 @@ class PrioritizationAlgorithm {
     Set<String>? unmetNeeds,
     bool includeOnlyThoseThatCanBeDoneAtGivenDate = false,
   }) {
-    allThings ??= LoggedUserService().thingsNotifier.value;
-    thingsToFilter ??= LoggedUserService().thingsNotifier.value;
+    allThings ??= ThingRepository().data;
+    thingsToFilter ??= ThingRepository().data;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
@@ -251,7 +253,7 @@ class PrioritizationAlgorithm {
 
   /// Should never be used unless for debugging purposes, it can be very resource-intensive process
   static List<ThingFS> getSorted({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, DateTime? date, DateTime? endAvailableTime}) {
-    allThings ??= LoggedUserService().thingsNotifier.value;
+    allThings ??= ThingRepository().data;
     allDependencies ??= LoggedUserService().dependenciesNotifier.value;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));

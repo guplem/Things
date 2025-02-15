@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
-import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -12,13 +12,11 @@ class ListResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SmartPaddingCenterColumn(
-      child: ValueListenableBuilder<Set<ThingFS>>(
-        valueListenable: LoggedUserService().thingsNotifier,
-        builder: (BuildContext context, Set<ThingFS> thingsData, Widget? child) {
+      child: ValueListenableBuilder<Set<ValueNotifier<ThingFS>>>(
+        valueListenable: ThingRepository().dataNotifiers,
+        builder: (BuildContext context, Set<ValueNotifier<ThingFS>> thingsData, Widget? child) {
           // Create a map for efficient lookup
-          final Map<String?, ThingFS> thingsMap = {
-            for (ThingFS thing in thingsData) thing.id: thing
-          };
+          final Map<String?, ThingFS> thingsMap = {for (ValueNotifier<ThingFS> thing in thingsData) thing.value.id: thing.value};
 
           // Filter and sort, using the originally provided thing if not found in the logged user list of things
           List<ThingFS> sortedThings = things.map((thing) {
@@ -39,5 +37,4 @@ class ListResults extends StatelessWidget {
       ),
     );
   }
-
 }
