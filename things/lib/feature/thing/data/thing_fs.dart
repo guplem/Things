@@ -4,6 +4,7 @@ import "package:dart_mappable/dart_mappable.dart";
 import "package:things/data/firestore_document.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -153,7 +154,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   }
 
   static Set<ThingFS> getThoseThatAreRequiredByOtherThings({Set<DependencyFS>? allDependencies, Set<ThingFS>? allThings}) {
-    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allDependencies ??= DependencyRepository().data;
     allThings ??= ThingRepository().data;
     List<ThingRef> referenceToThingsThatAreRequiredByOtherThing = allDependencies.map((e) => ThingRef(thingId: e.required.thingId, groupId: e.required.groupId)).toList();
     return allThings.where((element) => referenceToThingsThatAreRequiredByOtherThing.contains(element.asRef())).toSet();
@@ -349,7 +350,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   bool blocked({DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) {
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
-    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allDependencies ??= DependencyRepository().data;
     allThings ??= ThingRepository().data;
     thingsThatAreRequiredByAnyOtherThing ??= getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 

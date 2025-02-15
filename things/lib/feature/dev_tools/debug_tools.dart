@@ -5,6 +5,7 @@ import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:json_table/json_table.dart";
 import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
@@ -41,13 +42,13 @@ class DebugTools extends StatelessWidget {
                       title: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("All Things (${ThingRepository().dataNotifiers.value.length})"),
-                          IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: ThingRepository().dataNotifiers.value.map((e) => json.encode(e.value.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
+                          Text("All Things (${ThingRepository().data.length})"),
+                          IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: ThingRepository().data.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
                         ],
                       ),
                       content: SingleChildScrollView(
                         child: JsonTable(
-                          ThingRepository().dataNotifiers.value.map((e) => e.value.toJson()).toList(),
+                          ThingRepository().data.map((e) => e.toJson()).toList(),
                           showColumnToggle: true,
                           rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
                           allowRowHighlight: true,
@@ -69,9 +70,9 @@ class DebugTools extends StatelessWidget {
                       title: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("All groups (${GroupRepository().dataNotifiers.value.length})"),
+                          Text("All groups (${GroupRepository().data.length})"),
                           IconButton(
-                            onPressed: () => Clipboard.setData(ClipboardData(text: GroupRepository().dataNotifiers.value.map((e) => json.encode(e.value.toJson())).toList().toString())),
+                            onPressed: () => Clipboard.setData(ClipboardData(text: GroupRepository().data.map((e) => json.encode(e.toJson())).toList().toString())),
                             icon: const Icon(Icons.copy_rounded),
                             tooltip: localizedText(context).copy,
                           ),
@@ -79,7 +80,7 @@ class DebugTools extends StatelessWidget {
                       ),
                       content: SingleChildScrollView(
                         child: JsonTable(
-                          GroupRepository().dataNotifiers.value.map((e) => e.value.toJson()).toList(),
+                          GroupRepository().data.map((e) => e.toJson()).toList(),
                           showColumnToggle: true,
                           rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
                           allowRowHighlight: true,
@@ -100,9 +101,9 @@ class DebugTools extends StatelessWidget {
                       title: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("All dependencies (${LoggedUserService().dependenciesNotifier.value.length})"),
+                          Text("All dependencies (${DependencyRepository().data.length})"),
                           IconButton(
-                            onPressed: () => Clipboard.setData(ClipboardData(text: LoggedUserService().dependenciesNotifier.value.map((e) => json.encode(e.toJson())).toList().toString())),
+                            onPressed: () => Clipboard.setData(ClipboardData(text: DependencyRepository().data.map((e) => json.encode(e.toJson())).toList().toString())),
                             icon: const Icon(Icons.copy_rounded),
                             tooltip: localizedText(context).copy,
                           )
@@ -110,7 +111,7 @@ class DebugTools extends StatelessWidget {
                       ),
                       content: SingleChildScrollView(
                         child: JsonTable(
-                          LoggedUserService().dependenciesNotifier.value.map((e) => e.toJson()).toList(),
+                          DependencyRepository().data.map((e) => e.toJson()).toList(),
                           showColumnToggle: true,
                           rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
                           allowRowHighlight: true,
@@ -133,7 +134,7 @@ class DebugTools extends StatelessWidget {
                         title: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text("Things that can be done (${things.length}/${ThingRepository().dataNotifiers.value.length})"),
+                            Text("Things that can be done (${things.length}/${ThingRepository().data.length})"),
                             IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
                           ],
                         ),
@@ -165,7 +166,7 @@ class DebugTools extends StatelessWidget {
                         title: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text("Best Thing that can be done now (${things.length}/${ThingRepository().dataNotifiers.value.length})"),
+                            Text("Best Thing that can be done now (${things.length}/${ThingRepository().data.length})"),
                             IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
                           ],
                         ),
@@ -196,7 +197,7 @@ class DebugTools extends StatelessWidget {
                         title: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text("Best Thing that can be done now (${things.length}/${ThingRepository().dataNotifiers.value.length})"),
+                            Text("Best Thing that can be done now (${things.length}/${ThingRepository().data.length})"),
                             IconButton(onPressed: () => Clipboard.setData(ClipboardData(text: things.map((e) => json.encode(e.toJson())).toList().toString())), icon: const Icon(Icons.copy_rounded), tooltip: localizedText(context).copy),
                           ],
                         ),

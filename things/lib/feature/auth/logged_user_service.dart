@@ -2,9 +2,7 @@ import "dart:async";
 
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/dependency/data/dependency_repository.dart";
-import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/need/data/need_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
@@ -102,30 +100,6 @@ class LoggedUserService {
     );
   }
 
-//#region Dependencies
-  final ValueNotifier<Set<DependencyFS>> dependenciesNotifier = ValueNotifier<Set<DependencyFS>>({});
-
-  Stream<Set<DependencyFS>> get dependenciesStream => _dependenciesStream;
-  Stream<Set<DependencyFS>> _dependenciesStream = const Stream.empty();
-  StreamSubscription<Set<DependencyFS>>? _dependenciesStreamSubscription;
-
-  void setupDependenciesStream(Set<GroupFS>? groups) {
-    _dependenciesStreamSubscription?.cancel();
-
-    if (groups == null || groups.isEmpty) {
-      _dependenciesStream = Stream.value({});
-      return;
-    }
-
-    _dependenciesStream = DependencyRepository().dependenciesOfGroupsStream(groups: groups);
-    _dependenciesStreamSubscription = _dependenciesStream.listen((Set<DependencyFS> data) {
-      Debug.logDev("Dependencies have been updated.");
-      dependenciesNotifier.value = data;
-    });
-  }
-
-//#endregion
-
 // TODO: Remove
   Set<String> get unmetNeedsIds => {...userNotifier.value!.unmetNeeds};
 
@@ -138,6 +112,6 @@ class LoggedUserService {
 // TODO: Move to ThingRepository
   Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings(
         allThings: ThingRepository().data,
-        allDependencies: dependenciesNotifier.value,
+        allDependencies: DependencyRepository().data,
       );
 }

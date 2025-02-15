@@ -3,6 +3,7 @@ import "dart:math";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_repository.dart";
@@ -21,7 +22,7 @@ class PrioritizationAlgorithm {
     Set<String>? avoidedGroups,
   }) {
     allThings ??= ThingRepository().data;
-    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allDependencies ??= DependencyRepository().data;
     date ??= DateTime.now();
     availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
     avoidedGroups ??= {};
@@ -124,7 +125,7 @@ class PrioritizationAlgorithm {
   }) {
     // Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.blue, "Things IDs to schedule: ${thingsToSchedule?.map((e) => e.id).toList().join(", ")}");
     thingsToSchedule ??= LoggedUserService().thingsNotCompleted;
-    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allDependencies ??= DependencyRepository().data;
     start ??= DateTime.now();
 
     // Ensure that thingsToSchedule does not contain duplicated data
@@ -210,7 +211,7 @@ class PrioritizationAlgorithm {
   }) {
     allThings ??= ThingRepository().data;
     thingsToFilter ??= ThingRepository().data;
-    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allDependencies ??= DependencyRepository().data;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
 
@@ -254,7 +255,7 @@ class PrioritizationAlgorithm {
   /// Should never be used unless for debugging purposes, it can be very resource-intensive process
   static List<ThingFS> getSorted({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, DateTime? date, DateTime? endAvailableTime}) {
     allThings ??= ThingRepository().data;
-    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allDependencies ??= DependencyRepository().data;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
     List<ThingFS> sorted = [];
