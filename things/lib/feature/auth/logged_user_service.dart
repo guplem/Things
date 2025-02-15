@@ -5,7 +5,6 @@ import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
-import "package:things/feature/need/data/need_fs.dart";
 import "package:things/feature/need/data/need_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
@@ -50,7 +49,7 @@ class LoggedUserService {
         userNotifier.value = user;
         _setupLoggedUserStream(user);
         GroupRepository().setupStream();
-        setupNeedsStream();
+        NeedRepository().setupStream();
       }
       Debug.logUpdate("User has been updated.");
     }
@@ -176,25 +175,6 @@ class LoggedUserService {
 
 //#endregion
 
-//#region Needs
-
-  final ValueNotifier<Set<NeedFS>> needsNotifier = ValueNotifier<Set<NeedFS>>({});
-
+  // TODO: Remove
   Set<String> get unmetNeedsIds => {...userNotifier.value!.unmetNeeds};
-
-  Stream<Set<NeedFS>> get needsStream => _needsStream;
-  Stream<Set<NeedFS>> _needsStream = const Stream.empty();
-  StreamSubscription<Set<NeedFS>>? _needsStreamSubscription;
-
-  void setupNeedsStream() {
-    _needsStreamSubscription?.cancel();
-
-    _needsStream = NeedRepository().fetchAll().stream();
-    _needsStreamSubscription = _needsStream.listen((Set<NeedFS> data) {
-      Debug.logDev("Needs have been updated.");
-      needsNotifier.value = data;
-    });
-  }
-
-//#endregion
 }
