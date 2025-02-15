@@ -3,11 +3,12 @@ import "package:flutter/foundation.dart";
 import "package:rxdart/rxdart.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/group/data/group_fs.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/i_repository.dart";
+import "package:things/i_many_streamed_repository.dart";
 
-class DependencyRepository extends iRepository<DependencyFS> {
+class DependencyRepository extends iManyStreamedRepository<DependencyFS> {
   // Static private reference to the instance
   static DependencyRepository? _instance;
 
@@ -35,6 +36,53 @@ class DependencyRepository extends iRepository<DependencyFS> {
 
     return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
+
+//#region data STREAM
+
+  @override
+  void setupStream() {
+    streamSubscription?.cancel();
+
+    final Set<GroupFS> groups = GroupRepository().data;
+    if (groups.isEmpty) {
+      dataNotifiers.value = {};
+      stream = Stream.value({});
+      return;
+    }
+
+    stream = dependenciesOfGroupsStream(groups: groups);
+    streamSubscription = stream.listen((Set<DependencyFS> data) {
+      Debug.logDev("Dependencies have been updated.");
+
+      final Set<ValueNotifier<DependencyFS>> newDependencies = {};
+      final Set<ValueNotifier<DependencyFS>> dependenciesToMaintain = {};
+
+      // Check if anything has changed
+
+      for (DependencyFS dependency in data) {
+        final ValueNotifier<DependencyFS>? existingDependency = dataNotifiers.value.firstWhereOrNull((element) => element.value.id == dependency.id);
+        if (existingDependency != null) {
+          // The dependency already exists in the list
+          // We add it from the list of dependency to maintain, since it is still in use
+          dependenciesToMaintain.add(existingDependency);
+          if (existingDependency.value != dependency) {
+            // The dependency has changed, so we update it
+            existingDependency.value = dependency;
+          }
+        } else {
+          // The dependency is new
+          newDependencies.add(ValueNotifier(dependency));
+        }
+      }
+
+      if (newDependencies.isNotEmpty || dependenciesToMaintain.length != dataNotifiers.value.length) {
+        // Something has changed. Either new dependencies have been added or some have been removed
+        dataNotifiers.value = {...newDependencies, ...dependenciesToMaintain};
+      }
+    });
+  }
+
+//#endregion
 
 //#region Fetching
 

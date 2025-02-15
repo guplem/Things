@@ -4,6 +4,7 @@ import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
@@ -314,7 +315,7 @@ class SearchSection with SearchSectionMappable {
       {bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SearchSection> sections}) async {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allDependencies ??= DependencyRepository().data;
     allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
@@ -329,7 +330,7 @@ class SearchSection with SearchSectionMappable {
   Future<SearchSection> getMatching({required bool forceInvalidCache, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allDependencies ??= DependencyRepository().data;
     allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
@@ -349,7 +350,7 @@ class SearchSection with SearchSectionMappable {
   Future<SearchSection> _getUpdatedSectionWithMatching({Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allDependencies ??= DependencyRepository().data;
     allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);

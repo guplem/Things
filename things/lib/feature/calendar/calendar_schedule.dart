@@ -3,17 +3,18 @@
 import "package:flutter/foundation.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
+import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/prioritization_algorithm.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
-import "package:things/feature/user/data/user_fs.dart";
 
 class CalendarSchedule {
   static Future<List<CalendarBlock>?> getEntries({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) async {
     allThings ??= ThingRepository().data;
-    allDependencies ??= LoggedUserService().dependenciesNotifier.value;
+    allDependencies ??= DependencyRepository().data;
     user ??= LoggedUserService().userNotifier.value!;
     date ??= DateTime.now();
 
