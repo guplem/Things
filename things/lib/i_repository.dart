@@ -126,21 +126,6 @@ abstract class iRepository<T extends FirestoreDocument> {
 
 // #endregion
 
-// #region data STREAM
-
-  // Note: There is no need to obfuscate it behind a getter since the returned value would be an object reference (valueNotifier.value) that could be modified anyway. And it is already final.
-  final ValueNotifier<Set<ValueNotifier<T>>> dataNotifiers = ValueNotifier<Set<ValueNotifier<T>>>({});
-
-  @protected
-  Stream<Set<T>> stream = const Stream.empty();
-
-  @protected
-  StreamSubscription<Set<T>>? streamSubscription;
-
-  void setupStream([dynamic data]);
-
-// #endregion
-
 // #region OPERATIONS
 
   /// Fetches a single object (from a single ID).

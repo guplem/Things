@@ -48,7 +48,7 @@ class LoggedUserService {
       // Assigning the new user. It notifies the listeners since it is a ValueNotifier
       if (user?.id != userNotifier.value?.id) {
         userNotifier.value = user;
-        setupUserStream(user);
+        _setupLoggedUserStream(user);
         GroupRepository().setupStream();
         setupNeedsStream();
       }
@@ -56,7 +56,7 @@ class LoggedUserService {
     }
   }
 
-  void setupUserStream(UserFS? user) {
+  void _setupLoggedUserStream(UserFS? user) {
     _userStreamSubscription?.cancel();
 
     if (user == null) {
