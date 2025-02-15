@@ -4,7 +4,6 @@ import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/theme/theme_custom.dart";
@@ -22,7 +21,6 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
     return ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
         valueListenable: GroupRepository().dataNotifiers,
         builder: (BuildContext context, Set<ValueNotifier<GroupFS>> groups, Widget? child) {
-          Debug.log("Building groups preference");
           return ValueListenableBuilder<UserFS?>(
               valueListenable: LoggedUserService().userNotifier,
               builder: (BuildContext context, UserFS? user, Widget? child) {
@@ -48,7 +46,6 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
       return ValueListenableBuilder<GroupFS>(
           valueListenable: groupNotifier,
           builder: (context, group, child) {
-            Debug.log("Building group: ${group.nameFormatted}");
             return FilterChip(
               selected: !avoidedGroupsIds.contains(group.id),
               label: Text(group.nameFormatted),

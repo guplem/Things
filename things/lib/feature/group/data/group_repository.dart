@@ -2,8 +2,10 @@ import "dart:async";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:firebase_auth/firebase_auth.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/i_many_streamed_repository.dart";
 
@@ -50,20 +52,18 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
 
     stream = groupsOfUser().stream();
     streamSubscription = stream.listen((groups) {
-      // Using getter and setter
       Debug.logDev("Groups have been updated.");
-
-      LoggedUserService().setupThingsStream(groups);
-      LoggedUserService().setupDependenciesStream(groups);
 
       final Set<ValueNotifier<GroupFS>> newGroups = {};
       final Set<ValueNotifier<GroupFS>> groupsToMaintain = {};
+
+      // Check if anything has changed
 
       for (GroupFS group in groups) {
         final ValueNotifier<GroupFS>? existingGroup = dataNotifiers.value.firstWhereOrNull((element) => element.value.id == group.id);
         if (existingGroup != null) {
           // The group already exists in the list
-          // We add it from the list of groups to maintain since it is still in use
+          // We add it from the list of groups to maintain, since it is still in use
           groupsToMaintain.add(existingGroup);
           if (existingGroup.value != group) {
             // The group has changed, so we update it
@@ -76,7 +76,11 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
       }
 
       if (newGroups.isNotEmpty || groupsToMaintain.length != dataNotifiers.value.length) {
+        // Something has changed. Either new groups have been added or some have been removed
         dataNotifiers.value = {...newGroups, ...groupsToMaintain};
+
+        ThingRepository().setupStream();
+        DependencyRepository().setupStream();
       }
     });
   }
