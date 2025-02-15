@@ -106,10 +106,13 @@ class LoggedUserService {
 //#region Things
   final ValueNotifier<Set<ThingFS>> thingsNotifier = ValueNotifier<Set<ThingFS>>({});
 
+// TODO: Remove/Move
   Set<ThingFS> get thingsNotDeleted => thingsNotifier.value.where((element) => element.deletionDate == null).toSet();
 
+// TODO: Remove/Move
   Set<ThingFS> get thingsNotCompleted => PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false).toSet();
 
+// TODO: Remove/Move
   Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings(
         allThings: thingsNotifier.value,
         allDependencies: dependenciesNotifier.value,

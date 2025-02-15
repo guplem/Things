@@ -16,5 +16,5 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
   @protected
   StreamSubscription<Set<T>>? streamSubscription;
 
-  void setupStream([dynamic data]);
+  void setupStream();
 }

@@ -57,16 +57,17 @@ class NeedRepository extends iManyStreamedRepository<NeedFS> {
 //#region data STREAM
 
   @override
-  void setupStream([dynamic data]) {
+  void setupStream() {
     streamSubscription?.cancel();
 
     if (!LoggedUserService().userIsLogged) {
+      dataNotifiers.value = {};
       stream = Stream.value({});
       return;
     }
 
-    stream = NeedRepository().fetchAll().stream();
-    streamSubscription = stream.listen((needs) {
+    stream = fetchAll().stream();
+    streamSubscription = stream.listen((Set<NeedFS> needs) {
       Debug.logDev("Needs have been updated.");
 
       final Set<ValueNotifier<NeedFS>> newNeeds = {};
