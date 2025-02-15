@@ -41,15 +41,16 @@ class GroupRepository extends iRepository<GroupFS> {
 
   @override
   void setupStream([dynamic data]) {
-    super._streamSubscription?.cancel();
+    streamSubscription?.cancel();
 
     if (!LoggedUserService().userIsLogged) {
-      super._stream = Stream.value({});
+      stream = Stream.value({});
       return;
     }
 
-    super._stream = groupsOfUser().stream();
-    super._streamSubscription = super._stream.listen((groups) {
+    stream = groupsOfUser().stream();
+    streamSubscription = stream.listen((groups) {
+      // Using getter and setter
       Debug.logDev("Groups have been updated.");
 
       LoggedUserService().setupThingsStream(groups);
@@ -59,7 +60,7 @@ class GroupRepository extends iRepository<GroupFS> {
       final Set<ValueNotifier<GroupFS>> groupsToMaintain = {};
 
       for (GroupFS group in groups) {
-        final ValueNotifier<GroupFS>? existingGroup = super.dataNotifiers.value.firstWhereOrNull((element) => element.value.id == group.id);
+        final ValueNotifier<GroupFS>? existingGroup = dataNotifiers.value.firstWhereOrNull((element) => element.value.id == group.id);
         if (existingGroup != null) {
           // The group already exists in the list
           // We add it from the list of groups to maintain since it is still in use
@@ -74,9 +75,8 @@ class GroupRepository extends iRepository<GroupFS> {
         }
       }
 
-      // We remove the groups that are not in the new list and add the new ones
-      if (newGroups.isNotEmpty || groupsToMaintain.length != super.dataNotifiers.value.length) {
-        super._dataNotifiers.value = {...newGroups, ...groupsToMaintain};
+      if (newGroups.isNotEmpty || groupsToMaintain.length != dataNotifiers.value.length) {
+        dataNotifiers.value = {...newGroups, ...groupsToMaintain};
       }
     });
   }
