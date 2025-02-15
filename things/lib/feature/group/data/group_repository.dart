@@ -5,9 +5,9 @@ import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/i_repository.dart";
+import "package:things/i_many_streamed_repository.dart";
 
-class GroupRepository extends iRepository<GroupFS> {
+class GroupRepository extends iManyStreamedRepository<GroupFS> {
   // Static private reference to the instance
   static GroupRepository? _instance;
 
