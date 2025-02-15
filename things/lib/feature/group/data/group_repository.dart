@@ -42,16 +42,18 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
 //#region data STREAM
 
   @override
-  void setupStream([dynamic data]) {
+  void setupStream() {
     streamSubscription?.cancel();
 
     if (!LoggedUserService().userIsLogged) {
+      dataNotifiers.value = {};
       stream = Stream.value({});
+      _updateDependantStreams();
       return;
     }
 
     stream = groupsOfUser().stream();
-    streamSubscription = stream.listen((groups) {
+    streamSubscription = stream.listen((Set<GroupFS> groups) {
       Debug.logDev("Groups have been updated.");
 
       final Set<ValueNotifier<GroupFS>> newGroups = {};
@@ -78,11 +80,14 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
       if (newGroups.isNotEmpty || groupsToMaintain.length != dataNotifiers.value.length) {
         // Something has changed. Either new groups have been added or some have been removed
         dataNotifiers.value = {...newGroups, ...groupsToMaintain};
-
-        ThingRepository().setupStream();
-        DependencyRepository().setupStream();
+        _updateDependantStreams();
       }
     });
+  }
+
+  void _updateDependantStreams() {
+    ThingRepository().setupStream();
+    DependencyRepository().setupStream();
   }
 
 //#endregion
