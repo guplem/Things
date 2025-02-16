@@ -26,4 +26,8 @@ extension IterableExtensions<E> on Iterable<E> {
   E? get randomElement {
     return elementAt(Random().nextInt(length));
   }
+
+  Iterable<E> whereNotNull() {
+    return where((element) => element != null);
+  }
 }

@@ -46,7 +46,7 @@ class GroupFS extends FirestoreDocument with GroupFSMappable {
   }
 
   static bool loggedUserHasAccessTo(String groupId) {
-    Debug.logWarningIf(GroupRepository().dataNotifiers.value.isEmpty, "Groups stream is empty");
-    return GroupRepository().dataNotifiers.value.map((group) => group.value.id).contains(groupId);
+    Debug.logWarningIf(GroupRepository().data.isEmpty, "Groups stream is empty");
+    return GroupRepository().data.map((group) => group.id).contains(groupId);
   }
 }

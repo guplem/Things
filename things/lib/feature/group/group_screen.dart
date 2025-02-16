@@ -56,7 +56,7 @@ class _GroupScreenState extends State<GroupScreen> {
                               context: context,
                               builder: (context) => AlertDialog(
                                 title: Text(localizedText(context).warning),
-                                content: Text(localizedText(context).deleteWarning(savedGroup.nameFormatted ?? localizedText(context).group(1).toLowerCase())),
+                                content: Text(localizedText(context).deleteWarning(savedGroup.nameFormatted)),
                                 actions: [
                                   TextButton(
                                     onPressed: () => AppRouter().maybePop(),

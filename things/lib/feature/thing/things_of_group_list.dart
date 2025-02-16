@@ -79,7 +79,7 @@ class ThingsOfGroupList extends StatelessWidget {
                                         IconButton(
                                           tooltip: localizedText(context).edit,
                                           icon: const Icon(Icons.edit_rounded),
-                                          onPressed: () => AppRouter().navigate(GroupRoute(groupId: groupId, group: groupSnapshot.data)),
+                                          onPressed: () => AppRouter().navigate(GroupRoute(groupId: groupId)),
                                         ),
                                       ],
                                     );
@@ -90,9 +90,7 @@ class ThingsOfGroupList extends StatelessWidget {
                             ThingPreview(
                               key: ValueKey(thingsFS[index].id ?? const Uuid().v4()),
                               thing: thingsFS[index],
-                              bidirectionalDependencies: groupBidirectionalDependencies
-                                  .where((element) => DependencyFS.isThingRequired(element, thingsFS[index].asRef()) || DependencyFS.isThingDependent(element, thingsFS[index].asRef()))
-                                  .toSet(),
+                              bidirectionalDependencies: groupBidirectionalDependencies.where((element) => DependencyFS.isThingRequired(element, thingsFS[index].asRef()) || DependencyFS.isThingDependent(element, thingsFS[index].asRef())).toSet(),
                             ),
                         ],
                       ),

@@ -46,7 +46,8 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
     streamSubscription?.cancel();
 
     if (!LoggedUserService().userIsLogged) {
-      dataNotifiers.value = {};
+      dataNotifiersMap.value.forEach((String id, ValueNotifier<GroupFS?> notifier) => notifier.value = null);
+      dataNotifiersMap.value.clear();
       stream = Stream.value({});
       _updateDependantStreams();
       return;
@@ -56,30 +57,32 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
     streamSubscription = stream.listen((Set<GroupFS> groups) {
       Debug.logDev("Groups have been updated.");
 
-      final Set<ValueNotifier<GroupFS>> newGroups = {};
-      final Set<ValueNotifier<GroupFS>> groupsToMaintain = {};
+      final Set<String> added = {};
+      final Set<String> kept = {};
+      final Set<String> removed = dataNotifiersMap.value.keys.toSet(); // We start with all the keys, and we will remove the ones that are still in use
 
       // Check if anything has changed
 
       for (GroupFS group in groups) {
-        final ValueNotifier<GroupFS>? existingGroup = dataNotifiers.value.firstWhereOrNull((element) => element.value.id == group.id);
-        if (existingGroup != null) {
-          // The group already exists in the list
+        bool isNew = dataNotifiersMap.value[group.id] == null;
+        if (!isNew) {
           // We add it from the list of groups to maintain, since it is still in use
-          groupsToMaintain.add(existingGroup);
+          kept.add(group.id!); // Everything comming from the database must have an ID
+          removed.remove(group.id); // It is still in use
+          final ValueNotifier<GroupFS?> existingGroup = dataNotifiersMap.value[group.id]!;
           if (existingGroup.value != group) {
             // The group has changed, so we update it
             existingGroup.value = group;
           }
         } else {
           // The group is new
-          newGroups.add(ValueNotifier(group));
+          added.add(group.id!); // Everything coming from the database must have an ID
+          dataNotifiersMap.value[group.id!] = ValueNotifier<GroupFS?>(group);
         }
       }
 
-      if (newGroups.isNotEmpty || groupsToMaintain.length != dataNotifiers.value.length) {
-        // Something has changed. Either new groups have been added or some have been removed
-        dataNotifiers.value = {...newGroups, ...groupsToMaintain};
+      if (added.isNotEmpty || removed.isNotEmpty) {
+        // The list of groups has changed
         _updateDependantStreams();
       }
     });

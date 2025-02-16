@@ -19,7 +19,7 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
-        valueListenable: GroupRepository().dataNotifiers,
+        valueListenable: GroupRepository().dataNotifiersMapValues,
         builder: (BuildContext context, Set<ValueNotifier<GroupFS>> groups, Widget? child) {
           return ValueListenableBuilder<UserFS?>(
               valueListenable: LoggedUserService().userNotifier,
