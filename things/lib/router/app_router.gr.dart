@@ -10,22 +10,22 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:auto_route/auto_route.dart' as _i18;
 import 'package:flutter/foundation.dart' as _i19;
-import 'package:flutter/material.dart' as _i21;
+import 'package:flutter/material.dart' as _i20;
 import 'package:things/feature/auth/auth_screen.dart' as _i1;
 import 'package:things/feature/auth/logout_screen.dart' as _i5;
 import 'package:things/feature/calendar/calendar_configuration_screen.dart'
     as _i2;
-import 'package:things/feature/dependency/data/dependency_fs.dart' as _i23;
+import 'package:things/feature/dependency/data/dependency_fs.dart' as _i22;
 import 'package:things/feature/error/page_not_found_screen.dart' as _i8;
 import 'package:things/feature/error/unauthorized_screen.dart' as _i17;
-import 'package:things/feature/group/data/group_fs.dart' as _i20;
+import 'package:things/feature/group/data/group_fs.dart' as _i23;
 import 'package:things/feature/group/group_screen.dart' as _i3;
 import 'package:things/feature/hub/hub_screen.dart' as _i4;
 import 'package:things/feature/need/needs_screen.dart' as _i7;
 import 'package:things/feature/rejection/rejection_screen.dart' as _i9;
 import 'package:things/feature/search/search_screen.dart' as _i11;
 import 'package:things/feature/settings/settings_screen.dart' as _i12;
-import 'package:things/feature/thing/data/thing_fs.dart' as _i22;
+import 'package:things/feature/thing/data/thing_fs.dart' as _i21;
 import 'package:things/feature/thing/thing_screen.dart' as _i13;
 import 'package:things/feature/thing/things_of_group_screen.dart' as _i14;
 import 'package:things/feature/thing/things_screen.dart' as _i15;
@@ -58,13 +58,11 @@ abstract class $AppRouter extends _i18.RootStackRouter {
     GroupRoute.name: (routeData) {
       final pathParams = routeData.inheritedPathParams;
       final args = routeData.argsAs<GroupRouteArgs>(
-          orElse: () =>
-              GroupRouteArgs(groupId: pathParams.getString('groupId')));
+          orElse: () => GroupRouteArgs(groupId: pathParams.get('groupId')));
       return _i18.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i3.GroupScreen(
           groupId: args.groupId,
-          group: args.group,
           key: args.key,
         ),
       );
@@ -259,15 +257,13 @@ class CalendarConfigurationRoute extends _i18.PageRouteInfo<void> {
 /// [_i3.GroupScreen]
 class GroupRoute extends _i18.PageRouteInfo<GroupRouteArgs> {
   GroupRoute({
-    required String groupId,
-    _i20.GroupFS? group,
-    _i21.Key? key,
+    required dynamic groupId,
+    _i20.Key? key,
     List<_i18.PageRouteInfo>? children,
   }) : super(
           GroupRoute.name,
           args: GroupRouteArgs(
             groupId: groupId,
-            group: group,
             key: key,
           ),
           rawPathParams: {'groupId': groupId},
@@ -283,19 +279,16 @@ class GroupRoute extends _i18.PageRouteInfo<GroupRouteArgs> {
 class GroupRouteArgs {
   const GroupRouteArgs({
     required this.groupId,
-    this.group,
     this.key,
   });
 
-  final String groupId;
+  final dynamic groupId;
 
-  final _i20.GroupFS? group;
-
-  final _i21.Key? key;
+  final _i20.Key? key;
 
   @override
   String toString() {
-    return 'GroupRouteArgs{groupId: $groupId, group: $group, key: $key}';
+    return 'GroupRouteArgs{groupId: $groupId, key: $key}';
   }
 }
 
@@ -375,9 +368,9 @@ class RejectionRoute extends _i18.PageRouteInfo<RejectionRouteArgs> {
   RejectionRoute({
     required String thingId,
     required String groupId,
-    _i22.ThingFS? thing,
-    Set<_i23.DependencyFS>? requiredDependencies,
-    _i21.Key? key,
+    _i21.ThingFS? thing,
+    Set<_i22.DependencyFS>? requiredDependencies,
+    _i20.Key? key,
     List<_i18.PageRouteInfo>? children,
   }) : super(
           RejectionRoute.name,
@@ -414,11 +407,11 @@ class RejectionRouteArgs {
 
   final String groupId;
 
-  final _i22.ThingFS? thing;
+  final _i21.ThingFS? thing;
 
-  final Set<_i23.DependencyFS>? requiredDependencies;
+  final Set<_i22.DependencyFS>? requiredDependencies;
 
-  final _i21.Key? key;
+  final _i20.Key? key;
 
   @override
   String toString() {
@@ -474,8 +467,8 @@ class ThingRoute extends _i18.PageRouteInfo<ThingRouteArgs> {
   ThingRoute({
     required String thingId,
     required String groupId,
-    _i22.ThingFS? thing,
-    Set<_i23.DependencyFS>? dependenciesBidirectional,
+    _i21.ThingFS? thing,
+    Set<_i22.DependencyFS>? dependenciesBidirectional,
     _i19.Key? key,
     List<_i18.PageRouteInfo>? children,
   }) : super(
@@ -513,9 +506,9 @@ class ThingRouteArgs {
 
   final String groupId;
 
-  final _i22.ThingFS? thing;
+  final _i21.ThingFS? thing;
 
-  final Set<_i23.DependencyFS>? dependenciesBidirectional;
+  final Set<_i22.DependencyFS>? dependenciesBidirectional;
 
   final _i19.Key? key;
 
@@ -529,9 +522,9 @@ class ThingRouteArgs {
 /// [_i14.ThingsOfGroupScreen]
 class ThingsOfGroupRoute extends _i18.PageRouteInfo<ThingsOfGroupRouteArgs> {
   ThingsOfGroupRoute({
-    _i21.Key? key,
+    _i20.Key? key,
     required String groupId,
-    _i20.GroupFS? group,
+    _i23.GroupFS? group,
     List<_i18.PageRouteInfo>? children,
   }) : super(
           ThingsOfGroupRoute.name,
@@ -557,11 +550,11 @@ class ThingsOfGroupRouteArgs {
     this.group,
   });
 
-  final _i21.Key? key;
+  final _i20.Key? key;
 
   final String groupId;
 
-  final _i20.GroupFS? group;
+  final _i23.GroupFS? group;
 
   @override
   String toString() {
@@ -573,7 +566,7 @@ class ThingsOfGroupRouteArgs {
 /// [_i15.ThingsScreen]
 class ThingsRoute extends _i18.PageRouteInfo<ThingsRouteArgs> {
   ThingsRoute({
-    _i21.Key? key,
+    _i20.Key? key,
     Duration? durationMin,
     Duration? durationMax,
     double? importanceMin,
@@ -612,7 +605,7 @@ class ThingsRouteArgs {
     this.includeIfCanNotBeDoneRightNow = true,
   });
 
-  final _i21.Key? key;
+  final _i20.Key? key;
 
   final Duration? durationMin;
 
@@ -636,7 +629,7 @@ class ThingsRouteArgs {
 /// [_i16.TrashScreen]
 class TrashRoute extends _i18.PageRouteInfo<TrashRouteArgs> {
   TrashRoute({
-    _i21.Key? key,
+    _i20.Key? key,
     String? selectedGroupId,
     List<_i18.PageRouteInfo>? children,
   }) : super(
@@ -660,7 +653,7 @@ class TrashRouteArgs {
     this.selectedGroupId,
   });
 
-  final _i21.Key? key;
+  final _i20.Key? key;
 
   final String? selectedGroupId;
 

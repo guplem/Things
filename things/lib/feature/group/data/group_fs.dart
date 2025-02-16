@@ -28,6 +28,9 @@ class GroupFS extends FirestoreDocument with GroupFSMappable {
     this.members = const {},
   });
 
+  @override
+  bool get isValid => name.trimAndSetNullIfEmpty != null;
+
   String get nameFormatted {
     String? retName = name?.trimAndSetNullIfEmpty.capitalizeFirstLetter();
     retName ??= description?.trimAndSetNullIfEmpty.capitalizeFirstLetter();

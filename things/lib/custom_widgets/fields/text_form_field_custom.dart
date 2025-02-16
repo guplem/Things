@@ -22,6 +22,8 @@ class TextFormFieldCustom extends DataWidget<String?, String?> {
 
 class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
   late final TextEditingController controller;
+  bool _hasUserEdited = false; // new flag to track user modification
+  String? _lastAutoSetValue; // tracks the last programmatically set value
 
   double topPadding = 0;
   double maxTopPadding = 18;
@@ -30,6 +32,7 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
   @override
   void initState() {
     controller = TextEditingController(text: widget.initialValue);
+    _lastAutoSetValue = widget.initialValue;
     topPadding = controller.text.isNotEmpty ? maxTopPadding : 0;
     controller.addListener(_onControllerTextChangedNotifyUpdate);
     controller.addListener(updatePadding);
@@ -38,15 +41,20 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
 
   void _onControllerTextChangedNotifyUpdate() {
     widget.onUpdate(controller.text.trimAndSetNullIfEmpty);
+    // Mark as user edited if text differs from last auto-set value
+    if (controller.text != _lastAutoSetValue) {
+      _hasUserEdited = true;
+    }
   }
 
   @override
   void didUpdateWidget(covariant TextFormFieldCustom oldWidget) {
     super.didUpdateWidget(oldWidget);
-
-    if (oldWidget.initialValue != widget.initialValue && controller.text != widget.initialValue) {
+    // Only update if initialValue changed and user hasn't edited the text
+    if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
       controller.removeListener(_onControllerTextChangedNotifyUpdate);
       controller.text = widget.initialValue ?? "";
+      _lastAutoSetValue = widget.initialValue;
       controller.addListener(_onControllerTextChangedNotifyUpdate);
     }
   }
