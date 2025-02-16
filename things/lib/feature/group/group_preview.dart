@@ -31,21 +31,23 @@ class GroupPreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(child: Padding(
-                  padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal*0.5),
+                Expanded(
+                    child: Padding(
+                  padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.5),
                   child: TitleSection(group.nameFormatted, padded: false),
                 )),
                 IconButton(
                   icon: const Icon(Icons.edit_rounded),
-                  onPressed: () => AppRouter().navigate(GroupRoute(groupId: group.id!, group: group)),
+                  onPressed: () => AppRouter().navigate(GroupRoute(groupId: group.id!)),
                   tooltip: "${localizedText(context).edit} ${localizedText(context).group(1).toLowerCase()}",
                 )
               ],
             ),
-            if (!group.description.isNullOrEmpty) Padding(
-              padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal, right: ThemeCustom.spaceHorizontal*2),
-              child: Text(group.description!.capitalizeFirstLetter()!),
-            ),
+            if (!group.description.isNullOrEmpty)
+              Padding(
+                padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal, right: ThemeCustom.spaceHorizontal * 2),
+                child: Text(group.description!.capitalizeFirstLetter()!),
+              ),
             const Gap.vertical(),
             SizedBox(
               width: double.infinity,
@@ -54,7 +56,7 @@ class GroupPreview extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   UserMembersEditor(
-                      hideUsersInPreview: [LoggedUserService().userNotifier.value!.id??"dummyId"],
+                      hideUsersInPreview: [LoggedUserService().userNotifier.value!.id ?? "dummyId"],
                       initialValue: group.members,
                       onUpdate: (newMembers) {
                         GroupRepository().updateMembers(groupId: group.id!, newMembers: newMembers);

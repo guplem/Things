@@ -27,7 +27,7 @@ class GroupCreation extends StatefulWidget {
           onCreation: (Future<GroupFS> groupFuture) async {
             GroupFS group = await groupFuture;
             AppRouter().maybePop();
-            AppRouter().navigate(GroupRoute(groupId: group.id!, group: group));
+            AppRouter().navigate(GroupRoute(groupId: group.id!));
           },
         ),
       ),
@@ -67,7 +67,9 @@ class _GroupCreationState extends State<GroupCreation> {
                   ? null
                   : () async {
                       setState(() => creating = true);
-                      final queryCreatedGroup = await GroupRepository().set(objects: { GroupFS(name: name?.trimAndSetNullIfEmpty, members: {LoggedUserService().userNotifier.value!.id!})});
+                      final queryCreatedGroup = await GroupRepository().set(objects: {
+                        GroupFS(name: name?.trimAndSetNullIfEmpty, members: {LoggedUserService().userNotifier.value!.id!})
+                      });
                       // Debug.log("Obtained Query of created group: $queryCreatedNeed");
                       final Set<GroupFS> createdThings = await queryCreatedGroup.future<GroupFS>();
                       // Debug.log("Created group: ${createdThings.map((e) => e.id).join(", ")}");
