@@ -5,8 +5,6 @@ import "package:fuzzywuzzy/model/extracted_result.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/frequency/frequency_data.dart";
-import "package:things/feature/group/data/group_fs.dart";
-import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
@@ -73,61 +71,80 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
 
 //#region data STREAM
 
-  @override
-  void setupStream() {
-    streamSubscription?.cancel();
+// OLD
+// @override
+// void setupStream() {
+//   streamSubscription?.cancel();
+//
+//   final Set<GroupFS> groups = GroupRepository().data;
+//   if (groups.isEmpty) {
+//     dataNotifiers.value = {};
+//     stream = Stream.value({});
+//     return;
+//   }
+//
+//   final Set<List<String>> allRoutes = groups.map((group) => [group.id!]).toSet();
+//   stream = fetchAllFromManyStream(parentDocumentIds: allRoutes);
+//   streamSubscription = stream.listen((Set<ThingFS> data) {
+//     Debug.logDev("Things have been updated.");
+//
+//     final Set<ValueNotifier<ThingFS>> newThings = {};
+//     final Set<ValueNotifier<ThingFS>> thingsToMaintain = {};
+//
+//     // Check if anything has changed
+//
+//     for (ThingFS thing in data) {
+//       final ValueNotifier<ThingFS>? existingThing = dataNotifiers.value.firstWhereOrNull((element) => element.value.id == thing.id);
+//       if (existingThing != null) {
+//         // The thing already exists in the list
+//         // We add it from the list of things to maintain, since it is still in use
+//         thingsToMaintain.add(existingThing);
+//         if (existingThing.value != thing) {
+//           // The thing has changed, so we update it
+//           existingThing.value = thing;
+//         }
+//       } else {
+//         // The thing is new
+//         newThings.add(ValueNotifier(thing));
+//       }
+//     }
+//
+//     // For each newly received thing (all on the first fetch), we process the deletion stages
+//     if (newThings.isNotEmpty) {
+//       final daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserService().userNotifier.value!.daysUntilAutomaticDeletionOfFinalizedThings;
+//       final daysUntilPermanentDeletionOfDeletedThings = LoggedUserService().userNotifier.value!.daysUntilPermanentDeletionOfDeletedThings;
+//
+//       for (final ValueNotifier<ThingFS> newThing in newThings) {
+//         newThing.value.processThingDeletionStages(
+//           daysFromFinalizedUntilSoftDeleted: daysUntilAutomaticDeletionOfFinalizedThings,
+//           daysFromSoftDeletedToPermanentlyDeleted: daysUntilPermanentDeletionOfDeletedThings,
+//         );
+//       }
+//     }
+//
+//     if (newThings.isNotEmpty || thingsToMaintain.length != dataNotifiers.value.length) {
+//       // Something has changed. Either new things have been added or some have been removed
+//       dataNotifiers.value = {...newThings, ...thingsToMaintain};
+//     }
+//   });
+// }
 
-    final Set<GroupFS> groups = GroupRepository().data;
-    if (groups.isEmpty) {
-      dataNotifiers.value = {};
-      stream = Stream.value({});
-      return;
+  void process(Set<String> added) {
+    // For each newly received thing (all on the first fetch), we process the deletion stages
+
+    final Set<ThingFS> newThings = added.map((id) => dataNotifiersMap[id]).map((e) => e?.value).whereNotNull().toSet();
+
+    if (newThings.isNotEmpty) {
+      final daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserService().userNotifier.value!.daysUntilAutomaticDeletionOfFinalizedThings;
+      final daysUntilPermanentDeletionOfDeletedThings = LoggedUserService().userNotifier.value!.daysUntilPermanentDeletionOfDeletedThings;
+
+      for (final ThingFS newThing in newThings) {
+        newThing.processThingDeletionStages(
+          daysFromFinalizedUntilSoftDeleted: daysUntilAutomaticDeletionOfFinalizedThings,
+          daysFromSoftDeletedToPermanentlyDeleted: daysUntilPermanentDeletionOfDeletedThings,
+        );
+      }
     }
-
-    final Set<List<String>> allRoutes = groups.map((group) => [group.id!]).toSet();
-    stream = fetchAllFromManyStream(parentDocumentIds: allRoutes);
-    streamSubscription = stream.listen((Set<ThingFS> data) {
-      Debug.logDev("Things have been updated.");
-
-      final Set<ValueNotifier<ThingFS>> newThings = {};
-      final Set<ValueNotifier<ThingFS>> thingsToMaintain = {};
-
-      // Check if anything has changed
-
-      for (ThingFS thing in data) {
-        final ValueNotifier<ThingFS>? existingThing = dataNotifiers.value.firstWhereOrNull((element) => element.value.id == thing.id);
-        if (existingThing != null) {
-          // The thing already exists in the list
-          // We add it from the list of things to maintain, since it is still in use
-          thingsToMaintain.add(existingThing);
-          if (existingThing.value != thing) {
-            // The thing has changed, so we update it
-            existingThing.value = thing;
-          }
-        } else {
-          // The thing is new
-          newThings.add(ValueNotifier(thing));
-        }
-      }
-
-      // For each newly received thing (all on the first fetch), we process the deletion stages
-      if (newThings.isNotEmpty) {
-        final daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserService().userNotifier.value!.daysUntilAutomaticDeletionOfFinalizedThings;
-        final daysUntilPermanentDeletionOfDeletedThings = LoggedUserService().userNotifier.value!.daysUntilPermanentDeletionOfDeletedThings;
-
-        for (final ValueNotifier<ThingFS> newThing in newThings) {
-          newThing.value.processThingDeletionStages(
-            daysFromFinalizedUntilSoftDeleted: daysUntilAutomaticDeletionOfFinalizedThings,
-            daysFromSoftDeletedToPermanentlyDeleted: daysUntilPermanentDeletionOfDeletedThings,
-          );
-        }
-      }
-
-      if (newThings.isNotEmpty || thingsToMaintain.length != dataNotifiers.value.length) {
-        // Something has changed. Either new things have been added or some have been removed
-        dataNotifiers.value = {...newThings, ...thingsToMaintain};
-      }
-    });
   }
 
 //#endregion

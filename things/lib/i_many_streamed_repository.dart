@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:flutter/foundation.dart";
 import "package:things/data/firestore_document.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/i_repository.dart";
 
 // ignore: camel_case_types
@@ -38,5 +39,57 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
   @protected
   StreamSubscription<Set<T>>? streamSubscription;
 
-  void setupStream();
+  void setupStream({
+    required bool shouldBeCleared,
+    required Stream<Set<T>> newStream,
+    void Function(Set<String> added, Set<String> kept, Set<String> removed)? afterChanges,
+  }) {
+    streamSubscription?.cancel();
+
+    if (shouldBeCleared) {
+      dataNotifiersMap.forEach((String id, ValueNotifier<T?> notifier) => notifier.value = null);
+      dataNotifiersMap.clear();
+      stream = Stream.value({});
+      return;
+    }
+
+    stream = stream;
+    streamSubscription = stream.listen((Set<T> items) {
+      final Set<String> added = {};
+      final Set<String> kept = {};
+      final Set<String> removed = dataNotifiersMap.keys.toSet(); // We start with all the keys, and we will remove the ones that are still in use
+
+      // Check if anything has changed
+
+      for (T item in items) {
+        bool isNew = dataNotifiersMap[item.id] == null;
+        if (!isNew) {
+          // We add it from the list of items to maintain, since it is still in use
+          kept.add(item.id!); // Everything coming from the database must have an ID
+          removed.remove(item.id); // It is still in use
+          final ValueNotifier<T?> existing = dataNotifiersMap[item.id]!;
+          if (existing.value != item) {
+            // The item has changed, so we update it
+            existing.value = item;
+          }
+        } else {
+          // The item is new
+          added.add(item.id!); // Everything coming from the database must have an ID
+          dataNotifiersMap[item.id!] = ValueNotifier<T>(item);
+        }
+      }
+
+      if (added.isNotEmpty || removed.isNotEmpty) {
+        // The list of dependencies has changed
+        for (String id in removed) {
+          // We remove the dependencies that are no longer in use
+          Debug.logWarning("Object with $id has not been found in the latest update of the stream.\n"
+              "This is only expected if the item has been deleted or if the user has tried to access an unnaccessible item.");
+          dataNotifiersMap.remove(id);
+        }
+        dataNotifiers.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
+        afterChanges?.call(added, kept, removed);
+      }
+    });
+  }
 }
