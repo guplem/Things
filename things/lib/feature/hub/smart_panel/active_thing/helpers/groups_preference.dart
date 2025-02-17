@@ -18,9 +18,9 @@ class GroupsPreference extends StatefulWidget {
 class _GroupsPreferenceState extends State<GroupsPreference> {
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
-        valueListenable: GroupRepository().dataNotifiersMapValues,
-        builder: (BuildContext context, Set<ValueNotifier<GroupFS>> groups, Widget? child) {
+    return ValueListenableBuilder<Set<ValueNotifier<GroupFS?>>>(
+        valueListenable: GroupRepository().dataNotifiers,
+        builder: (BuildContext context, Set<ValueNotifier<GroupFS?>> groups, Widget? child) {
           return ValueListenableBuilder<UserFS?>(
               valueListenable: LoggedUserService().userNotifier,
               builder: (BuildContext context, UserFS? user, Widget? child) {
@@ -39,17 +39,18 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
         });
   }
 
-  List<Widget> groupsWidgets(Set<ValueNotifier<GroupFS>> groupNotifiers, Set<String> avoidedGroupsIds) {
-    List<ValueNotifier<GroupFS>> groupNotifiersSorted = groupNotifiers.toList()..sort((a, b) => a.value.nameFormatted.compareTo(b.value.nameFormatted));
+  List<Widget> groupsWidgets(Set<ValueNotifier<GroupFS?>> groupNotifiers, Set<String> avoidedGroupsIds) {
+    List<ValueNotifier<GroupFS?>> groupNotifiersSorted = groupNotifiers.toList()..sort((a, b) => a.value?.nameFormatted.compareTo(b.value?.nameFormatted ?? "") ?? 0);
 
     return groupNotifiersSorted.map((groupNotifier) {
-      return ValueListenableBuilder<GroupFS>(
+      return ValueListenableBuilder<GroupFS?>(
           valueListenable: groupNotifier,
           builder: (context, group, child) {
             return FilterChip(
-              selected: !avoidedGroupsIds.contains(group.id),
-              label: Text(group.nameFormatted),
+              selected: !avoidedGroupsIds.contains(group?.id),
+              label: Text(group?.nameFormatted ?? ""),
               onSelected: (bool state) {
+                if (group == null) return;
                 // Update in database
                 UserRepository().updateGroupPreference(groupId: group.id!, isPreferred: state);
 
