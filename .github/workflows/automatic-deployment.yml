@@ -101,7 +101,7 @@ jobs:
 #          changesNotSentForReview: true # Why can't it be "false"?
 
     - name: Build for web
-      run: flutter build web --release --verbose --web-renderer canvaskit
+      run: flutter build web --release --verbose
       working-directory: ./things
 
     - name: Deploy to Firebase
