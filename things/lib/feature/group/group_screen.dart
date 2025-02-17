@@ -24,7 +24,7 @@ class _GroupScreenState extends State<GroupScreen> {
   //ALL THE VALUES OF THE GROUP THAT WILL BE EDITED AND LATER, SAVED:
   String? name;
   String? description;
-  late Set<String> members;
+  Set<String>? members;
 
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
