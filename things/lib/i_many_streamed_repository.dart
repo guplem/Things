@@ -47,19 +47,21 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
     streamSubscription?.cancel();
 
     if (shouldBeCleared) {
-      Debug.log("Clearing data of $repositoryName", signature: "🧹");
+      Debug.log("Clearing data of $repositoryName", signature: "🧹 ");
       dataNotifiersMap.forEach((String id, ValueNotifier<T?> notifier) => notifier.value = null);
       dataNotifiersMap.clear();
       stream = Stream.value({});
       return;
     } else {
-      Debug.log("Setting up stream of $repositoryName", signature: "🔧");
+      Debug.log("Setting up stream of $repositoryName", signature: "🔧 ");
     }
 
-    stream = stream;
+    stream = newStream;
     streamSubscription = stream.listen((Set<T> items) {
+      // Debug.logUpdate("Fetched update of $repositoryName via stream (${items.length}: ${items.map((e) => e.toJson()).toList()}");
       final Set<String> added = {};
       final Set<String> kept = {};
+      final Set<String> updated = {};
       final Set<String> removed = dataNotifiersMap.keys.toSet(); // We start with all the keys, and we will remove the ones that are still in use
 
       // Check if anything has changed
@@ -73,6 +75,7 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
           final ValueNotifier<T?> existing = dataNotifiersMap[item.id]!;
           if (existing.value != item) {
             // The item has changed, so we update it
+            updated.add(item.id!);
             existing.value = item;
           }
         } else {
@@ -91,9 +94,11 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
           dataNotifiersMap.remove(id);
         }
         dataNotifiers.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
-        Debug.logDownloaded("Data of $repositoryName has been updated.\nAdded: $added, kept:\n$kept, removed:\n$removed");
+        Debug.logDownloaded("Data of $repositoryName has been updated.\nAdded: ${added.length}, Updated: ${updated.length}, kept:${kept.length}, removed: ${removed.length}");
         afterChanges?.call(added, kept, removed);
       }
     });
+
+    Debug.logDev("Stream of $repositoryName has been set up");
   }
 }

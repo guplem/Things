@@ -1,4 +1,5 @@
 import "dart:async";
+
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
@@ -43,7 +44,20 @@ class UserRepository extends iRepository<UserFS> {
 
 //#region Fetching
 
-  DocumentReference<UserFS?> fetchLoggedUser() => documentReference([FirebaseAuth.instance.currentUser!.uid]);
+  DocumentReference<UserFS?> fetchFirebaseAuthLoggedUser() {
+    if (FirebaseAuth.instance.currentUser == null) {
+      Debug.logError("Trying to fetch the logged user in Firebase Auth when no user is logged in.");
+    }
+    return documentReference([FirebaseAuth.instance.currentUser!.uid]);
+  }
+
+  // TODO: This should probably only be used by the LoggedUserService
+  DocumentReference<UserFS?> fetchLoggedUser() {
+    if (!LoggedUserService().userIsLogged) {
+      Debug.logError("Trying to fetch the logged user when no user is logged in.");
+    }
+    return documentReference([LoggedUserService().userNotifier.value!.id!]);
+  }
 
   Future<Set<UserFS>> usersSearchFuture(String searchText) async {
     String filteredSearchText = searchText.trim();
