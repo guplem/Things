@@ -47,8 +47,8 @@ class LoggedUserService {
       if (user?.id != userNotifier.value?.id) {
         userNotifier.value = user;
         _setupLoggedUserStream(user);
-        GroupRepository().setupStream();
-        NeedRepository().setupStream();
+        GroupRepository().setupStream(shouldBeCleared: !userIsLogged, newStream: GroupRepository().groupsOfUser().stream(), afterChanges: (_, __, ___) => GroupRepository().updateDependantStreams());
+        NeedRepository().setupStream(shouldBeCleared: !userIsLogged, newStream: NeedRepository().fetchAll().stream());
       }
       Debug.logUpdate("User has been updated.");
     }

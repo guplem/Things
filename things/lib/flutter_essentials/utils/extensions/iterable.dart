@@ -23,11 +23,20 @@ extension IterableExtensions<E> on Iterable<E> {
     return null;
   }
 
-  E? get randomElement {
+  E get randomElement {
     return elementAt(Random().nextInt(length));
   }
+}
 
+extension INullableterableExtensions<E> on Iterable<E?> {
   Iterable<E> whereNotNull() {
-    return where((element) => element != null);
+    return where((element) => element != null) as Iterable<E>;
   }
+
+  // E? firstWhereOrNull(bool Function(E?) test) {
+  //   for (E? element in this) {
+  //     if (test(element)) return element;
+  //   }
+  //   return null;
+  // }
 }
