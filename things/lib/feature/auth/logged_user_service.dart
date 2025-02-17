@@ -43,41 +43,60 @@ class LoggedUserService {
         scheduleNotifier.value = [];
       }
 
-      // Assigning the new user. It notifies the listeners since it is a ValueNotifier
       if (user?.id != userNotifier.value?.id) {
+        Debug.logUpdate("A new user has been set: ${user?.toJson() ?? "null"}");
+        // Assigning the new user. It notifies the listeners since it is a ValueNotifier
         userNotifier.value = user;
-        _setupLoggedUserStream(user);
-        GroupRepository().setupStream(shouldBeCleared: !userIsLogged, newStream: GroupRepository().groupsOfUser().stream(), afterChanges: (_, __, ___) => GroupRepository().updateDependantStreams());
-        NeedRepository().setupStream(shouldBeCleared: !userIsLogged, newStream: NeedRepository().fetchAll().stream());
+
+        _setupLoggedUserStream();
+
+        GroupRepository().setupStream(
+          shouldBeCleared: !userIsLogged,
+          newStream: GroupRepository().groupsOfUser().stream(),
+          afterChanges: (_, __, ___) => GroupRepository().updateDependantStreams(),
+        );
+
+        NeedRepository().setupStream(
+          shouldBeCleared: !userIsLogged,
+          newStream: NeedRepository().fetchAll().stream(),
+          afterChanges: (Set<String> added, Set<String> kept, Set<String> removed) => Debug.logUpdate("Needs: added: $added, kept: $kept, removed: $removed"),
+        );
       }
-      Debug.logUpdate("User has been updated.");
     }
   }
 
-  void _setupLoggedUserStream(UserFS? user) {
+  void _setupLoggedUserStream() {
     _userStreamSubscription?.cancel();
 
-    if (user == null) {
+    if (userNotifier.value == null) {
+      Debug.log("Clearing data of  logged user", signature: "🧹");
       _userStream = Stream.value(null);
       return;
+    } else {
+      Debug.log("Setting up stream of logged user", signature: "🔧");
     }
 
     _userStream = UserRepository().fetchLoggedUser().stream();
     _userStreamSubscription = _userStream.listen((UserFS? newUser) {
       Debug.logDownloaded("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
 
-      setUser(newUser);
-      if (newUser != null) {
-        // Seems unnecessary but it only updates the photoURL, email and displayName. If no changes on those are found, it does nothing.
-        UserRepository().updateDatabaseWithFirebaseAuthUserData();
+      if (newUser != userNotifier.value) {
+        setUser(newUser);
+        if (newUser != null) {
+          // TODO: Re-understand why this is necessary:
+          // Seems unnecessary but it only updates the photoURL, email and displayName. If no changes on those are found, it does nothing.
+          UserRepository().updateDatabaseWithFirebaseAuthUserData();
 
-        DynamicTheme.instance.updateTheme(
-          color: Color(newUser.colorSelected),
-          themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark),
-          materialVersion: newUser.materialVersion,
-        );
+          DynamicTheme.instance.updateTheme(
+            color: Color(newUser.colorSelected),
+            themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark),
+            materialVersion: newUser.materialVersion,
+          );
+        }
       }
     });
+
+    Debug.logDev("Stream of logged user has been set up");
   }
 
 //#endregion

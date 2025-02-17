@@ -1,17 +1,17 @@
 import "package:auto_route/auto_route.dart";
 import "package:firebase_auth/firebase_auth.dart";
+import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
 import "package:flutter/material.dart";
-import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
+import "package:things/feature/user/data/user_repository.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:url_launcher/url_launcher.dart";
 
 @RoutePage()
@@ -134,8 +134,10 @@ class _AuthScreenState extends State<AuthScreen> {
           );
         }
 
+        // Returns a widget that will be in charge of creating the user in the database if it does not exist and setting the user in the LoggedUserService
+        // TODO: This shouldn't be a widget, but a function in the LoggedUserService or UserRepository
         return StreamBuilder<UserFS?>(
-          stream: UserRepository().fetchLoggedUser().stream(),
+          stream: UserRepository().fetchFirebaseAuthLoggedUser().stream(),
           builder: (BuildContext context, AsyncSnapshot<UserFS?> snapshot) {
             if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData) {
               UserFS loggedUser = snapshot.data!;
@@ -156,7 +158,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   pageTitle: localizedText(context).loginSuccessful,
                 ),
                 builder: (BuildContext context, UserFS? value, Widget? child) {
-                  if (value != null) { // User is logged in
+                  if (value != null) {
+                    // User is logged in
                     if (widget.onResult != null) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (!didLoginFunctionCalled) {
