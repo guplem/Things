@@ -1,4 +1,6 @@
 import "dart:async";
+import "dart:math";
+
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:rxdart/rxdart.dart";
@@ -119,7 +121,7 @@ abstract class iRepository<T extends FirestoreDocument> {
       Debug.logError("To obtain the reference for the document of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.", asException: false);
     }
 
-    List<String> collectionPath = documentIds.sublist(0, documentIds.length - 1);
+    List<String> collectionPath = documentIds.sublist(0, max(0, documentIds.length - 1));
     CollectionReference<T> collectionRef = collectionReference(collectionPath);
     return collectionRef.doc(documentIds.last);
   }

@@ -47,10 +47,13 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
     streamSubscription?.cancel();
 
     if (shouldBeCleared) {
+      Debug.log("Clearing data of $repositoryName", signature: "🧹");
       dataNotifiersMap.forEach((String id, ValueNotifier<T?> notifier) => notifier.value = null);
       dataNotifiersMap.clear();
       stream = Stream.value({});
       return;
+    } else {
+      Debug.log("Setting up stream of $repositoryName", signature: "🔧");
     }
 
     stream = stream;
@@ -88,6 +91,7 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
           dataNotifiersMap.remove(id);
         }
         dataNotifiers.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
+        Debug.logDownloaded("Data of $repositoryName has been updated.\nAdded: $added, kept:\n$kept, removed:\n$removed");
         afterChanges?.call(added, kept, removed);
       }
     });
