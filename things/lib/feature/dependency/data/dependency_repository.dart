@@ -45,39 +45,48 @@ class DependencyRepository extends iManyStreamedRepository<DependencyFS> {
 
     final Set<GroupFS> groups = GroupRepository().data;
     if (groups.isEmpty) {
-      dataNotifiers.value = {};
+      dataNotifiersMap.forEach((String id, ValueNotifier<DependencyFS?> notifier) => notifier.value = null);
+      dataNotifiersMap.clear();
       stream = Stream.value({});
       return;
     }
 
     stream = dependenciesOfGroupsStream(groups: groups);
-    streamSubscription = stream.listen((Set<DependencyFS> data) {
-      Debug.logDev("Dependencies have been updated.");
+    streamSubscription = stream.listen((Set<DependencyFS> dependencies) {
+      Debug.logDev("Groups have been updated.");
 
-      final Set<ValueNotifier<DependencyFS>> newDependencies = {};
-      final Set<ValueNotifier<DependencyFS>> dependenciesToMaintain = {};
+      final Set<String> added = {};
+      final Set<String> kept = {};
+      final Set<String> removed = dataNotifiersMap.keys.toSet(); // We start with all the keys, and we will remove the ones that are still in use
 
       // Check if anything has changed
 
-      for (DependencyFS dependency in data) {
-        final ValueNotifier<DependencyFS>? existingDependency = dataNotifiers.value.firstWhereOrNull((element) => element.value.id == dependency.id);
-        if (existingDependency != null) {
-          // The dependency already exists in the list
-          // We add it from the list of dependency to maintain, since it is still in use
-          dependenciesToMaintain.add(existingDependency);
-          if (existingDependency.value != dependency) {
+      for (DependencyFS dependency in dependencies) {
+        bool isNew = dataNotifiersMap[dependency.id] == null;
+        if (!isNew) {
+          // We add it from the list of dependencies to maintain, since it is still in use
+          kept.add(dependency.id!); // Everything coming from the database must have an ID
+          removed.remove(dependency.id); // It is still in use
+          final ValueNotifier<DependencyFS?> existing = dataNotifiersMap[dependency.id]!;
+          if (existing.value != dependency) {
             // The dependency has changed, so we update it
-            existingDependency.value = dependency;
+            existing.value = dependency;
           }
         } else {
           // The dependency is new
-          newDependencies.add(ValueNotifier(dependency));
+          added.add(dependency.id!); // Everything coming from the database must have an ID
+          dataNotifiersMap[dependency.id!] = ValueNotifier<DependencyFS>(dependency);
         }
       }
 
-      if (newDependencies.isNotEmpty || dependenciesToMaintain.length != dataNotifiers.value.length) {
-        // Something has changed. Either new dependencies have been added or some have been removed
-        dataNotifiers.value = {...newDependencies, ...dependenciesToMaintain};
+      if (added.isNotEmpty || removed.isNotEmpty) {
+        // The list of dependencies has changed
+        for (String id in removed) {
+          // We remove the dependencies that are no longer in use
+          Debug.logWarning("Dependency $id has not been found in the latest update of the groups' stream.\nThis is only expected if the group has been deleted or if the user has tried to access a group that he is not a member of.");
+          dataNotifiersMap.remove(id);
+        }
+        dataNotifiers.value = dataNotifiersMap.values.where((e) => e.value != null).map((e) => e as ValueNotifier<DependencyFS>).toSet();
       }
     });
   }

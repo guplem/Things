@@ -70,10 +70,10 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
           // We add it from the list of groups to maintain, since it is still in use
           kept.add(group.id!); // Everything coming from the database must have an ID
           removed.remove(group.id); // It is still in use
-          final ValueNotifier<GroupFS?> existingGroup = dataNotifiersMap[group.id]!;
-          if (existingGroup.value != group) {
+          final ValueNotifier<GroupFS?> existing = dataNotifiersMap[group.id]!;
+          if (existing.value != group) {
             // The group has changed, so we update it
-            existingGroup.value = group;
+            existing.value = group;
           }
         } else {
           // The group is new
