@@ -1,7 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
-import "package:things/feature/dependency/data/dependency_repository.dart";
+
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/thing/data/thing_repository.dart";

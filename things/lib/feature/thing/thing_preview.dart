@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:things/feature/completion/completion_helper.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
+
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_property_chip.dart";
 import "package:things/router/app_router.dart";

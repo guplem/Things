@@ -3,8 +3,6 @@
 import "package:dart_mappable/dart_mappable.dart";
 import "package:things/data/firestore_document.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
-import "package:things/feature/dependency/data/dependency_repository.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -62,6 +60,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   @MappableField(key: "waitUnit")
   final TimePeriod waitUnit;
 
+  @MappableField(key: "dependencies")
+  final Set<String> dependencies;
+
   ThingFS({
     super.id,
     super.creationId,
@@ -82,16 +83,28 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     this.repetitionsUnit = TimePeriod.total,
     this.wait = 0,
     this.waitUnit = TimePeriod.day,
+    required this.dependencies,
   });
 
   // TODO: Ensure it has no circular dependencies
   @override
-  bool get isValid => name.trimAndSetNullIfEmpty != null;
+  bool get isValid => name.trimAndSetNullIfEmpty != null || description.trimAndSetNullIfEmpty != null && !hasCircularDependencies;
 
   @override
   List<String> get parentDocumentIds => [groupId];
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
+
+  Set<ThingFS> get dependenciesThings {
+    final t = ThingRepository().data.where((thing) => dependencies.any((dependency) => dependency == thing.id)).toSet();
+    Debug.logWarningIf(t.length != dependencies.length, "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.");
+    return t;
+  }
+
+  bool get hasCircularDependencies {
+    // TODO: Implement the circular dependencies check
+    return false;
+  }
 
   /// The method performs two main actions:
   ///  - Soft deletes finalized items after a certain period
@@ -128,24 +141,10 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     return enough;
   }
 
-  bool hasUnfinishedRequirement({required Set<ThingFS> thingsThatAreRequiredByAnyOtherThing, required Set<DependencyFS> allDependencies, required DateTime date}) {
-    thingsThatAreRequiredByAnyOtherThing.removeWhere((t) => t.fullyFinished(date: date) || t.temporallyFinished(date: date));
-    Iterable<ThingRef> notFinishedThingsRequiredByAnyOtherThing = thingsThatAreRequiredByAnyOtherThing.map((e) => e.asRef());
-
-    Iterable<DependencyFS> depThingsUponThingDepends = allDependencies.where((dependency) {
-      return dependency.dependent.thingId == id && dependency.dependent.groupId == groupId;
-    });
-
-    if (depThingsUponThingDepends.isEmpty) {
-      return false;
-    }
-
-    for (DependencyFS depOfThing in depThingsUponThingDepends) {
-      if (notFinishedThingsRequiredByAnyOtherThing.contains(ThingRef(thingId: depOfThing.required.thingId, groupId: depOfThing.required.groupId))) {
-        return true;
-      }
-    }
-    return false;
+  bool hasUnfinishedDependency({required DateTime date}) {
+    Set<ThingFS> dep = {...dependenciesThings};
+    dep.removeWhere((t) => t.fullyFinished(date: date) || t.temporallyFinished(date: date));
+    return dep.isNotEmpty;
   }
 
   bool hasBeenRejectedRecently({DateTime? date}) {
@@ -157,11 +156,16 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     return false;
   }
 
-  static Set<ThingFS> getThoseThatAreRequiredByOtherThings({Set<DependencyFS>? allDependencies, Set<ThingFS>? allThings}) {
-    allDependencies ??= DependencyRepository().data;
+  // TODO: Decide if the deprecated warning should be kept or removed
+  @Deprecated("This probably no longer necessary, the dependencies are stored now in the Thing's data")
+  static Set<ThingFS> getThoseThatAreRequiredByOtherThings({required Set<ThingRef> allDependencies, Set<ThingFS>? allThings}) {
     allThings ??= ThingRepository().data;
-    List<ThingRef> referenceToThingsThatAreRequiredByOtherThing = allDependencies.map((e) => ThingRef(thingId: e.required.thingId, groupId: e.required.groupId)).toList();
-    return allThings.where((element) => referenceToThingsThatAreRequiredByOtherThing.contains(element.asRef())).toSet();
+    Set<ThingFS> ret = {};
+    for (ThingRef dependency in allDependencies) {
+      ThingFS? thing = allThings.firstWhereOrNull((thing) => thing.id == dependency.thingId);
+      if (thing != null) ret.add(thing);
+    }
+    return ret;
   }
 
   bool hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate({DateTime? date}) {
@@ -351,12 +355,10 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// Waiting for something (can NOT be done right now)
   /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement to be met before they can begin.
   /// This stat may be used by fully completed Thing
-  bool blocked({DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) {
+  bool blocked({DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings}) {
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
-    allDependencies ??= DependencyRepository().data;
     allThings ??= ThingRepository().data;
-    thingsThatAreRequiredByAnyOtherThing ??= getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
     return (false || // Line just for code aesthetics
         (startDate != null && startDate!.isAfter(date)) ||
@@ -366,7 +368,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         fullyFinished(date: date) ||
         hasBeenRejectedRecently(date: date) ||
-        hasUnfinishedRequirement(thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing, allDependencies: allDependencies, date: date) ||
+        hasUnfinishedDependency(date: date) ||
         false); // Line just for code aesthetics
   }
 
@@ -380,8 +382,8 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// Ready to be started (can be done right now)
   /// This state is for Things that are ready to be done
   /// This stat may be used by Things that are not fully completed
-  bool readyToDo({Set<String>? unmetNeeds, DateTime? endAvailableTime, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) {
-    return !blocked(date: date, endAvailableTime: endAvailableTime, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing) && !impossibleToDo(unmetNeeds: unmetNeeds);
+  bool readyToDo({Set<String>? unmetNeeds, DateTime? endAvailableTime, DateTime? date, Set<ThingFS>? allThings}) {
+    return !blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings) && !impossibleToDo(unmetNeeds: unmetNeeds);
   }
 
   // --- Completion --- // How much of the Thing has been done?

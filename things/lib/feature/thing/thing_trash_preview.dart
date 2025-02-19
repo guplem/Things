@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
+
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
@@ -60,7 +60,7 @@ class ThingTrashPreview extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () {
-                    ThingRepository().deleteHard(parentDocumentIds: [thing.groupId], documentIds: {thing.id!} );
+                    ThingRepository().deleteHard(parentDocumentIds: [thing.groupId], documentIds: {thing.id!});
                     AppRouter().maybePop();
                   },
                   child: Text(localizedText(context).delete),

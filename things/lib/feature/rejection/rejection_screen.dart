@@ -1,9 +1,9 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-import "package:things/feature/dependency/data/dependency_repository.dart";
+
 import "package:things/feature/dependency/dependencies_editor.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
+
 import "package:things/feature/duration/min_max_duration.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/frequency/frequency_editor.dart";

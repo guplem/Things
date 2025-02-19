@@ -111,7 +111,6 @@
   "deletePermanently": "Eliminar permanentemente",
   "remove": "Quitar",
   "thisHasBeenDeleted": "Este recurso ha sido eliminado",
-  "dependenciesAndRequirementsWillBeDeleted": "Al eliminar esta Cosa también se eliminarán sus dependencias y requisitos. Estos elementos no se pueden restaurar.",
   "proceed": "Proceder",
   "understood": "Entendido",
   "goBack": "Retroceder",

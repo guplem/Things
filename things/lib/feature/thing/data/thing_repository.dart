@@ -3,7 +3,7 @@ import "package:flutter/foundation.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 import "package:fuzzywuzzy/model/extracted_result.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/dependency/data/dependency_repository.dart";
+
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
