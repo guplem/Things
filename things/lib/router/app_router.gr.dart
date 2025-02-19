@@ -58,7 +58,8 @@ abstract class $AppRouter extends _i18.RootStackRouter {
     GroupRoute.name: (routeData) {
       final pathParams = routeData.inheritedPathParams;
       final args = routeData.argsAs<GroupRouteArgs>(
-          orElse: () => GroupRouteArgs(groupId: pathParams.get('groupId')));
+          orElse: () =>
+              GroupRouteArgs(groupId: pathParams.getString('groupId')));
       return _i18.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i3.GroupScreen(
@@ -145,7 +146,6 @@ abstract class $AppRouter extends _i18.RootStackRouter {
         child: _i13.ThingScreen(
           thingId: args.thingId,
           groupId: args.groupId,
-          thing: args.thing,
           dependenciesBidirectional: args.dependenciesBidirectional,
           key: args.key,
         ),
@@ -257,7 +257,7 @@ class CalendarConfigurationRoute extends _i18.PageRouteInfo<void> {
 /// [_i3.GroupScreen]
 class GroupRoute extends _i18.PageRouteInfo<GroupRouteArgs> {
   GroupRoute({
-    required dynamic groupId,
+    required String groupId,
     _i20.Key? key,
     List<_i18.PageRouteInfo>? children,
   }) : super(
@@ -282,7 +282,7 @@ class GroupRouteArgs {
     this.key,
   });
 
-  final dynamic groupId;
+  final String groupId;
 
   final _i20.Key? key;
 
@@ -467,7 +467,6 @@ class ThingRoute extends _i18.PageRouteInfo<ThingRouteArgs> {
   ThingRoute({
     required String thingId,
     required String groupId,
-    _i21.ThingFS? thing,
     Set<_i22.DependencyFS>? dependenciesBidirectional,
     _i19.Key? key,
     List<_i18.PageRouteInfo>? children,
@@ -476,7 +475,6 @@ class ThingRoute extends _i18.PageRouteInfo<ThingRouteArgs> {
           args: ThingRouteArgs(
             thingId: thingId,
             groupId: groupId,
-            thing: thing,
             dependenciesBidirectional: dependenciesBidirectional,
             key: key,
           ),
@@ -497,7 +495,6 @@ class ThingRouteArgs {
   const ThingRouteArgs({
     required this.thingId,
     required this.groupId,
-    this.thing,
     this.dependenciesBidirectional,
     this.key,
   });
@@ -506,15 +503,13 @@ class ThingRouteArgs {
 
   final String groupId;
 
-  final _i21.ThingFS? thing;
-
   final Set<_i22.DependencyFS>? dependenciesBidirectional;
 
   final _i19.Key? key;
 
   @override
   String toString() {
-    return 'ThingRouteArgs{thingId: $thingId, groupId: $groupId, thing: $thing, dependenciesBidirectional: $dependenciesBidirectional, key: $key}';
+    return 'ThingRouteArgs{thingId: $thingId, groupId: $groupId, dependenciesBidirectional: $dependenciesBidirectional, key: $key}';
   }
 }
 

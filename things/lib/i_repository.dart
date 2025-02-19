@@ -133,6 +133,7 @@ abstract class iRepository<T extends FirestoreDocument> {
   /// Fetches a single object (from a single ID).
   /// If the "future" is wanted, do `fetchSingle(...).future()`.
   /// If the "stream" is wanted, do `fetchSingle(...).stream()`.
+  @Deprecated("Use stream data instead")
   DocumentReference<T?> fetchSingle(List<String> documentIds) {
     return documentReference(documentIds);
   }
@@ -141,6 +142,7 @@ abstract class iRepository<T extends FirestoreDocument> {
   /// If the "future" is wanted, do `fetchMany(...).future()`.
   /// If the "stream" is wanted, do `fetchMany(...).stream()`.
   /// Note: the documentIds must all be from the same collection, specified by the parentDocumentIds.
+  @Deprecated("Use stream data instead")
   Query<T> fetchMany({List<String>? parentDocumentIds, required Set<String> documentIds}) {
     if (documentIds.isEmpty) {
       // TO-DO: There must be a better way to do this... Maybe a query that always returns nothing? But it does not seem possible
@@ -158,6 +160,7 @@ abstract class iRepository<T extends FirestoreDocument> {
   /// Fetches all objects within the collection of the repository.
   /// If the "future" is wanted, do `fetchAll(...).future()`.
   /// If the "stream" is wanted, do `fetchAll(...).stream()`.
+  @Deprecated("Use stream data instead")
   CollectionReference<T> fetchAll({List<String>? parentDocumentIds}) {
     return collectionReference(parentDocumentIds);
   }

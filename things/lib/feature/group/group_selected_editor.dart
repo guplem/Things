@@ -35,10 +35,9 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (groupId != null)
-          FutureBuilder<GroupFS?>(
-              future: GroupRepository().fetchSingle([groupId!]).future(),
-              builder: (context, snapshot) {
-                GroupFS? group = snapshot.data;
+          ValueListenableBuilder<GroupFS?>(
+              valueListenable: GroupRepository().dataNotifiersOf([groupId!]).first,
+              builder: (BuildContext context, GroupFS? group, Widget? child) {
                 return ShimmerEffect(
                   enabled: group == null,
                   fill: true,

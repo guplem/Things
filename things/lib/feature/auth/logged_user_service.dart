@@ -58,6 +58,7 @@ class LoggedUserService {
 
         NeedRepository().setupStream(
           shouldBeCleared: !userIsLogged,
+          // ignore: deprecated_member_use_from_same_package
           newStream: NeedRepository().fetchAll().stream(),
           afterChanges: (Set<String> added, Set<String> kept, Set<String> removed) => Debug.logUpdate("Needs: added: $added, kept: $kept, removed: $removed"),
         );

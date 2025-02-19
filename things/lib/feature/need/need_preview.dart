@@ -1,15 +1,13 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/need/data/need_repository.dart";
-import "package:things/feature/need/data/need_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class NeedPreview extends StatefulWidget {
-  const NeedPreview({this.need, required this.needId, this.onDelete, super.key});
+  const NeedPreview({required this.needId, this.onDelete, super.key});
 
-  final NeedFS? need;
   final String needId;
   final void Function(String)? onDelete;
 
@@ -18,49 +16,32 @@ class NeedPreview extends StatefulWidget {
 }
 
 class _NeedPreviewState extends State<NeedPreview> {
-  NeedFS? need;
-
-  @override
-  void initState() {
-    super.initState();
-
-    need = widget.need;
-
-    FlutterShortcuts.ensureResourceLoaded<NeedFS>(
-      resourceOriginal: need,
-      loadFunction: NeedRepository().fetchSingle([widget.needId]).future,
-      onceLoaded: (needLoaded) {
-        Debug.log("NeedPreview: Loaded ${needLoaded?.name}");
-        setState(() => need = needLoaded);
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Hero(
-      tag: "need-${widget.need?.id ?? widget.need?.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
-      child: FilledCard(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.5),
-                child: TitleSection(need?.name ?? "", padded: false),
-              ),
+    return ValueListenableBuilder(
+        valueListenable: NeedRepository().dataNotifiersOf([widget.needId]).first,
+        builder: (context, need, child) {
+          return FilledCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.5),
+                    child: TitleSection(need?.name ?? "", padded: false),
+                  ),
+                ),
+                if (widget.onDelete != null)
+                  IconButton(
+                    onPressed: (need?.id == null) ? null : () => widget.onDelete!(widget.needId),
+                    icon: const Icon(Icons.delete_rounded),
+                    tooltip: localizedText(context).delete,
+                    color: ThemeCustom.colorScheme(context).error,
+                  ),
+              ],
             ),
-            if (widget.onDelete != null)
-              IconButton(
-                onPressed: (need?.id == null) ? null : () => widget.onDelete!(widget.needId),
-                icon: const Icon(Icons.delete_rounded),
-                tooltip: localizedText(context).delete,
-                color: ThemeCustom.colorScheme(context).error,
-              ),
-          ],
-        ),
-      ),
-    );
+          );
+        });
   }
 }

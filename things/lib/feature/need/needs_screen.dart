@@ -34,27 +34,9 @@ class _NeedsScreenState extends State<NeedsScreen> {
         }),
       ),
       body: SmartPaddingCenterColumn(
-        child: StreamBuilder<Set<NeedFS>>(
-          stream: NeedRepository().fetchAll().stream(),
-          builder: (BuildContext context, AsyncSnapshot<Set<NeedFS>> needsSnapshot) {
-            if (needsSnapshot.hasError) {
-              return Text('${localizedText(context).somethingWentWrongWith("needs stream: ")} ${needsSnapshot.error}');
-            }
-
-            if (needsSnapshot.connectionState == ConnectionState.waiting && !needsSnapshot.hasData) {
-              // return Text(localizedText(context).loading(localizedText(context).need(2)));
-              return ShimmerEffect(
-                enabled: true,
-                child: Column(
-                  children: List.generate(3, (index) => const CustomCard(child: SizedBox(height: 120, width: double.infinity))),
-                ),
-              );
-            }
-            Set<NeedFS> needsFS = {};
-            if (needsSnapshot.data?.isNotEmpty ?? false) {
-              needsFS = needsSnapshot.data!;
-            }
-
+        child: ValueListenableBuilder<Set<ValueNotifier<NeedFS>>>(
+          valueListenable: NeedRepository().dataNotifiers,
+          builder: (BuildContext context, Set<ValueNotifier<NeedFS>> needsFS, Widget? child) {
             return Column(
               children: [
                 const Gap.vertical(),
@@ -63,13 +45,16 @@ class _NeedsScreenState extends State<NeedsScreen> {
                   style: ThemeCustom.textTheme(context).bodySmall,
                 ),
                 const Gap.vertical(),
-                ...needsFS.map((NeedFS need) {
-                  return NeedPreview(
-                    key: Key(need.id!),
-                    need: need,
-                    needId: need.id!,
-                    onDelete: (String needId) => NeedRepository().deleteHard(documentIds: {need.id!}),
-                  );
+                ...needsFS.map((ValueNotifier<NeedFS> needNotifier) {
+                  return ValueListenableBuilder(
+                      valueListenable: needNotifier,
+                      builder: (context, value, child) {
+                        return NeedPreview(
+                          key: Key(value.id!),
+                          needId: value.id!,
+                          onDelete: (String needId) => NeedRepository().deleteHard(documentIds: {value.id!}),
+                        );
+                      });
                 }),
                 const Gap.vertical(),
                 Align(

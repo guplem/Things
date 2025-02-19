@@ -40,10 +40,9 @@ class _YesActiveThingState extends State<YesActiveThing> {
                 spacing: ThemeCustom.spaceHorizontal * 2,
                 runSpacing: ThemeCustom.spaceVertical,
                 children: [
-                  FutureBuilder<GroupFS?>(
-                      future: GroupRepository().fetchSingle([widget.thing.groupId]).future(),
-                      builder: (BuildContext context, AsyncSnapshot<GroupFS?> snapshot) {
-                        GroupFS? group = snapshot.data;
+                  ValueListenableBuilder<GroupFS?>(
+                      valueListenable: GroupRepository().dataNotifiersOf([widget.thing.groupId]).first,
+                      builder: (BuildContext context, GroupFS? group, Widget? child) {
                         return ShimmerEffect(
                           enabled: group == null,
                           child: ActionChip(
@@ -156,5 +155,3 @@ class _YesActiveThingState extends State<YesActiveThing> {
     return timeSinceStart > (thing.durationMax * 1.5);
   }
 }
-
-

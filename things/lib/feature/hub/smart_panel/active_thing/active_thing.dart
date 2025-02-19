@@ -33,7 +33,7 @@ class ActiveThing extends StatelessWidget {
                       elevation: 0,
                       color: ThemeCustom.colorScheme(context).surface,
                       textColor: ThemeCustom.colorScheme(context).onSurface,
-                      onTap: thing != null ? () => AppRouter().navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId)) : null,
+                      onTap: thing != null ? () => AppRouter().navigate(ThingRoute(thingId: thing.id!, groupId: thing.groupId)) : null,
                       child: Builder(builder: (context) {
                         if (thingSnapshot.hasError) {
                           return Text(localizedText(context).somethingWentWrongWith("active thing stream: ${thingSnapshot.error}"));

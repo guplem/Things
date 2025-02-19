@@ -30,7 +30,7 @@ class ThingCreation extends StatefulWidget {
           onCreation: (Future<ThingFS> thingFuture) async {
             ThingFS thing = await thingFuture;
             AppRouter().maybePop();
-            AppRouter().navigate(ThingRoute(thingId: thing.id!, groupId: thing.groupId, thing: thing));
+            AppRouter().navigate(ThingRoute(thingId: thing.id!, groupId: thing.groupId));
           },
         ),
       ),
