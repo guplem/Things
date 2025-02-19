@@ -84,6 +84,10 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     this.waitUnit = TimePeriod.day,
   });
 
+  // TODO: Ensure it has no circular dependencies
+  @override
+  bool get isValid => name.trimAndSetNullIfEmpty != null;
+
   @override
   List<String> get parentDocumentIds => [groupId];
 

@@ -13,52 +13,48 @@ class DependencyPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    return FutureBuilder<ThingFS?>(
-        future: ThingRepository().fetchSingle([thingToDisplay.groupId, thingToDisplay.thingId]).future(),
-        builder: (context, snapshot) {
-          return ShimmerEffect(
-            enabled: !snapshot.hasData && snapshot.connectionState == ConnectionState.waiting,
-            child: CustomCard(
-              elevation: 0,
-              color: ThemeCustom.colorScheme(context).secondaryContainer,
-              textColor: ThemeCustom.colorScheme(context).onSecondaryContainer,
-              child: Builder(builder: (BuildContext context) {
-                //if (!snapshot.hasData && snapshot.connectionState == ConnectionState.waiting) return Text(localizedText(context).loading(localizedText(context).thing(1).toLowerCase()));
-                if (snapshot.data == null) {
-                  return Row(
-                    children: [
-                      const Icon(Icons.warning_rounded),
-                      const Gap.horizontal(),
-                      Text(localizedText(context).thingNotFound(thingToDisplay.thingId)),
-                      const Spacer(),
-                      IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove),
-                    ],
-                  );
-                }
-                ThingFS thing = snapshot.data!;
+    return ValueListenableBuilder<ThingFS?>(
+        valueListenable: ThingRepository().dataNotifiersOf([thingToDisplay.thingId]).first,
+        builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
+          return CustomCard(
+            elevation: 0,
+            color: ThemeCustom.colorScheme(context).secondaryContainer,
+            textColor: ThemeCustom.colorScheme(context).onSecondaryContainer,
+            child: Builder(builder: (BuildContext context) {
+              //if (!snapshot.hasData && snapshot.connectionState == ConnectionState.waiting) return Text(localizedText(context).loading(localizedText(context).thing(1).toLowerCase()));
+              if (savedThing == null) {
                 return Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (!thing.name.isNullOrEmpty)if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).titleMedium),
-                          if (!thing.name.isNullOrEmpty) const Gap.vertical(),
-                          if (!thing.description.isNullOrEmpty)
-                            Text(thing.description!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.textTheme(context).bodySmall!.color)),
-                        ],
-                      ),
-                    ),
-                    // const Spacer(),
-                    IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove)
+                    const Icon(Icons.warning_rounded),
+                    const Gap.horizontal(),
+                    Text(localizedText(context).thingNotFound(thingToDisplay.thingId)),
+                    const Spacer(),
+                    IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove),
                   ],
                 );
-              }),
-            ),
+              }
+              ThingFS thing = savedThing;
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (!thing.name.isNullOrEmpty)
+                          if (!thing.name.isNullOrEmpty) Text(thing.name!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).titleMedium),
+                        if (!thing.name.isNullOrEmpty) const Gap.vertical(),
+                        if (!thing.description.isNullOrEmpty) Text(thing.description!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.textTheme(context).bodySmall!.color)),
+                      ],
+                    ),
+                  ),
+                  // const Spacer(),
+                  IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove)
+                ],
+              );
+            }),
           );
         });
   }

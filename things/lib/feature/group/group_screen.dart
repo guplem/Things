@@ -155,27 +155,27 @@ class _GroupScreenState extends State<GroupScreen> {
 // -------------- LOGIC -------------- //
 // ----------------------------------- //
 
-  GroupFS _getUpdatedGroup(GroupFS savedGroup) => savedGroup.copyWith(
+  GroupFS _getUpdated(GroupFS savedGroup) => savedGroup.copyWith(
         name: name,
         description: description,
         members: members,
       );
 
-  bool _hasModifications(GroupFS? savedGroup) => savedGroup != null && savedGroup != _getUpdatedGroup(savedGroup);
+  bool _hasModifications(GroupFS? savedGroup) => savedGroup != null && savedGroup != _getUpdated(savedGroup);
 
-  bool _allowSave(GroupFS? savedGroup) => savedGroup != null && _hasModifications(savedGroup) && _getUpdatedGroup(savedGroup).isValid;
+  bool _allowSave(GroupFS? savedGroup) => savedGroup != null && _hasModifications(savedGroup) && _getUpdated(savedGroup).isValid;
 
   /// Saves the group with the modifications to the database
   Future<void> _save(GroupFS? savedGroup) async {
     if (savedGroup == null) {
-      Debug.logError("Trying to save a group that is null, this probably means that no check for allowed saving was done");
+      Debug.logError("Trying to update a group that is null, this probably means that no check for allowed saving was done");
       return;
     }
     Debug.logWarningIf(!_allowSave(savedGroup), "Trying to save a group not allowed to be saved");
 
     setState(() => saving = true);
 
-    GroupFS newGroup = _getUpdatedGroup(savedGroup);
+    GroupFS newGroup = _getUpdated(savedGroup);
     GroupRepository().set(objects: {newGroup});
 
     setState(() => saving = false);

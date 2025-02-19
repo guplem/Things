@@ -26,5 +26,6 @@ class FirestoreDocument with FirestoreDocumentMappable {
 
   List<String> get parentDocumentIds => [];
 
+// TODO: Make abstract and force implementation of isValid
   bool get isValid => true;
 }

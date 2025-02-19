@@ -54,7 +54,7 @@ class _ThingsSearchBarWithSuggestionsState extends State<ThingsSearchBarWithSugg
     controller.selection = TextSelection.collapsed(offset: controller.text.length);
     controller.closeView(thing.nameFormatted);
 
-    AppRouter().navigate(ThingRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
+    AppRouter().navigate(ThingRoute(thingId: thing.id!, groupId: thing.groupId));
 
     setState(() {
       if (searchHistory.length >= 5) {
