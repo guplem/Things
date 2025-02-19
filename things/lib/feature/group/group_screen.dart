@@ -176,7 +176,7 @@ class _GroupScreenState extends State<GroupScreen> {
     setState(() => saving = true);
 
     GroupFS newGroup = _getUpdated(savedGroup);
-    GroupRepository().set(objects: {newGroup});
+    await GroupRepository().set(objects: {newGroup});
 
     setState(() => saving = false);
   }

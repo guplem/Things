@@ -1,7 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
-import "package:things/feature/dependency/data/dependency_repository.dart";
+
 import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";

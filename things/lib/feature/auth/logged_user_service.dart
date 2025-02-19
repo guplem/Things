@@ -2,7 +2,7 @@ import "dart:async";
 
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/dependency/data/dependency_repository.dart";
+
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/need/data/need_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";

@@ -3,8 +3,7 @@
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
-import "package:things/feature/dependency/data/dependency_repository.dart";
+
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
