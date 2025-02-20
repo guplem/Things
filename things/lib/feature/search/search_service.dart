@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-
 import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
@@ -39,10 +38,10 @@ class SearchService {
     updateSection(updated: section.copyWith(enabled: !section.enabled));
   }
 
-  void updateDisplayedThings({bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, Set<SearchSection>? sections}) async {
+  void updateDisplayedThings({bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<String>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, Set<SearchSection>? sections}) async {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= DependencyRepository().data;
+    allDependencies ??= ThingRepository().allDependencies;
     allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);

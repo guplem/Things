@@ -3,7 +3,6 @@
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/duration/duration_helper.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
@@ -311,10 +310,10 @@ class SearchSection with SearchSectionMappable {
 
   /// ThingsToMatch is the set of things that will be filtered by the sections
   static Future<Set<SearchSection>> getAllSectionsWithUpdatedMatches(
-      {bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SearchSection> sections}) async {
+      {bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<String>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SearchSection> sections}) async {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= DependencyRepository().data;
+    allDependencies ??= ThingRepository().allDependencies;
     allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
@@ -326,10 +325,10 @@ class SearchSection with SearchSectionMappable {
     return matchingPerSection;
   }
 
-  Future<SearchSection> getMatching({required bool forceInvalidCache, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
+  Future<SearchSection> getMatching({required bool forceInvalidCache, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<String>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= DependencyRepository().data;
+    allDependencies ??= ThingRepository().allDependencies;
     allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
@@ -346,10 +345,10 @@ class SearchSection with SearchSectionMappable {
 
   /// Use `getMatching(...).$1` to get the fist result (list of matching things) and `getMatching(...).$2` to get the second result (count of the matching things)
   /// ThingsToMatch is the set of things that will be filtered by this section
-  Future<SearchSection> _getUpdatedSectionWithMatching({Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
+  Future<SearchSection> _getUpdatedSectionWithMatching({Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<String>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
     date ??= DateTime.now();
     user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= DependencyRepository().data;
+    allDependencies ??= ThingRepository().allDependencies;
     allThings ??= ThingRepository().data;
     thingsToMatch ??= allThings;
     thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
@@ -383,10 +382,14 @@ class SearchSection with SearchSectionMappable {
       case SectionOf.readiness:
         Set<ThingFS> t = {};
         if (sectionOfId == _statusToDoId) {
-          t = thingsToMatch.where((element) => element.readyToDo(date: date, allDependencies: allDependencies, allThings: allThings)).toSet();
+          t = thingsToMatch.where((element) => element.readyToDo(date: date, allThings: allThings)).toSet();
         } else if (sectionOfId == _statusBlockedId) {
           t = thingsToMatch
-              .where((element) => element.blocked(date: date, endAvailableTime: user == null ? null : date?.add(user.remainingAvailableTime(date: date)), allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing))
+              .where((element) => element.blocked(
+                    date: date,
+                    endAvailableTime: user == null ? null : date?.add(user.remainingAvailableTime(date: date)),
+                    allThings: allThings,
+                  ))
               .toSet();
         }
         matchingThings = t;

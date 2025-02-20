@@ -144,7 +144,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
           });
     }
     if (continueRejection) {
-      AppRouter().navigate(RejectionRoute(thing: thing, thingId: thing.id!, groupId: thing.groupId));
+      AppRouter().navigate(RejectionRoute(thingId: thing.id!, groupId: thing.groupId));
     } else {
       PrioritizationAlgorithm.updateActiveThing(context);
     }

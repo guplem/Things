@@ -115,7 +115,7 @@ class UserRepository extends iRepository<UserFS> {
 
   /// Applies the changes done to the user in the local AuthUI of firebase to the firestore database
   /// This does not use a "set" because it is not a full update, it is just to keep the data in sync without overwriting the whole document.
-  void updateDatabaseWithFirebaseAuthUserData() {
+  Future<void> updateDatabaseWithFirebaseAuthUserData() {
     UserFS loggedUser = LoggedUserService().userNotifier.value!;
 
     Map<Object, Object?> changes = {};
@@ -133,12 +133,14 @@ class UserRepository extends iRepository<UserFS> {
     }
 
     if (changes.isNotEmpty) {
-      fetchLoggedUser().update(changes).then((_) => Debug.logUploaded("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
+      return fetchLoggedUser().update(changes).then((_) => Debug.logUploaded("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
     }
+
+    return Future.value();
   }
 
   /// Partially updates the user with the new thing and group, and removes the active thing if it is the same as the new thing (if specified in the method parameter)
-  void updateActiveThing({required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
+  Future<void> updateActiveThing({required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
     UserFS newUser = LoggedUserService().userNotifier.value!;
 
     String? finalNewThing;
@@ -152,7 +154,7 @@ class UserRepository extends iRepository<UserFS> {
     }
 
     Map<String, dynamic> userJson = UserFS(activeThing: finalNewThing, activeThingGroup: finalNewGroup, activeThingSetDate: DateTime.now()).toMap();
-    fetchLoggedUser()
+    return fetchLoggedUser()
         .update({
           "activeThing": userJson["activeThing"],
           "activeThingGroup": userJson["activeThingGroup"],
@@ -162,9 +164,9 @@ class UserRepository extends iRepository<UserFS> {
         .catchError((error) => Debug.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"));
   }
 
-  void updateSessionDuration({required Duration newSessionDuration}) {
+  Future<void> updateSessionDuration({required Duration newSessionDuration}) {
     Map<String, dynamic> userJson = UserFS(sessionDuration: newSessionDuration, sessionStart: DateTime.now()).toMap();
-    fetchLoggedUser()
+    return fetchLoggedUser()
         .update({
           "sessionDuration": userJson["sessionDuration"],
           "sessionStart": userJson["sessionStart"],
@@ -173,9 +175,9 @@ class UserRepository extends iRepository<UserFS> {
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
   }
 
-  void updateCalendar({required ScheduleData? newCalendar}) {
+  Future<void> updateCalendar({required ScheduleData? newCalendar}) {
     Map<String, dynamic> thingJson = UserFS(calendarStartDate: newCalendar?.start, calendarWeeklySchedule: newCalendar?.weeklySchedule).toMap();
-    fetchLoggedUser()
+    return fetchLoggedUser()
         .update({
           "calendarStartDate": thingJson["calendarStartDate"],
           "calendarWeeklySchedule": thingJson["calendarWeeklySchedule"],
@@ -184,7 +186,7 @@ class UserRepository extends iRepository<UserFS> {
         .catchError((error) => Debug.logError("Failed to update thing to have a calendar of '${thingJson["calendarStartDate"]},\n ${thingJson["calendarWeeklySchedule"]}'"));
   }
 
-  void updateGroupPreference({required String groupId, required bool isPreferred}) {
+  Future<void> updateGroupPreference({required String groupId, required bool isPreferred}) {
     Set<String> avoidedGroupsIds = {...(LoggedUserService().userNotifier.value?.avoidedGroups ?? [])};
     if (isPreferred) {
       avoidedGroupsIds.removeWhere((id) => id == groupId);
@@ -192,7 +194,7 @@ class UserRepository extends iRepository<UserFS> {
       avoidedGroupsIds.add(groupId);
     }
     Map<String, dynamic> userJson = UserFS(avoidedGroups: avoidedGroupsIds).toMap();
-    fetchLoggedUser()
+    return fetchLoggedUser()
         .update({
           "avoidedGroups": userJson["avoidedGroups"],
         })
@@ -200,19 +202,19 @@ class UserRepository extends iRepository<UserFS> {
         .catchError((error) => Debug.logError("Failed to update avoided groups of logged user updated to '$avoidedGroupsIds': $error"));
   }
 
-  void updateCoveredNeeds({required String needId, required bool isCovered}) {
+  Future<void> updateCoveredNeeds({required String needId, required bool isCovered}) {
     Set<String> unmetNeedsIds = LoggedUserService().unmetNeedsIds;
     if (isCovered) {
       unmetNeedsIds.removeWhere((id) => id == needId);
     } else {
       unmetNeedsIds.add(needId);
     }
-    updateUnmetNeeds(newUnmetNeeds: unmetNeedsIds);
+    return updateUnmetNeeds(newUnmetNeeds: unmetNeedsIds);
   }
 
-  void updateUnmetNeeds({required Set<String> newUnmetNeeds}) {
+  Future<void> updateUnmetNeeds({required Set<String> newUnmetNeeds}) {
     Map<String, dynamic> userJson = UserFS(unmetNeeds: newUnmetNeeds).toMap();
-    fetchLoggedUser()
+    return fetchLoggedUser()
         .update({
           "unmetNeeds": userJson["unmetNeeds"],
         })

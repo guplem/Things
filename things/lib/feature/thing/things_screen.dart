@@ -1,6 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/thing_preview.dart";
@@ -46,9 +45,6 @@ class _ThingsScreenState extends State<ThingsScreen> {
                 child: ThingPreview(
                   key: ValueKey(thingsToDisplay[index].id ?? const Uuid().v4()),
                   thing: thingsToDisplay[index],
-                  bidirectionalDependencies: DependencyRepository().data.where((element) {
-                    return DependencyFS.isThingRequired(element, thingsToDisplay[index].asRef()) || DependencyFS.isThingDependent(element, thingsToDisplay[index].asRef());
-                  }).toSet(),
                 ),
               );
             },

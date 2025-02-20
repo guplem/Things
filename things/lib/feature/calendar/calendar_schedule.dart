@@ -3,7 +3,6 @@
 import "package:flutter/foundation.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/calendar/things_block/calendar_block_model.dart";
-
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
@@ -11,16 +10,14 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/prioritization_algorithm.dart";
 
 class CalendarSchedule {
-  static Future<List<CalendarBlock>?> getEntries({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, UserFS? user, DateTime? date}) async {
+  static Future<List<CalendarBlock>?> getEntries({Set<ThingFS>? allThings, UserFS? user, DateTime? date}) async {
     allThings ??= ThingRepository().data;
-    allDependencies ??= DependencyRepository().data;
     user ??= LoggedUserService().userNotifier.value!;
     date ??= DateTime.now();
 
     // Use the compute function to run _getEntries in a separate isolate (AKA thread). Running it in a Future really only waits for the main thread to "have a moment" to compute it, potentially blocking it.
     return await compute(_getEntries, {
       "allThings": allThings.map((e) => e.copyWith()).toSet(),
-      "allDependencies": allDependencies.map((e) => e.copyWith()).toSet(),
       "user": user.copyWith(),
       "date": date.copyWith(),
     });
@@ -28,7 +25,6 @@ class CalendarSchedule {
 
   static Future<List<CalendarBlock>?> _getEntries(Map<String, dynamic> params) async {
     Set<ThingFS> allThings = params["allThings"];
-    Set<DependencyFS> allDependencies = params["allDependencies"];
     UserFS user = params["user"];
     DateTime date = params["date"];
 
@@ -56,7 +52,7 @@ class CalendarSchedule {
       DateTime calendarBlockEndMax = user.calendarWeeklySchedule!.getNextEndOfScheduleAfterDate(date: startTimeOfNextBlock);
 
       // Get the schedule for the block
-      List<ThingFS> thingsScheduledForBlock = PrioritizationAlgorithm.getSchedule(avoidedGroups: user.avoidedGroups, start: startTimeOfNextBlock, endOfAvailableTime: calendarBlockEndMax, thingsToSchedule: allThings, allDependencies: allDependencies);
+      List<ThingFS> thingsScheduledForBlock = PrioritizationAlgorithm.getSchedule(avoidedGroups: user.avoidedGroups, start: startTimeOfNextBlock, endOfAvailableTime: calendarBlockEndMax, thingsToSchedule: allThings);
 
       // Add the Things suggested by  the schedule to the calendar schedule
       CalendarBlock newCalendarBlock = CalendarBlock.fromStart(

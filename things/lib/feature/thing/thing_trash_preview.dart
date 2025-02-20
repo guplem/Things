@@ -8,10 +8,9 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ThingTrashPreview extends StatelessWidget {
-  const ThingTrashPreview({required this.thing, this.bidirectionalDependencies, super.key});
+  const ThingTrashPreview({required this.thing, super.key});
 
   final ThingFS thing;
-  final Set<DependencyFS>? bidirectionalDependencies;
 
   @override
   Widget build(BuildContext context) {

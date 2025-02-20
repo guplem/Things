@@ -2,7 +2,6 @@ import "dart:async";
 
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
-
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/need/data/need_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
@@ -132,6 +131,6 @@ class LoggedUserService {
 // TODO: Move to ThingRepository
   Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings(
         allThings: ThingRepository().data,
-        allDependencies: DependencyRepository().data,
+        allDependencies: ThingRepository().allDependencies,
       );
 }

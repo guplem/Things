@@ -17,7 +17,6 @@ import "package:things/feature/need/needs_editor.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/schedule/schedule_editor.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
-import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
@@ -47,7 +46,7 @@ class _ThingScreenState extends State<ThingScreen> {
   WeeklySchedule? weeklySchedule;
   FrequencyData? frequency;
   List<DateTime>? completionDates;
-  Set<ThingRef>? dependencies;
+  Set<String>? dependencies;
 
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
@@ -235,9 +234,9 @@ class _ThingScreenState extends State<ThingScreen> {
                                     manages: DependencyManagement.required,
                                     thingId: savedThing?.id,
                                     groupId: savedThing?.groupId,
-                                    initialValue: requiredDependencies,
+                                    initialValue: dependencies,
                                     onUpdate: (newValue) {
-                                      setState(() => requiredDependencies = newValue);
+                                      setState(() => dependencies = newValue);
                                       if (savedThing != null) warnIfCircularDependencies(savedThing);
                                     },
                                   )),
@@ -247,17 +246,17 @@ class _ThingScreenState extends State<ThingScreen> {
                               //     The user will not be able to see the things that depend on this one from the "Thing Screen" (this).
                               //     But will be able to see an isolated popup that will allow their management.
                               //     The objective is to make this screen as simple and clean as possible. The management of other things will be done in another widget (the popup), specialized on managing other things.
-                              // DataWidget.inCard(
-                              //     title: localizedText(context).dependantThings,
-                              //     editor: DependenciesEditor(
-                              //         manages: DependencyManagement.dependents,
-                              //         thingId: savedThing?.id,
-                              //         groupId: savedThing?.groupId,
-                              //         initialValue: dependentDependencies,
-                              //         onUpdate: (newValue) {
-                              //           setState(() => dependentDependencies = newValue);
-                              //           if (savedThing != null) updateHasCircularDependencies(savedThing);
-                              //         })),
+                              DataWidget.inCard(
+                                  title: localizedText(context).dependantThings,
+                                  editor: DependenciesEditor(
+                                      manages: DependencyManagement.dependents,
+                                      thingId: savedThing?.id,
+                                      groupId: savedThing?.groupId,
+                                      initialValue: dependentDependencies,
+                                      onUpdate: (newValue) {
+                                        setState(() => dependentDependencies = newValue);
+                                        if (savedThing != null) warnIfCircularDependencies(savedThing);
+                                      })),
                               const Gap.vertical(),
                               AreaCard(
                                 child: Padding(
@@ -327,21 +326,21 @@ class _ThingScreenState extends State<ThingScreen> {
   /// Returns a thing with all the modifications applied to it
   ThingFS _getUpdated(ThingFS savedThing) {
     return savedThing.copyWith(
-      name: name,
-      description: description,
-      importance: importance,
-      needs: needs,
-      durationMin: durationMin,
-      durationMax: durationMax,
-      startDate: startDate,
-      finishDate: frequency?.finishDate,
-      weeklySchedule: weeklySchedule,
-      repetitions: frequency?.repetitions,
-      repetitionsUnit: frequency?.repetitionsUnit,
-      wait: frequency?.wait,
-      waitUnit: frequency?.waitUnit,
-      completionDates: completionDates,
-      dependencies: dependencies,
+      name: name ?? savedThing.name,
+      description: description ?? savedThing.description,
+      importance: importance ?? savedThing.importance,
+      needs: needs ?? savedThing.needs,
+      durationMin: durationMin ?? savedThing.durationMin,
+      durationMax: durationMax ?? savedThing.durationMax,
+      startDate: startDate ?? savedThing.startDate,
+      finishDate: frequency?.finishDate ?? savedThing.finishDate,
+      weeklySchedule: weeklySchedule ?? savedThing.weeklySchedule,
+      repetitions: frequency?.repetitions ?? savedThing.repetitions,
+      repetitionsUnit: frequency?.repetitionsUnit ?? savedThing.repetitionsUnit,
+      wait: frequency?.wait ?? savedThing.wait,
+      waitUnit: frequency?.waitUnit ?? savedThing.waitUnit,
+      completionDates: completionDates ?? savedThing.completionDates,
+      dependencies: dependencies ?? savedThing.dependencies,
     );
   }
 

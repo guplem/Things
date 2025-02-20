@@ -15,17 +15,15 @@ import 'package:things/feature/auth/auth_screen.dart' as _i1;
 import 'package:things/feature/auth/logout_screen.dart' as _i5;
 import 'package:things/feature/calendar/calendar_configuration_screen.dart'
     as _i2;
-import 'package:things/feature/dependency/data/dependency_fs.dart' as _i22;
 import 'package:things/feature/error/page_not_found_screen.dart' as _i8;
 import 'package:things/feature/error/unauthorized_screen.dart' as _i17;
-import 'package:things/feature/group/data/group_fs.dart' as _i23;
+import 'package:things/feature/group/data/group_fs.dart' as _i21;
 import 'package:things/feature/group/group_screen.dart' as _i3;
 import 'package:things/feature/hub/hub_screen.dart' as _i4;
 import 'package:things/feature/need/needs_screen.dart' as _i7;
 import 'package:things/feature/rejection/rejection_screen.dart' as _i9;
 import 'package:things/feature/search/search_screen.dart' as _i11;
 import 'package:things/feature/settings/settings_screen.dart' as _i12;
-import 'package:things/feature/thing/data/thing_fs.dart' as _i21;
 import 'package:things/feature/thing/thing_screen.dart' as _i13;
 import 'package:things/feature/thing/things_of_group_screen.dart' as _i14;
 import 'package:things/feature/thing/things_screen.dart' as _i15;
@@ -110,8 +108,6 @@ abstract class $AppRouter extends _i18.RootStackRouter {
         child: _i9.RejectionScreen(
           thingId: args.thingId,
           groupId: args.groupId,
-          thing: args.thing,
-          requiredDependencies: args.requiredDependencies,
           key: args.key,
         ),
       );
@@ -146,7 +142,6 @@ abstract class $AppRouter extends _i18.RootStackRouter {
         child: _i13.ThingScreen(
           thingId: args.thingId,
           groupId: args.groupId,
-          dependenciesBidirectional: args.dependenciesBidirectional,
           key: args.key,
         ),
       );
@@ -368,8 +363,6 @@ class RejectionRoute extends _i18.PageRouteInfo<RejectionRouteArgs> {
   RejectionRoute({
     required String thingId,
     required String groupId,
-    _i21.ThingFS? thing,
-    Set<_i22.DependencyFS>? requiredDependencies,
     _i20.Key? key,
     List<_i18.PageRouteInfo>? children,
   }) : super(
@@ -377,8 +370,6 @@ class RejectionRoute extends _i18.PageRouteInfo<RejectionRouteArgs> {
           args: RejectionRouteArgs(
             thingId: thingId,
             groupId: groupId,
-            thing: thing,
-            requiredDependencies: requiredDependencies,
             key: key,
           ),
           rawPathParams: {
@@ -398,8 +389,6 @@ class RejectionRouteArgs {
   const RejectionRouteArgs({
     required this.thingId,
     required this.groupId,
-    this.thing,
-    this.requiredDependencies,
     this.key,
   });
 
@@ -407,15 +396,11 @@ class RejectionRouteArgs {
 
   final String groupId;
 
-  final _i21.ThingFS? thing;
-
-  final Set<_i22.DependencyFS>? requiredDependencies;
-
   final _i20.Key? key;
 
   @override
   String toString() {
-    return 'RejectionRouteArgs{thingId: $thingId, groupId: $groupId, thing: $thing, requiredDependencies: $requiredDependencies, key: $key}';
+    return 'RejectionRouteArgs{thingId: $thingId, groupId: $groupId, key: $key}';
   }
 }
 
@@ -467,7 +452,6 @@ class ThingRoute extends _i18.PageRouteInfo<ThingRouteArgs> {
   ThingRoute({
     required String thingId,
     required String groupId,
-    Set<_i22.DependencyFS>? dependenciesBidirectional,
     _i19.Key? key,
     List<_i18.PageRouteInfo>? children,
   }) : super(
@@ -475,7 +459,6 @@ class ThingRoute extends _i18.PageRouteInfo<ThingRouteArgs> {
           args: ThingRouteArgs(
             thingId: thingId,
             groupId: groupId,
-            dependenciesBidirectional: dependenciesBidirectional,
             key: key,
           ),
           rawPathParams: {
@@ -495,7 +478,6 @@ class ThingRouteArgs {
   const ThingRouteArgs({
     required this.thingId,
     required this.groupId,
-    this.dependenciesBidirectional,
     this.key,
   });
 
@@ -503,13 +485,11 @@ class ThingRouteArgs {
 
   final String groupId;
 
-  final Set<_i22.DependencyFS>? dependenciesBidirectional;
-
   final _i19.Key? key;
 
   @override
   String toString() {
-    return 'ThingRouteArgs{thingId: $thingId, groupId: $groupId, dependenciesBidirectional: $dependenciesBidirectional, key: $key}';
+    return 'ThingRouteArgs{thingId: $thingId, groupId: $groupId, key: $key}';
   }
 }
 
@@ -519,7 +499,7 @@ class ThingsOfGroupRoute extends _i18.PageRouteInfo<ThingsOfGroupRouteArgs> {
   ThingsOfGroupRoute({
     _i20.Key? key,
     required String groupId,
-    _i23.GroupFS? group,
+    _i21.GroupFS? group,
     List<_i18.PageRouteInfo>? children,
   }) : super(
           ThingsOfGroupRoute.name,
@@ -549,7 +529,7 @@ class ThingsOfGroupRouteArgs {
 
   final String groupId;
 
-  final _i23.GroupFS? group;
+  final _i21.GroupFS? group;
 
   @override
   String toString() {

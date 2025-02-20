@@ -41,60 +41,42 @@ class ThingsOfGroupList extends StatelessWidget {
           thingsFS.sort((ThingFS a, ThingFS b) => a.compareForSorting(b));
         }
 
-        return StreamBuilder(
-            stream: DependencyRepository().dependenciesOfGroup(groupId: groupId).stream<DependencyFS>(),
-            builder: (context, AsyncSnapshot<Set<DependencyFS>> snapshotDependencies) {
-              if (snapshotDependencies.hasError) {
-                return Text(localizedText(context).somethingWentWrongWith("dependenciesOfThing stream: ${snapshotDependencies.error}"));
-              }
-
-              if (snapshotDependencies.connectionState == ConnectionState.waiting && !snapshotDependencies.hasData) {
-                return Text(localizedText(context).loading(localizedText(context).dependency(2)));
-              }
-
-              Set<DependencyFS> groupBidirectionalDependencies = {};
-              if (snapshotDependencies.connectionState != ConnectionState.done && snapshotDependencies.hasData) {
-                groupBidirectionalDependencies = snapshotDependencies.data!.toSet();
-              }
-
-              return ListView.builder(
-                  controller: scrollController,
-                  itemCount: thingsFS.isEmpty ? 1 : thingsFS.length,
-                  itemBuilder: (context, index) {
-                    return SmartPaddingCenterColumn(
-                      child: Column(
-                        children: [
-                          if (index == 0)
-                            Padding(
-                              padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
-                              child: StreamBuilder<GroupFS?>(
-                                  stream: GroupRepository().fetchSingle([groupId]).stream(),
-                                  builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
-                                    return Row(
-                                      children: [
-                                        UserMembersEditor(initialValue: groupSnapshot.data?.members ?? group?.members, showEditButton: false, onUpdate: (_) {}),
-                                        TitleSection(groupSnapshot.data?.nameFormatted ?? group?.nameFormatted ?? localizedText(context).thing(2)),
-                                        const Gap.horizontal(),
-                                        IconButton(
-                                          tooltip: localizedText(context).edit,
-                                          icon: const Icon(Icons.edit_rounded),
-                                          onPressed: () => AppRouter().navigate(GroupRoute(groupId: groupId)),
-                                        ),
-                                      ],
-                                    );
-                                  }),
-                            ),
-                          if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
-                          if (thingsFS.isNotEmpty) // To avoid creation of preview if there is no things, but still display the title
-                            ThingPreview(
-                              key: ValueKey(thingsFS[index].id ?? const Uuid().v4()),
-                              thing: thingsFS[index],
-                              bidirectionalDependencies: groupBidirectionalDependencies.where((element) => DependencyFS.isThingRequired(element, thingsFS[index].asRef()) || DependencyFS.isThingDependent(element, thingsFS[index].asRef())).toSet(),
-                            ),
-                        ],
+        return ListView.builder(
+            controller: scrollController,
+            itemCount: thingsFS.isEmpty ? 1 : thingsFS.length,
+            itemBuilder: (context, index) {
+              return SmartPaddingCenterColumn(
+                child: Column(
+                  children: [
+                    if (index == 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+                        child: StreamBuilder<GroupFS?>(
+                            stream: GroupRepository().fetchSingle([groupId]).stream(),
+                            builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
+                              return Row(
+                                children: [
+                                  UserMembersEditor(initialValue: groupSnapshot.data?.members ?? group?.members, showEditButton: false, onUpdate: (_) {}),
+                                  TitleSection(groupSnapshot.data?.nameFormatted ?? group?.nameFormatted ?? localizedText(context).thing(2)),
+                                  const Gap.horizontal(),
+                                  IconButton(
+                                    tooltip: localizedText(context).edit,
+                                    icon: const Icon(Icons.edit_rounded),
+                                    onPressed: () => AppRouter().navigate(GroupRoute(groupId: groupId)),
+                                  ),
+                                ],
+                              );
+                            }),
                       ),
-                    );
-                  });
+                    if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
+                    if (thingsFS.isNotEmpty) // To avoid creation of preview if there is no things, but still display the title
+                      ThingPreview(
+                        key: ValueKey(thingsFS[index].id ?? const Uuid().v4()),
+                        thing: thingsFS[index],
+                      ),
+                  ],
+                ),
+              );
             });
       },
     );
