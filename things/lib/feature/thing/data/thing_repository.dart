@@ -3,7 +3,6 @@ import "package:flutter/foundation.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 import "package:fuzzywuzzy/model/extracted_result.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
@@ -133,40 +132,44 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     return results.map((e) => e.choice).toList();
   }
 
+  Set<String> get allDependencies {
+    return ThingRepository().data.map((e) => e.dependencies).expand((e) => e).toSet();
+  }
+
 //#endregion
 
 //#region Update
 
   @override
   Future<void> deleteHard({List<String>? parentDocumentIds, required Set<String> documentIds}) async {
-    await super.deleteHard(documentIds: documentIds, parentDocumentIds: parentDocumentIds);
+    final List<Future<void>> dependenciesFutures = [];
     for (String id in documentIds) {
-      DependencyRepository().deleteAllFromThing(thingRef: ThingRef(thingId: id, groupId: parentDocumentIds!.last));
+      // DependencyRepository().deleteAllFromThing(thingRef: ThingRef(thingId: id, groupId: parentDocumentIds!.last));
+      dependenciesFutures.add(removeDependenciesFromOtherThingsTo(ThingRef(thingId: id, groupId: parentDocumentIds!.last)));
     }
+    await Future.wait(dependenciesFutures);
+    return super.deleteHard(documentIds: documentIds, parentDocumentIds: parentDocumentIds);
   }
 
   /// Marks the thing as deleted, but does not erase it from the database
-  void deleteSoftSwitch({required ThingFS thing, bool? forceDeleted}) {
+  /// The dependencies are deleted on the other things that depend on this one are removed on "hard delete", this way the thing can be restored and the dependencies mantained
+  Future<void> deleteSoftSwitch({required ThingFS thing, bool? forceDeleted}) {
     bool isBeingDeleted = forceDeleted ?? thing.deletionDate == null;
     if (isBeingDeleted && LoggedUserService().userNotifier.value!.activeThing == thing.id) {
       UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
     DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now() : null;
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, deletionDate: resultDeletionDate).toMap();
-    documentReference([thing.asRef().groupId, thing.asRef().thingId])
+
+    return documentReference([thing.asRef().groupId, thing.asRef().thingId])
         .update({
           "deletionDate": thingJson["deletionDate"],
         })
         .then((_) => Debug.logUploaded("Updated thing ${thing.id} to be soft deleted with date '$resultDeletionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
-
-    if (isBeingDeleted && thing.id != null) {
-      // Dependencies are "hard" deleted (can not be recovered), it would be nice to have them soft deleted instead
-      DependencyRepository().deleteAllFromThing(thingRef: thing.asRef());
-    }
   }
 
-  void completed({required ThingFS thing, DateTime? date}) {
+  Future<void> completed({required ThingFS thing, DateTime? date}) {
     if (LoggedUserService().userNotifier.value!.activeThing == thing.id) {
       UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
@@ -174,7 +177,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     completionDates.add(date ?? DateTime.now());
     completionDates.sort();
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toMap();
-    documentReference([thing.asRef().groupId, thing.asRef().thingId])
+    return documentReference([thing.asRef().groupId, thing.asRef().thingId])
         .update({
           "completionDates": thingJson["completionDates"],
         })
@@ -182,11 +185,11 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
         .catchError((error) => Debug.logError("Failed to update thing to be completed with dates '$completionDates': $error"));
   }
 
-  void removeCompleted({required ThingFS thing, required DateTime date}) {
+  Future<void> removeCompleted({required ThingFS thing, required DateTime date}) {
     List<DateTime> completionDates = [...thing.completionDates];
     completionDates.remove(date);
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toMap();
-    documentReference([thing.asRef().groupId, thing.asRef().thingId])
+    return documentReference([thing.asRef().groupId, thing.asRef().thingId])
         .update({
           "completionDates": thingJson["completionDates"],
         })
@@ -194,10 +197,10 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
         .catchError((error) => Debug.logError("Failed to update thing to be completed with completed date removed '$date': $error"));
   }
 
-  void reject({required ThingRef thingReference}) {
+  Future<void> reject({required ThingRef thingReference}) {
     DateTime rejectionDate = DateTime.now();
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, lastRejection: rejectionDate).toMap();
-    documentReference([thingReference.groupId, thingReference.thingId])
+    return documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "lastRejection": thingJson["lastRejection"],
         })
@@ -205,9 +208,9 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
         .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
   }
 
-  void durationChange({required ThingRef thingReference, required Duration durationMin, required Duration durationMax}) {
+  Future<void> durationChange({required ThingRef thingReference, required Duration durationMin, required Duration durationMax}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, durationMin: durationMin, durationMax: durationMax).toMap();
-    documentReference([thingReference.groupId, thingReference.thingId])
+    return documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "durationMin": thingJson["durationMin"],
           "durationMax": thingJson["durationMax"],
@@ -216,9 +219,9 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
         .catchError((error) => Debug.logError("Failed to update thing have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min: $error"));
   }
 
-  void importanceChange({required ThingRef thingReference, required double importance}) {
+  Future<void> importanceChange({required ThingRef thingReference, required double importance}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, importance: importance).toMap();
-    documentReference([thingReference.groupId, thingReference.thingId])
+    return documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "priority": null,
           "importance": thingJson["importance"],
@@ -227,9 +230,9 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
         .catchError((error) => Debug.logError("Failed to update thing to have an importance of '$importance': $error"));
   }
 
-  void scheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
+  Future<void> scheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, weeklySchedule: schedule?.weeklySchedule).toMap();
-    documentReference([thingReference.groupId, thingReference.thingId])
+    return documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "startDate": thingJson["startDate"],
           "weeklySchedule": thingJson["weeklySchedule"],
@@ -238,7 +241,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
         .catchError((error) => Debug.logError("Failed to update thing to have a schedule of '$schedule': $error"));
   }
 
-  void frequencyChange({required ThingRef thingReference, required FrequencyData frequency}) {
+  Future<void> frequencyChange({required ThingRef thingReference, required FrequencyData frequency}) {
     Map<String, dynamic> thingJson = ThingFS(
       groupId: thingReference.groupId,
       id: thingReference.thingId,
@@ -248,7 +251,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
       wait: frequency.wait,
       finishDate: frequency.finishDate,
     ).toMap();
-    documentReference([thingReference.groupId, thingReference.thingId])
+    return documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "repetitionsUnit": thingJson["repetitionsUnit"],
           "waitUnit": thingJson["waitUnit"],
@@ -260,14 +263,29 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
         .catchError((error) => Debug.logError("Failed to update thing to have a frequency of '$frequency': $error"));
   }
 
-  void needsChange({required ThingRef thingReference, required Set<String> needs}) {
+  Future<void> dependenciesChange({required ThingRef thingReference, required Set<String> dependencies}) {
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, dependencies: dependencies).toMap();
+    return documentReference([thingReference.groupId, thingReference.thingId])
+        .update({
+          "dependencies": thingJson["dependencies"],
+        })
+        .then((_) => Debug.logUploaded("Updated thing to have dependencies of '$dependencies'"))
+        .catchError((error) => Debug.logError("Failed to update thing to have dependencies of '$dependencies': $error"));
+  }
+
+  Future<void> needsChange({required ThingRef thingReference, required Set<String> needs}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, needs: needs).toMap();
-    documentReference([thingReference.groupId, thingReference.thingId])
+    return documentReference([thingReference.groupId, thingReference.thingId])
         .update({
           "needs": thingJson["needs"],
         })
         .then((_) => Debug.logUploaded("Updated thing to have needs of '$needs'"))
         .catchError((error) => Debug.logError("Failed to update thing to have needs of '$needs': $error"));
+  }
+
+  Future<void> removeDependenciesFromOtherThingsTo(ThingRef asRef) {
+    // TODO: Remove the dependencies from other things that depend on this one
+    return Future.value();
   }
 
 //#endregion

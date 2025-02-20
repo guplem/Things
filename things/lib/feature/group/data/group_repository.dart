@@ -48,11 +48,11 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
       afterChanges: (Set<String> added, _, __) => ThingRepository().process(added),
     );
     // Dependencies
-    DependencyRepository().setupStream(
-      shouldBeCleared: GroupRepository().data.isEmpty,
-      newStream: DependencyRepository().dependenciesOfGroupsStream(groups: GroupRepository().data),
-      afterChanges: 
-    );
+    // DependencyRepository().setupStream(
+    //   shouldBeCleared: GroupRepository().data.isEmpty,
+    //   newStream: DependencyRepository().dependenciesOfGroupsStream(groups: GroupRepository().data),
+    // TODO: Enable and setup some sort of migration?
+    // );
   }
 
 //#endregion
@@ -69,9 +69,9 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
 
 //#region Update
 
-  void updateMembers({required String groupId, required Iterable<String> newMembers}) {
+  Future<void> updateMembers({required String groupId, required Iterable<String> newMembers}) {
     Map<String, dynamic> groupJson = GroupFS(id: groupId, members: newMembers.toSet()).toMap();
-    documentReference([groupId]).update({"members": groupJson["members"]}).then((_) {
+    return documentReference([groupId]).update({"members": groupJson["members"]}).then((_) {
       Debug.logUploaded("Members of group $groupId updated to '${newMembers.toString()}'");
     }).catchError((error) {
       Debug.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error");

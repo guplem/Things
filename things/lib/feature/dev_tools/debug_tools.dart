@@ -5,7 +5,6 @@ import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:json_table/json_table.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
@@ -101,9 +100,9 @@ class DebugTools extends StatelessWidget {
                       title: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("All dependencies (${DependencyRepository().data.length})"),
+                          Text("All dependencies (${ThingRepository().allDependencies.length})"),
                           IconButton(
-                            onPressed: () => Clipboard.setData(ClipboardData(text: DependencyRepository().data.map((e) => json.encode(e.toJson())).toList().toString())),
+                            onPressed: () => Clipboard.setData(ClipboardData(text: ThingRepository().allDependencies.toList().toString())),
                             icon: const Icon(Icons.copy_rounded),
                             tooltip: localizedText(context).copy,
                           )
@@ -111,7 +110,7 @@ class DebugTools extends StatelessWidget {
                       ),
                       content: SingleChildScrollView(
                         child: JsonTable(
-                          DependencyRepository().data.map((e) => e.toJson()).toList(),
+                          ThingRepository().allDependencies.toList(),
                           showColumnToggle: true,
                           rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
                           allowRowHighlight: true,

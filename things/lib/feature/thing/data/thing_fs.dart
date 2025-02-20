@@ -83,7 +83,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     this.repetitionsUnit = TimePeriod.total,
     this.wait = 0,
     this.waitUnit = TimePeriod.day,
-    required this.dependencies,
+    this.dependencies = const {},
   });
 
   // TODO: Ensure it has no circular dependencies
@@ -95,6 +95,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
+  /// The Things that this Thing depends on, obtained using the [dependencies] IDs
   Set<ThingFS> get dependenciesThings {
     final t = ThingRepository().data.where((thing) => dependencies.any((dependency) => dependency == thing.id)).toSet();
     Debug.logWarningIf(t.length != dependencies.length, "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.");
@@ -158,11 +159,11 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   // TODO: Decide if the deprecated warning should be kept or removed
   @Deprecated("This probably no longer necessary, the dependencies are stored now in the Thing's data")
-  static Set<ThingFS> getThoseThatAreRequiredByOtherThings({required Set<ThingRef> allDependencies, Set<ThingFS>? allThings}) {
+  static Set<ThingFS> getThoseThatAreRequiredByOtherThings({required Set<String> allDependencies, Set<ThingFS>? allThings}) {
     allThings ??= ThingRepository().data;
     Set<ThingFS> ret = {};
-    for (ThingRef dependency in allDependencies) {
-      ThingFS? thing = allThings.firstWhereOrNull((thing) => thing.id == dependency.thingId);
+    for (String dependency in allDependencies) {
+      ThingFS? thing = allThings.firstWhereOrNull((thing) => thing.id == dependency);
       if (thing != null) ret.add(thing);
     }
     return ret;

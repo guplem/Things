@@ -80,6 +80,9 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
   static TimePeriod _$waitUnit(ThingFS v) => v.waitUnit;
   static const Field<ThingFS, TimePeriod> _f$waitUnit =
       Field('waitUnit', _$waitUnit, opt: true, def: TimePeriod.day);
+  static Set<String> _$dependencies(ThingFS v) => v.dependencies;
+  static const Field<ThingFS, Set<String>> _f$dependencies =
+      Field('dependencies', _$dependencies, opt: true, def: const {});
 
   @override
   final MappableFields<ThingFS> fields = const {
@@ -102,6 +105,7 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
     #repetitionsUnit: _f$repetitionsUnit,
     #wait: _f$wait,
     #waitUnit: _f$waitUnit,
+    #dependencies: _f$dependencies,
   };
 
   @override
@@ -132,7 +136,8 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
         repetitions: data.dec(_f$repetitions),
         repetitionsUnit: data.dec(_f$repetitionsUnit),
         wait: data.dec(_f$wait),
-        waitUnit: data.dec(_f$waitUnit));
+        waitUnit: data.dec(_f$waitUnit),
+        dependencies: data.dec(_f$dependencies));
   }
 
   @override
@@ -208,7 +213,8 @@ abstract class ThingFSCopyWith<$R, $In extends ThingFS, $Out>
       int? repetitions,
       TimePeriod? repetitionsUnit,
       int? wait,
-      TimePeriod? waitUnit});
+      TimePeriod? waitUnit,
+      Set<String>? dependencies});
   ThingFSCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
 
@@ -250,7 +256,8 @@ class _ThingFSCopyWithImpl<$R, $Out>
           int? repetitions,
           TimePeriod? repetitionsUnit,
           int? wait,
-          TimePeriod? waitUnit}) =>
+          TimePeriod? waitUnit,
+          Set<String>? dependencies}) =>
       $apply(FieldCopyWithData({
         if (id != $none) #id: id,
         if (creationId != null) #creationId: creationId,
@@ -270,7 +277,8 @@ class _ThingFSCopyWithImpl<$R, $Out>
         if (repetitions != null) #repetitions: repetitions,
         if (repetitionsUnit != null) #repetitionsUnit: repetitionsUnit,
         if (wait != null) #wait: wait,
-        if (waitUnit != null) #waitUnit: waitUnit
+        if (waitUnit != null) #waitUnit: waitUnit,
+        if (dependencies != null) #dependencies: dependencies
       }));
   @override
   ThingFS $make(CopyWithData data) => ThingFS(
@@ -292,7 +300,8 @@ class _ThingFSCopyWithImpl<$R, $Out>
       repetitions: data.get(#repetitions, or: $value.repetitions),
       repetitionsUnit: data.get(#repetitionsUnit, or: $value.repetitionsUnit),
       wait: data.get(#wait, or: $value.wait),
-      waitUnit: data.get(#waitUnit, or: $value.waitUnit));
+      waitUnit: data.get(#waitUnit, or: $value.waitUnit),
+      dependencies: data.get(#dependencies, or: $value.dependencies));
 
   @override
   ThingFSCopyWith<$R2, ThingFS, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t) =>

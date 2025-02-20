@@ -11,10 +11,9 @@ import "package:things/flutter_essentials/library.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class ThingPreview extends StatefulWidget {
-  const ThingPreview({required this.thing, this.bidirectionalDependencies, required super.key, this.onTap, this.lightweight = false, this.highlighted = true});
+  const ThingPreview({required this.thing, required super.key, this.onTap, this.lightweight = false, this.highlighted = true});
 
   final ThingFS thing;
-  final Set<DependencyFS>? bidirectionalDependencies;
   final Function()? onTap;
   final bool lightweight;
   final bool highlighted;
@@ -44,7 +43,6 @@ class _ThingPreviewState extends State<ThingPreview> {
     if (!wrapElementsInitialized) {
       thingPropertiesWrapElements = [
         if (blocked && !finished) ThingPropertyChip.blocked(context: context),
-        // ThingPropertyChip(icon: statusCompletionIcon, text: statusCompletionText, tooltip: statusCompletionTooltip),
         ThingPropertyChip.completionStatus(context: context, status: getCompletionStatus(widget.thing)),
         if (widget.thing.deadline != null && !finished) ThingPropertyChip.deadline(deadline: widget.thing.deadline!),
         Wrap(

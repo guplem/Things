@@ -156,9 +156,9 @@ class _GroupScreenState extends State<GroupScreen> {
 // ----------------------------------- //
 
   GroupFS _getUpdated(GroupFS savedGroup) => savedGroup.copyWith(
-        name: name,
-        description: description,
-        members: members,
+        name: name ?? savedGroup.name,
+        description: description ?? savedGroup.description,
+        members: members ?? savedGroup.members,
       );
 
   bool _hasModifications(GroupFS? savedGroup) => savedGroup != null && savedGroup != _getUpdated(savedGroup);

@@ -2,7 +2,6 @@ import "dart:math";
 
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_repository.dart";
@@ -15,13 +14,11 @@ class PrioritizationAlgorithm {
   /// The algorithm REQUIRES to have ALL things and ALL dependencies related to the user. They can be obtained from LoggedUserProvider()
   static ThingFS? getBest({
     Set<ThingFS>? allThings,
-    Set<DependencyFS>? allDependencies,
     DateTime? date,
     Duration? availableTime,
     Set<String>? avoidedGroups,
   }) {
     allThings ??= ThingRepository().data;
-    allDependencies ??= DependencyRepository().data;
     date ??= DateTime.now();
     availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
     avoidedGroups ??= {};
@@ -30,12 +27,14 @@ class PrioritizationAlgorithm {
     Map<ThingFS, double> importanceMap = {};
     for (ThingFS thing in allThings) {
       importanceMap[thing] = thing.importanceComputed(avoidedGroups);
-    }
-    for (DependencyFS dependency in allDependencies) {
-      ThingFS? requiredThing = allThings.firstWhereOrNull((thing) => thing.id == dependency.required.thingId);
-      ThingFS? dependentThing = allThings.firstWhereOrNull((thing) => thing.id == dependency.dependent.thingId);
-      if (requiredThing != null && dependentThing != null && !dependentThing.temporallyOrFullyFinished(date: date) && importanceMap[requiredThing]! < dependentThing.importanceComputed(avoidedGroups)) {
-        importanceMap[requiredThing] = dependentThing.importanceComputed(avoidedGroups);
+      for (String dependency in thing.dependencies) {
+        ThingFS? requiredThing = allThings.firstWhereOrNull((thing) => thing.id == dependency);
+        if (requiredThing != null && !thing.temporallyOrFullyFinished(date: date)) {
+          final double importanceComputed = thing.importanceComputed(avoidedGroups);
+          if (importanceMap[requiredThing] == null || importanceMap[requiredThing]! < importanceComputed) {
+            importanceMap[requiredThing] = importanceComputed;
+          }
+        }
       }
     }
 
@@ -45,7 +44,6 @@ class PrioritizationAlgorithm {
       thingsToFilter: allThings.toSet(),
       date: date,
       includeOnlyThoseThatCanBeDoneAtGivenDate: true,
-      allDependencies: allDependencies,
       allThings: allThings,
     ).toList();
 
@@ -118,13 +116,11 @@ class PrioritizationAlgorithm {
   static List<ThingFS> getSchedule({
     Set<String>? avoidedGroups,
     Set<ThingFS>? thingsToSchedule,
-    Set<DependencyFS>? allDependencies,
     DateTime? start,
     required DateTime endOfAvailableTime,
   }) {
     // Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.blue, "Things IDs to schedule: ${thingsToSchedule?.map((e) => e.id).toList().join(", ")}");
     thingsToSchedule ??= LoggedUserService().thingsNotCompleted;
-    allDependencies ??= DependencyRepository().data;
     start ??= DateTime.now();
 
     // Ensure that thingsToSchedule does not contain duplicated data
@@ -142,7 +138,6 @@ class PrioritizationAlgorithm {
       iterations++;
       ThingFS? bestThing = getBest(
         allThings: {...thingsToSchedule, ...completedThings},
-        allDependencies: allDependencies,
         availableTime: remainingTime,
         date: thingStart,
         avoidedGroups: avoidedGroups,
@@ -201,7 +196,7 @@ class PrioritizationAlgorithm {
   /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will remove all blocked things. If false, all Things that "require work" will be returned, no matter the dependencies, startDate, ...
   static Set<ThingFS> getThingsToDo({
     Set<ThingFS>? allThings,
-    Set<DependencyFS>? allDependencies,
+    Set<String>? allDependencies,
     Set<ThingFS>? thingsToFilter,
     DateTime? date,
     DateTime? endAvailableTime,
@@ -210,11 +205,9 @@ class PrioritizationAlgorithm {
   }) {
     allThings ??= ThingRepository().data;
     thingsToFilter ??= ThingRepository().data;
-    allDependencies ??= DependencyRepository().data;
+    allDependencies ??= ThingRepository().allDependencies;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
-
-    Set<ThingFS> thingsThatAreRequiredByAnyOtherThing = ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
 
     Set<ThingFS> notBlockedThings = thingsToFilter.where((ThingFS thing) {
       if (includeOnlyThoseThatCanBeDoneAtGivenDate &&
@@ -222,9 +215,7 @@ class PrioritizationAlgorithm {
             date: date,
             endAvailableTime: endAvailableTime,
             allThings: allThings,
-            allDependencies: allDependencies,
             unmetNeeds: unmetNeeds,
-            thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing,
           )) {
         return false;
       }
@@ -252,15 +243,14 @@ class PrioritizationAlgorithm {
   }
 
   /// Should never be used unless for debugging purposes, it can be very resource-intensive process
-  static List<ThingFS> getSorted({Set<ThingFS>? allThings, Set<DependencyFS>? allDependencies, DateTime? date, DateTime? endAvailableTime}) {
+  static List<ThingFS> getSorted({Set<ThingFS>? allThings, Set<String>? allDependencies, DateTime? date, DateTime? endAvailableTime}) {
     allThings ??= ThingRepository().data;
-    allDependencies ??= DependencyRepository().data;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
     List<ThingFS> sorted = [];
 
     while (allThings.isNotEmpty) {
-      ThingFS? bestThing = getBest(allThings: allThings, allDependencies: allDependencies, date: date, availableTime: endAvailableTime.difference(date));
+      ThingFS? bestThing = getBest(allThings: allThings, date: date, availableTime: endAvailableTime.difference(date));
 
       if (bestThing == null) {
         break;
