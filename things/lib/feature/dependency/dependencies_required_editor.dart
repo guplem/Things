@@ -1,15 +1,14 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
+import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/dependency/dependency_preview.dart";
-
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/thing/things_selector.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class DependenciesEditor extends DataWidget<Set<DependencyFS>?, Set<DependencyFS>> {
-  const DependenciesEditor({
-    required this.manages,
+class DependenciesRequiredEditor extends DataWidget<Set<Dependency>?, Set<Dependency>> {
+  const DependenciesRequiredEditor({
     required this.thingId,
     required this.groupId,
     required super.onUpdate,
@@ -18,14 +17,13 @@ class DependenciesEditor extends DataWidget<Set<DependencyFS>?, Set<DependencyFS
   });
 
   final String? thingId, groupId;
-  final DependencyManagement manages;
 
   @override
-  State<DependenciesEditor> createState() => _DependenciesAreaState();
+  State<DependenciesRequiredEditor> createState() => _DependenciesAreaState();
 }
 
-class _DependenciesAreaState extends State<DependenciesEditor> {
-  Set<DependencyFS>? dependencies;
+class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
+  Set<Dependency>? dependencies;
 
   @override
   void initState() {
@@ -34,7 +32,7 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
   }
 
   @override
-  void didUpdateWidget(covariant DependenciesEditor oldWidget) {
+  void didUpdateWidget(covariant DependenciesRequiredEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.initialValue != widget.initialValue) {
@@ -50,7 +48,7 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
       children: [
         TextButton.icon(
           label: Text(
-            widget.manages == DependencyManagement.required ? localizedText(context).addRequirement : localizedText(context).setAsDependency,
+            localizedText(context).addRequirement,
             softWrap: true,
           ),
           onPressed: dependencies == null || widget.thingId == null || widget.groupId == null
@@ -60,18 +58,14 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
                     title: localizedText(context).selectSomething(localizedText(context).thing(2)),
                     editor: ThingsSelector(
                       excludeFromResults: {widget.thingId!},
-                      initialValue: dependencies!.map((e) => e.required).toSet(),
+                      initialValue: dependencies!.map((e) => e.thingReference).toSet(),
                       onUpdate: (selectedThings) {
-                        Set<DependencyFS> newDependencies = selectedThings.map((ThingRef thing) {
-                          return DependencyFS(
-                            dependent: ThingRef(
-                              thingId: widget.manages == DependencyManagement.dependents ? thing.thingId : widget.thingId!,
-                              groupId: widget.manages == DependencyManagement.dependents ? thing.groupId : widget.groupId!,
-                            ),
-                            required: ThingRef(
-                              thingId: widget.manages == DependencyManagement.dependents ? widget.thingId! : thing.thingId,
-                              groupId: widget.manages == DependencyManagement.dependents ? widget.groupId! : thing.groupId,
-                            ),
+                        Set<Dependency> newDependencies = selectedThings.map((ThingRef thing) {
+                          return Dependency(
+                            thingId: thing.thingId,
+                            groupId: thing.groupId,
+                            completionCriteria: // TODO: Allow user to select this
+                                FinishedStatus.fullyFinished,
                           );
                         }).toSet();
                         setState(() {
@@ -92,9 +86,9 @@ class _DependenciesAreaState extends State<DependenciesEditor> {
             fullyRoundedBorder: false,
           ),
         if (dependencies != null && widget.thingId != null && widget.groupId != null)
-          ...(dependencies ?? {}).map((DependencyFS dependency) {
+          ...(dependencies ?? {}).map((Dependency dependency) {
             return DependencyPreview(
-              thingToDisplay: widget.manages == DependencyManagement.dependents ? dependency.dependent : dependency.required,
+              thingToDisplay: dependency.thingReference,
               onDelete: () {
                 dependencies = dependencies!.where((element) => element != dependency).toSet();
                 widget.onUpdate(dependencies!);

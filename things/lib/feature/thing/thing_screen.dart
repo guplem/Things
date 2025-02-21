@@ -6,7 +6,9 @@ import "package:intl/intl.dart";
 import "package:things/custom_widgets/library.dart";
 import "package:things/feature/completion/completion_editor.dart";
 import "package:things/feature/completion/completion_helper.dart";
-import "package:things/feature/dependency/dependencies_editor.dart";
+import "package:things/feature/dependency/data/dependency.dart";
+import "package:things/feature/dependency/dependencies_dependant_editor.dart";
+import "package:things/feature/dependency/dependencies_required_editor.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/frequency/frequency_editor.dart";
@@ -36,6 +38,8 @@ class ThingScreen extends StatefulWidget {
 }
 
 class _ThingScreenState extends State<ThingScreen> {
+  // TODO: Turn thse into a ValueNotifier and use ValueListenableBuilder in the widget
+
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   String? name;
   String? description;
@@ -46,8 +50,7 @@ class _ThingScreenState extends State<ThingScreen> {
   WeeklySchedule? weeklySchedule;
   FrequencyData? frequency;
   List<DateTime>? completionDates;
-  Set<String>? dependencies;
-
+  Set<Dependency>? dependencies;
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
 
@@ -230,8 +233,7 @@ class _ThingScreenState extends State<ThingScreen> {
                               const Gap.vertical(),
                               DataWidget.inCard(
                                   title: localizedText(context).requiredThings,
-                                  editor: DependenciesEditor(
-                                    manages: DependencyManagement.required,
+                                  editor: DependenciesRequiredEditor(
                                     thingId: savedThing?.id,
                                     groupId: savedThing?.groupId,
                                     initialValue: dependencies,
@@ -241,15 +243,14 @@ class _ThingScreenState extends State<ThingScreen> {
                                     },
                                   )),
                               const Gap.vertical(),
-                              // TODO: For the "Dependant" dependencies editor, create a popup that allows you to manage the dependencies of other things (things that depend on this one).
+                              // TODO: For the "Dependant" dependencies editor, create widget/popup (DependenciesDependantEditor) that allows you to manage the dependencies of other things (things that depend on this one).
                               //     Closing that popup would mean "saving" the dependencies.
                               //     The user will not be able to see the things that depend on this one from the "Thing Screen" (this).
                               //     But will be able to see an isolated popup that will allow their management.
                               //     The objective is to make this screen as simple and clean as possible. The management of other things will be done in another widget (the popup), specialized on managing other things.
                               DataWidget.inCard(
                                   title: localizedText(context).dependantThings,
-                                  editor: DependenciesEditor(
-                                      manages: DependencyManagement.dependents,
+                                  editor: DependenciesDependantEditor(
                                       thingId: savedThing?.id,
                                       groupId: savedThing?.groupId,
                                       initialValue: dependentDependencies,

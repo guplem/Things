@@ -2,6 +2,7 @@ import "dart:math";
 
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_repository.dart";
@@ -27,8 +28,8 @@ class PrioritizationAlgorithm {
     Map<ThingFS, double> importanceMap = {};
     for (ThingFS thing in allThings) {
       importanceMap[thing] = thing.importanceComputed(avoidedGroups);
-      for (String dependency in thing.dependencies) {
-        ThingFS? requiredThing = allThings.firstWhereOrNull((thing) => thing.id == dependency);
+      for (Dependency dependency in thing.dependencies) {
+        ThingFS? requiredThing = allThings.firstWhereOrNull((thing) => thing.id == dependency.thingId);
         if (requiredThing != null && !thing.temporallyOrFullyFinished(date: date)) {
           final double importanceComputed = thing.importanceComputed(avoidedGroups);
           if (importanceMap[requiredThing] == null || importanceMap[requiredThing]! < importanceComputed) {
@@ -196,7 +197,6 @@ class PrioritizationAlgorithm {
   /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will remove all blocked things. If false, all Things that "require work" will be returned, no matter the dependencies, startDate, ...
   static Set<ThingFS> getThingsToDo({
     Set<ThingFS>? allThings,
-    Set<String>? allDependencies,
     Set<ThingFS>? thingsToFilter,
     DateTime? date,
     DateTime? endAvailableTime,
@@ -205,7 +205,6 @@ class PrioritizationAlgorithm {
   }) {
     allThings ??= ThingRepository().data;
     thingsToFilter ??= ThingRepository().data;
-    allDependencies ??= ThingRepository().allDependencies;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
 
@@ -243,7 +242,7 @@ class PrioritizationAlgorithm {
   }
 
   /// Should never be used unless for debugging purposes, it can be very resource-intensive process
-  static List<ThingFS> getSorted({Set<ThingFS>? allThings, Set<String>? allDependencies, DateTime? date, DateTime? endAvailableTime}) {
+  static List<ThingFS> getSorted({Set<ThingFS>? allThings,  DateTime? date, DateTime? endAvailableTime}) {
     allThings ??= ThingRepository().data;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));

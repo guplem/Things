@@ -16,6 +16,7 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
       FirestoreDocumentMapper.ensureInitialized().addSubMapper(_instance!);
       WeeklyScheduleMapper.ensureInitialized();
       TimePeriodMapper.ensureInitialized();
+      DependencyMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -80,8 +81,8 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
   static TimePeriod _$waitUnit(ThingFS v) => v.waitUnit;
   static const Field<ThingFS, TimePeriod> _f$waitUnit =
       Field('waitUnit', _$waitUnit, opt: true, def: TimePeriod.day);
-  static Set<String> _$dependencies(ThingFS v) => v.dependencies;
-  static const Field<ThingFS, Set<String>> _f$dependencies =
+  static Set<Dependency> _$dependencies(ThingFS v) => v.dependencies;
+  static const Field<ThingFS, Set<Dependency>> _f$dependencies =
       Field('dependencies', _$dependencies, opt: true, def: const {});
 
   @override
@@ -214,7 +215,7 @@ abstract class ThingFSCopyWith<$R, $In extends ThingFS, $Out>
       TimePeriod? repetitionsUnit,
       int? wait,
       TimePeriod? waitUnit,
-      Set<String>? dependencies});
+      Set<Dependency>? dependencies});
   ThingFSCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
 
@@ -257,7 +258,7 @@ class _ThingFSCopyWithImpl<$R, $Out>
           TimePeriod? repetitionsUnit,
           int? wait,
           TimePeriod? waitUnit,
-          Set<String>? dependencies}) =>
+          Set<Dependency>? dependencies}) =>
       $apply(FieldCopyWithData({
         if (id != $none) #id: id,
         if (creationId != null) #creationId: creationId,
