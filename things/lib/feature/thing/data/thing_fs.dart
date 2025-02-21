@@ -7,6 +7,7 @@ import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/time_period_enum.dart";
+import "package:things/feature/dependency/data/dependency.dart";
 
 // MANDATORY PART
 part "thing_fs.mapper.dart";
@@ -60,8 +61,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   @MappableField(key: "waitUnit")
   final TimePeriod waitUnit;
 
+  /// The required Things to be done before this Thing can be done
   @MappableField(key: "dependencies")
-  final Set<String> dependencies;
+  final Set<Dependency> dependencies;
 
   ThingFS({
     super.id,
@@ -97,7 +99,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   /// The Things that this Thing depends on, obtained using the [dependencies] IDs
   Set<ThingFS> get dependenciesThings {
-    final t = ThingRepository().data.where((thing) => dependencies.any((dependency) => dependency == thing.id)).toSet();
+    final t = ThingRepository().data.where((thing) => dependencies.any((dependency) => dependency.thingId == thing.id)).toSet();
     Debug.logWarningIf(t.length != dependencies.length, "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.");
     return t;
   }
@@ -159,11 +161,11 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   // TODO: Decide if the deprecated warning should be kept or removed
   @Deprecated("This probably no longer necessary, the dependencies are stored now in the Thing's data")
-  static Set<ThingFS> getThoseThatAreRequiredByOtherThings({required Set<String> allDependencies, Set<ThingFS>? allThings}) {
+  static Set<ThingFS> getThoseThatAreRequiredByOtherThings({required Set<Dependency> allDependencies, Set<ThingFS>? allThings}) {
     allThings ??= ThingRepository().data;
     Set<ThingFS> ret = {};
-    for (String dependency in allDependencies) {
-      ThingFS? thing = allThings.firstWhereOrNull((thing) => thing.id == dependency);
+    for (Dependency dependency in allDependencies) {
+      ThingFS? thing = allThings.firstWhereOrNull((thing) => thing.id == dependency.thingId);
       if (thing != null) ret.add(thing);
     }
     return ret;

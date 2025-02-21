@@ -21,11 +21,12 @@ class GroupScreen extends StatefulWidget {
 }
 
 class _GroupScreenState extends State<GroupScreen> {
+  // TODO: Turn thse into a ValueNotifier and use ValueListenableBuilder in the widget
+
   //ALL THE VALUES OF THE GROUP THAT WILL BE EDITED AND LATER, SAVED:
   String? name;
   String? description;
   Set<String>? members;
-
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
 

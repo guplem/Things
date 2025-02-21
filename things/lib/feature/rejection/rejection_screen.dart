@@ -1,8 +1,9 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
+import "package:things/feature/dependency/data/dependency.dart";
 
-import "package:things/feature/dependency/dependencies_editor.dart";
+import "package:things/feature/dependency/dependencies_required_editor.dart";
 
 import "package:things/feature/duration/min_max_duration.dart";
 import "package:things/feature/frequency/frequency_data.dart";
@@ -36,8 +37,12 @@ class RejectionScreen extends StatefulWidget {
 }
 
 class _RejectionScreenState extends State<RejectionScreen> {
+  final DateTime timeOfLoadingScreen = DateTime.now();
+
+  // TODO: Turn thse into a ValueNotifier and use ValueListenableBuilder in the widget
+
+  Set<Dependency>? dependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
-  Set<String>? dependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   Set<String>? needs;
   double? importance;
   Duration? durationMin, durationMax;
@@ -45,10 +50,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
   DateTime? startDate, endDate;
   WeeklySchedule? weeklySchedule;
   FrequencyData? frequency;
-
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
-  final DateTime timeOfLoadingScreen = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -151,8 +154,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
                                 DataWidget.inRejection(
                                   context,
-                                  editor: DependenciesEditor(
-                                    manages: DependencyManagement.required,
+                                  editor: DependenciesRequiredEditor(
                                     thingId: savedThing?.id,
                                     groupId: savedThing?.groupId,
                                     initialValue: dependencies,

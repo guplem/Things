@@ -23,7 +23,6 @@ void main() {
     void exclusionTest({
       required ThingFS thingToBeExcluded,
       Set<ThingFS> otherThings = const {},
-      Set<DependencyFS> dependencies = const {},
       DateTime? date,
       Set<String>? unmetNeeds,
       bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
@@ -34,7 +33,6 @@ void main() {
         endAvailableTime: end,
         thingsToFilter: {thingToBeExcluded},
         allThings: {thingToBeExcluded, ...otherThings},
-        allDependencies: dependencies,
         date: date,
         unmetNeeds: unmetNeeds,
         includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate,
@@ -45,7 +43,6 @@ void main() {
     void inclusionTest({
       required ThingFS thingToBeIncluded,
       Set<ThingFS> otherThings = const {},
-      Set<DependencyFS> dependencies = const {},
       DateTime? date,
       Set<String>? unmetNeeds,
       bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
@@ -56,7 +53,6 @@ void main() {
         endAvailableTime: end,
         thingsToFilter: {thingToBeIncluded},
         allThings: {thingToBeIncluded, ...otherThings},
-        allDependencies: dependencies,
         date: date,
         unmetNeeds: unmetNeeds,
         includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate,

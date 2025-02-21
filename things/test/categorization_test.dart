@@ -23,7 +23,6 @@ void main() {
     required ThingFS thing,
     DateTime? date,
     DateTime? endDate,
-    Set<DependencyFS> allDependencies = const {},
     Set<ThingFS> otherThings = const {},
     Set<String> unmetNeeds = const {},
   }) {
@@ -34,11 +33,11 @@ void main() {
 
     // Readiness tests
     Debug.logDev("Going to test if Thing is blocked", ignoredFirstStackTraceRows: 3);
-    expect(thing.blocked(date: date, endAvailableTime: endDate, allDependencies: allDependencies, allThings: {thing, ...otherThings}), blocked);
+    expect(thing.blocked(date: date, endAvailableTime: endDate, allThings: {thing, ...otherThings}), blocked);
     Debug.logDev("Going to test if Thing is impossibleToDo", ignoredFirstStackTraceRows: 3);
     expect(thing.impossibleToDo(unmetNeeds: unmetNeeds), impossibleToDo);
     Debug.logDev("Going to test if Thing is readyToDo", ignoredFirstStackTraceRows: 3);
-    expect(thing.readyToDo(date: date, endAvailableTime: endDate, allDependencies: allDependencies, allThings: {thing, ...otherThings}, unmetNeeds: unmetNeeds), readyToDo);
+    expect(thing.readyToDo(date: date, endAvailableTime: endDate, allThings: {thing, ...otherThings}, unmetNeeds: unmetNeeds), readyToDo);
 
     // Completion status tests
     Debug.logDev("Going to test if Thing is temporallyFinished", ignoredFirstStackTraceRows: 3);

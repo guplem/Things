@@ -3,6 +3,7 @@ import "package:flutter/foundation.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 import "package:fuzzywuzzy/model/extracted_result.dart";
 import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
@@ -132,7 +133,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     return results.map((e) => e.choice).toList();
   }
 
-  Set<String> get allDependencies {
+  Set<Dependency> get allDependencies {
     return ThingRepository().data.map((e) => e.dependencies).expand((e) => e).toSet();
   }
 
@@ -263,7 +264,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
         .catchError((error) => Debug.logError("Failed to update thing to have a frequency of '$frequency': $error"));
   }
 
-  Future<void> dependenciesChange({required ThingRef thingReference, required Set<String> dependencies}) {
+  Future<void> dependenciesChange({required ThingRef thingReference, required Set<Dependency> dependencies}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, dependencies: dependencies).toMap();
     return documentReference([thingReference.groupId, thingReference.thingId])
         .update({
