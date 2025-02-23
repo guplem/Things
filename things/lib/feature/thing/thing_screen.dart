@@ -374,6 +374,7 @@ class _ThingScreenState extends State<ThingScreen> {
   }
 
   Future<bool> warnIfCircularDependencies(ThingFS savedThing) async {
+    // TODO: Also warn if the dependency is set to "fully finished" but the required thing cannot be finished since it has periodic repetitions (not a fixed number of repetitions)
     if (_getUpdated(savedThing).hasCircularDependencies) {
       // Show alert dialog alerting of the issue
       showDialog(

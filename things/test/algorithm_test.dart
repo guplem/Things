@@ -321,20 +321,36 @@ void main() {
       expect(result[1], restricted);
     });
 
-    test("Take into account the dependencies", () {
-      ThingFS firstThing = ThingFS(id: id(), groupId: id(), importance: 0.5);
-      ThingFS secondThing = ThingFS(id: id(), groupId: id(), importance: 1);
-      ThingFS thirdThing = ThingFS(id: id(), groupId: id(), importance: 0);
+    test("Take into account the dependencies temporally finished", () {
+      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5);
+      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 1);
+      ThingFS thirdThing = ThingFS(id: "third", groupId: id(), importance: 0);
 
       Set<ThingFS> things = {firstThing, secondThing, thirdThing};
 
       secondThing = secondThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.temporallyFinished)});
 
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(days: 10)));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(days: 1)));
 
       expect(result[0], firstThing);
       expect(result[1], secondThing);
       expect(result[2], thirdThing);
+    });
+
+    test("Take into account the dependencies fully completed", () {
+      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5);
+      ThingFS impossibleThing = ThingFS(id: "second", groupId: id(), importance: 1, repetitions: 3, repetitionsUnit: TimePeriod.total);
+      ThingFS secondThing = ThingFS(id: "third", groupId: id(), importance: 0);
+
+      Set<ThingFS> things = {firstThing, impossibleThing, secondThing};
+
+      impossibleThing = impossibleThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
+
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(days: 1)));
+
+      expect(result[0], firstThing);
+      expect(result[1], secondThing);
+      expect(result.length, 2);
     });
   });
 }

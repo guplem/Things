@@ -156,6 +156,7 @@ class PrioritizationAlgorithm {
         }
       } else {
         if (bestThing.isThereEnoughTime(remainingAvailableDuration: remainingTime)) {
+          Debug.logDev(signature: "📅 ", messageColor: ColorsConsole.green, 'Scheduled: "${bestThing.id}" at $thingStart');
           scheduledThings.add(bestThing);
           completedThings.add(bestThing.copyWith(completionDates: [...bestThing.completionDates, thingStart.add(bestThing.expectedDuration)]));
           remainingTime -= bestThing.expectedDuration;
@@ -242,7 +243,7 @@ class PrioritizationAlgorithm {
   }
 
   /// Should never be used unless for debugging purposes, it can be very resource-intensive process
-  static List<ThingFS> getSorted({Set<ThingFS>? allThings,  DateTime? date, DateTime? endAvailableTime}) {
+  static List<ThingFS> getSorted({Set<ThingFS>? allThings, DateTime? date, DateTime? endAvailableTime}) {
     allThings ??= ThingRepository().data;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
