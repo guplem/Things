@@ -326,10 +326,9 @@ void main() {
       ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 1);
       ThingFS thirdThing = ThingFS(id: "third", groupId: id(), importance: 0);
 
-      Set<ThingFS> things = {firstThing, secondThing, thirdThing};
-
       secondThing = secondThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.temporallyFinished)});
 
+      Set<ThingFS> things = {firstThing, secondThing, thirdThing};
       List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(days: 1)));
 
       expect(result[0], firstThing);
@@ -342,10 +341,9 @@ void main() {
       ThingFS impossibleThing = ThingFS(id: "second", groupId: id(), importance: 1, repetitions: 3, repetitionsUnit: TimePeriod.total);
       ThingFS secondThing = ThingFS(id: "third", groupId: id(), importance: 0);
 
-      Set<ThingFS> things = {firstThing, impossibleThing, secondThing};
-
       impossibleThing = impossibleThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
 
+      Set<ThingFS> things = {firstThing, impossibleThing, secondThing};
       List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(days: 1)));
 
       expect(result[0], firstThing);

@@ -155,15 +155,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   bool hasUnfinishedDependency({required DateTime date, Set<ThingFS>? allThings}) {
     Map<Dependency, ThingFS> dep = {...dependenciesThings(allThings: allThings)};
     dep.removeWhere((dependency, thing) {
-      switch (dependency.completionCriteria) {
-        case FinishedStatus.fullyFinished:
-          return thing.fullyFinished(date: date);
-        case FinishedStatus.temporallyFinished:
-          return thing.temporallyOrFullyFinished(date: date);
-        default:
-          Debug.logError("Unknown FinishedStatus: ${dependency.completionCriteria}");
-          return false;
-      }
+      return dependency.isCompleted(date: date, requiredThing: thing);
     });
     return dep.isNotEmpty;
   }
@@ -374,7 +366,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   // --- Readiness --- // Can they be done right now?
 
   /// Waiting for something (can NOT be done right now)
-  /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement to be met before they can begin.
+  /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement (dependency Thing) to be completed before they can begin.
   /// This stat may be used by fully completed Thing
   bool blocked({DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings}) {
     date ??= DateTime.now();
