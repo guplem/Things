@@ -2,9 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
-import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/time_period_enum.dart";
 import "package:uuid/uuid.dart";
@@ -516,7 +514,6 @@ void main() {
       DateTime today = DateTime(2000, 01, 01, 0, 0, 0); // Year, Month, day, hour, min, sec
       late ThingFS main;
       late ThingFS required;
-      late DependencyFS dependency;
 
       // A requirement should be done first
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
@@ -551,16 +548,16 @@ void main() {
       ThingFS dCompleted = dummy(completedDate: now);
 
       Set<ThingFS> things = {notStarted, dCompleted, withDependencyNotStarted, withCompletedDependency, withDependencyNotStartedButCompletedBefore, notStartedButCompletedBefore};
-      Set<DependencyFS> dependencies = {
-        DependencyFS(dependent: withDependencyNotStarted.asRef(), required: notStarted.asRef()),
-        DependencyFS(dependent: withDependencyNotStartedButCompletedBefore.asRef(), required: notStartedButCompletedBefore.asRef()),
-        DependencyFS(dependent: withCompletedDependency.asRef(), required: dCompleted.asRef()),
-      };
 
-      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withCompletedDependency, otherThings: things, allDependencies: dependencies);
-      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: withDependencyNotStarted, otherThings: things, allDependencies: dependencies);
-      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: notStartedButCompletedBefore, otherThings: things, allDependencies: dependencies);
-      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: withDependencyNotStartedButCompletedBefore, otherThings: things, allDependencies: dependencies);
+      // Add dependencies
+      withDependencyNotStarted = withDependencyNotStarted.copyWith(dependencies: {Dependency.ofThing(notStarted, FinishedStatus.temporallyFinished)});
+      withDependencyNotStartedButCompletedBefore = withDependencyNotStartedButCompletedBefore.copyWith(dependencies: {Dependency.ofThing(notStartedButCompletedBefore, FinishedStatus.temporallyFinished)});
+      withCompletedDependency = withCompletedDependency.copyWith(dependencies: {Dependency.ofThing(dCompleted, FinishedStatus.temporallyFinished)});
+
+      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withCompletedDependency, otherThings: things);
+      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: withDependencyNotStarted, otherThings: things);
+      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: notStartedButCompletedBefore, otherThings: things);
+      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: withDependencyNotStartedButCompletedBefore, otherThings: things);
     });
 
     test("Exclude Things with requirements that are not completed", () {
@@ -580,28 +577,20 @@ void main() {
       ThingFS dDeleted = dummy(deletionDate: now.subtract(const Duration(days: 1)));
 
       Set<ThingFS> things = {d1, d2, d3, d4, dCompleted, dDeleted, withDependency1, withDependency2, withoutDependency, withCompletedDependency, withDeletedDependency, withMissingDependency};
-      Set<DependencyFS> dependencies = {
-        DependencyFS(dependent: withDependency1.asRef(), required: d1.asRef()),
-        DependencyFS(dependent: withDependency2.asRef(), required: d2.asRef()),
-        DependencyFS(dependent: withMissingDependency.asRef(), required: dummy().asRef()),
-        DependencyFS(dependent: withCompletedDependency.asRef(), required: dCompleted.asRef()),
-        DependencyFS(dependent: withDeletedDependency.asRef(), required: dDeleted.asRef()),
-        DependencyFS(
-          dependent: ThingRef(thingId: withoutDependency.id!, groupId: id()), // Wrong group, so [withoutDependency] should be included
-          required: d3.asRef(),
-        ),
-        DependencyFS(
-          dependent: d4.asRef(),
-          required: withoutDependency.asRef(), // Thing is required for another thing, so [withoutDependency] should be included
-        ),
-      };
 
-      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withoutDependency, otherThings: things, allDependencies: dependencies);
-      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withCompletedDependency, otherThings: things, allDependencies: dependencies);
-      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withDeletedDependency, otherThings: things, allDependencies: dependencies);
-      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withMissingDependency, otherThings: things, allDependencies: dependencies);
-      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: withDependency1, otherThings: things, allDependencies: dependencies);
-      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: withDependency2, otherThings: things, allDependencies: dependencies);
+      // Add dependencies
+      withDependency1 = withDependency1.copyWith(dependencies: {Dependency.ofThing(d1, FinishedStatus.temporallyFinished)});
+      withDependency2 = withDependency2.copyWith(dependencies: {Dependency.ofThing(d2, FinishedStatus.temporallyFinished)});
+      withMissingDependency = withMissingDependency.copyWith(dependencies: {Dependency.ofThing(dummy(), FinishedStatus.temporallyFinished)});
+      withCompletedDependency = withCompletedDependency.copyWith(dependencies: {Dependency.ofThing(dCompleted, FinishedStatus.temporallyFinished)});
+      withDeletedDependency = withDeletedDependency.copyWith(dependencies: {Dependency.ofThing(dDeleted, FinishedStatus.temporallyFinished)});
+
+      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withoutDependency, otherThings: things);
+      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withCompletedDependency, otherThings: things);
+      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withDeletedDependency, otherThings: things);
+      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withMissingDependency, otherThings: things);
+      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: withDependency1, otherThings: things);
+      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: withDependency2, otherThings: things);
     });
   });
 
