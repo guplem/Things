@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
@@ -520,23 +521,23 @@ void main() {
       // A requirement should be done first
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
       required = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 2);
-      dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
-      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
-      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
+      main = main.copyWith(dependencies: {Dependency.ofThing(required, FinishedStatus.temporallyFinished)});
+      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: required, otherThings: {main}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, date: today.add(const Duration(minutes: 15)));
 
       // All work needed for the requirement has been done
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
       required = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 5))], repetitionsUnit: TimePeriod.day, repetitions: 1);
-      dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
-      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: true, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
-      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 20)));
+      main = main.copyWith(dependencies: {Dependency.ofThing(required, FinishedStatus.temporallyFinished)});
+      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: true, finished: false, thing: required, otherThings: {main}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, date: today.add(const Duration(minutes: 20)));
 
       // Requirement has to wait until next execution
       main = ThingFS(id: id(), groupId: id(), completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.total, repetitions: 10);
       required = ThingFS(id: id(), groupId: id(), wait: 3, waitUnit: TimePeriod.hour, completionDates: [today.add(const Duration(minutes: 10))], repetitionsUnit: TimePeriod.day, repetitions: 3);
-      dependency = DependencyFS(dependent: main.asRef(), required: required.asRef());
-      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: true, finished: false, thing: required, otherThings: {main}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
-      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, allDependencies: {dependency}, date: today.add(const Duration(minutes: 15)));
+      main = main.copyWith(dependencies: {Dependency.ofThing(required, FinishedStatus.temporallyFinished)});
+      testStatus(blocked: true, impossibleToDo: false, readyToDo: false, temporallyFinished: true, finished: false, thing: required, otherThings: {main}, date: today.add(const Duration(minutes: 15)));
+      testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: main, otherThings: {required}, date: today.add(const Duration(minutes: 15)));
     });
 
     test("Exclude Things with requirements that are not started", () {
