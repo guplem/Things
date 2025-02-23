@@ -244,7 +244,7 @@ void main() {
       ThingFS optionalNotRejected = ThingFS(id: id(), groupId: id(), importance: 0);
 
       Set<ThingFS> things = {criticalRejected, optionalNotRejected};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, allDependencies: {}, endOfAvailableTime: now.add(sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, endOfAvailableTime: now.add(sessionDuration));
 
       expect(result[0], optionalNotRejected);
       expect(result.length, 1);
@@ -256,7 +256,7 @@ void main() {
       ThingFS optionalShort = ThingFS(id: id(), groupId: id(), importance: 0, durationMin: sessionDuration * 0.1, durationMax: sessionDuration * 0.1);
 
       Set<ThingFS> things = {criticalLong, optionalShort};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, allDependencies: {}, endOfAvailableTime: now.add(sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, endOfAvailableTime: now.add(sessionDuration));
 
       expect(result[0], optionalShort);
       expect(result.length, 1);
@@ -270,7 +270,7 @@ void main() {
       ThingFS optionalShort = ThingFS(id: id(), groupId: id(), importance: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
 
       Set<ThingFS> things = {mandatoryMid, criticalShort, optionalShort};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, allDependencies: {}, endOfAvailableTime: now.add(sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, endOfAvailableTime: now.add(sessionDuration));
 
       expect(result.length, 3);
       expect(result[0], criticalShort);
@@ -287,7 +287,7 @@ void main() {
       ThingFS instant = ThingFS(id: id(), groupId: id(), startDate: null, importance: 0, durationMin: const Duration(seconds: 1), durationMax: const Duration(seconds: 2));
 
       Set<ThingFS> things = {instant, lowImportance, aBitDelayed, veryDelayed, notPossible};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {}, start: now, endOfAvailableTime: now.add(sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(sessionDuration));
 
       expect(result[0], instant);
       expect(result[1], lowImportance);
@@ -315,7 +315,7 @@ void main() {
       );
 
       Set<ThingFS> things = {possible, restricted};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {}, start: now, endOfAvailableTime: now.add(sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(sessionDuration));
 
       expect(result[0], possible);
       expect(result[1], restricted);
@@ -328,9 +328,9 @@ void main() {
 
       Set<ThingFS> things = {firstThing, secondThing, thirdThing};
 
-      Dependency dependency = Dependency(id: id(), dependent: secondThing.asRef(), required: firstThing.asRef());
+      secondThing = secondThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.temporallyFinished)});
 
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {dependency}, start: now, endOfAvailableTime: now.add(const Duration(days: 10)));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(days: 10)));
 
       expect(result[0], firstThing);
       expect(result[1], secondThing);
