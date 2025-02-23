@@ -203,7 +203,7 @@ class UserRepository extends iRepository<UserFS> {
   }
 
   Future<void> updateCoveredNeeds({required String needId, required bool isCovered}) {
-    Set<String> unmetNeedsIds = LoggedUserService().unmetNeedsIds;
+    Set<String> unmetNeedsIds = {...LoggedUserService().userNotifier.value?.unmetNeeds ?? {}};
     if (isCovered) {
       unmetNeedsIds.removeWhere((id) => id == needId);
     } else {

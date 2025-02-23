@@ -5,7 +5,6 @@ import "package:flutter/material.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/need/data/need_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
-import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -116,21 +115,7 @@ class LoggedUserService {
       avoidedGroups: avoidedGroups,
       endOfAvailableTime: start.add(remainingAvailableTime),
       start: start,
+      unmetNeeds: user?.unmetNeeds,
     );
   }
-
-// TODO: Remove
-  Set<String> get unmetNeedsIds => {...userNotifier.value!.unmetNeeds};
-
-// TODO: Move to ThingRepository
-  Set<ThingFS> get thingsNotDeleted => ThingRepository().dataNotifiers.value.where((element) => element.value.deletionDate == null).map((e) => e.value).toSet();
-
-// TODO: Move to ThingRepository
-  Set<ThingFS> get thingsNotCompleted => PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false).toSet();
-
-// TODO: Move to ThingRepository
-  Set<ThingFS> get thingsThatAreRequiredByAnyOtherThing => ThingFS.getThoseThatAreRequiredByOtherThings(
-        allThings: ThingRepository().data,
-        allDependencies: ThingRepository().allDependencies,
-      );
 }

@@ -336,15 +336,49 @@ void main() {
       expect(result[2], thirdThing);
     });
 
-    test("Take into account the dependencies fully completed", () {
-      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5);
-      ThingFS impossibleThing = ThingFS(id: "second", groupId: id(), importance: 1, repetitions: 3, repetitionsUnit: TimePeriod.total);
-      ThingFS secondThing = ThingFS(id: "third", groupId: id(), importance: 0);
+    test("Repeat the Things that are most important, avoiding the ones that are impossible to do because of dependencies", () {
+      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5, repetitions: 3, repetitionsUnit: TimePeriod.total, durationMin: const Duration(minutes: 28), durationMax: const Duration(minutes: 28));
+      ThingFS impossibleThing = ThingFS(id: "impossibleThing", groupId: id(), importance: 1, durationMin: const Duration(minutes: 1), durationMax: const Duration(minutes: 1));
+      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 0, durationMin: const Duration(minutes: 1), durationMax: const Duration(minutes: 1));
 
       impossibleThing = impossibleThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
 
       Set<ThingFS> things = {firstThing, impossibleThing, secondThing};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(days: 1)));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(hours: 1)));
+
+      expect(result[0], firstThing);
+      expect(result[1], firstThing);
+      expect(result[2], secondThing);
+      expect(result.length, 3);
+    });
+
+    test("Repeat the Things that are most important, avoiding until possible, the ones that are impossible to do because of dependencies", () {
+      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5, repetitions: 3, repetitionsUnit: TimePeriod.total, durationMin: const Duration(minutes: 29), durationMax: const Duration(minutes: 29));
+      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 1, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+      ThingFS thirdThing = ThingFS(id: "third", groupId: id(), importance: 0, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+
+      secondThing = secondThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
+
+      Set<ThingFS> things = {firstThing, secondThing, thirdThing};
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(hours: 10)));
+
+      expect(result[0], firstThing);
+      expect(result[1], firstThing);
+      expect(result[2], firstThing);
+      expect(result[3], secondThing);
+      expect(result[4], thirdThing);
+      expect(result.length, 5);
+    });
+
+    test("Avoid the Things that are impossible to do because its dependencies are not fully finished", () {
+      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5, repetitions: 3, repetitionsUnit: TimePeriod.total, durationMin: const Duration(minutes: 29), durationMax: const Duration(minutes: 29), wait: 3, waitUnit: TimePeriod.minute);
+      ThingFS impossibleThing = ThingFS(id: "impossibleThing", groupId: id(), importance: 1, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 0, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+
+      impossibleThing = impossibleThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
+
+      Set<ThingFS> things = {firstThing, impossibleThing, secondThing};
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(hours: 1)));
 
       expect(result[0], firstThing);
       expect(result[1], secondThing);

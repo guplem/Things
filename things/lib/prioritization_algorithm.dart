@@ -14,11 +14,14 @@ import "package:things/router/app_router.dart";
 class PrioritizationAlgorithm {
   static ThingFS? getBest({
     Set<ThingFS>? allThings,
+    Set<ThingFS>? avoidSelecting,
     DateTime? date,
     Duration? availableTime,
     Set<String>? avoidedGroups,
+    Set<String>? unmetNeeds,
   }) {
     allThings ??= ThingRepository().data;
+    avoidSelecting ??= {};
     date ??= DateTime.now();
     availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
     avoidedGroups ??= {};
@@ -47,12 +50,17 @@ class PrioritizationAlgorithm {
       date: date,
       includeOnlyThoseThatCanBeDoneAtGivenDate: true,
       allThings: allThings,
+      unmetNeeds: unmetNeeds,
     ).toList();
+
+    Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.blue, "Things 2: ${filteredThings.map((e) => e.id).toList().join(", ")}");
 
     // Further filter the Things keeping only those that have the highest importance.
     // The "where" method is used to filter the elements of allThings based on whether their importance is equal to the maximum importance of all elements in allThings.
     // The reduce method is used to find the maximum importance of all elements in allThings, and this value is used as the filter criterion.
     filteredThings = filteredThings.where((thing) {
+      if (avoidSelecting!.contains(thing)) return false;
+
       Map<ThingFS, double> importanceMapOfFilteredThings = {};
       for (ThingFS thing in filteredThings) {
         importanceMapOfFilteredThings[thing] = importanceMap[thing]!;
@@ -119,10 +127,13 @@ class PrioritizationAlgorithm {
     Set<String>? avoidedGroups,
     Set<ThingFS>? thingsToSchedule,
     DateTime? start,
+    Set<String>? unmetNeeds,
     required DateTime endOfAvailableTime,
   }) {
     // Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.blue, "Things IDs to schedule: ${thingsToSchedule?.map((e) => e.id).toList().join(", ")}");
-    thingsToSchedule ??= LoggedUserService().thingsNotCompleted;
+    thingsToSchedule ??= PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false);
+    Set<ThingFS> unalteredThingsToSchedule = {...thingsToSchedule};
+    Map<String, ThingFS> unalteredThingsMap = {for (ThingFS thing in unalteredThingsToSchedule) thing.id!: thing};
     start ??= DateTime.now();
 
     // Ensure that thingsToSchedule does not contain duplicated data
@@ -130,16 +141,18 @@ class PrioritizationAlgorithm {
 
     Duration remainingTime = endOfAvailableTime.difference(start);
 
+    Set<ThingFS> cannotBeDoneNext = {};
     List<ThingFS> scheduledThings = [];
-    Set<ThingFS> completedThings = {};
     DateTime thingStart = start;
     int iterations = 0;
-    const int maxIterations = 2500;
+    const int maxIterations = 25;
 
-    while (remainingTime.inMinutes > 0 && thingsToSchedule.isNotEmpty && iterations <= maxIterations) {
+    while (remainingTime.inMinutes > 0 && iterations <= maxIterations) {
+      // Debug.logDev(signature: "📅 ", messageColor: ColorsConsole.blue, "Things that can be scheduled: ${thingsToSchedule.map((e) => e.id).toList().join(", ")}");
       iterations++;
       ThingFS? bestThing = getBest(
-        allThings: {...thingsToSchedule, ...completedThings},
+        allThings: thingsToSchedule,
+        avoidSelecting: cannotBeDoneNext,
         availableTime: remainingTime,
         date: thingStart,
         avoidedGroups: avoidedGroups,
@@ -152,23 +165,31 @@ class PrioritizationAlgorithm {
         if (newlyAvailableThingAt != null) {
           thingStart = newlyAvailableThingAt.add(const Duration(minutes: 1));
           remainingTime = endOfAvailableTime.difference(thingStart);
+          Debug.logDev(signature: "📅 ", messageColor: ColorsConsole.blue, "Next thing available with remaining time: $remainingTime");
         } else {
+          Debug.logDev(signature: "📅 ", messageColor: ColorsConsole.white, "No more things to schedule.");
           // Nothing else can be added to the schedule
           break;
         }
       } else {
-        if (bestThing.isThereEnoughTime(remainingAvailableDuration: remainingTime)) {
-          Debug.logDev(signature: "📅 ", messageColor: ColorsConsole.green, 'Scheduled: "${bestThing.id}" at $thingStart');
+        if (!bestThing.readyToDo(date: thingStart, endAvailableTime: endOfAvailableTime, allThings: thingsToSchedule, unmetNeeds: unmetNeeds)) {
+          cannotBeDoneNext.add(bestThing);
+        } else if (bestThing.isThereEnoughTime(remainingAvailableDuration: remainingTime)) {
           scheduledThings.add(bestThing);
-          completedThings.add(bestThing.copyWith(completionDates: [...bestThing.completionDates, thingStart.add(bestThing.expectedDuration)]));
           remainingTime -= bestThing.expectedDuration;
+          thingsToSchedule.remove(bestThing);
+          DateTime nextCompletion = thingStart.add(bestThing.expectedDuration);
+          thingsToSchedule.add(bestThing.copyWith(completionDates: [...bestThing.completionDates, nextCompletion]));
+          cannotBeDoneNext.clear();
           thingStart = thingStart.add(bestThing.expectedDuration);
+
+          Debug.logDev(signature: "📅 ", messageColor: ColorsConsole.green, 'Scheduled: "${bestThing.id}", remaining time: $remainingTime\nThings left to schedule: ${thingsToSchedule.map((e) => e.id).toList().join(", ")}');
         }
-        thingsToSchedule.remove(bestThing);
       }
     }
     Debug.logWarningIf(iterations >= maxIterations, "Exited schedule loop after $iterations iterations to avoid infinite loop. Something did probably go wrong.");
-    return scheduledThings;
+
+    return scheduledThings.map((e) => unalteredThingsMap[e.id]!).toList();
   }
 
   /// Sets up a new active Thing for the logged user
@@ -219,8 +240,10 @@ class PrioritizationAlgorithm {
             allThings: allThings,
             unmetNeeds: unmetNeeds,
           )) {
+        if (thing.id == "first") Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.red, "Thing ${thing.id} is NOT ready to do");
         return false;
       }
+      if (thing.id == "first") Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.cyan, "Thing ${thing.id} is ready to do. Is temporally or fully finished: ${thing.temporallyOrFullyFinished(date: date)}");
       return !thing.temporallyOrFullyFinished(date: date);
     }).toSet();
 

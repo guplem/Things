@@ -235,7 +235,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     bool fullyCompleted = false;
     if (repetitionsUnit != TimePeriod.total) {
       fullyCompleted = endDate?.isBefore(date) ?? false;
-    } else {
+    } else if (repetitionsUnit == TimePeriod.total) {
       fullyCompleted = repetitions <= completionDates.length;
     }
     if (fullyCompleted) return null;
@@ -245,7 +245,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     DateTime? last = lastCompletionDate;
     DateTime expectedNext = last != null ? nextExecutionDateAfterWaitPeriod(date: last) : date;
 
-    if (completedTimeFrame /*&& repetitionsUnit != TimePeriod.forever /* Handled by completedTimeFrame */ */) {
+    if (completedTimeFrame) {
       DateTime fromDate = date;
       if (last != null) fromDate = last;
 
@@ -312,7 +312,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   /// Algorithm to calculate the expected duration of a Thing, based on the minimum and maximum duration selected by the user.
   /// In the future it could use some statistics of some sort to adapt to the user's habits.
-  Duration get expectedDuration => Duration(seconds: (((durationMin.inSeconds + durationMax.inSeconds) * 0.67).round()));
+  Duration get expectedDuration => Duration(seconds: ((durationMin.inSeconds + ((durationMax.inSeconds - durationMin.inSeconds) * 0.67)).round()));
 
   /// Returns the urgency of the Thing (in minutes). Meaning how many minutes are left until the deadline from the given [date].
   /// The returned value will be negative if the deadline occurs after the given [date].
