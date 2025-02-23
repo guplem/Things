@@ -2,14 +2,15 @@
 
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:things/feature/need/data/need_fs.dart";
-import "package:things/languages_values.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/prioritization_algorithm.dart";
+import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/dependency/data/dependency_fs.dart";
+import "package:things/feature/need/data/need_fs.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/user/data/user_fs.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/languages_values.dart";
+import "package:things/prioritization_algorithm.dart";
 import "package:things/time_period_enum.dart";
 import "package:uuid/uuid.dart";
 
@@ -104,13 +105,13 @@ void main() {
   });
 
   group("Sorting", () {
-    void sortTest({required List<ThingFS> thingsInOrder, DateTime? date, Duration? endAvailableTime, Set<String>? avoidedGroups, Set<DependencyFS> dependencies = const {}}) {
+    void sortTest({required List<ThingFS> thingsInOrder, DateTime? date, Duration? endAvailableTime, Set<String>? avoidedGroups}) {
       date ??= now;
       endAvailableTime ??= const Duration(days: 5000);
       Set<ThingFS> remaining = {...thingsInOrder};
       Debug.log(" --- Sort test of things --- ", ignoredFirstStackTraceRows: 3, signature: "🧾");
       for (int i = 0; i < thingsInOrder.length - 1; i++) {
-        ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, allDependencies: dependencies, date: date, availableTime: endAvailableTime, avoidedGroups: avoidedGroups);
+        ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, date: date, availableTime: endAvailableTime, avoidedGroups: avoidedGroups);
         Debug.log("Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.", ignoredFirstStackTraceRows: 3);
         expect(bestThing, thingsInOrder[i]);
         remaining.remove(bestThing);
@@ -186,17 +187,17 @@ void main() {
     test("The importance must at least as high as the dependency with the highest importance", () {
       ThingFS criticalBlocked = ThingFS(id: id(), groupId: id(), importance: 1);
       ThingFS optional = ThingFS(id: id(), groupId: id(), importance: 0);
-      DependencyFS dependency = DependencyFS(id: id(), dependent: criticalBlocked.asRef(), required: optional.asRef());
+      criticalBlocked = criticalBlocked.copyWith(dependencies: {Dependency.ofThing(optional, FinishedStatus.fullyFinished)});
 
-      sortTest(thingsInOrder: [optional, criticalBlocked], dependencies: {dependency});
+      sortTest(thingsInOrder: [optional, criticalBlocked]);
     });
 
     test("The importance of the thing must not be altered by the importance of a dependency that has lower importance", () {
       ThingFS optionalBlocked = ThingFS(id: id(), groupId: id(), importance: 0);
       ThingFS mandatory = ThingFS(id: id(), groupId: id(), importance: 0.5);
-      DependencyFS dependency = DependencyFS(id: id(), dependent: optionalBlocked.asRef(), required: mandatory.asRef());
+      optionalBlocked = optionalBlocked.copyWith(dependencies: {Dependency.ofThing(mandatory, FinishedStatus.fullyFinished)});
 
-      sortTest(thingsInOrder: [mandatory, optionalBlocked], dependencies: {dependency});
+      sortTest(thingsInOrder: [mandatory, optionalBlocked]);
     });
 
     test("Sort first by deadline than by duration", () {
@@ -327,7 +328,7 @@ void main() {
 
       Set<ThingFS> things = {firstThing, secondThing, thirdThing};
 
-      DependencyFS dependency = DependencyFS(id: id(), dependent: secondThing.asRef(), required: firstThing.asRef());
+      Dependency dependency = Dependency(id: id(), dependent: secondThing.asRef(), required: firstThing.asRef());
 
       List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {dependency}, start: now, endOfAvailableTime: now.add(const Duration(days: 10)));
 
