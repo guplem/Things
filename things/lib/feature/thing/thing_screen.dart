@@ -7,7 +7,6 @@ import "package:things/custom_widgets/library.dart";
 import "package:things/feature/completion/completion_editor.dart";
 import "package:things/feature/completion/completion_helper.dart";
 import "package:things/feature/dependency/data/dependency.dart";
-import "package:things/feature/dependency/dependencies_dependant_editor.dart";
 import "package:things/feature/dependency/dependencies_required_editor.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/frequency/frequency_data.dart";
@@ -242,22 +241,23 @@ class _ThingScreenState extends State<ThingScreen> {
                                       if (savedThing != null) warnIfCircularDependencies(savedThing);
                                     },
                                   )),
+
                               const Gap.vertical(),
                               // TODO: For the "Dependant" dependencies editor, create widget/popup (DependenciesDependantEditor) that allows you to manage the dependencies of other things (things that depend on this one).
                               //     Closing that popup would mean "saving" the dependencies.
                               //     The user will not be able to see the things that depend on this one from the "Thing Screen" (this).
                               //     But will be able to see an isolated popup that will allow their management.
                               //     The objective is to make this screen as simple and clean as possible. The management of other things will be done in another widget (the popup), specialized on managing other things.
-                              DataWidget.inCard(
-                                  title: localizedText(context).dependantThings,
-                                  editor: DependenciesDependantEditor(
-                                      thingId: savedThing?.id,
-                                      groupId: savedThing?.groupId,
-                                      initialValue: dependentDependencies,
-                                      onUpdate: (newValue) {
-                                        setState(() => dependentDependencies = newValue);
-                                        if (savedThing != null) warnIfCircularDependencies(savedThing);
-                                      })),
+                              // DataWidget.inCard(
+                              //     title: localizedText(context).dependantThings,
+                              //     editor: DependenciesDependantEditor(
+                              //         thingId: savedThing?.id,
+                              //         groupId: savedThing?.groupId,
+                              //         initialValue: dependentDependencies,
+                              //         onUpdate: (newValue) {
+                              //           setState(() => dependentDependencies = newValue);
+                              //           if (savedThing != null) warnIfCircularDependencies(savedThing);
+                              //         })),
                               const Gap.vertical(),
                               AreaCard(
                                 child: Padding(

@@ -3,11 +3,11 @@
 import "package:dart_mappable/dart_mappable.dart";
 import "package:things/data/firestore_document.dart";
 import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/time_period_enum.dart";
-import "package:things/feature/dependency/data/dependency.dart";
 
 // MANDATORY PART
 part "thing_fs.mapper.dart";
@@ -98,8 +98,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
   /// The Things that this Thing depends on, obtained using the [dependencies] IDs
-  Set<ThingFS> get dependenciesThings {
-    final t = ThingRepository().data.where((thing) => dependencies.any((dependency) => dependency.thingId == thing.id)).toSet();
+  Set<ThingFS> dependenciesThings({Set<ThingFS>? allThings}) {
+    allThings ??= ThingRepository().data;
+    final t = allThings.where((thing) => dependencies.any((dependency) => dependency.thingId == thing.id)).toSet();
     Debug.logWarningIf(t.length != dependencies.length, "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.");
     return t;
   }
@@ -144,8 +145,8 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     return enough;
   }
 
-  bool hasUnfinishedDependency({required DateTime date}) {
-    Set<ThingFS> dep = {...dependenciesThings};
+  bool hasUnfinishedDependency({required DateTime date, Set<ThingFS>? allThings}) {
+    Set<ThingFS> dep = {...dependenciesThings(allThings: allThings)};
     dep.removeWhere((t) => t.fullyFinished(date: date) || t.temporallyFinished(date: date));
     return dep.isNotEmpty;
   }
@@ -371,7 +372,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
         (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
         fullyFinished(date: date) ||
         hasBeenRejectedRecently(date: date) ||
-        hasUnfinishedDependency(date: date) ||
+        hasUnfinishedDependency(date: date, allThings: allThings) ||
         false); // Line just for code aesthetics
   }
 
