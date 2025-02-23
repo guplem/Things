@@ -98,12 +98,15 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
   /// The Things that this Thing depends on, obtained using the [dependencies] IDs
-  Set<ThingFS> dependenciesThings({Set<ThingFS>? allThings}) {
+  Map<Dependency, ThingFS> dependenciesThings({Set<ThingFS>? allThings}) {
     allThings ??= ThingRepository().data;
-    final found = allThings.where((thing) => dependencies.any((dependency) => dependency.thingId == thing.id)).toSet();
+    final found = {
+      for (var dependency in dependencies)
+        if (allThings.any((thing) => thing.id == dependency.thingId)) dependency: allThings.firstWhere((thing) => thing.id == dependency.thingId)
+    };
     Debug.logWarningIf(
       found.length != dependencies.length,
-      "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.\nMissing dependencies (${dependencies.length - found.length}): ${dependencies.where((dependency) => !found.any((thing) => thing.id == dependency.thingId)).map((dependency) => dependency.thingId).toList()}",
+      "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.\nMissing dependencies (${dependencies.length - found.length}): ${dependencies.where((dependency) => !found.containsKey(dependency)).map((dependency) => dependency.thingId).toList()}",
       asAssertionInDevelopment: false,
     );
     return found;
@@ -150,8 +153,18 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   }
 
   bool hasUnfinishedDependency({required DateTime date, Set<ThingFS>? allThings}) {
-    Set<ThingFS> dep = {...dependenciesThings(allThings: allThings)};
-    dep.removeWhere((t) => t.fullyFinished(date: date) || t.temporallyFinished(date: date));
+    Map<Dependency, ThingFS> dep = {...dependenciesThings(allThings: allThings)};
+    dep.removeWhere((dependency, thing) {
+      switch (dependency.completionCriteria) {
+        case FinishedStatus.fullyFinished:
+          return thing.fullyFinished(date: date);
+        case FinishedStatus.temporallyFinished:
+          return thing.temporallyOrFullyFinished(date: date);
+        default:
+          Debug.logError("Unknown FinishedStatus: ${dependency.completionCriteria}");
+          return false;
+      }
+    });
     return dep.isNotEmpty;
   }
 
