@@ -100,9 +100,13 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// The Things that this Thing depends on, obtained using the [dependencies] IDs
   Set<ThingFS> dependenciesThings({Set<ThingFS>? allThings}) {
     allThings ??= ThingRepository().data;
-    final t = allThings.where((thing) => dependencies.any((dependency) => dependency.thingId == thing.id)).toSet();
-    Debug.logWarningIf(t.length != dependencies.length, "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.");
-    return t;
+    final found = allThings.where((thing) => dependencies.any((dependency) => dependency.thingId == thing.id)).toSet();
+    Debug.logWarningIf(
+      found.length != dependencies.length,
+      "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.\nMissing dependencies (${dependencies.length - found.length}): ${dependencies.where((dependency) => !found.any((thing) => thing.id == dependency.thingId)).map((dependency) => dependency.thingId).toList()}",
+      asAssertionInDevelopment: false,
+    );
+    return found;
   }
 
   bool get hasCircularDependencies {
