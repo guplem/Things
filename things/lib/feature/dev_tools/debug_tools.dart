@@ -128,7 +128,7 @@ class DebugTools extends StatelessWidget {
                 showDialog(
                     context: context,
                     builder: (context) {
-                      Set<ThingFS> things = LoggedUserService().thingsNotCompleted;
+                      Set<ThingFS> things = PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false);
                       return AlertDialog(
                         title: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,

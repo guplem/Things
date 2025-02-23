@@ -93,6 +93,8 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
 
 //#region Fetching
 
+  Set<ThingFS> get thingsNotDeleted => ThingRepository().dataNotifiers.value.where((element) => element.value.deletionDate == null).map((e) => e.value).toSet();
+
   Stream<ThingFS?> activeThingOfUser({required UserFS user}) {
     if (user.activeThingGroup.isNullOrEmpty || user.activeThing.isNullOrEmpty) return Stream.value(null);
     return documentReference([user.activeThingGroup!, user.activeThing!]).stream();
