@@ -12,7 +12,6 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 
 class PrioritizationAlgorithm {
-  /// The algorithm REQUIRES to have ALL things and ALL dependencies related to the user. They can be obtained from LoggedUserProvider()
   static ThingFS? getBest({
     Set<ThingFS>? allThings,
     DateTime? date,
@@ -28,9 +27,11 @@ class PrioritizationAlgorithm {
     Map<ThingFS, double> importanceMap = {};
     for (ThingFS thing in allThings) {
       importanceMap[thing] = thing.importanceComputed(avoidedGroups);
-      for (Dependency dependency in thing.dependencies) {
-        ThingFS? requiredThing = allThings.firstWhereOrNull((thing) => thing.id == dependency.thingId);
-        if (requiredThing != null && !thing.temporallyOrFullyFinished(date: date)) {
+      Map<Dependency, ThingFS> dependencyMap = thing.dependenciesThings(allThings: allThings);
+      for (MapEntry<Dependency, ThingFS> entry in dependencyMap.entries) {
+        ThingFS? requiredThing = entry.value;
+        Dependency dependency = entry.key;
+        if (!dependency.isCompleted(date: date, requiredThing: requiredThing)) {
           final double importanceComputed = thing.importanceComputed(avoidedGroups);
           if (importanceMap[requiredThing] == null || importanceMap[requiredThing]! < importanceComputed) {
             importanceMap[requiredThing] = importanceComputed;
@@ -143,6 +144,7 @@ class PrioritizationAlgorithm {
         date: thingStart,
         avoidedGroups: avoidedGroups,
       );
+
       if (bestThing == null) {
         DateTime? newNewlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
         DateTime? newlyAvailableThingAt;
