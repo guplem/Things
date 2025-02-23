@@ -4,7 +4,6 @@ import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/user/data/user_fs.dart";
@@ -66,10 +65,6 @@ class UserRepository extends iRepository<UserFS> {
     return await collectionReference().where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();
   }
 
-  Future<Query<UserFS>> membersOfGroup({required String groupId}) async {
-    return fetchMany(documentIds: (await GroupRepository().fetchSingle([groupId]).future())!.members);
-  }
-
 //#endregion
 
 //#region Update
@@ -80,15 +75,17 @@ class UserRepository extends iRepository<UserFS> {
   /// If the stream is wanted of the created object, do `create().stream()`.
   Future<DocumentReference<UserFS?>> create() async {
     String userId = FirebaseAuth.instance.currentUser!.uid;
+    // ignore: deprecated_member_use_from_same_package
     UserFS? dbUser = await fetchSingle([userId]).future();
 
     Debug.logWarningIf(dbUser != null, "Trying to recreate user that already exists: $userId");
 
     if (dbUser == null) {
-      documentReference([userId]).set(UserFS());
+      await documentReference([userId]).set(UserFS());
       Debug.logUploaded("User created: $userId");
     }
 
+    // ignore: deprecated_member_use_from_same_package
     return fetchSingle([userId]);
   }
 
