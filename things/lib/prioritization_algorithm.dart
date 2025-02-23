@@ -268,14 +268,21 @@ class PrioritizationAlgorithm {
   }
 
   /// Should never be used unless for debugging purposes, it can be very resource-intensive process
-  static List<ThingFS> getSorted({Set<ThingFS>? allThings, DateTime? date, DateTime? endAvailableTime}) {
+  @Deprecated("This method is very resource-intensive and should not be used in production.")
+  static List<ThingFS> getSorted({
+    Set<ThingFS>? allThings,
+    DateTime? date,
+    DateTime? endAvailableTime,
+    Set<String>? unmetNeeds,
+    Set<String>? avoidedGroups,
+  }) {
     allThings ??= ThingRepository().data;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
     List<ThingFS> sorted = [];
 
     while (allThings.isNotEmpty) {
-      ThingFS? bestThing = getBest(allThings: allThings, date: date, availableTime: endAvailableTime.difference(date));
+      ThingFS? bestThing = getBest(allThings: allThings, date: date, availableTime: endAvailableTime.difference(date), unmetNeeds: unmetNeeds, avoidedGroups: avoidedGroups);
 
       if (bestThing == null) {
         break;

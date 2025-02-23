@@ -191,6 +191,7 @@ class DebugTools extends StatelessWidget {
                 showDialog(
                     context: context,
                     builder: (context) {
+                      // ignore: deprecated_member_use_from_same_package
                       List<ThingFS> things = PrioritizationAlgorithm.getSorted();
                       return AlertDialog(
                         title: Row(

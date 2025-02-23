@@ -169,6 +169,7 @@ abstract class iRepository<T extends FirestoreDocument> {
     if (parentDocumentIds.isEmpty) return Stream.value({});
 
     final Iterable<Stream<Set<T>>> list = List.generate(parentDocumentIds.length, (index) {
+      // ignore: deprecated_member_use_from_same_package
       final CollectionReference<T> collectionReference = fetchAll(parentDocumentIds: parentDocumentIds.elementAt(index));
       return collectionReference.stream();
     });
