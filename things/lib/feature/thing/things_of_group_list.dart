@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/library.dart";
-
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
@@ -12,7 +11,6 @@ import "package:things/feature/thing/thing_preview.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:uuid/uuid.dart";
 
 class ThingsOfGroupList extends StatelessWidget {
   final String groupId;
@@ -23,27 +21,19 @@ class ThingsOfGroupList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<Set<ThingFS>>(
-      stream: ThingRepository().fetchAll(parentDocumentIds: [groupId]).stream(),
-      builder: (BuildContext context, AsyncSnapshot<Set<ThingFS>> thingsSnapshot) {
-        if (thingsSnapshot.hasError) {
-          return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
-        }
-
-        if (thingsSnapshot.connectionState == ConnectionState.waiting && !thingsSnapshot.hasData) {
-          return Center(child: Text(localizedText(context).loading(localizedText(context).thing(2))));
-        }
-
-        List<ThingFS> thingsFS = [];
-        if (thingsSnapshot.data?.isNotEmpty ?? false) {
-          thingsFS = thingsSnapshot.data?.toList() ?? [];
-          thingsFS.removeWhere((ThingFS thing) => thing.deletionDate != null);
-          thingsFS.sort((ThingFS a, ThingFS b) => a.compareForSorting(b));
+    return ValueListenableBuilder<Set<ValueNotifier<ThingFS>>>(
+      valueListenable: ThingRepository().dataNotifiers,
+      builder: (BuildContext context, Set<ValueNotifier<ThingFS>> things, Widget? child) {
+        List<ValueNotifier<ThingFS>> thingsList = [];
+        if (things.isNotEmpty) {
+          thingsList = things.toList();
+          thingsList.removeWhere((ValueNotifier<ThingFS> thing) => thing.value.deletionDate != null);
+          thingsList.sort((ValueNotifier<ThingFS> a, ValueNotifier<ThingFS> b) => a.value.compareForSorting(b.value));
         }
 
         return ListView.builder(
             controller: scrollController,
-            itemCount: thingsFS.isEmpty ? 1 : thingsFS.length,
+            itemCount: thingsList.isEmpty ? 1 : thingsList.length,
             itemBuilder: (context, index) {
               return SmartPaddingCenterColumn(
                 child: Column(
@@ -68,11 +58,11 @@ class ThingsOfGroupList extends StatelessWidget {
                               );
                             }),
                       ),
-                    if (thingsFS.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
-                    if (thingsFS.isNotEmpty) // To avoid creation of preview if there is no things, but still display the title
+                    if (thingsList.isEmpty) Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
+                    if (thingsList.isNotEmpty && thingsList[index].value.id != null) // To avoid creation of preview if there is no things, but still display the title
                       ThingPreview(
-                        key: ValueKey(thingsFS[index].id ?? const Uuid().v4()),
-                        thing: thingsFS[index],
+                        key: ValueKey(thingsList[index].value.id),
+                        thingId: thingsList[index].value.id!,
                       ),
                   ],
                 ),

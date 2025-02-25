@@ -152,7 +152,7 @@ class _HubScreenState extends State<HubScreen> {
                           String keySuffix = appearanceCount[thing.id] == 1 ? "" : "-${appearanceCount[thing.id]}";
                           return ThingPreview(
                             key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
-                            thing: thing,
+                            thingId: thing.id!,
                             onTap: () => UserRepository().updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
                           );
                         }).toList(),

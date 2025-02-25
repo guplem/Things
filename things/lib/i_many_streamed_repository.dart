@@ -14,9 +14,12 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
   final Map<String, ValueNotifier<T?>> dataNotifiersMap = <String, ValueNotifier<T?>>{};
 
   /// Contains all loaded data
+  // TODO: Rename to getAllLoaded
   final ValueNotifier<Set<ValueNotifier<T>>> dataNotifiers = ValueNotifier<Set<ValueNotifier<T>>>({});
 
   /// It keeps the order of the Ids in the list.
+  /// It returns a value notifier with a null value if the item has not been loaded.
+  // TODO: Rename to get
   List<ValueNotifier<T?>> dataNotifiersOf(List<String> ids) {
     List<ValueNotifier<T?>> result = [];
     for (String id in ids) {
@@ -31,6 +34,8 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
     return result;
   }
 
+  // TODO: Mark as deprecated to ensure that it is not used without a good reason. And/or rename to getAllLoadedData
+  /// Only use this to use the data in an instant, otherwise use the dataNotifiers if that data is going to be used in the UI or during a long time
   Set<T> get data => dataNotifiers.value.map((e) => e.value).toSet();
 
   @protected

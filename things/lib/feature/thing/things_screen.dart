@@ -44,7 +44,7 @@ class _ThingsScreenState extends State<ThingsScreen> {
               return SmartPaddingCenterColumn(
                 child: ThingPreview(
                   key: ValueKey(thingsToDisplay[index].id ?? const Uuid().v4()),
-                  thing: thingsToDisplay[index],
+                  thingId: thingsToDisplay[index].id!,
                 ),
               );
             },

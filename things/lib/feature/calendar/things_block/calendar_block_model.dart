@@ -5,6 +5,7 @@ import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class CalendarBlock {
+  // TODO: Probably the schedule should be a list of things IDs, not the whole ThingFS objects
   late SplayTreeMap<DateTime, ThingFS> thingsSchedule = SplayTreeMap<DateTime, ThingFS>((DateTime a, DateTime b) => a.compareTo(b));
   List<ThingFS> get things => thingsSchedule.values.toList();
   DateTime get start => thingsSchedule.firstKey()!;
