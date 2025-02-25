@@ -112,6 +112,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     //     .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
     //     .future();
 
+    // ignore: deprecated_member_use_from_same_package
     things ??= ThingRepository().data;
     // Set<ThingFS> choicesThings = includeDeleted ? LoggedUserProvider().things : LoggedUserProvider().thingsNotDeleted;
 

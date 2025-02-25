@@ -20,7 +20,7 @@ class _ThingsSearchBarWithSuggestionsState extends State<ThingsSearchBarWithSugg
 
   Iterable<Widget> getHistoryList(SearchController controller) {
     return searchHistory.map(
-      (ThingFS thing) => ThingPreview(key: ValueKey(thing.id ?? const Uuid().v4()), thing: thing, onTap: () => handleTap(thing, controller)),
+      (ThingFS thing) => ThingPreview(key: ValueKey(thing.id ?? const Uuid().v4()), thingId: thing.id!, onTap: () => handleTap(thing, controller)),
     );
   }
 
@@ -30,7 +30,7 @@ class _ThingsSearchBarWithSuggestionsState extends State<ThingsSearchBarWithSugg
     List<ThingFS> suggestions = ThingRepository().thingsSearch(searchText: input, limit: 10);
 
     return suggestions.map(
-      (ThingFS thing) => ThingPreview(key: ValueKey(thing.id ?? const Uuid().v4()), thing: thing, onTap: () => handleTap(thing, controller)),
+      (ThingFS thing) => ThingPreview(key: ValueKey(thing.id ?? const Uuid().v4()), thingId: thing.id!, onTap: () => handleTap(thing, controller)),
     );
   }
 

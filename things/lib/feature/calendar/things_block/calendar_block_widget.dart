@@ -1,4 +1,3 @@
-import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:intl/intl.dart";
 import "package:things/feature/duration/duration_helper.dart";
@@ -54,37 +53,32 @@ class CalendarBlockWidget extends StatelessWidget {
           ],
         ),
         ...block.thingsSchedule.entries.map((MapEntry<DateTime, ThingFS> entry) {
+          if (entry.value.id == null) return const SizedBox();
           return Padding(
             padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-            child: ValueListenableBuilder<Set<ValueListenable<ThingFS>>>(
-                valueListenable: ThingRepository().dataNotifiers,
-                builder: (BuildContext context, Set<ValueListenable<ThingFS>> thingsData, Widget? child) {
-                  ValueListenable<ThingFS> entryThing = thingsData.firstWhere((element) => element.value.id == entry.value.id);
-
-                  return ValueListenableBuilder<ThingFS>(
-                      valueListenable: entryThing,
-                      builder: (context, entryThingValue, child) {
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Gap.horizontal(),
-                                Text(DateFormat.Hm().format(entry.key)),
-                                const Gap.horizontal(),
-                                Text("(${getDurationText(context, entryThingValue.durationMin, entryThingValue.durationMax)})"),
-                              ],
-                            ),
-                            ThingPreview(key: ValueKey(entryThingValue.id ?? const Uuid().v4()), thing: entryThingValue, lightweight: true, highlighted: highlightedThings?.contains(entryThingValue.id) ?? false),
-                          ],
-                        );
-                      });
-                }),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ValueListenableBuilder<ThingFS?>(
+                    valueListenable: ThingRepository().dataNotifiersOf([entry.value.id!]).first,
+                    builder: (context, thing, child) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Gap.horizontal(),
+                          Text(DateFormat.Hm().format(entry.key)),
+                          const Gap.horizontal(),
+                          Text("(${getDurationText(context, thing?.durationMin, thing?.durationMax)})"),
+                        ],
+                      );
+                    }),
+                ThingPreview(key: ValueKey(entry.value.id ?? const Uuid().v4()), thingId: entry.value.id!, lightweight: true, highlighted: highlightedThings?.contains(entry.value.id) ?? false),
+              ],
+            ),
           );
         }),
       ],
