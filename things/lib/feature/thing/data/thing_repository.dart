@@ -140,6 +140,26 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     return ThingRepository().data.map((e) => e.dependencies).expand((e) => e).toSet();
   }
 
+  ValueListenable<List<ValueNotifier<ThingFS>>> getThingsOfGroup(String groupId) {
+    final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
+
+    // Update filtered list whenever the main data changes
+    dataNotifiers.addListener(() {
+      final thingsList = dataNotifiers.value.toList();
+      thingsList.removeWhere((thing) => thing.value.groupId != groupId || thing.value.deletionDate != null);
+      thingsList.sort((a, b) => a.value.compareForSorting(b.value));
+      filteredThings.value = thingsList;
+    });
+
+    // Initialize with current data
+    final thingsList = dataNotifiers.value.toList();
+    thingsList.removeWhere((thing) => thing.value.groupId != groupId || thing.value.deletionDate != null);
+    thingsList.sort((a, b) => a.value.compareForSorting(b.value));
+    filteredThings.value = thingsList;
+
+    return filteredThings;
+  }
+
 //#endregion
 
 //#region Update
