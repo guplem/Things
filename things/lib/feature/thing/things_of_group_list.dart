@@ -14,10 +14,9 @@ import "package:things/theme/theme_custom.dart";
 
 class ThingsOfGroupList extends StatelessWidget {
   final String groupId;
-  final GroupFS? group;
   final ScrollController scrollController;
 
-  const ThingsOfGroupList({super.key, required this.groupId, this.group, required this.scrollController});
+  const ThingsOfGroupList({super.key, required this.groupId, required this.scrollController});
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +26,7 @@ class ThingsOfGroupList extends StatelessWidget {
         List<ValueNotifier<ThingFS>> thingsList = [];
         if (things.isNotEmpty) {
           thingsList = things.toList();
+          thingsList.removeWhere((ValueNotifier<ThingFS> thing) => thing.value.groupId != groupId);
           thingsList.removeWhere((ValueNotifier<ThingFS> thing) => thing.value.deletionDate != null);
           thingsList.sort((ValueNotifier<ThingFS> a, ValueNotifier<ThingFS> b) => a.value.compareForSorting(b.value));
         }
@@ -41,13 +41,13 @@ class ThingsOfGroupList extends StatelessWidget {
                     if (index == 0)
                       Padding(
                         padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
-                        child: StreamBuilder<GroupFS?>(
-                            stream: GroupRepository().fetchSingle([groupId]).stream(),
-                            builder: (BuildContext context, AsyncSnapshot<GroupFS?> groupSnapshot) {
+                        child: ValueListenableBuilder<GroupFS?>(
+                            valueListenable: GroupRepository().dataNotifiersOf([groupId]).first,
+                            builder: (BuildContext context, GroupFS? group, Widget? child) {
                               return Row(
                                 children: [
-                                  UserMembersEditor(initialValue: groupSnapshot.data?.members ?? group?.members, showEditButton: false, onUpdate: (_) {}),
-                                  TitleSection(groupSnapshot.data?.nameFormatted ?? group?.nameFormatted ?? localizedText(context).thing(2)),
+                                  UserMembersEditor(initialValue: group?.members, showEditButton: false, onUpdate: (_) {}),
+                                  TitleSection(group?.nameFormatted ?? localizedText(context).thing(2)),
                                   const Gap.horizontal(),
                                   IconButton(
                                     tooltip: localizedText(context).edit,
