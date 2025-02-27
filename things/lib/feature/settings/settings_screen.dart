@@ -33,8 +33,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String? daysUntilAutomaticDeletionOfFinalizedThingsError;
   String? daysUntilPermanentDeletionOfDeletedThingsError;
 
-
-
   @override
   void initState() {
     materialVersion = LoggedUserService().userNotifier.value!.materialVersion;
@@ -210,7 +208,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
-          child: FilledButton.tonalIcon(
+          child: OutlinedButton.icon(
             icon: const Icon(Icons.delete_rounded),
             label: Text(localizedText(context).trash),
             onPressed: () => AppRouter().navigate(TrashRoute()),
@@ -303,13 +301,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void saveUserSettingsInFS() {
     UserRepository().set(objects: {
       LoggedUserService().userNotifier.value!.copyWith(
-        colorSelected: colorSelected.value,
-        useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
-        materialVersion: materialVersion,
-        daysUntilAutomaticDeletionOfFinalizedThings: daysUntilAutomaticDeletionOfFinalizedThings,
-        daysUntilPermanentDeletionOfDeletedThings: daysUntilPermanentDeletionOfDeletedThings,
-        use24hourFormat: use24hourFormat,
-      )
+            colorSelected: colorSelected.value,
+            useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
+            materialVersion: materialVersion,
+            daysUntilAutomaticDeletionOfFinalizedThings: daysUntilAutomaticDeletionOfFinalizedThings,
+            daysUntilPermanentDeletionOfDeletedThings: daysUntilPermanentDeletionOfDeletedThings,
+            use24hourFormat: use24hourFormat,
+          )
     });
   }
 
