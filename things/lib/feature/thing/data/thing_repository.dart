@@ -160,6 +160,26 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     return filteredThings;
   }
 
+  ValueListenable<List<ValueNotifier<ThingFS>>> getDeletedThings() {
+    final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
+
+    // Update filtered list whenever the main data changes
+    dataNotifiers.addListener(() {
+      final thingsList = dataNotifiers.value.toList();
+      thingsList.removeWhere((thing) => thing.value.deletionDate == null);
+      thingsList.sort((b, a) => (a.value.deletionDate ?? DateTime.now()).compareTo(b.value.deletionDate ?? DateTime.now()));
+      filteredThings.value = thingsList;
+    });
+
+    // Initialize with current data
+    final thingsList = dataNotifiers.value.toList();
+    thingsList.removeWhere((thing) => thing.value.deletionDate == null);
+    thingsList.sort((b, a) => (a.value.deletionDate ?? DateTime.now()).compareTo(b.value.deletionDate ?? DateTime.now()));
+    filteredThings.value = thingsList;
+
+    return filteredThings;
+  }
+
 //#endregion
 
 //#region Update

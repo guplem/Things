@@ -1,9 +1,9 @@
 import "package:auto_route/auto_route.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/thing_trash_preview.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/feature/group/group_selected_editor.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
@@ -19,60 +19,71 @@ class TrashScreen extends StatefulWidget {
 }
 
 class _TrashScreenState extends State<TrashScreen> {
-  String? selectedGroupId;
+  late final ValueListenable<List<ValueNotifier<ThingFS>>> _deletedThings;
 
   @override
   void initState() {
     super.initState();
-    selectedGroupId = widget.selectedGroupId;
+    _deletedThings = ThingRepository().getDeletedThings();
   }
 
   @override
   Widget build(BuildContext context) {
     return ScaffoldCustom.scrollable(
-        pageTitle: localizedText(context).trash,
-        appBar: AppBar(title: Text(localizedText(context).trash)),
-        bodyBuilder: (BuildContext context, ScrollController scrollController) {
-          return SingleChildScrollView(
-            controller: scrollController,
-            child: SmartPaddingCenterColumn(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AreaCard(child: Text(localizedText(context).reminderToRecreateDependenciesAndRequirements)),
-                  const Gap.verticalNewSection(),
-                  GroupSelectedEditor(onUpdate: (String newId) => setState(() => selectedGroupId = newId), initialValue: selectedGroupId),
-                  const SizedBox(height: ThemeCustom.spaceVertical / 2),
-                  if (selectedGroupId != null)
-                    StreamBuilder<Set<ThingFS>>(
-                      stream: ThingRepository().fetchAll(parentDocumentIds: [selectedGroupId!]).stream(),
-                      builder: (context, thingsSnapshot) {
-                        if (thingsSnapshot.hasError) {
-                          return Center(child: Text(localizedText(context).somethingWentWrongWith("things in group stream: ${thingsSnapshot.error}")));
-                        }
-
-                        if (thingsSnapshot.connectionState == ConnectionState.waiting && !thingsSnapshot.hasData) {
-                          return Center(child: Text(localizedText(context).loading(localizedText(context).thing(2))));
-                        }
-
-                        List<ThingFS> thingsFS = [];
-                        if (thingsSnapshot.data?.isNotEmpty ?? false) {
-                          thingsFS = thingsSnapshot.data?.toList() ?? [];
-                          thingsFS.removeWhere((ThingFS thing) => thing.deletionDate == null);
-                          thingsFS.sort((b, a) => (a.deletionDate ?? DateTime.now()).compareTo(b.deletionDate ?? DateTime.now()));
-                        }
-
-                        return Column(
-                          children: [
-                            if (thingsFS.isNotEmpty) ...thingsFS.map((ThingFS thing) => ThingTrashPreview(thing: thing)),
-                          ],
-                        );
-                      },
+      pageTitle: localizedText(context).trash,
+      appBar: AppBar(title: Text(localizedText(context).trash)),
+      bodyBuilder: (BuildContext context, ScrollController scrollController) {
+        return ValueListenableBuilder<List<ValueNotifier<ThingFS>>>(
+          valueListenable: _deletedThings,
+          builder: (context, thingsList, _) {
+            return CustomScrollView(
+              controller: scrollController,
+              slivers: [
+                // Header
+                SliverToBoxAdapter(
+                  child: SmartPaddingCenterColumn(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical / 2),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Gap.vertical(),
+                          Text(
+                            " ${thingsList.length} ${localizedText(context).thing(thingsList.length)}",
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const Gap.vertical(),
+                        ],
+                      ),
                     ),
-                ],
-              ),
-            ),
-          );
-        });
+                  ),
+                ),
+
+                // Empty State or List of Deleted Things
+                thingsList.isEmpty
+                    ? SliverToBoxAdapter(
+                        child: SmartPaddingCenterColumn(
+                          child: Text(localizedText(context).noThingsInTrash),
+                        ),
+                      )
+                    : SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) {
+                            return SmartPaddingCenterColumn(
+                              child: ThingTrashPreview(
+                                key: ValueKey(thingsList[index].value.id),
+                                thingId: thingsList[index].value.id!,
+                              ),
+                            );
+                          },
+                          childCount: thingsList.length,
+                        ),
+                      ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 }
