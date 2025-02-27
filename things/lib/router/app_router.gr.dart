@@ -604,7 +604,7 @@ class ThingsRouteArgs {
 /// [_i16.TrashScreen]
 class TrashRoute extends _i18.PageRouteInfo<TrashRouteArgs> {
   TrashRoute({
-    _i20.Key? key,
+    _i19.Key? key,
     String? selectedGroupId,
     List<_i18.PageRouteInfo>? children,
   }) : super(
@@ -628,7 +628,7 @@ class TrashRouteArgs {
     this.selectedGroupId,
   });
 
-  final _i20.Key? key;
+  final _i19.Key? key;
 
   final String? selectedGroupId;
 

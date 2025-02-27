@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:flutter/foundation.dart";
 
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
@@ -8,39 +9,46 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ThingTrashPreview extends StatelessWidget {
-  const ThingTrashPreview({required this.thing, super.key});
+  const ThingTrashPreview({required this.thingId, super.key});
 
-  final ThingFS thing;
+  final String thingId;
 
   @override
   Widget build(BuildContext context) {
-    Debug.logWarningIf(thing.deletionDate == null, "Showing a ThingTrashPreview of a thing that has not been deleted: '${thing.id}', ThingPreview should be used instead.");
+    ValueListenable<ThingFS?> thingListenable = ThingRepository().dataNotifiersOf([thingId]).first;
 
-    return Hero(
-      tag: "thing-${thing.id ?? thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
-      child: FilledCard(
-        child: ListTile(
-          mouseCursor: SystemMouseCursors.click,
-          // Space between leading and title/subtitle
-          horizontalTitleGap: ThemeCustom.spaceHorizontal,
-          // Space between title/subtitle and top/bottom edges
-          minVerticalPadding: 0,
-          // Minimum size of the leading widget
-          minLeadingWidth: 0,
-          // Padding around the card ListTile
-          contentPadding: ThemeCustom.paddingInnerCard,
-          // title: !thing.name.isNullOrEmpty ? Text(thing.name!.capitalizeFirstLetter()!) : null,
-          title: Text(thing.nameFormatted),
-          // The subtitle is causing overflow. The solutions i probably going to be creating a fully custom "list tile" to accommodate all the needs of the Thing card
-          //subtitle: !thing.description.isNullOrEmpty ? Text(thing.description!.capitalizeFirstLetter()!) : null,
-          ////isThreeLine: true, // Won't work without "subtitle"
-          trailing: getTrailingIcon(context),
-        ),
-      ),
+    return ValueListenableBuilder<ThingFS?>(
+      valueListenable: thingListenable,
+      builder: (context, thing, _) {
+        if (thing == null) {
+          // TODO: Loading state
+          return kDebugMode ? const Text("TODO: Loading...") : const SizedBox();
+        }
+
+        Debug.logWarningIf(thing.deletionDate == null, "Showing a ThingTrashPreview of a thing that has not been deleted: '${thing.id}', ThingPreview should be used instead.");
+
+        return Hero(
+          tag: "thing-${thing.id ?? thing.creationId}", // creationId used just to have a unique "hero tag". If no thing.id exists, forget about "hero" animations
+          child: FilledCard(
+            child: ListTile(
+              // Space between leading and title/subtitle
+              horizontalTitleGap: ThemeCustom.spaceHorizontal,
+              // Space between title/subtitle and top/bottom edges
+              minVerticalPadding: 0,
+              // Minimum size of the leading widget
+              minLeadingWidth: 0,
+              // Padding around the card ListTile
+              contentPadding: ThemeCustom.paddingInnerCard,
+              title: Text(thing.nameFormatted),
+              trailing: getTrailingIcon(context, thing),
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget getTrailingIcon(BuildContext context) {
+  Widget getTrailingIcon(BuildContext context, ThingFS thing) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
