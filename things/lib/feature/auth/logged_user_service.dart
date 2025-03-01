@@ -50,6 +50,7 @@ class LoggedUserService {
 
         GroupRepository().setupStream(
           shouldBeCleared: !userIsLogged,
+          // ignore: deprecated_member_use_from_same_package
           newStream: GroupRepository().groupsOfUser().stream(),
           afterChanges: (_, __, ___) => GroupRepository().updateDependantStreams(),
         );
