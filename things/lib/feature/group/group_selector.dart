@@ -1,11 +1,10 @@
-// ignore_for_file: unnecessary_null_comparison
-
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
+import "dart:async";
 
 class GroupSelector extends DataWidget<String?, GroupFS> {
   final Set<String> excludeFromResults;
@@ -24,17 +23,81 @@ class GroupSelector extends DataWidget<String?, GroupFS> {
 class _ThingsSelectorState extends State<GroupSelector> {
   final TextEditingController searchTextController = TextEditingController();
   String? selected;
+  String searchQuery = "";
+  Timer? _debounce;
+  List<ValueNotifier<GroupFS>> _filteredOptions = [];
 
   @override
   void initState() {
     super.initState();
     selected = widget.initialValue;
+    // Initial filtering without search
+    _updateFilteredOptions();
+  }
+
+  @override
+  void didUpdateWidget(GroupSelector oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.excludeFromResults != widget.excludeFromResults) {
+      _updateFilteredOptions();
+    }
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     searchTextController.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      // Only update state if the query changed
+      if (searchQuery != query) {
+        setState(() {
+          searchQuery = query;
+          _updateFilteredOptions();
+        });
+      }
+    });
+  }
+
+  void _updateFilteredOptions() {
+    final options = GroupRepository().dataNotifiers.value;
+    _filteredOptions = options.where((notifier) => !widget.excludeFromResults.contains(notifier.value.id)).where((notifier) => searchQuery.isNullOrEmpty || (notifier.value.name ?? "").toLowerCase().contains(searchQuery.toLowerCase())).toList();
+  }
+
+  Widget _buildListItems() {
+    if (_filteredOptions.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // Using Column + SingleChildScrollView instead of ListView for more reliability
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: _filteredOptions.map((notifier) {
+          final group = notifier.value;
+          return RadioListTile<String>(
+            title: Text(
+              group.nameFormatted,
+              overflow: TextOverflow.ellipsis,
+            ),
+            selected: selected == group.id,
+            value: group.id ?? group.creationId,
+            groupValue: selected,
+            onChanged: (value) {
+              setState(() {
+                selected = value;
+              });
+              widget.onUpdate(group);
+            },
+            dense: true,
+          );
+        }).toList(),
+      ),
+    );
   }
 
   @override
@@ -42,11 +105,14 @@ class _ThingsSelectorState extends State<GroupSelector> {
     return ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
       valueListenable: GroupRepository().dataNotifiers,
       builder: (BuildContext context, options, child) {
-        var filteredOptions = options.where((notifier) => !widget.excludeFromResults.contains(notifier.value.id)).where((notifier) => searchTextController.text.isNullOrEmpty || (notifier.value.name ?? "").toLowerCase().contains(searchTextController.text.toLowerCase())).toList();
+        // Update filtered options when options change
+        if (_filteredOptions.isEmpty || options.length != _filteredOptions.length) {
+          _updateFilteredOptions();
+        }
 
         return Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Gap.verticalNewSection(),
             // Search field at the top
@@ -54,33 +120,25 @@ class _ThingsSelectorState extends State<GroupSelector> {
               controller: searchTextController,
               decoration: InputDecoration(
                 hintText: localizedText(context).searchSomething(localizedText(context).group(2)),
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8.0),
+                ),
               ),
               onEditingComplete: () => FocusManager.instance.primaryFocus?.unfocus(),
-              onChanged: (text) => setState(() {}), // To update the displayed options
+              onChanged: _onSearchChanged,
             ),
             const Gap.vertical(),
-            // Scrollable list for the groups
-            Flexible(
-              child: filteredOptions.isEmpty
-                  ? ShimmerEffect.lines(enabled: options.isEmpty, lines: 3)
-                  : ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: filteredOptions.length,
-                      itemBuilder: (context, index) {
-                        final notifier = filteredOptions[index];
-                        final group = notifier.value;
-                        return RadioListTile<String>(
-                          title: Text(group.nameFormatted),
-                          selected: selected == group.id,
-                          value: group.id ?? group.creationId,
-                          groupValue: selected,
-                          onChanged: (value) => setState(() {
-                            selected = value;
-                            widget.onUpdate(group);
-                          }),
-                        );
-                      },
-                    ),
+            // TODO: List items with proper constraints
+            Container(
+              constraints: const BoxConstraints(
+                maxHeight: double.infinity,
+              ),
+              decoration: BoxDecoration(
+                border: Border.all(color: Theme.of(context).dividerColor),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: _buildListItems(),
             ),
           ],
         );

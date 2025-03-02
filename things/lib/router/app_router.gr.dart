@@ -17,7 +17,6 @@ import 'package:things/feature/calendar/calendar_configuration_screen.dart'
     as _i2;
 import 'package:things/feature/error/page_not_found_screen.dart' as _i8;
 import 'package:things/feature/error/unauthorized_screen.dart' as _i17;
-import 'package:things/feature/group/data/group_fs.dart' as _i21;
 import 'package:things/feature/group/group_screen.dart' as _i3;
 import 'package:things/feature/hub/hub_screen.dart' as _i4;
 import 'package:things/feature/need/needs_screen.dart' as _i7;
@@ -156,7 +155,6 @@ abstract class $AppRouter extends _i18.RootStackRouter {
         child: _i14.ThingsOfGroupScreen(
           key: args.key,
           groupId: args.groupId,
-          group: args.group,
         ),
       );
     },
@@ -499,14 +497,12 @@ class ThingsOfGroupRoute extends _i18.PageRouteInfo<ThingsOfGroupRouteArgs> {
   ThingsOfGroupRoute({
     _i20.Key? key,
     required String groupId,
-    _i21.GroupFS? group,
     List<_i18.PageRouteInfo>? children,
   }) : super(
           ThingsOfGroupRoute.name,
           args: ThingsOfGroupRouteArgs(
             key: key,
             groupId: groupId,
-            group: group,
           ),
           rawPathParams: {'groupId': groupId},
           initialChildren: children,
@@ -522,18 +518,15 @@ class ThingsOfGroupRouteArgs {
   const ThingsOfGroupRouteArgs({
     this.key,
     required this.groupId,
-    this.group,
   });
 
   final _i20.Key? key;
 
   final String groupId;
 
-  final _i21.GroupFS? group;
-
   @override
   String toString() {
-    return 'ThingsOfGroupRouteArgs{key: $key, groupId: $groupId, group: $group}';
+    return 'ThingsOfGroupRouteArgs{key: $key, groupId: $groupId}';
   }
 }
 

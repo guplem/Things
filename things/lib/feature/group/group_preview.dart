@@ -43,7 +43,7 @@ class _GroupPreviewState extends State<GroupPreview> {
           tag: "group-${group.id ?? group.creationId}",
           child: FilledCard(
             onTap: () {
-              if (group.id != null) AppRouter().navigate(ThingsOfGroupRoute(groupId: group.id!, group: group));
+              if (group.id != null) AppRouter().navigate(ThingsOfGroupRoute(groupId: group.id!));
             },
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
