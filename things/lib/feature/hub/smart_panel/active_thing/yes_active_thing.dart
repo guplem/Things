@@ -48,7 +48,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
                           child: ActionChip(
                             avatar: const Icon(Icons.groups_rounded),
                             label: Text(group?.nameFormatted ?? "Loading..."),
-                            onPressed: () => AppRouter().navigate(ThingsOfGroupRoute(groupId: widget.thing.groupId, group: group)),
+                            onPressed: () => AppRouter().navigate(ThingsOfGroupRoute(groupId: widget.thing.groupId)),
                           ),
                         );
                       }),
