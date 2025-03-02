@@ -22,7 +22,13 @@ abstract class DataWidget<I, U> extends StatefulWidget {
       context: context,
       builder: (BuildContext context) => AlertDialog(
         title: title != null ? Text(title) : null,
-        content: editor,
+        content: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height,
+            maxWidth: MediaQuery.of(context).size.width,
+          ),
+          child: editor,
+        ),
         actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).okay))],
       ),
     );
