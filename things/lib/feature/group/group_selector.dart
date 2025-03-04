@@ -138,7 +138,7 @@ class _ThingsSelectorState extends State<GroupSelector> {
             // List items with proper constraints
             Container(
               constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.4, // Dynamic height based on screen size
+                maxHeight: MediaQuery.of(context).size.height * 0.5, // Dynamic height based on screen size
               ),
               decoration: BoxDecoration(
                 border: Border.all(color: Theme.of(context).dividerColor),
