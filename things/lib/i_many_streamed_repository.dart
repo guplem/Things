@@ -19,7 +19,7 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
 
   /// It keeps the order of the Ids in the list.
   /// It returns a value notifier with a null value if the item has not been loaded.
-  // TODO: Rename to get
+  // TODO: Rename to "get"
   List<ValueNotifier<T?>> dataNotifiersOf(List<String> ids) {
     List<ValueNotifier<T?>> result = [];
     for (String id in ids) {

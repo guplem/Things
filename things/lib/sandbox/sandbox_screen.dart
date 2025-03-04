@@ -1,5 +1,8 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/custom_widgets/data_widget.dart";
+import "package:things/feature/thing/things_selector.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/dynamic_theme.dart";
@@ -60,16 +63,16 @@ class _SandboxScreenState extends State<SandboxScreen> {
       bodyBuilder: (BuildContext context, ScrollController scrollController) {
         return SingleChildScrollView(
           controller: scrollController,
-          child: const SmartPaddingCenterColumn(
+          child: SmartPaddingCenterColumn(
             child: Column(
               children: [
                 // DependencyPreview(onDelete: () {}, thingToDisplay: const ThingRef(thingId: "sNhBmelj24MYO4VE6JUR", groupId: "W19DILHbmBMNaneA89oM")),
-                Gap.verticalNewSection(),
-                Card(child: Text("DEFAULT")),
-                CustomCard(child: Text("CUSTOM")),
-                AreaCard(child: Text("AREA")),
-                ElevatedCard(child: Text("ELEVATED")),
-                FilledCard(child: Text("FILLED")),
+                const Gap.verticalNewSection(),
+                const Card(child: Text("DEFAULT")),
+                const CustomCard(child: Text("CUSTOM")),
+                const AreaCard(child: Text("AREA")),
+                const ElevatedCard(child: Text("ELEVATED")),
+                const FilledCard(child: Text("FILLED")),
                 // TextFormFieldCustom(
                 //   initialValue: "ABC",
                 //   onUpdate: (newText) => setState(() => text = newText),
@@ -77,6 +80,21 @@ class _SandboxScreenState extends State<SandboxScreen> {
                 // ),
                 // ...List.generate(50, (index) => const Placeholder(fallbackHeight: 50, fallbackWidth: 200)),
                 // Container(color: Colors.red, child: ThingsSearchBar()),
+                OutlinedButton(
+                    onPressed: () {
+                      DataWidget.inPopup(
+                        context,
+                        title: localizedText(context).selectSomething(localizedText(context).thing(2)),
+                        editor: ThingsSelector(
+                          thingIdToExcludeFromResults: {},
+                          initialValue: {},
+                          onUpdate: (selectedThings) {
+                            Debug.logDev("Selected things: $selectedThings");
+                          },
+                        ),
+                      );
+                    },
+                    child: const Text("Open ThingsSelector")),
               ],
             ),
           ),

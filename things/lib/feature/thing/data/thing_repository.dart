@@ -100,7 +100,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     return documentReference([user.activeThingGroup!, user.activeThing!]).stream();
   }
 
-  List<ThingFS> thingsSearch({required String searchText, Set<ThingFS>? things, int limit = 20}) {
+  List<ThingRef> thingsSearch({required String searchText, Set<ThingFS>? things, int limit = 20}) {
     // Old: when things were searched in the database
     // // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
     // String filteredSearchText = searchText.trim();
@@ -133,7 +133,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
       cutoff: 40, // out of 100 (?) - the higher the more accurate but less results
     );
 
-    return results.map((e) => e.choice).toList();
+    return results.map((e) => e.choice.asRef()).toList();
   }
 
   Set<Dependency> get allDependencies {
