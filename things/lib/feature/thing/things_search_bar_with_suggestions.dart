@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_preview.dart";
@@ -27,7 +28,8 @@ class _ThingsSearchBarWithSuggestionsState extends State<ThingsSearchBarWithSugg
   Iterable<Widget> getSuggestions(SearchController controller) {
     final String input = controller.value.text;
 
-    List<ThingFS> suggestions = ThingRepository().thingsSearch(searchText: input, limit: 10);
+    List<ThingRef> suggestionsRef = ThingRepository().thingsSearch(searchText: input, limit: 10);
+    List<ThingFS> suggestions = ThingRepository().data.where((element) => suggestionsRef.any((elementRef) => elementRef.thingId == element.id)).toList();
 
     return suggestions.map(
       (ThingFS thing) => ThingPreview(key: ValueKey(thing.id ?? const Uuid().v4()), thingId: thing.id!, onTap: () => handleTap(thing, controller)),

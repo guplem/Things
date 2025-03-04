@@ -3,6 +3,7 @@ import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -80,7 +81,14 @@ class SearchService {
         invalidateCacheAndUpdateDisplayedThings: false,
       );
     }
-    _displayedThings.value = _getSortedResults(things: filtered).toList();
+
+    String? searchText = _searchText.value;
+    if (searchText == null) {
+      _displayedThings.value = filtered.toList();
+    } else {
+      List<ThingRef> suggestionsRef = ThingRepository().thingsSearch(searchText: searchText, things: filtered, limit: 50);
+      _displayedThings.value = ThingRepository().data.where((element) => suggestionsRef.any((elementRef) => elementRef.thingId == element.id)).toList();
+    }
   }
 
   Set<SearchSection> getSectionsData({SectionType? type}) {
@@ -113,12 +121,6 @@ class SearchService {
 
   ValueNotifier<SearchSection> getSectionListenable({required String sectionId}) {
     return _sections.firstWhere((element) => element.value.id == sectionId);
-  }
-
-  List<ThingFS> _getSortedResults({required Set<ThingFS> things}) {
-    String? searchText = _searchText.value;
-    if (searchText == null) return things.toList();
-    return ThingRepository().thingsSearch(searchText: searchText, things: things, limit: 50);
   }
 
   void updateSearchText(String? value) {
