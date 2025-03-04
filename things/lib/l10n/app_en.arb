@@ -246,5 +246,6 @@
   "needsLongDescription": "Needs are the elements required to do a Thing.\nThey can be objects, people, places, weather conditions, etc.",
   "needsDescription": "What do you need to do this Thing?",
   "addNeed": "Add a need",
-  "metNeeds": "{count, plural, =1{Covered need} other{Covered needs}}"
+  "metNeeds": "{count, plural, =1{Covered need} other{Covered needs}}",
+  "noResultsFound": "No results found"
 }

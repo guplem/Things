@@ -6,6 +6,8 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "dart:async";
 
+import "package:things/theme/theme_custom.dart";
+
 class GroupSelector extends DataWidget<String?, GroupFS> {
   final Set<String> excludeFromResults;
 
@@ -70,12 +72,17 @@ class _ThingsSelectorState extends State<GroupSelector> {
 
   Widget _buildListItems() {
     if (_filteredOptions.isEmpty) {
-      return const SizedBox.shrink();
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16.0),
+          child: Text(localizedText(context).noResultsFound),
+        ),
+      );
     }
 
-    // Using Column + SingleChildScrollView instead of ListView for more reliability
     return SingleChildScrollView(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: _filteredOptions.map((notifier) {
           final group = notifier.value;
@@ -114,7 +121,6 @@ class _ThingsSelectorState extends State<GroupSelector> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Gap.verticalNewSection(),
             // Search field at the top
             TextField(
               controller: searchTextController,
@@ -129,14 +135,14 @@ class _ThingsSelectorState extends State<GroupSelector> {
               onChanged: _onSearchChanged,
             ),
             const Gap.vertical(),
-            // TODO: List items with proper constraints
+            // List items with proper constraints
             Container(
-              constraints: const BoxConstraints(
-                maxHeight: double.infinity,
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.4, // Dynamic height based on screen size
               ),
               decoration: BoxDecoration(
                 border: Border.all(color: Theme.of(context).dividerColor),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: ThemeCustom.borderRadiusStandard,
               ),
               child: _buildListItems(),
             ),

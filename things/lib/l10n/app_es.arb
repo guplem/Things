@@ -247,5 +247,6 @@
   "needsLongDescription": "Las necesidades son los elementos que se requieren para hacer una Cosa.\nPueden ser objetos, personas, lugares, condiciones climáticas, etc.",
   "needsDescription": "¿Qué necesitas para hacer esta Cosa?",
   "addNeed": "Añadir una necesidad",
-  "metNeeds": "{count, plural, =1{Necesidad cubierta} other{Necesidades cubiertas}}"
+  "metNeeds": "{count, plural, =1{Necesidad cubierta} other{Necesidades cubiertas}}",
+  "noResultsFound": "No se encontraron resultados"
 }
