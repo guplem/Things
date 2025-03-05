@@ -6,8 +6,6 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 import "dart:async";
 
-import "package:things/theme/theme_custom.dart";
-
 class GroupSelector extends DataWidget<String?, GroupFS> {
   final Set<String> excludeFromResults;
 
