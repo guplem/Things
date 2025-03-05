@@ -70,85 +70,71 @@ class _ThingsSelectorState extends State<GroupSelector> {
     _filteredOptions = options.where((notifier) => !widget.excludeFromResults.contains(notifier.value.id)).where((notifier) => searchQuery.isNullOrEmpty || (notifier.value.name ?? "").toLowerCase().contains(searchQuery.toLowerCase())).toList();
   }
 
-  Widget _buildListItems() {
-    if (_filteredOptions.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16.0),
-          child: Text(localizedText(context).noResultsFound),
-        ),
-      );
-    }
-
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: _filteredOptions.map((notifier) {
-          final group = notifier.value;
-          return RadioListTile<String>(
-            title: Text(
-              group.nameFormatted,
-              overflow: TextOverflow.ellipsis,
-            ),
-            selected: selected == group.id,
-            value: group.id ?? group.creationId,
-            groupValue: selected,
-            onChanged: (value) {
-              setState(() {
-                selected = value;
-              });
-              widget.onUpdate(group);
-            },
-            dense: true,
-          );
-        }).toList(),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
-      valueListenable: GroupRepository().dataNotifiers,
-      builder: (BuildContext context, options, child) {
-        // Update filtered options when options change
-        if (_filteredOptions.isEmpty || options.length != _filteredOptions.length) {
-          _updateFilteredOptions();
-        }
+    return AnimatedSize(
+      duration: kThemeAnimationDuration,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          TextField(
+            controller: searchTextController,
+            decoration: InputDecoration(
+              hintText: localizedText(context).searchSomething(localizedText(context).group(2)),
+              prefixIcon: const Icon(Icons.search),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+            ),
+            onEditingComplete: () => FocusManager.instance.primaryFocus?.unfocus(),
+            onChanged: _onSearchChanged,
+          ),
+          const Gap.verticalNewSection(),
+          if (_filteredOptions.isNotEmpty)
+            Flexible(
+              child: SingleChildScrollView(
+                child: ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
+                  valueListenable: GroupRepository().dataNotifiers,
+                  builder: (BuildContext context, options, child) {
+                    // Update filtered options when options change
+                    if (_filteredOptions.isEmpty || options.length != _filteredOptions.length) {
+                      _updateFilteredOptions();
+                    }
 
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Search field at the top
-            TextField(
-              controller: searchTextController,
-              decoration: InputDecoration(
-                hintText: localizedText(context).searchSomething(localizedText(context).group(2)),
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8.0),
+                    return Column(
+                      children: _filteredOptions.map((notifier) {
+                        final group = notifier.value;
+                        return RadioListTile<String>(
+                          title: Text(
+                            group.nameFormatted,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          selected: selected == group.id,
+                          value: group.id ?? group.creationId,
+                          groupValue: selected,
+                          onChanged: (value) {
+                            setState(() {
+                              selected = value;
+                            });
+                            widget.onUpdate(group);
+                          },
+                          dense: true,
+                        );
+                      }).toList(),
+                    );
+                  },
                 ),
               ),
-              onEditingComplete: () => FocusManager.instance.primaryFocus?.unfocus(),
-              onChanged: _onSearchChanged,
             ),
-            const Gap.vertical(),
-            // List items with proper constraints
-            Container(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.5, // Dynamic height based on screen size
-              ),
-              decoration: BoxDecoration(
-                border: Border.all(color: Theme.of(context).dividerColor),
-                borderRadius: ThemeCustom.borderRadiusStandard,
-              ),
-              child: _buildListItems(),
+          if (_filteredOptions.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16.0),
+              child: Text(localizedText(context).noResultsFound),
             ),
-          ],
-        );
-      },
+        ],
+      ),
     );
   }
 }
