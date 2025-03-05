@@ -95,8 +95,8 @@ class _SandboxScreenState extends State<SandboxScreen> {
                         context,
                         title: localizedText(context).selectSomething(localizedText(context).thing(2)),
                         editor: ThingsSelector(
-                          thingIdToExcludeFromResults: {},
-                          initialValue: {},
+                          thingIdToExcludeFromResults: const {},
+                          initialValue: const {},
                           onUpdate: (selectedThings) {
                             Debug.logDev("Selected things: $selectedThings");
                           },
