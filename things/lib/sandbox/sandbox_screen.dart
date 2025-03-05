@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/things_selector.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
@@ -65,7 +66,15 @@ class _SandboxScreenState extends State<SandboxScreen> {
           controller: scrollController,
           child: SmartPaddingCenterColumn(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                ValueListenableBuilder(
+                  valueListenable: ThingRepository().dataNotifiers,
+                  builder: (context, value, child) {
+                    return Text("Loaded Things: ${value.length}");
+                  },
+                ),
+
                 // DependencyPreview(onDelete: () {}, thingToDisplay: const ThingRef(thingId: "sNhBmelj24MYO4VE6JUR", groupId: "W19DILHbmBMNaneA89oM")),
                 const Gap.verticalNewSection(),
                 const Card(child: Text("DEFAULT")),
