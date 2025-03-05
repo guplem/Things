@@ -65,7 +65,6 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
   @override
   Widget build(BuildContext context) {
-    // return Text("HOLA");
     return AnimatedSize(
       duration: kThemeAnimationDuration,
       child: Column(
@@ -73,6 +72,18 @@ class _ThingsSelectorState extends State<ThingsSelector> {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          TextField(
+            controller: searchTextController,
+            decoration: InputDecoration(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+              prefixIcon: const Icon(Icons.search),
+              hintText: localizedText(context).selectAFem(localizedText(context).thing(1)),
+            ),
+            onChanged: _onSearchChanged,
+            onEditingComplete: () => FocusManager.instance.primaryFocus?.unfocus(),
+          ),
           const Gap.verticalNewSection(),
           if (resultOfSearch.isNotEmpty)
             Flexible(
@@ -112,18 +123,6 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                 ),
               ),
             ),
-          TextField(
-            controller: searchTextController,
-            decoration: InputDecoration(
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0),
-              ),
-              prefixIcon: const Icon(Icons.search),
-              hintText: localizedText(context).selectAFem(localizedText(context).thing(1)),
-            ),
-            onChanged: _onSearchChanged,
-            onEditingComplete: () => FocusManager.instance.primaryFocus?.unfocus(),
-          ),
         ],
       ),
     );
