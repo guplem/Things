@@ -58,7 +58,7 @@ class _CoveredNeedsState extends State<CoveredNeeds> {
 
                 // Ask in the user if want to change the active thing if the need of the active thing is not covered
                 if (!state) {
-                  ThingFS? activeThing = ThingRepository().data.firstWhereOrNull((thing) => thing.id == LoggedUserService().userNotifier.value!.activeThing);
+                  ThingFS? activeThing = ThingRepository().rawData.firstWhereOrNull((thing) => thing.id == LoggedUserService().userNotifier.value!.activeThing);
                   if (activeThing?.needs.contains(need.id) ?? false) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(localizedText(context).doYouWantToGetANewActiveThing),

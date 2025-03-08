@@ -99,7 +99,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   /// The Things that this Thing depends on, obtained using the [dependencies] IDs
   Map<Dependency, ThingFS> dependenciesThings({Set<ThingFS>? allThings}) {
-    allThings ??= ThingRepository().data;
+    allThings ??= ThingRepository().rawData;
     final found = {
       for (var dependency in dependencies)
         if (allThings.any((thing) => thing.id == dependency.thingId)) dependency: allThings.firstWhere((thing) => thing.id == dependency.thingId)
@@ -359,7 +359,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   bool blocked({DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings}) {
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
-    allThings ??= ThingRepository().data;
+    allThings ??= ThingRepository().rawData;
 
     return (false || // Line just for code aesthetics
         (startDate != null && startDate!.isAfter(date)) ||

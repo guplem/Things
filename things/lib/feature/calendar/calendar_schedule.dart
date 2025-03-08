@@ -11,7 +11,7 @@ import "package:things/prioritization_algorithm.dart";
 
 class CalendarSchedule {
   static Future<List<CalendarBlock>?> getEntries({Set<ThingFS>? allThings, UserFS? user, DateTime? date}) async {
-    allThings ??= ThingRepository().data;
+    allThings ??= ThingRepository().rawData;
     user ??= LoggedUserService().userNotifier.value!;
     date ??= DateTime.now();
 

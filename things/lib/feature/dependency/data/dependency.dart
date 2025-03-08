@@ -43,7 +43,7 @@ class Dependency with DependencyMappable {
   ThingRef get thingReference => ThingRef(thingId: thingId, groupId: groupId);
 
   bool isCompleted({ThingFS? requiredThing, DateTime? date}) {
-    requiredThing ??= ThingRepository().data.firstWhere((element) => element.id == thingId && element.groupId == groupId);
+    requiredThing ??= ThingRepository().rawData.firstWhere((element) => element.id == thingId && element.groupId == groupId);
     date ??= DateTime.now();
 
     switch (completionCriteria) {

@@ -35,9 +35,9 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
     return result;
   }
 
-  // TODO: Mark as deprecated or rename to "rawData" to ensure that it is not used without a good reason. And/or rename to getAllLoadedData
-  /// Only use this to use the data in an instant, otherwise use the dataNotifiers if that data is going to be used in the UI or during a long time
-  Set<T> get data => dataNotifiers.value.map((e) => e.value).toSet();
+  /// WARNING: Only use this to use the data in an instant. Otherwise use the dataNotifiers if that data is going to be used in the UI or during a long time.
+  /// An example of a good reason to use this is to make some calculations with the data in a particular moment, but be aware that the data may be outdated or not fully loaded yet.
+  Set<T> get rawData => dataNotifiers.value.map((e) => e.value).toSet();
 
   @protected
   Stream<Set<T>> stream = const Stream.empty();

@@ -42,7 +42,7 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
 
   void updateDependantStreams({required bool clearAndIgnoreNewStream}) {
     // Things
-    final Set<List<String>> allRoutes = GroupRepository().data.map((group) => [group.id!]).toSet();
+    final Set<List<String>> allRoutes = GroupRepository().rawData.map((group) => [group.id!]).toSet();
     ThingRepository().setupStream(
       clearAndIgnoreNewStream: clearAndIgnoreNewStream,
       newStream: ThingRepository().fetchAllFromManyStream(parentDocumentIds: allRoutes),

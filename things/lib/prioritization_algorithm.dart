@@ -20,7 +20,7 @@ class PrioritizationAlgorithm {
     Set<String>? avoidedGroups,
     Set<String>? unmetNeeds,
   }) {
-    allThings ??= ThingRepository().data;
+    allThings ??= ThingRepository().rawData;
     avoidSelecting ??= {};
     date ??= DateTime.now();
     availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
@@ -223,8 +223,8 @@ class PrioritizationAlgorithm {
     Set<String>? unmetNeeds,
     bool includeOnlyThoseThatCanBeDoneAtGivenDate = false,
   }) {
-    allThings ??= ThingRepository().data;
-    thingsToFilter ??= ThingRepository().data;
+    allThings ??= ThingRepository().rawData;
+    thingsToFilter ??= ThingRepository().rawData;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
 
@@ -270,7 +270,7 @@ class PrioritizationAlgorithm {
     Set<String>? unmetNeeds,
     Set<String>? avoidedGroups,
   }) {
-    allThings ??= ThingRepository().data;
+    allThings ??= ThingRepository().rawData;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
     List<ThingFS> sorted = [];
