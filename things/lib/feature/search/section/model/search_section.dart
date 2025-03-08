@@ -309,7 +309,7 @@ class SearchSection with SearchSectionMappable {
 
     UserFS user = LoggedUserService().userNotifier.value!;
     DateTime date = DateTime.now();
-    Set<ThingFS> thingsToMatch = ThingRepository().data;
+    Set<ThingFS> thingsToMatch = ThingRepository().rawData;
     Set<ThingFS>? matchingThings = {};
 
     switch (sectionOf) {

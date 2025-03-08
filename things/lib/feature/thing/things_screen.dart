@@ -55,7 +55,7 @@ class _ThingsScreenState extends State<ThingsScreen> {
   }
 
   List<ThingFS> getThingsToDisplay() {
-    List<ThingFS> filtered = ThingRepository().data.where((thing) {
+    List<ThingFS> filtered = ThingRepository().rawData.where((thing) {
       // Remove deleted and completed Things
       if (thing.deletionDate != null) return false;
       if (widget.includeIfCompletedForNow == false && thing.temporallyOrFullyFinished()) return false;

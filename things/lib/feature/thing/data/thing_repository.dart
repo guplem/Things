@@ -94,7 +94,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
 
 //#region Fetching
 
-  Set<ThingFS> get thingsNotDeleted => data.where((element) => element.deletionDate == null).toSet();
+  Set<ThingFS> get thingsNotDeleted => rawData.where((element) => element.deletionDate == null).toSet();
 
   // TODO: ThingsSearch should return List<ValueNotifier<ThingFS>> (not nullable since only can search on loaded data). Imitating the "updateFilteredOptions" method in the GroupSelector
   List<ThingRef> thingsSearch({required String searchText, Set<ThingFS>? things, int limit = 20}) {
@@ -109,7 +109,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     //     .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
     //     .future();
 
-    things ??= ThingRepository().data;
+    things ??= ThingRepository().rawData;
     // Set<ThingFS> choicesThings = includeDeleted ? LoggedUserProvider().things : LoggedUserProvider().thingsNotDeleted;
 
     // Set<ThingFS> choicesThings =

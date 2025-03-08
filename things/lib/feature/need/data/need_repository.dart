@@ -37,7 +37,7 @@ class NeedRepository extends iManyStreamedRepository<NeedFS> {
 //#region Fetching
 
   List<NeedFS> needsSearch({required String searchText, Set<NeedFS>? needs, int limit = 20}) {
-    needs ??= data;
+    needs ??= rawData;
 
     List<ExtractedResult<NeedFS>> results = extractTop<NeedFS>(
       query: searchText,
