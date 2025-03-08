@@ -26,6 +26,5 @@ class FirestoreDocument with FirestoreDocumentMappable {
 
   List<String> get parentDocumentIds => [];
 
-// TODO: Make abstract and force implementation of isValid
-  bool get isValid => true;
+  bool get isValid => throw UnimplementedError("To be able to use 'isValid', it must be implemented in the subclass of FirestoreDocument");
 }
