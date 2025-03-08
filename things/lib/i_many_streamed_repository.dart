@@ -15,13 +15,11 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
   final Map<String, ValueNotifier<T?>> dataNotifiersMap = <String, ValueNotifier<T?>>{};
 
   /// Contains all loaded data
-  // TODO: Rename to getAllLoaded
-  final ValueNotifier<Set<ValueNotifier<T>>> dataNotifiers = ValueNotifier<Set<ValueNotifier<T>>>({});
+  final ValueNotifier<Set<ValueNotifier<T>>> getAllLoaded = ValueNotifier<Set<ValueNotifier<T>>>({});
 
   /// It keeps the order of the Ids in the list.
   /// It returns a value notifier with a null value if the item has not been loaded.
-  // TODO: Rename to "get"
-  List<ValueNotifier<T?>> dataNotifiersOf(List<String> ids) {
+  List<ValueNotifier<T?>> get(List<String> ids) {
     List<ValueNotifier<T?>> result = [];
     for (String id in ids) {
       ValueNotifier<T?>? storedValueNotifier = dataNotifiersMap[id];
@@ -37,7 +35,7 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
 
   /// WARNING: Only use this to use the data in an instant. Otherwise use the dataNotifiers if that data is going to be used in the UI or during a long time.
   /// An example of a good reason to use this is to make some calculations with the data in a particular moment, but be aware that the data may be outdated or not fully loaded yet.
-  Set<T> get rawData => dataNotifiers.value.map((e) => e.value).toSet();
+  Set<T> get rawData => getAllLoaded.value.map((e) => e.value).toSet();
 
   @protected
   Stream<Set<T>> stream = const Stream.empty();
@@ -57,7 +55,7 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
     if (clearAndIgnoreNewStream) {
       Debug.log("Clearing data of $repositoryName", signature: "🧹 ");
       afterChanges?.call({}, {}, dataNotifiersMap.keys.toSet());
-      dataNotifiers.value = {};
+      getAllLoaded.value = {};
       // It seems not possible to clear the values to null, so we have to create a new map and hope no traces of the old data remain
       // dataNotifiersMap.forEach((String id, ValueNotifier<T?> notifier) => notifier.value = null);
       dataNotifiersMap.clear();
@@ -104,7 +102,7 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
               "This is only expected if the item has been deleted or if the user has tried to access an unnaccessible item.");
           dataNotifiersMap.remove(id);
         }
-        dataNotifiers.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
+        getAllLoaded.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
         Debug.logDownloaded("Data of $repositoryName has been updated.\nAdded: ${added.length}, Updated: ${updated.length}, kept:${kept.length}, removed: ${removed.length}");
         afterChanges?.call(added, kept, removed);
       }

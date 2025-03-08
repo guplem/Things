@@ -62,7 +62,7 @@ class CalendarBlockWidget extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ValueListenableBuilder<ThingFS?>(
-                    valueListenable: ThingRepository().dataNotifiersOf([entry.value.id!]).first,
+                    valueListenable: ThingRepository().get([entry.value.id!]).first,
                     builder: (context, thing, child) {
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.center,

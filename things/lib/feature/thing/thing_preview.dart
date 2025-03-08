@@ -35,7 +35,7 @@ class _ThingPreviewState extends State<ThingPreview> {
   @override
   void initState() {
     super.initState();
-    _thingListenable = ThingRepository().dataNotifiersOf([widget.thingId]).first;
+    _thingListenable = ThingRepository().get([widget.thingId]).first;
   }
 
   @override

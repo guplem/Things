@@ -137,15 +137,15 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
     // Update filtered list whenever the main data changes
-    dataNotifiers.addListener(() {
-      final thingsList = dataNotifiers.value.toList();
+    getAllLoaded.addListener(() {
+      final thingsList = getAllLoaded.value.toList();
       thingsList.removeWhere((thing) => thing.value.groupId != groupId || thing.value.deletionDate != null);
       thingsList.sort((a, b) => a.value.compareForSorting(b.value));
       filteredThings.value = thingsList;
     });
 
     // Initialize with current data
-    final thingsList = dataNotifiers.value.toList();
+    final thingsList = getAllLoaded.value.toList();
     thingsList.removeWhere((thing) => thing.value.groupId != groupId || thing.value.deletionDate != null);
     thingsList.sort((a, b) => a.value.compareForSorting(b.value));
     filteredThings.value = thingsList;
@@ -158,15 +158,15 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
     // Update filtered list whenever the main data changes
-    dataNotifiers.addListener(() {
-      final thingsList = dataNotifiers.value.toList();
+    getAllLoaded.addListener(() {
+      final thingsList = getAllLoaded.value.toList();
       thingsList.removeWhere((thing) => thing.value.deletionDate == null);
       thingsList.sort((b, a) => (a.value.deletionDate ?? DateTime.now()).compareTo(b.value.deletionDate ?? DateTime.now()));
       filteredThings.value = thingsList;
     });
 
     // Initialize with current data
-    final thingsList = dataNotifiers.value.toList();
+    final thingsList = getAllLoaded.value.toList();
     thingsList.removeWhere((thing) => thing.value.deletionDate == null);
     thingsList.sort((b, a) => (a.value.deletionDate ?? DateTime.now()).compareTo(b.value.deletionDate ?? DateTime.now()));
     filteredThings.value = thingsList;

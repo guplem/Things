@@ -33,7 +33,7 @@ class _GroupScreenState extends State<GroupScreen> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<GroupFS?>(
-        valueListenable: GroupRepository().dataNotifiersOf([widget.groupId]).first,
+        valueListenable: GroupRepository().get([widget.groupId]).first,
         // savedGroup represents the group that is present/saved in the database
         builder: (BuildContext context, GroupFS? savedGroup, Widget? child) {
           return SaveBeforeExitWarning(

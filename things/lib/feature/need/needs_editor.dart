@@ -38,7 +38,7 @@ class _NeedsEditorState extends State<NeedsEditor> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Set<ValueNotifier<NeedFS>>>(
-        valueListenable: NeedRepository().dataNotifiers,
+        valueListenable: NeedRepository().getAllLoaded,
         builder: (BuildContext context, Set<ValueNotifier<NeedFS>> allNeeds, Widget? child) {
           return ValueListenableBuilder<UserFS?>(
               valueListenable: LoggedUserService().userNotifier,

@@ -35,7 +35,7 @@ class _NeedsScreenState extends State<NeedsScreen> {
       ),
       body: SmartPaddingCenterColumn(
         child: ValueListenableBuilder<Set<ValueNotifier<NeedFS>>>(
-          valueListenable: NeedRepository().dataNotifiers,
+          valueListenable: NeedRepository().getAllLoaded,
           builder: (BuildContext context, Set<ValueNotifier<NeedFS>> needsFS, Widget? child) {
             return Column(
               children: [

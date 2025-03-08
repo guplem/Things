@@ -36,7 +36,7 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
       children: [
         if (groupId != null)
           ValueListenableBuilder<GroupFS?>(
-              valueListenable: GroupRepository().dataNotifiersOf([groupId!]).first,
+              valueListenable: GroupRepository().get([groupId!]).first,
               builder: (BuildContext context, GroupFS? group, Widget? child) {
                 return ShimmerEffect(
                   enabled: group == null,

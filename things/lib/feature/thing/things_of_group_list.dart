@@ -31,7 +31,7 @@ class _ThingsOfGroupListState extends State<ThingsOfGroupList> {
   void initState() {
     super.initState();
     _things = ThingRepository().getThingsOfGroup(widget.groupId);
-    _group = GroupRepository().dataNotifiersOf([widget.groupId]).first;
+    _group = GroupRepository().get([widget.groupId]).first;
   }
 
   @override

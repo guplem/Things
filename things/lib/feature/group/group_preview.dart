@@ -27,7 +27,7 @@ class _GroupPreviewState extends State<GroupPreview> {
   @override
   void initState() {
     super.initState();
-    _groupListenable = GroupRepository().dataNotifiersOf([widget.groupId]).first;
+    _groupListenable = GroupRepository().get([widget.groupId]).first;
   }
 
   @override

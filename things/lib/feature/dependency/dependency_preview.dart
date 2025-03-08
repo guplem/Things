@@ -14,7 +14,7 @@ class DependencyPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThingFS?>(
-        valueListenable: ThingRepository().dataNotifiersOf([thingToDisplay.thingId]).first,
+        valueListenable: ThingRepository().get([thingToDisplay.thingId]).first,
         builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
           return CustomCard(
             elevation: 0,
