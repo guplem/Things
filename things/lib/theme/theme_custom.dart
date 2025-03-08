@@ -27,8 +27,6 @@ class ThemeCustom {
   // STANDARD BORDER RADIUS
   static BorderRadius borderRadiusStandard = BorderRadius.circular(borderRadiusStandardValue);
   static BorderRadius borderRadiusFullyRounded = BorderRadius.circular(999999);
-  // TODO: Make the border radius dynamic based on the component it is being used on (with a switch case): https://m3.material.io/styles/shape/shape-scale-tokens#b09934f1-1b0f-4ce4-ade6-4a1f138add6c
-  // TODO: AND Calculate the "inner radius" requesting a "inner redius count" parameter: https://keep.google.com/#NOTE/1mFEOGKszvB3-rijqSaBu5oY76pRR0P6sA1Y-pf3u-Q5xhke92x7o7VjQXU_s
   static double borderRadiusStandardValue = 12; //INFO: https://m3.material.io/styles/shape/shape-scale-tokens
 
   // THEME SETTINGS
