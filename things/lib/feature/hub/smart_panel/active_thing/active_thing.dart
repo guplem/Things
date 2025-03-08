@@ -14,7 +14,6 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 
-
 class ActiveThing extends StatelessWidget {
   const ActiveThing({super.key});
 
@@ -23,8 +22,10 @@ class ActiveThing extends StatelessWidget {
     return ValueListenableBuilder<UserFS?>(
         valueListenable: LoggedUserService().userNotifier,
         builder: (BuildContext context, UserFS? user, Widget? child) {
+          if (user == null) return const SizedBox.shrink();
+
           return StreamBuilder<ThingFS?>(
-              stream: ThingRepository().activeThingOfUser(user: user!),
+              stream: ThingRepository().activeThingOfUser(user: user),
               builder: (context, thingSnapshot) {
                 ThingFS? thing = thingSnapshot.data;
                 return Column(

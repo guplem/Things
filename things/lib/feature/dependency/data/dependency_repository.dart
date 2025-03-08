@@ -12,10 +12,10 @@ class DependencyRepository extends iManyStreamedRepository<DependencyFS> {
   static DependencyRepository? _instance;
 
   // Singleton pattern
-  factory DependencyRepository() => _instance ??= DependencyRepository._();
+  factory DependencyRepository() => _instance ??= DependencyRepository._initialize();
 
   // Private constructor
-  DependencyRepository._()
+  DependencyRepository._initialize()
       : super(
           repositoryName: "DependencyRepository",
           collectionPath: ["dependencies"],

@@ -15,10 +15,10 @@ class UserRepository extends iRepository<UserFS> {
   static UserRepository? _instance;
 
   // Singleton pattern
-  factory UserRepository() => _instance ??= UserRepository._();
+  factory UserRepository() => _instance ??= UserRepository._initialize();
 
   // Private constructor
-  UserRepository._()
+  UserRepository._initialize()
       : super(
           repositoryName: "UserRepository",
           collectionPath: ["users"],
@@ -74,6 +74,8 @@ class UserRepository extends iRepository<UserFS> {
   /// If the future is wanted of the created object, do `create().future()`.
   /// If the stream is wanted of the created object, do `create().stream()`.
   Future<DocumentReference<UserFS?>> create() async {
+    Debug.logStart("Creating user in Firestore");
+
     String userId = FirebaseAuth.instance.currentUser!.uid;
     // ignore: deprecated_member_use_from_same_package
     UserFS? dbUser = await fetchSingle([userId]).future();

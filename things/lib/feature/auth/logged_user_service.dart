@@ -16,10 +16,34 @@ class LoggedUserService {
   static LoggedUserService? _instance;
 
   // Singleton pattern
-  factory LoggedUserService() => _instance ??= LoggedUserService._();
+  factory LoggedUserService() => _instance ??= LoggedUserService._initialize();
 
   // Private constructor
-  LoggedUserService._();
+  LoggedUserService._initialize() {
+    _initializeAuthenticationStream();
+  }
+
+  /// Stream of the authentication state provided by Firebase Auth
+  late final Stream<User?> _authStream;
+
+  /// Initializes the authentication stream and listens to changes in the authentication state
+  void _initializeAuthenticationStream() {
+    _authStream = FirebaseAuth.instance.authStateChanges();
+
+    _authStream.listen((loggedUser) {
+      if (loggedUser == null) {
+        // If the user is not logged in
+        setUser(null);
+      } else {
+        // If the user is logged in
+        UserRepository().fetchFirebaseAuthLoggedUser().future().then((loggedUser) async {
+          // If the user is not in the database, it means it is a new user, so it is created
+          loggedUser ??= await UserRepository().create();
+          LoggedUserService().setUser(loggedUser);
+        });
+      }
+    });
+  }
 
 //#region User
   final ValueNotifier<UserFS?> userNotifier = ValueNotifier<UserFS?>(null);
@@ -37,30 +61,35 @@ class LoggedUserService {
         if (scheduleNotifier.value.isEmpty || userNotifier.value?.activeThing != user.activeThing || userNotifier.value?.sessionDuration != user.sessionDuration || userNotifier.value?.sessionStart != user.sessionStart) {
           updateSchedule(user: userNotifier.value);
         }
-      } else {
-        scheduleNotifier.value = [];
       }
 
       if (user?.id != userNotifier.value?.id) {
-        Debug.logUpdate("A new user has been set: ${user?.toJson() ?? "null"}");
+        Debug.logDev("Setting up new user: ${user?.id ?? "null"}");
         // Assigning the new user. It notifies the listeners since it is a ValueNotifier
         userNotifier.value = user;
+        Debug.logUpdate("A new user has been set: ${user?.toJson() ?? "null"}");
 
         _setupLoggedUserStream();
 
         GroupRepository().setupStream(
-          shouldBeCleared: !userIsLogged,
+          clearAndIgnoreNewStream: !userIsLogged,
           // ignore: deprecated_member_use_from_same_package
-          newStream: GroupRepository().groupsOfUser().stream(),
-          afterChanges: (_, __, ___) => GroupRepository().updateDependantStreams(),
+          newStream: userIsLogged ? GroupRepository().groupsOfUser().stream() : Stream.value({}),
+          afterChanges: (_, __, ___) => GroupRepository().updateDependantStreams(clearAndIgnoreNewStream: !userIsLogged),
         );
 
         NeedRepository().setupStream(
-          shouldBeCleared: !userIsLogged,
+          clearAndIgnoreNewStream: !userIsLogged,
           // ignore: deprecated_member_use_from_same_package
           newStream: NeedRepository().fetchAll().stream(),
-          afterChanges: (Set<String> added, Set<String> kept, Set<String> removed) => Debug.logUpdate("Needs: added: $added, kept: $kept, removed: $removed"),
         );
+
+        if (!userIsLogged) {
+          scheduleNotifier.value = [];
+          Debug.logDev("Finished clearing user");
+        } else {
+          Debug.logDev("Finished setting up user");
+        }
       }
     }
   }
@@ -74,27 +103,27 @@ class LoggedUserService {
       return;
     } else {
       Debug.log("Setting up stream of logged user", signature: "🔧");
-    }
 
-    _userStream = UserRepository().fetchLoggedUser().stream();
-    _userStreamSubscription = _userStream.listen((UserFS? newUser) {
-      Debug.logDownloaded("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
+      _userStream = UserRepository().fetchLoggedUser().stream();
+      _userStreamSubscription = _userStream.listen((UserFS? newUser) {
+        Debug.logDownloaded("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
 
-      if (newUser != userNotifier.value) {
-        setUser(newUser);
-        if (newUser != null) {
-          // TODO: Re-understand why this is necessary:
-          // Seems unnecessary but it only updates the photoURL, email and displayName. If no changes on those are found, it does nothing.
-          UserRepository().updateDatabaseWithFirebaseAuthUserData();
+        if (newUser != userNotifier.value) {
+          setUser(newUser);
+          if (newUser != null) {
+            // TODO: Re-understand why this is necessary:
+            // Seems unnecessary but it only updates the photoURL, email and displayName. If no changes on those are found, it does nothing.
+            UserRepository().updateDatabaseWithFirebaseAuthUserData();
 
-          DynamicTheme.instance.updateTheme(
-            color: Color(newUser.colorSelected),
-            themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark),
-            materialVersion: newUser.materialVersion,
-          );
+            DynamicTheme.instance.updateTheme(
+              color: Color(newUser.colorSelected),
+              themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark),
+              materialVersion: newUser.materialVersion,
+            );
+          }
         }
-      }
-    });
+      });
+    }
 
     Debug.logDev("Stream of logged user has been set up");
   }
@@ -105,6 +134,8 @@ class LoggedUserService {
   final ValueNotifier<List<ThingFS>> scheduleNotifier = ValueNotifier<List<ThingFS>>([]);
 
   void updateSchedule({Duration? remainingAvailableTime, DateTime? start, UserFS? user, Set<String>? avoidedGroups}) {
+    Debug.logDev("Updating schedule");
+
     start ??= DateTime.now();
     assert(user == null || remainingAvailableTime == null, "Either user or remainingAvailableTime must not be provided");
     assert(user != null || remainingAvailableTime != null, "Either user or remainingAvailableTime must be provided");
@@ -120,3 +151,5 @@ class LoggedUserService {
     );
   }
 }
+
+//#endregion

@@ -5,7 +5,6 @@ import "package:things/flutter_essentials/library.dart";
 
 /// A guard/middleware that allows navigation only if the user is authenticated.
 class AuthGuard extends AutoRouteGuard {
-
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
     // How to get the context in the guard https://stackoverflow.com/a/71532150/7927429:
@@ -27,15 +26,20 @@ class AuthGuard extends AutoRouteGuard {
     } else {
       // we redirect the user to our login page
       Debug.log("Authentication is required. Navigating to AuthRoute");
-      router.navigate(AuthRoute(onResult: (didLogin) {
-        if (didLogin) {
-          Debug.logSuccess("Authentication successful");
-        } else {
-          Debug.log("Authentication unsuccessful", messageColor: ColorsConsole.yellow);
-        }
-        resolver.next(didLogin);
-        router.removeWhere((route) => route.name == AuthRoute.name);
-      }));
+
+      router.navigate(
+        AuthRoute(
+          onResult: (didLogin) {
+            if (didLogin) {
+              Debug.logSuccess("Guard Authentication successful");
+            } else {
+              Debug.log("Guard Authentication unsuccessful", messageColor: ColorsConsole.yellow);
+            }
+            resolver.next(didLogin);
+            router.removeWhere((route) => route.name == AuthRoute.name);
+          },
+        ),
+      );
     }
   }
 }
