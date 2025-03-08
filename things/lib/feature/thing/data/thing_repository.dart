@@ -70,7 +70,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
 
 //#region data STREAM
 
-  void processMigrations(Set<String> added) {
+  Future<void> processMigrations(Set<String> added) async {
     // For each newly received thing (all on the first fetch), we process the deletion stages
 
     final Set<ThingFS> newThings = added.map((id) => dataNotifiersMap[id]).map((e) => e?.value).whereNotNull().toSet();
@@ -79,12 +79,14 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
       final daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserService().userNotifier.value!.daysUntilAutomaticDeletionOfFinalizedThings;
       final daysUntilPermanentDeletionOfDeletedThings = LoggedUserService().userNotifier.value!.daysUntilPermanentDeletionOfDeletedThings;
 
+      final List<Future<void>> futures = [];
       for (final ThingFS newThing in newThings) {
-        newThing.processThingDeletionStages(
+        futures.add(newThing.processThingDeletionStages(
           daysFromFinalizedUntilSoftDeleted: daysUntilAutomaticDeletionOfFinalizedThings,
           daysFromSoftDeletedToPermanentlyDeleted: daysUntilPermanentDeletionOfDeletedThings,
-        );
+        ));
       }
+      await Future.wait(futures);
     }
   }
 
@@ -128,10 +130,6 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
     );
 
     return results.map((e) => e.choice.asRef()).toList();
-  }
-
-  Set<Dependency> get allDependencies {
-    return ThingRepository().data.map((e) => e.dependencies).expand((e) => e).toSet();
   }
 
   ValueListenable<List<ValueNotifier<ThingFS>>> getThingsOfGroup(String groupId) {

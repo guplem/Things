@@ -72,22 +72,20 @@ class SectionOfMapper extends EnumMapper<SectionOf> {
   SectionOf decode(dynamic value) {
     switch (value) {
       case 0:
-        return SectionOf.type;
-      case 1:
         return SectionOf.importance;
-      case 2:
+      case 1:
         return SectionOf.duration;
-      case 3:
+      case 2:
         return SectionOf.group;
-      case 4:
+      case 3:
         return SectionOf.readiness;
-      case 5:
+      case 4:
         return SectionOf.completion;
-      case 6:
+      case 5:
         return SectionOf.archive;
-      case 7:
+      case 6:
         return SectionOf.total;
-      case 8:
+      case 7:
         return SectionOf.timeRequired;
       default:
         throw MapperException.unknownEnumValue(value);
@@ -97,24 +95,22 @@ class SectionOfMapper extends EnumMapper<SectionOf> {
   @override
   dynamic encode(SectionOf self) {
     switch (self) {
-      case SectionOf.type:
-        return 0;
       case SectionOf.importance:
-        return 1;
+        return 0;
       case SectionOf.duration:
-        return 2;
+        return 1;
       case SectionOf.group:
-        return 3;
+        return 2;
       case SectionOf.readiness:
-        return 4;
+        return 3;
       case SectionOf.completion:
-        return 5;
+        return 4;
       case SectionOf.archive:
-        return 6;
+        return 5;
       case SectionOf.total:
-        return 7;
+        return 6;
       case SectionOf.timeRequired:
-        return 8;
+        return 7;
     }
   }
 }
@@ -147,11 +143,10 @@ class SearchSectionMapper extends ClassMapperBase<SearchSection> {
   static const Field<SearchSection, String> _f$id =
       Field('id', _$id, opt: true);
   static String _$name(SearchSection v) => v.name;
-  static const Field<SearchSection, String> _f$name =
-      Field('name', _$name, opt: true, def: "Section");
+  static const Field<SearchSection, String> _f$name = Field('name', _$name);
   static int _$sortIndex(SearchSection v) => v.sortIndex;
   static const Field<SearchSection, int> _f$sortIndex =
-      Field('sortIndex', _$sortIndex, opt: true, def: 0);
+      Field('sortIndex', _$sortIndex);
   static int _$group(SearchSection v) => v.group;
   static const Field<SearchSection, int> _f$group =
       Field('group', _$group, opt: true, def: -1);
@@ -160,10 +155,10 @@ class SearchSectionMapper extends ClassMapperBase<SearchSection> {
       Field('enabled', _$enabled, opt: true, def: true);
   static SectionType _$type(SearchSection v) => v.type;
   static const Field<SearchSection, SectionType> _f$type =
-      Field('type', _$type, opt: true, def: SectionType.filter);
+      Field('type', _$type);
   static SectionOf _$sectionOf(SearchSection v) => v.sectionOf;
   static const Field<SearchSection, SectionOf> _f$sectionOf =
-      Field('sectionOf', _$sectionOf, opt: true, def: SectionOf.type);
+      Field('sectionOf', _$sectionOf);
   static String? _$sectionOfId(SearchSection v) => v.sectionOfId;
   static const Field<SearchSection, String> _f$sectionOfId =
       Field('sectionOfId', _$sectionOfId, opt: true);
@@ -179,9 +174,10 @@ class SearchSectionMapper extends ClassMapperBase<SearchSection> {
   static Set<ThingFS>? _$matchingThings(SearchSection v) => v.matchingThings;
   static const Field<SearchSection, Set<ThingFS>> _f$matchingThings =
       Field('matchingThings', _$matchingThings, opt: true);
-  static bool _$invalidCache(SearchSection v) => v.invalidCache;
-  static const Field<SearchSection, bool> _f$invalidCache =
-      Field('invalidCache', _$invalidCache, opt: true, def: true);
+  static bool _$invalidCachedMatches(SearchSection v) => v.invalidCachedMatches;
+  static const Field<SearchSection, bool> _f$invalidCachedMatches = Field(
+      'invalidCachedMatches', _$invalidCachedMatches,
+      opt: true, def: true);
 
   @override
   final MappableFields<SearchSection> fields = const {
@@ -197,7 +193,7 @@ class SearchSectionMapper extends ClassMapperBase<SearchSection> {
     #sectionOfMin: _f$sectionOfMin,
     #displayedNumber: _f$displayedNumber,
     #matchingThings: _f$matchingThings,
-    #invalidCache: _f$invalidCache,
+    #invalidCachedMatches: _f$invalidCachedMatches,
   };
 
   static SearchSection _instantiate(DecodingData data) {
@@ -214,7 +210,7 @@ class SearchSectionMapper extends ClassMapperBase<SearchSection> {
         sectionOfMin: data.dec(_f$sectionOfMin),
         displayedNumber: data.dec(_f$displayedNumber),
         matchingThings: data.dec(_f$matchingThings),
-        invalidCache: data.dec(_f$invalidCache));
+        invalidCachedMatches: data.dec(_f$invalidCachedMatches));
   }
 
   @override
@@ -283,7 +279,7 @@ abstract class SearchSectionCopyWith<$R, $In extends SearchSection, $Out>
       double? sectionOfMin,
       int? displayedNumber,
       Set<ThingFS>? matchingThings,
-      bool? invalidCache});
+      bool? invalidCachedMatches});
   SearchSectionCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
 
@@ -309,7 +305,7 @@ class _SearchSectionCopyWithImpl<$R, $Out>
           Object? sectionOfMin = $none,
           Object? displayedNumber = $none,
           Object? matchingThings = $none,
-          bool? invalidCache}) =>
+          bool? invalidCachedMatches}) =>
       $apply(FieldCopyWithData({
         if (id != $none) #id: id,
         if (name != null) #name: name,
@@ -323,7 +319,8 @@ class _SearchSectionCopyWithImpl<$R, $Out>
         if (sectionOfMin != $none) #sectionOfMin: sectionOfMin,
         if (displayedNumber != $none) #displayedNumber: displayedNumber,
         if (matchingThings != $none) #matchingThings: matchingThings,
-        if (invalidCache != null) #invalidCache: invalidCache
+        if (invalidCachedMatches != null)
+          #invalidCachedMatches: invalidCachedMatches
       }));
   @override
   SearchSection $make(CopyWithData data) => SearchSection(
@@ -339,7 +336,8 @@ class _SearchSectionCopyWithImpl<$R, $Out>
       sectionOfMin: data.get(#sectionOfMin, or: $value.sectionOfMin),
       displayedNumber: data.get(#displayedNumber, or: $value.displayedNumber),
       matchingThings: data.get(#matchingThings, or: $value.matchingThings),
-      invalidCache: data.get(#invalidCache, or: $value.invalidCache));
+      invalidCachedMatches:
+          data.get(#invalidCachedMatches, or: $value.invalidCachedMatches));
 
   @override
   SearchSectionCopyWith<$R2, SearchSection, $Out2> $chain<$R2, $Out2>(

@@ -7,6 +7,7 @@ import "package:things/feature/search/search_service.dart";
 import "package:things/feature/search/section/group_of_section_cards.dart";
 import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
+import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/search/list_results.dart";
@@ -29,6 +30,7 @@ class _SearchScreenState extends State<SearchScreen> {
   void initState() {
     super.initState();
     textSearchController = TextEditingController();
+    SearchService().updateDisplayedThings();
   }
 
   @override
@@ -36,11 +38,16 @@ class _SearchScreenState extends State<SearchScreen> {
     return ScaffoldCustom.scrollable(
       pageTitle: localizedText(context).thing(2),
       appBar: AppBar(title: Text(localizedText(context).thing(2)), actions: [
-        IconButton(
-          onPressed: () => SearchService().updateDisplayedThings(),
-          icon: const Icon(Icons.refresh_rounded),
-          tooltip: localizedText(context).refresh,
-        )
+        ValueListenableBuilder<bool>(
+            valueListenable: SearchService().invalidCaches,
+            builder: (context, invalidCaches, child) {
+              if (!invalidCaches) return const SizedBox.shrink();
+              return IconButton(
+                onPressed: () => SearchService().updateDisplayedThings(),
+                icon: const Icon(Icons.refresh_rounded),
+                tooltip: localizedText(context).refresh,
+              );
+            })
       ]),
       bodyBuilder: (BuildContext context, ScrollController scrollController) {
         return DefaultTabController(
@@ -98,13 +105,41 @@ class _SearchScreenState extends State<SearchScreen> {
                 ],
               ),
               Flexible(
-                child: ValueListenableBuilder<List<ThingFS>>(
+                child: ValueListenableBuilder<List<String>>(
                     valueListenable: SearchService().displayedThings,
-                    builder: (BuildContext context, List<ThingFS> things, Widget? child) {
+                    builder: (BuildContext context, List<String> displayedThings, Widget? child) {
+                      if (displayedThings.isEmpty) {
+                        return Center(
+                          child: ValueListenableBuilder(
+                            valueListenable: ThingRepository().dataNotifiers,
+                            builder: (BuildContext context, Set<ValueNotifier<ThingFS>> things, Widget? child) {
+                              if (things.isEmpty) {
+                                // No things have been loaded yet
+                                return const LoadingSpinnerIndicator();
+                              }
+                              return ValueListenableBuilder<bool>(
+                                  valueListenable: SearchService().invalidCaches,
+                                  builder: (context, invalidCaches, child) {
+                                    // If the caches are invalid, show a button to refresh the data since no results might be due to the data being outdated
+                                    if (invalidCaches) {
+                                      return ElevatedButton.icon(
+                                        onPressed: () => SearchService().updateDisplayedThings(),
+                                        icon: const Icon(Icons.refresh_rounded),
+                                        label: Text(localizedText(context).refresh),
+                                      );
+                                    }
+                                    // No results found
+                                    return Text(localizedText(context).noResultsFound);
+                                  });
+                            },
+                          ),
+                        );
+                      }
+
                       return TabBarView(
                         children: [
-                          ListResults(things: things),
-                          Calendar(highlightedThings: things.map((e) => e.id!).toSet()),
+                          ListResults(things: displayedThings),
+                          Calendar(highlightedThings: displayedThings.toSet()),
                         ],
                       );
                     }),

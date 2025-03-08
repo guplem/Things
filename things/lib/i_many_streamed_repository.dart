@@ -35,7 +35,7 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
     return result;
   }
 
-  // TODO: Mark as deprecated to ensure that it is not used without a good reason. And/or rename to getAllLoadedData
+  // TODO: Mark as deprecated or rename to "rawData" to ensure that it is not used without a good reason. And/or rename to getAllLoadedData
   /// Only use this to use the data in an instant, otherwise use the dataNotifiers if that data is going to be used in the UI or during a long time
   Set<T> get data => dataNotifiers.value.map((e) => e.value).toSet();
 

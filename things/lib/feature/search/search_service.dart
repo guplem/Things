@@ -1,11 +1,8 @@
 import "package:flutter/material.dart";
-import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
-import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 
 // https://docs.flutter.dev/development/data-and-backend/state-mgmt/simple
@@ -19,39 +16,42 @@ class SearchService {
   // Private constructor
   SearchService._initialize() {
     _sections = SearchSection.defaultSections().map((e) => ValueNotifier<SearchSection>(e)).toSet();
-    updateDisplayedThings();
   }
 
   // late final Set<ValueNotifier<Section>> _sections;
   late final Set<ValueNotifier<SearchSection>> _sections;
 
-  // TODO: Check if this "protection" makes any sense
-  ValueNotifier<List<ThingFS>> get displayedThings => _displayedThings; // A way to share the state of the provider without allowing direct modifications.
-  final ValueNotifier<List<ThingFS>> _displayedThings = ValueNotifier<List<ThingFS>>([]); // Internal, private state of the provider.
+  final ValueNotifier<List<String>> displayedThings = ValueNotifier<List<String>>([]);
 
   final ValueNotifier<String?> _searchText = ValueNotifier<String?>(null);
 
-  void updateSection({required SearchSection updated, bool invalidateCacheAndUpdateDisplayedThings = true}) {
+  final ValueNotifier<bool> invalidCaches = ValueNotifier<bool>(false);
+
+  /// Invalidates the cache of all sections, so the next time the displayed things are updated, the matches are recalculated
+  void invalidateSectionsCaches() {
+    for (ValueNotifier<SearchSection> sectionNotifier in _sections) {
+      sectionNotifier.value = sectionNotifier.value.copyWith(invalidCachedMatches: true);
+    }
+    invalidCaches.value = true;
+  }
+
+  void updateSection({required SearchSection updated, required bool recalculateMatchesAndUpdateDisplayedThings}) {
     ValueNotifier<SearchSection> sectionNotifier = _sections.firstWhere((element) => element.value.id == updated.id);
-    sectionNotifier.value = updated.copyWith(invalidCache: invalidateCacheAndUpdateDisplayedThings);
-    if (invalidateCacheAndUpdateDisplayedThings) updateDisplayedThings();
+    // The cache is invalidated so the matches are recalculated
+    sectionNotifier.value = updated.copyWith(invalidCachedMatches: recalculateMatchesAndUpdateDisplayedThings);
+    if (recalculateMatchesAndUpdateDisplayedThings) updateDisplayedThings();
   }
 
   void switchEnabled(SearchSection section) {
-    updateSection(updated: section.copyWith(enabled: !section.enabled));
+    updateSection(updated: section.copyWith(enabled: !section.enabled), recalculateMatchesAndUpdateDisplayedThings: true);
   }
 
-  void updateDisplayedThings({bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<Dependency>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, Set<SearchSection>? sections}) async {
-    date ??= DateTime.now();
-    user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= ThingRepository().allDependencies;
-    allThings ??= ThingRepository().data;
-    thingsToMatch ??= allThings;
-    thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
-    sections ??= _sections.map((e) => e.value).toSet();
-
-    Set<SearchSection> sectionsWithUpdatedMatches = await SearchSection.getAllSectionsWithUpdatedMatches(
-        invalidateAllCaches: invalidateAllCaches, thingsToMatch: thingsToMatch, sections: sections, user: user, date: date, allThings: allThings, allDependencies: allDependencies, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
+  /// With the sections registered in the service, it recalculates the displayed things
+  void updateDisplayedThings() async {
+    Debug.log("Updating displayed things", signature: "🔍 ");
+    Set<SearchSection> sectionsWithUpdatedMatches = await SearchSection.getAllSectionsWithUpdatedInvalidatedMatches(sections: _sections.map((e) => e.value).toSet());
+    // Theoretically, the cache is no longer invalid since it has been just recalculated
+    invalidCaches.value = false;
 
     // Sections with different "sectionOf" use an AND operator with sections with other "sectionOf"
     // Sections with the same "sectionOf" use an OR operator with sections with the same "sectionOf"
@@ -78,21 +78,22 @@ class SearchService {
 
     for (SearchSection section in sectionsWithUpdatedMatches) {
       updateSection(
-        updated: section.copyWith(displayedNumber: section.calculateDisplayedNumber(outOf: filtered)),
-        invalidateCacheAndUpdateDisplayedThings: false,
+        updated: section.copyWith(displayedNumber: section.getDisplayedNumber(outOf: filtered)),
+        recalculateMatchesAndUpdateDisplayedThings: false, // False because it just recalculated the matches
       );
     }
 
+    // Now that the sections have been updated, we can filter by the search text
     String? searchText = _searchText.value;
-    if (searchText == null) {
-      _displayedThings.value = filtered.toList();
+    if (searchText.isNullOrEmpty) {
+      displayedThings.value = filtered.map((e) => e.id!).toList();
     } else {
-      List<ThingRef> suggestionsRef = ThingRepository().thingsSearch(searchText: searchText, things: filtered, limit: 50);
-      _displayedThings.value = ThingRepository().data.where((element) => suggestionsRef.any((elementRef) => elementRef.thingId == element.id)).toList();
+      List<ThingRef> suggestionsRef = ThingRepository().thingsSearch(searchText: searchText!, things: filtered, limit: 50);
+      displayedThings.value = suggestionsRef.map((e) => e.thingId).toList();
     }
   }
 
-  Set<SearchSection> getSectionsData({SectionType? type}) {
+  Set<SearchSection> _getSectionsData({SectionType? type}) {
     Iterable<ValueNotifier<SearchSection>> selected = {};
     if (type == null) {
       selected = _sections;
@@ -103,7 +104,7 @@ class SearchService {
   }
 
   List<List<String>> getGroupedSectionsData({SectionType? type}) {
-    Set<SearchSection> sections = getSectionsData(type: type);
+    Set<SearchSection> sections = _getSectionsData(type: type);
     sections.removeWhere((element) => element.id == null);
     List<List<SearchSection>> splitSections = [];
     for (var section in sections) {
