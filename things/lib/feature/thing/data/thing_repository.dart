@@ -8,7 +8,6 @@ import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
-import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/i_many_streamed_repository.dart";
@@ -94,11 +93,6 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
 //#region Fetching
 
   Set<ThingFS> get thingsNotDeleted => data.where((element) => element.deletionDate == null).toSet();
-
-  Stream<ThingFS?> activeThingOfUser({required UserFS user}) {
-    if (user.activeThingGroup.isNullOrEmpty || user.activeThing.isNullOrEmpty) return Stream.value(null);
-    return documentReference([user.activeThingGroup!, user.activeThing!]).stream();
-  }
 
   // TODO: ThingsSearch should return List<ValueNotifier<ThingFS>> (not nullable since only can search on loaded data). Imitating the "updateFilteredOptions" method in the GroupSelector
   List<ThingRef> thingsSearch({required String searchText, Set<ThingFS>? things, int limit = 20}) {

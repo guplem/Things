@@ -64,10 +64,11 @@ class LoggedUserService {
       }
 
       if (user?.id != userNotifier.value?.id) {
+        // It is a new user
         Debug.logDev("Setting up new user: ${user?.id ?? "null"}");
-        // Assigning the new user. It notifies the listeners since it is a ValueNotifier
         userNotifier.value = user;
-        Debug.logUpdate("A new user has been set: ${user?.toJson() ?? "null"}");
+
+        Debug.logSuccess("A new user has been set: ${user?.toJson() ?? "null"}");
 
         _setupLoggedUserStream();
 
@@ -90,6 +91,10 @@ class LoggedUserService {
         } else {
           Debug.logDev("Finished setting up user");
         }
+      } else if (user != null) {
+        // It is not a new user but an updated version of the same user
+        userNotifier.value = user;
+        Debug.logSuccess("A new version of the user has been set.");
       }
     }
   }

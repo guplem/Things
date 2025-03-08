@@ -1,7 +1,4 @@
 import "package:flutter/material.dart";
-import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/duration/duration_editor.dart";
-import "package:things/feature/user/data/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/prioritization_algorithm.dart";
 import "package:things/theme/theme_custom.dart";
@@ -10,19 +7,18 @@ import "package:things/flutter_essentials/library.dart";
 class NoActiveThing extends StatefulWidget {
   const NoActiveThing({super.key});
 
+  static const Duration quickThingDuration = Duration(minutes: 5);
+
   @override
   State<NoActiveThing> createState() => _NoActiveThingState();
 }
 
 class _NoActiveThingState extends State<NoActiveThing> {
-
-  late UserFS quickUser;
   late int quickThings;
 
   @override
   void initState() {
     super.initState();
-    quickUser = LoggedUserService().userNotifier.value!.copyWith(sessionStart: DateTime.now(), sessionDuration: Duration(minutes: DurationEditor.minDurations[1]));
     quickThings = getQuickThingsToDo();
   }
 
@@ -51,7 +47,7 @@ class _NoActiveThingState extends State<NoActiveThing> {
                 label: Text(localizedText(context).quickThing),
                 icon: const Icon(Icons.bolt_rounded),
                 onPressed: () {
-                  PrioritizationAlgorithm.updateActiveThing(context);
+                  PrioritizationAlgorithm.updateActiveThing(context, remainingTime: NoActiveThing.quickThingDuration);
                   setState(() => quickThings = getQuickThingsToDo());
                 },
               ),
@@ -62,6 +58,6 @@ class _NoActiveThingState extends State<NoActiveThing> {
   }
 
   int getQuickThingsToDo() {
-    return PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: true).length;
+    return PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: true, endAvailableTime: DateTime.now().add(NoActiveThing.quickThingDuration)).length;
   }
 }
