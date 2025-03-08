@@ -187,7 +187,7 @@ class CheckboxListTileItem extends StatelessWidget {
             return CheckboxListTile(
               value: isSelected,
               selected: isSelected,
-              title: thing != null ? Text(thing.nameFormatted) : Text("Loading..."),
+              title: thing != null ? Text(thing.nameFormatted) : const Text("Loading..."),
               onChanged: (state) => onSelectionChanged(state ?? false),
             );
           });
