@@ -3,6 +3,7 @@ import "package:flutter/foundation.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 
 import "package:things/feature/group/data/group_fs.dart";
+import "package:things/feature/search/search_service.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/i_many_streamed_repository.dart";
@@ -45,7 +46,11 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
     ThingRepository().setupStream(
       clearAndIgnoreNewStream: clearAndIgnoreNewStream,
       newStream: ThingRepository().fetchAllFromManyStream(parentDocumentIds: allRoutes),
-      afterChanges: (Set<String> added, _, __) => ThingRepository().processMigrations(added),
+      afterChanges: (Set<String> added, _, __) async {
+        await ThingRepository().processMigrations(added);
+        // Since the things have changed, the sections caches for the search must be invalidated
+        SearchService().invalidateSectionsCaches();
+      },
     );
     // Dependencies
     // DependencyRepository().setupStream(

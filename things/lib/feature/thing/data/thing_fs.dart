@@ -122,7 +122,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   ///  - Permanently deletes soft-deleted items after another period
   ///
   /// These actions are performed automatically based on time conditions
-  void processThingDeletionStages({required int daysFromFinalizedUntilSoftDeleted, required int daysFromSoftDeletedToPermanentlyDeleted, DateTime? date}) {
+  Future<void> processThingDeletionStages({required int daysFromFinalizedUntilSoftDeleted, required int daysFromSoftDeletedToPermanentlyDeleted, DateTime? date}) async {
     date ??= DateTime.now();
 
     // Automatic deletion of finalized things
@@ -130,7 +130,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
       DateTime? timeToSoftDelete = lastCompletionDate?.add(Duration(days: daysFromFinalizedUntilSoftDeleted));
       if (timeToSoftDelete != null && timeToSoftDelete.isBefore(date)) {
         Debug.log("Soft deleting (automatically) finalized thing $this. time since finalized: ${date.difference(lastCompletionDate!).inDays} days.");
-        ThingRepository().deleteSoftSwitch(thing: this, forceDeleted: true);
+        await ThingRepository().deleteSoftSwitch(thing: this, forceDeleted: true);
         return;
       }
     }
@@ -140,7 +140,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
       DateTime? timeToPermanentlyDelete = deletionDate!.add(Duration(days: daysFromSoftDeletedToPermanentlyDeleted));
       if (timeToPermanentlyDelete.isBefore(date)) {
         Debug.log("Permanently deleting (automatically) thing $this. time since soft deleted: ${date.difference(deletionDate!).inDays} days.");
-        ThingRepository().deleteHard(parentDocumentIds: [groupId], documentIds: {id!});
+        await ThingRepository().deleteHard(parentDocumentIds: [groupId], documentIds: {id!});
         return;
       }
     }
@@ -167,18 +167,6 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     DateTime limitDateTime = date.subtract(const Duration(minutes: 15));
     if (lastRejection!.isAfter(limitDateTime)) return true;
     return false;
-  }
-
-  // TODO: Decide if the deprecated warning should be kept or removed
-  @Deprecated("This probably no longer necessary, the dependencies are stored now in the Thing's data")
-  static Set<ThingFS> getThoseThatAreRequiredByOtherThings({required Set<Dependency> allDependencies, Set<ThingFS>? allThings}) {
-    allThings ??= ThingRepository().data;
-    Set<ThingFS> ret = {};
-    for (Dependency dependency in allDependencies) {
-      ThingFS? thing = allThings.firstWhereOrNull((thing) => thing.id == dependency.thingId);
-      if (thing != null) ret.add(thing);
-    }
-    return ret;
   }
 
   bool hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate({DateTime? date}) {

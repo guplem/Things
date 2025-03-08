@@ -12,7 +12,6 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:uuid/uuid.dart";
-import "package:things/feature/dependency/data/dependency.dart";
 
 part "search_section.mapper.dart";
 
@@ -30,22 +29,22 @@ class SearchSection with SearchSectionMappable {
   final double? sectionOfMin;
   final int? displayedNumber; // includeToJson: false, includeFromJson: false
   final Set<ThingFS>? matchingThings; // includeToJson: false, includeFromJson: false
-  final bool invalidCache; // includeToJson: false, includeFromJson: false
+  final bool invalidCachedMatches; // includeToJson: false, includeFromJson: false
 
   SearchSection({
     this.id,
-    this.name = "Section",
-    this.sortIndex = 0,
+    required this.name,
+    required this.sortIndex,
     this.group = -1,
     this.enabled = true,
-    this.type = SectionType.filter,
-    this.sectionOf = SectionOf.type,
+    required this.type,
+    required this.sectionOf,
     this.sectionOfId,
     this.sectionOfMax,
     this.sectionOfMin,
     this.displayedNumber,
     this.matchingThings,
-    this.invalidCache = true,
+    this.invalidCachedMatches = true,
   });
 
   bool get canBeToggledOnAndOff => type != SectionType.stat;
@@ -67,39 +66,12 @@ class SearchSection with SearchSectionMappable {
   static const String _deletedId = "deletedId";
   static const String _notDeletedId = "notDeletedId";
 
+  /// Returns a set of default sections that are used in the search screen
   static Set<SearchSection> defaultSections([BuildContext? context]) {
     BuildContext contextFallback = context ?? AppRouter().context!;
 
     return {
       /////////////////////////////// FILTERS ///////////////////////////////
-
-      // Section(
-      // id: const Uuid().v1(),
-      //   name: "Task",
-      //   // Localize
-      //   sortIndex: 0,
-      //   type: SectionType.filter,
-      //   sectionOf: SectionOf.type,
-      //   enabled: true,
-      // ),
-      // Section(
-      // id: const Uuid().v1(),
-      //   name: "Note",
-      //   // Localize
-      //   sortIndex: 1,
-      //   type: SectionType.filter,
-      //   sectionOf: SectionOf.type,
-      //   enabled: true,
-      // ),
-      // Section(
-      // id: const Uuid().v1(),
-      //   name: "Habit Change",
-      //   // Localize
-      //   sortIndex: 2,
-      //   type: SectionType.filter,
-      //   sectionOf: SectionOf.type,
-      //   enabled: true,
-      // ),
 
       SearchSection(
         id: const Uuid().v1(),
@@ -309,58 +281,38 @@ class SearchSection with SearchSectionMappable {
     };
   }
 
-  /// ThingsToMatch is the set of things that will be filtered by the sections
-  static Future<Set<SearchSection>> getAllSectionsWithUpdatedMatches(
-      {bool invalidateAllCaches = false, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<Dependency>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing, required Set<SearchSection> sections}) async {
-    date ??= DateTime.now();
-    user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= ThingRepository().allDependencies;
-    allThings ??= ThingRepository().data;
-    thingsToMatch ??= allThings;
-    thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
-
-    Set<SearchSection> matchingPerSection = {};
+  /// Returns a set of sections with the matches updated only if the cache was invalidated
+  static Future<Set<SearchSection>> getAllSectionsWithUpdatedInvalidatedMatches({required Set<SearchSection> sections}) async {
+    Set<SearchSection> matchesPerSection = {};
+    Debug.logDev("Requesting all sections with updated matches");
     for (SearchSection section in sections) {
-      matchingPerSection.add(await section.getMatching(forceInvalidCache: invalidateAllCaches, thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing));
+      matchesPerSection.add(await section.getMatchingWithUpdatedInvalidated());
     }
-    return matchingPerSection;
+    return matchesPerSection;
   }
 
-  Future<SearchSection> getMatching({required bool forceInvalidCache, Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<Dependency>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
-    date ??= DateTime.now();
-    user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= ThingRepository().allDependencies;
-    allThings ??= ThingRepository().data;
-    thingsToMatch ??= allThings;
-    thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
-
+  /// Returns a section with the matches updated only if the cache was invalidated
+  Future<SearchSection> getMatchingWithUpdatedInvalidated() async {
     SearchSection updatedSection = this;
 
-    if (invalidCache || forceInvalidCache || matchingThings == null) {
-      // Debug.logDev("Updating matching things of section with name '$name' and id: $id\nReason: ${invalidCache ? "invalidCache" : forceInvalidCache ? "forceInvalidCache" : "matchingThings == null"}");
-      updatedSection = await _getUpdatedSectionWithMatching(thingsToMatch: thingsToMatch, date: date, user: user, allDependencies: allDependencies, allThings: allThings, thingsThatAreRequiredByAnyOtherThing: thingsThatAreRequiredByAnyOtherThing);
+    if (invalidCachedMatches) {
+      updatedSection = await _getUpdatedSectionWithMatching();
     }
 
     return updatedSection;
   }
 
-  /// Use `getMatching(...).$1` to get the fist result (list of matching things) and `getMatching(...).$2` to get the second result (count of the matching things)
-  /// ThingsToMatch is the set of things that will be filtered by this section
-  Future<SearchSection> _getUpdatedSectionWithMatching({Set<ThingFS>? thingsToMatch, UserFS? user, DateTime? date, Set<ThingFS>? allThings, Set<Dependency>? allDependencies, Set<ThingFS>? thingsThatAreRequiredByAnyOtherThing}) async {
-    date ??= DateTime.now();
-    user ??= LoggedUserService().userNotifier.value!;
-    allDependencies ??= ThingRepository().allDependencies;
-    allThings ??= ThingRepository().data;
-    thingsToMatch ??= allThings;
-    thingsThatAreRequiredByAnyOtherThing ??= ThingFS.getThoseThatAreRequiredByOtherThings(allDependencies: allDependencies, allThings: allThings);
+  /// Returns a copy of the section with the matches updated
+  Future<SearchSection> _getUpdatedSectionWithMatching() async {
+    Debug.logWarningIf(invalidCachedMatches == false, "The matches are being recalculated even though the cache has not been invalidated");
+    Debug.logDev("Recalculating matches for section $name");
 
+    UserFS user = LoggedUserService().userNotifier.value!;
+    DateTime date = DateTime.now();
+    Set<ThingFS> thingsToMatch = ThingRepository().data;
     Set<ThingFS>? matchingThings = {};
 
     switch (sectionOf) {
-      case SectionOf.type:
-        Debug.logDev("Filtering using a section of type ${type.name} has not been implemented yet");
-        break;
-
       case SectionOf.duration:
         List<Set<ThingFS>> thingsByDuration = _getThingsByDuration(thingsToMatch);
         Set<ThingFS> t = {};
@@ -383,13 +335,13 @@ class SearchSection with SearchSectionMappable {
       case SectionOf.readiness:
         Set<ThingFS> t = {};
         if (sectionOfId == _statusToDoId) {
-          t = thingsToMatch.where((element) => element.readyToDo(date: date, allThings: allThings)).toSet();
+          t = thingsToMatch.where((element) => element.readyToDo(date: date, allThings: thingsToMatch)).toSet();
         } else if (sectionOfId == _statusBlockedId) {
           t = thingsToMatch
               .where((element) => element.blocked(
                     date: date,
-                    endAvailableTime: user == null ? null : date?.add(user.remainingAvailableTime(date: date)),
-                    allThings: allThings,
+                    endAvailableTime: date.add(user.remainingAvailableTime(date: date)),
+                    allThings: thingsToMatch,
                   ))
               .toSet();
         }
@@ -447,7 +399,7 @@ class SearchSection with SearchSectionMappable {
         break;
     }
 
-    return copyWith(matchingThings: matchingThings, displayedNumber: null, invalidCache: false);
+    return copyWith(matchingThings: matchingThings, invalidCachedMatches: false);
   }
 
   List<Set<ThingFS>> _getThingsByDuration(Set<ThingFS> thingsToDo) {
@@ -485,7 +437,7 @@ class SearchSection with SearchSectionMappable {
   /// Returns a count of the Section taking into account all the things that are being displayed
   /// Example, calculate the number of things that are "Finished" (out of the ones that will be displayed/filtered)
   /// or, calculate the time it takes to complete all the things (out of the ones that will be displayed/filtered)
-  int? calculateDisplayedNumber({required Set<ThingFS> outOf}) {
+  int? getDisplayedNumber({required Set<ThingFS> outOf}) {
     if (type == SectionType.filter) {
       return matchingThings?.where((element) => outOf.contains(element)).length;
     } else {
@@ -517,7 +469,6 @@ enum SectionType { filter, stat }
 
 @MappableEnum(mode: ValuesMode.indexed)
 enum SectionOf {
-  type,
   importance,
   duration,
   group,

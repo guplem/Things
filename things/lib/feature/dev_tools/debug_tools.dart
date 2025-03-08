@@ -95,37 +95,6 @@ class DebugTools extends StatelessWidget {
                   }),
               child: const Text("Groups")),
           ElevatedButton(
-              onPressed: () => showDialog(
-                  context: context,
-                  builder: (context) {
-                    return AlertDialog(
-                      title: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text("All dependencies (${ThingRepository().allDependencies.length})"),
-                          IconButton(
-                            onPressed: () => Clipboard.setData(ClipboardData(text: ThingRepository().allDependencies.toList().toString())),
-                            icon: const Icon(Icons.copy_rounded),
-                            tooltip: localizedText(context).copy,
-                          )
-                        ],
-                      ),
-                      content: SingleChildScrollView(
-                        child: JsonTable(
-                          ThingRepository().allDependencies.toList(),
-                          showColumnToggle: true,
-                          rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
-                          allowRowHighlight: true,
-                          filterTitle: "Filter",
-                        ),
-                      ),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(localizedText(context).close)),
-                      ],
-                    );
-                  }),
-              child: const Text("Dependencies")),
-          ElevatedButton(
               onPressed: () {
                 showDialog(
                     context: context,
