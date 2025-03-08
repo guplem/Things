@@ -35,15 +35,10 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  try {
-    // TODO: Remove this "warning ignore" after this has been resolved: https://github.com/firebase/flutterfire/issues/13290
-    // ignore: deprecated_member_use // It says its deprecated, but the documentation suggests it is still needed...
-    await FirebaseFirestore.instance.enablePersistence();
-  } catch (e) {
-    Debug.logWarning("Expected Error: ${e.toString()}", asAssertionInDevelopment: false);
-  }
+
   FirebaseFirestore.instance.settings = const Settings(
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED, // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
+    // As suggested here https://github.com/firebase/flutterfire/issues/13290#issuecomment-2616612968 we should enable persistence like this even on web, (ignoring the documentation that usggests using `FirebaseFirestore.instance.enablePersistence()`):
     persistenceEnabled: true,
   );
   FirebaseUIAuth.configureProviders([
