@@ -89,7 +89,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   });
 
   @override
-  bool get isValid => (name.trimAndSetNullIfEmpty != null || description.trimAndSetNullIfEmpty != null) && !hasCircularDependencies;
+  bool get isValid => (name.trimAndSetNullIfEmpty != null || description.trimAndSetNullIfEmpty != null) && !hasCircularDependencies && !hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished && !hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished;
 
   @override
   List<String> get parentDocumentIds => [groupId];
@@ -160,6 +160,59 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     }
     return false;
   }
+
+  /// Checks if any dependencies require full completion from a thing that can never be fully completed
+  /// This happens when a dependency is set to FinishedStatus.fullyFinished but depends on a thing with periodic repetitions
+  /// Returns a map of the problematic dependencies and their associated things
+  Map<Dependency, ThingFS> getDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished({Set<ThingFS>? allThings}) {
+    allThings ??= ThingRepository().rawData;
+    Map<Dependency, ThingFS> dependenciesThings = this.dependenciesThings(allThings: allThings);
+    var problematic = <Dependency, ThingFS>{};
+
+    for (var entry in dependenciesThings.entries) {
+      Dependency dependency = entry.key;
+      ThingFS dependentThing = entry.value;
+
+      if (dependency.completionCriteria == FinishedStatus.fullyFinished) {
+        // Check if the thing can never be fully completed (has periodic repetitions)
+        if (dependentThing.repetitionsUnit != TimePeriod.total && dependentThing.repetitionsUnit != TimePeriod.anyTime) {
+          problematic[dependency] = dependentThing;
+        }
+      }
+    }
+
+    return problematic;
+  }
+
+  /// Returns true if any dependency requires full completion from a thing that can never be fully completed
+  bool get hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished => getDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished().isNotEmpty;
+
+  /// Checks if this thing will block any dependants that require it to be fully completed
+  /// This happens when this thing has periodic repetitions but some dependants require it to be fully finished
+  /// Returns a map of the problematic dependants and their associated things
+  Map<Dependency, ThingFS> getDependantsBlockedBecauseRequireThisThingToBeFullyFinished({Set<ThingFS>? allThings}) {
+    var problematic = <Dependency, ThingFS>{};
+
+    // Only check if this thing has periodic repetitions
+    if (repetitionsUnit != TimePeriod.total && repetitionsUnit != TimePeriod.anyTime) {
+      allThings ??= ThingRepository().rawData;
+      Map<Dependency, ThingFS> dependants = dependantsOfThing(allThings: allThings);
+
+      for (var entry in dependants.entries) {
+        Dependency dependency = entry.key;
+        ThingFS dependantThing = entry.value;
+
+        if (dependency.completionCriteria == FinishedStatus.fullyFinished) {
+          problematic[dependency] = dependantThing;
+        }
+      }
+    }
+
+    return problematic;
+  }
+
+  /// Returns true if this thing will block any dependants that require it to be fully completed
+  bool get hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished => getDependantsBlockedBecauseRequireThisThingToBeFullyFinished().isNotEmpty;
 
   /// The method performs two main actions:
   ///  - Soft deletes finalized items after a certain period

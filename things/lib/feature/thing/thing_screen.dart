@@ -401,14 +401,80 @@ class _ThingScreenState extends State<ThingScreen> {
   }
 
   Future<bool> warnIfDependencyWillBeEternallyBlocked(ThingFS savedThing) async {
-    // TODO: Also warn if the dependency is set to "fully finished" but the required thing cannot be finished since it has periodic repetitions (not a fixed number of repetitions)
-    // (imitate the logic of the "warnIfCircularDependencies" method in conjunction with the "warnIfDependantWillBeEternallyBlocked" method)
+    var problematicDependencies = _getUpdated(savedThing).getDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished();
+
+    if (problematicDependencies.isNotEmpty) {
+      // Show alert dialog warning of the issue
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(localizedText(context).warning),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(localizedText(context).hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished),
+              const Gap.verticalNewSection(),
+              Text("${localizedText(context).thing(2)}:"),
+              const Gap.vertical(),
+              ...problematicDependencies.entries.map((entry) => MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)),
+                      child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium),
+                    ),
+                  )),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => AppRouter().maybePop(),
+              child: Text(localizedText(context).accept),
+            ),
+          ],
+        ),
+      );
+      return true;
+    }
     return false;
   }
 
   Future<bool> warnIfDependantWillBeEternallyBlocked(ThingFS savedThing) async {
-    // TODO: Also warn if this Thing is a dependency set to "fully finished" for another thing but now this Thing cannot be finished since it has periodic repetitions (not a fixed number of repetitions)
-    // (imitate the logic of the "warnIfCircularDependencies" method in conjunction with the "warnIfDependencyWillBeEternallyBlocked" method)
+    var problematicDependants = _getUpdated(savedThing).getDependantsBlockedBecauseRequireThisThingToBeFullyFinished();
+
+    if (problematicDependants.isNotEmpty) {
+      // Show alert dialog warning of the issue
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(localizedText(context).warning),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(localizedText(context).hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished),
+              const Gap.verticalNewSection(),
+              Text("${localizedText(context).thing(2)}:"),
+              const Gap.vertical(),
+              ...problematicDependants.entries.map((entry) => MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)),
+                      child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium),
+                    ),
+                  )),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => AppRouter().maybePop(),
+              child: Text(localizedText(context).accept),
+            ),
+          ],
+        ),
+      );
+      return true;
+    }
     return false;
   }
 

@@ -247,5 +247,7 @@
   "needsDescription": "What do you need to do this Thing?",
   "addNeed": "Add a need",
   "metNeeds": "{count, plural, =1{Covered need} other{Covered needs}}",
-  "noResultsFound": "No results found"
+  "noResultsFound": "No results found",  
+  "hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished": "Dependencies for this Thing which require the other Thing to be fully finished have been created, but those Things cannot be fully finished. Adjust these dependencies so that they only require the other Thing to be temporarily finished, or modify the other Thing to not be infinitely recurrent.",
+  "hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished": "There are dependants on this Thing that require this Thing to be fully finished. Please change the dependants so that they only require this Thing to be temporarily finished, or adjust this Thing to not be infinitely recurrent."
 }
