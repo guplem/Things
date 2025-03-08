@@ -18,10 +18,10 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
   static ThingRepository? _instance;
 
   // Singleton pattern
-  factory ThingRepository() => _instance ??= ThingRepository._();
+  factory ThingRepository() => _instance ??= ThingRepository._initialize();
 
   // Private constructor
-  ThingRepository._()
+  ThingRepository._initialize()
       : super(
           repositoryName: "ThingRepository",
           collectionPath: ["groups", "things"],
@@ -71,7 +71,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
 
 //#region data STREAM
 
-  void process(Set<String> added) {
+  void processMigrations(Set<String> added) {
     // For each newly received thing (all on the first fetch), we process the deletion stages
 
     final Set<ThingFS> newThings = added.map((id) => dataNotifiersMap[id]).map((e) => e?.value).whereNotNull().toSet();

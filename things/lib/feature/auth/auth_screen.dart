@@ -6,7 +6,6 @@ import "package:flutter/gestures.dart";
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/user/data/user_fs.dart";
-import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
@@ -45,6 +44,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Note: This could probably be done with a ValueListenableBuilder from the LoggedUserService().userNotifier, but I opted to use the FirebaseAuth stream directly since it is directly attached to the Firebase Auth instance and avoids any potential issues with the ValueNotifier, Firestore, LoggedUserService, ...
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (BuildContext context, AsyncSnapshot<User?> snapshot) {
@@ -134,51 +134,34 @@ class _AuthScreenState extends State<AuthScreen> {
           );
         }
 
-        // Returns a widget that will be in charge of creating the user in the database if it does not exist and setting the user in the LoggedUserService
-        // TODO: This shouldn't be a widget, but a function in the LoggedUserService or UserRepository
-        return StreamBuilder<UserFS?>(
-          stream: UserRepository().fetchFirebaseAuthLoggedUser().stream(),
-          builder: (BuildContext context, AsyncSnapshot<UserFS?> snapshot) {
-            if (snapshot.connectionState != ConnectionState.waiting && snapshot.hasData) {
-              UserFS loggedUser = snapshot.data!;
-              // Post frame callback
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                LoggedUserService().setUser(loggedUser);
-              });
-            } else if (snapshot.connectionState != ConnectionState.waiting && !snapshot.hasData) {
-              // User does not exist
-              UserRepository().create();
-            }
-
-            // This message should not be visible (for long). Route should have be accessed immediately using the widget.onResult in the AuthGuard.
-            return ValueListenableBuilder<UserFS?>(
-                valueListenable: LoggedUserService().userNotifier,
-                child: ScaffoldCustom(
-                  body: LoadingSpinnerIndicatorFullscreen(text: localizedText(context).loginSuccessful),
-                  pageTitle: localizedText(context).loginSuccessful,
-                ),
-                builder: (BuildContext context, UserFS? value, Widget? child) {
-                  if (value != null) {
-                    // User is logged in
-                    if (widget.onResult != null) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (!didLoginFunctionCalled) {
-                          widget.onResult!(true);
-                          setState(() {
-                            didLoginFunctionCalled = true;
-                          });
-                        }
+        // User is signed in
+        // Display loading spinner until user is fetched from Firestore, then do the onResult function (which will probably navigate to another screen. If onResult is not provided, it will navigate to the HubRoute)
+        return ValueListenableBuilder<UserFS?>(
+            valueListenable: LoggedUserService().userNotifier,
+            child: ScaffoldCustom(
+              body: LoadingSpinnerIndicatorFullscreen(text: localizedText(context).loginSuccessful),
+              pageTitle: localizedText(context).loginSuccessful,
+            ),
+            builder: (BuildContext context, UserFS? value, Widget? child) {
+              if (value != null) {
+                // User is logged in
+                if (widget.onResult != null) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!didLoginFunctionCalled) {
+                      widget.onResult!(true);
+                      setState(() {
+                        didLoginFunctionCalled = true;
                       });
-                    } else {
-                      // Just in case, but shouldn't be necessary
-                      AppRouter().replace(const HubRoute());
                     }
-                  }
+                  });
+                } else {
+                  // Just in case, but shouldn't be necessary
+                  AppRouter().replace(const HubRoute());
+                }
+              }
 
-                  return child!;
-                });
-          },
-        );
+              return child!;
+            });
       },
     );
   }

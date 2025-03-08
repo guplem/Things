@@ -10,10 +10,10 @@ class NeedRepository extends iManyStreamedRepository<NeedFS> {
   static NeedRepository? _instance;
 
   // Singleton pattern
-  factory NeedRepository() => _instance ??= NeedRepository._();
+  factory NeedRepository() => _instance ??= NeedRepository._initialize();
 
   // Private constructor
-  NeedRepository._()
+  NeedRepository._initialize()
       : super(
           repositoryName: "NeedRepository",
           collectionPath: ["needs"],

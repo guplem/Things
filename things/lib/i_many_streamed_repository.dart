@@ -44,16 +44,21 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
   @protected
   StreamSubscription<Set<T>>? streamSubscription;
 
+  /// If [clearAndIgnoreNewStream] is true, it will clear the data and set the stream to an empty stream.
+  /// If [clearAndIgnoreNewStream] is false, it will set the stream to the new stream.
   void setupStream({
-    required bool shouldBeCleared,
+    required bool clearAndIgnoreNewStream,
     required Stream<Set<T>> newStream,
     void Function(Set<String> added, Set<String> kept, Set<String> removed)? afterChanges,
   }) {
     streamSubscription?.cancel();
 
-    if (shouldBeCleared) {
+    if (clearAndIgnoreNewStream) {
       Debug.log("Clearing data of $repositoryName", signature: "🧹 ");
-      dataNotifiersMap.forEach((String id, ValueNotifier<T?> notifier) => notifier.value = null);
+      afterChanges?.call({}, {}, dataNotifiersMap.keys.toSet());
+      dataNotifiers.value = {};
+      // It seems not possible to clear the values to null, so we have to create a new map and hope no traces of the old data remain
+      // dataNotifiersMap.forEach((String id, ValueNotifier<T?> notifier) => notifier.value = null);
       dataNotifiersMap.clear();
       stream = Stream.value({});
       return;
@@ -61,7 +66,7 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
       Debug.log("Setting up stream of $repositoryName", signature: "🔧 ");
     }
 
-    stream = newStream;
+    stream = !clearAndIgnoreNewStream ? newStream : Stream.value({});
     streamSubscription = stream.listen((Set<T> items) {
       // Debug.logUpdate("Fetched update of $repositoryName via stream (${items.length}: ${items.map((e) => e.toJson()).toList()}");
       final Set<String> added = {};

@@ -1,7 +1,9 @@
 import "package:auto_route/auto_route.dart";
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
 import "package:things/custom_widgets/fields/text_form_field_custom.dart";
+import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/group/group_selector.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
@@ -71,7 +73,53 @@ class _SandboxScreenState extends State<SandboxScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                const Gap.vertical(),
+
+                FilledCard(
+                  child: ValueListenableBuilder(
+                    valueListenable: LoggedUserService().userNotifier,
+                    builder: (context, value, child) {
+                      return Column(
+                        children: [
+                          Text("Logged User: ${value?.displayName ?? value?.email ?? value?.id ?? "null"}"),
+                          const Gap.vertical(),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              ElevatedButton.icon(
+                                label: const Text("Login"),
+                                icon: const Icon(Icons.person_rounded),
+                                onPressed: value != null
+                                    ? null
+                                    : () {
+                                        AppRouter().push(AuthRoute(
+                                          onResult: (didLogin) {
+                                            if (didLogin) {
+                                              Debug.logSuccess("Sandbox Authentication successful");
+                                            } else {
+                                              Debug.log("Sandbox Authentication unsuccessful", messageColor: ColorsConsole.yellow);
+                                            }
+                                            AppRouter().maybePop();
+                                          },
+                                        ));
+                                      },
+                              ),
+                              const Gap.horizontal(),
+                              ElevatedButton.icon(
+                                label: const Text("Logout"),
+                                icon: const Icon(Icons.logout_rounded),
+                                onPressed: value == null ? null : () => FirebaseAuth.instance.signOut(),
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+
                 const Gap.verticalNewSection(),
+
                 const Card(child: Text("DEFAULT")),
                 const CustomCard(child: Text("CUSTOM")),
                 const AreaCard(child: Text("AREA")),

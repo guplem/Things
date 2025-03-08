@@ -64,7 +64,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           }
         }),
         SignedOutAction((BuildContext context) {
-          LoggedUserService().setUser(null);
           AppRouter().replaceAll([const LogoutRoute()]);
         }),
       ],

@@ -12,10 +12,10 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
   static GroupRepository? _instance;
 
   // Singleton pattern
-  factory GroupRepository() => _instance ??= GroupRepository._();
+  factory GroupRepository() => _instance ??= GroupRepository._initialize();
 
   // Private constructor
-  GroupRepository._()
+  GroupRepository._initialize()
       : super(
           repositoryName: "GroupRepository",
           collectionPath: ["groups"],
@@ -39,17 +39,17 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
 
 //#region data STREAM
 
-  void updateDependantStreams() {
+  void updateDependantStreams({required bool clearAndIgnoreNewStream}) {
     // Things
     final Set<List<String>> allRoutes = GroupRepository().data.map((group) => [group.id!]).toSet();
     ThingRepository().setupStream(
-      shouldBeCleared: GroupRepository().data.isEmpty,
+      clearAndIgnoreNewStream: clearAndIgnoreNewStream,
       newStream: ThingRepository().fetchAllFromManyStream(parentDocumentIds: allRoutes),
-      afterChanges: (Set<String> added, _, __) => ThingRepository().process(added),
+      afterChanges: (Set<String> added, _, __) => ThingRepository().processMigrations(added),
     );
     // Dependencies
     // DependencyRepository().setupStream(
-    //   shouldBeCleared: GroupRepository().data.isEmpty,
+    //   clear: clear,
     //   newStream: DependencyRepository().dependenciesOfGroupsStream(groups: GroupRepository().data),
     // TODO: Enable and setup some sort of migration?
     // );
@@ -61,7 +61,6 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
 
   @Deprecated("Use 'dataNotifiers' instead")
   Query<GroupFS> groupsOfUser({String? userId}) {
-    Debug.logWarningIf(!LoggedUserService().userIsLogged, "User is not logged while fetching groups of user");
     Debug.logWarningIf((userId ?? LoggedUserService().userNotifier.value?.id) == null, "User ID is null while fetching groups of user");
     return collectionReference().where("members", arrayContains: userId ?? LoggedUserService().userNotifier.value?.id ?? "userNotSignedIn");
   }

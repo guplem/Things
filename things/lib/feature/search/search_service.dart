@@ -14,10 +14,10 @@ class SearchService {
   static SearchService? _instance;
 
   // Singleton pattern
-  factory SearchService() => _instance ??= SearchService._();
+  factory SearchService() => _instance ??= SearchService._initialize();
 
   // Private constructor
-  SearchService._() {
+  SearchService._initialize() {
     _sections = SearchSection.defaultSections().map((e) => ValueNotifier<SearchSection>(e)).toSet();
     updateDisplayedThings();
   }

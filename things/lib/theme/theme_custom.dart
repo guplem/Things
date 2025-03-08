@@ -3,8 +3,6 @@ import "package:flutter/scheduler.dart";
 import "package:things/theme/dynamic_theme.dart";
 
 class ThemeCustom {
-  ThemeCustom._();
-
   // ROOT VALUES
   /// Space that must exist between cards (from M3 specs)
   static const double spaceVertical = 8; // Original value: 8

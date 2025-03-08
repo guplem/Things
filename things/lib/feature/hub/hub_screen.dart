@@ -62,7 +62,7 @@ class _HubScreenState extends State<HubScreen> {
                     Icons.cloud_off_rounded,
                   )),
           const Gap.horizontal(),
-          if (LoggedUserService().userNotifier.value!.hasAdminAccess())
+          if (LoggedUserService().userNotifier.value?.hasAdminAccess() ?? false)
             IconButton(
               onPressed: () => AppRouter().navigate(const NeedsRoute()),
               icon: const Icon(Icons.fact_check_rounded),
@@ -77,9 +77,10 @@ class _HubScreenState extends State<HubScreen> {
               child: ValueListenableBuilder<UserFS?>(
                   valueListenable: LoggedUserService().userNotifier,
                   builder: (BuildContext context, UserFS? user, Widget? child) {
+                    if (user == null) return const SizedBox.shrink();
                     return UserIcon(
                       onPressed: () => AppRouter().navigate(const SettingsRoute()),
-                      user: user!,
+                      user: user,
                       showTooltip: false,
                     );
                   }),
@@ -123,7 +124,8 @@ class _HubScreenState extends State<HubScreen> {
                   ValueListenableBuilder<UserFS?>(
                     valueListenable: LoggedUserService().userNotifier,
                     builder: (BuildContext context, UserFS? user, Widget? child) {
-                      bool sessionOngoing = user!.remainingAvailableTime().inSeconds > 0;
+                      if (user == null) return const SizedBox.shrink();
+                      bool sessionOngoing = user.remainingAvailableTime().inSeconds > 0;
                       return ValueListenableBuilder<List<ThingFS>>(
                           valueListenable: LoggedUserService().scheduleNotifier,
                           builder: (BuildContext context, List<ThingFS> schedule, Widget? child) {

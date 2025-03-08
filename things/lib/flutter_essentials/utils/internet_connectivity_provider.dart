@@ -9,10 +9,10 @@ class InternetConnectivityProvider extends ChangeNotifier {
   static InternetConnectivityProvider? _instance;
 
   // Singleton pattern
-  factory InternetConnectivityProvider() => _instance ??= InternetConnectivityProvider._();
+  factory InternetConnectivityProvider() => _instance ??= InternetConnectivityProvider._initialize();
 
   // Private constructor
-  InternetConnectivityProvider._() {
+  InternetConnectivityProvider._initialize() {
     listener = InternetConnection().onStatusChange.listen(
       (InternetStatus status) {
         switch (status) {
