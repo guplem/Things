@@ -50,10 +50,18 @@ class UserRepository extends iRepository<UserFS> {
     return documentReference([FirebaseAuth.instance.currentUser!.uid]);
   }
 
-  @Deprecated("Use fetchLoggedUser() instead")
+
+  @Deprecated("Use LoggedUserService's userNotifier (ValueNotifier) unless used to initialize a new stream")
   DocumentReference<UserFS?> fetchLoggedUser() {
     if (!LoggedUserService().userIsLogged) {
       Debug.logError("Trying to fetch the logged user when no user is logged in.");
+    }
+    return _documentOfLoggedUser();
+  }
+
+  DocumentReference<UserFS?> _documentOfLoggedUser() {
+    if (!LoggedUserService().userIsLogged) {
+      Debug.logError("Trying to get the document of the logged user when no user is logged in.");
     }
     return documentReference([LoggedUserService().userNotifier.value!.id!]);
   }
@@ -130,7 +138,7 @@ class UserRepository extends iRepository<UserFS> {
     }
 
     if (changes.isNotEmpty) {
-      return fetchLoggedUser().update(changes).then((_) => Debug.logUploaded("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
+      return _documentOfLoggedUser().update(changes).then((_) => Debug.logUploaded("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
     }
 
     return Future.value();
@@ -151,7 +159,7 @@ class UserRepository extends iRepository<UserFS> {
     }
 
     Map<String, dynamic> userJson = UserFS(activeThing: finalNewThing, activeThingGroup: finalNewGroup, activeThingSetDate: DateTime.now()).toMap();
-    return fetchLoggedUser()
+    return _documentOfLoggedUser()
         .update({
           "activeThing": userJson["activeThing"],
           "activeThingGroup": userJson["activeThingGroup"],
@@ -163,7 +171,7 @@ class UserRepository extends iRepository<UserFS> {
 
   Future<void> updateSessionDuration({required Duration newSessionDuration}) {
     Map<String, dynamic> userJson = UserFS(sessionDuration: newSessionDuration, sessionStart: DateTime.now()).toMap();
-    return fetchLoggedUser()
+    return _documentOfLoggedUser()
         .update({
           "sessionDuration": userJson["sessionDuration"],
           "sessionStart": userJson["sessionStart"],
@@ -174,7 +182,7 @@ class UserRepository extends iRepository<UserFS> {
 
   Future<void> updateCalendar({required ScheduleData? newCalendar}) {
     Map<String, dynamic> thingJson = UserFS(calendarStartDate: newCalendar?.start, calendarWeeklySchedule: newCalendar?.weeklySchedule).toMap();
-    return fetchLoggedUser()
+    return _documentOfLoggedUser()
         .update({
           "calendarStartDate": thingJson["calendarStartDate"],
           "calendarWeeklySchedule": thingJson["calendarWeeklySchedule"],
@@ -191,7 +199,7 @@ class UserRepository extends iRepository<UserFS> {
       avoidedGroupsIds.add(groupId);
     }
     Map<String, dynamic> userJson = UserFS(avoidedGroups: avoidedGroupsIds).toMap();
-    return fetchLoggedUser()
+    return _documentOfLoggedUser()
         .update({
           "avoidedGroups": userJson["avoidedGroups"],
         })
@@ -211,7 +219,7 @@ class UserRepository extends iRepository<UserFS> {
 
   Future<void> updateUnmetNeeds({required Set<String> newUnmetNeeds}) {
     Map<String, dynamic> userJson = UserFS(unmetNeeds: newUnmetNeeds).toMap();
-    return fetchLoggedUser()
+    return _documentOfLoggedUser()
         .update({
           "unmetNeeds": userJson["unmetNeeds"],
         })
