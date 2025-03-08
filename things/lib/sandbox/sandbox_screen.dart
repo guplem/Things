@@ -1,6 +1,8 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
+import "package:things/custom_widgets/fields/text_form_field_custom.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/group/group_selector.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/things_selector.dart";
@@ -69,27 +71,25 @@ class _SandboxScreenState extends State<SandboxScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                ValueListenableBuilder(
-                  valueListenable: ThingRepository().dataNotifiers,
-                  builder: (context, value, child) {
-                    return Text("Loaded Things: ${value.length}");
-                  },
-                ),
-
-                // DependencyPreview(onDelete: () {}, thingToDisplay: const ThingRef(thingId: "sNhBmelj24MYO4VE6JUR", groupId: "W19DILHbmBMNaneA89oM")),
                 const Gap.verticalNewSection(),
                 const Card(child: Text("DEFAULT")),
                 const CustomCard(child: Text("CUSTOM")),
                 const AreaCard(child: Text("AREA")),
                 const ElevatedCard(child: Text("ELEVATED")),
                 const FilledCard(child: Text("FILLED")),
-                // TextFormFieldCustom(
-                //   initialValue: "ABC",
-                //   onUpdate: (newText) => setState(() => text = newText),
-                //   label: localizedText(context).name,
-                // ),
+                TextFormFieldCustom(
+                  initialValue: "Test Text Form Field",
+                  onUpdate: (newText) => setState(() => text = newText),
+                  label: localizedText(context).name,
+                ),
                 // ...List.generate(50, (index) => const Placeholder(fallbackHeight: 50, fallbackWidth: 200)),
-                // Container(color: Colors.red, child: ThingsSearchBar()),
+                const Gap.verticalNewSection(),
+                ValueListenableBuilder(
+                  valueListenable: ThingRepository().dataNotifiers,
+                  builder: (context, value, child) {
+                    return Text("Loaded Things: ${value.length}");
+                  },
+                ),
                 OutlinedButton(
                   onPressed: () {
                     DataWidget.inPopup(
@@ -106,7 +106,14 @@ class _SandboxScreenState extends State<SandboxScreen> {
                   },
                   child: const Text("Things Selector"),
                 ),
+                const Gap.verticalNewSection(),
 
+                ValueListenableBuilder(
+                  valueListenable: GroupRepository().dataNotifiers,
+                  builder: (context, value, child) {
+                    return Text("Loaded Groups: ${value.length}");
+                  },
+                ),
                 OutlinedButton(
                   onPressed: () {
                     DataWidget.inPopup(
