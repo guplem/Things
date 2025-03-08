@@ -6,9 +6,9 @@ import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/search/search_service.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/i_many_streamed_repository.dart";
+import "package:things/i_streamed_repository.dart";
 
-class GroupRepository extends iManyStreamedRepository<GroupFS> {
+class GroupRepository extends iStreamedRepository<GroupFS> {
   // Static private reference to the instance
   static GroupRepository? _instance;
 

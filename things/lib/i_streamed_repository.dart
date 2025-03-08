@@ -7,8 +7,8 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/i_repository.dart";
 
 // ignore: camel_case_types
-abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRepository<T> {
-  iManyStreamedRepository({required super.repositoryName, required super.collectionPath});
+abstract class iStreamedRepository<T extends FirestoreDocument> extends iRepository<T> {
+  iStreamedRepository({required super.repositoryName, required super.collectionPath});
 
   /// Contains all requested data, loaded or not, that's why the value is nullable
   @protected

@@ -5,9 +5,9 @@ import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/i_many_streamed_repository.dart";
+import "package:things/i_streamed_repository.dart";
 
-class DependencyRepository extends iManyStreamedRepository<DependencyFS> {
+class DependencyRepository extends iStreamedRepository<DependencyFS> {
   // Static private reference to the instance
   static DependencyRepository? _instance;
 
