@@ -88,9 +88,8 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     this.dependencies = const {},
   });
 
-  // TODO: Ensure it has no circular dependencies
   @override
-  bool get isValid => name.trimAndSetNullIfEmpty != null || description.trimAndSetNullIfEmpty != null && !hasCircularDependencies;
+  bool get isValid => (name.trimAndSetNullIfEmpty != null || description.trimAndSetNullIfEmpty != null) && !hasCircularDependencies;
 
   @override
   List<String> get parentDocumentIds => [groupId];
