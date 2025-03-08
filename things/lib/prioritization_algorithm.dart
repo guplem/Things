@@ -53,8 +53,6 @@ class PrioritizationAlgorithm {
       unmetNeeds: unmetNeeds,
     ).toList();
 
-    Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.blue, "Things 2: ${filteredThings.map((e) => e.id).toList().join(", ")}");
-
     // Further filter the Things keeping only those that have the highest importance.
     // The "where" method is used to filter the elements of allThings based on whether their importance is equal to the maximum importance of all elements in allThings.
     // The reduce method is used to find the maximum importance of all elements in allThings, and this value is used as the filter criterion.
@@ -130,7 +128,6 @@ class PrioritizationAlgorithm {
     Set<String>? unmetNeeds,
     required DateTime endOfAvailableTime,
   }) {
-    // Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.blue, "Things IDs to schedule: ${thingsToSchedule?.map((e) => e.id).toList().join(", ")}");
     thingsToSchedule ??= PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false);
     Set<ThingFS> unalteredThingsToSchedule = {...thingsToSchedule};
     Map<String, ThingFS> unalteredThingsMap = {for (ThingFS thing in unalteredThingsToSchedule) thing.id!: thing};
@@ -148,7 +145,6 @@ class PrioritizationAlgorithm {
     const int maxIterations = 25;
 
     while (remainingTime.inMinutes > 0 && iterations <= maxIterations) {
-      // Debug.logDev(signature: "📅 ", messageColor: ColorsConsole.blue, "Things that can be scheduled: ${thingsToSchedule.map((e) => e.id).toList().join(", ")}");
       iterations++;
       ThingFS? bestThing = getBest(
         allThings: thingsToSchedule,
@@ -240,10 +236,8 @@ class PrioritizationAlgorithm {
             allThings: allThings,
             unmetNeeds: unmetNeeds,
           )) {
-        if (thing.id == "first") Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.red, "Thing ${thing.id} is NOT ready to do");
         return false;
       }
-      if (thing.id == "first") Debug.logDev(signature: "🔍 ", messageColor: ColorsConsole.cyan, "Thing ${thing.id} is ready to do. Is temporally or fully finished: ${thing.temporallyOrFullyFinished(date: date)}");
       return !thing.temporallyOrFullyFinished(date: date);
     }).toSet();
 
