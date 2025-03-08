@@ -4,7 +4,6 @@ import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
 import "package:things/feature/need/data/need_fs.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/user/data/user_fs.dart";
