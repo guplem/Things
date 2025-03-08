@@ -71,7 +71,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
     // Schedule filtering work off the UI thread
     Future.microtask(() async {
-      List<ThingRef> searchResults = ThingRepository().thingsSearch(searchText: searchQuery, things: ThingRepository().thingsNotDeleted);
+      List<ThingRef> searchResults = ThingRepository().thingsSearch(searchText: searchQuery, things: ThingRepository().thingsNotDeletedRawData);
       // Exclude already selected things
       searchResults.removeWhere((element) => selected.any((selectedThing) => selectedThing.value?.id == element.thingId));
       // Exclude things to exclude

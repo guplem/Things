@@ -94,32 +94,12 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
 
 //#region Fetching
 
-  Set<ThingFS> get thingsNotDeleted => rawData.where((element) => element.deletionDate == null).toSet();
+  Set<ThingFS> get thingsNotDeletedRawData => rawData.where((element) => element.deletionDate == null).toSet();
 
-  // TODO: ThingsSearch should return List<ValueNotifier<ThingFS>> (not nullable since only can search on loaded data). Imitating the "updateFilteredOptions" method in the GroupSelector
   List<ThingRef> thingsSearch({required String searchText, Set<ThingFS>? things, int limit = 20}) {
-    // Old: when things were searched in the database
-    // // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    // String filteredSearchText = searchText.trim();
-    // if (filteredSearchText.isNullOrEmpty) return {};
-    // Query<ThingFS> _thingsInGroupQuery({required String groupId}) = collectionReference([groupId]);
-    // return await _thingsInGroupQuery(groupId: groupId)
-    //     // .where("deletionDate", isNull: true)
-    //     .where("name", isGreaterThanOrEqualTo: filteredSearchText)
-    //     .where("name", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
-    //     .future();
+    // Old: Previsouly the search was done in the databse but firebase does not have proper text search: https://stackoverflow.com/a/68226813/7927429
 
     things ??= ThingRepository().rawData;
-    // Set<ThingFS> choicesThings = includeDeleted ? LoggedUserProvider().things : LoggedUserProvider().thingsNotDeleted;
-
-    // Set<ThingFS> choicesThings =
-    //   include == ThingStatus.active
-    //     ? LoggedUserProvider().thingsNotCompleted
-    //     : (
-    //         include == ThingStatus.completed
-    //             ? LoggedUserProvider().thingsNotDeleted
-    //             : LoggedUserProvider().things
-    //     );
 
     List<ExtractedResult<ThingFS>> results = extractTop<ThingFS>(
       query: searchText,
