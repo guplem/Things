@@ -1,5 +1,4 @@
 import "package:flutter/material.dart";
-import "package:flutter/scheduler.dart";
 import "package:things/theme/dynamic_theme.dart";
 
 class ThemeCustom {
@@ -42,7 +41,7 @@ class ThemeCustom {
     bool useLightMode = true;
     switch (themeMode) {
       case ThemeMode.system:
-        useLightMode = SchedulerBinding.instance.window.platformBrightness == Brightness.light;
+        useLightMode = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.light;
         break;
       case ThemeMode.dark:
         useLightMode = false;
