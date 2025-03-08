@@ -22,7 +22,7 @@ class _CoveredNeedsState extends State<CoveredNeeds> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Set<ValueNotifier<NeedFS>>>(
-        valueListenable: NeedRepository().dataNotifiers,
+        valueListenable: NeedRepository().getAllLoaded,
         builder: (BuildContext context, Set<ValueNotifier<NeedFS>> needs, Widget? child) {
           return ValueListenableBuilder<UserFS?>(
               valueListenable: LoggedUserService().userNotifier,

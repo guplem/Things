@@ -12,7 +12,7 @@ class GroupsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
-      valueListenable: GroupRepository().dataNotifiers,
+      valueListenable: GroupRepository().getAllLoaded,
       builder: (BuildContext context, groups, child) {
         return Column(
           children: [

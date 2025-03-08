@@ -56,7 +56,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThingFS?>(
-        valueListenable: ThingRepository().dataNotifiersOf([widget.thingId]).first,
+        valueListenable: ThingRepository().get([widget.thingId]).first,
         builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
           return SaveBeforeExitWarning(
             showWarning: _hasModifications(savedThing) && !saving,

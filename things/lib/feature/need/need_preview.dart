@@ -19,7 +19,7 @@ class _NeedPreviewState extends State<NeedPreview> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-        valueListenable: NeedRepository().dataNotifiersOf([widget.needId]).first,
+        valueListenable: NeedRepository().get([widget.needId]).first,
         builder: (context, need, child) {
           return FilledCard(
             child: Row(

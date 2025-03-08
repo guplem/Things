@@ -24,7 +24,7 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
   void initState() {
     super.initState();
 
-    groupNotifier = GroupRepository().dataNotifiersOf([widget.groupId]).first;
+    groupNotifier = GroupRepository().get([widget.groupId]).first;
   }
 
   @override

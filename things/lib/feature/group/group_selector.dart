@@ -68,7 +68,7 @@ class _GroupSelectorState extends State<GroupSelector> {
     // Schedule this work to happen after the current frame
     // to avoid blocking the UI thread
     Future.microtask(() {
-      final Set<ValueNotifier<GroupFS>> options = GroupRepository().dataNotifiers.value;
+      final Set<ValueNotifier<GroupFS>> options = GroupRepository().getAllLoaded.value;
       final searchresults = options.where((option) {
         // Exclude things to exclude
         return !widget.excludeFromResults.contains(option.value.id);

@@ -27,7 +27,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThingFS?>(
-        valueListenable: ThingRepository().dataNotifiersOf([widget.thingId]).first,
+        valueListenable: ThingRepository().get([widget.thingId]).first,
         builder: (BuildContext context, thing, Widget? child) {
           if (thing == null) return const Text("Loading...");
 
@@ -46,7 +46,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
                       runSpacing: ThemeCustom.spaceVertical,
                       children: [
                         ValueListenableBuilder<GroupFS?>(
-                            valueListenable: GroupRepository().dataNotifiersOf([thing.groupId]).first,
+                            valueListenable: GroupRepository().get([thing.groupId]).first,
                             builder: (BuildContext context, GroupFS? group, Widget? child) {
                               return ShimmerEffect(
                                 enabled: group == null,

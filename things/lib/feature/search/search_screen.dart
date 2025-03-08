@@ -111,7 +111,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       if (displayedThings.isEmpty) {
                         return Center(
                           child: ValueListenableBuilder(
-                            valueListenable: ThingRepository().dataNotifiers,
+                            valueListenable: ThingRepository().getAllLoaded,
                             builder: (BuildContext context, Set<ValueNotifier<ThingFS>> things, Widget? child) {
                               if (things.isEmpty) {
                                 // No things have been loaded yet

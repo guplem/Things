@@ -33,7 +33,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
   void initState() {
     super.initState();
     if (widget.initialValue != null) {
-      List<ValueNotifier<ThingFS?>> selectedNotifiers = ThingRepository().dataNotifiersOf(widget.initialValue!.map((e) => e.thingId).toList());
+      List<ValueNotifier<ThingFS?>> selectedNotifiers = ThingRepository().get(widget.initialValue!.map((e) => e.thingId).toList());
       selected.addAll(selectedNotifiers.toSet());
     }
     _updateFilteredOptions();
@@ -77,7 +77,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
       // Exclude things to exclude
       final filteredSearchResults = searchResults.where((element) => !widget.thingIdsToExcludeFromResults.contains(element.thingId)).toSet();
       // Get the value notifiers for the filtered search results
-      final List<ValueNotifier<ThingFS?>> dataSet = ThingRepository().dataNotifiersOf(filteredSearchResults.map((e) => e.thingId).toList());
+      final List<ValueNotifier<ThingFS?>> dataSet = ThingRepository().get(filteredSearchResults.map((e) => e.thingId).toList());
 
       if (mounted) {
         setState(() {

@@ -133,7 +133,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                 // ...List.generate(50, (index) => const Placeholder(fallbackHeight: 50, fallbackWidth: 200)),
                 const Gap.verticalNewSection(),
                 ValueListenableBuilder(
-                  valueListenable: ThingRepository().dataNotifiers,
+                  valueListenable: ThingRepository().getAllLoaded,
                   builder: (context, value, child) {
                     return Text("Loaded Things: ${value.length}");
                   },
@@ -157,7 +157,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                 const Gap.verticalNewSection(),
 
                 ValueListenableBuilder(
-                  valueListenable: GroupRepository().dataNotifiers,
+                  valueListenable: GroupRepository().getAllLoaded,
                   builder: (context, value, child) {
                     return Text("Loaded Groups: ${value.length}");
                   },
