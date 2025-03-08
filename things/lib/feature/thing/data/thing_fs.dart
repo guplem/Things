@@ -111,8 +111,24 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     return found;
   }
 
+  /// The Things that depend on this Thing, obtained using the [dependencies] IDs
+  /// This method is resource intensive and should be used with caution.
+  Map<Dependency, ThingFS> dependantsOfThing({Set<ThingFS>? allThings}) {
+    allThings ??= ThingRepository().rawData;
+    final found = <Dependency, ThingFS>{};
+    for (var thing in allThings) {
+      for (var dependency in thing.dependencies) {
+        if (dependency.thingId == id) {
+          found[dependency] = thing;
+        }
+      }
+    }
+    return found;
+  }
+
   /// Checks if there are circular dependencies with this Thing's dependencies.
   /// Perform DFS from each dependency to see if it eventually returns to this ThingFS.
+  /// This method is resource intensive and should be used with caution.
   bool get hasCircularDependencies {
     // Cache all Things by their IDs for quick lookup
     final thingCache = {for (final thing in ThingRepository().rawData) thing.id: thing};
