@@ -112,8 +112,37 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     return found;
   }
 
+  /// Checks if there are circular dependencies with this Thing's dependencies.
+  /// Perform DFS from each dependency to see if it eventually returns to this ThingFS.
   bool get hasCircularDependencies {
-    // TODO: Implement the circular dependencies check
+    // Cache all Things by their IDs for quick lookup
+    final thingCache = {for (final thing in ThingRepository().rawData) thing.id: thing};
+
+    // Definition of the method "Depth First Search" to detect cycles
+    bool depthFirstSearch(ThingFS currentThing, String targetId, Set<String> visitedIds) {
+      // If we return to the target node, a cycle is detected
+      if (currentThing.id == targetId) return true;
+      // If the node is null or already visited, no cycle is detected
+      if (currentThing.id == null || visitedIds.contains(currentThing.id)) return false;
+      // Mark the node as visited
+      visitedIds.add(currentThing.id!);
+      // Recursively visit all dependencies
+      for (var dependency in currentThing.dependencies) {
+        final dependentThing = thingCache[dependency.thingId];
+        if (dependentThing != null && depthFirstSearch(dependentThing, targetId, visitedIds)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Check for cycles starting from each dependency
+    for (var dependency in dependencies) {
+      final dependentThing = thingCache[dependency.thingId];
+      if (dependentThing != null && depthFirstSearch(dependentThing, id!, <String>{})) {
+        return true;
+      }
+    }
     return false;
   }
 

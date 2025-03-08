@@ -214,7 +214,10 @@ class _ThingScreenState extends State<ThingScreen> {
                                 center: true,
                                 editor: FrequencyEditor(
                                   initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing),
-                                  onUpdate: (newValue) => setState(() => frequency = newValue),
+                                  onUpdate: (newValue) {
+                                    setState(() => frequency = newValue);
+                                    if (savedThing != null) warnIfDependantWillBeEternallyBlocked(savedThing);
+                                  },
                                 ),
                               ),
                               const Gap.vertical(),
@@ -238,7 +241,10 @@ class _ThingScreenState extends State<ThingScreen> {
                                     initialValue: dependencies,
                                     onUpdate: (newValue) {
                                       setState(() => dependencies = newValue);
-                                      if (savedThing != null) warnIfCircularDependencies(savedThing);
+                                      if (savedThing != null) {
+                                        warnIfCircularDependencies(savedThing);
+                                        warnIfDependencyWillBeEternallyBlocked(savedThing);
+                                      }
                                     },
                                   )),
 
@@ -374,7 +380,6 @@ class _ThingScreenState extends State<ThingScreen> {
   }
 
   Future<bool> warnIfCircularDependencies(ThingFS savedThing) async {
-    // TODO: Also warn if the dependency is set to "fully finished" but the required thing cannot be finished since it has periodic repetitions (not a fixed number of repetitions)
     if (_getUpdated(savedThing).hasCircularDependencies) {
       // Show alert dialog alerting of the issue
       showDialog(
@@ -392,6 +397,18 @@ class _ThingScreenState extends State<ThingScreen> {
       );
       return true;
     }
+    return false;
+  }
+
+  Future<bool> warnIfDependencyWillBeEternallyBlocked(ThingFS savedThing) async {
+    // TODO: Also warn if the dependency is set to "fully finished" but the required thing cannot be finished since it has periodic repetitions (not a fixed number of repetitions)
+    // (imitate the logic of the "warnIfCircularDependencies" method in conjunction with the "warnIfDependantWillBeEternallyBlocked" method)
+    return false;
+  }
+
+  Future<bool> warnIfDependantWillBeEternallyBlocked(ThingFS savedThing) async {
+    // TODO: Also warn if this Thing is a dependency set to "fully finished" for another thing but now this Thing cannot be finished since it has periodic repetitions (not a fixed number of repetitions)
+    // (imitate the logic of the "warnIfCircularDependencies" method in conjunction with the "warnIfDependencyWillBeEternallyBlocked" method)
     return false;
   }
 
