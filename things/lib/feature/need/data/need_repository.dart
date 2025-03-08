@@ -3,9 +3,9 @@ import "package:flutter/foundation.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 import "package:fuzzywuzzy/model/extracted_result.dart";
 import "package:things/feature/need/data/need_fs.dart";
-import "package:things/i_many_streamed_repository.dart";
+import "package:things/i_streamed_repository.dart";
 
-class NeedRepository extends iManyStreamedRepository<NeedFS> {
+class NeedRepository extends iStreamedRepository<NeedFS> {
   // Static private reference to the instance
   static NeedRepository? _instance;
 

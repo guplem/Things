@@ -50,7 +50,7 @@ class UserRepository extends iRepository<UserFS> {
     return documentReference([FirebaseAuth.instance.currentUser!.uid]);
   }
 
-  // TODO: This should probably only be used by the LoggedUserService
+  @Deprecated("Use fetchLoggedUser() instead")
   DocumentReference<UserFS?> fetchLoggedUser() {
     if (!LoggedUserService().userIsLogged) {
       Debug.logError("Trying to fetch the logged user when no user is logged in.");
