@@ -57,7 +57,7 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
                     context,
                     title: localizedText(context).selectSomething(localizedText(context).thing(2)),
                     editor: ThingsSelector(
-                      thingIdToExcludeFromResults: {widget.thingId!},
+                      thingIdsToExcludeFromResults: {widget.thingId!},
                       initialValue: dependencies!.map((e) => e.thingReference).toSet(),
                       onUpdate: (selectedThings) {
                         Set<Dependency> newDependencies = selectedThings.map((ThingRef thing) {

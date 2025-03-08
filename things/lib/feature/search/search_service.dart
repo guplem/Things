@@ -25,6 +25,7 @@ class SearchService {
   // late final Set<ValueNotifier<Section>> _sections;
   late final Set<ValueNotifier<SearchSection>> _sections;
 
+  // TODO: Check if this "protection" makes any sense
   ValueNotifier<List<ThingFS>> get displayedThings => _displayedThings; // A way to share the state of the provider without allowing direct modifications.
   final ValueNotifier<List<ThingFS>> _displayedThings = ValueNotifier<List<ThingFS>>([]); // Internal, private state of the provider.
 

@@ -93,13 +93,14 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
 
 //#region Fetching
 
-  Set<ThingFS> get thingsNotDeleted => ThingRepository().dataNotifiers.value.where((element) => element.value.deletionDate == null).map((e) => e.value).toSet();
+  Set<ThingFS> get thingsNotDeleted => data.where((element) => element.deletionDate == null).toSet();
 
   Stream<ThingFS?> activeThingOfUser({required UserFS user}) {
     if (user.activeThingGroup.isNullOrEmpty || user.activeThing.isNullOrEmpty) return Stream.value(null);
     return documentReference([user.activeThingGroup!, user.activeThing!]).stream();
   }
 
+  // TODO: ThingsSearch should return List<ValueNotifier<ThingFS>> (not nullable since only can search on loaded data). Imitating the "updateFilteredOptions" method in the GroupSelector
   List<ThingRef> thingsSearch({required String searchText, Set<ThingFS>? things, int limit = 20}) {
     // Old: when things were searched in the database
     // // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
@@ -141,6 +142,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
   }
 
   ValueListenable<List<ValueNotifier<ThingFS>>> getThingsOfGroup(String groupId) {
+    // TODO: This probably does not need to be a ValueNotifier, but just a list of value notifiers, since the outter value notifier won't ever be updated
     final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
     // Update filtered list whenever the main data changes
@@ -161,6 +163,7 @@ class ThingRepository extends iManyStreamedRepository<ThingFS> {
   }
 
   ValueListenable<List<ValueNotifier<ThingFS>>> getDeletedThings() {
+    // TODO: This probably does not need to be a ValueNotifier, but just a list of value notifiers, since the outter value notifier won't ever be updated
     final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
     // Update filtered list whenever the main data changes

@@ -11,27 +11,27 @@ class GroupSelector extends DataWidget<String?, GroupFS> {
 
   const GroupSelector({
     super.key,
-    required super.initialValue,
+    super.initialValue,
     required super.onUpdate,
-    required this.excludeFromResults,
+    this.excludeFromResults = const {},
   });
 
   @override
-  State<GroupSelector> createState() => _ThingsSelectorState();
+  State<GroupSelector> createState() => _GroupSelectorState();
 }
 
-class _ThingsSelectorState extends State<GroupSelector> {
+class _GroupSelectorState extends State<GroupSelector> {
   final TextEditingController searchTextController = TextEditingController();
   String? selected;
   String searchQuery = "";
   Timer? _debounce;
-  List<ValueNotifier<GroupFS>> _filteredOptions = [];
+  List<ValueNotifier<GroupFS>> filteredOptions = [];
+  final ValueNotifier<bool> _isFiltering = ValueNotifier<bool>(false);
 
   @override
   void initState() {
     super.initState();
     selected = widget.initialValue;
-    // Initial filtering without search
     _updateFilteredOptions();
   }
 
@@ -47,25 +47,43 @@ class _ThingsSelectorState extends State<GroupSelector> {
   void dispose() {
     _debounce?.cancel();
     searchTextController.dispose();
+    _isFiltering.dispose();
     super.dispose();
   }
 
   void _onSearchChanged(String query) {
+    // Debounce the search query to avoid making too many searches
     if (_debounce?.isActive ?? false) _debounce!.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () {
-      // Only update state if the query changed
+    _debounce = Timer(const Duration(milliseconds: 200), () {
       if (searchQuery != query) {
-        setState(() {
-          searchQuery = query;
-          _updateFilteredOptions();
-        });
+        searchQuery = query;
+        _updateFilteredOptions();
       }
     });
   }
 
   void _updateFilteredOptions() {
-    final options = GroupRepository().dataNotifiers.value;
-    _filteredOptions = options.where((notifier) => !widget.excludeFromResults.contains(notifier.value.id)).where((notifier) => searchQuery.isNullOrEmpty || (notifier.value.name ?? "").toLowerCase().contains(searchQuery.toLowerCase())).toList();
+    _isFiltering.value = true;
+
+    // Schedule this work to happen after the current frame
+    // to avoid blocking the UI thread
+    Future.microtask(() {
+      final Set<ValueNotifier<GroupFS>> options = GroupRepository().dataNotifiers.value;
+      final searchresults = options.where((option) {
+        // Exclude things to exclude
+        return !widget.excludeFromResults.contains(option.value.id);
+      }).where((option) {
+        // Filter by search query
+        return searchQuery.isNullOrEmpty || (option.value.name ?? "").toLowerCase().contains(searchQuery.toLowerCase());
+      }).toList();
+
+      if (mounted) {
+        setState(() {
+          filteredOptions = searchresults;
+          _isFiltering.value = false;
+        });
+      }
+    });
   }
 
   @override
@@ -77,62 +95,98 @@ class _ThingsSelectorState extends State<GroupSelector> {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          TextField(
-            controller: searchTextController,
-            decoration: InputDecoration(
-              hintText: localizedText(context).searchSomething(localizedText(context).group(2)),
-              prefixIcon: const Icon(Icons.search),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0),
-              ),
-            ),
-            onEditingComplete: () => FocusManager.instance.primaryFocus?.unfocus(),
-            onChanged: _onSearchChanged,
+          ValueListenableBuilder<bool>(
+            valueListenable: _isFiltering,
+            builder: (context, isFiltering, child) {
+              return TextField(
+                controller: searchTextController,
+                decoration: InputDecoration(
+                  hintText: localizedText(context).searchSomething(localizedText(context).group(2)),
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: SizedBox.square(dimension: 10, child: isFiltering ? const CircularProgressIndicator() : null),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                ),
+                onEditingComplete: () => FocusManager.instance.primaryFocus?.unfocus(),
+                onChanged: _onSearchChanged,
+              );
+            },
           ),
           const Gap.verticalNewSection(),
-          if (_filteredOptions.isNotEmpty)
-            Flexible(
-              child: SingleChildScrollView(
-                child: ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
-                  valueListenable: GroupRepository().dataNotifiers,
-                  builder: (BuildContext context, options, child) {
-                    // Update filtered options when options change
-                    if (_filteredOptions.isEmpty || options.length != _filteredOptions.length) {
-                      _updateFilteredOptions();
-                    }
-
-                    return Column(
-                      children: _filteredOptions.map((notifier) {
-                        final group = notifier.value;
-                        return RadioListTile<String>(
-                          title: Text(
-                            group.nameFormatted,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          selected: selected == group.id,
-                          value: group.id ?? group.creationId,
-                          groupValue: selected,
-                          onChanged: (value) {
-                            setState(() {
-                              selected = value;
-                            });
-                            widget.onUpdate(group);
-                          },
-                          dense: true,
-                        );
-                      }).toList(),
-                    );
+          // Use a ValueListenableBuilder to avoid unnecessary rebuilds
+          Builder(
+            builder: (context) {
+              List<Widget> listItems = filteredOptions.map((groupNotifier) {
+                return RadioListTileItem(
+                  groupNotifier: groupNotifier,
+                  isSelected: selected == groupNotifier.value.id,
+                  onSelect: (value) {
+                    setState(() => selected = value);
+                    widget.onUpdate(groupNotifier.value);
                   },
+                );
+              }).toList();
+
+              return Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      ...listItems,
+                      if (searchQuery.isNotEmpty && filteredOptions.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                          child: Text(localizedText(context).noResultsFound),
+                        )
+                    ],
+                  ),
                 ),
-              ),
-            ),
-          if (_filteredOptions.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16.0),
-              child: Text(localizedText(context).noResultsFound),
-            ),
+              );
+            },
+          ),
         ],
       ),
+    );
+  }
+}
+
+// Extract item rendering to avoid rebuilding the entire list when just one selection changes
+class RadioListTileItem extends StatelessWidget {
+  final ValueNotifier<GroupFS> groupNotifier;
+  final bool isSelected;
+  final ValueChanged<String> onSelect;
+
+  const RadioListTileItem({
+    super.key,
+    required this.groupNotifier,
+    required this.isSelected,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: groupNotifier,
+      builder: (context, GroupFS group, _) {
+        return RadioListTile<String>(
+          title: Text(
+            group.nameFormatted,
+            overflow: TextOverflow.ellipsis,
+          ),
+          selected: isSelected,
+          value: group.id ?? group.creationId,
+          groupValue: isSelected ? (group.id ?? group.creationId) : null,
+          onChanged: (value) {
+            if (value != null) {
+              onSelect(value);
+            }
+          },
+          dense: true,
+        );
+      },
     );
   }
 }
