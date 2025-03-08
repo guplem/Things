@@ -1,6 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/custom_widgets/data_widget.dart";
+import "package:things/feature/group/group_selector.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/things_selector.dart";
 import "package:things/l10n/wrapper.dart";
@@ -90,20 +91,38 @@ class _SandboxScreenState extends State<SandboxScreen> {
                 // ...List.generate(50, (index) => const Placeholder(fallbackHeight: 50, fallbackWidth: 200)),
                 // Container(color: Colors.red, child: ThingsSearchBar()),
                 OutlinedButton(
-                    onPressed: () {
-                      DataWidget.inPopup(
-                        context,
-                        title: localizedText(context).selectSomething(localizedText(context).thing(2)),
-                        editor: ThingsSelector(
-                          thingIdToExcludeFromResults: const {},
-                          initialValue: const {},
-                          onUpdate: (selectedThings) {
-                            Debug.logDev("Selected things: $selectedThings");
-                          },
-                        ),
-                      );
-                    },
-                    child: const Text("Open ThingsSelector")),
+                  onPressed: () {
+                    DataWidget.inPopup(
+                      context,
+                      title: localizedText(context).selectSomething(localizedText(context).thing(2)),
+                      editor: ThingsSelector(
+                        // initialValue: const {},
+                        // thingIdToExcludeFromResults: const {},
+                        onUpdate: (selectedThings) {
+                          Debug.logDev("Selected things: $selectedThings");
+                        },
+                      ),
+                    );
+                  },
+                  child: const Text("Things Selector"),
+                ),
+
+                OutlinedButton(
+                  onPressed: () {
+                    DataWidget.inPopup(
+                      context,
+                      title: localizedText(context).selectSomething(localizedText(context).group(1)),
+                      editor: GroupSelector(
+                        // initialValue: null,
+                        // excludeFromResults: const {},
+                        onUpdate: (selectedGroup) {
+                          Debug.logDev("Selected group: $selectedGroup");
+                        },
+                      ),
+                    );
+                  },
+                  child: const Text("Group Selector"),
+                ),
               ],
             ),
           ),
