@@ -58,17 +58,17 @@ class LoggedUserService {
       Debug.logWarningIf(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
       if (user != null && user.id == userNotifier.value?.id) {
+        // It is the same user but with different data
         if (scheduleNotifier.value.isEmpty || userNotifier.value?.activeThing != user.activeThing || userNotifier.value?.sessionDuration != user.sessionDuration || userNotifier.value?.sessionStart != user.sessionStart) {
-          updateSchedule(user: userNotifier.value);
+          updateSchedule(user: user);
         }
-      }
-
-      if (user?.id != userNotifier.value?.id) {
-        // It is a new user
-        Debug.logDev("Setting up new user: ${user?.id ?? "null"}");
+        userNotifier.value = user;
+        Debug.logSuccess("A new version of the user has been set.");
+      } else if (user?.id != userNotifier.value?.id) {
+        // It is a new user or a null (no) user
         userNotifier.value = user;
 
-        Debug.logSuccess("A new user has been set: ${user?.toJson() ?? "null"}");
+        Debug.logSuccess("A new user has been set: ${user?.id ?? "null"}. Now ${user == null ? "clearing" : "setting up"} streams...");
 
         _setupLoggedUserStream();
 
@@ -91,10 +91,6 @@ class LoggedUserService {
         } else {
           Debug.logDev("Finished setting up user");
         }
-      } else if (user != null) {
-        // It is not a new user but an updated version of the same user
-        userNotifier.value = user;
-        Debug.logSuccess("A new version of the user has been set.");
       }
     }
   }
