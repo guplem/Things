@@ -59,7 +59,7 @@ class GroupRepository extends iManyStreamedRepository<GroupFS> {
 
 //#region Fetching
 
-  @Deprecated("Use 'dataNotifiers' instead")
+  @Deprecated("Use dataNotifiers (ValueNotifier) provided by the data streams unless used to initialize a new stream")
   Query<GroupFS> groupsOfUser({String? userId}) {
     Debug.logWarningIf((userId ?? LoggedUserService().userNotifier.value?.id) == null, "User ID is null while fetching groups of user");
     return collectionReference().where("members", arrayContains: userId ?? LoggedUserService().userNotifier.value?.id ?? "userNotSignedIn");

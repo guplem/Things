@@ -77,7 +77,6 @@ class UserRepository extends iRepository<UserFS> {
     Debug.logStart("Creating user in Firestore");
 
     String userId = FirebaseAuth.instance.currentUser!.uid;
-    // ignore: deprecated_member_use_from_same_package
     UserFS? dbUser = await fetchSingle([userId]).future();
 
     Debug.logWarningIf(dbUser != null, "Trying to recreate user that already exists: $userId");
@@ -87,7 +86,6 @@ class UserRepository extends iRepository<UserFS> {
       Debug.logUploaded("User created: $userId");
     }
 
-    // ignore: deprecated_member_use_from_same_package
     return fetchSingle([userId]);
   }
 

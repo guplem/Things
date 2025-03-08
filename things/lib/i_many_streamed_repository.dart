@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:things/data/firestore_document.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -111,4 +112,26 @@ abstract class iManyStreamedRepository<T extends FirestoreDocument> extends iRep
 
     Debug.logDev("Stream of $repositoryName has been set up");
   }
+
+//  #region OBSOLETE methods due to data streams
+
+  @override
+  @Deprecated("Use dataNotifiers (ValueNotifier) provided by the data streams unless used to initialize a new stream")
+  DocumentReference<T?> fetchSingle(List<String> documentIds) {
+    return super.fetchSingle(documentIds);
+  }
+
+  @override
+  @Deprecated("Use dataNotifiers (ValueNotifier) provided by the data streams unless used to initialize a new stream")
+  Query<T> fetchMany({List<String>? parentDocumentIds, required Set<String> documentIds}) {
+    return super.fetchMany(parentDocumentIds: parentDocumentIds, documentIds: documentIds);
+  }
+
+  @override
+  @Deprecated("Use dataNotifiers (ValueNotifier) provided by the data streams unless used to initialize a new stream")
+  CollectionReference<T> fetchAll({List<String>? parentDocumentIds}) {
+    return super.fetchAll(parentDocumentIds: parentDocumentIds);
+  }
+
+// #endregion
 }
