@@ -105,6 +105,7 @@ class LoggedUserService {
     } else {
       Debug.log("Setting up stream of logged user", signature: "🔧");
 
+      // ignore: deprecated_member_use_from_same_package
       _userStream = UserRepository().fetchLoggedUser().stream();
       _userStreamSubscription = _userStream.listen((UserFS? newUser) {
         Debug.logDownloaded("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
