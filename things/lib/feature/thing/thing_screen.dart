@@ -7,6 +7,7 @@ import "package:things/custom_widgets/library.dart";
 import "package:things/feature/completion/completion_editor.dart";
 import "package:things/feature/completion/completion_helper.dart";
 import "package:things/feature/dependency/data/dependency.dart";
+import "package:things/feature/dependency/dependencies_dependant_editor.dart";
 import "package:things/feature/dependency/dependencies_required_editor.dart";
 import "package:things/feature/duration/duration_editor.dart";
 import "package:things/feature/frequency/frequency_data.dart";
@@ -50,6 +51,7 @@ class _ThingScreenState extends State<ThingScreen> {
   FrequencyData? frequency;
   List<DateTime>? completionDates;
   Set<Dependency>? dependencies;
+  Map<Dependency, ThingFS>? dependants;
   // PAGE CONFIGURATION VARIABLES
   bool saving = false;
 
@@ -238,7 +240,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                   editor: DependenciesRequiredEditor(
                                     thingId: savedThing?.id,
                                     groupId: savedThing?.groupId,
-                                    initialValue: dependencies,
+                                    initialValue: savedThing?.dependencies,
                                     onUpdate: (newValue) {
                                       setState(() => dependencies = newValue);
                                       if (savedThing != null) {
@@ -247,23 +249,22 @@ class _ThingScreenState extends State<ThingScreen> {
                                       }
                                     },
                                   )),
-
                               const Gap.vertical(),
-                              // TODO: For the "Dependant" dependencies editor, create widget/popup (DependenciesDependantEditor) that allows you to manage the dependencies of other things (things that depend on this one).
-                              //     Closing that popup would mean "saving" the dependencies.
-                              //     The user will not be able to see the things that depend on this one from the "Thing Screen" (this).
-                              //     But will be able to see an isolated popup that will allow their management.
-                              //     The objective is to make this screen as simple and clean as possible. The management of other things will be done in another widget (the popup), specialized on managing other things.
-                              // DataWidget.inCard(
-                              //     title: localizedText(context).dependantThings,
-                              //     editor: DependenciesDependantEditor(
-                              //         thingId: savedThing?.id,
-                              //         groupId: savedThing?.groupId,
-                              //         initialValue: dependentDependencies,
-                              //         onUpdate: (newValue) {
-                              //           setState(() => dependentDependencies = newValue);
-                              //           if (savedThing != null) warnIfCircularDependencies(savedThing);
-                              //         })),
+                              DataWidget.inCard(
+                                  title: localizedText(context).requiredThings,
+                                  // Note: This editor won't have real time updates since in this widget we are not listening (using the value notifier) to the dependants
+                                  editor: DependenciesDependantEditor(
+                                    thingId: savedThing?.id,
+                                    groupId: savedThing?.groupId,
+                                    initialValue: savedThing?.dependantsOfThing(),
+                                    onUpdate: (newValue) {
+                                      setState(() => dependants = newValue);
+                                      if (savedThing != null) {
+                                        warnIfCircularDependencies(savedThing);
+                                        warnIfDependantWillBeEternallyBlocked(savedThing);
+                                      }
+                                    },
+                                  )),
                               const Gap.vertical(),
                               AreaCard(
                                 child: Padding(
