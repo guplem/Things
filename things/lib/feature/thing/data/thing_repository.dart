@@ -127,6 +127,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
         for (int i = 0; i < filteredThings.value.length; i++) {
           if (filteredThings.value[i].value != thingsList[i].value) {
             filteredThings.value = thingsList;
+            break;
           }
         }
       }
@@ -142,7 +143,6 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   }
 
   ValueListenable<List<ValueNotifier<ThingFS>>> getDeletedThings() {
-    // TODO: This probably does not need to be a ValueNotifier, but just a list of value notifiers, since the outter value notifier won't ever be updated
     final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
     // Update filtered list whenever the main data changes
@@ -150,7 +150,17 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
       final thingsList = getAllLoaded.value.toList();
       thingsList.removeWhere((thing) => thing.value.deletionDate == null);
       thingsList.sort((b, a) => (a.value.deletionDate ?? DateTime.now()).compareTo(b.value.deletionDate ?? DateTime.now()));
-      filteredThings.value = thingsList;
+      // If the lists are different, update the value
+      if (filteredThings.value.length != thingsList.length) {
+        filteredThings.value = thingsList;
+      } else {
+        for (int i = 0; i < filteredThings.value.length; i++) {
+          if (filteredThings.value[i].value != thingsList[i].value) {
+            filteredThings.value = thingsList;
+            break;
+          }
+        }
+      }
     });
 
     // Initialize with current data

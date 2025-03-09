@@ -41,7 +41,7 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
 //#region data STREAM
 
   void updateDependantStreams({required bool clearAndIgnoreNewStream}) {
-    // Things
+    // The things of the groups must be fetched to update the things of the user
     final Set<List<String>> allRoutes = GroupRepository().rawData.map((group) => [group.id!]).toSet();
     ThingRepository().setupStream(
       clearAndIgnoreNewStream: clearAndIgnoreNewStream,
@@ -52,12 +52,6 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
         SearchService().invalidateSectionsCaches();
       },
     );
-    // Dependencies
-    // DependencyRepository().setupStream(
-    //   clear: clear,
-    //   newStream: DependencyRepository().dependenciesOfGroupsStream(groups: GroupRepository().data),
-    // TODO: Enable and setup some sort of migration?
-    // );
   }
 
 //#endregion
