@@ -29,26 +29,44 @@ class DurationEditor extends DataWidget<Duration?, MinMaxDuration?> {
 
 class _DurationEditorState extends State<DurationEditor> {
   DurationOption? durationOptionSelected;
+  bool _hasUserEdited = false; // new flag to track user modification
+
+  @override
+  void initState() {
+    super.initState();
+    durationOptionSelected = _computeDurationOption(widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(covariant DurationEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
+      durationOptionSelected = _computeDurationOption(widget.initialValue);
+    }
+  }
+
+  DurationOption? _computeDurationOption(Duration? duration) {
+    if (duration == null) {
+      return null;
+    }
+    double minutes = duration!.inMinutes as double;
+    if (DurationEditor.minDurations[0] <= minutes && minutes < DurationEditor.maxDurations[0]!) {
+      return DurationOption.short;
+    } else if (DurationEditor.minDurations[1] <= minutes && minutes < DurationEditor.maxDurations[1]!) {
+      return DurationOption.medium;
+    } else if (DurationEditor.minDurations[2] <= minutes && minutes < DurationEditor.maxDurations[2]!) {
+      return DurationOption.long;
+    } else if (DurationEditor.minDurations[3] <= minutes) {
+      return DurationOption.veryLong;
+    } else {
+      Debug.logWarning("Unexpected duration of thing: $minutes minutes");
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.initialValue != null && durationOptionSelected == null) {
-      if (durationOptionSelected == null) {
-        double minutes = widget.initialValue!.inMinutes as double;
-        if (DurationEditor.minDurations[0] <= minutes && minutes < DurationEditor.maxDurations[0]!) {
-          durationOptionSelected = DurationOption.short;
-        } else if (DurationEditor.minDurations[1] <= minutes && minutes < DurationEditor.maxDurations[1]!) {
-          durationOptionSelected = DurationOption.medium;
-        } else if (DurationEditor.minDurations[2] <= minutes && minutes < DurationEditor.maxDurations[2]!) {
-          durationOptionSelected = DurationOption.long;
-        } else if (DurationEditor.minDurations[3] <= minutes) {
-          durationOptionSelected = DurationOption.veryLong;
-        } else {
-          Debug.logWarning("Unexpected duration of thing: $minutes minutes");
-        }
-      }
-    }
-
     return SegmentedButton<DurationOption>(
       segments: const <ButtonSegment<DurationOption>>[
         ButtonSegment<DurationOption>(value: DurationOption.short, label: Text("< 5'")),
@@ -59,7 +77,7 @@ class _DurationEditorState extends State<DurationEditor> {
       emptySelectionAllowed: widget.emptySelectionAllowed || durationOptionSelected == null,
       selected: durationOptionSelected != null ? <DurationOption>{durationOptionSelected!} : <DurationOption>{},
       showSelectedIcon: false,
-      onSelectionChanged: widget.initialValue == null && !widget.emptySelectionAllowed
+      onSelectionChanged: durationOptionSelected == null && !widget.emptySelectionAllowed
           ? null
           : (newSelection) {
               int? durationsOption;
@@ -88,6 +106,7 @@ class _DurationEditorState extends State<DurationEditor> {
               setState(() {
                 durationOptionSelected = newSelection.isNotEmpty ? newSelection.first : null;
                 widget.onUpdate(MinMaxDuration(min: minDuration, max: maxDuration));
+                _hasUserEdited = true;
               });
             },
     );
