@@ -23,23 +23,26 @@ class LoggedUserService {
     _initializeAuthenticationStream();
   }
 
-  /// Stream of the authentication state provided by Firebase Auth
+  /// Stream of the authentication state and user data provided by Firebase Auth
   late final Stream<User?> _authStream;
 
   /// Initializes the authentication stream and listens to changes in the authentication state
   void _initializeAuthenticationStream() {
-    _authStream = FirebaseAuth.instance.authStateChanges();
+    _authStream = FirebaseAuth.instance.userChanges();
 
-    _authStream.listen((loggedUser) {
-      if (loggedUser == null) {
+    _authStream.listen((firebaseUser) {
+      if (firebaseUser == null) {
         // If the user is not logged in
         setUser(null);
       } else {
         // If the user is logged in
-        UserRepository().fetchFirebaseAuthLoggedUser().future().then((loggedUser) async {
+        UserRepository().fetchFirebaseAuthLoggedUserFromDatabase().future<UserFS>().then((UserFS? user) async {
           // If the user is not in the database, it means it is a new user, so it is created
-          loggedUser ??= await UserRepository().create();
-          LoggedUserService().setUser(loggedUser);
+          user ??= await UserRepository().create();
+          // Set in the service so it is available to the app and all streams are set up
+          LoggedUserService().setUser(user);
+          // Update the firestore database user to match the firebase authentication user data, just in case it has changed
+          UserRepository().updateDatabaseWithFirebaseAuthUserData();
         });
       }
     });
@@ -111,12 +114,9 @@ class LoggedUserService {
         Debug.logDownloaded("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
 
         if (newUser != userNotifier.value) {
+          // The user has changed
           setUser(newUser);
           if (newUser != null) {
-            // TODO: Re-understand why this is necessary:
-            // Seems unnecessary but it only updates the photoURL, email and displayName. If no changes on those are found, it does nothing.
-            UserRepository().updateDatabaseWithFirebaseAuthUserData();
-
             DynamicTheme.instance.updateTheme(
               color: Color(newUser.colorSelected),
               themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark),
