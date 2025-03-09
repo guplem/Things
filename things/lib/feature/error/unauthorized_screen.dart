@@ -13,8 +13,11 @@ class UnauthorizedScreen extends StatelessWidget {
       pageTitle: localizedText(context).unauthorized,
       appBar: AppBar(),
       body: Center(
-        child: Text(
-          localizedText(context).unauthorized,
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Text(
+            localizedText(context).unauthorized,
+          ),
         ),
       ),
     );

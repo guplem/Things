@@ -6,7 +6,7 @@ import "package:things/flutter_essentials/library.dart";
 /// A guard/middleware that allows navigation only if the user has access to the group
 class AccessGuard extends AutoRouteGuard {
   @override
-  void onNavigation(NavigationResolver resolver, StackRouter router) {
+  void onNavigation(NavigationResolver resolver, StackRouter router) async {
     // the navigation is paused until resolver.next() is called with either true to resume/continue navigation or false to abort navigation
 
     String parameterName = "groupId";
@@ -20,7 +20,7 @@ class AccessGuard extends AutoRouteGuard {
       return;
     }
 
-    bool hasAccess = GroupFS.loggedUserHasAccessTo(groupId);
+    bool hasAccess = await GroupFS.loggedUserHasAccessTo(groupId);
 
     if (!hasAccess) {
       Debug.log("User does not have access to the group with ID: $groupId");

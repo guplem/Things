@@ -50,8 +50,15 @@ class GroupFS extends FirestoreDocument with GroupFSMappable {
     return retName ?? (id == null ? "CreationID: $creationId" : "ID: $id");
   }
 
-  static bool loggedUserHasAccessTo(String groupId) {
-    Debug.logWarningIf(GroupRepository().rawData.isEmpty, "Groups stream is empty");
-    return GroupRepository().rawData.map((group) => group.id).contains(groupId);
+  static Future<bool> loggedUserHasAccessTo(String groupId) async {
+    bool hasAccess = GroupRepository().rawData.map((group) => group.id).contains(groupId);
+    if (hasAccess) return true;
+
+    // But maybe it was not downloaded yet...
+
+    // ignore: deprecated_member_use_from_same_package
+    GroupFS? group = await GroupRepository().fetchSingle([groupId]).future<GroupFS>();
+
+    return group != null;
   }
 }

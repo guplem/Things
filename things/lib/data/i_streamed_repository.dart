@@ -131,5 +131,11 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
     return super.fetchAll(parentDocumentIds: parentDocumentIds);
   }
 
+  @override
+  @Deprecated("Use dataNotifiers (ValueNotifier) provided by the data streams unless used to initialize a new stream")
+  Stream<Set<T>> fetchAllFromManyStream({required Set<List<String>> parentDocumentIds}) {
+    return super.fetchAllFromManyStream(parentDocumentIds: parentDocumentIds);
+  }
+
 // #endregion
 }
