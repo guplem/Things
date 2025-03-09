@@ -87,10 +87,27 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
             fullyRoundedBorder: false,
           ),
         if (dependants != null && widget.thingId != null && widget.groupId != null)
-          ...(dependants?.values ?? {}).map((ThingFS dependant) {
+          ...(dependants?.entries ?? {}).map((entry) {
             return DependencyPreview(
-              thingToDisplay: dependant.asRef(),
-              onDelete: () => _removeFromDependant(dependant),
+              dependency: entry.key,
+              onDelete: () => _removeFromDependant(entry.value),
+              onChangeCompletionCriteria: (FinishedStatus newStatus) {
+                // Update the dependency object
+                Dependency updatedDependency = entry.key.copyWith(completionCriteria: newStatus);
+
+                // Update the thing in the repository
+                ThingFS updatedThing = entry.value.copyWith(dependencies: entry.value.dependencies.map((d) => d == entry.key ? updatedDependency : d).toSet());
+                ThingRepository().set(objects: {updatedThing}, parentDocumentIds: [updatedThing.groupId]);
+
+                // Update our local state and notify parent
+                Map<Dependency, ThingFS> newDependencies = {...dependants!};
+                newDependencies.remove(entry.key);
+                newDependencies[updatedDependency] = updatedThing;
+                setState(() {
+                  dependants = newDependencies;
+                  widget.onUpdate(newDependencies);
+                });
+              },
             );
           }),
       ],
@@ -117,7 +134,7 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
       Dependency newDependency = Dependency(
         thingId: widget.thingId!,
         groupId: widget.groupId!,
-        completionCriteria: FinishedStatus.fullyFinished, // TODO: Allow user to select this
+        completionCriteria: FinishedStatus.temporallyFinished,
       );
 
       // Update the thing in the repository
@@ -152,7 +169,7 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
         Dependency(
           thingId: thingRef.thingId,
           groupId: thingRef.groupId,
-          completionCriteria: FinishedStatus.fullyFinished, // TODO: Allow user to select this
+          completionCriteria: FinishedStatus.temporallyFinished,
         ): allThings.firstWhere((t) => t.id == thingRef.thingId && t.groupId == thingRef.groupId)
     };
     setState(() {

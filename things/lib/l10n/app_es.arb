@@ -250,5 +250,7 @@
   "metNeeds": "{count, plural, =1{Necesidad cubierta} other{Necesidades cubiertas}}",
   "noResultsFound": "No se encontraron resultados",
   "hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished": "Se han creado dependencias para esta Cosa que requieren que la otra Cosa esté completamente terminada, pero esas Cosas no se pueden completar. Ajusta estas dependencias para que solo requieran que la otra Cosa esté temporalmente terminada, o modifica la otra Cosa para que no sea infinitamente recurrente.",
-  "hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished": "Hay dependientes de esta Cosa que requieren que esta Cosa esté completamente terminada. Por favor, cambia los dependientes para que solo requieran que esta Cosa esté temporalmente terminada, o ajusta esta Cosa para que no sea infinitamente recurrente."
+  "hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished": "Hay dependientes de esta Cosa que requieren que esta Cosa esté completamente terminada. Por favor, cambia los dependientes para que solo requieran que esta Cosa esté temporalmente terminada, o ajusta esta Cosa para que no sea infinitamente recurrente.",
+  "finishedStatus": "{status, select, fullyFinished{Completamente terminado} temporallyFinished{Temporalmente terminado} other{Estado desconocido}}",
+  "completionCriteria": "Criterio de finalización"
 }
