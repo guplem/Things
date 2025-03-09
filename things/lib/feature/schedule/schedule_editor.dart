@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 import "package:intl/intl.dart";
-import "package:things/custom_widgets/data_widget.dart";
+import "package:things/global/widgets/data_widget.dart";
 import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/schedule/week_schedule_editor.dart";
 import "package:things/flutter_essentials/library.dart";

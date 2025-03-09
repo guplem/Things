@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:things/custom_widgets/data_widget.dart";
+import "package:things/global/widgets/data_widget.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/group/group_selector.dart";
 import "package:things/feature/group/data/group_fs.dart";

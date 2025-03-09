@@ -1,6 +1,6 @@
 import "dart:async";
 import "package:flutter/material.dart";
-import "package:things/custom_widgets/data_widget.dart";
+import "package:things/global/widgets/data_widget.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";

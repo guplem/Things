@@ -1,6 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/custom_widgets/library.dart";
+import "package:things/global/widgets/library.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/group_creation.dart";
 import "package:things/feature/group/groups_list.dart";
