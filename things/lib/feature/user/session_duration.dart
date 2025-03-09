@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/prioritization_algorithm.dart";
+import "package:things/feature/prioritization_algorithm.dart";
 
 void showSessionDurationPicker(BuildContext context) {
   showTimePicker(

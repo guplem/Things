@@ -5,7 +5,7 @@ import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/prioritization_algorithm.dart";
+import "package:things/feature/prioritization_algorithm.dart";
 import "package:uuid/uuid.dart";
 
 @RoutePage()

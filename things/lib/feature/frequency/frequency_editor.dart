@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:intl/intl.dart";
-import "package:things/languages_values.dart";
+import "package:things/global/languages_values.dart";
 import "package:things/global/time_period_enum.dart";
 import "package:things/global/widgets/data_widget.dart";
 import "package:things/feature/frequency/frequency_data.dart";

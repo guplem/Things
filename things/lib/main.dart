@@ -2,7 +2,7 @@ import "package:flutter/foundation.dart";
 import "package:statsfl/statsfl.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/user/data/user_fs.dart";
-import "package:things/languages_values.dart";
+import "package:things/global/languages_values.dart";
 import "package:universal_io/io.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
@@ -14,7 +14,7 @@ import "package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart";
 import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/dynamic_theme.dart";
-import "package:things/firebase_options.dart";
+import "package:things/global/firebase_options.dart";
 import "package:things/l10n/wrapper.dart";
 
 // MAPPERS
