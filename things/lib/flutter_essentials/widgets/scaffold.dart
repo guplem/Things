@@ -87,7 +87,7 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
           SystemChrome.setApplicationSwitcherDescription(
             ApplicationSwitcherDescription(
               label: widget.pageTitle,
-              primaryColor: ThemeCustom.colorScheme(context).primary.value,
+              primaryColor: ThemeCustom.colorScheme(context).primary.toARGB32(),
             ),
           );
         }

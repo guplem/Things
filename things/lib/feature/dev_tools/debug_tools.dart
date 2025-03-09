@@ -51,7 +51,7 @@ class DebugTools extends StatelessWidget {
                         child: JsonTable(
                           ThingRepository().rawData.map((e) => e.toJson()).toList(),
                           showColumnToggle: true,
-                          rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
+                          rowHighlightColor: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.2),
                           allowRowHighlight: true,
                           filterTitle: "Filter",
                           columns: _thingColumns(),
@@ -83,7 +83,7 @@ class DebugTools extends StatelessWidget {
                         child: JsonTable(
                           GroupRepository().rawData.map((e) => e.toJson()).toList(),
                           showColumnToggle: true,
-                          rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
+                          rowHighlightColor: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.2),
                           allowRowHighlight: true,
                           filterTitle: "Filter",
                         ),
@@ -112,7 +112,7 @@ class DebugTools extends StatelessWidget {
                           child: JsonTable(
                             things.map((e) => e.toJson()).toList(),
                             showColumnToggle: true,
-                            rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
+                            rowHighlightColor: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.2),
                             allowRowHighlight: true,
                             filterTitle: "Filter",
                             columns: _thingColumns(),
@@ -144,7 +144,7 @@ class DebugTools extends StatelessWidget {
                           child: JsonTable(
                             things.map((e) => e.toJson()).toList(),
                             showColumnToggle: true,
-                            rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
+                            rowHighlightColor: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.2),
                             allowRowHighlight: true,
                             filterTitle: "Filter",
                             columns: _thingColumns(),
@@ -175,7 +175,7 @@ class DebugTools extends StatelessWidget {
                           child: JsonTable(
                             things.map((e) => e.toJson()).toList(),
                             showColumnToggle: true,
-                            rowHighlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
+                            rowHighlightColor: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.2),
                             allowRowHighlight: true,
                             filterTitle: "Filter",
                             columns: _thingColumns(),

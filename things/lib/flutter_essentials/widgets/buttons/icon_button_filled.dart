@@ -14,19 +14,19 @@ class IconButtonFilled extends StatelessWidget {
 
     if (onPressed == null) {
       return IconButton.styleFrom(
-        disabledForegroundColor: colorScheme.onSurface.withOpacity(0.38),
-        disabledBackgroundColor: colorScheme.onSurface.withOpacity(0.12),
+        disabledForegroundColor: colorScheme.onSurface.withValues(alpha: 0.38),
+        disabledBackgroundColor: colorScheme.onSurface.withValues(alpha: 0.12),
       );
     }
 
     return IconButton.styleFrom(
       foregroundColor: colorScheme.onPrimary,
       backgroundColor: colorScheme.primary,
-      disabledForegroundColor: colorScheme.onSurface.withOpacity(0.38),
-      disabledBackgroundColor: colorScheme.onSurface.withOpacity(0.12),
-      hoverColor: colorScheme.onPrimary.withOpacity(0.08),
-      focusColor: colorScheme.onPrimary.withOpacity(0.12),
-      highlightColor: colorScheme.onPrimary.withOpacity(0.12),
+      disabledForegroundColor: colorScheme.onSurface.withValues(alpha: 0.38),
+      disabledBackgroundColor: colorScheme.onSurface.withValues(alpha: 0.12),
+      hoverColor: colorScheme.onPrimary.withValues(alpha: 0.08),
+      focusColor: colorScheme.onPrimary.withValues(alpha: 0.12),
+      highlightColor: colorScheme.onPrimary.withValues(alpha: 0.12),
     );
   }
 

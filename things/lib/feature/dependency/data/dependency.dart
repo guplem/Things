@@ -5,7 +5,6 @@ import "package:things/feature/thing/data/thing_reference.dart";
 import "package:dart_mappable/dart_mappable.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
-import "package:things/flutter_essentials/library.dart";
 
 // MANDATORY PART
 part "dependency.mapper.dart";
@@ -51,9 +50,6 @@ class Dependency with DependencyMappable {
         return requiredThing.fullyFinished(date: date);
       case FinishedStatus.temporallyFinished:
         return requiredThing.temporallyOrFullyFinished(date: date);
-      default:
-        Debug.logError("Unknown FinishedStatus to compute if dependency is completed: $completionCriteria");
-        return false;
     }
   }
 }
