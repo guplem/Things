@@ -113,7 +113,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   /// The Things that depend on this Thing, obtained using the [dependencies] IDs
   /// This method is resource intensive and should be used with caution.
-  Map<Dependency, ThingFS> dependantsOfThing({Set<ThingFS>? allThings}) {
+  Map<Dependency, ThingFS>? dependantsOfThing({Set<ThingFS>? allThings}) {
     allThings ??= ThingRepository().rawData;
     final found = <Dependency, ThingFS>{};
     for (var thing in allThings) {
@@ -123,7 +123,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
         }
       }
     }
-    return found;
+    return found.isEmpty ? null : found;
   }
 
   /// Checks if there are circular dependencies with this Thing's dependencies.
@@ -196,7 +196,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     // Only check if this thing has periodic repetitions
     if (repetitionsUnit != TimePeriod.total && repetitionsUnit != TimePeriod.anyTime) {
       allThings ??= ThingRepository().rawData;
-      Map<Dependency, ThingFS> dependants = dependantsOfThing(allThings: allThings);
+      Map<Dependency, ThingFS> dependants = dependantsOfThing(allThings: allThings) ?? {};
 
       for (var entry in dependants.entries) {
         Dependency dependency = entry.key;
