@@ -10,13 +10,12 @@ class AccessGuard extends AutoRouteGuard {
     // the navigation is paused until resolver.next() is called with either true to resume/continue navigation or false to abort navigation
 
     String parameterName = "groupId";
-    String? groupId = resolver.route.pathParams.get(parameterName);
+    String? groupId = resolver.route.params.get(parameterName);
 
     if (groupId == null) {
       String params = "";
-      resolver.route.pathParams.rawMap.forEach((key, value) => params += "\n - $key: $value");
-      Debug.logError(
-          "The parameter '$parameterName' is null or non existent in the path to navigate to the route '${resolver.route.name}', which uses the $AccessGuard.\nParams were (${resolver.route.pathParams.rawMap.length}): $params");
+      resolver.route.params.rawMap.forEach((key, value) => params += "\n - $key: $value");
+      Debug.logError("The parameter '$parameterName' is null or non existent in the path to navigate to the route '${resolver.route.name}', which uses the $AccessGuard.\nParams were (${resolver.route.params.rawMap.length}): $params");
       resolver.next(false);
       return;
     }
@@ -24,6 +23,7 @@ class AccessGuard extends AutoRouteGuard {
     bool hasAccess = GroupFS.loggedUserHasAccessTo(groupId);
 
     if (!hasAccess) {
+      Debug.log("User does not have access to the group with ID: $groupId");
       router.navigate(const UnauthorizedRoute());
     }
 

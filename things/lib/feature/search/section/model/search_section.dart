@@ -10,7 +10,6 @@ import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/router/app_router.dart";
 import "package:uuid/uuid.dart";
 
 part "search_section.mapper.dart";
@@ -18,7 +17,7 @@ part "search_section.mapper.dart";
 @MappableClass()
 class SearchSection with SearchSectionMappable {
   final String? id;
-  final String name;
+  String? _name;
   final int sortIndex;
   final int group;
   final bool enabled;
@@ -30,10 +29,10 @@ class SearchSection with SearchSectionMappable {
   final int? displayedNumber; // includeToJson: false, includeFromJson: false
   final Set<ThingFS>? matchingThings; // includeToJson: false, includeFromJson: false
   final bool invalidCachedMatches; // includeToJson: false, includeFromJson: false
+  final String Function(dynamic context) nameFunction;
 
   SearchSection({
     this.id,
-    required this.name,
     required this.sortIndex,
     this.group = -1,
     this.enabled = true,
@@ -45,7 +44,13 @@ class SearchSection with SearchSectionMappable {
     this.displayedNumber,
     this.matchingThings,
     this.invalidCachedMatches = true,
+    required this.nameFunction,
   });
+
+  String name(BuildContext context) {
+    _name ??= nameFunction(context);
+    return _name!;
+  }
 
   bool get canBeToggledOnAndOff => type != SectionType.stat;
 
@@ -67,15 +72,13 @@ class SearchSection with SearchSectionMappable {
   static const String _notDeletedId = "notDeletedId";
 
   /// Returns a set of default sections that are used in the search screen
-  static Set<SearchSection> defaultSections([BuildContext? context]) {
-    BuildContext contextFallback = context ?? AppRouter().context!;
-
+  static Set<SearchSection> defaultSections() {
     return {
       /////////////////////////////// FILTERS ///////////////////////////////
 
       SearchSection(
         id: const Uuid().v1(),
-        name: getDurationText(contextFallback, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
+        nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
         sortIndex: 3,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
@@ -85,7 +88,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: getDurationText(contextFallback, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
+        nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
         sortIndex: 4,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
@@ -95,7 +98,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: getDurationText(contextFallback, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
+        nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
         sortIndex: 5,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
@@ -105,7 +108,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: getDurationText(contextFallback, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
+        nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
         sortIndex: 6,
         type: SectionType.filter,
         sectionOf: SectionOf.duration,
@@ -116,7 +119,7 @@ class SearchSection with SearchSectionMappable {
 
       SearchSection(
         id: const Uuid().v1(),
-        name: "Ready To do",
+        nameFunction: (context) => "Ready To do",
         // Localize
         sortIndex: 7,
         type: SectionType.filter,
@@ -126,7 +129,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: "Blocked",
+        nameFunction: (context) => "Blocked",
         // Localize
         sortIndex: 8,
         type: SectionType.filter,
@@ -137,7 +140,7 @@ class SearchSection with SearchSectionMappable {
 
       SearchSection(
         id: const Uuid().v1(),
-        name: "Not Started",
+        nameFunction: (context) => "Not Started",
         // Localize
         sortIndex: 9,
         type: SectionType.filter,
@@ -147,7 +150,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: "Ongoing",
+        nameFunction: (context) => "Ongoing",
         // Localize
         sortIndex: 10,
         type: SectionType.filter,
@@ -157,7 +160,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: "Temporally Finished",
+        nameFunction: (context) => "Temporally Finished",
         // Localize
         sortIndex: 11,
         type: SectionType.filter,
@@ -167,7 +170,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: "Finished",
+        nameFunction: (context) => "Finished",
         // Localize
         sortIndex: 12,
         type: SectionType.filter,
@@ -178,7 +181,7 @@ class SearchSection with SearchSectionMappable {
 
       SearchSection(
         id: const Uuid().v1(),
-        name: localizedText(contextFallback).importanceMaxFem(2),
+        nameFunction: (context) => localizedText(context).importanceMaxFem(2),
         sortIndex: 13,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
@@ -188,7 +191,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: localizedText(contextFallback).importanceMidFem(2),
+        nameFunction: (context) => localizedText(context).importanceMidFem(2),
         sortIndex: 14,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
@@ -198,7 +201,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: localizedText(contextFallback).importanceMinFem(2),
+        nameFunction: (context) => localizedText(context).importanceMinFem(2),
         sortIndex: 15,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
@@ -208,7 +211,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: localizedText(contextFallback).importanceNoneFem(2),
+        nameFunction: (context) => localizedText(context).importanceNoneFem(2),
         sortIndex: 16,
         type: SectionType.filter,
         sectionOf: SectionOf.importance,
@@ -219,7 +222,7 @@ class SearchSection with SearchSectionMappable {
 
       SearchSection(
         id: const Uuid().v1(),
-        name: "Not Deleted",
+        nameFunction: (context) => "Not Deleted",
         // Localize
         sortIndex: 17,
         type: SectionType.filter,
@@ -229,7 +232,7 @@ class SearchSection with SearchSectionMappable {
       ),
       SearchSection(
         id: const Uuid().v1(),
-        name: "Deleted",
+        nameFunction: (context) => "Deleted",
         // Localize
         sortIndex: 18,
         type: SectionType.filter,
@@ -242,7 +245,7 @@ class SearchSection with SearchSectionMappable {
 
       SearchSection(
         id: const Uuid().v1(),
-        name: "Total",
+        nameFunction: (context) => "Total",
         // Localize
         sortIndex: 1,
         type: SectionType.stat,
@@ -251,7 +254,7 @@ class SearchSection with SearchSectionMappable {
 
       SearchSection(
         id: const Uuid().v1(),
-        name: "Minutes Required",
+        nameFunction: (context) => "Minutes Required",
         // Localize
         sortIndex: 2,
         type: SectionType.stat,
@@ -261,7 +264,7 @@ class SearchSection with SearchSectionMappable {
 
       SearchSection(
         id: const Uuid().v1(),
-        name: "Hours Required",
+        nameFunction: (context) => "Hours Required",
         // Localize
         sortIndex: 3,
         type: SectionType.stat,
@@ -271,7 +274,7 @@ class SearchSection with SearchSectionMappable {
 
       SearchSection(
         id: const Uuid().v1(),
-        name: "Working Days Required",
+        nameFunction: (context) => "Working Days Required",
         // Localize
         sortIndex: 4,
         type: SectionType.stat,

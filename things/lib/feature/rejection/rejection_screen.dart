@@ -39,7 +39,6 @@ class RejectionScreen extends StatefulWidget {
 class _RejectionScreenState extends State<RejectionScreen> {
   final DateTime timeOfLoadingScreen = DateTime.now();
 
-  Set<Dependency>? dependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   Set<String>? needs;
   double? importance;
@@ -48,6 +47,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   DateTime? startDate, endDate;
   WeeklySchedule? weeklySchedule;
   FrequencyData? frequency;
+  Set<Dependency>? dependencies;
 
   // PAGE CONFIGURATION VARIABLES - using ValueNotifier for UI state
   final ValueNotifier<bool> savingNotifier = ValueNotifier<bool>(false);

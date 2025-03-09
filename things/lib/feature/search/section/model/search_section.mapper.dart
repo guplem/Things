@@ -142,8 +142,6 @@ class SearchSectionMapper extends ClassMapperBase<SearchSection> {
   static String? _$id(SearchSection v) => v.id;
   static const Field<SearchSection, String> _f$id =
       Field('id', _$id, opt: true);
-  static String _$name(SearchSection v) => v.name;
-  static const Field<SearchSection, String> _f$name = Field('name', _$name);
   static int _$sortIndex(SearchSection v) => v.sortIndex;
   static const Field<SearchSection, int> _f$sortIndex =
       Field('sortIndex', _$sortIndex);
@@ -178,11 +176,15 @@ class SearchSectionMapper extends ClassMapperBase<SearchSection> {
   static const Field<SearchSection, bool> _f$invalidCachedMatches = Field(
       'invalidCachedMatches', _$invalidCachedMatches,
       opt: true, def: true);
+  static Function _$nameFunction(SearchSection v) =>
+      (v as dynamic).nameFunction as Function;
+  static dynamic _arg$nameFunction(f) => f<String Function(dynamic)>();
+  static const Field<SearchSection, Function> _f$nameFunction =
+      Field('nameFunction', _$nameFunction, arg: _arg$nameFunction);
 
   @override
   final MappableFields<SearchSection> fields = const {
     #id: _f$id,
-    #name: _f$name,
     #sortIndex: _f$sortIndex,
     #group: _f$group,
     #enabled: _f$enabled,
@@ -194,12 +196,12 @@ class SearchSectionMapper extends ClassMapperBase<SearchSection> {
     #displayedNumber: _f$displayedNumber,
     #matchingThings: _f$matchingThings,
     #invalidCachedMatches: _f$invalidCachedMatches,
+    #nameFunction: _f$nameFunction,
   };
 
   static SearchSection _instantiate(DecodingData data) {
     return SearchSection(
         id: data.dec(_f$id),
-        name: data.dec(_f$name),
         sortIndex: data.dec(_f$sortIndex),
         group: data.dec(_f$group),
         enabled: data.dec(_f$enabled),
@@ -210,7 +212,8 @@ class SearchSectionMapper extends ClassMapperBase<SearchSection> {
         sectionOfMin: data.dec(_f$sectionOfMin),
         displayedNumber: data.dec(_f$displayedNumber),
         matchingThings: data.dec(_f$matchingThings),
-        invalidCachedMatches: data.dec(_f$invalidCachedMatches));
+        invalidCachedMatches: data.dec(_f$invalidCachedMatches),
+        nameFunction: data.dec(_f$nameFunction));
   }
 
   @override
@@ -268,7 +271,6 @@ abstract class SearchSectionCopyWith<$R, $In extends SearchSection, $Out>
     implements ClassCopyWith<$R, $In, $Out> {
   $R call(
       {String? id,
-      String? name,
       int? sortIndex,
       int? group,
       bool? enabled,
@@ -279,7 +281,8 @@ abstract class SearchSectionCopyWith<$R, $In extends SearchSection, $Out>
       double? sectionOfMin,
       int? displayedNumber,
       Set<ThingFS>? matchingThings,
-      bool? invalidCachedMatches});
+      bool? invalidCachedMatches,
+      String Function(dynamic)? nameFunction});
   SearchSectionCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
 
@@ -294,7 +297,6 @@ class _SearchSectionCopyWithImpl<$R, $Out>
   @override
   $R call(
           {Object? id = $none,
-          String? name,
           int? sortIndex,
           int? group,
           bool? enabled,
@@ -305,10 +307,10 @@ class _SearchSectionCopyWithImpl<$R, $Out>
           Object? sectionOfMin = $none,
           Object? displayedNumber = $none,
           Object? matchingThings = $none,
-          bool? invalidCachedMatches}) =>
+          bool? invalidCachedMatches,
+          String Function(dynamic)? nameFunction}) =>
       $apply(FieldCopyWithData({
         if (id != $none) #id: id,
-        if (name != null) #name: name,
         if (sortIndex != null) #sortIndex: sortIndex,
         if (group != null) #group: group,
         if (enabled != null) #enabled: enabled,
@@ -320,12 +322,12 @@ class _SearchSectionCopyWithImpl<$R, $Out>
         if (displayedNumber != $none) #displayedNumber: displayedNumber,
         if (matchingThings != $none) #matchingThings: matchingThings,
         if (invalidCachedMatches != null)
-          #invalidCachedMatches: invalidCachedMatches
+          #invalidCachedMatches: invalidCachedMatches,
+        if (nameFunction != null) #nameFunction: nameFunction
       }));
   @override
   SearchSection $make(CopyWithData data) => SearchSection(
       id: data.get(#id, or: $value.id),
-      name: data.get(#name, or: $value.name),
       sortIndex: data.get(#sortIndex, or: $value.sortIndex),
       group: data.get(#group, or: $value.group),
       enabled: data.get(#enabled, or: $value.enabled),
@@ -337,7 +339,8 @@ class _SearchSectionCopyWithImpl<$R, $Out>
       displayedNumber: data.get(#displayedNumber, or: $value.displayedNumber),
       matchingThings: data.get(#matchingThings, or: $value.matchingThings),
       invalidCachedMatches:
-          data.get(#invalidCachedMatches, or: $value.invalidCachedMatches));
+          data.get(#invalidCachedMatches, or: $value.invalidCachedMatches),
+      nameFunction: data.get(#nameFunction, or: $value.nameFunction));
 
   @override
   SearchSectionCopyWith<$R2, SearchSection, $Out2> $chain<$R2, $Out2>(

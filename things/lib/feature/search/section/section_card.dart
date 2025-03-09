@@ -20,7 +20,7 @@ class SectionCard extends StatelessWidget {
             onTap: section.canBeToggledOnAndOff ? () => SearchService().switchEnabled(section) : null,
             child: Column(
               children: [
-                Text(section.name),
+                Text(section.name(context)),
                 Text(section.displayedNumber.toString()),
               ],
             ),
