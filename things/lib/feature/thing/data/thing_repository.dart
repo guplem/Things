@@ -10,7 +10,7 @@ import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/i_streamed_repository.dart";
+import "package:things/data/i_streamed_repository.dart";
 
 class ThingRepository extends iStreamedRepository<ThingFS> {
   // Static private reference to the instance

@@ -8,7 +8,7 @@ import "package:things/feature/schedule/schedule_data.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/i_repository.dart";
+import "package:things/data/i_repository.dart";
 
 class UserRepository extends iRepository<UserFS> {
   // Static private reference to the instance
