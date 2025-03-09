@@ -51,10 +51,12 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
   // PAGE CONFIGURATION VARIABLES - using ValueNotifier for UI state
   final ValueNotifier<bool> savingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<String?> forbidingSaveErrorNotifier = ValueNotifier<String?>(null);
 
   @override
   void dispose() {
     savingNotifier.dispose();
+    forbidingSaveErrorNotifier.dispose();
     super.dispose();
   }
 
@@ -63,43 +65,48 @@ class _RejectionScreenState extends State<RejectionScreen> {
     return ValueListenableBuilder<ThingFS?>(
         valueListenable: ThingRepository().get([widget.thingId]).first,
         builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
+          setForbidingSaveErrorsFor(savedThing);
           return ValueListenableBuilder<bool>(
               valueListenable: savingNotifier,
               builder: (context, saving, _) {
-                return SaveBeforeExitWarning(
-                  showWarning: _hasModifications(savedThing) && !saving,
-                  allowSave: _allowSave(savedThing),
-                  onSave: _save,
-                  currentRouteName: RejectionRoute.name,
-                  scaffold: ScaffoldCustom.scrollable(
+                return ValueListenableBuilder(
+                  valueListenable: forbidingSaveErrorNotifier,
+                  builder: (context, forbiddingSaveError, child) {
+                    return SaveBeforeExitWarning(
+                      showWarning: _hasModifications(savedThing) && !saving,
+                      allowSave: forbiddingSaveError == null,
+                      onSave: _save,
+                      currentRouteName: RejectionRoute.name,
+                      scaffold: child!,
+                    );
+                  },
+                  child: ScaffoldCustom.scrollable(
                     pageTitle: localizedText(context).reject,
                     appBar: AppBar(title: Text(localizedText(context).reject)),
-                    floatingActionButton: _hasModifications(savedThing)
-                        ? FloatingActionButton.extended(
-                            enableFeedback: !saving,
-                            onPressed: saving
-                                ? null
-                                : () {
-                                    _save(savedThing);
-                                    _rejectThing(context: context, thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId), savedThing: savedThing);
-                                  },
-                            tooltip: "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).getANewActiveThing}",
-                            label: Row(
-                              children: [
-                                (saving || !_allowSave(savedThing)) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.published_with_changes_rounded),
-                                if (saving) const Gap.horizontal(),
-                                Text("  ${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject}   ")
-                              ], // Spaces for proper positioning of icon-text inside the button
+                    floatingActionButton: ValueListenableBuilder(
+                        valueListenable: forbidingSaveErrorNotifier,
+                        builder: (context, forbidingSaveError, _) {
+                          return FloatingButtonVisibility(
+                            visible: forbidingSaveError == null,
+                            child: FloatingActionButton.extended(
+                              enableFeedback: !saving,
+                              onPressed: saving
+                                  ? null
+                                  : () {
+                                      _save(savedThing);
+                                      _rejectThing(context: context, thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId), savedThing: savedThing);
+                                    },
+                              tooltip: "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).getANewActiveThing}",
+                              label: Row(
+                                children: [
+                                  (saving || forbidingSaveError != null) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.published_with_changes_rounded),
+                                  if (saving) const Gap.horizontal(),
+                                  Text("  ${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject}   ")
+                                ], // Spaces for proper positioning of icon-text inside the button
+                              ),
                             ),
-                          )
-                        : FloatingActionButton.extended(
-                            enableFeedback: !saving,
-                            onPressed: saving ? null : () => _rejectThing(savedThing: savedThing, context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
-                            tooltip: localizedText(context).getANewActiveThing,
-                            label: Row(
-                              children: [(saving) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.autorenew_rounded), if (saving) const Gap.horizontal(), Text("  ${localizedText(context).reject} ")], // Spaces for proper positioning of icon-text inside the button
-                            ),
-                          ),
+                          );
+                        }),
                     bodyBuilder: (BuildContext context, ScrollController scrollController) {
                       return SingleChildScrollView(
                         controller: scrollController,
@@ -148,7 +155,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                         context,
                                         editor: NeedsEditor(
                                           initialValue: savedThing?.needs,
-                                          onUpdate: (Set<String> newValue) => needs = newValue,
+                                          onUpdate: (Set<String> newValue) {
+                                            needs = newValue;
+                                            setForbidingSaveErrorsFor(savedThing);
+                                          },
                                         ),
                                         title: localizedText(context).thingNeedsRejectionTitle,
                                         explanation: localizedText(context).thingNeedsRejectionExplanation,
@@ -166,7 +176,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                           thingId: savedThing?.id,
                                           groupId: savedThing?.groupId,
                                           initialValue: dependencies,
-                                          onUpdate: (newValue) => dependencies = newValue,
+                                          onUpdate: (newValue) {
+                                            dependencies = newValue;
+                                            setForbidingSaveErrorsFor(savedThing);
+                                          },
                                         ),
                                         image: Image.asset("assets/images/dependency.png"),
                                         title: localizedText(context).thingDependencyRejectionTitle,
@@ -191,6 +204,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                           onUpdate: (MinMaxDuration? newValue) {
                                             durationMin = newValue?.min;
                                             durationMax = newValue?.max;
+                                            setForbidingSaveErrorsFor(savedThing);
                                           },
                                         ),
                                         title: localizedText(context).thingTimeRejectionTitle,
@@ -210,6 +224,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                           onUpdate: (ScheduleData newValue) {
                                             startDate = newValue.start;
                                             weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
+                                            setForbidingSaveErrorsFor(savedThing);
                                           },
                                         ),
                                         image: Image.asset("assets/images/schedule.png"),
@@ -225,7 +240,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                         context,
                                         editor: FrequencyEditor(
                                           initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing),
-                                          onUpdate: (newValue) => frequency = newValue,
+                                          onUpdate: (newValue) {
+                                            frequency = newValue;
+                                            setForbidingSaveErrorsFor(savedThing);
+                                          },
                                         ),
                                         image: Image.asset("assets/images/frequency.png"),
                                         title: localizedText(context).tooMuchFrequencyTitle,
@@ -246,7 +264,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                         context,
                                         editor: ImportanceEditor(
                                           initialValue: savedThing?.importance,
-                                          onUpdate: (newValue) => importance = newValue,
+                                          onUpdate: (newValue) {
+                                            importance = newValue;
+                                            setForbidingSaveErrorsFor(savedThing);
+                                          },
                                         ),
                                         image: Image.asset("assets/images/importance.png"),
                                         title: localizedText(context).thingImportanceRejectionTitle,
@@ -272,6 +293,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                           onUpdate: (newValue) {
                                             isDeleted = newValue == Status.delete;
                                             isFinished = newValue == Status.complete;
+                                            setForbidingSaveErrorsFor(savedThing);
                                           },
                                         ),
                                         image: Image.asset("assets/images/done2.png"),
@@ -286,29 +308,36 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                     const SizedBox(
                                       height: ThemeCustom.spaceVertical,
                                     ),
-                                    Align(
-                                      alignment: Alignment.center,
-                                      //padding: CustomTheme.spaceHorizontal,
-                                      child: _hasModifications(savedThing)
-                                          ? FilledButton.tonalIcon(
-                                              onPressed: (savedThing == null || saving || !_allowSave(savedThing))
-                                                  ? null
-                                                  : () {
-                                                      _save(savedThing);
-                                                      _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing);
-                                                    },
-                                              icon: const Icon(Icons.published_with_changes_rounded),
-                                              label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
-                                            )
-                                          : FilledButton.tonalIcon(
-                                              onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing),
-                                              icon: const Icon(Icons.autorenew_rounded),
-                                              label: Text(localizedText(context).reject),
-                                            ),
-                                    ),
                                     const SizedBox(
                                       height: ThemeCustom.spaceVertical,
                                     ),
+                                    ValueListenableBuilder(
+                                        valueListenable: forbidingSaveErrorNotifier,
+                                        builder: (context, forbidingSaveError, _) {
+                                          return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            children: [
+                                              if (_hasModifications(savedThing) && forbidingSaveError != null) Text(forbidingSaveError, style: ThemeCustom.textTheme(context).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).error)),
+                                              if (_hasModifications(savedThing) && forbidingSaveError != null) const Gap.vertical(),
+                                              _hasModifications(savedThing)
+                                                  ? FilledButton.tonalIcon(
+                                                      onPressed: (savedThing == null || saving || forbidingSaveError != null)
+                                                          ? null
+                                                          : () {
+                                                              _save(savedThing);
+                                                              _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing);
+                                                            },
+                                                      icon: const Icon(Icons.published_with_changes_rounded),
+                                                      label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
+                                                    )
+                                                  : FilledButton.tonalIcon(
+                                                      onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing),
+                                                      icon: const Icon(Icons.autorenew_rounded),
+                                                      label: Text(localizedText(context).reject),
+                                                    ),
+                                            ],
+                                          );
+                                        }),
                                   ],
                                 ),
                         ),
@@ -357,7 +386,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     return newThing != savedThing;
   }
 
-  bool _allowSave(ThingFS? savedThing) => savedThing != null && _hasModifications(savedThing) && _getUpdated(savedThing).getInvalidErrors(context) == null;
+  // bool _allowSave(ThingFS? savedThing) => savedThing != null && _hasModifications(savedThing) && _getUpdated(savedThing).getInvalidErrors(context) == null;
 
   /// Saves the thing with the modifications to the database
   Future<void> _save(ThingFS? savedThing) async {
@@ -366,7 +395,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       return;
     }
 
-    Debug.logWarningIf(!(_allowSave(savedThing)), "Trying to save a thing not allowed to be saved");
+    Debug.logWarningIf(setForbidingSaveErrorsFor(savedThing) != null, "Trying to reject/save a thing not allowed to be saved because of: ${forbidingSaveErrorNotifier.value}");
 
     savingNotifier.value = true;
 
@@ -500,5 +529,16 @@ class _RejectionScreenState extends State<RejectionScreen> {
         AppRouter().popUntilPoppedRouteWithName(RejectionRoute.name);
       }
     });
+  }
+
+  String? setForbidingSaveErrorsFor(ThingFS? savedThing) {
+    String? invalidationErrors;
+
+    if (savedThing == null) invalidationErrors ??= localizedText(context).loading(localizedText(context).thing(1));
+    if (!_hasModifications(savedThing)) invalidationErrors ??= localizedText(context).nothingToSave;
+    invalidationErrors ??= _getUpdated(savedThing!).getInvalidErrors(context);
+
+    forbidingSaveErrorNotifier.value = invalidationErrors;
+    return invalidationErrors;
   }
 }

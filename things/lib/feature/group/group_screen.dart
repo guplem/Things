@@ -9,6 +9,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
 class GroupScreen extends StatefulWidget {
@@ -27,12 +28,14 @@ class _GroupScreenState extends State<GroupScreen> {
   String? description;
   Set<String>? members;
 
-  // Only saving status needs a notifier as it directly affects UI elements
+  // PAGE CONFIGURATION VARIABLES
   final ValueNotifier<bool> savingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<String?> forbidingSaveErrorNotifier = ValueNotifier<String?>(null);
 
   @override
   void dispose() {
     savingNotifier.dispose();
+    forbidingSaveErrorNotifier.dispose();
     super.dispose();
   }
 
@@ -42,15 +45,24 @@ class _GroupScreenState extends State<GroupScreen> {
         valueListenable: GroupRepository().get([widget.groupId]).first,
         // savedGroup represents the group that is present/saved in the database
         builder: (BuildContext context, GroupFS? savedGroup, Widget? child) {
+          // Every time the savedGroup changes, the forbidingSaveError will be updated
+          setForbidingSaveErrorsFor(savedGroup);
+
           return ValueListenableBuilder<bool>(
               valueListenable: savingNotifier,
               builder: (context, saving, _) {
-                return SaveBeforeExitWarning(
-                  showWarning: _hasModifications(savedGroup) && !saving,
-                  allowSave: _allowSave(savedGroup),
-                  onSave: () => _save(savedGroup),
-                  currentRouteName: GroupRoute.name,
-                  scaffold: ScaffoldCustom.scrollable(
+                return ValueListenableBuilder(
+                  valueListenable: forbidingSaveErrorNotifier,
+                  builder: (context, forbiddingSaveError, child) {
+                    return SaveBeforeExitWarning(
+                      showWarning: _hasModifications(savedGroup) && !saving,
+                      allowSave: forbiddingSaveError == null,
+                      onSave: () => _save(savedGroup),
+                      currentRouteName: GroupRoute.name,
+                      scaffold: child!,
+                    );
+                  },
+                  child: ScaffoldCustom.scrollable(
                     pageTitle: "${localizedText(context).group(1)} ${localizedText(context).details}",
                     appBar: AppBar(
                       title: Text("${localizedText(context).group(1)} ${localizedText(context).details}"),
@@ -94,17 +106,21 @@ class _GroupScreenState extends State<GroupScreen> {
                           })
                       ],
                     ),
-                    floatingActionButton: Visibility(
-                      visible: _allowSave(savedGroup),
-                      child: FloatingActionButton.extended(
-                        enableFeedback: !saving,
-                        onPressed: saving ? null : () => _save(savedGroup).then((_) => AppRouter().maybePopOnNextFrame()),
-                        tooltip: localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase()),
-                        label: Row(
-                          children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
-                        ),
-                      ),
-                    ),
+                    floatingActionButton: ValueListenableBuilder(
+                        valueListenable: forbidingSaveErrorNotifier,
+                        builder: (context, forbidingSaveError, _) {
+                          return FloatingButtonVisibility(
+                            visible: forbidingSaveError == null,
+                            child: FloatingActionButton.extended(
+                              enableFeedback: !saving,
+                              onPressed: saving ? null : () => _save(savedGroup).then((_) => AppRouter().maybePopOnNextFrame()),
+                              tooltip: localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase()),
+                              label: Row(
+                                children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
+                              ),
+                            ),
+                          );
+                        }),
                     bodyBuilder: (BuildContext context, ScrollController scrollController) {
                       return SingleChildScrollView(
                         controller: scrollController,
@@ -118,7 +134,10 @@ class _GroupScreenState extends State<GroupScreen> {
                                   title: null,
                                   editor: TextFormFieldCustom(
                                     initialValue: savedGroup?.name,
-                                    onUpdate: (text) => name = text,
+                                    onUpdate: (text) {
+                                      name = text;
+                                      setForbidingSaveErrorsFor(savedGroup);
+                                    },
                                     label: localizedText(context).name,
                                   ),
                                 ),
@@ -128,7 +147,10 @@ class _GroupScreenState extends State<GroupScreen> {
                                 title: null,
                                 editor: TextFormFieldCustom(
                                   initialValue: savedGroup?.description,
-                                  onUpdate: (text) => description = text,
+                                  onUpdate: (text) {
+                                    description = text;
+                                    setForbidingSaveErrorsFor(savedGroup);
+                                  },
                                   label: localizedText(context).description,
                                 ),
                               ),
@@ -137,20 +159,29 @@ class _GroupScreenState extends State<GroupScreen> {
                                 title: localizedText(context).member(2),
                                 editor: UserMembersEditor(
                                   initialValue: members,
-                                  onUpdate: (newMembers) => members = newMembers,
+                                  onUpdate: (newMembers) {
+                                    members = newMembers;
+                                    setForbidingSaveErrorsFor(savedGroup);
+                                  },
                                 ),
                               ),
                               const Gap.vertical(),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  FilledButton(
-                                    onPressed: saving || !_allowSave(savedGroup) ? null : () => _save(savedGroup).then((_) => AppRouter().maybePopOnNextFrame()),
-                                    child: Text(localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase())),
-                                  ),
-                                ],
-                              ),
                               const Gap.vertical(),
+                              ValueListenableBuilder(
+                                  valueListenable: forbidingSaveErrorNotifier,
+                                  builder: (context, forbidingSaveError, _) {
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      children: [
+                                        if (forbidingSaveError != null) Text(forbidingSaveError, style: ThemeCustom.textTheme(context).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).error)),
+                                        if (forbidingSaveError != null) const Gap.vertical(),
+                                        FilledButton(
+                                          onPressed: saving || forbidingSaveError != null ? null : () => _save(savedGroup).then((_) => AppRouter().maybePopOnNextFrame()),
+                                          child: Text(localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase())),
+                                        ),
+                                      ],
+                                    );
+                                  }),
                             ],
                           ),
                         ),
@@ -174,7 +205,7 @@ class _GroupScreenState extends State<GroupScreen> {
 
   bool _hasModifications(GroupFS? savedGroup) => savedGroup != null && savedGroup != _getUpdated(savedGroup);
 
-  bool _allowSave(GroupFS? savedGroup) => savedGroup != null && _hasModifications(savedGroup) && _getUpdated(savedGroup).getInvalidErrors(context) == null;
+  // bool _allowSave(GroupFS? savedGroup) => savedGroup != null && _hasModifications(savedGroup) && _getUpdated(savedGroup).getInvalidErrors(context) == null;
 
   /// Saves the group with the modifications to the database
   Future<void> _save(GroupFS? savedGroup) async {
@@ -182,7 +213,8 @@ class _GroupScreenState extends State<GroupScreen> {
       Debug.logError("Trying to update a group that is null, this probably means that no check for allowed saving was done");
       return;
     }
-    Debug.logWarningIf(!_allowSave(savedGroup), "Trying to save a group not allowed to be saved");
+
+    Debug.logWarningIf(setForbidingSaveErrorsFor(savedGroup) != null, "Trying to save a group not allowed to be saved because of: ${forbidingSaveErrorNotifier.value}");
 
     savingNotifier.value = true;
 
@@ -198,5 +230,17 @@ class _GroupScreenState extends State<GroupScreen> {
     // An extra pop is usually needed, but might not always be needed (Only when this page is accessed form another group-related screen like ThingsOfGroupScreen)
     // So... pop all when deleting a group:
     AppRouter().replaceAll([const HubRoute()]);
+  }
+
+  // Add this method to validate fields
+  String? setForbidingSaveErrorsFor(GroupFS? savedGroup) {
+    String? invalidationErrors;
+
+    if (savedGroup == null) invalidationErrors ??= localizedText(context).loading(localizedText(context).group(1));
+    if (!_hasModifications(savedGroup)) invalidationErrors ??= localizedText(context).nothingToSave;
+    invalidationErrors ??= _getUpdated(savedGroup!).getInvalidErrors(context);
+
+    forbidingSaveErrorNotifier.value = invalidationErrors;
+    return invalidationErrors;
   }
 }
