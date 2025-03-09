@@ -82,7 +82,7 @@ class _ThingPreviewState extends State<ThingPreview> {
     }
 
     if (finished) {
-      return ThemeCustom.colorScheme(context).tertiaryContainer.withOpacity(0.5);
+      return ThemeCustom.colorScheme(context).tertiaryContainer.withValues(alpha: 0.5);
     }
 
     return null;

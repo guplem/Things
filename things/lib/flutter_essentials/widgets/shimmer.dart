@@ -57,10 +57,7 @@ class ShimmerEffect extends StatelessWidget {
                   flex: randomWidth ? (1 + random.nextInt(10)) : 1,
                   child: ClipRRect(
                     borderRadius: fullyRoundedBorder ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard,
-                    child: Container(
-                        decoration: BoxDecoration(borderRadius: fullyRoundedBorder ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard, color: Colors.black),
-                        height: linesHeight,
-                        width: double.infinity),
+                    child: Container(decoration: BoxDecoration(borderRadius: fullyRoundedBorder ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard, color: Colors.black), height: linesHeight, width: double.infinity),
                   )),
               Flexible(flex: randomWidth ? (2 + random.nextInt(9)) : 0, child: Container()),
             ],
@@ -93,7 +90,7 @@ class ShimmerEffect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color baseColor = color ?? ThemeCustom.colorScheme(context).surfaceContainerHighest;
-    final Color highlightColor = baseColor.withOpacity(0.6);
+    final Color highlightColor = baseColor.withValues(alpha: 0.6);
     // Unassigned size is used for transition between colors: 1-baseColorSize-highlightColorSize
     const double baseColorSize = 0.8;
     const double highlightColorSize = 0.1;
@@ -122,7 +119,7 @@ class ShimmerEffect extends StatelessWidget {
                   stops: const <double>[0.0, baseColorSize / 2, 0.5 - highlightColorSize / 2, 0.5 + highlightColorSize / 2, 1 - baseColorSize / 2, 1.0],
                 ),
                 // baseColor: ThemeCustom.colorScheme(context).onSurface,
-                // highlightColor: ThemeCustom.colorScheme(context).onSurface.withOpacity(0.35),
+                // highlightColor: ThemeCustom.colorScheme(context).onSurface.withValues(alpha: 0.35),
                 // direction: ShimmerDirection.ltr,
                 period: kThemeAnimationDuration * 10,
                 child: Container(

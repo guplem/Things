@@ -392,11 +392,6 @@ class SearchSection with SearchSectionMappable {
       case SectionOf.timeRequired:
         matchingThings = thingsToMatch;
         break;
-
-      default:
-        Debug.logWarning("Unrecognized section: $sectionOf");
-        matchingThings = null;
-        break;
     }
 
     return copyWith(matchingThings: matchingThings, invalidCachedMatches: false);

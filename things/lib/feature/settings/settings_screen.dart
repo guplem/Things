@@ -300,7 +300,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void saveUserSettingsInFS() {
     UserRepository().set(objects: {
       LoggedUserService().userNotifier.value!.copyWith(
-            colorSelected: colorSelected.value,
+            colorSelected: colorSelected.toARGB32(),
             useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
             materialVersion: materialVersion,
             daysUntilAutomaticDeletionOfFinalizedThings: daysUntilAutomaticDeletionOfFinalizedThings,
