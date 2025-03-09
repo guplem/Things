@@ -100,15 +100,13 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
               },
             );
           }),
-        Padding(
-          padding: const EdgeInsets.only(top: 4.0, bottom: 8.0),
-          child: Text(
-            localizedText(context).allChangesSavedAutomatically,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontStyle: FontStyle.italic,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-          ),
+        Gap.vertical(),
+        Text(
+          localizedText(context).allChangesSavedAutomatically,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontStyle: FontStyle.italic,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
         ),
       ],
     );
