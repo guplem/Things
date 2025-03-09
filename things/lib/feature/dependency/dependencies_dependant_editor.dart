@@ -89,7 +89,8 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
         if (dependants != null && widget.thingId != null && widget.groupId != null)
           ...(dependants?.entries ?? {}).map((entry) {
             return DependencyPreview(
-              dependency: entry.key,
+              completionCriteria: entry.key.completionCriteria,
+              thingToDisplay: entry.value.asRef(),
               onDelete: () => _removeFromDependant(entry.value),
               onChangeCompletionCriteria: (FinishedStatus newStatus) {
                 // Update the dependency object
