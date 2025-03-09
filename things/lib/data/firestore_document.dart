@@ -1,6 +1,7 @@
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
 import "package:dart_mappable/dart_mappable.dart";
+import "package:flutter/widgets.dart";
 import "package:things/flutter_essentials/library.dart";
 
 // MANDATORY PART
@@ -26,5 +27,7 @@ class FirestoreDocument with FirestoreDocumentMappable {
 
   List<String> get parentDocumentIds => [];
 
-  bool get isValid => throw UnimplementedError("To be able to use 'isValid', it must be implemented in the subclass of FirestoreDocument");
+  // TODO: Display the errors in the UI (RejectionScreen, ThingScreen, GroupScreen)
+  /// Returns an error message if the document is not valid
+  String? getInvalidErrors(BuildContext context) => throw UnimplementedError("To be able to use 'getInvalidErrors', it must be implemented in the subclass of FirestoreDocument");
 }

@@ -174,7 +174,7 @@ class _GroupScreenState extends State<GroupScreen> {
 
   bool _hasModifications(GroupFS? savedGroup) => savedGroup != null && savedGroup != _getUpdated(savedGroup);
 
-  bool _allowSave(GroupFS? savedGroup) => savedGroup != null && _hasModifications(savedGroup) && _getUpdated(savedGroup).isValid;
+  bool _allowSave(GroupFS? savedGroup) => savedGroup != null && _hasModifications(savedGroup) && _getUpdated(savedGroup).getInvalidErrors(context) == null;
 
   /// Saves the group with the modifications to the database
   Future<void> _save(GroupFS? savedGroup) async {

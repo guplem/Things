@@ -252,5 +252,10 @@
   "hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished": "Se han creado dependencias para esta Cosa que requieren que la otra Cosa esté completamente terminada, pero esas Cosas no se pueden completar. Ajusta estas dependencias para que solo requieran que la otra Cosa esté temporalmente terminada, o modifica la otra Cosa para que no sea infinitamente recurrente.",
   "hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished": "Hay dependientes de esta Cosa que requieren que esta Cosa esté completamente terminada. Por favor, cambia los dependientes para que solo requieran que esta Cosa esté temporalmente terminada, o ajusta esta Cosa para que no sea infinitamente recurrente.",
   "finishedStatus": "{status, select, fullyFinished{Completamente terminado} temporallyFinished{Temporalmente terminado} other{Estado desconocido}}",
-  "completionCriteria": "Criterio de finalización"
+  "completionCriteria": "Criterio de finalización",
+  "nameOrDescriptionRequired": "El nombre o la descripción deben estar rellenados",
+  "circularDependenciesError": "Esta Cosa tiene dependencias circulares",
+  "incompatibleDependenciesError": "Las dependencias requieren que una Cosa esté completamente terminada, pero esa Cosa nunca podrá estarlo",
+  "nameRequired": "El nombre es obligatorio",
+  "nothingToSave": "No hay ada que guardar"
 }
