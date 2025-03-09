@@ -19,10 +19,7 @@ class LogoutScreen extends StatelessWidget {
             Text(localizedText(context).logoutSuccessful),
             const Gap.vertical(),
             FilledButton.tonalIcon(
-              onPressed: () {
-                // LoggedUserProvider().setAndNotifyIfUpdated(null);
-                AppRouter().replacePath("/");
-              },
+              onPressed: () => AppRouter().replacePath("/"),
               icon: const Icon(Icons.arrow_back_rounded),
               label: Text(localizedText(context).goBackHome),
             ),
