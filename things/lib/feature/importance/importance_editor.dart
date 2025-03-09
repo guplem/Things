@@ -16,11 +16,21 @@ class ImportanceEditor extends DataWidget<double?, double> {
 
 class _ImportanceEditorState extends State<ImportanceEditor> {
   late double importance;
+  bool _hasUserEdited = false; // new flag to track user modification
 
   @override
   void initState() {
     importance = widget.initialValue ?? /* Placeholder */ 0;
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant ImportanceEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
+      importance = widget.initialValue ?? /* Placeholder */ 0;
+    }
   }
 
   @override
@@ -37,6 +47,7 @@ class _ImportanceEditorState extends State<ImportanceEditor> {
               setState(() {
                 importance = value;
                 widget.onUpdate(value);
+                _hasUserEdited = true;
               });
             },
             label: getImportanceLabel(context, importance, feminine: true),

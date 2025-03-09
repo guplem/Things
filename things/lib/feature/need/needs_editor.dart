@@ -19,6 +19,7 @@ class NeedsEditor extends DataWidget<Set<String>?, Set<String>> {
 
 class _NeedsEditorState extends State<NeedsEditor> {
   Set<String>? needs;
+  bool _hasUserEdited = false; // new flag to track user modification
 
   @override
   void initState() {
@@ -30,7 +31,7 @@ class _NeedsEditorState extends State<NeedsEditor> {
   void didUpdateWidget(covariant NeedsEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.initialValue != widget.initialValue) {
+    if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
       needs = widget.initialValue;
     }
   }
@@ -76,6 +77,7 @@ class _NeedsEditorState extends State<NeedsEditor> {
 
                 setState(() {
                   needs = newSelectedNeeds;
+                  _hasUserEdited = true;
                   widget.onUpdate(newSelectedNeeds);
                 });
               },
