@@ -45,6 +45,7 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
     final Set<List<String>> allRoutes = GroupRepository().rawData.map((group) => [group.id!]).toSet();
     ThingRepository().setupStream(
       clearAndIgnoreNewStream: clearAndIgnoreNewStream,
+      // ignore: deprecated_member_use_from_same_package
       newStream: ThingRepository().fetchAllFromManyStream(parentDocumentIds: allRoutes),
       afterChanges: (Set<String> added, _, __) async {
         await ThingRepository().processMigrations(added);
