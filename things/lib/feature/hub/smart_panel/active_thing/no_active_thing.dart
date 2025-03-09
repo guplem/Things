@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/prioritization_algorithm.dart";
+import "package:things/feature/prioritization_algorithm.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 

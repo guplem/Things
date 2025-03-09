@@ -8,7 +8,7 @@ import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/prioritization_algorithm.dart";
+import "package:things/feature/prioritization_algorithm.dart";
 import "package:things/theme/theme_custom.dart";
 
 class CoveredNeeds extends StatefulWidget {
