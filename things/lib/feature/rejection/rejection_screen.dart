@@ -75,7 +75,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                     return SaveBeforeExitWarning(
                       showWarning: _hasModifications(savedThing) && !saving,
                       allowSave: forbiddingSaveError == null,
-                      onSave: _save,
+                      onSave: () => _save(savedThing),
                       currentRouteName: RejectionRoute.name,
                       scaffold: child!,
                     );
@@ -458,7 +458,8 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     if (_willBeDeleted(savedThing)) _deleteWarning(savedThing);
 
-    savingNotifier.value = false;
+    // No need to set the savingNotifier to false, since the page will be popped. Setting it to false makes the "SaveBeforeExitWarning" to be shown
+    // savingNotifier.value = false;
   }
 
   bool _willBeDeleted(ThingFS savedThing) => (isDeleted ?? false) && !savedThing.temporallyOrFullyFinished();
