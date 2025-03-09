@@ -113,7 +113,6 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   }
 
   ValueListenable<List<ValueNotifier<ThingFS>>> getThingsOfGroup(String groupId) {
-    // TODO: This probably does not need to be a ValueNotifier, but just a list of value notifiers, since the outter value notifier won't ever be updated
     final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
     // Update filtered list whenever the main data changes
@@ -121,7 +120,16 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
       final thingsList = getAllLoaded.value.toList();
       thingsList.removeWhere((thing) => thing.value.groupId != groupId || thing.value.deletionDate != null);
       thingsList.sort((a, b) => a.value.compareForSorting(b.value));
-      filteredThings.value = thingsList;
+      // If the lists are different, update the value
+      if (filteredThings.value.length != thingsList.length) {
+        filteredThings.value = thingsList;
+      } else {
+        for (int i = 0; i < filteredThings.value.length; i++) {
+          if (filteredThings.value[i].value != thingsList[i].value) {
+            filteredThings.value = thingsList;
+          }
+        }
+      }
     });
 
     // Initialize with current data
@@ -162,10 +170,16 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   Future<void> deleteHard({List<String>? parentDocumentIds, required Set<String> documentIds}) async {
     final List<Future<void>> dependenciesFutures = [];
     for (String id in documentIds) {
-      // DependencyRepository().deleteAllFromThing(thingRef: ThingRef(thingId: id, groupId: parentDocumentIds!.last));
-      dependenciesFutures.add(removeDependenciesFromOtherThingsTo(ThingRef(thingId: id, groupId: parentDocumentIds!.last)));
+      // Delete the dependencies on this thing of other things
+      Set<ThingFS> dependants = rawData.where((element) => element.dependencies.any((element) => element.thingId == id)).toSet();
+      for (ThingFS dependant in dependants) {
+        Set<Dependency> updatedDependencies = {...dependant.dependencies};
+        updatedDependencies.removeWhere((element) => element.thingId == id);
+        dependenciesFutures.add(set(objects: {dependant.copyWith(dependencies: updatedDependencies)}, parentDocumentIds: [dependant.groupId]));
+      }
     }
     await Future.wait(dependenciesFutures);
+    // Delete it
     return super.deleteHard(documentIds: documentIds, parentDocumentIds: parentDocumentIds);
   }
 
@@ -299,11 +313,6 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
         })
         .then((_) => Debug.logUploaded("Updated thing to have needs of '$needs'"))
         .catchError((error) => Debug.logError("Failed to update thing to have needs of '$needs': $error"));
-  }
-
-  Future<void> removeDependenciesFromOtherThingsTo(ThingRef asRef) {
-    // TODO: Remove the dependencies from other things that depend on this one
-    return Future.value();
   }
 
 //#endregion
