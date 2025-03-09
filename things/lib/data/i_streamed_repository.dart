@@ -4,7 +4,7 @@ import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:things/data/firestore_document.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/i_repository.dart";
+import "package:things/data/i_repository.dart";
 
 // ignore: camel_case_types
 abstract class iStreamedRepository<T extends FirestoreDocument> extends iRepository<T> {
