@@ -221,7 +221,8 @@ class _GroupScreenState extends State<GroupScreen> {
     GroupFS newGroup = _getUpdated(savedGroup);
     await GroupRepository().set(objects: {newGroup});
 
-    savingNotifier.value = false;
+    // No need to set the savingNotifier to false, since the page will be popped. Setting it to false makes the "SaveBeforeExitWarning" to be shown
+    // savingNotifier.value = false;
   }
 
   void _delete() {

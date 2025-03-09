@@ -78,7 +78,7 @@ class _ThingScreenState extends State<ThingScreen> {
                     return SaveBeforeExitWarning(
                       showWarning: _hasModifications(savedThing) && !saving,
                       allowSave: forbiddingSaveError == null,
-                      onSave: _save,
+                      onSave: () => _save(savedThing),
                       currentRouteName: ThingRoute.name,
                       scaffold: child!,
                     );
@@ -188,7 +188,6 @@ class _ThingScreenState extends State<ThingScreen> {
                                 )
                               : Column(
                                   children: [
-                                    if (kDebugMode && savedThing != null) Text(savedThing.readyToDo() ? "This is NOT blocked" : "This is blocked"),
                                     const Gap.vertical(),
                                     Hero(
                                       tag: "thing-${widget.thingId}",
@@ -433,7 +432,7 @@ class _ThingScreenState extends State<ThingScreen> {
       Debug.logError("Trying to update a thing that is null, this probably means that no check for allowed saving was done");
       return;
     }
-    
+
     Debug.logWarningIf(setForbidingSaveErrorsFor(savedThing) != null, "Trying to save a thing not allowed to be saved becayse of: ${forbidingSaveErrorNotifier.value}");
 
     savingNotifier.value = true;
@@ -441,7 +440,8 @@ class _ThingScreenState extends State<ThingScreen> {
     ThingFS newThing = _getUpdated(savedThing);
     await ThingRepository().set(objects: {newThing}, parentDocumentIds: [newThing.groupId]);
 
-    savingNotifier.value = false;
+    // No need to set the savingNotifier to false, since the page will be popped. Setting it to false makes the "SaveBeforeExitWarning" to be shown
+    // savingNotifier.value = false;
   }
 
   Future<bool> warnIfCircularDependencies(ThingFS savedThing) async {
