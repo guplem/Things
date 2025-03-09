@@ -7,7 +7,7 @@ import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/time_period_enum.dart";
+import "package:things/global/time_period_enum.dart";
 
 // MANDATORY PART
 part "thing_fs.mapper.dart";

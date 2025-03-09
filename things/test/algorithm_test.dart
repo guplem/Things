@@ -10,7 +10,7 @@ import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/languages_values.dart";
 import "package:things/prioritization_algorithm.dart";
-import "package:things/time_period_enum.dart";
+import "package:things/global/time_period_enum.dart";
 import "package:uuid/uuid.dart";
 
 void main() {
