@@ -64,8 +64,7 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
                           return Dependency(
                             thingId: thing.thingId,
                             groupId: thing.groupId,
-                            completionCriteria: // TODO: Allow user to select this
-                                FinishedStatus.fullyFinished,
+                            completionCriteria: FinishedStatus.temporallyFinished,
                           );
                         }).toSet();
                         setState(() {
@@ -88,9 +87,14 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
         if (dependencies != null && widget.thingId != null && widget.groupId != null)
           ...(dependencies ?? {}).map((Dependency dependency) {
             return DependencyPreview(
-              thingToDisplay: dependency.thingReference,
+              dependency: dependency,
               onDelete: () {
                 dependencies = dependencies!.where((element) => element != dependency).toSet();
+                widget.onUpdate(dependencies!);
+              },
+              onChangeCompletionCriteria: (FinishedStatus newStatus) {
+                Dependency newDependency = dependency.copyWith(completionCriteria: newStatus);
+                dependencies = dependencies!.map((element) => element == dependency ? newDependency : element).toSet();
                 widget.onUpdate(dependencies!);
               },
             );
