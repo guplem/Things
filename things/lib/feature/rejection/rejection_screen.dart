@@ -39,8 +39,6 @@ class RejectionScreen extends StatefulWidget {
 class _RejectionScreenState extends State<RejectionScreen> {
   final DateTime timeOfLoadingScreen = DateTime.now();
 
-  // TODO: Turn thse into a ValueNotifier and use ValueListenableBuilder in the widget
-
   Set<Dependency>? dependencies; // Things this thing *requires* (depends) upon to be able to be completed (other thing is required)
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   Set<String>? needs;
@@ -50,266 +48,275 @@ class _RejectionScreenState extends State<RejectionScreen> {
   DateTime? startDate, endDate;
   WeeklySchedule? weeklySchedule;
   FrequencyData? frequency;
-  // PAGE CONFIGURATION VARIABLES
-  bool saving = false;
+
+  // PAGE CONFIGURATION VARIABLES - using ValueNotifier for UI state
+  final ValueNotifier<bool> savingNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    savingNotifier.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThingFS?>(
         valueListenable: ThingRepository().get([widget.thingId]).first,
         builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
-          return SaveBeforeExitWarning(
-            showWarning: _hasModifications(savedThing) && !saving,
-            allowSave: _allowSave(savedThing),
-            onSave: _save,
-            currentRouteName: RejectionRoute.name,
-            scaffold: ScaffoldCustom.scrollable(
-              pageTitle: localizedText(context).reject,
-              appBar: AppBar(title: Text(localizedText(context).reject)),
-              floatingActionButton: _hasModifications(savedThing)
-                  ? FloatingActionButton.extended(
-                      enableFeedback: !saving,
-                      onPressed: saving
-                          ? null
-                          : () {
-                              _save(savedThing);
-                              _rejectThing(context: context, thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId), savedThing: savedThing);
-                            },
-                      tooltip: "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).getANewActiveThing}",
-                      label: Row(
-                        children: [
-                          (saving || !_allowSave(savedThing)) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.published_with_changes_rounded),
-                          if (saving) const Gap.horizontal(),
-                          Text("  ${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject}   ")
-                        ], // Spaces for proper positioning of icon-text inside the button
-                      ),
-                    )
-                  : FloatingActionButton.extended(
-                      enableFeedback: !saving,
-                      onPressed: saving ? null : () => _rejectThing(savedThing: savedThing, context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
-                      tooltip: localizedText(context).getANewActiveThing,
-                      label: Row(
-                        children: [(saving) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.autorenew_rounded), if (saving) const Gap.horizontal(), Text("  ${localizedText(context).reject} ")], // Spaces for proper positioning of icon-text inside the button
-                      ),
-                    ),
-              bodyBuilder: (BuildContext context, ScrollController scrollController) {
-                return SingleChildScrollView(
-                  controller: scrollController,
-                  child: SmartPaddingCenterColumn(
-                    child: savedThing?.deletionDate != null
-                        ? Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
-                              const Gap.verticalNewSection(),
-                              FilledButton.tonalIcon(
-                                icon: const Icon(Icons.navigate_next_rounded),
-                                label: Text(localizedText(context).restore),
-                                onPressed: () => AppRouter().replace(TrashRoute(selectedGroupId: savedThing!.groupId)),
-                              )
-                            ],
+          return ValueListenableBuilder<bool>(
+              valueListenable: savingNotifier,
+              builder: (context, saving, _) {
+                return SaveBeforeExitWarning(
+                  showWarning: _hasModifications(savedThing) && !saving,
+                  allowSave: _allowSave(savedThing),
+                  onSave: _save,
+                  currentRouteName: RejectionRoute.name,
+                  scaffold: ScaffoldCustom.scrollable(
+                    pageTitle: localizedText(context).reject,
+                    appBar: AppBar(title: Text(localizedText(context).reject)),
+                    floatingActionButton: _hasModifications(savedThing)
+                        ? FloatingActionButton.extended(
+                            enableFeedback: !saving,
+                            onPressed: saving
+                                ? null
+                                : () {
+                                    _save(savedThing);
+                                    _rejectThing(context: context, thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId), savedThing: savedThing);
+                                  },
+                            tooltip: "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).getANewActiveThing}",
+                            label: Row(
+                              children: [
+                                (saving || !_allowSave(savedThing)) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.published_with_changes_rounded),
+                                if (saving) const Gap.horizontal(),
+                                Text("  ${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject}   ")
+                              ], // Spaces for proper positioning of icon-text inside the button
+                            ),
                           )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Gap.vertical(),
-                              OutlinedCard(
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  child: Padding(
-                                    padding: ThemeCustom.paddingHorizontal,
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        TitleOfCard(title: localizedText(context).thing(1), padding: false),
-                                        ShimmerEffect.lines(enabled: savedThing == null, lines: 2, child: Text(savedThing?.nameFormatted ?? "")),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const Gap.vertical(),
-                              TitleSection(localizedText(context).dependency(1), padded: true),
-                              Column(children: [
-                                const Gap.horizontal(),
-
-                                //// THING NEED ////
-
-                                DataWidget.inRejection(
-                                  context,
-                                  editor: NeedsEditor(
-                                    initialValue: savedThing?.needs,
-                                    onUpdate: (Set<String> newValue) => setState(() => needs = newValue),
-                                  ),
-                                  title: localizedText(context).thingNeedsRejectionTitle,
-                                  explanation: localizedText(context).thingNeedsRejectionExplanation,
-                                  image: Image.asset("assets/images/need.png"),
-                                  selectedText: localizedText(context).thingTimeRejectionSelected,
-                                ),
-
-                                //// --- end --- ////
-
-                                //// THING REQUIREMENTS ////
-
-                                DataWidget.inRejection(
-                                  context,
-                                  editor: DependenciesRequiredEditor(
-                                    thingId: savedThing?.id,
-                                    groupId: savedThing?.groupId,
-                                    initialValue: dependencies,
-                                    onUpdate: (newValue) => setState(() => dependencies = newValue),
-                                  ),
-                                  image: Image.asset("assets/images/dependency.png"),
-                                  title: localizedText(context).thingDependencyRejectionTitle,
-                                  explanation: localizedText(context).thingDependencyRejectionExplanation,
-                                ),
-
-                                //// --- end --- ////
-
-                                const Gap.horizontal(),
-                              ]),
-                              TitleSection(localizedText(context).time, padded: true),
-                              Column(children: [
-                                const Gap.horizontal(),
-
-                                //// THING DURATION ////
-
-                                DataWidget.inRejection(
-                                  context,
-                                  editor: DurationEditor(
-                                    initialValue: savedThing?.expectedDuration,
-                                    emptySelectionAllowed: true,
-                                    onUpdate: (MinMaxDuration? newValue) => setState(
-                                      () {
-                                        durationMin = newValue?.min;
-                                        durationMax = newValue?.max;
-                                      },
-                                    ),
-                                  ),
-                                  title: localizedText(context).thingTimeRejectionTitle,
-                                  explanation: localizedText(context).thingTimeRejectionExplanation,
-                                  image: Image.asset("assets/images/time1.png"),
-                                  selectedText: localizedText(context).thingTimeRejectionSelected,
-                                ),
-
-                                //// --- end --- ////
-
-                                //// SCHEDULE (now can't be done) ////
-
-                                DataWidget.inRejection(
-                                  context,
-                                  editor: ScheduleEditor(
-                                    initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing),
-                                    onUpdate: (ScheduleData newValue) => setState(() {
-                                      startDate = newValue.start;
-                                      weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
-                                    }),
-                                  ),
-                                  image: Image.asset("assets/images/schedule.png"),
-                                  title: localizedText(context).canNotBeDoneNowTitle,
-                                  explanation: localizedText(context).canNotBeDoneNowExplanation,
-                                ),
-
-                                //// --- end --- ////
-
-                                //// FREQUENCY (done not oo long ago, probably) ////
-
-                                DataWidget.inRejection(
-                                  context,
-                                  editor: FrequencyEditor(
-                                    initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing),
-                                    onUpdate: (newValue) => setState(() => frequency = newValue),
-                                  ),
-                                  image: Image.asset("assets/images/frequency.png"),
-                                  title: localizedText(context).tooMuchFrequencyTitle,
-                                  explanation: localizedText(context).tooMuchFrequencyExplanation,
-                                ),
-
-                                //// --- end --- ////
-
-                                const Gap.horizontal(),
-                              ]),
-                              TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
-                              Column(children: [
-                                const Gap.horizontal(),
-
-                                //// IMPORTANCE ////
-
-                                DataWidget.inRejection(
-                                  context,
-                                  editor: ImportanceEditor(
-                                    initialValue: savedThing?.importance,
-                                    onUpdate: (newValue) => setState(() => importance = newValue),
-                                  ),
-                                  image: Image.asset("assets/images/importance.png"),
-                                  title: localizedText(context).thingImportanceRejectionTitle,
-                                  explanation: localizedText(context).thingImportanceRejectionExplanation,
-                                ),
-
-                                //// --- end --- ////
-
-                                //// STATUS (complete, delete, ...) ////
-
-                                DataWidget.inRejection(
-                                  context,
-                                  editor: StatusEditor(
-                                    initialValue: savedThing?.deletionDate != null
-                                        ? Status.delete
-                                        : savedThing?.temporallyOrFullyFinished() ?? false
-                                            ? Status.complete
-                                            : null,
-                                    disableCompleteOption: savedThing?.temporallyOrFullyFinished() ?? true,
-                                    allowDeselectComplete: !(savedThing?.temporallyOrFullyFinished() ?? true),
-                                    disableDeleteOption: savedThing == null ? true : savedThing.deletionDate != null,
-                                    allowDeselectDelete: savedThing == null ? false : savedThing.deletionDate == null,
-                                    onUpdate: (newValue) => setState(() {
-                                      isDeleted = newValue == Status.delete;
-                                      isFinished = newValue == Status.complete;
-                                    }),
-                                  ),
-                                  image: Image.asset("assets/images/done2.png"),
-                                  title: localizedText(context).thingStatusRejectionTitle,
-                                  explanation: localizedText(context).thingStatusRejectionExplanation,
-                                ),
-
-                                //// --- end --- ////
-
-                                const Gap.horizontal(),
-                              ]),
-                              const SizedBox(
-                                height: ThemeCustom.spaceVertical,
-                              ),
-                              Align(
-                                alignment: Alignment.center,
-                                //padding: CustomTheme.spaceHorizontal,
-                                child: _hasModifications(savedThing)
-                                    ? FilledButton.tonalIcon(
-                                        onPressed: (savedThing == null || saving || !_allowSave(savedThing))
-                                            ? null
-                                            : () {
-                                                _save(savedThing);
-                                                _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing);
-                                              },
-                                        icon: const Icon(Icons.published_with_changes_rounded),
-                                        label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
-                                      )
-                                    : FilledButton.tonalIcon(
-                                        onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing),
-                                        icon: const Icon(Icons.autorenew_rounded),
-                                        label: Text(localizedText(context).reject),
-                                      ),
-                              ),
-                              const SizedBox(
-                                height: ThemeCustom.spaceVertical,
-                              ),
-                            ],
+                        : FloatingActionButton.extended(
+                            enableFeedback: !saving,
+                            onPressed: saving ? null : () => _rejectThing(savedThing: savedThing, context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId)),
+                            tooltip: localizedText(context).getANewActiveThing,
+                            label: Row(
+                              children: [(saving) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.autorenew_rounded), if (saving) const Gap.horizontal(), Text("  ${localizedText(context).reject} ")], // Spaces for proper positioning of icon-text inside the button
+                            ),
                           ),
+                    bodyBuilder: (BuildContext context, ScrollController scrollController) {
+                      return SingleChildScrollView(
+                        controller: scrollController,
+                        child: SmartPaddingCenterColumn(
+                          child: savedThing?.deletionDate != null
+                              ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
+                                    const Gap.verticalNewSection(),
+                                    FilledButton.tonalIcon(
+                                      icon: const Icon(Icons.navigate_next_rounded),
+                                      label: Text(localizedText(context).restore),
+                                      onPressed: () => AppRouter().replace(TrashRoute(selectedGroupId: savedThing!.groupId)),
+                                    )
+                                  ],
+                                )
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Gap.vertical(),
+                                    OutlinedCard(
+                                      child: SizedBox(
+                                        width: double.infinity,
+                                        child: Padding(
+                                          padding: ThemeCustom.paddingHorizontal,
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              TitleOfCard(title: localizedText(context).thing(1), padding: false),
+                                              ShimmerEffect.lines(enabled: savedThing == null, lines: 2, child: Text(savedThing?.nameFormatted ?? "")),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const Gap.vertical(),
+                                    TitleSection(localizedText(context).dependency(1), padded: true),
+                                    Column(children: [
+                                      const Gap.horizontal(),
+
+                                      //// THING NEED ////
+
+                                      DataWidget.inRejection(
+                                        context,
+                                        editor: NeedsEditor(
+                                          initialValue: savedThing?.needs,
+                                          onUpdate: (Set<String> newValue) => needs = newValue,
+                                        ),
+                                        title: localizedText(context).thingNeedsRejectionTitle,
+                                        explanation: localizedText(context).thingNeedsRejectionExplanation,
+                                        image: Image.asset("assets/images/need.png"),
+                                        selectedText: localizedText(context).thingTimeRejectionSelected,
+                                      ),
+
+                                      //// --- end --- ////
+
+                                      //// THING REQUIREMENTS ////
+
+                                      DataWidget.inRejection(
+                                        context,
+                                        editor: DependenciesRequiredEditor(
+                                          thingId: savedThing?.id,
+                                          groupId: savedThing?.groupId,
+                                          initialValue: dependencies,
+                                          onUpdate: (newValue) => dependencies = newValue,
+                                        ),
+                                        image: Image.asset("assets/images/dependency.png"),
+                                        title: localizedText(context).thingDependencyRejectionTitle,
+                                        explanation: localizedText(context).thingDependencyRejectionExplanation,
+                                      ),
+
+                                      //// --- end --- ////
+
+                                      const Gap.horizontal(),
+                                    ]),
+                                    TitleSection(localizedText(context).time, padded: true),
+                                    Column(children: [
+                                      const Gap.horizontal(),
+
+                                      //// THING DURATION ////
+
+                                      DataWidget.inRejection(
+                                        context,
+                                        editor: DurationEditor(
+                                          initialValue: savedThing?.expectedDuration,
+                                          emptySelectionAllowed: true,
+                                          onUpdate: (MinMaxDuration? newValue) {
+                                            durationMin = newValue?.min;
+                                            durationMax = newValue?.max;
+                                          },
+                                        ),
+                                        title: localizedText(context).thingTimeRejectionTitle,
+                                        explanation: localizedText(context).thingTimeRejectionExplanation,
+                                        image: Image.asset("assets/images/time1.png"),
+                                        selectedText: localizedText(context).thingTimeRejectionSelected,
+                                      ),
+
+                                      //// --- end --- ////
+
+                                      //// SCHEDULE (now can't be done) ////
+
+                                      DataWidget.inRejection(
+                                        context,
+                                        editor: ScheduleEditor(
+                                          initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing),
+                                          onUpdate: (ScheduleData newValue) {
+                                            startDate = newValue.start;
+                                            weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
+                                          },
+                                        ),
+                                        image: Image.asset("assets/images/schedule.png"),
+                                        title: localizedText(context).canNotBeDoneNowTitle,
+                                        explanation: localizedText(context).canNotBeDoneNowExplanation,
+                                      ),
+
+                                      //// --- end --- ////
+
+                                      //// FREQUENCY (done not oo long ago, probably) ////
+
+                                      DataWidget.inRejection(
+                                        context,
+                                        editor: FrequencyEditor(
+                                          initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing),
+                                          onUpdate: (newValue) => frequency = newValue,
+                                        ),
+                                        image: Image.asset("assets/images/frequency.png"),
+                                        title: localizedText(context).tooMuchFrequencyTitle,
+                                        explanation: localizedText(context).tooMuchFrequencyExplanation,
+                                      ),
+
+                                      //// --- end --- ////
+
+                                      const Gap.horizontal(),
+                                    ]),
+                                    TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
+                                    Column(children: [
+                                      const Gap.horizontal(),
+
+                                      //// IMPORTANCE ////
+
+                                      DataWidget.inRejection(
+                                        context,
+                                        editor: ImportanceEditor(
+                                          initialValue: savedThing?.importance,
+                                          onUpdate: (newValue) => importance = newValue,
+                                        ),
+                                        image: Image.asset("assets/images/importance.png"),
+                                        title: localizedText(context).thingImportanceRejectionTitle,
+                                        explanation: localizedText(context).thingImportanceRejectionExplanation,
+                                      ),
+
+                                      //// --- end --- ////
+
+                                      //// STATUS (complete, delete, ...) ////
+
+                                      DataWidget.inRejection(
+                                        context,
+                                        editor: StatusEditor(
+                                          initialValue: savedThing?.deletionDate != null
+                                              ? Status.delete
+                                              : savedThing?.temporallyOrFullyFinished() ?? false
+                                                  ? Status.complete
+                                                  : null,
+                                          disableCompleteOption: savedThing?.temporallyOrFullyFinished() ?? true,
+                                          allowDeselectComplete: !(savedThing?.temporallyOrFullyFinished() ?? true),
+                                          disableDeleteOption: savedThing == null ? true : savedThing.deletionDate != null,
+                                          allowDeselectDelete: savedThing == null ? false : savedThing.deletionDate == null,
+                                          onUpdate: (newValue) {
+                                            isDeleted = newValue == Status.delete;
+                                            isFinished = newValue == Status.complete;
+                                          },
+                                        ),
+                                        image: Image.asset("assets/images/done2.png"),
+                                        title: localizedText(context).thingStatusRejectionTitle,
+                                        explanation: localizedText(context).thingStatusRejectionExplanation,
+                                      ),
+
+                                      //// --- end --- ////
+
+                                      const Gap.horizontal(),
+                                    ]),
+                                    const SizedBox(
+                                      height: ThemeCustom.spaceVertical,
+                                    ),
+                                    Align(
+                                      alignment: Alignment.center,
+                                      //padding: CustomTheme.spaceHorizontal,
+                                      child: _hasModifications(savedThing)
+                                          ? FilledButton.tonalIcon(
+                                              onPressed: (savedThing == null || saving || !_allowSave(savedThing))
+                                                  ? null
+                                                  : () {
+                                                      _save(savedThing);
+                                                      _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing);
+                                                    },
+                                              icon: const Icon(Icons.published_with_changes_rounded),
+                                              label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
+                                            )
+                                          : FilledButton.tonalIcon(
+                                              onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing),
+                                              icon: const Icon(Icons.autorenew_rounded),
+                                              label: Text(localizedText(context).reject),
+                                            ),
+                                    ),
+                                    const SizedBox(
+                                      height: ThemeCustom.spaceVertical,
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      );
+                    },
                   ),
                 );
-              },
-            ),
-          );
+              });
         });
   }
 
@@ -361,7 +368,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     Debug.logWarningIf(!(_allowSave(savedThing)), "Trying to save a thing not allowed to be saved");
 
-    setState(() => saving = true);
+    savingNotifier.value = true;
 
     ThingFS newThing = _getUpdated(savedThing);
     if (newThing != savedThing) {
@@ -422,7 +429,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     if (_willBeDeleted(savedThing)) _deleteWarning(savedThing);
 
-    setState(() => saving = false);
+    savingNotifier.value = false;
   }
 
   bool _willBeDeleted(ThingFS savedThing) => (isDeleted ?? false) && !savedThing.temporallyOrFullyFinished();
