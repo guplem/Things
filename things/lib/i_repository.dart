@@ -29,10 +29,7 @@ abstract class iRepository<T extends FirestoreDocument> {
     required this.repositoryName,
     required List<String> collectionPath,
   }) {
-    if (collectionPath.isEmpty) {
-      // TODO: Turn into assertion with new Debug class
-      Debug.logError("The collection path of $repositoryName must contain at least one element.", asException: false);
-    }
+    Debug.assertion("The collection path of $repositoryName must contain at least one element.", showIf: collectionPath.isEmpty);
     this._collectionPath = collectionPath;
   }
 
@@ -47,10 +44,7 @@ abstract class iRepository<T extends FirestoreDocument> {
   List<FirestoreLocation> _collectionFirestoreLocation([List<String>? parentDocumentIds]) {
     int providedParents = parentDocumentIds != null ? parentDocumentIds.length : 0;
 
-    if (providedParents != _requiredParentDocuments) {
-      // TODO: Turn into assertion with new Debug class
-      Debug.logError("To obtain the path for the collection of the $repositoryName, $_requiredParentDocuments document${_requiredParentDocuments > 1 ? "s" : ""} must be provided. Instead, $providedParents were provided.", asException: false, maxStackTraceRows: 10);
-    }
+    Debug.assertion("To obtain the path for the collection of the $repositoryName, $_requiredParentDocuments document${_requiredParentDocuments > 1 ? "s" : ""} must be provided. Instead, $providedParents were provided.", showIf: providedParents != _requiredParentDocuments);
 
     List<FirestoreLocation> path = [];
     for (int i = 0; i < _collectionPath.length; i++) {
@@ -116,10 +110,7 @@ abstract class iRepository<T extends FirestoreDocument> {
     int documentsLength = documentIds.length;
     int requiredDocumentsLength = _collectionPath.length;
 
-    if (documentsLength != requiredDocumentsLength) {
-      // TODO: Turn into assertion with new Debug class
-      Debug.logError("To obtain the reference for the document of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.", asException: false);
-    }
+    Debug.assertion("To obtain the reference for the document of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.", showIf: documentsLength != requiredDocumentsLength);
 
     List<String> collectionPath = documentIds.sublist(0, max(0, documentIds.length - 1));
     CollectionReference<T> collectionRef = collectionReference(collectionPath);
