@@ -43,13 +43,12 @@ class UserRepository extends iRepository<UserFS> {
 
 //#region Fetching
 
-  DocumentReference<UserFS?> fetchFirebaseAuthLoggedUser() {
+  DocumentReference<UserFS?> fetchFirebaseAuthLoggedUserFromDatabase() {
     if (FirebaseAuth.instance.currentUser == null) {
       Debug.logError("Trying to fetch the logged user in Firebase Auth when no user is logged in.");
     }
     return documentReference([FirebaseAuth.instance.currentUser!.uid]);
   }
-
 
   @Deprecated("Use LoggedUserService's userNotifier (ValueNotifier) unless used to initialize a new stream")
   DocumentReference<UserFS?> fetchLoggedUser() {
@@ -81,20 +80,21 @@ class UserRepository extends iRepository<UserFS> {
   /// If the user already exists, it will not be created again and the existing user will be returned.
   /// If the future is wanted of the created object, do `create().future()`.
   /// If the stream is wanted of the created object, do `create().stream()`.
-  Future<DocumentReference<UserFS?>> create() async {
+  Future<UserFS?> create() async {
     Debug.logStart("Creating user in Firestore");
 
     String userId = FirebaseAuth.instance.currentUser!.uid;
-    UserFS? dbUser = await fetchSingle([userId]).future();
 
+    UserFS? dbUser = await fetchSingle([userId]).future<UserFS>();
     Debug.logWarningIf(dbUser != null, "Trying to recreate user that already exists: $userId");
-
     if (dbUser == null) {
       await documentReference([userId]).set(UserFS());
       Debug.logUploaded("User created: $userId");
     }
 
-    return fetchSingle([userId]);
+    dbUser ??= await fetchSingle([userId]).future<UserFS>();
+    Debug.logWarningIf(dbUser == null, "User was not created: $userId");
+    return dbUser;
   }
 
   /// Full update of objects within the collection of the repository given a list of previous document IDs.
@@ -118,26 +118,34 @@ class UserRepository extends iRepository<UserFS> {
     return await super.set(objects: objects, parentDocumentIds: parentDocumentIds);
   }
 
-  /// Applies the changes done to the user in the local AuthUI of firebase to the firestore database
+  /// Updates firestore database user to match the firebase authentication user data.
   /// This does not use a "set" because it is not a full update, it is just to keep the data in sync without overwriting the whole document.
   Future<void> updateDatabaseWithFirebaseAuthUserData() {
-    UserFS loggedUser = LoggedUserService().userNotifier.value!;
+    UserFS? databaseUser = LoggedUserService().userNotifier.value;
+    User? firebaseUser = FirebaseAuth.instance.currentUser;
 
+    if (databaseUser == null || firebaseUser == null) {
+      // Avoid continuing with the update
+      return Future.value();
+    }
+
+    // Check if there are changes to update
     Map<Object, Object?> changes = {};
 
-    if (loggedUser.displayName != FirebaseAuth.instance.currentUser!.displayName) {
-      changes.addAll({"displayName": FirebaseAuth.instance.currentUser!.displayName});
+    if (databaseUser.displayName != firebaseUser.displayName) {
+      changes.addAll({"displayName": firebaseUser.displayName});
     }
 
-    if (loggedUser.email != FirebaseAuth.instance.currentUser!.email) {
-      changes.addAll({"email": FirebaseAuth.instance.currentUser!.email});
+    if (databaseUser.email != firebaseUser.email) {
+      changes.addAll({"email": firebaseUser.email});
     }
 
-    if (loggedUser.photoURL != FirebaseAuth.instance.currentUser!.photoURL) {
-      changes.addAll({"photoURL": FirebaseAuth.instance.currentUser!.photoURL});
+    if (databaseUser.photoURL != firebaseUser.photoURL) {
+      changes.addAll({"photoURL": firebaseUser.photoURL});
     }
 
     if (changes.isNotEmpty) {
+      // Update the user in Firestore
       return _documentOfLoggedUser().update(changes).then((_) => Debug.logUploaded("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
     }
 

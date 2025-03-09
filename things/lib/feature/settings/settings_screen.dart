@@ -52,16 +52,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
-          UserRepository().updateDatabaseWithFirebaseAuthUserData();
+          // UserRepository().updateDatabaseWithFirebaseAuthUserData();
           AppRouter().maybePop();
         }),
       ),
       // no providerConfigs property - global configuration will be used instead
       actions: [
         AuthStateChangeAction((BuildContext context, Object? user) {
-          if (user != null) {
-            UserRepository().updateDatabaseWithFirebaseAuthUserData();
-          }
+          // if (user != null) {
+          //   UserRepository().updateDatabaseWithFirebaseAuthUserData();
+          // }
         }),
         SignedOutAction((BuildContext context) {
           AppRouter().replaceAll([const LogoutRoute()]);
