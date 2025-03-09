@@ -21,14 +21,20 @@ class GroupScreen extends StatefulWidget {
 }
 
 class _GroupScreenState extends State<GroupScreen> {
-  // TODO: Turn thse into a ValueNotifier and use ValueListenableBuilder in the widget
-
   //ALL THE VALUES OF THE GROUP THAT WILL BE EDITED AND LATER, SAVED:
+  // These values don't need ValueNotifiers since they don't directly trigger rebuilds
   String? name;
   String? description;
   Set<String>? members;
-  // PAGE CONFIGURATION VARIABLES
-  bool saving = false;
+
+  // Only saving status needs a notifier as it directly affects UI elements
+  final ValueNotifier<bool> savingNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    savingNotifier.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,119 +42,123 @@ class _GroupScreenState extends State<GroupScreen> {
         valueListenable: GroupRepository().get([widget.groupId]).first,
         // savedGroup represents the group that is present/saved in the database
         builder: (BuildContext context, GroupFS? savedGroup, Widget? child) {
-          return SaveBeforeExitWarning(
-            showWarning: _hasModifications(savedGroup) && !saving,
-            allowSave: _allowSave(savedGroup),
-            onSave: () => _save(savedGroup),
-            currentRouteName: GroupRoute.name,
-            scaffold: ScaffoldCustom.scrollable(
-              pageTitle: "${localizedText(context).group(1)} ${localizedText(context).details}",
-              appBar: AppBar(
-                title: Text("${localizedText(context).group(1)} ${localizedText(context).details}"),
-                actions: [
-                  if (savedGroup != null)
-                    Builder(builder: (context) {
-                      if (savedGroup.members.length <= 1) {
-                        return IconButton(
-                          tooltip: localizedText(context).delete,
-                          icon: const Icon(Icons.delete_rounded),
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: Text(localizedText(context).warning),
-                                content: Text(localizedText(context).deleteWarning(savedGroup.nameFormatted)),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => AppRouter().maybePop(),
-                                    child: Text(localizedText(context).cancel),
+          return ValueListenableBuilder<bool>(
+              valueListenable: savingNotifier,
+              builder: (context, saving, _) {
+                return SaveBeforeExitWarning(
+                  showWarning: _hasModifications(savedGroup) && !saving,
+                  allowSave: _allowSave(savedGroup),
+                  onSave: () => _save(savedGroup),
+                  currentRouteName: GroupRoute.name,
+                  scaffold: ScaffoldCustom.scrollable(
+                    pageTitle: "${localizedText(context).group(1)} ${localizedText(context).details}",
+                    appBar: AppBar(
+                      title: Text("${localizedText(context).group(1)} ${localizedText(context).details}"),
+                      actions: [
+                        if (savedGroup != null)
+                          Builder(builder: (context) {
+                            if (savedGroup.members.length <= 1) {
+                              return IconButton(
+                                tooltip: localizedText(context).delete,
+                                icon: const Icon(Icons.delete_rounded),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => AlertDialog(
+                                      title: Text(localizedText(context).warning),
+                                      content: Text(localizedText(context).deleteWarning(savedGroup.nameFormatted)),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => AppRouter().maybePop(),
+                                          child: Text(localizedText(context).cancel),
+                                        ),
+                                        FilledButton(
+                                          onPressed: () => _delete(),
+                                          child: Text(localizedText(context).delete),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+                            } else {
+                              return IconButton(
+                                tooltip: localizedText(context).abandonGroup,
+                                icon: const Icon(Icons.group_remove_rounded),
+                                onPressed: () {
+                                  GroupRepository().updateMembers(groupId: savedGroup.id!, newMembers: savedGroup.members.where((element) => element != LoggedUserService().userNotifier.value!.id));
+                                  AppRouter().replaceAll([const HubRoute()]);
+                                },
+                              );
+                            }
+                          })
+                      ],
+                    ),
+                    floatingActionButton: Visibility(
+                      visible: _allowSave(savedGroup),
+                      child: FloatingActionButton.extended(
+                        enableFeedback: !saving,
+                        onPressed: saving ? null : () => _save(savedGroup).then((_) => AppRouter().maybePopOnNextFrame()),
+                        tooltip: localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase()),
+                        label: Row(
+                          children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
+                        ),
+                      ),
+                    ),
+                    bodyBuilder: (BuildContext context, ScrollController scrollController) {
+                      return SingleChildScrollView(
+                        controller: scrollController,
+                        child: SmartPaddingCenterColumn(
+                          child: Column(
+                            children: [
+                              const Gap.vertical(),
+                              Hero(
+                                tag: "group-${widget.groupId}",
+                                child: DataWidget.inCard(
+                                  title: null,
+                                  editor: TextFormFieldCustom(
+                                    initialValue: savedGroup?.name,
+                                    onUpdate: (text) => name = text,
+                                    label: localizedText(context).name,
                                   ),
+                                ),
+                              ),
+                              const Gap.vertical(),
+                              DataWidget.inCard(
+                                title: null,
+                                editor: TextFormFieldCustom(
+                                  initialValue: savedGroup?.description,
+                                  onUpdate: (text) => description = text,
+                                  label: localizedText(context).description,
+                                ),
+                              ),
+                              const Gap.vertical(),
+                              DataWidget.inCard(
+                                title: localizedText(context).member(2),
+                                editor: UserMembersEditor(
+                                  initialValue: members,
+                                  onUpdate: (newMembers) => members = newMembers,
+                                ),
+                              ),
+                              const Gap.vertical(),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
                                   FilledButton(
-                                    onPressed: () => _delete(),
-                                    child: Text(localizedText(context).delete),
+                                    onPressed: saving || !_allowSave(savedGroup) ? null : () => _save(savedGroup).then((_) => AppRouter().maybePopOnNextFrame()),
+                                    child: Text(localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase())),
                                   ),
                                 ],
                               ),
-                            );
-                          },
-                        );
-                      } else {
-                        return IconButton(
-                          tooltip: localizedText(context).abandonGroup,
-                          icon: const Icon(Icons.group_remove_rounded),
-                          onPressed: () {
-                            GroupRepository().updateMembers(groupId: savedGroup.id!, newMembers: savedGroup.members.where((element) => element != LoggedUserService().userNotifier.value!.id));
-                            AppRouter().replaceAll([const HubRoute()]);
-                          },
-                        );
-                      }
-                    })
-                ],
-              ),
-              floatingActionButton: Visibility(
-                visible: _allowSave(savedGroup),
-                child: FloatingActionButton.extended(
-                  enableFeedback: !saving,
-                  onPressed: saving ? null : () => _save(savedGroup).then((_) => AppRouter().maybePopOnNextFrame()),
-                  tooltip: localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase()),
-                  label: Row(
-                    children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
-                  ),
-                ),
-              ),
-              bodyBuilder: (BuildContext context, ScrollController scrollController) {
-                return SingleChildScrollView(
-                  controller: scrollController,
-                  child: SmartPaddingCenterColumn(
-                    child: Column(
-                      children: [
-                        const Gap.vertical(),
-                        Hero(
-                          tag: "group-${widget.groupId}",
-                          child: DataWidget.inCard(
-                            title: null,
-                            editor: TextFormFieldCustom(
-                              initialValue: savedGroup?.name,
-                              onUpdate: (text) => setState(() => name = text),
-                              label: localizedText(context).name,
-                            ),
+                              const Gap.vertical(),
+                            ],
                           ),
                         ),
-                        const Gap.vertical(),
-                        DataWidget.inCard(
-                          title: null,
-                          editor: TextFormFieldCustom(
-                            initialValue: savedGroup?.description,
-                            onUpdate: (text) => setState(() => description = text),
-                            label: localizedText(context).description,
-                          ),
-                        ),
-                        const Gap.vertical(),
-                        DataWidget.inCard(
-                          title: localizedText(context).member(2),
-                          editor: UserMembersEditor(
-                            initialValue: members,
-                            onUpdate: (newMembers) => setState(() => members = newMembers),
-                          ),
-                        ),
-                        const Gap.vertical(),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            FilledButton(
-                              onPressed: saving || !_allowSave(savedGroup) ? null : () => _save(savedGroup).then((_) => AppRouter().maybePopOnNextFrame()),
-                              child: Text(localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase())),
-                            ),
-                          ],
-                        ),
-                        const Gap.vertical(),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                 );
-              },
-            ),
-          );
+              });
         });
   }
 
@@ -174,12 +184,12 @@ class _GroupScreenState extends State<GroupScreen> {
     }
     Debug.logWarningIf(!_allowSave(savedGroup), "Trying to save a group not allowed to be saved");
 
-    setState(() => saving = true);
+    savingNotifier.value = true;
 
     GroupFS newGroup = _getUpdated(savedGroup);
     await GroupRepository().set(objects: {newGroup});
 
-    setState(() => saving = false);
+    savingNotifier.value = false;
   }
 
   void _delete() {
