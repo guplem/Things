@@ -87,7 +87,8 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
         if (dependencies != null && widget.thingId != null && widget.groupId != null)
           ...(dependencies ?? {}).map((Dependency dependency) {
             return DependencyPreview(
-              dependency: dependency,
+              thingToDisplay: dependency.thingReference,
+              completionCriteria: dependency.completionCriteria,
               onDelete: () {
                 dependencies = dependencies!.where((element) => element != dependency).toSet();
                 widget.onUpdate(dependencies!);
