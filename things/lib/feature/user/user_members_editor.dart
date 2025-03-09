@@ -1,7 +1,7 @@
 import "dart:math";
 import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
-import "package:things/custom_widgets/data_widget.dart";
+import "package:things/global/widgets/data_widget.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/user_icon.dart";

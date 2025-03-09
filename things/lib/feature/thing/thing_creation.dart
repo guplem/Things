@@ -1,6 +1,6 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
-import "package:things/custom_widgets/fields/text_form_field_custom.dart";
+import "package:things/global/widgets/fields/text_form_field_custom.dart";
 import "package:things/feature/group/group_selected_editor.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";

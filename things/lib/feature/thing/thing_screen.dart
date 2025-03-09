@@ -3,7 +3,7 @@ import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_heatmap_calendar/flutter_heatmap_calendar.dart";
 import "package:intl/intl.dart";
-import "package:things/custom_widgets/library.dart";
+import "package:things/global/widgets/library.dart";
 import "package:things/feature/completion/completion_editor.dart";
 import "package:things/feature/completion/completion_helper.dart";
 import "package:things/feature/dependency/data/dependency.dart";
