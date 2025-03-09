@@ -1,6 +1,7 @@
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
 import "package:dart_mappable/dart_mappable.dart";
+import "package:flutter/widgets.dart";
 import "package:things/data/firestore_document.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/dependency/data/dependency.dart";
@@ -8,6 +9,7 @@ import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/global/time_period_enum.dart";
+import "package:things/l10n/wrapper.dart";
 
 // MANDATORY PART
 part "thing_fs.mapper.dart";
@@ -89,7 +91,12 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   });
 
   @override
-  bool get isValid => (name.trimAndSetNullIfEmpty != null || description.trimAndSetNullIfEmpty != null) && !hasCircularDependencies && !hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished && !hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished;
+  String? getInvalidErrors(BuildContext context) {
+    if (name.trimAndSetNullIfEmpty == null && description.trimAndSetNullIfEmpty == null) return localizedText(context).nameOrDescriptionRequired;
+    if (hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished) return localizedText(context).incompatibleDependenciesError;
+    if (hasCircularDependencies) return localizedText(context).circularDependenciesError;
+    return null;
+  }
 
   @override
   List<String> get parentDocumentIds => [groupId];

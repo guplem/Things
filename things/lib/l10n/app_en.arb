@@ -251,5 +251,10 @@
   "hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished": "Dependencies for this Thing which require the other Thing to be fully finished have been created, but those Things cannot be fully finished. Adjust these dependencies so that they only require the other Thing to be temporarily finished, or modify the other Thing to not be infinitely recurrent.",
   "hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished": "There are dependants on this Thing that require this Thing to be fully finished. Please change the dependants so that they only require this Thing to be temporarily finished, or adjust this Thing to not be infinitely recurrent.",
   "finishedStatus": "{status, select, fullyFinished{Fully Finished} temporallyFinished{Temporarily Finished} other{Unknown Status}}",
-  "completionCriteria": "Completion Criteria"
+  "completionCriteria": "Completion Criteria",
+  "nameOrDescriptionRequired": "Name or description must be filled",
+  "circularDependenciesError": "This Thing has circular dependencies",
+  "incompatibleDependenciesError": "Dependencies require full completion from a Thing that can never be fully completed",
+  "nameRequired": "Name is required",
+  "nothingToSave": "Nothing to save"
 }

@@ -53,6 +53,7 @@ class _ThingScreenState extends State<ThingScreen> {
 
   // PAGE CONFIGURATION VARIABLES
   final ValueNotifier<bool> savingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<String?> forbidingSaveErrorNotifier = ValueNotifier<String?>(null);
 
   @override
   void dispose() {
@@ -65,19 +66,37 @@ class _ThingScreenState extends State<ThingScreen> {
     return ValueListenableBuilder<ThingFS?>(
         valueListenable: ThingRepository().get([widget.thingId]).first,
         builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
+          // Every time the savedThing changes, the forbidingSaveError will be updated
+          setForbidingSaveErrorsFor(savedThing);
+
           return ValueListenableBuilder<bool>(
               valueListenable: savingNotifier,
               builder: (context, saving, _) {
-                return SaveBeforeExitWarning(
-                  showWarning: _hasModifications(savedThing) && !saving,
-                  allowSave: _allowSave(savedThing),
-                  onSave: _save,
-                  currentRouteName: ThingRoute.name,
-                  scaffold: ScaffoldCustom.scrollable(
+                return ValueListenableBuilder(
+                  valueListenable: forbidingSaveErrorNotifier,
+                  builder: (context, forbiddingSaveError, child) {
+                    return SaveBeforeExitWarning(
+                      showWarning: _hasModifications(savedThing) && !saving,
+                      allowSave: forbiddingSaveError == null,
+                      onSave: _save,
+                      currentRouteName: ThingRoute.name,
+                      scaffold: child!,
+                    );
+                  },
+                  child: ScaffoldCustom.scrollable(
                     pageTitle: "${localizedText(context).thing(1)} ${localizedText(context).details}",
                     appBar: AppBar(
                       title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
                       actions: [
+                        if (kDebugMode)
+                          IconButton(
+                            tooltip: "Validate save",
+                            icon: const Icon(Icons.bug_report_rounded),
+                            onPressed: () {
+                              String error = setForbidingSaveErrorsFor(savedThing) ?? "No errors found";
+                              Debug.log("Validation of save: $error\nCurrent errors: ${forbidingSaveErrorNotifier.value}");
+                            },
+                          ),
                         if (savedThing?.id != null)
                           IconButton(
                             tooltip: localizedText(context).switchGroup,
@@ -134,17 +153,21 @@ class _ThingScreenState extends State<ThingScreen> {
                           ),
                       ],
                     ),
-                    floatingActionButton: FloatingButtonVisibility(
-                      visible: _allowSave(savedThing),
-                      child: FloatingActionButton.extended(
-                        enableFeedback: !saving,
-                        onPressed: saving ? null : () => _save(savedThing).then((_) => AppRouter().maybePopOnNextFrame()),
-                        tooltip: localizedText(context).saveTheFem(localizedText(context).thing(1)),
-                        label: Row(
-                          children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
-                        ),
-                      ),
-                    ),
+                    floatingActionButton: ValueListenableBuilder(
+                        valueListenable: forbidingSaveErrorNotifier,
+                        builder: (context, forbidingSaveError, _) {
+                          return FloatingButtonVisibility(
+                            visible: forbidingSaveError == null,
+                            child: FloatingActionButton.extended(
+                              enableFeedback: !saving,
+                              onPressed: saving ? null : () => _save(savedThing).then((_) => AppRouter().maybePopOnNextFrame()),
+                              tooltip: localizedText(context).saveTheFem(localizedText(context).thing(1)),
+                              label: Row(
+                                children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
+                              ),
+                            ),
+                          );
+                        }),
                     bodyBuilder: (BuildContext context, ScrollController scrollController) {
                       return SingleChildScrollView(
                         controller: scrollController,
@@ -173,7 +196,10 @@ class _ThingScreenState extends State<ThingScreen> {
                                         title: null,
                                         editor: TextFormFieldCustom(
                                           initialValue: savedThing?.name,
-                                          onUpdate: (text) => name = text,
+                                          onUpdate: (text) {
+                                            name = text;
+                                            setForbidingSaveErrorsFor(savedThing);
+                                          },
                                           label: localizedText(context).name,
                                         ),
                                       ),
@@ -185,7 +211,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                         initialValue: savedThing?.description,
                                         onUpdate: (text) {
                                           description = text;
-                                          Debug.logDev("Description updated to: $text, Has modifications: ${_hasModifications(savedThing)}");
+                                          setForbidingSaveErrorsFor(savedThing);
                                         },
                                         label: localizedText(context).description,
                                       ),
@@ -200,6 +226,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                         onUpdate: (newValue) {
                                           durationMin = newValue?.min;
                                           durationMax = newValue?.max;
+                                          setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
                                     ),
@@ -214,7 +241,10 @@ class _ThingScreenState extends State<ThingScreen> {
                                       helpMessage: localizedText(context).needsLongDescription,
                                       editor: NeedsEditor(
                                         initialValue: savedThing?.needs,
-                                        onUpdate: (newValue) => needs = newValue,
+                                        onUpdate: (newValue) {
+                                          needs = newValue;
+                                          setForbidingSaveErrorsFor(savedThing);
+                                        },
                                       ),
                                     ),
                                     const Gap.vertical(),
@@ -227,6 +257,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                         onUpdate: (newValue) {
                                           frequency = newValue;
                                           if (savedThing != null) warnIfDependantWillBeEternallyBlocked(savedThing);
+                                          setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
                                     ),
@@ -239,6 +270,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                         onUpdate: (newValue) {
                                           startDate = newValue.start;
                                           weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
+                                          setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
                                     ),
@@ -255,6 +287,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                               warnIfCircularDependencies(savedThing);
                                               warnIfDependencyWillBeEternallyBlocked(savedThing);
                                             }
+                                            setForbidingSaveErrorsFor(savedThing);
                                           },
                                         )),
                                     const Gap.vertical(),
@@ -271,6 +304,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                               warnIfCircularDependencies(savedThing);
                                               warnIfDependantWillBeEternallyBlocked(savedThing);
                                             }
+                                            setForbidingSaveErrorsFor(savedThing);
                                           },
                                         )),
                                     const Gap.vertical(),
@@ -310,6 +344,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                                               completionDates?.removeWhere((element) => element.isSameDay(selectedDate));
                                                               completionDates?.addAll(newValue);
                                                               completionDates?.sort();
+                                                              setForbidingSaveErrorsFor(savedThing);
                                                             },
                                                           ));
                                                     },
@@ -319,12 +354,21 @@ class _ThingScreenState extends State<ThingScreen> {
                                       ),
                                     ),
                                     const Gap.vertical(),
-                                    Align(
-                                      child: FilledButton(
-                                        onPressed: saving || !_allowSave(savedThing) ? null : () => _save(savedThing).then((_) => AppRouter().maybePopOnNextFrame()),
-                                        child: Text(localizedText(context).saveTheFem(localizedText(context).thing(1))),
-                                      ),
-                                    ),
+                                    ValueListenableBuilder(
+                                        valueListenable: forbidingSaveErrorNotifier,
+                                        builder: (context, forbidingSaveError, _) {
+                                          return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            children: [
+                                              if (forbidingSaveError != null) Text(forbidingSaveError, style: ThemeCustom.textTheme(context).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).error)),
+                                              if (forbidingSaveError != null) const Gap.vertical(),
+                                              FilledButton(
+                                                onPressed: saving || forbidingSaveError != null ? null : () => _save(savedThing).then((_) => AppRouter().maybePopOnNextFrame()),
+                                                child: Text(localizedText(context).saveTheFem(localizedText(context).thing(1))),
+                                              ),
+                                            ],
+                                          );
+                                        }),
                                     const Gap.vertical(),
                                   ],
                                 ),
@@ -372,7 +416,16 @@ class _ThingScreenState extends State<ThingScreen> {
   }
 
   /// Mostly used to enable the click on "save buttons", for example, to determining if the floating action button (FAB) should be visible or not
-  bool _allowSave(ThingFS? savedThing) => savedThing != null && _hasModifications(savedThing) && _getUpdated(savedThing).isValid;
+  String? setForbidingSaveErrorsFor(ThingFS? savedThing) {
+    String? invalidationErrors;
+
+    if (savedThing == null) invalidationErrors ??= localizedText(context).loading(localizedText(context).thing(1));
+    if (!_hasModifications(savedThing)) invalidationErrors ??= localizedText(context).nothingToSave;
+    invalidationErrors ??= _getUpdated(savedThing!).getInvalidErrors(context);
+
+    forbidingSaveErrorNotifier.value = invalidationErrors;
+    return invalidationErrors;
+  }
 
   /// Saves the thing with the modifications to the database
   Future<void> _save(ThingFS? savedThing) async {
@@ -380,7 +433,7 @@ class _ThingScreenState extends State<ThingScreen> {
       Debug.logError("Trying to update a thing that is null, this probably means that no check for allowed saving was done");
       return;
     }
-    Debug.logWarningIf(!(_allowSave(savedThing)), "Trying to save a thing not allowed to be saved");
+    Debug.logWarningIf(setForbidingSaveErrorsFor(savedThing) != null, "Trying to save a thing not allowed to be saved becayse of: ${forbidingSaveErrorNotifier.value}");
 
     savingNotifier.value = true;
 

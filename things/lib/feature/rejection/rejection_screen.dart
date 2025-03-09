@@ -357,7 +357,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     return newThing != savedThing;
   }
 
-  bool _allowSave(ThingFS? savedThing) => savedThing != null && _hasModifications(savedThing) && _getUpdated(savedThing).isValid;
+  bool _allowSave(ThingFS? savedThing) => savedThing != null && _hasModifications(savedThing) && _getUpdated(savedThing).getInvalidErrors(context) == null;
 
   /// Saves the thing with the modifications to the database
   Future<void> _save(ThingFS? savedThing) async {
