@@ -433,6 +433,7 @@ class _ThingScreenState extends State<ThingScreen> {
       Debug.logError("Trying to update a thing that is null, this probably means that no check for allowed saving was done");
       return;
     }
+    
     Debug.logWarningIf(setForbidingSaveErrorsFor(savedThing) != null, "Trying to save a thing not allowed to be saved becayse of: ${forbidingSaveErrorNotifier.value}");
 
     savingNotifier.value = true;

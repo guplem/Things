@@ -27,7 +27,6 @@ class FirestoreDocument with FirestoreDocumentMappable {
 
   List<String> get parentDocumentIds => [];
 
-  // TODO: Display the errors in the UI (RejectionScreen, ThingScreen, GroupScreen)
   /// Returns an error message if the document is not valid
   String? getInvalidErrors(BuildContext context) => throw UnimplementedError("To be able to use 'getInvalidErrors', it must be implemented in the subclass of FirestoreDocument");
 }
