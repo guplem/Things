@@ -38,36 +38,35 @@ class DependencyPreview extends StatelessWidget {
                 );
               }
               ThingFS thing = savedThing;
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (!thing.name.isNullOrEmpty) Text(thing.nameFormatted, style: ThemeCustom.textTheme(context).titleMedium),
-                        if (!thing.name.isNullOrEmpty) const Gap.vertical(),
-                        // if (!thing.description.isNullOrEmpty) Text(thing.description!.capitalizeFirstLetter()!, style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.textTheme(context).bodySmall!.color)),
-                        DropdownMenu(
-                          initialSelection: dependency.completionCriteria,
-                          dropdownMenuEntries: FinishedStatus.values
-                              .map((FinishedStatus status) => DropdownMenuEntry<FinishedStatus>(
-                                    value: status,
-                                    label: localizedText(context).finishedStatus(status.name),
-                                  ))
-                              .toList(),
-                          onSelected: (FinishedStatus? newStatus) {
-                            if (newStatus != null) onChangeCompletionCriteria(newStatus);
-                          },
-                          label: Text(localizedText(context).completionCriteria),
-                        ),
-                      ],
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(thing.nameFormatted, style: ThemeCustom.textTheme(context).titleMedium),
+                      ),
+                      // const Spacer(),
+                      IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove)
+                    ],
                   ),
-                  // const Spacer(),
-                  IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove)
+                  if (!thing.name.isNullOrEmpty) const Gap.vertical(),
+                  DropdownMenu(
+                    initialSelection: dependency.completionCriteria,
+                    dropdownMenuEntries: FinishedStatus.values
+                        .map((FinishedStatus status) => DropdownMenuEntry<FinishedStatus>(
+                              value: status,
+                              label: localizedText(context).finishedStatus(status.name),
+                            ))
+                        .toList(),
+                    onSelected: (FinishedStatus? newStatus) {
+                      if (newStatus != null) onChangeCompletionCriteria(newStatus);
+                    },
+                    label: Text(localizedText(context).completionCriteria),
+                  )
                 ],
               );
             }),
