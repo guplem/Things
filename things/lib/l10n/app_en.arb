@@ -256,5 +256,6 @@
   "circularDependenciesError": "This Thing has circular dependencies",
   "incompatibleDependenciesError": "Dependencies require full completion from a Thing that can never be fully completed",
   "nameRequired": "Name is required",
-  "nothingToSave": "Nothing to save"
+  "nothingToSave": "Nothing to save",
+  "allChangesSavedAutomatically": "Changes to required Things are saved automatically"
 }

@@ -1,4 +1,4 @@
-library flutter_essentials;
+library;
 
 export "package:things/global/widgets/fields/text_form_field_custom.dart";
 export "package:things/global/widgets/texts/title_of_card.dart";

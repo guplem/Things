@@ -13,7 +13,7 @@ import "package:things/router/guards/admin_guard.dart";
 // Docs: https://github.com/Milad-Akarie/auto_route_library
 
 @AutoRouterConfig(replaceInRouteName: "Screen,Route")
-class AppRouter extends $AppRouter /*implements AutoRouteGuard*/ {
+class AppRouter extends RootStackRouter /*implements AutoRouteGuard*/ {
   @override
   RouteType get defaultRouteType => const RouteType.material(); //.cupertino, .adaptive ..etc
 
@@ -41,7 +41,7 @@ class AppRouter extends $AppRouter /*implements AutoRouteGuard*/ {
         AutoRoute(page: NeedsRoute.page, path: "/needs", guards: [AuthGuard(), AdminGuard()]),
         AutoRoute(page: SandboxRoute.page, path: "/sandbox", guards: [DebugGuard()]),
         AutoRoute(page: Material3DemoRoute.page, path: "/m3demo", guards: [DebugGuard()]),
-        AutoRoute(page: UnauthorizedRoute.page, path: "/unauthorized", guards: [DebugGuard()]),
+        AutoRoute(page: UnauthorizedRoute.page, path: "/unauthorized"),
         AutoRoute(page: LogoutRoute.page, path: "/logout"),
         AutoRoute(page: PageNotFoundRoute.page, path: "*"), // https://github.com/Milad-Akarie/auto_route_library#wildcards
       ];

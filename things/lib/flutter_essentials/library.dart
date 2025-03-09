@@ -1,4 +1,4 @@
-library flutter_essentials;
+library;
 
 export "package:things/flutter_essentials/utils/provider.dart";
 export "package:things/flutter_essentials/utils/http_status_code.dart";
