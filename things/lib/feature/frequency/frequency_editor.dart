@@ -200,7 +200,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                             });
                           }
                         }),
-                    child: Text(frequencyData?.finishDate == null ? localizedText(context).setDate : DateFormat.yMMMd().format(frequencyData!.finishDate!))),
+                    child: Text(frequencyData?.finishDate == null ? localizedText(context).setDate : DateFormat.yMMMd().format(frequencyData!.finishDate!.toLocal()))),
                 if (frequencyData?.finishDate != null)
                   TextButton(
                       onPressed: () => showTimePicker(
@@ -210,13 +210,13 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                           ).then((TimeOfDay? selected) {
                             if (selected != null) {
                               setState(() {
-                                frequencyData = frequencyData?.copyWith(finishDate: frequencyData?.finishDate?.copyWith(hour: selected.hour, minute: selected.minute));
+                                frequencyData = frequencyData?.copyWith(finishDate: frequencyData!.finishDate!.copyWith(hour: selected.hour, minute: selected.minute));
                                 widget.onUpdate(frequencyData);
                                 _hasUserEdited = true;
                               });
                             }
                           }),
-                      child: Text(DateFormat.Hm().format(frequencyData!.finishDate!))),
+                      child: Text(DateFormat.Hm().format(frequencyData!.finishDate!.toLocal()))),
                 if (frequencyData?.finishDate != null)
                   IconButton(
                       onPressed: () => setState(() {

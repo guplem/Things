@@ -41,7 +41,7 @@ class CalendarBlockWidget extends StatelessWidget {
                 children: [
                   Text(getDateText(date: start, context: context), style: const TextStyle(fontSize: 20)),
                   const Gap.vertical(),
-                  Text("${DateFormat.Hm().format(start)} - ${DateFormat.Hm().format(end)} (${duration.inHours}h ${duration.inMinutes.remainder(60)}m)"),
+                  Text("${DateFormat.Hm().format(start.toLocal())} - ${DateFormat.Hm().format(end.toLocal())} (${duration.inHours}h ${duration.inMinutes.remainder(60)}m)"),
                   // Text("Things: ${block.thingsSchedule.length}"),
                 ],
               ),
@@ -70,7 +70,7 @@ class CalendarBlockWidget extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Gap.horizontal(),
-                          Text(DateFormat.Hm().format(entry.key)),
+                          Text(DateFormat.Hm().format(entry.key.toLocal())),
                           const Gap.horizontal(),
                           Text("(${getDurationText(context, thing?.durationMin, thing?.durationMax)})"),
                         ],
@@ -91,6 +91,6 @@ class CalendarBlockWidget extends StatelessWidget {
     DateTime now = DateTime.now();
     if (date.isSameDay(now)) return localizedText(context).today;
     if (date.isSameDay(now.add(const Duration(days: 1)))) return localizedText(context).tomorrow;
-    return DateFormat.MMMMd().format(date);
+    return DateFormat.MMMMd().format(date.toLocal());
   }
 }

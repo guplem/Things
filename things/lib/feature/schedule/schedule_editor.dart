@@ -60,7 +60,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                                   });
                                 }
                               }),
-                          child: Text(start == null ? localizedText(context).setDate : DateFormat.yMMMd().format(start!))),
+                          child: Text(start == null ? localizedText(context).setDate : DateFormat.yMMMd().format(start!.toLocal()))),
                       if (start != null)
                         TextButton(
                             onPressed: () => showTimePicker(
@@ -75,7 +75,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                                     });
                                   }
                                 }),
-                            child: Text(DateFormat.Hm().format(start!))),
+                            child: Text(DateFormat.Hm().format(start!.toLocal()))),
                       // const Spacer(),
                       if (start != null)
                         IconButton(
@@ -112,7 +112,7 @@ class _DateEditorState extends State<ScheduleEditor> {
             //                   });
             //                 }
             //               }),
-            //               child: Text(end == null ? localizedText(context).setDate : DateFormat.yMMMd().format(end!))),
+            //               child: Text(end == null ? localizedText(context).setDate : DateFormat.yMMMd().format(end!.toLocal()))),
             //           if (end != null)
             //             TextButton(
             //                 onPressed: () => showTimePicker(
@@ -128,7 +128,7 @@ class _DateEditorState extends State<ScheduleEditor> {
             //                     });
             //                   }
             //                 }),
-            //                 child: Text(DateFormat.Hm().format(end!))),
+            //                 child: Text(DateFormat.Hm().format(end!.toLocal()))),
             //           // const Spacer(),
             //           if (end != null)
             //             IconButton(

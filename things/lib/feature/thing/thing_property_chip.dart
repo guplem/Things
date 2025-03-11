@@ -30,7 +30,7 @@ class ThingPropertyChip extends StatelessWidget {
 
   ThingPropertyChip.deadline({super.key, required DateTime deadline}) {
     icon = Icons.calendar_today_rounded;
-    text = DateFormat.yMMMMd().add_Hm().format(deadline);
+    text = DateFormat.yMMMMd().add_Hm().format(deadline.toLocal());
     color = null;
     tooltip = null;
   }
