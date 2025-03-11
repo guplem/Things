@@ -87,7 +87,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
                 ],
               ),
               const Gap.verticalNewSection(),
-              if (thing.deadline != null) Text("${localizedText(context).deadline}: ${DateFormat.yMMMMd().add_Hm().format(thing.deadline!)}"),
+              if (thing.deadline != null) Text("${localizedText(context).deadline}: ${DateFormat.yMMMMd().add_Hm().format(thing.deadline!.toLocal())}"),
               if (thing.deadline != null) const Gap.vertical(),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,

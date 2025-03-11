@@ -33,7 +33,7 @@ class _CompletionEditorState extends State<CompletionEditor> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ...dates.map((DateTime e) => ListTile(
-              title: Text(DateFormat.Hm().format(e)),
+              title: Text(DateFormat.Hm().format(e.toLocal())),
               trailing: IconButton(icon: const Icon(Icons.remove_circle_rounded), onPressed: () => setState(() {
                 dates.remove(e);
                 widget.onUpdate(dates);
