@@ -67,6 +67,10 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   @MappableField(key: "dependencies")
   final Set<Dependency> dependencies;
 
+  /// The last time this Thing updated its dependants
+  @MappableField(key: "lastUpdateOfDependants")
+  final DateTime? lastUpdateOfDependants;
+
   ThingFS({
     super.id,
     super.creationId,
@@ -88,6 +92,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     this.wait = 0,
     this.waitUnit = TimePeriod.day,
     this.dependencies = const {},
+    this.lastUpdateOfDependants,
   });
 
   @override

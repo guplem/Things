@@ -291,8 +291,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                         )),
                                     const Gap.vertical(),
                                     DataWidget.inCard(
-                                        title: localizedText(context).requiredThings,
-                                        // Note: This editor won't have real time updates since in this widget we are not listening (using the value notifier) to the dependants
+                                        title: localizedText(context).dependantThings,
                                         editor: DependenciesDependantEditor(
                                           thingId: savedThing?.id,
                                           groupId: savedThing?.groupId,

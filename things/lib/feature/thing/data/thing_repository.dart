@@ -325,5 +325,16 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
         .catchError((error) => Debug.logError("Failed to update thing to have needs of '$needs': $error"));
   }
 
+  /// This is done to trigger the value listenables of all devices listening to the thing, to know that something related to the thing has changed
+  Future<void> dependantsUpdate({required ThingRef thingReference}) {
+    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, lastUpdateOfDependants: DateTime.now()).toMap();
+    return documentReference([thingReference.groupId, thingReference.thingId])
+        .update({
+          "lastUpdateOfDependants": thingJson["lastUpdateOfDependants"],
+        })
+        .then((_) => Debug.logUploaded("Updated thing dependants"))
+        .catchError((error) => Debug.logError("Failed to update thing dependants: $error"));
+  }
+
 //#endregion
 }

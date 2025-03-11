@@ -34,6 +34,8 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
     dependants = widget.initialValue;
   }
 
+  // This should be the only "editor" of a Thing's field that doesn't have a user-edit flag
+  // because the Thing does not hold the other Thing's dependencies and the changes are automatically saved
   @override
   void didUpdateWidget(covariant DependenciesDependantEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -81,13 +83,14 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
               completionCriteria: entry.key.completionCriteria,
               thingToDisplay: entry.value.asRef(),
               onDelete: () => _removeFromDependant(entry.value),
-              onChangeCompletionCriteria: (FinishedStatus newStatus) {
+              onChangeCompletionCriteria: (FinishedStatus newStatus) async {
                 // Update the dependency object
                 Dependency updatedDependency = entry.key.copyWith(completionCriteria: newStatus);
 
                 // Update the thing in the repository
                 ThingFS updatedThing = entry.value.copyWith(dependencies: entry.value.dependencies.map((d) => d == entry.key ? updatedDependency : d).toSet());
-                ThingRepository().set(objects: {updatedThing}, parentDocumentIds: [updatedThing.groupId]);
+                await ThingRepository().dependenciesChange(thingReference: updatedThing.asRef(), dependencies: updatedThing.dependencies);
+                registerDependantsUpdate();
 
                 // Update our local state and notify parent
                 Map<Dependency, ThingFS> newDependencies = {...dependants!};
@@ -136,11 +139,8 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
       );
 
       // Update the thing in the repository
-      await ThingRepository().set(objects: {
-        addedDependantThing.copyWith(dependencies: {...addedDependantThing.dependencies, newDependency})
-      }, parentDocumentIds: [
-        addedDependantThing.groupId
-      ]);
+      await ThingRepository().dependenciesChange(thingReference: addedDependantThing.asRef(), dependencies: {...addedDependantThing.dependencies, newDependency});
+      registerDependantsUpdate();
     }
 
     for (ThingRef removedThing in removedThings) {
@@ -158,7 +158,8 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
       updatedDependencies.removeWhere((element) => element.thingId == widget.thingId && element.groupId == widget.groupId);
 
       // Update the thing in the repository
-      await ThingRepository().set(objects: {removedDependantThing.copyWith(dependencies: updatedDependencies)}, parentDocumentIds: [removedDependantThing.groupId]);
+      await ThingRepository().dependenciesChange(thingReference: removedDependantThing.asRef(), dependencies: updatedDependencies);
+      registerDependantsUpdate();
     }
 
     // Update our local state and notify parent
@@ -191,7 +192,8 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
     updatedDependencies.removeWhere((element) => element.thingId == widget.thingId && element.groupId == widget.groupId);
 
     // Update the thing in the repository
-    await ThingRepository().set(objects: {removedDependantThing.copyWith(dependencies: updatedDependencies)}, parentDocumentIds: [removedDependantThing.groupId]);
+    await ThingRepository().dependenciesChange(thingReference: removedDependantThing.asRef(), dependencies: updatedDependencies);
+    registerDependantsUpdate();
 
     // Update our local state and notify parent
     Map<Dependency, ThingFS> newDependencies = {...dependants!};
@@ -200,5 +202,11 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
       dependants = newDependencies;
       widget.onUpdate(newDependencies);
     });
+  }
+
+  void registerDependantsUpdate() {
+    if (widget.thingId != null && widget.groupId != null) {
+      ThingRepository().dependantsUpdate(thingReference: ThingRef(thingId: widget.thingId!, groupId: widget.groupId!));
+    }
   }
 }
