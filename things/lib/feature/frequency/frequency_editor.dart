@@ -22,12 +22,23 @@ class FrequencyEditor extends DataWidget<FrequencyData?, FrequencyData?> {
 
 class _FrequencyEditorState extends State<FrequencyEditor> {
   late FrequencyData? frequencyData;
-  bool _hasUserEdited = false; // Added flag to track user modification
+  bool _hasUserEdited = false;
+  late TextEditingController _repetitionsController;
+  late TextEditingController _waitController;
 
   @override
   void initState() {
     frequencyData = widget.initialValue;
+    _repetitionsController = TextEditingController(text: frequencyData?.repetitions.toString());
+    _waitController = TextEditingController(text: frequencyData?.wait.toString());
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _repetitionsController.dispose();
+    _waitController.dispose();
+    super.dispose();
   }
 
   @override
@@ -36,6 +47,9 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
 
     if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
       frequencyData = widget.initialValue;
+
+      _repetitionsController.text = frequencyData?.repetitions.toString() ?? "";
+      _waitController.text = frequencyData?.wait.toString() ?? "";
     }
   }
 
@@ -55,7 +69,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
               Flexible(
                 flex: 1,
                 child: TextFormField(
-                    initialValue: frequencyData?.repetitions.toString(),
+                    controller: _repetitionsController,
                     keyboardType: TextInputType.number,
                     inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
                     autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -72,7 +86,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                               int reps = int.tryParse(val) ?? 1;
                               frequencyData = frequencyData?.copyWith(repetitions: reps > 0 ? reps : 1);
                               widget.onUpdate(frequencyData);
-                              _hasUserEdited = true; // Mark as edited
+                              _hasUserEdited = true;
                             });
                           }),
               ),
@@ -98,7 +112,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                           setState(() {
                             frequencyData = frequencyData?.copyWith(repetitionsUnit: value ?? TimePeriod.total);
                             widget.onUpdate(frequencyData);
-                            _hasUserEdited = true; // Mark as edited
+                            _hasUserEdited = true;
                           });
                         }),
             ),
@@ -114,7 +128,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
               Flexible(
                 flex: 1,
                 child: TextFormField(
-                    initialValue: frequencyData?.wait.toString(),
+                    controller: _waitController,
                     keyboardType: TextInputType.number,
                     inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
                     onChanged: frequencyData == null
@@ -123,7 +137,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                             setState(() {
                               frequencyData = frequencyData?.copyWith(wait: int.tryParse(val) ?? 1);
                               widget.onUpdate(frequencyData);
-                              _hasUserEdited = true; // Mark as edited
+                              _hasUserEdited = true;
                             });
                           }),
               ),
@@ -146,7 +160,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                             setState(() {
                               frequencyData = frequencyData?.copyWith(waitUnit: value ?? TimePeriod.total);
                               widget.onUpdate(frequencyData);
-                              _hasUserEdited = true; // Mark as edited
+                              _hasUserEdited = true;
                             });
                           }),
               ),
@@ -181,7 +195,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                             setState(() {
                               frequencyData = frequencyData?.copyWithFinishDate(selected.copyWith(hour: frequencyData?.finishDate?.hour, minute: frequencyData?.finishDate?.minute));
                               widget.onUpdate(frequencyData);
-                              _hasUserEdited = true; // Mark as edited
+                              _hasUserEdited = true;
                             });
                           }
                         }),
@@ -197,7 +211,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                               setState(() {
                                 frequencyData = frequencyData?.copyWithFinishDate(frequencyData?.finishDate?.copyWith(hour: selected.hour, minute: selected.minute));
                                 widget.onUpdate(frequencyData);
-                                _hasUserEdited = true; // Mark as edited
+                                _hasUserEdited = true;
                               });
                             }
                           }),
@@ -207,7 +221,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                       onPressed: () => setState(() {
                             frequencyData = frequencyData?.copyWithFinishDate(null);
                             widget.onUpdate(frequencyData);
-                            _hasUserEdited = true; // Mark as edited
+                            _hasUserEdited = true;
                           }),
                       icon: const Icon(Icons.remove_circle_rounded))
               ],
