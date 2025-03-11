@@ -103,9 +103,9 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
           dataNotifiersMap.remove(id);
         }
         getAllLoaded.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
-        Debug.logDownloaded("Data of $repositoryName has been updated.\nAdded: ${added.length}, Updated: ${updated.length}, kept:${kept.length}, removed: ${removed.length}");
         afterChanges?.call(added, kept, removed);
       }
+      Debug.logDownloaded("Data of $repositoryName has been updated.\nAdded: ${added.length}, Updated: ${updated.length}, kept:${kept.length}, removed: ${removed.length}");
     });
 
     Debug.logDev("Stream of $repositoryName has been set up");

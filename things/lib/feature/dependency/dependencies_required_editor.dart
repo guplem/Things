@@ -24,7 +24,7 @@ class DependenciesRequiredEditor extends DataWidget<Set<Dependency>?, Set<Depend
 
 class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
   Set<Dependency>? dependencies;
-  bool _hasUserEdited = false; 
+  bool _hasUserEdited = false;
 
   @override
   void initState() {
@@ -71,7 +71,7 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
                         }).toSet();
                         setState(() {
                           dependencies = newDependencies;
-                          _hasUserEdited = true; 
+                          _hasUserEdited = true;
                           widget.onUpdate(newDependencies);
                         });
                       },
@@ -93,14 +93,16 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
               thingToDisplay: dependency.thingReference,
               completionCriteria: dependency.completionCriteria,
               onDelete: () {
-                dependencies = dependencies!.where((element) => element != dependency).toSet();
-                _hasUserEdited = true; 
-                widget.onUpdate(dependencies!);
+                setState(() {
+                  dependencies = dependencies!.where((element) => element != dependency).toSet();
+                  _hasUserEdited = true;
+                  widget.onUpdate(dependencies!);
+                });
               },
               onChangeCompletionCriteria: (FinishedStatus newStatus) {
                 Dependency newDependency = dependency.copyWith(completionCriteria: newStatus);
                 dependencies = dependencies!.map((element) => element == dependency ? newDependency : element).toSet();
-                _hasUserEdited = true; 
+                _hasUserEdited = true;
                 widget.onUpdate(dependencies!);
               },
             );
