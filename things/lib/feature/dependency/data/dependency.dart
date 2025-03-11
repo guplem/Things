@@ -11,10 +11,13 @@ part "dependency.mapper.dart";
 
 // TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
+@MappableEnum()
 enum FinishedStatus {
   // The dependency thing requires to be fully finished to be considered finished.
+  @MappableValue(0)
   fullyFinished,
   // The dependency thing requires to be temporarily finished to be considered finished.
+  @MappableValue(1)
   temporallyFinished
 }
 
