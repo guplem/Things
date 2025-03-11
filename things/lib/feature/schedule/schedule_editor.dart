@@ -21,12 +21,26 @@ class ScheduleEditor extends DataWidget<ScheduleData?, ScheduleData> {
 class _DateEditorState extends State<ScheduleEditor> {
   late DateTime? start;
   late WeeklySchedule? weeklySchedule;
+  bool _hasUserEdited = false;
 
   @override
   void initState() {
     start = widget.initialValue?.start;
     weeklySchedule = widget.initialValue?.weeklySchedule.copy();
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant ScheduleEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // If the user hasn't edited and the initial value changed, update the local state
+    if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
+      setState(() {
+        start = widget.initialValue?.start;
+        weeklySchedule = widget.initialValue?.weeklySchedule.copy();
+      });
+    }
   }
 
   @override
@@ -56,6 +70,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                                 if (selected != null) {
                                   setState(() {
                                     start = selected.copyWith(hour: start?.hour, minute: start?.minute);
+                                    _hasUserEdited = true;
                                     widget.onUpdate(getUpdatedSchedule());
                                   });
                                 }
@@ -71,6 +86,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                                   if (selected != null) {
                                     setState(() {
                                       start = (start ?? DateTime.now()).copyWith(hour: selected.hour, minute: selected.minute);
+                                      _hasUserEdited = true;
                                       widget.onUpdate(getUpdatedSchedule());
                                     });
                                   }
@@ -81,6 +97,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                         IconButton(
                             onPressed: () => setState(() {
                                   start = null;
+                                  _hasUserEdited = true;
                                   widget.onUpdate(getUpdatedSchedule());
                                 }),
                             icon: const Icon(Icons.remove_circle_rounded)),
@@ -163,6 +180,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                       } else {
                         weeklySchedule!.update(updatedSchedule);
                       }
+                      _hasUserEdited = true;
                       widget.onUpdate(getUpdatedSchedule());
                     });
                   }),
@@ -184,6 +202,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                     //if (!weeklySchedule!.containsScheduleWithSameTimeFrame(timeFrame))
                     {
                       weeklySchedule!.add(WeekSchedule.weekdays(timeFrame));
+                      _hasUserEdited = true;
                       widget.onUpdate(getUpdatedSchedule());
                     }
                   });
