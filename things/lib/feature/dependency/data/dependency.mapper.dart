@@ -6,6 +6,52 @@
 
 part of 'dependency.dart';
 
+class FinishedStatusMapper extends EnumMapper<FinishedStatus> {
+  FinishedStatusMapper._();
+
+  static FinishedStatusMapper? _instance;
+  static FinishedStatusMapper ensureInitialized() {
+    if (_instance == null) {
+      MapperContainer.globals.use(_instance = FinishedStatusMapper._());
+    }
+    return _instance!;
+  }
+
+  static FinishedStatus fromValue(dynamic value) {
+    ensureInitialized();
+    return MapperContainer.globals.fromValue(value);
+  }
+
+  @override
+  FinishedStatus decode(dynamic value) {
+    switch (value) {
+      case 0:
+        return FinishedStatus.fullyFinished;
+      case 1:
+        return FinishedStatus.temporallyFinished;
+      default:
+        throw MapperException.unknownEnumValue(value);
+    }
+  }
+
+  @override
+  dynamic encode(FinishedStatus self) {
+    switch (self) {
+      case FinishedStatus.fullyFinished:
+        return 0;
+      case FinishedStatus.temporallyFinished:
+        return 1;
+    }
+  }
+}
+
+extension FinishedStatusMapperExtension on FinishedStatus {
+  dynamic toValue() {
+    FinishedStatusMapper.ensureInitialized();
+    return MapperContainer.globals.toValue<FinishedStatus>(this);
+  }
+}
+
 class DependencyMapper extends ClassMapperBase<Dependency> {
   DependencyMapper._();
 
@@ -13,6 +59,7 @@ class DependencyMapper extends ClassMapperBase<Dependency> {
   static DependencyMapper ensureInitialized() {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = DependencyMapper._());
+      FinishedStatusMapper.ensureInitialized();
     }
     return _instance!;
   }
