@@ -193,7 +193,8 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                         ).then((DateTime? selected) {
                           if (selected != null) {
                             setState(() {
-                              frequencyData = frequencyData?.copyWithFinishDate(selected.copyWith(hour: frequencyData?.finishDate?.hour, minute: frequencyData?.finishDate?.minute));
+                              DateTime date = frequencyData?.finishDate ?? DateTime.now();
+                              frequencyData = frequencyData?.copyWith(finishDate: date.copyWith(year: selected.year, month: selected.month, day: selected.day));
                               widget.onUpdate(frequencyData);
                               _hasUserEdited = true;
                             });
@@ -203,13 +204,13 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                 if (frequencyData?.finishDate != null)
                   TextButton(
                       onPressed: () => showTimePicker(
-                            initialTime: TimeOfDay.fromDateTime(DateTime.now()),
+                            initialTime: TimeOfDay.fromDateTime(frequencyData!.finishDate!),
                             helpText: localizedText(context).selectEndTime,
                             context: context,
                           ).then((TimeOfDay? selected) {
                             if (selected != null) {
                               setState(() {
-                                frequencyData = frequencyData?.copyWithFinishDate(frequencyData?.finishDate?.copyWith(hour: selected.hour, minute: selected.minute));
+                                frequencyData = frequencyData?.copyWith(finishDate: frequencyData?.finishDate?.copyWith(hour: selected.hour, minute: selected.minute));
                                 widget.onUpdate(frequencyData);
                                 _hasUserEdited = true;
                               });
@@ -219,7 +220,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                 if (frequencyData?.finishDate != null)
                   IconButton(
                       onPressed: () => setState(() {
-                            frequencyData = frequencyData?.copyWithFinishDate(null);
+                            frequencyData = frequencyData?.copyWith(finishDate: null);
                             widget.onUpdate(frequencyData);
                             _hasUserEdited = true;
                           }),

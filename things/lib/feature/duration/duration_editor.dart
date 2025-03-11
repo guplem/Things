@@ -50,7 +50,7 @@ class _DurationEditorState extends State<DurationEditor> {
     if (duration == null) {
       return null;
     }
-    double minutes = duration!.inMinutes as double;
+    double minutes = duration.inMinutes as double;
     if (DurationEditor.minDurations[0] <= minutes && minutes < DurationEditor.maxDurations[0]!) {
       return DurationOption.short;
     } else if (DurationEditor.minDurations[1] <= minutes && minutes < DurationEditor.maxDurations[1]!) {
