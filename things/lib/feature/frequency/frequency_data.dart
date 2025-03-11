@@ -34,23 +34,21 @@ class FrequencyData {
     );
   }
 
-// copywith
   FrequencyData copyWith({
     int? repetitions,
     TimePeriod? repetitionsUnit,
     int? wait,
     TimePeriod? waitUnit,
+    // Uses a sentinel value (const Object()) as the default parameter value. When the parameter isn't provided, the sentinel is used. When you explicitly want to set it to null, pass finishDate: null.
+    Object? finishDate = const Object(),
   }) {
     return FrequencyData(
       repetitions: repetitions ?? this.repetitions,
       repetitionsUnit: repetitionsUnit ?? this.repetitionsUnit,
       wait: wait ?? this.wait,
       waitUnit: waitUnit ?? this.waitUnit,
+      finishDate: finishDate == const Object() ? this.finishDate : finishDate as DateTime?,
     );
-  }
-
-  FrequencyData copyWithFinishDate(DateTime? finishDate) {
-    return FrequencyData(finishDate: finishDate, waitUnit: waitUnit, wait: wait, repetitions: repetitions, repetitionsUnit: repetitionsUnit);
   }
 
   @override
@@ -104,5 +102,4 @@ class FrequencyData {
         return localizedText(context).anyTime;
     }
   }
-
 }
