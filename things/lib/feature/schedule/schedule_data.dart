@@ -3,8 +3,8 @@ import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ScheduleData {
-  DateTime? start;
-  WeeklySchedule weeklySchedule;
+  final DateTime? start;
+  final WeeklySchedule weeklySchedule;
 
   ScheduleData({
     this.start,
@@ -18,7 +18,7 @@ class ScheduleData {
     );
   }
 
-  factory ScheduleData.fromUser(UserFS user){
+  factory ScheduleData.fromUser(UserFS user) {
     return ScheduleData(
       start: user.calendarStartDate,
       weeklySchedule: user.calendarWeeklySchedule?.copy() ?? WeeklySchedule(),

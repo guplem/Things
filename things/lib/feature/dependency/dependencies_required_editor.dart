@@ -29,7 +29,7 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
   @override
   void initState() {
     super.initState();
-    dependencies = widget.initialValue;
+    dependencies = widget.initialValue != null ? Set<Dependency>.from(widget.initialValue!) : null;
   }
 
   @override
@@ -38,7 +38,7 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
 
     // Only update if user hasn't edited and the initial value changed
     if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
-      dependencies = widget.initialValue;
+      dependencies = widget.initialValue != null ? Set<Dependency>.from(widget.initialValue!) : null;
     }
   }
 
