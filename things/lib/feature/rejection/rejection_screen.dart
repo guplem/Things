@@ -42,8 +42,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
   double? importance;
   Duration? durationMin, durationMax;
   bool? isFinished, isDeleted;
-  DateTime? startDate, endDate;
-  WeeklySchedule? weeklySchedule;
+  ScheduleData? schedule;
   FrequencyData? frequency;
   Set<Dependency>? dependencies;
 
@@ -224,8 +223,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                         editor: ScheduleEditor(
                                           initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing),
                                           onUpdate: (ScheduleData newValue) {
-                                            startDate = newValue.start;
-                                            weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
+                                            schedule = newValue;
                                             setForbidingSaveErrorsFor(savedThing);
                                           },
                                         ),
@@ -363,13 +361,13 @@ class _RejectionScreenState extends State<RejectionScreen> {
       durationMin: durationMin ?? savedThing.durationMin,
       durationMax: durationMax ?? savedThing.durationMax,
       needs: needs ?? savedThing.needs,
-      startDate: startDate,
-      finishDate: frequency?.finishDate,
-      weeklySchedule: weeklySchedule ?? savedThing.weeklySchedule,
-      repetitions: frequency?.repetitions ?? savedThing.repetitions,
-      repetitionsUnit: frequency?.repetitionsUnit ?? savedThing.repetitionsUnit,
-      wait: frequency?.wait ?? savedThing.wait,
-      waitUnit: frequency?.waitUnit ?? savedThing.waitUnit,
+      finishDate: frequency != null ? frequency!.finishDate : savedThing.finishDate,
+      startDate: schedule != null ? schedule!.start : savedThing.startDate,
+      weeklySchedule: schedule != null ? schedule!.weeklySchedule : savedThing.weeklySchedule,
+      repetitions: frequency != null ? frequency!.repetitions : savedThing.repetitions,
+      repetitionsUnit: frequency != null ? frequency!.repetitionsUnit : savedThing.repetitionsUnit,
+      wait: frequency != null ? frequency!.wait : savedThing.wait,
+      waitUnit: frequency != null ? frequency!.waitUnit : savedThing.waitUnit,
       dependencies: dependencies ?? savedThing.dependencies,
     );
 
@@ -439,7 +437,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
       }
 
       // Schedule
-      ScheduleData newSchedule = ScheduleData(start: startDate, weeklySchedule: weeklySchedule ?? WeeklySchedule());
+      ScheduleData newSchedule = ScheduleData(start: schedule!.start, weeklySchedule: schedule!.weeklySchedule);
       if (newSchedule != ScheduleData.fromThing(savedThing)) {
         allFutures.add(ThingRepository().scheduleChange(thingReference: savedThing.asRef(), schedule: newSchedule));
       }
