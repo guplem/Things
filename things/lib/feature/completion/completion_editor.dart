@@ -23,8 +23,8 @@ class _CompletionEditorState extends State<CompletionEditor> {
 
   @override
   void initState() {
-    dates = [...widget.initialValue ?? []];
     super.initState();
+    dates = [...widget.initialValue ?? []];
   }
 
   @override

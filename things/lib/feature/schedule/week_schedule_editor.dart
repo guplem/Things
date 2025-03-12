@@ -24,8 +24,8 @@ class _DateEditorState extends State<WeekScheduleEditor> {
 
   @override
   void initState() {
-    weekSchedule = widget.initialValue;
     super.initState();
+    weekSchedule = widget.initialValue;
   }
 
   @override

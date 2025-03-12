@@ -59,6 +59,7 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
 
   @override
   void initState() {
+    super.initState();
     _showFloatingActionButton = widget.showFloatingActionButtonIfNoScrollableContent && widget.floatingActionButton != null;
     _scrollController = ScrollController();
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -68,7 +69,6 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
         });
       }
     });
-    super.initState();
   }
 
   @override

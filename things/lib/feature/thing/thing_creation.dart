@@ -45,8 +45,8 @@ class _ThingCreationState extends State<ThingCreation> {
 
   @override
   void initState() {
-    selectedGroupId = widget.groupOfThing;
     super.initState();
+    selectedGroupId = widget.groupOfThing;
   }
 
   @override

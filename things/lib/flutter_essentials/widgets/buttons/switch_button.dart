@@ -17,15 +17,16 @@ class _SwitchButtonState extends State<SwitchButton> {
 
   @override
   void initState() {
+    super.initState();
     selected = widget.selected;
     // print ("Start selected? $widget.startSelected");
-    super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     if (widget.selected) {
-      return FilledButton( //ElevatedButton(
+      return FilledButton(
+        //ElevatedButton(
         onPressed: widget.onUpdate == null ? null : switchState,
         // style: ElevatedButton.styleFrom(
         //   // Foreground color

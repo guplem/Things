@@ -35,6 +35,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void initState() {
+    super.initState();
     materialVersion = LoggedUserService().userNotifier.value!.materialVersion;
     colorSelected = Color(LoggedUserService().userNotifier.value!.colorSelected);
     bool? useLightMode = LoggedUserService().userNotifier.value!.useLightMode;
@@ -42,8 +43,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserService().userNotifier.value!.daysUntilAutomaticDeletionOfFinalizedThings;
     daysUntilPermanentDeletionOfDeletedThings = LoggedUserService().userNotifier.value!.daysUntilPermanentDeletionOfDeletedThings;
     use24hourFormat = LoggedUserService().userNotifier.value!.use24hourFormat;
-
-    super.initState();
   }
 
   @override

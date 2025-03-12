@@ -28,10 +28,10 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
 
   @override
   void initState() {
+    super.initState();
     frequencyData = widget.initialValue?.copyWith();
     _repetitionsController = TextEditingController(text: frequencyData?.repetitions.toString());
     _waitController = TextEditingController(text: frequencyData?.wait.toString());
-    super.initState();
   }
 
   @override
@@ -185,17 +185,16 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                     onPressed: () => showDatePicker(
                           initialDate: frequencyData?.finishDate ?? DateTime.now(),
                           firstDate: DateTime.now(),
-                          // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
                           lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
                           helpText: localizedText(context).selectEndDate,
                           context: context,
                         ).then((DateTime? selected) {
                           if (selected != null) {
+                            DateTime date = frequencyData?.finishDate?.toLocal() ?? DateTime(0, 0, 0, 0, 0, 0, 0, 0); // So it is at 00:00
                             setState(() {
-                              DateTime date = frequencyData?.finishDate ?? DateTime(0, 0, 0, 0, 0, 0, 0, 0); // So it is at 00:00
                               frequencyData = frequencyData?.copyWith(finishDate: date.copyWith(year: selected.year, month: selected.month, day: selected.day));
-                              widget.onUpdate(frequencyData);
                               _hasUserEdited = true;
+                              widget.onUpdate(frequencyData);
                             });
                           }
                         }),
@@ -209,9 +208,9 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                           ).then((TimeOfDay? selected) {
                             if (selected != null) {
                               setState(() {
-                                frequencyData = frequencyData?.copyWith(finishDate: frequencyData!.finishDate!.copyWith(hour: selected.hour, minute: selected.minute));
-                                widget.onUpdate(frequencyData);
+                                frequencyData = frequencyData?.copyWith(finishDate: frequencyData!.finishDate!.toLocal().copyWith(hour: selected.hour, minute: selected.minute));
                                 _hasUserEdited = true;
+                                widget.onUpdate(frequencyData);
                               });
                             }
                           }),
