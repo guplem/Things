@@ -395,7 +395,7 @@ class _ThingScreenState extends State<ThingScreen> {
       return;
     }
 
-    Debug.logWarningIf(setForbidingSaveErrorsFor(savedThing) != null, "Trying to save a thing not allowed to be saved becayse of: ${forbidingSaveErrorNotifier.value}");
+    Debug.logWarningIf(setForbidingSaveErrorsFor(savedThing) != null, "Trying to save a thing not allowed to be saved because of: ${forbidingSaveErrorNotifier.value}");
 
     savingNotifier.value = true;
 
