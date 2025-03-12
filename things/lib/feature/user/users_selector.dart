@@ -1,7 +1,6 @@
 import "dart:async";
 import "package:flutter/material.dart";
 import "package:things/global/widgets/data_widget.dart";
-import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/l10n/wrapper.dart";
