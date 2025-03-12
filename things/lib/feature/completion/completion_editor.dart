@@ -11,7 +11,7 @@ class CompletionEditor extends DataWidget<List<DateTime>?, List<DateTime>> {
     required super.initialValue,
     required super.onUpdate,
     required this.selectedDate,
-  }) ;
+  });
 
   @override
   State<CompletionEditor> createState() => _CompletionEditorState();
@@ -19,11 +19,22 @@ class CompletionEditor extends DataWidget<List<DateTime>?, List<DateTime>> {
 
 class _CompletionEditorState extends State<CompletionEditor> {
   late List<DateTime> dates;
+  bool _hasUserEdited = false;
 
   @override
   void initState() {
-    dates = widget.initialValue ?? /* Placeholder */ [];
+    dates = [...widget.initialValue ?? []];
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant CompletionEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Only update if user hasn't edited and the initial value changed
+    if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
+      dates = [...widget.initialValue ?? []];
+    }
   }
 
   @override
@@ -34,10 +45,13 @@ class _CompletionEditorState extends State<CompletionEditor> {
       children: [
         ...dates.map((DateTime e) => ListTile(
               title: Text(DateFormat.Hm().format(e.toLocal())),
-              trailing: IconButton(icon: const Icon(Icons.remove_circle_rounded), onPressed: () => setState(() {
-                dates.remove(e);
-                widget.onUpdate(dates);
-              })),
+              trailing: IconButton(
+                  icon: const Icon(Icons.remove_circle_rounded),
+                  onPressed: () => setState(() {
+                        dates.remove(e);
+                        _hasUserEdited = true;
+                        widget.onUpdate(dates);
+                      })),
               onTap: () {}, // Just to show the hover effect. The remove action should be done by specifically taping on the remove IconButton
             )),
         TextButton.icon(
@@ -52,6 +66,7 @@ class _CompletionEditorState extends State<CompletionEditor> {
                 setState(() {
                   dates.add(widget.selectedDate.copyWith(minute: selectedTime.minute, hour: selectedTime.hour));
                   dates.sort();
+                  _hasUserEdited = true;
                   widget.onUpdate(dates);
                 });
               }
@@ -61,6 +76,5 @@ class _CompletionEditorState extends State<CompletionEditor> {
         ),
       ],
     );
-
   }
 }
