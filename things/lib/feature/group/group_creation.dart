@@ -40,11 +40,6 @@ class _GroupCreationState extends State<GroupCreation> {
   bool creating = false;
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,

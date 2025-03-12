@@ -25,9 +25,9 @@ class _DateEditorState extends State<ScheduleEditor> {
 
   @override
   void initState() {
+    super.initState();
     start = widget.initialValue?.start;
     weeklySchedule = widget.initialValue?.weeklySchedule.copy();
-    super.initState();
   }
 
   @override
@@ -62,14 +62,14 @@ class _DateEditorState extends State<ScheduleEditor> {
                           onPressed: () => showDatePicker(
                                 initialDate: start ?? DateTime.now(),
                                 firstDate: DateTime.now(),
-                                // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
                                 lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
                                 helpText: localizedText(context).selectStartDate,
                                 context: context,
                               ).then((DateTime? selected) {
                                 if (selected != null) {
+                                  DateTime date = start?.toLocal() ?? DateTime(0, 0, 0, 0, 0, 0, 0, 0); // So it is at 00:00
                                   setState(() {
-                                    start = selected.copyWith(hour: start?.hour, minute: start?.minute);
+                                    start = date.copyWith(year: selected.year, month: selected.month, day: selected.day);
                                     _hasUserEdited = true;
                                     widget.onUpdate(getUpdatedSchedule());
                                   });
@@ -79,13 +79,13 @@ class _DateEditorState extends State<ScheduleEditor> {
                       if (start != null)
                         TextButton(
                             onPressed: () => showTimePicker(
-                                  initialTime: TimeOfDay.fromDateTime(DateTime.now()), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
+                                  initialTime: TimeOfDay.fromDateTime(DateTime.now()),
                                   helpText: localizedText(context).selectStartTime,
                                   context: context,
                                 ).then((TimeOfDay? selected) {
                                   if (selected != null) {
                                     setState(() {
-                                      start = (start ?? DateTime.now()).copyWith(hour: selected.hour, minute: selected.minute);
+                                      start = (start!.toLocal()).copyWith(hour: selected.hour, minute: selected.minute);
                                       _hasUserEdited = true;
                                       widget.onUpdate(getUpdatedSchedule());
                                     });
@@ -106,67 +106,11 @@ class _DateEditorState extends State<ScheduleEditor> {
                 ),
               ),
             ),
-            // END DATE
-            // Expanded(
-            //   child: OutlinedCard(
-            //     child: Column(
-            //       children: [
-            //         Text(localizedText(context).endDate, style: ThemeCustom.textTheme(context).titleSmall),
-            //         Wrap(runAlignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            //           TextButton(
-            //               onPressed: () => showDatePicker(
-            //                 initialDate: end ?? DateTime.now(),
-            //                 firstDate: DateTime.now(),
-            //                 // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
-            //                 lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
-            //                 helpText: localizedText(context).selectEndDate,
-            //                 context: context,
-            //               ).then((DateTime? selected) {
-            //                 if (selected != null) {
-            //                   setState(() {
-            //                     end = selected.copyWith(hour: end?.hour, minute: end?.minute);
-            //                     widget.onUpdate(getUpdatedSchedule());
-            //                   });
-            //                 }
-            //               }),
-            //               child: Text(end == null ? localizedText(context).setDate : DateFormat.yMMMd().format(end!.toLocal()))),
-            //           if (end != null)
-            //             TextButton(
-            //                 onPressed: () => showTimePicker(
-            //                   initialTime: TimeOfDay.fromDateTime(DateTime.now()),
-            //                   // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
-            //                   helpText: localizedText(context).selectEndTime,
-            //                   context: context,
-            //                 ).then((TimeOfDay? selected) {
-            //                   if (selected != null) {
-            //                     setState(() {
-            //                       end = (end ?? DateTime.now()).copyWith(hour: selected.hour, minute: selected.minute);
-            //                       widget.onUpdate(getUpdatedSchedule());
-            //                     });
-            //                   }
-            //                 }),
-            //                 child: Text(DateFormat.Hm().format(end!.toLocal()))),
-            //           // const Spacer(),
-            //           if (end != null)
-            //             IconButton(
-            //                 onPressed: () => setState(() {
-            //                   end = null;
-            //                   widget.onUpdate(getUpdatedSchedule());
-            //                 }),
-            //                 icon: const Icon(Icons.remove_circle_rounded)),
-            //         ]),
-            //       ],
-            //     ),
-            //   ),
-            // ),
           ],
         ),
 
         const Gap.vertical(),
         // WEEKLY SCHEDULE
-        // Text("Schedule equal? ${widget.initialValue?.weeklySchedule.copy() == weeklySchedule}" ),
-        // Text("initialValue: ${widget.initialValue?.weeklySchedule?.toJson()}" ),
-        // Text("newValue: ${weeklySchedule?.toJson()}" ),
         if (weeklySchedule?.isNotEmpty ?? false)
           ...weeklySchedule!.list!.map((WeekSchedule entry) {
             return OutlinedCard(

@@ -31,12 +31,12 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
 
   @override
   void initState() {
+    super.initState();
     controller = TextEditingController(text: widget.initialValue);
     _lastAutoSetValue = widget.initialValue;
     topPadding = controller.text.isNotEmpty ? maxTopPadding : 0;
     controller.addListener(_onControllerTextChangedNotifyUpdate);
     controller.addListener(updatePadding);
-    super.initState();
   }
 
   void _onControllerTextChangedNotifyUpdate() {
