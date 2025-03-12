@@ -14,12 +14,14 @@ import "package:things/theme/theme_custom.dart";
 class UserMembersEditor extends DataWidget<Set<String>?, Set<String>> {
   final bool showEditButton;
   final List<String>? hideUsersInPreview;
+  final bool forbidInteractionWithLoggedUser;
 
   const UserMembersEditor({
     required super.initialValue,
     required super.onUpdate,
     this.showEditButton = true,
     this.hideUsersInPreview,
+    this.forbidInteractionWithLoggedUser = true,
     super.key,
   });
 
@@ -89,7 +91,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                                     widget.onUpdate(members!);
                                   });
                                 },
-                                excludeFromResults: {LoggedUserService().userNotifier.value!.id ?? ""},
+                                usersThatCannotBeInteractedWith: widget.forbidInteractionWithLoggedUser ? (LoggedUserService().userNotifier.value?.id != null ? {LoggedUserService().userNotifier.value!.id!} : {}) : {},
                               ),
                             ),
                     icon: const Icon(Icons.group_add_rounded)),

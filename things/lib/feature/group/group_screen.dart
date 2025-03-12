@@ -158,7 +158,7 @@ class _GroupScreenState extends State<GroupScreen> {
                               DataWidget.inCard(
                                 title: localizedText(context).member(2),
                                 editor: UserMembersEditor(
-                                  initialValue: members,
+                                  initialValue: savedGroup?.members,
                                   onUpdate: (newMembers) {
                                     members = newMembers;
                                     setForbidingSaveErrorsFor(savedGroup);
