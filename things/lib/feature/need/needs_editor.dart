@@ -24,7 +24,7 @@ class _NeedsEditorState extends State<NeedsEditor> {
   @override
   void initState() {
     super.initState();
-    needs = widget.initialValue;
+    needs = widget.initialValue != null ? Set<String>.from(widget.initialValue!) : null;
   }
 
   @override
@@ -32,7 +32,7 @@ class _NeedsEditorState extends State<NeedsEditor> {
     super.didUpdateWidget(oldWidget);
 
     if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
-      needs = widget.initialValue;
+      needs = widget.initialValue != null ? Set<String>.from(widget.initialValue!) : null;
     }
   }
 

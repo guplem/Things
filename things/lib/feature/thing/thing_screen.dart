@@ -229,7 +229,10 @@ class _ThingScreenState extends State<ThingScreen> {
                                     const Gap.vertical(),
                                     DataWidget.inCard(
                                       title: localizedText(context).importance(1),
-                                      editor: ImportanceEditor(initialValue: savedThing?.importance, onUpdate: (newValue) => importance = newValue),
+                                      editor: ImportanceEditor(
+                                        initialValue: savedThing?.importance,
+                                        onUpdate: (newValue) => importance = newValue,
+                                      ),
                                     ),
                                     const Gap.vertical(),
                                     DataWidget.inCard(

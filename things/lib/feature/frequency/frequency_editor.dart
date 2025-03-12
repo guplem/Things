@@ -28,7 +28,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
 
   @override
   void initState() {
-    frequencyData = widget.initialValue;
+    frequencyData = widget.initialValue?.copyWith();
     _repetitionsController = TextEditingController(text: frequencyData?.repetitions.toString());
     _waitController = TextEditingController(text: frequencyData?.wait.toString());
     super.initState();
@@ -46,8 +46,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
     super.didUpdateWidget(oldWidget);
 
     if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
-      frequencyData = widget.initialValue;
-
+      frequencyData = widget.initialValue?.copyWith();
       _repetitionsController.text = frequencyData?.repetitions.toString() ?? "";
       _waitController.text = frequencyData?.wait.toString() ?? "";
     }

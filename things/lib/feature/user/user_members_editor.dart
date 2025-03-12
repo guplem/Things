@@ -34,8 +34,17 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
 
   @override
   void initState() {
-    members = widget.initialValue;
+    members = widget.initialValue != null ? Set<String>.from(widget.initialValue!) : null;
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant UserMembersEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.initialValue != widget.initialValue) {
+      members = widget.initialValue != null ? Set<String>.from(widget.initialValue!) : null;
+    }
   }
 
   @override

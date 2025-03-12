@@ -31,7 +31,7 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
   @override
   void initState() {
     super.initState();
-    dependants = widget.initialValue;
+    dependants = widget.initialValue != null ? Map<Dependency, ThingFS>.from(widget.initialValue!) : null;
   }
 
   // This should be the only "editor" of a Thing's field that doesn't have a user-edit flag
@@ -41,7 +41,7 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.initialValue != widget.initialValue) {
-      dependants = widget.initialValue;
+      dependants = widget.initialValue != null ? Map<Dependency, ThingFS>.from(widget.initialValue!) : null;
     }
   }
 
