@@ -41,8 +41,7 @@ class _ThingScreenState extends State<ThingScreen> {
   double? importance;
   Set<String>? needs;
   Duration? durationMin, durationMax;
-  DateTime? startDate, endDate;
-  WeeklySchedule? weeklySchedule;
+  ScheduleData? schedule;
   FrequencyData? frequency;
   List<DateTime>? completionDates;
   Set<Dependency>? dependencies;
@@ -267,8 +266,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                       editor: ScheduleEditor(
                                         initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing),
                                         onUpdate: (newValue) {
-                                          startDate = newValue.start;
-                                          weeklySchedule = newValue.weeklySchedule.isNullOrEmpty ? null : newValue.weeklySchedule.copy();
+                                          schedule = newValue;
                                           setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
@@ -357,9 +355,9 @@ class _ThingScreenState extends State<ThingScreen> {
       needs: needs ?? savedThing.needs,
       durationMin: durationMin ?? savedThing.durationMin,
       durationMax: durationMax ?? savedThing.durationMax,
-      startDate: startDate ?? savedThing.startDate,
       finishDate: frequency != null ? frequency!.finishDate : savedThing.finishDate,
-      weeklySchedule: weeklySchedule ?? savedThing.weeklySchedule,
+      startDate: schedule != null ? schedule!.start : savedThing.startDate,
+      weeklySchedule: schedule != null ? schedule!.weeklySchedule : savedThing.weeklySchedule,
       repetitions: frequency != null ? frequency!.repetitions : savedThing.repetitions,
       repetitionsUnit: frequency != null ? frequency!.repetitionsUnit : savedThing.repetitionsUnit,
       wait: frequency != null ? frequency!.wait : savedThing.wait,

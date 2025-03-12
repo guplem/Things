@@ -21,11 +21,22 @@ class WeekScheduleEditor extends DataWidget<WeekSchedule?, WeekSchedule?> {
 
 class _DateEditorState extends State<WeekScheduleEditor> {
   late WeekSchedule? weekSchedule;
+  bool _hasUserEdited = false;
 
   @override
   void initState() {
     super.initState();
     weekSchedule = widget.initialValue;
+  }
+
+  @override
+  void didUpdateWidget(covariant WeekScheduleEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Only update if the user hasn't made edits and the initial value changed
+    if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
+      weekSchedule = widget.initialValue;
+    }
   }
 
   @override
@@ -47,6 +58,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                           if (selected != null) {
                             setState(() {
                               weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(start: selected));
+                              _hasUserEdited = true;
                               widget.onUpdate(weekSchedule);
                             });
                           }
@@ -66,6 +78,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                           if (selected != null) {
                             setState(() {
                               weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(end: selected));
+                              _hasUserEdited = true;
                               widget.onUpdate(weekSchedule);
                             });
                           }
@@ -77,7 +90,10 @@ class _DateEditorState extends State<WeekScheduleEditor> {
               IconButton(
                 tooltip: localizedText(context).remove,
                 icon: const Icon(Icons.remove_circle_rounded),
-                onPressed: () => widget.onUpdate(null),
+                onPressed: () {
+                  _hasUserEdited = true;
+                  widget.onUpdate(null);
+                },
               )
           ],
         ),
@@ -101,6 +117,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                     ? null
                     : (int tapped) => setState(() {
                           weekSchedule = weekSchedule!.getWithSwitchedDay(tapped);
+                          _hasUserEdited = true;
                           widget.onUpdate(weekSchedule);
                         }),
               ),
