@@ -18,16 +18,26 @@ class StatusEditor extends DataWidget<Status?, Status?> {
   });
 
   @override
-  State<StatusEditor> createState() => _ThingCreationEditorState();
+  State<StatusEditor> createState() => _StatusEditorState();
 }
 
-class _ThingCreationEditorState extends State<StatusEditor> {
+class _StatusEditorState extends State<StatusEditor> {
   Status? _selectedOption;
+  bool _hasUserEdited = false;
 
   @override
   void initState() {
     _selectedOption = widget.initialValue;
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant StatusEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
+      _selectedOption = widget.initialValue;
+    }
   }
 
   @override
@@ -44,6 +54,7 @@ class _ThingCreationEditorState extends State<StatusEditor> {
             onChanged: (value) => setState(() {
               _selectedOption = value;
               widget.onUpdate(value);
+              _hasUserEdited = true;
             }),
           ),
         if (!widget.disableDeleteOption)
@@ -57,6 +68,7 @@ class _ThingCreationEditorState extends State<StatusEditor> {
             onChanged: (value) => setState(() {
               _selectedOption = value;
               widget.onUpdate(value);
+              _hasUserEdited = true;
             }),
           ),
       ],
