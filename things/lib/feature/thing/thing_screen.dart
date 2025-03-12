@@ -1,11 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
-import "package:flutter_heatmap_calendar/flutter_heatmap_calendar.dart";
-import "package:intl/intl.dart";
 import "package:things/global/widgets/library.dart";
-import "package:things/feature/completion/completion_editor.dart";
-import "package:things/feature/completion/completion_helper.dart";
 import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/dependency/dependencies_dependant_editor.dart";
 import "package:things/feature/dependency/dependencies_required_editor.dart";
@@ -25,6 +21,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
+import "package:things/feature/completion/completion_calendar_editor.dart";
 
 @RoutePage()
 class ThingScreen extends StatefulWidget {
@@ -306,49 +303,14 @@ class _ThingScreenState extends State<ThingScreen> {
                                           },
                                         )),
                                     const Gap.vertical(),
-                                    AreaCard(
-                                      child: Padding(
-                                        padding: ThemeCustom.paddingInnerCard,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.start,
-                                          children: [
-                                            TitleOfCard(title: localizedText(context).completionDates, padding: false),
-                                            Center(
-                                                child: HeatMap(
-                                              colorsets: {0: ThemeCustom.colorScheme(context).primaryContainer},
-                                              datasets: getCompletionTimesPerDay(completionDates),
-                                              startDate: completionDates?.firstOrNull,
-                                              endDate: DateTime.now(),
-                                              defaultColor: Colors.transparent,
-                                              //ThemeCustom.colorScheme(context).surfaceVariant,
-                                              colorMode: ColorMode.opacity,
-                                              textColor: ThemeCustom.colorScheme(context).onSurface,
-                                              // textColor: ThemeCustom.colorScheme(context).onPrimary,
-                                              borderRadius: ThemeCustom.borderRadiusStandardValue,
-                                              scrollable: true,
-                                              showText: true,
-                                              showColorTip: false,
-                                              onClick: savedThing == null
-                                                  ? null
-                                                  : (DateTime selectedDate) {
-                                                      DataWidget.inPopup(context,
-                                                          title: localizedText(context).completionsOf(DateFormat.yMMMMd().format(selectedDate)),
-                                                          editor: CompletionEditor(
-                                                            selectedDate: selectedDate,
-                                                            initialValue: completionDates?.where((DateTime element) => element.isSameDay(selectedDate)).toList(),
-                                                            onUpdate: (List<DateTime> newValue) {
-                                                              completionDates = completionDates ?? [];
-                                                              completionDates?.removeWhere((element) => element.isSameDay(selectedDate));
-                                                              completionDates?.addAll(newValue);
-                                                              completionDates?.sort();
-                                                              setForbidingSaveErrorsFor(savedThing);
-                                                            },
-                                                          ));
-                                                    },
-                                            )),
-                                          ],
-                                        ),
+                                    DataWidget.inCard(
+                                      title: localizedText(context).completionDates,
+                                      editor: CompletionCalendarEditor(
+                                        initialValue: savedThing?.completionDates,
+                                        onUpdate: (newValue) {
+                                          completionDates = newValue;
+                                          setForbidingSaveErrorsFor(savedThing);
+                                        },
                                       ),
                                     ),
                                     const Gap.vertical(),
