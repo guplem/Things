@@ -192,7 +192,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                         ).then((DateTime? selected) {
                           if (selected != null) {
                             setState(() {
-                              DateTime date = frequencyData?.finishDate ?? DateTime.now();
+                              DateTime date = frequencyData?.finishDate ?? DateTime(0, 0, 0, 0, 0, 0, 0, 0); // So it is at 00:00
                               frequencyData = frequencyData?.copyWith(finishDate: date.copyWith(year: selected.year, month: selected.month, day: selected.day));
                               widget.onUpdate(frequencyData);
                               _hasUserEdited = true;
