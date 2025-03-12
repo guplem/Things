@@ -2,9 +2,7 @@ import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/global/widgets/library.dart";
 import "package:things/feature/dependency/data/dependency.dart";
-
 import "package:things/feature/dependency/dependencies_required_editor.dart";
-
 import "package:things/feature/duration/min_max_duration.dart";
 import "package:things/feature/frequency/frequency_data.dart";
 import "package:things/feature/frequency/frequency_editor.dart";
@@ -175,7 +173,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                         editor: DependenciesRequiredEditor(
                                           thingId: savedThing?.id,
                                           groupId: savedThing?.groupId,
-                                          initialValue: dependencies,
+                                          initialValue: savedThing?.dependencies,
                                           onUpdate: (newValue) {
                                             dependencies = newValue;
                                             if (savedThing != null) {

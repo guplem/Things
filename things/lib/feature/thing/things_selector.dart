@@ -135,6 +135,8 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                           selected.add(thingNotifier);
                         } else {
                           selected.remove(thingNotifier);
+                          // Refresh filtered options, maybe the search matches the unselected
+                          _updateFilteredOptions();
                         }
                         widget.onUpdate(selected.map((e) => e.value!.asRef()).toSet());
                       });
