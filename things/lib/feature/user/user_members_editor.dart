@@ -29,6 +29,7 @@ class UserMembersEditor extends DataWidget<Set<String>?, Set<String>> {
 
 class _GroupMembersAreaState extends State<UserMembersEditor> {
   late Set<String>? members;
+  bool _hasUserEdited = false; // Add this to track user edits
 
   List<UserFS> get dummyUsers => List.generate(members == null ? 3 : members!.length - (widget.hideUsersInPreview?.length ?? 0), (index) => UserFS(id: index.toString()));
 
@@ -42,7 +43,8 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
   void didUpdateWidget(covariant UserMembersEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.initialValue != widget.initialValue) {
+    // Only update if user hasn't edited and the initial value changed
+    if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
       members = widget.initialValue != null ? Set<String>.from(widget.initialValue!) : null;
     }
   }
@@ -81,9 +83,11 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                               editor: UsersSelector(
                                 initialValue: snapshot.data?.toSet() ?? dummyUsers.toSet(),
                                 onUpdate: (selectedUsers) {
-                                  // In case the "UserSelector" is reopened, the group would have the same data as the 1st time, so we need to update it
-                                  setState(() => members = selectedUsers.map((e) => e.id!).toSet());
-                                  widget.onUpdate(members!);
+                                  setState(() {
+                                    members = selectedUsers.map((e) => e.id!).toSet();
+                                    _hasUserEdited = true;
+                                    widget.onUpdate(members!);
+                                  });
                                 },
                                 excludeFromResults: {LoggedUserService().userNotifier.value!.id ?? ""},
                               ),
