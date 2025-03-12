@@ -178,6 +178,10 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                           initialValue: dependencies,
                                           onUpdate: (newValue) {
                                             dependencies = newValue;
+                                            if (savedThing != null) {
+                                              warnIfCircularDependencies(savedThing);
+                                              warnIfDependencyWillBeEternallyBlocked(savedThing);
+                                            }
                                             setForbidingSaveErrorsFor(savedThing);
                                           },
                                         ),
@@ -242,6 +246,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                           initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing),
                                           onUpdate: (newValue) {
                                             frequency = newValue;
+                                            if (savedThing != null) warnIfDependantWillBeEternallyBlocked(savedThing);
                                             setForbidingSaveErrorsFor(savedThing);
                                           },
                                         ),
@@ -460,6 +465,108 @@ class _RejectionScreenState extends State<RejectionScreen> {
 
     // No need to set the savingNotifier to false, since the page will be popped. Setting it to false makes the "SaveBeforeExitWarning" to be shown
     // savingNotifier.value = false;
+  }
+
+  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingScreen
+  Future<bool> warnIfCircularDependencies(ThingFS savedThing) async {
+    if (_getUpdated(savedThing).hasCircularDependencies) {
+      // Show alert dialog alerting of the issue
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(localizedText(context).warning),
+          content: Text(localizedText(context).circularDependenciesHaveBeenCreated),
+          actions: [
+            TextButton(
+              onPressed: () => AppRouter().maybePop(),
+              child: Text(localizedText(context).accept),
+            ),
+          ],
+        ),
+      );
+      return true;
+    }
+    return false;
+  }
+
+  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingScreen
+  Future<bool> warnIfDependencyWillBeEternallyBlocked(ThingFS savedThing) async {
+    var problematicDependencies = _getUpdated(savedThing).getDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished();
+
+    if (problematicDependencies.isNotEmpty) {
+      // Show alert dialog warning of the issue
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(localizedText(context).warning),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(localizedText(context).hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished),
+              const Gap.verticalNewSection(),
+              Text("${localizedText(context).thing(2)}:"),
+              const Gap.vertical(),
+              ...problematicDependencies.entries.map((entry) => MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)),
+                      child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium),
+                    ),
+                  )),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => AppRouter().maybePop(),
+              child: Text(localizedText(context).accept),
+            ),
+          ],
+        ),
+      );
+      return true;
+    }
+    return false;
+  }
+
+  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingScreen
+  Future<bool> warnIfDependantWillBeEternallyBlocked(ThingFS savedThing) async {
+    var problematicDependants = _getUpdated(savedThing).getDependantsBlockedBecauseRequireThisThingToBeFullyFinished();
+
+    if (problematicDependants.isNotEmpty) {
+      // Show alert dialog warning of the issue
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(localizedText(context).warning),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(localizedText(context).hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished),
+              const Gap.verticalNewSection(),
+              Text("${localizedText(context).thing(2)}:"),
+              const Gap.vertical(),
+              ...problematicDependants.entries.map((entry) => MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)),
+                      child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium),
+                    ),
+                  )),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => AppRouter().maybePop(),
+              child: Text(localizedText(context).accept),
+            ),
+          ],
+        ),
+      );
+      return true;
+    }
+    return false;
   }
 
   bool _willBeDeleted(ThingFS savedThing) => (isDeleted ?? false) && !savedThing.temporallyOrFullyFinished();
