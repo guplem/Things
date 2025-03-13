@@ -287,7 +287,6 @@ class SearchSection with SearchSectionMappable {
   /// Returns a set of sections with the matches updated only if the cache was invalidated
   static Future<Set<SearchSection>> getAllSectionsWithUpdatedInvalidatedMatches({required Set<SearchSection> sections}) async {
     Set<SearchSection> matchesPerSection = {};
-    Debug.logDev("Requesting all sections with updated matches");
     for (SearchSection section in sections) {
       matchesPerSection.add(await section.getMatchingWithUpdatedInvalidated());
     }
@@ -308,7 +307,6 @@ class SearchSection with SearchSectionMappable {
   /// Returns a copy of the section with the matches updated
   Future<SearchSection> _getUpdatedSectionWithMatching() async {
     Debug.logWarningIf(invalidCachedMatches == false, "The matches are being recalculated even though the cache has not been invalidated");
-    Debug.logDev("Recalculating matches for section $name");
 
     UserFS user = LoggedUserService().userNotifier.value!;
     DateTime date = DateTime.now();
