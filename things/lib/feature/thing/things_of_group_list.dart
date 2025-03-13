@@ -144,28 +144,6 @@ class _ThingsOfGroupListState extends State<ThingsOfGroupList> with AutomaticKee
     });
   }
 
-  /// Creates and caches a ThingPreview widget for best performance
-  Widget _createOrGetCachedThingPreview(String thingId) {
-    // Return cached version if available
-    if (_renderedThingPreviews.containsKey(thingId)) {
-      return _renderedThingPreviews[thingId]!;
-    }
-
-    // Create new widget with performance optimizations
-    final Widget preview = RepaintBoundary(
-      child: SmartPaddingCenterColumn(
-        child: ThingPreview(
-          key: ValueKey(thingId),
-          thingId: thingId,
-        ),
-      ),
-    );
-
-    // Cache the widget for future use
-    _renderedThingPreviews[thingId] = preview;
-    return preview;
-  }
-
   /// Cleans up the widget cache by removing IDs no longer in the full list
   void _cleanupWidgetCache(List<String> currentIds) {
     final Set<String> validIds = currentIds.toSet();
