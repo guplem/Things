@@ -127,7 +127,7 @@ class LoggedUserService {
       });
     }
 
-    Debug.logDev("Stream of logged user has been set up");
+    Debug.logSuccess("Stream of logged user has been set up");
   }
 
 //#endregion

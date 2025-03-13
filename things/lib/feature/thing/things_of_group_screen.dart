@@ -35,7 +35,7 @@ class _ThingsOfGroupScreenState extends State<ThingsOfGroupScreen> {
         return ScaffoldCustom.scrollable(
           pageTitle: "${group?.nameFormatted ?? ""} - ${localizedText(context).group(1)}",
           appBar: AppBar(
-            title: Text(localizedText(context).thing(2)),
+            title: Text("${localizedText(context).thing(2)} - ${group?.nameFormatted ?? ""}"),
           ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => ThingCreation.openInDialog(context, groupOfThing: widget.groupId),

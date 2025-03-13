@@ -108,7 +108,7 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
       Debug.logDownloaded("Data of $repositoryName has been updated.\nUpdated: ${updated.length}, Kept: ${kept.length}, Added: ${added.length}, Removed: ${removed.length}");
     });
 
-    Debug.logDev("Stream of $repositoryName has been set up");
+    Debug.logSuccess("Stream of $repositoryName has been set up");
   }
 
 //  #region OBSOLETE methods due to data streams
