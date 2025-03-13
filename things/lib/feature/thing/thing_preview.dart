@@ -11,6 +11,13 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:url_launcher/url_launcher.dart";
 
+/// Widget that displays a preview of a Thing.
+///
+/// Performance optimized with memoization techniques to avoid recalculating
+/// expensive properties on every build cycle. Uses cached values for:
+/// - Completion state (finished/blocked)
+/// - Card colors
+/// - Property chip widgets
 class ThingPreview extends StatefulWidget {
   const ThingPreview({
     required super.key,
@@ -22,7 +29,11 @@ class ThingPreview extends StatefulWidget {
 
   final String thingId;
   final Function()? onTap;
+
+  /// When true, reduces the content displayed (no property chips)
   final bool lightweight;
+
+  /// Controls if the card should be highlighted with special colors
   final bool highlighted;
 
   @override
@@ -32,12 +43,12 @@ class ThingPreview extends StatefulWidget {
 class _ThingPreviewState extends State<ThingPreview> {
   late final ValueListenable<ThingFS?> _thingListenable;
 
-  // Cached values to avoid recalculation
-  bool? _cachedFinishedState;
-  bool? _cachedBlockedState;
+  // Cached rendering properties to avoid expensive recalculations
+  ThingFS? _cachedThingReference;
+  bool? _cachedIsFinished;
+  bool? _cachedIsBlocked;
   Color? _cachedCardColor;
   List<Widget>? _cachedPropertyChips;
-  ThingFS? _lastThing;
 
   @override
   void initState() {
@@ -47,24 +58,32 @@ class _ThingPreviewState extends State<ThingPreview> {
 
   @override
   void dispose() {
+    // Clear cached widgets to prevent memory leaks
     _cachedPropertyChips = null;
-    _lastThing = null;
+    _cachedThingReference = null;
     super.dispose();
   }
 
-  // Calculate expensive values only when thing changes
+  /// Updates all cached values only when the Thing data has changed.
+  ///
+  /// This is a performance optimization to avoid recalculating expensive
+  /// properties on every build cycle. We check if the reference has changed
+  /// or if the content of the Thing has changed before recalculating.
   void _updateCachedValues(ThingFS thing, BuildContext context) {
-    // Only recalculate if thing data changed
-    if (_lastThing == null || _lastThing!.id != thing.id || _lastThing != thing) {
-      _cachedFinishedState = thing.temporallyOrFullyFinished();
-      _cachedBlockedState = thing.blocked();
-      _cachedCardColor = _getCardColor(context, _cachedFinishedState!);
+    // Only recalculate if thing reference changed or content changed
+    // Using != for object comparison works because ThingFS should implement proper equality
+    if (_cachedThingReference != thing) {
+      // Calculate expensive states only once
+      _cachedIsFinished = thing.temporallyOrFullyFinished();
+      _cachedIsBlocked = thing.blocked();
+      _cachedCardColor = _calculateCardColor(context, _cachedIsFinished!);
 
+      // Only build property chips if needed (not in lightweight mode)
       if (!widget.lightweight) {
-        _cachedPropertyChips = _buildPropertyChipsEfficient(context, thing, _cachedFinishedState!, _cachedBlockedState!);
+        _cachedPropertyChips = _buildPropertyChipsEfficiently(context, thing, _cachedIsFinished!, _cachedIsBlocked!);
       }
 
-      _lastThing = thing;
+      _cachedThingReference = thing;
     }
   }
 
@@ -77,7 +96,7 @@ class _ThingPreviewState extends State<ThingPreview> {
           return kDebugMode ? const Text("TODO: Loading...") : const Center(child: CircularProgressIndicator());
         }
 
-        // Calculate expensive values only when needed
+        // Update cached values only if the Thing has changed
         _updateCachedValues(thing, context);
 
         return Hero(
@@ -92,6 +111,7 @@ class _ThingPreviewState extends State<ThingPreview> {
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Only show property chips in full mode and if they've been calculated
                 if (!widget.lightweight && _cachedPropertyChips != null) _buildPropertyChipsContainer(_cachedPropertyChips!),
                 const Gap.verticalNewSection(),
                 _buildTitleText(context, thing),
@@ -106,46 +126,56 @@ class _ThingPreviewState extends State<ThingPreview> {
     );
   }
 
-  Color? _getCardColor(BuildContext context, bool finished) {
+  /// Returns the appropriate card background color based on highlighting and completion status.
+  Color? _calculateCardColor(BuildContext context, bool isFinished) {
+    // Non-highlighted cards always use surface color
     if (!widget.highlighted) {
       return ThemeCustom.colorScheme(context).surface;
     }
 
-    if (finished) {
+    // Finished cards get a special color with reduced opacity
+    if (isFinished) {
       return ThemeCustom.colorScheme(context).tertiaryContainer.withValues(alpha: 0.5);
     }
 
+    // Default cards use null to get the default card color
     return null;
   }
 
-  // Optimized property chips builder that returns a list of widgets
-  List<Widget> _buildPropertyChipsEfficient(BuildContext context, ThingFS thing, bool finished, bool blocked) {
-    final List<Widget> thingPropertiesWrapElements = [];
+  /// Efficiently builds property chips with minimal widget creation.
+  ///
+  /// Creates only the necessary widgets based on the thing's properties
+  /// and current state. This improves performance by reducing the widget
+  /// tree complexity.
+  List<Widget> _buildPropertyChipsEfficiently(BuildContext context, ThingFS thing, bool isFinished, bool isBlocked) {
+    final List<Widget> propertyChips = [];
 
-    if (blocked && !finished) {
-      thingPropertiesWrapElements.add(ThingPropertyChip.blocked(context: context));
+    // Blocked indicator (only shown for non-finished items)
+    if (isBlocked && !isFinished) {
+      propertyChips.add(ThingPropertyChip.blocked(context: context));
     }
 
-    thingPropertiesWrapElements.add(ThingPropertyChip.completionStatus(context: context, status: getCompletionStatus(thing)));
+    // Completion status (always shown)
+    propertyChips.add(ThingPropertyChip.completionStatus(context: context, status: getCompletionStatus(thing)));
 
-    if (thing.deadline != null && !finished) {
-      thingPropertiesWrapElements.add(ThingPropertyChip.deadline(deadline: thing.deadline!));
+    // Deadline chip (only for non-finished items with deadlines)
+    if (thing.deadline != null && !isFinished) {
+      propertyChips.add(ThingPropertyChip.deadline(deadline: thing.deadline!));
     }
 
-    // Only create this Wrap if needed
-    if (!finished) {
+    // Duration and importance chips in a nested Wrap (only for non-finished items)
+    if (!isFinished) {
       final List<Widget> innerChips = [];
 
-      if (!finished) {
-        innerChips.add(ThingPropertyChip.duration(durationMin: thing.durationMin, durationMax: thing.durationMax, context: context));
-      }
+      // Add duration chip if available
+      innerChips.add(ThingPropertyChip.duration(durationMin: thing.durationMin, durationMax: thing.durationMax, context: context));
 
-      if (!finished) {
-        innerChips.add(ThingPropertyChip.importance(importance: thing.importance, context: context));
-      }
+      // Add importance chip if available
+      innerChips.add(ThingPropertyChip.importance(importance: thing.importance, context: context));
 
+      // Only add the container if we have chips to show
       if (innerChips.isNotEmpty) {
-        thingPropertiesWrapElements.add(Wrap(
+        propertyChips.add(Wrap(
           spacing: ThemeCustom.spaceHorizontal,
           runSpacing: ThemeCustom.spaceVertical,
           children: innerChips,
@@ -153,10 +183,10 @@ class _ThingPreviewState extends State<ThingPreview> {
       }
     }
 
-    return thingPropertiesWrapElements;
+    return propertyChips;
   }
 
-  // Create a container for property chips
+  /// Creates a container for property chips with optimal layout settings.
   Widget _buildPropertyChipsContainer(List<Widget> chips) {
     return SizedBox(
       width: double.infinity,
@@ -170,6 +200,7 @@ class _ThingPreviewState extends State<ThingPreview> {
     );
   }
 
+  /// Builds the title text with appropriate styling and link handling.
   Widget _buildTitleText(BuildContext context, ThingFS thing) {
     return Linkify(
       text: thing.name?.capitalizeFirstLetter() ?? "",
@@ -185,6 +216,7 @@ class _ThingPreviewState extends State<ThingPreview> {
     );
   }
 
+  /// Builds the description text with appropriate styling and truncation.
   Widget _buildDescriptionText(BuildContext context, ThingFS thing) {
     return Linkify(
       text: thing.description!.capitalizeFirstLetter()!,
