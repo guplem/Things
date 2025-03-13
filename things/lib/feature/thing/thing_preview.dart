@@ -32,10 +32,40 @@ class ThingPreview extends StatefulWidget {
 class _ThingPreviewState extends State<ThingPreview> {
   late final ValueListenable<ThingFS?> _thingListenable;
 
+  // Cached values to avoid recalculation
+  bool? _cachedFinishedState;
+  bool? _cachedBlockedState;
+  Color? _cachedCardColor;
+  List<Widget>? _cachedPropertyChips;
+  ThingFS? _lastThing;
+
   @override
   void initState() {
     super.initState();
     _thingListenable = ThingRepository().get([widget.thingId]).first;
+  }
+
+  @override
+  void dispose() {
+    _cachedPropertyChips = null;
+    _lastThing = null;
+    super.dispose();
+  }
+
+  // Calculate expensive values only when thing changes
+  void _updateCachedValues(ThingFS thing, BuildContext context) {
+    // Only recalculate if thing data changed
+    if (_lastThing == null || _lastThing!.id != thing.id || _lastThing!.hashCode != thing.hashCode) {
+      _cachedFinishedState = thing.temporallyOrFullyFinished();
+      _cachedBlockedState = thing.blocked();
+      _cachedCardColor = _getCardColor(context, _cachedFinishedState!);
+
+      if (!widget.lightweight) {
+        _cachedPropertyChips = _buildPropertyChipsEfficient(context, thing, _cachedFinishedState!, _cachedBlockedState!);
+      }
+
+      _lastThing = thing;
+    }
   }
 
   @override
@@ -47,14 +77,14 @@ class _ThingPreviewState extends State<ThingPreview> {
           return kDebugMode ? const Text("TODO: Loading...") : const Center(child: CircularProgressIndicator());
         }
 
-        final bool finished = thing.temporallyOrFullyFinished();
-        final bool blocked = thing.blocked();
+        // Calculate expensive values only when needed
+        _updateCachedValues(thing, context);
 
         return Hero(
           tag: "thing-${thing.id ?? thing.creationId}",
           child: FilledCard(
             onTap: widget.onTap ?? () => AppRouter().navigate(ThingRoute(thingId: thing.id ?? thing.creationId, groupId: thing.groupId)),
-            color: _getCardColor(context, finished),
+            color: _cachedCardColor,
             textColor: widget.highlighted ? null : ThemeCustom.colorScheme(context).onSurface,
             outlined: !widget.highlighted,
             child: Column(
@@ -62,7 +92,7 @@ class _ThingPreviewState extends State<ThingPreview> {
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!widget.lightweight) _buildPropertyChips(context, thing, finished, blocked),
+                if (!widget.lightweight && _cachedPropertyChips != null) _buildPropertyChipsContainer(_cachedPropertyChips!),
                 const Gap.verticalNewSection(),
                 _buildTitleText(context, thing),
                 const Gap.vertical(),
@@ -88,21 +118,46 @@ class _ThingPreviewState extends State<ThingPreview> {
     return null;
   }
 
-  Widget _buildPropertyChips(BuildContext context, ThingFS thing, bool finished, bool blocked) {
-    final List<Widget> thingPropertiesWrapElements = [
-      if (blocked && !finished) ThingPropertyChip.blocked(context: context),
-      ThingPropertyChip.completionStatus(context: context, status: getCompletionStatus(thing)),
-      if (thing.deadline != null && !finished) ThingPropertyChip.deadline(deadline: thing.deadline!),
-      Wrap(
-        spacing: ThemeCustom.spaceHorizontal,
-        runSpacing: ThemeCustom.spaceVertical,
-        children: [
-          if (!finished) ThingPropertyChip.duration(durationMin: thing.durationMin, durationMax: thing.durationMax, context: context),
-          if (!finished) ThingPropertyChip.importance(importance: thing.importance, context: context),
-        ],
-      ),
-    ];
+  // Optimized property chips builder that returns a list of widgets
+  List<Widget> _buildPropertyChipsEfficient(BuildContext context, ThingFS thing, bool finished, bool blocked) {
+    final List<Widget> thingPropertiesWrapElements = [];
 
+    if (blocked && !finished) {
+      thingPropertiesWrapElements.add(ThingPropertyChip.blocked(context: context));
+    }
+
+    thingPropertiesWrapElements.add(ThingPropertyChip.completionStatus(context: context, status: getCompletionStatus(thing)));
+
+    if (thing.deadline != null && !finished) {
+      thingPropertiesWrapElements.add(ThingPropertyChip.deadline(deadline: thing.deadline!));
+    }
+
+    // Only create this Wrap if needed
+    if (!finished && (thing.durationMin != null || thing.durationMax != null || thing.importance != null)) {
+      final List<Widget> innerChips = [];
+
+      if (!finished && (thing.durationMin != null || thing.durationMax != null)) {
+        innerChips.add(ThingPropertyChip.duration(durationMin: thing.durationMin, durationMax: thing.durationMax, context: context));
+      }
+
+      if (!finished && thing.importance != null) {
+        innerChips.add(ThingPropertyChip.importance(importance: thing.importance, context: context));
+      }
+
+      if (innerChips.isNotEmpty) {
+        thingPropertiesWrapElements.add(Wrap(
+          spacing: ThemeCustom.spaceHorizontal,
+          runSpacing: ThemeCustom.spaceVertical,
+          children: innerChips,
+        ));
+      }
+    }
+
+    return thingPropertiesWrapElements;
+  }
+
+  // Create a container for property chips
+  Widget _buildPropertyChipsContainer(List<Widget> chips) {
     return SizedBox(
       width: double.infinity,
       child: Wrap(
@@ -110,7 +165,7 @@ class _ThingPreviewState extends State<ThingPreview> {
         runAlignment: WrapAlignment.spaceBetween,
         spacing: ThemeCustom.spaceHorizontal,
         runSpacing: ThemeCustom.spaceVertical,
-        children: thingPropertiesWrapElements,
+        children: chips,
       ),
     );
   }
