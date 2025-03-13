@@ -82,6 +82,19 @@ Run *release*
 flutter run --release
 ```
 
+In case the app is desred to be ran in a specific device, the following command can be used:
+```bash
+flutter run -d <device_id>
+```
+> To know the device_id, the command `flutter devices` can be used. Then running the command `flutter run -d chrome` will run the app in the chrome device.
+
+### Code generation
+The project uses code generation to create the necessary files for the app to work such as the localization files, the routing files, the mappers, ...
+To fully generate the code, the following command should be used:
+```bash
+dart run build_runner build --delete-conflicting-outputs; flutter gen-l10n
+```
+
 ### Deployment
 
 #### Automatic Deployment (CD)
