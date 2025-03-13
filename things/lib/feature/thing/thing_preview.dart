@@ -55,7 +55,7 @@ class _ThingPreviewState extends State<ThingPreview> {
   // Calculate expensive values only when thing changes
   void _updateCachedValues(ThingFS thing, BuildContext context) {
     // Only recalculate if thing data changed
-    if (_lastThing == null || _lastThing!.id != thing.id || _lastThing!.hashCode != thing.hashCode) {
+    if (_lastThing == null || _lastThing!.id != thing.id || _lastThing != thing) {
       _cachedFinishedState = thing.temporallyOrFullyFinished();
       _cachedBlockedState = thing.blocked();
       _cachedCardColor = _getCardColor(context, _cachedFinishedState!);
@@ -133,14 +133,14 @@ class _ThingPreviewState extends State<ThingPreview> {
     }
 
     // Only create this Wrap if needed
-    if (!finished && (thing.durationMin != null || thing.durationMax != null || thing.importance != null)) {
+    if (!finished) {
       final List<Widget> innerChips = [];
 
-      if (!finished && (thing.durationMin != null || thing.durationMax != null)) {
+      if (!finished) {
         innerChips.add(ThingPropertyChip.duration(durationMin: thing.durationMin, durationMax: thing.durationMax, context: context));
       }
 
-      if (!finished && thing.importance != null) {
+      if (!finished) {
         innerChips.add(ThingPropertyChip.importance(importance: thing.importance, context: context));
       }
 
