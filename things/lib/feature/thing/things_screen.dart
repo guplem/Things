@@ -24,37 +24,43 @@ class _ThingsScreenState extends State<ThingsScreen> with AutomaticKeepAliveClie
   @override
   bool get wantKeepAlive => true;
 
-  // Pagination configuration
-  static const int _pageSize = 15;
+  /// Number of items to load per pagination page
+  static const int _itemsPerPage = 15;
 
-  // Cache for rendered ThingPreview widgets to prevent rebuilding
-  final Map<String, Widget> _renderedThingPreviews = {};
+  /// Cache of rendered ThingPreview widgets to avoid unnecessary rebuilds
+  final Map<String, Widget> _widgetCache = {};
 
-  // State variables
-  late List<ThingFS> _allFilteredThings = [];
+  /// All things that match current filters
+  late List<ThingFS> _filteredThings = [];
+
+  /// IDs of things currently visible in the UI
   List<String> _visibleThingIds = [];
+
+  /// Current pagination state
   int _currentPage = 0;
-  bool _isLoadingMoreItems = false;
-  late ScrollController _scrollController;
+  bool _isLoading = false;
   bool _isInitialized = false;
+
+  /// Scroll controller for pagination
+  late ScrollController _scrollController;
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
-    _scrollController.addListener(_handleScroll);
+    _scrollController.addListener(_onScroll);
 
     // Initialize the list after the first frame renders
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _refreshThingsList();
+      _refreshList();
     });
   }
 
   @override
   void dispose() {
-    _scrollController.removeListener(_handleScroll);
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    _renderedThingPreviews.clear();
+    _widgetCache.clear();
     super.dispose();
   }
 
@@ -62,14 +68,14 @@ class _ThingsScreenState extends State<ThingsScreen> with AutomaticKeepAliveClie
   void didUpdateWidget(ThingsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    // Check if filtering criteria changed
-    if (_filteringCriteriaChanged(oldWidget)) {
-      _refreshThingsList();
+    // Refresh list if filter criteria changed
+    if (_hasFilterCriteriaChanged(oldWidget)) {
+      _refreshList();
     }
   }
 
-  /// Check if any filtering criteria changed that would require refreshing the list
-  bool _filteringCriteriaChanged(ThingsScreen oldWidget) {
+  /// Determines if any filtering criteria changed that would require refreshing the list
+  bool _hasFilterCriteriaChanged(ThingsScreen oldWidget) {
     return oldWidget.durationMin != widget.durationMin ||
         oldWidget.durationMax != widget.durationMax ||
         oldWidget.importanceMin != widget.importanceMin ||
@@ -78,53 +84,53 @@ class _ThingsScreenState extends State<ThingsScreen> with AutomaticKeepAliveClie
         oldWidget.includeIfCanNotBeDoneRightNow != widget.includeIfCanNotBeDoneRightNow;
   }
 
-  /// Refresh the entire things list and reset pagination
-  void _refreshThingsList() {
+  /// Refreshes the list with current filter settings and resets pagination
+  void _refreshList() {
     setState(() {
-      _allFilteredThings = _getFilteredThings();
+      _filteredThings = _applyFilters();
       _resetPagination();
       _isInitialized = true;
     });
   }
 
-  /// Reset pagination to the first page
+  /// Resets pagination state and loads the first page
   void _resetPagination() {
     _currentPage = 0;
     _visibleThingIds = [];
-    _loadFirstPage();
+    _loadInitialItems();
   }
 
-  /// Load the first page of things
-  void _loadFirstPage() {
-    final endIndex = _calculateEndIndex(0);
-    _visibleThingIds = _allFilteredThings.take(endIndex).map((thing) => thing.id!).toList();
+  /// Loads the first page of items
+  void _loadInitialItems() {
+    final int itemsToShow = _getItemCountForPage(0);
+    _visibleThingIds = _filteredThings.take(itemsToShow).map((thing) => thing.id!).toList();
   }
 
-  /// Calculate the end index for pagination, ensuring it's within bounds
-  int _calculateEndIndex(int page) {
-    int endIndex = (page + 1) * _pageSize;
-    return endIndex > _allFilteredThings.length ? _allFilteredThings.length : endIndex;
+  /// Calculates how many items should be shown up to the given page
+  int _getItemCountForPage(int page) {
+    final int itemCount = (page + 1) * _itemsPerPage;
+    return itemCount > _filteredThings.length ? _filteredThings.length : itemCount;
   }
 
-  /// Handle scroll events to implement pagination
-  void _handleScroll() {
+  /// Handles scroll events to implement infinite scrolling pagination
+  void _onScroll() {
     if (!_scrollController.hasClients) return;
 
-    // Load more items when approaching the end of the list (500px buffer)
+    // Load more when user approaches the end (500px buffer)
     final bool nearEnd = _scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 500;
-    final bool hasMoreItems = _currentPage * _pageSize < _allFilteredThings.length;
+    final bool hasMoreItems = _currentPage * _itemsPerPage < _filteredThings.length;
 
-    if (nearEnd && !_isLoadingMoreItems && hasMoreItems) {
-      _loadNextPage();
+    if (nearEnd && !_isLoading && hasMoreItems) {
+      _loadMoreItems();
     }
   }
 
-  /// Load the next page of things with minimal UI impact
-  void _loadNextPage() {
-    if (_isLoadingMoreItems) return;
+  /// Loads the next page of items with minimal UI impact
+  void _loadMoreItems() {
+    if (_isLoading) return;
 
     setState(() {
-      _isLoadingMoreItems = true;
+      _isLoading = true;
     });
 
     // Use microtask to prevent UI lag during loading
@@ -132,59 +138,63 @@ class _ThingsScreenState extends State<ThingsScreen> with AutomaticKeepAliveClie
       if (!mounted) return;
 
       final int nextPage = _currentPage + 1;
-      final int startIndex = nextPage * _pageSize;
-      final int endIndex = _calculateEndIndex(nextPage);
+      final int startIndex = _currentPage * _itemsPerPage;
+      final int endIndex = _getItemCountForPage(nextPage);
 
-      if (startIndex < _allFilteredThings.length) {
+      if (startIndex < _filteredThings.length) {
         setState(() {
-          final newIds = _allFilteredThings.sublist(startIndex, endIndex).map((thing) => thing.id!).toList();
+          final newIds = _filteredThings.sublist(startIndex, endIndex).map((thing) => thing.id!).toList();
           _visibleThingIds.addAll(newIds);
           _currentPage = nextPage;
-          _isLoadingMoreItems = false;
+          _isLoading = false;
         });
       } else {
         setState(() {
-          _isLoadingMoreItems = false;
+          _isLoading = false;
         });
       }
     });
   }
 
-  /// Apply all filters to get the filtered list of things
-  List<ThingFS> _getFilteredThings() {
+  /// Applies all active filters to the things list
+  List<ThingFS> _applyFilters() {
+    // Step 1: Filter by basic criteria (deletion, completion, duration, importance)
     List<ThingFS> filtered = ThingRepository().rawData.where((thing) {
-      // Remove deleted and completed Things
+      // Remove deleted things
       if (thing.deletionDate != null) return false;
+
+      // Filter by completion status if needed
       if (widget.includeIfCompletedForNow == false && thing.temporallyOrFullyFinished()) return false;
 
-      // Filter duration
+      // Filter by duration
       if (widget.durationMin != null && thing.durationMin < widget.durationMin!) return false;
       if (widget.durationMax != null && thing.durationMax > widget.durationMax!) return false;
 
-      // Filter importance
+      // Filter by importance
       if (widget.importanceMin != null && thing.importance < widget.importanceMin!) return false;
       if (widget.importanceMax != null && thing.importance > widget.importanceMax!) return false;
 
       return true;
     }).toList();
 
+    // Step 2: Apply additional availability filter if needed
     if (widget.includeIfCanNotBeDoneRightNow == false) {
       filtered = PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: true, thingsToFilter: filtered.toSet()).toList();
     }
 
-    // Sort things by importance (can be extended with more sorting options)
+    // Step 3: Sort by importance (higher importance first)
     filtered.sort((a, b) => b.importance.compareTo(a.importance));
 
     return filtered;
   }
 
-  /// Clean up the widget cache by removing IDs no longer in the visible set
-  void _cleanupWidgetCache(List<String> currentIds) {
+  /// Removes cached widgets for things no longer in the visible set
+  void _cleanupCache(List<String> currentIds) {
     final Set<String> validIds = currentIds.toSet();
-    final List<String> idsToRemove = _renderedThingPreviews.keys.where((id) => !validIds.contains(id)).toList();
+    final List<String> idsToRemove = _widgetCache.keys.where((id) => !validIds.contains(id)).toList();
 
     for (final id in idsToRemove) {
-      _renderedThingPreviews.remove(id);
+      _widgetCache.remove(id);
     }
   }
 
@@ -192,14 +202,14 @@ class _ThingsScreenState extends State<ThingsScreen> with AutomaticKeepAliveClie
   Widget build(BuildContext context) {
     super.build(context); // Required by AutomaticKeepAliveClientMixin
 
-    // Clean up widget cache when rebuilding
-    _cleanupWidgetCache(_visibleThingIds);
+    // Remove cached widgets for things no longer in the list
+    _cleanupCache(_visibleThingIds);
 
     return ScaffoldCustom.scrollable(
       pageTitle: localizedText(context).thing(2),
-      appBar: AppBar(title: Text("${localizedText(context).thing(2)} (${_allFilteredThings.length})"), actions: [
+      appBar: AppBar(title: Text("${localizedText(context).thing(2)} (${_filteredThings.length})"), actions: [
         IconButton(
-          onPressed: _refreshThingsList,
+          onPressed: _refreshList,
           icon: const Icon(Icons.refresh_rounded),
           tooltip: localizedText(context).refresh,
         )
@@ -209,18 +219,15 @@ class _ThingsScreenState extends State<ThingsScreen> with AutomaticKeepAliveClie
           controller: _scrollController,
           cacheExtent: 1000, // Cache more items for smoother scrolling
           physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            // Empty state or list of things
-            _buildThingsList(context),
-          ],
+          slivers: [_buildContent(context)],
         );
       },
     );
   }
 
-  /// Build either an empty state or the paginated list of things
-  Widget _buildThingsList(BuildContext context) {
-    // Show placeholder during initial loading
+  /// Builds either the list of things or an appropriate placeholder
+  Widget _buildContent(BuildContext context) {
+    // Show loading indicator during initialization
     if (!_isInitialized) {
       return const SliverToBoxAdapter(
         child: Center(child: CircularProgressIndicator()),
@@ -228,7 +235,7 @@ class _ThingsScreenState extends State<ThingsScreen> with AutomaticKeepAliveClie
     }
 
     // Show empty state when no things match the filters
-    if (_allFilteredThings.isEmpty) {
+    if (_filteredThings.isEmpty) {
       return SliverToBoxAdapter(
         child: SmartPaddingCenterColumn(
           child: Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).thing(2))),
@@ -236,12 +243,13 @@ class _ThingsScreenState extends State<ThingsScreen> with AutomaticKeepAliveClie
       );
     }
 
+    // Show the paginated list of things
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
-          // Loading indicator at the end
+          // Show loading indicator at the end when loading more items
           if (index == _visibleThingIds.length) {
-            return _isLoadingMoreItems
+            return _isLoading
                 ? const Center(
                     child: Padding(
                       padding: EdgeInsets.all(16.0),
@@ -251,16 +259,14 @@ class _ThingsScreenState extends State<ThingsScreen> with AutomaticKeepAliveClie
                 : const SizedBox.shrink();
           }
 
-          // Guard against index out of range
+          // Safety check for index
           if (index >= _visibleThingIds.length) {
             return const SizedBox.shrink();
           }
 
-          // Normal item display
+          // Get or create the cached widget for this thing
           final thingId = _visibleThingIds[index];
-
-          // Use cached widget if available or create and cache new one
-          _renderedThingPreviews[thingId] ??= RepaintBoundary(
+          _widgetCache[thingId] ??= RepaintBoundary(
             child: SmartPaddingCenterColumn(
               child: ThingPreview(
                 key: ValueKey(thingId),
@@ -269,10 +275,10 @@ class _ThingsScreenState extends State<ThingsScreen> with AutomaticKeepAliveClie
             ),
           );
 
-          return _renderedThingPreviews[thingId]!;
+          return _widgetCache[thingId]!;
         },
-        // +1 for the loading indicator
-        childCount: _visibleThingIds.length + (_currentPage * _pageSize < _allFilteredThings.length ? 1 : 0),
+        // Include one extra item for the loading indicator when more items are available
+        childCount: _visibleThingIds.length + (_currentPage * _itemsPerPage < _filteredThings.length ? 1 : 0),
         // Performance optimizations
         addAutomaticKeepAlives: true,
         addRepaintBoundaries: true,
