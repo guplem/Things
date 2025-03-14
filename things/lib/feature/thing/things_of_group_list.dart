@@ -35,30 +35,36 @@ class _ThingsOfGroupListState extends State<ThingsOfGroupList> with AutomaticKee
   @override
   bool get wantKeepAlive => true;
 
-  late final ValueListenable<List<ValueNotifier<ThingFS>>> _things;
-  late final ValueListenable<GroupFS?> _group;
+  /// Data sources
+  late final ValueListenable<List<ValueNotifier<ThingFS>>> _thingsNotifier;
+  late final ValueListenable<GroupFS?> _groupNotifier;
 
-  // Pagination configuration
-  static const int _pageSize = 15; // Number of items to load per page
+  /// Number of items to load per pagination page
+  static const int _itemsPerPage = 15;
 
-  // Cache for rendered ThingPreview widgets to prevent rebuilding
-  final Map<String, Widget> _renderedThingPreviews = {};
+  /// Cache of rendered ThingPreview widgets to prevent rebuilding
+  final Map<String, Widget> _widgetCache = {};
 
-  // Pagination state
+  /// Pagination state
   int _currentPage = 0;
-  List<String> _allThingIds = []; // All available thing IDs
-  List<String> _visibleThingIds = []; // Currently visible subset of IDs
-  bool _isLoadingMoreItems = false;
+
+  /// All available thing IDs from the data source
+  List<String> _allThingIds = [];
+
+  /// Currently visible subset of thing IDs (paginated)
+  List<String> _visibleThingIds = [];
+
+  bool _isLoading = false;
   bool _isInitialized = false;
 
   @override
   void initState() {
     super.initState();
-    _things = ThingRepository().getThingsOfGroup(widget.groupId);
-    _group = GroupRepository().get([widget.groupId]).first;
+    _thingsNotifier = ThingRepository().getThingsOfGroup(widget.groupId);
+    _groupNotifier = GroupRepository().get([widget.groupId]).first;
 
     // Set up scroll controller listener for pagination
-    widget.scrollController.addListener(_handleScroll);
+    widget.scrollController.addListener(_onScroll);
 
     // Initialize the list after the first frame renders
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -68,57 +74,57 @@ class _ThingsOfGroupListState extends State<ThingsOfGroupList> with AutomaticKee
 
   @override
   void dispose() {
-    widget.scrollController.removeListener(_handleScroll);
-    _renderedThingPreviews.clear();
+    widget.scrollController.removeListener(_onScroll);
+    _widgetCache.clear();
     super.dispose();
   }
 
-  /// Initialize the list with first page of data
+  /// Initializes the list with the first page of data
   void _initializeList() {
-    final thingsList = _things.value;
+    final thingsList = _thingsNotifier.value;
     if (thingsList.isNotEmpty && !_isInitialized) {
       setState(() {
         _allThingIds = thingsList.map((thing) => thing.value.id!).toList();
-        _loadFirstPage();
+        _loadInitialItems();
         _isInitialized = true;
       });
     }
   }
 
-  /// Load the first page of items
-  void _loadFirstPage() {
+  /// Loads the first page of items
+  void _loadInitialItems() {
     _currentPage = 0;
     _visibleThingIds = [];
 
-    final int endIndex = _calculateEndIndex(0);
-    _visibleThingIds = _allThingIds.sublist(0, endIndex);
+    final int itemCount = _getItemCountForPage(0);
+    _visibleThingIds = _allThingIds.sublist(0, itemCount);
   }
 
-  /// Calculate the end index for a page, ensuring it's within bounds
-  int _calculateEndIndex(int page) {
-    int endIndex = (page + 1) * _pageSize;
-    return endIndex > _allThingIds.length ? _allThingIds.length : endIndex;
+  /// Calculates how many items should be shown up to the given page
+  int _getItemCountForPage(int page) {
+    int itemCount = (page + 1) * _itemsPerPage;
+    return itemCount > _allThingIds.length ? _allThingIds.length : itemCount;
   }
 
-  /// Scroll handler that triggers pagination when near the end of the list
-  void _handleScroll() {
+  /// Handles scroll events to implement infinite scrolling pagination
+  void _onScroll() {
     if (!widget.scrollController.hasClients) return;
 
-    // Load more items when approaching the end of the list (500px buffer)
+    // Load more when user approaches the end (500px buffer)
     final bool nearEnd = widget.scrollController.position.pixels >= widget.scrollController.position.maxScrollExtent - 500;
-    final bool hasMoreItems = _currentPage * _pageSize < _allThingIds.length;
+    final bool hasMoreItems = _currentPage * _itemsPerPage < _allThingIds.length;
 
-    if (nearEnd && !_isLoadingMoreItems && hasMoreItems) {
-      _loadNextPage();
+    if (nearEnd && !_isLoading && hasMoreItems) {
+      _loadMoreItems();
     }
   }
 
-  /// Load the next page of items with minimal UI impact
-  void _loadNextPage() {
-    if (_isLoadingMoreItems) return;
+  /// Loads the next page of items with minimal UI impact
+  void _loadMoreItems() {
+    if (_isLoading) return;
 
     setState(() {
-      _isLoadingMoreItems = true;
+      _isLoading = true;
     });
 
     // Use microtask to prevent UI lag during loading
@@ -126,31 +132,77 @@ class _ThingsOfGroupListState extends State<ThingsOfGroupList> with AutomaticKee
       if (!mounted) return;
 
       final int nextPage = _currentPage + 1;
-      final int startIndex = nextPage * _pageSize;
-      final int endIndex = _calculateEndIndex(nextPage);
+      final int startIndex = nextPage * _itemsPerPage;
+      final int endIndex = _getItemCountForPage(nextPage);
 
       if (startIndex < _allThingIds.length) {
         setState(() {
-          // Add new IDs to the visible set
+          // Add new IDs to the visible set without rebuilding existing items
           _visibleThingIds.addAll(_allThingIds.sublist(startIndex, endIndex));
           _currentPage = nextPage;
-          _isLoadingMoreItems = false;
+          _isLoading = false;
         });
       } else {
         setState(() {
-          _isLoadingMoreItems = false;
+          _isLoading = false;
         });
       }
     });
   }
 
-  /// Cleans up the widget cache by removing IDs no longer in the full list
-  void _cleanupWidgetCache(List<String> currentIds) {
+  /// Updates the list when data source changes
+  ///
+  /// This method is called after the build phase to handle updates
+  /// from the ValueListenable without causing rebuild during build
+  void _updateListFromDataSource(List<ValueNotifier<ThingFS>> thingsList) {
+    if (!_isInitialized || _needsRefresh(thingsList)) {
+      // Extract IDs from the updated list
+      final List<String> newThingIds = thingsList.map((thing) => thing.value.id!).toList();
+
+      // Clean up widget cache for removed items
+      _cleanupCache(newThingIds);
+
+      // Update list state
+      setState(() {
+        _allThingIds = newThingIds;
+
+        // Reset pagination if significant changes detected
+        if (_shouldResetPagination(newThingIds)) {
+          _loadInitialItems();
+          _isInitialized = true;
+        } else if (_visibleThingIds.isNotEmpty) {
+          // Keep only valid IDs in the visible list
+          _visibleThingIds = _visibleThingIds.where((id) => _allThingIds.contains(id)).toList();
+        }
+      });
+    }
+  }
+
+  /// Determines if the list needs a refresh based on changes in data
+  bool _needsRefresh(List<ValueNotifier<ThingFS>> thingsList) {
+    // Check if the length changed
+    if (_allThingIds.length != thingsList.length) return true;
+
+    // In a more complex scenario, we could check content changes too
+    return false;
+  }
+
+  /// Determines if pagination should be reset based on significant list changes
+  bool _shouldResetPagination(List<String> newIds) {
+    return !_isInitialized ||
+        _visibleThingIds.isEmpty ||
+        (newIds.length < _visibleThingIds.length) ||
+        // Reset if more than 50% of visible items are no longer valid
+        _visibleThingIds.where((id) => !newIds.contains(id)).length > _visibleThingIds.length / 2;
+  }
+
+  /// Removes cached widgets for things no longer in the list
+  void _cleanupCache(List<String> currentIds) {
     final Set<String> validIds = currentIds.toSet();
-    final List<String> idsToRemove = _renderedThingPreviews.keys.where((id) => !validIds.contains(id)).toList();
+    final List<String> idsToRemove = _widgetCache.keys.where((id) => !validIds.contains(id)).toList();
 
     for (final id in idsToRemove) {
-      _renderedThingPreviews.remove(id);
+      _widgetCache.remove(id);
     }
   }
 
@@ -159,31 +211,15 @@ class _ThingsOfGroupListState extends State<ThingsOfGroupList> with AutomaticKee
     super.build(context); // Required by AutomaticKeepAliveClientMixin
 
     return ValueListenableBuilder<List<ValueNotifier<ThingFS>>>(
-      valueListenable: _things,
+      valueListenable: _thingsNotifier,
       builder: (context, thingsList, _) {
-        // Process list updates when data changes
-        if (!_isInitialized || _needsListRefresh(thingsList)) {
-          // Get new IDs from the updated list
-          final List<String> newThingIds = thingsList.map((thing) => thing.value.id!).toList();
-
-          // Clean up widget cache for removed items
-          _cleanupWidgetCache(newThingIds);
-
-          // Update the list after the build phase completes
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              setState(() {
-                _allThingIds = newThingIds;
-
-                // Reset pagination if significant changes detected
-                if (_shouldResetPagination(newThingIds)) {
-                  _loadFirstPage();
-                  _isInitialized = true;
-                }
-              });
-            }
-          });
-        }
+        // Process list updates after the build phase completes
+        // to avoid rebuild during build errors
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _updateListFromDataSource(thingsList);
+          }
+        });
 
         return CustomScrollView(
           controller: widget.scrollController,
@@ -195,7 +231,7 @@ class _ThingsOfGroupListState extends State<ThingsOfGroupList> with AutomaticKee
               child: _buildGroupHeader(context),
             ),
 
-            // Empty State or List of Things
+            // Things List or Empty State
             _buildThingsList(),
           ],
         );
@@ -203,59 +239,53 @@ class _ThingsOfGroupListState extends State<ThingsOfGroupList> with AutomaticKee
     );
   }
 
-  /// Determines if the list needs a refresh based on changes in data
-  bool _needsListRefresh(List<ValueNotifier<ThingFS>> thingsList) {
-    // Check if the length changed
-    if (_allThingIds.length != thingsList.length) return true;
-
-    // More advanced logic could be added here to detect content changes
-    // even when the list length remains the same
-    return false;
-  }
-
-  /// Determines if pagination should be reset based on significant list changes
-  bool _shouldResetPagination(List<String> newIds) {
-    return !_isInitialized || _visibleThingIds.isEmpty || (newIds.length < _visibleThingIds.length);
-  }
-
-  /// Builds the group header section with group information
+  /// Builds the group header section with group information and actions
   Widget _buildGroupHeader(BuildContext context) {
     return SmartPaddingCenterColumn(
       child: Padding(
         padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
         child: ValueListenableBuilder<GroupFS?>(
-            valueListenable: _group,
-            builder: (context, group, _) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      UserMembersEditor(initialValue: group?.members, showEditButton: false, onUpdate: (_) {}),
-                      TitleSection(group?.nameFormatted ?? localizedText(context).thing(2)),
-                      const Gap.horizontal(),
-                      IconButton(
-                        tooltip: localizedText(context).edit,
-                        icon: const Icon(Icons.edit_rounded),
-                        onPressed: () => AppRouter().navigate(GroupRoute(groupId: widget.groupId)),
-                      ),
-                    ],
-                  ),
-                  const Gap.vertical(),
-                  Text(
-                    " ${_things.value.length} ${localizedText(context).thing(_things.value.length)}",
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const Gap.vertical(),
-                ],
-              );
-            }),
+          valueListenable: _groupNotifier,
+          builder: (context, group, _) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    UserMembersEditor(initialValue: group?.members, showEditButton: false, onUpdate: (_) {}),
+                    TitleSection(group?.nameFormatted ?? localizedText(context).thing(2)),
+                    const Gap.horizontal(),
+                    IconButton(
+                      tooltip: localizedText(context).edit,
+                      icon: const Icon(Icons.edit_rounded),
+                      onPressed: () => AppRouter().navigate(GroupRoute(groupId: widget.groupId)),
+                    ),
+                  ],
+                ),
+                const Gap.vertical(),
+                Text(
+                  " ${_thingsNotifier.value.length} ${localizedText(context).thing(_thingsNotifier.value.length)}",
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const Gap.vertical(),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  /// Builds either an empty state or the paginated list of things
+  /// Builds either the list of things or an appropriate placeholder
   Widget _buildThingsList() {
+    // Show loading indicator during initialization
+    if (!_isInitialized) {
+      return const SliverToBoxAdapter(
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    // Show empty state when no things are available
     if (_allThingIds.isEmpty) {
       return SliverToBoxAdapter(
         child: SmartPaddingCenterColumn(
@@ -264,30 +294,30 @@ class _ThingsOfGroupListState extends State<ThingsOfGroupList> with AutomaticKee
       );
     }
 
+    // Show the paginated list of things
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
-          // Loading indicator at the end
+          // Show loading indicator at the end when loading more items
           if (index == _visibleThingIds.length) {
-            return _isLoadingMoreItems
+            return _isLoading
                 ? const Center(
                     child: Padding(
-                    padding: EdgeInsets.all(16.0),
-                    child: CircularProgressIndicator(),
-                  ))
+                      padding: EdgeInsets.all(16.0),
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
                 : const SizedBox.shrink();
           }
 
-          // Guard against index out of range
+          // Safety check for index
           if (index >= _visibleThingIds.length) {
             return const SizedBox.shrink();
           }
 
-          // Normal item display
+          // Get or create the cached widget for this thing
           final thingId = _visibleThingIds[index];
-
-          // Use cached widget if available or create and cache new one
-          _renderedThingPreviews[thingId] ??= RepaintBoundary(
+          _widgetCache[thingId] ??= RepaintBoundary(
             child: SmartPaddingCenterColumn(
               child: ThingPreview(
                 key: ValueKey(thingId),
@@ -296,10 +326,10 @@ class _ThingsOfGroupListState extends State<ThingsOfGroupList> with AutomaticKee
             ),
           );
 
-          return _renderedThingPreviews[thingId]!;
+          return _widgetCache[thingId]!;
         },
-        // +1 for the loading indicator
-        childCount: _visibleThingIds.length + (_currentPage * _pageSize < _allThingIds.length ? 1 : 0),
+        // Include one extra item for the loading indicator when more items are available
+        childCount: _visibleThingIds.length + (_currentPage * _itemsPerPage < _allThingIds.length ? 1 : 0),
         // Performance optimizations
         addAutomaticKeepAlives: true,
         addRepaintBoundaries: true,
