@@ -39,3 +39,4 @@ export "package:things/flutter_essentials/utils/schedule/weekly_schedule.dart";
 export "package:things/flutter_essentials/utils/extensions/map.dart";
 export "package:things/flutter_essentials/utils/switch_thumb_icon.dart";
 export "package:things/flutter_essentials/utils/extensions/stack_trace.dart";
+export "widgets/performance_list.dart";
