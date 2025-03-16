@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 /// A high-performance list widget with smart pagination, efficient caching,
 /// and optimized rendering for handling large datasets.
@@ -45,6 +45,12 @@ class PerformanceList<T> extends StatefulWidget {
   /// Padding at bottom of the list to allow room for FAB or other overlays
   final double? bottomPadding;
 
+  /// Whether to shrink the list to fit its contents, for nested scrolling scenarios
+  final bool shrinkWrap;
+
+  /// Scroll physics to use, useful for nested scrolling
+  final ScrollPhysics? physics;
+
   /// Constructor for the PerformanceList widget
   const PerformanceList({
     required this.items,
@@ -58,6 +64,8 @@ class PerformanceList<T> extends StatefulWidget {
     this.prefixWidgets,
     this.cacheExtent = 1000,
     this.bottomPadding,
+    this.shrinkWrap = false,
+    this.physics,
     super.key,
   });
 
@@ -257,7 +265,8 @@ class _PerformanceListState<T> extends State<PerformanceList<T>> {
     return CustomScrollView(
       controller: _scrollController,
       cacheExtent: widget.cacheExtent,
-      physics: const AlwaysScrollableScrollPhysics(),
+      physics: widget.physics ?? const AlwaysScrollableScrollPhysics(),
+      shrinkWrap: widget.shrinkWrap, // Use shrinkWrap parameter
       slivers: [
         // Optional prefix widgets (headers, etc.)
         if (widget.prefixWidgets != null && widget.prefixWidgets!.isNotEmpty) ...widget.prefixWidgets!.map((w) => SliverToBoxAdapter(child: w)),
