@@ -14,21 +14,29 @@ class GroupsList extends StatelessWidget {
     return ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
       valueListenable: GroupRepository().getAllLoaded,
       builder: (BuildContext context, groups, child) {
-        return Column(
-          children: [
-            const Gap.vertical(),
-            ...groups.map((ValueNotifier<GroupFS> notifier) {
-              return GroupPreview(groupId: notifier.value.id!);
-            }),
-            const Gap.vertical(),
-            Align(
-              child: FilledButton.tonal(
-                onPressed: () => GroupCreation.openInDialog(context),
-                child: Text(localizedText(context).createNewMasc(localizedText(context).group(1).toLowerCase())),
-              ),
+        // Extract groups from notifiers for use with PerformanceList
+        final List<GroupFS> groupsList = groups.map((notifier) => notifier.value).toList();
+
+        return PerformanceList<GroupFS>(
+          items: groupsList,
+          shrinkWrap: true, // Enable shrink wrap for nested scrolling
+          physics: const NeverScrollableScrollPhysics(), // Disable scrolling in nested context
+          itemIdExtractor: (group) => group.id!,
+          emptyWidget: Center(
+            child: Text(localizedText(context).noSomethingHaveBeenCreated(localizedText(context).group(2))),
+          ),
+          prefixWidgets: [const Gap.vertical()],
+          bottomPadding: 100, // Space for button and padding
+          itemBuilder: (context, group, _) {
+            return GroupPreview(groupId: group.id!);
+          },
+          loadingMoreWidget: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            child: FilledButton.tonal(
+              onPressed: () => GroupCreation.openInDialog(context),
+              child: Text(localizedText(context).createNewMasc(localizedText(context).group(1).toLowerCase())),
             ),
-            const Gap.vertical(),
-          ].toList(),
+          ),
         );
       },
     );
