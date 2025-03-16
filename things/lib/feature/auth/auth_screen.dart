@@ -122,7 +122,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: Padding(
-                    padding: EdgeInsets.all((MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 7),
+                    padding: EdgeInsets.all(((MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 7).clamp(0.0, double.infinity)),
                     // child: ClipRRect(
                     // borderRadius: BorderRadius.circular(100),
                     child: Image.asset("assets/images/iconHD.png"),
