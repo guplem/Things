@@ -18,7 +18,7 @@ class PageLayoutItem {
     this.floatingActionButton,
     this.showFloatingActionButtonIfNoScrollableContent = true,
     this.showTitleInAppBar = true,
-  }) : assert(body != null || bodyBuilder != null, "Either widget or bodyBuilder must be provided");
+  }) : assert((body != null) != (bodyBuilder != null), "Either body or bodyBuilder must be provided, but not both");
 }
 
 // Constants for responsive breakpoints
@@ -41,7 +41,7 @@ class PageLayout extends StatefulWidget {
     this.appBarActions,
     this.onTabChanged,
     this.initialTabIndex = 0,
-  }) : assert(tabs.length > 0, 'At least one tab must be provided');
+  }) : assert(tabs.length > 0, "At least one tab must be provided");
 
   @override
   State<PageLayout> createState() => _PageLayoutState();
@@ -50,9 +50,7 @@ class PageLayout extends StatefulWidget {
 class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late final AnimationController _controller;
-  late final CurvedAnimation _railAnimation;
   bool _controllerInitialized = false;
-  bool _showMediumSizeLayout = false;
   bool _showLargeSizeLayout = false;
 
   late int _selectedIndex;
@@ -66,11 +64,6 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
       duration: Duration(milliseconds: _transitionLength * 2),
       value: 0,
       vsync: this,
-    );
-
-    _railAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.5, 1.0),
     );
   }
 
@@ -89,10 +82,8 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
 
     if (width > _mediumWidthBreakpoint) {
       if (width > _largeWidthBreakpoint) {
-        _showMediumSizeLayout = false;
         _showLargeSizeLayout = true;
       } else {
-        _showMediumSizeLayout = true;
         _showLargeSizeLayout = false;
       }
 
@@ -100,7 +91,6 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
         _controller.forward();
       }
     } else {
-      _showMediumSizeLayout = false;
       _showLargeSizeLayout = false;
 
       if (status != AnimationStatus.reverse && status != AnimationStatus.dismissed) {
