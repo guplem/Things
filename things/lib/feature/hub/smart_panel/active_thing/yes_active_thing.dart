@@ -29,7 +29,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
     return ValueListenableBuilder<ThingFS?>(
         valueListenable: ThingRepository().get([widget.thingId]).first,
         builder: (BuildContext context, thing, Widget? child) {
-          if (thing == null) return const Text("Loading...");
+          if (thing == null) return Text(localizedText(context).loading(localizedText(context).thing(1)));
 
           return Column(
             children: [
@@ -52,7 +52,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
                                 enabled: group == null,
                                 child: ActionChip(
                                   avatar: const Icon(Icons.groups_rounded),
-                                  label: Text(group?.nameFormatted ?? "Loading..."),
+                                  label: Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1))),
                                   onPressed: () => AppRouter().navigate(ThingsOfGroupRoute(groupId: thing.groupId)),
                                 ),
                               );

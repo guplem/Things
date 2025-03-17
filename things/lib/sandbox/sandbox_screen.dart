@@ -2,7 +2,6 @@ import "package:auto_route/auto_route.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:things/global/widgets/data_widget.dart";
-import "package:things/global/widgets/fields/text_form_field_custom.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/group/group_selector.dart";
