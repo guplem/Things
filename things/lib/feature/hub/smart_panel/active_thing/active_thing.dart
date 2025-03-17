@@ -38,19 +38,6 @@ class ActiveThing extends StatelessWidget {
                 return YesActiveThing(thingId: user.activeThingRef!.thingId);
               }),
             ),
-            const Gap.vertical(),
-            CustomCard(
-              elevation: 0,
-              color: ThemeCustom.colorScheme(context).surface,
-              textColor: ThemeCustom.colorScheme(context).onSurface,
-              child: const Column(children: [
-                SessionDuration(),
-                Gap.verticalNewSection(),
-                GroupsPreference(),
-                Gap.verticalNewSection(),
-                CoveredNeeds(),
-              ]),
-            )
           ],
         );
       },

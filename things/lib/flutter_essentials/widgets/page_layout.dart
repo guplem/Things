@@ -1,10 +1,14 @@
 import "package:flutter/material.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/scheduler.dart";
+import "package:flutter/services.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/theme/theme_custom.dart";
+import "package:visibility_detector/visibility_detector.dart";
 
 class PageLayoutItem {
   final String title;
   final IconData icon;
-  final Widget? body;
   final Widget Function(BuildContext context, ScrollController scrollController)? bodyBuilder;
   final Widget? floatingActionButton;
   final bool showFloatingActionButtonIfNoScrollableContent;
@@ -13,18 +17,16 @@ class PageLayoutItem {
   PageLayoutItem({
     required this.title,
     required this.icon,
-    this.body,
-    this.bodyBuilder,
+    required this.bodyBuilder,
     this.floatingActionButton,
     this.showFloatingActionButtonIfNoScrollableContent = true,
     this.showTitleInAppBar = true,
-  }) : assert((body != null) != (bodyBuilder != null), "Either body or bodyBuilder must be provided, but not both");
+  });
 }
 
 // Constants for responsive breakpoints
 const double _mediumWidthBreakpoint = 600;
 const double _largeWidthBreakpoint = 1200;
-const int _transitionLength = 500;
 
 //A multi-tab layout that adapts to different screen sizes
 class PageLayout extends StatefulWidget {
@@ -33,6 +35,7 @@ class PageLayout extends StatefulWidget {
   final List<Widget>? appBarActions;
   final ValueChanged<int>? onTabChanged;
   final int initialTabIndex;
+  final Widget? appBarContents;
 
   const PageLayout({
     super.key,
@@ -41,6 +44,7 @@ class PageLayout extends StatefulWidget {
     this.appBarActions,
     this.onTabChanged,
     this.initialTabIndex = 0,
+    this.appBarContents,
   }) : assert(tabs.length > 0, "At least one tab must be provided");
 
   @override
@@ -49,9 +53,15 @@ class PageLayout extends StatefulWidget {
 
 class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  late final AnimationController _controller;
+  final _visibilityKey = UniqueKey();
+  late final AnimationController _aimationController;
   bool _controllerInitialized = false;
   bool _showLargeSizeLayout = false;
+
+  // For FAB visibility handling
+  late bool _showFloatingActionButton;
+  Duration floatingActionButtonAnimationDuration = kThemeAnimationDuration;
+  late ScrollController _scrollController;
 
   late int _selectedIndex;
 
@@ -60,16 +70,33 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
     super.initState();
     _selectedIndex = widget.initialTabIndex.clamp(0, widget.tabs.length - 1);
 
-    _controller = AnimationController(
-      duration: Duration(milliseconds: _transitionLength * 2),
+    // Initialize scroll controller
+    _scrollController = ScrollController();
+
+    // Initialize FAB visibility
+    _showFloatingActionButton = widget.tabs[_selectedIndex].showFloatingActionButtonIfNoScrollableContent && widget.tabs[_selectedIndex].floatingActionButton != null;
+
+    _aimationController = AnimationController(
+      duration: kThemeAnimationDuration * 4,
       value: 0,
       vsync: this,
     );
+
+    // Check scroll extent after the first build
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        setState(() {
+          PageLayoutItem tab = widget.tabs[_selectedIndex];
+          _showFloatingActionButton = tab.floatingActionButton != null && ((_scrollController.position.maxScrollExtent > 0) || (_scrollController.position.maxScrollExtent <= 0 && tab.showFloatingActionButtonIfNoScrollableContent));
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _scrollController.dispose();
+    _aimationController.dispose();
     super.dispose();
   }
 
@@ -78,7 +105,7 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
     super.didChangeDependencies();
 
     final double width = MediaQuery.of(context).size.width;
-    final AnimationStatus status = _controller.status;
+    final AnimationStatus status = _aimationController.status;
 
     if (width > _mediumWidthBreakpoint) {
       if (width > _largeWidthBreakpoint) {
@@ -88,19 +115,19 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
       }
 
       if (status != AnimationStatus.forward && status != AnimationStatus.completed) {
-        _controller.forward();
+        _aimationController.forward();
       }
     } else {
       _showLargeSizeLayout = false;
 
       if (status != AnimationStatus.reverse && status != AnimationStatus.dismissed) {
-        _controller.reverse();
+        _aimationController.reverse();
       }
     }
 
     if (!_controllerInitialized) {
       _controllerInitialized = true;
-      _controller.value = width > _mediumWidthBreakpoint ? 1 : 0;
+      _aimationController.value = width > _mediumWidthBreakpoint ? 1 : 0;
     }
   }
 
@@ -108,6 +135,9 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
     if (_selectedIndex != index) {
       setState(() {
         _selectedIndex = index;
+
+        // Reset FAB visibility when tab changes
+        _showFloatingActionButton = widget.tabs[index].showFloatingActionButtonIfNoScrollableContent && widget.tabs[index].floatingActionButton != null;
       });
 
       if (widget.onTabChanged != null) {
@@ -116,66 +146,75 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
     }
   }
 
-  Widget _buildCurrentTabContent() {
+  Widget _currentTab() {
     final tab = widget.tabs[_selectedIndex];
 
-    if (tab.body != null) {
-      return ScaffoldCustom(
-        pageTitle: "${widget.pageTitle} - ${tab.title}",
-        floatingActionButton: tab.floatingActionButton,
-        showFloatingActionButtonIfNoScrollableContent: tab.showFloatingActionButtonIfNoScrollableContent,
-        body: tab.body!,
-      );
-    } else {
-      return ScaffoldCustom.scrollable(
-        pageTitle: "${widget.pageTitle} - ${tab.title}",
-        floatingActionButton: tab.floatingActionButton,
-        showFloatingActionButtonIfNoScrollableContent: tab.showFloatingActionButtonIfNoScrollableContent,
-        bodyBuilder: tab.bodyBuilder!,
-      );
-    }
+    return NotificationListener<UserScrollNotification>(
+      onNotification: (UserScrollNotification notification) {
+        if (notification.metrics.axis == Axis.vertical) {
+          if (notification.metrics.extentAfter > 0 || notification.metrics.extentBefore > 0) {
+            // There is content hidden that requires (vertical) scroll to be visible
+            final ScrollDirection direction = notification.direction;
+            setState(() {
+              if (direction == ScrollDirection.reverse) {
+                _showFloatingActionButton = false;
+              } else if (direction == ScrollDirection.forward) {
+                _showFloatingActionButton = true;
+              }
+            });
+          } else if (!_showFloatingActionButton || (_showFloatingActionButton && !tab.showFloatingActionButtonIfNoScrollableContent)) {
+            // The floating button is not visible but there is no need for hiding it, so show it
+            setState(() => _showFloatingActionButton = tab.showFloatingActionButtonIfNoScrollableContent);
+          }
+        }
+        return true;
+      },
+      child: SafeArea(
+        maintainBottomViewPadding: true,
+        bottom: false,
+        child: tab.bodyBuilder!(context, _scrollController),
+      ),
+    );
   }
 
-  PreferredSizeWidget _buildMainAppBar() {
+  PreferredSizeWidget _appBar() {
     final tab = widget.tabs[_selectedIndex];
     return AppBar(
-      title: Text(tab.showTitleInAppBar ? tab.title : widget.pageTitle),
+      title: widget.appBarContents ?? Text(tab.showTitleInAppBar ? tab.title : widget.pageTitle),
       actions: widget.appBarActions,
     );
   }
 
-  List<NavigationRailDestination> _buildRailDestinations() {
-    return widget.tabs
-        .map((tab) => NavigationRailDestination(
-              icon: Icon(tab.icon),
-              selectedIcon: Icon(tab.icon),
-              label: Text(tab.title),
-            ))
-        .toList();
-  }
-
-  Widget _buildNavigationRail() {
+  Widget _navigationRail() {
+    if (widget.tabs.length == 1) {
+      return SizedBox.shrink();
+    }
     return NavigationRail(
       extended: _showLargeSizeLayout,
-      destinations: _buildRailDestinations(),
+      destinations: widget.tabs
+          .map((tab) => NavigationRailDestination(
+                icon: Icon(tab.icon),
+                selectedIcon: Icon(tab.icon),
+                label: Text(tab.title),
+              ))
+          .toList(),
       selectedIndex: _selectedIndex,
       onDestinationSelected: _handleTabChanged,
     );
   }
 
-  List<NavigationDestination> _buildNavigationDestinations() {
-    return widget.tabs
-        .map((tab) => NavigationDestination(
-              icon: Icon(tab.icon),
-              selectedIcon: Icon(tab.icon),
-              label: tab.title,
-            ))
-        .toList();
-  }
-
-  Widget _buildNavigationBar() {
+  Widget _navigationBar() {
+    if (widget.tabs.length == 1) {
+      return SizedBox.shrink();
+    }
     return NavigationBar(
-      destinations: _buildNavigationDestinations(),
+      destinations: widget.tabs
+          .map((tab) => NavigationDestination(
+                icon: Icon(tab.icon),
+                selectedIcon: Icon(tab.icon),
+                label: tab.title,
+              ))
+          .toList(),
       selectedIndex: _selectedIndex,
       onDestinationSelected: _handleTabChanged,
     );
@@ -183,25 +222,60 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return Scaffold(
-          key: _scaffoldKey,
-          appBar: _buildMainAppBar(),
-          body: Row(
-            children: [
-              // Navigation rail for medium/large layouts
-              if (_controller.value > 0) _buildNavigationRail(),
+    final currentTab = widget.tabs[_selectedIndex];
+    final combinedTitle = "${widget.pageTitle} - ${currentTab.title}";
 
-              // Main content
-              Expanded(child: _buildCurrentTabContent()),
-            ],
-          ),
-          // Bottom navigation for small layout
-          bottomNavigationBar: _controller.value == 0 ? _buildNavigationBar() : null,
-        );
+    return VisibilityDetector(
+      key: _visibilityKey,
+      onVisibilityChanged: (info) {
+        if (info.visibleFraction > 0.0) {
+          Debug.logUpdate('New visible screen: "$combinedTitle". Setting application switcher description.', maxStackTraceRows: 0, signature: "👀 ");
+          SystemChrome.setApplicationSwitcherDescription(
+            ApplicationSwitcherDescription(
+              label: combinedTitle,
+              primaryColor: ThemeCustom.colorScheme(context).primary.toARGB32(),
+            ),
+          );
+        }
       },
+      child: AnimatedBuilder(
+        animation: _aimationController,
+        builder: (context, child) {
+          return Scaffold(
+            key: _scaffoldKey,
+            appBar: _appBar(),
+            floatingActionButton: currentTab.floatingActionButton != null
+                ? FloatingButtonVisibility(
+                    duration: floatingActionButtonAnimationDuration,
+                    visible: _showFloatingActionButton,
+                    child: currentTab.floatingActionButton,
+                  )
+                : null,
+            body: Row(
+              children: [
+                // Navigation rail for medium/large layouts
+                if (_aimationController.value > 0) _navigationRail(),
+
+                // Main content
+                Expanded(
+                  child: Builder(builder: (context) {
+                    return Container(
+                      color: _aimationController.value > 0 ? ThemeCustom.colorScheme(context).surface : null,
+                      child: Material(
+                        borderRadius: _aimationController.value > 0 ? BorderRadius.only(topLeft: ThemeCustom.borderRadiusStandard.topLeft) : null,
+                        clipBehavior: Clip.antiAlias,
+                        child: _currentTab(),
+                      ),
+                    );
+                  }),
+                ),
+              ],
+            ),
+            // Bottom navigation for small layout
+            bottomNavigationBar: _aimationController.value == 0 ? _navigationBar() : null,
+          );
+        },
+      ),
     );
   }
 }
