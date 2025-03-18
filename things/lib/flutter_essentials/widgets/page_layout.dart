@@ -262,7 +262,7 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
                     return Container(
                       color: _aimationController.value > 0 ? ThemeCustom.colorScheme(context).surface : null,
                       child: Material(
-                        borderRadius: _aimationController.value > 0 ? BorderRadius.only(topLeft: ThemeCustom.borderRadiusStandard.topLeft) : null,
+                        borderRadius: _aimationController.value > 0 && widget.tabs.length > 1 ? BorderRadius.only(topLeft: ThemeCustom.borderRadiusStandard.topLeft) : null,
                         clipBehavior: Clip.antiAlias,
                         child: _currentTab(),
                       ),
