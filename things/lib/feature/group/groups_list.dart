@@ -13,17 +13,17 @@ class GroupsList extends StatefulWidget {
 }
 
 class _GroupsListState extends State<GroupsList> {
-  late final scrollController;
+  late final ScrollController _scrollController;
 
   @override
   void initState() {
     super.initState();
-    scrollController = widget.scrollController ?? ScrollController();
+    _scrollController = widget.scrollController ?? ScrollController();
   }
 
   @override
   void dispose() {
-    scrollController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -36,7 +36,7 @@ class _GroupsListState extends State<GroupsList> {
 
         return ListView.builder(
           itemCount: groupsList.length,
-          controller: scrollController,
+          controller: _scrollController,
           itemBuilder: (context, index) {
             final groupId = groupsList[index];
             return GroupPreview(groupId: groupId);
