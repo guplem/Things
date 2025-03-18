@@ -10,37 +10,32 @@ import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:uuid/uuid.dart";
 
-part "search_section.mapper.dart";
+part "search_filter.mapper.dart";
 
 @MappableClass()
-class SearchSection with SearchSectionMappable {
+class SearchFilter with SearchFilterMappable {
   final String? id;
   String? _name;
   final int sortIndex;
   final int group;
   final bool enabled;
-  final SectionType type;
-  final SectionOf sectionOf;
-  final String? sectionOfId;
-  final double? sectionOfMax;
-  final double? sectionOfMin;
+  final FilterSection filterSection;
+  final double? filterMax;
+  final double? filterMin;
   final int? displayedNumber; // includeToJson: false, includeFromJson: false
   final Set<ThingFS>? matchingThings; // includeToJson: false, includeFromJson: false
   final bool invalidCachedMatches; // includeToJson: false, includeFromJson: false
   final String Function(dynamic context) nameFunction;
 
-  SearchSection({
-    this.id,
+  SearchFilter({
+    required this.id,
     required this.sortIndex,
     this.group = -1,
     this.enabled = true,
-    required this.type,
-    required this.sectionOf,
-    this.sectionOfId,
-    this.sectionOfMax,
-    this.sectionOfMin,
+    required this.filterSection,
+    this.filterMax,
+    this.filterMin,
     this.displayedNumber,
     this.matchingThings,
     this.invalidCachedMatches = true,
@@ -52,250 +47,177 @@ class SearchSection with SearchSectionMappable {
     return _name!;
   }
 
-  bool get canBeToggledOnAndOff => type != SectionType.stat;
-
   static const String _statusToDoId = "statusToDoId";
   static const String _statusBlockedId = "statusBlockedId";
-
   static const String _statusNotStartedId = "statusNotStartedId";
   static const String _statusOngoingId = "statusOngoingId";
   static const String _statusTemporallyFinishedId = "statusTemporallyFinishedId";
   static const String _statusFinishedId = "statusFinishedId";
-
-  static const String _requiredMinutesId = "requiredMinutesId";
-  static const String _requiredHoursId = "requiredHoursId";
-
-  // ignore: unused_field
-  static const String _requiredWorkDaysId = "requiredWorkDaysId";
-
   static const String _deletedId = "deletedId";
   static const String _notDeletedId = "notDeletedId";
+  static const String _durationVeryLongId = "durationVeryLongId";
+  static const String _durationLongId = "durationLongId";
+  static const String _durationMediumId = "durationMediumId";
+  static const String _durationShortId = "durationShortId";
+  static const String _importanceMaxId = "importanceMaxId";
+  static const String _importanceMidId = "importanceMidId";
+  static const String _importanceMinId = "importanceMinId";
+  static const String _importanceNoneId = "importanceNoneId";
 
   /// Returns a set of default sections that are used in the search screen
-  static Set<SearchSection> defaultSections() {
+  static Set<SearchFilter> defaultFilters() {
     return {
-      /////////////////////////////// FILTERS ///////////////////////////////
-
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
         sortIndex: 3,
-        type: SectionType.filter,
-        sectionOf: SectionOf.duration,
+        filterSection: FilterSection.duration,
         enabled: false,
-        sectionOfMax: DurationEditor.maxDurations[3]?.toDouble(),
-        sectionOfMin: DurationEditor.minDurations[3].toDouble(),
+        filterMax: DurationEditor.maxDurations[3]?.toDouble(),
+        filterMin: DurationEditor.minDurations[3].toDouble(),
+        id: _durationVeryLongId,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
         sortIndex: 4,
-        type: SectionType.filter,
-        sectionOf: SectionOf.duration,
+        filterSection: FilterSection.duration,
         enabled: false,
-        sectionOfMax: DurationEditor.maxDurations[2]?.toDouble(),
-        sectionOfMin: DurationEditor.minDurations[2].toDouble(),
+        filterMax: DurationEditor.maxDurations[2]?.toDouble(),
+        filterMin: DurationEditor.minDurations[2].toDouble(),
+        id: _durationLongId,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
         sortIndex: 5,
-        type: SectionType.filter,
-        sectionOf: SectionOf.duration,
+        filterSection: FilterSection.duration,
         enabled: false,
-        sectionOfMax: DurationEditor.maxDurations[1]?.toDouble(),
-        sectionOfMin: DurationEditor.minDurations[1].toDouble(),
+        filterMax: DurationEditor.maxDurations[1]?.toDouble(),
+        filterMin: DurationEditor.minDurations[1].toDouble(),
+        id: _durationMediumId,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
         sortIndex: 6,
-        type: SectionType.filter,
-        sectionOf: SectionOf.duration,
+        filterSection: FilterSection.duration,
         enabled: false,
-        sectionOfMax: DurationEditor.maxDurations[0]?.toDouble(),
-        sectionOfMin: DurationEditor.minDurations[0].toDouble(),
+        filterMax: DurationEditor.maxDurations[0]?.toDouble(),
+        filterMin: DurationEditor.minDurations[0].toDouble(),
+        id: _durationShortId,
       ),
-
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => "Ready To do",
         // Localize
         sortIndex: 7,
-        type: SectionType.filter,
-        sectionOf: SectionOf.readiness,
-        sectionOfId: _statusToDoId,
+        filterSection: FilterSection.readiness,
+        id: _statusToDoId,
         enabled: false,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => "Blocked",
         // Localize
         sortIndex: 8,
-        type: SectionType.filter,
-        sectionOf: SectionOf.readiness,
-        sectionOfId: _statusBlockedId,
+        filterSection: FilterSection.readiness,
+        id: _statusBlockedId,
         enabled: false,
       ),
-
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => "Not Started",
         // Localize
         sortIndex: 9,
-        type: SectionType.filter,
-        sectionOf: SectionOf.completion,
-        sectionOfId: _statusNotStartedId,
+        filterSection: FilterSection.completion,
+        id: _statusNotStartedId,
         enabled: true,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => "Ongoing",
         // Localize
         sortIndex: 10,
-        type: SectionType.filter,
-        sectionOf: SectionOf.completion,
-        sectionOfId: _statusOngoingId,
+        filterSection: FilterSection.completion,
+        id: _statusOngoingId,
         enabled: true,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => "Temporally Finished",
         // Localize
         sortIndex: 11,
-        type: SectionType.filter,
-        sectionOf: SectionOf.completion,
-        sectionOfId: _statusTemporallyFinishedId,
+        filterSection: FilterSection.completion,
+        id: _statusTemporallyFinishedId,
         enabled: true,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => "Finished",
         // Localize
         sortIndex: 12,
-        type: SectionType.filter,
-        sectionOf: SectionOf.completion,
-        sectionOfId: _statusFinishedId,
+        filterSection: FilterSection.completion,
+        id: _statusFinishedId,
         enabled: false,
       ),
-
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => localizedText(context).importanceMaxFem(2),
         sortIndex: 13,
-        type: SectionType.filter,
-        sectionOf: SectionOf.importance,
+        filterSection: FilterSection.importance,
         enabled: false,
-        sectionOfMax: 1.25,
-        sectionOfMin: 0.75,
+        filterMax: 1.25,
+        filterMin: 0.75,
+        id: _importanceMaxId,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => localizedText(context).importanceMidFem(2),
         sortIndex: 14,
-        type: SectionType.filter,
-        sectionOf: SectionOf.importance,
+        filterSection: FilterSection.importance,
         enabled: false,
-        sectionOfMax: 0.75,
-        sectionOfMin: 0.5,
+        filterMax: 0.75,
+        filterMin: 0.5,
+        id: _importanceMidId,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => localizedText(context).importanceMinFem(2),
         sortIndex: 15,
-        type: SectionType.filter,
-        sectionOf: SectionOf.importance,
+        filterSection: FilterSection.importance,
         enabled: false,
-        sectionOfMax: 0.5,
-        sectionOfMin: 0.25,
+        filterMax: 0.5,
+        filterMin: 0.25,
+        id: _importanceMinId,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => localizedText(context).importanceNoneFem(2),
         sortIndex: 16,
-        type: SectionType.filter,
-        sectionOf: SectionOf.importance,
+        filterSection: FilterSection.importance,
         enabled: false,
-        sectionOfMax: 0.25,
-        sectionOfMin: -0.25,
+        filterMax: 0.25,
+        filterMin: -0.25,
+        id: _importanceNoneId,
       ),
-
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => "Not Deleted",
         // Localize
         sortIndex: 17,
-        type: SectionType.filter,
-        sectionOf: SectionOf.archive,
-        sectionOfId: _notDeletedId,
+        filterSection: FilterSection.archive,
+        id: _notDeletedId,
         enabled: true,
       ),
-      SearchSection(
-        id: const Uuid().v1(),
+      SearchFilter(
         nameFunction: (context) => "Deleted",
         // Localize
         sortIndex: 18,
-        type: SectionType.filter,
-        sectionOf: SectionOf.archive,
-        sectionOfId: _deletedId,
+        filterSection: FilterSection.archive,
+        id: _deletedId,
         enabled: false,
-      ),
-
-      /////////////////////////////// STATS ///////////////////////////////
-
-      SearchSection(
-        id: const Uuid().v1(),
-        nameFunction: (context) => "Total",
-        // Localize
-        sortIndex: 1,
-        type: SectionType.stat,
-        sectionOf: SectionOf.total,
-      ),
-
-      SearchSection(
-        id: const Uuid().v1(),
-        nameFunction: (context) => "Minutes Required",
-        // Localize
-        sortIndex: 2,
-        type: SectionType.stat,
-        sectionOf: SectionOf.timeRequired,
-        sectionOfId: _requiredMinutesId,
-      ),
-
-      SearchSection(
-        id: const Uuid().v1(),
-        nameFunction: (context) => "Hours Required",
-        // Localize
-        sortIndex: 3,
-        type: SectionType.stat,
-        sectionOf: SectionOf.timeRequired,
-        sectionOfId: _requiredHoursId,
-      ),
-
-      SearchSection(
-        id: const Uuid().v1(),
-        nameFunction: (context) => "Working Days Required",
-        // Localize
-        sortIndex: 4,
-        type: SectionType.stat,
-        sectionOf: SectionOf.timeRequired,
-        sectionOfId: _requiredWorkDaysId,
       ),
     };
   }
 
-  /// Returns a set of sections with the matches updated only if the cache was invalidated
-  static Future<Set<SearchSection>> getAllSectionsWithUpdatedInvalidatedMatches({required Set<SearchSection> sections}) async {
-    Set<SearchSection> matchesPerSection = {};
-    for (SearchSection section in sections) {
+  /// Returns a set of sections with the matches updated only if the cache was invalidated, otherwise it returns the same matches
+  static Future<Set<SearchFilter>> getAllFiltersWithUpdatedInvalidatedMatches({required Set<SearchFilter> sections}) async {
+    Set<SearchFilter> matchesPerSection = {};
+    for (SearchFilter section in sections) {
       matchesPerSection.add(await section.getMatchingWithUpdatedInvalidated());
     }
     return matchesPerSection;
   }
 
-  /// Returns a section with the matches updated only if the cache was invalidated
-  Future<SearchSection> getMatchingWithUpdatedInvalidated() async {
-    SearchSection updatedSection = this;
+  /// Returns a section with the matches updated only if the cache was invalidated, otherwise it returns the same matches
+  Future<SearchFilter> getMatchingWithUpdatedInvalidated() async {
+    SearchFilter updatedSection = this;
 
     if (invalidCachedMatches) {
       updatedSection = await _getUpdatedSectionWithMatching();
@@ -305,7 +227,7 @@ class SearchSection with SearchSectionMappable {
   }
 
   /// Returns a copy of the section with the matches updated
-  Future<SearchSection> _getUpdatedSectionWithMatching() async {
+  Future<SearchFilter> _getUpdatedSectionWithMatching() async {
     Debug.logWarningIf(invalidCachedMatches == false, "The matches are being recalculated even though the cache has not been invalidated");
 
     UserFS user = LoggedUserService().userNotifier.value!;
@@ -313,31 +235,27 @@ class SearchSection with SearchSectionMappable {
     Set<ThingFS> thingsToMatch = ThingRepository().rawData;
     Set<ThingFS>? matchingThings = {};
 
-    switch (sectionOf) {
-      case SectionOf.duration:
+    switch (filterSection) {
+      case FilterSection.duration:
         List<Set<ThingFS>> thingsByDuration = _getThingsByDuration(thingsToMatch);
         Set<ThingFS> t = {};
-        if ((sectionOfMin ?? 0) >= DurationEditor.minDurations[3] && (sectionOfMax ?? double.infinity) <= DurationEditor.maxDurations[3]!) {
+        if ((filterMin ?? 0) >= DurationEditor.minDurations[3] && (filterMax ?? double.infinity) <= DurationEditor.maxDurations[3]!) {
           t = thingsByDuration[3];
-        } else if ((sectionOfMin ?? 0) >= DurationEditor.minDurations[2] && (sectionOfMax ?? double.infinity) <= DurationEditor.maxDurations[2]!) {
+        } else if ((filterMin ?? 0) >= DurationEditor.minDurations[2] && (filterMax ?? double.infinity) <= DurationEditor.maxDurations[2]!) {
           t = thingsByDuration[2];
-        } else if ((sectionOfMin ?? 0) >= DurationEditor.minDurations[1] && (sectionOfMax ?? double.infinity) <= DurationEditor.maxDurations[1]!) {
+        } else if ((filterMin ?? 0) >= DurationEditor.minDurations[1] && (filterMax ?? double.infinity) <= DurationEditor.maxDurations[1]!) {
           t = thingsByDuration[1];
-        } else if ((sectionOfMin ?? 0) >= DurationEditor.minDurations[0] && (sectionOfMax ?? double.infinity) <= DurationEditor.maxDurations[0]!) {
+        } else if ((filterMin ?? 0) >= DurationEditor.minDurations[0] && (filterMax ?? double.infinity) <= DurationEditor.maxDurations[0]!) {
           t = thingsByDuration[0];
         }
         matchingThings = t;
         break;
 
-      case SectionOf.group:
-        Debug.logDev("Filtering using a section of type ${type.name} has not been implemented yet");
-        break;
-
-      case SectionOf.readiness:
+      case FilterSection.readiness:
         Set<ThingFS> t = {};
-        if (sectionOfId == _statusToDoId) {
+        if (id == _statusToDoId) {
           t = thingsToMatch.where((element) => element.readyToDo(date: date, allThings: thingsToMatch)).toSet();
-        } else if (sectionOfId == _statusBlockedId) {
+        } else if (id == _statusBlockedId) {
           t = thingsToMatch
               .where((element) => element.blocked(
                     date: date,
@@ -349,48 +267,48 @@ class SearchSection with SearchSectionMappable {
         matchingThings = t;
         break;
 
-      case SectionOf.completion:
+      case FilterSection.completion:
         Set<ThingFS> t = {};
-        if (sectionOfId == _statusTemporallyFinishedId) {
+        if (id == _statusTemporallyFinishedId) {
           t = thingsToMatch.where((element) => element.temporallyFinished(date: date)).toSet();
-        } else if (sectionOfId == _statusFinishedId) {
+        } else if (id == _statusFinishedId) {
           t = thingsToMatch.where((element) => element.fullyFinished(date: date)).toSet();
-        } else if (sectionOfId == _statusNotStartedId) {
+        } else if (id == _statusNotStartedId) {
           t = thingsToMatch.where((element) => element.notStarted(date: date)).toSet();
-        } else if (sectionOfId == _statusOngoingId) {
+        } else if (id == _statusOngoingId) {
           t = thingsToMatch.where((element) => element.ongoing(date: date)).toSet();
         }
         matchingThings = t;
         break;
 
-      case SectionOf.archive:
+      case FilterSection.archive:
         Set<ThingFS> t = {};
-        if (sectionOfId == _notDeletedId) {
+        if (id == _notDeletedId) {
           t = thingsToMatch.where((element) => !element.deleted(date: date)).toSet();
-        } else if (sectionOfId == _deletedId) {
+        } else if (id == _deletedId) {
           t = thingsToMatch.where((element) => element.deleted(date: date)).toSet();
         }
         matchingThings = t;
         break;
 
-      case SectionOf.importance:
+      case FilterSection.importance:
         List<Set<ThingFS>> thingsByImportance = _getThingsByImportance(thingsToMatch);
         Set<ThingFS> t = {};
-        if ((sectionOfMin ?? 0) >= -0.25 && (sectionOfMax ?? double.infinity) <= 0.25) {
+        if ((filterMin ?? 0) >= -0.25 && (filterMax ?? double.infinity) <= 0.25) {
           t = thingsByImportance[0];
-        } else if ((sectionOfMin ?? 0) >= 0.25 && (sectionOfMax ?? double.infinity) <= 0.75) {
+        } else if ((filterMin ?? 0) >= 0.25 && (filterMax ?? double.infinity) <= 0.75) {
           t = thingsByImportance[1];
-        } else if ((sectionOfMin ?? 0) >= 0.75 && (sectionOfMax ?? double.infinity) <= 1.25) {
+        } else if ((filterMin ?? 0) >= 0.75 && (filterMax ?? double.infinity) <= 1.25) {
           t = thingsByImportance[2];
         }
         matchingThings = t;
         break;
 
-      case SectionOf.total:
+      case FilterSection.total:
         matchingThings = thingsToMatch;
         break;
 
-      case SectionOf.timeRequired:
+      case FilterSection.timeRequired:
         matchingThings = thingsToMatch;
         break;
     }
@@ -430,44 +348,18 @@ class SearchSection with SearchSectionMappable {
     return [optional, mandatory, critical];
   }
 
-  /// Returns a count of the Section taking into account all the things that are being displayed
+  /// Returns a count of the Filter taking into account all the things that are being displayed
   /// Example, calculate the number of things that are "Finished" (out of the ones that will be displayed/filtered)
   /// or, calculate the time it takes to complete all the things (out of the ones that will be displayed/filtered)
   int? getDisplayedNumber({required Set<ThingFS> outOf}) {
-    if (type == SectionType.filter) {
-      return matchingThings?.where((element) => outOf.contains(element)).length;
-    } else {
-      switch (sectionOf) {
-        case SectionOf.total:
-          return outOf.length;
-
-        case SectionOf.timeRequired:
-          int minutes = 0;
-          for (ThingFS thing in outOf) {
-            minutes += thing.expectedDuration.inMinutes;
-          }
-          if (sectionOfId == _requiredMinutesId) {
-            return minutes;
-          }
-          int hours = (minutes / 60).ceil();
-          return sectionOfId == _requiredHoursId ? hours : (hours / 8).ceil();
-
-        default:
-          Debug.logWarning("Section $sectionOf (which is a $type) has not been contemplated to be calculate its 'displayed number'");
-          return -1;
-      }
-    }
+    return matchingThings?.where((element) => outOf.contains(element)).length;
   }
 }
 
 @MappableEnum(mode: ValuesMode.indexed)
-enum SectionType { filter, stat }
-
-@MappableEnum(mode: ValuesMode.indexed)
-enum SectionOf {
+enum FilterSection {
   importance,
   duration,
-  group,
   readiness,
   completion,
   archive,
