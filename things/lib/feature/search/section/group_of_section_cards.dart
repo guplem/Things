@@ -11,25 +11,27 @@ class GroupOfSectionCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: SearchService().getGroupedSectionsData(type: type).map((List<String> sectionId) {
-              return OutlinedCard(
-                child: Row(
-                  children: sectionId.map((String sectionId) {
-                    return SectionCard(
+    return SingleChildScrollView(
+      scrollDirection: Axis.vertical,
+      child: Column(
+        children: SearchService().getGroupedSectionsData(type: type).map((List<String> sectionId) {
+          return Column(
+            children: [
+              Text("Section type: $type"),
+              Gap.vertical(),
+              ...sectionId.map((String sectionId) {
+                return Column(
+                  children: [
+                    SectionCard(
                       sectionId: sectionId,
-                    );
-                  }).toList(),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ],
+                    ),
+                  ],
+                );
+              })
+            ],
+          );
+        }).toList(),
+      ),
     );
   }
 

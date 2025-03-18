@@ -8,7 +8,9 @@ import "package:things/feature/search/section/group_of_section_cards.dart";
 import "package:things/feature/search/section/model/search_section.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
+import "package:things/feature/thing/thing_preview.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/flutter_essentials/widgets/page_layout.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/feature/search/list_results.dart";
 import "package:things/theme/theme_custom.dart";
@@ -24,7 +26,6 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final Set<SearchSection> sections = SearchSection.defaultSections();
   late TextEditingController textSearchController;
-  bool filtersOpen = false;
 
   @override
   void initState() {
@@ -35,6 +36,110 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return PageLayout(
+      appBarContents: searchWidget(),
+      tabs: [
+        PageLayoutItem(
+          title: "Search",
+          icon: Icons.search,
+          bodyBuilder: (context, scrollController) => ValueListenableBuilder(
+              valueListenable: ThingRepository().getAllLoaded,
+              builder: (context, things, child) {
+                // Perform the search
+                List<ValueNotifier<ThingFS>> displayedThings = things.where((thing) => thing.value.id != null).toList();
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    filters(),
+                    Expanded(child: results(scrollController, displayedThings)),
+                  ],
+                );
+              }),
+        ),
+      ],
+      pageTitle: localizedText(context).thing(2),
+    );
+  }
+
+  Widget filters() {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          const GroupOfSectionCards(type: SectionType.filter),
+        ],
+      ),
+    );
+  }
+
+  Widget results(ScrollController scrollController, List<ValueNotifier<ThingFS>> displayedThings) {
+    if (displayedThings.isEmpty) {
+      return Center(
+        child: Text(localizedText(context).noResultsFound),
+      );
+    }
+    // return SizedBox.shrink();
+    return Expanded(
+        child: ListView.builder(
+      shrinkWrap: true,
+      itemCount: displayedThings.length,
+      controller: scrollController,
+      itemBuilder: (context, index) {
+        final thingId = displayedThings[index].value.id;
+        return ThingPreview(thingId: thingId!, key: ValueKey(thingId));
+      },
+    ));
+  }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// OLD CODE, JUST FOR REFERENCE
+
+  bool filtersOpen = false;
+
+  Widget oldbuild(BuildContext context) {
     return ScaffoldCustom.scrollable(
       pageTitle: localizedText(context).thing(2),
       appBar: AppBar(title: Text(localizedText(context).thing(2)), actions: [
