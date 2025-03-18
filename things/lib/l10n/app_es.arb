@@ -67,6 +67,7 @@
   "newFem": "Nueva {name}",
   "newMasc": "Nuevo {name}",
   "appSlogan": "¿Qué toca ahora?",
+  "activeThing": "Cosa activa",
   "getNewActiveThing": "¿Qué toca ahora?",
   "getNewActiveThingExplanation": "Obtén una Cosa recomendada para hacer ahora mismo",
   "dependency": "{count, plural, =1{Dependencia} other{Dependencias}}",

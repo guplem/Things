@@ -1,5 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/feature/hub/smart_panel/active_thing/active_thing.dart";
 import "package:things/feature/hub/smart_panel/active_thing/helpers/covered_needs.dart";
 import "package:things/feature/hub/smart_panel/active_thing/helpers/groups_preference.dart";
 import "package:things/feature/hub/smart_panel/active_thing/helpers/session_duration.dart";
@@ -30,7 +31,7 @@ class _HubScreenState extends State<HubScreen> {
   @override
   Widget build(BuildContext context) {
     return PageLayout(
-      pageTitle: "Hub",
+      pageTitle: localizedText(context).appSlogan,
       appBarContents: ValueListenableBuilder<Set<ValueNotifier<ThingFS>>>(
         valueListenable: ThingRepository().getAllLoaded,
         builder: (BuildContext context, Set<ValueNotifier<ThingFS>> things, Widget? child) {
@@ -83,10 +84,9 @@ class _HubScreenState extends State<HubScreen> {
       ],
       tabs: [
         PageLayoutItem(
-          title: "Active Thing",
+          title: localizedText(context).activeThing,
           icon: Icons.home_rounded,
-          // bodyBuilder: (context, scrollController) => ActiveThing(),
-          bodyBuilder: (context, scrollController) => GroupsList(scrollController),
+          bodyBuilder: (context, scrollController) => ActiveThing(),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => ThingCreation.openInDialog(context, groupOfThing: null),
             label: Text(localizedText(context).newFem(localizedText(context).thing(1))),
@@ -94,7 +94,7 @@ class _HubScreenState extends State<HubScreen> {
           ),
         ),
         PageLayoutItem(
-          title: "Session Configuration",
+          title: localizedText(context).session,
           icon: Icons.schedule_rounded,
           bodyBuilder: (context, scrollController) => const Column(children: [
             SessionDuration(),
@@ -105,7 +105,7 @@ class _HubScreenState extends State<HubScreen> {
           ]),
         ),
         PageLayoutItem(
-          title: "Groups",
+          title: localizedText(context).group(2),
           icon: Icons.sticky_note_2_rounded,
           bodyBuilder: (context, scrollController) => GroupsList(scrollController),
           floatingActionButton: FloatingActionButton.extended(
