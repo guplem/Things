@@ -8,7 +8,10 @@ import "package:things/flutter_essentials/library.dart";
 class ThingsSearchController {
   ThingsSearchController(ValueNotifier updatesNotifier) {
     // Trigger a new search when the list of things changes
-    updatesNotifier.addListener(() => _updateDisplayedThings());
+    updatesNotifier.addListener(() {
+      updateFiltersMatches(forceCacheInvalidation: true);
+      _updateDisplayedThings();
+    });
     // The list of things is not necessary to be saved since it will eb re-obtained from the repository whenever it is needed
   }
 
@@ -18,15 +21,10 @@ class ThingsSearchController {
 
   final ValueNotifier<List<ValueNotifier<ThingFS>>> displayedThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
-  void _updateFilterData({required SearchFilter updated, required bool recalculateMatchesAndUpdateDisplayedThings}) {
-    ValueNotifier<SearchFilter> filterNotifier = _filters.firstWhere((element) => element.value.id == updated.id);
-    // The cache is invalidated so the matches are recalculated
-    filterNotifier.value = filterNotifier.value.copyWith(invalidCachedMatches: recalculateMatchesAndUpdateDisplayedThings);
-    if (recalculateMatchesAndUpdateDisplayedThings) _updateDisplayedThings();
-  }
-
-  void toggleFilter(SearchFilter filter) {
-    _updateFilterData(updated: filter.copyWith(enabled: !filter.enabled), recalculateMatchesAndUpdateDisplayedThings: true);
+  void toggleFilter(SearchFilter filterToToggle) {
+    ValueNotifier<SearchFilter> filterNotifier = _filters.firstWhere((element) => element.value.id == filterToToggle.id);
+    filterNotifier.value = filterNotifier.value.copyWith(enabled: !filterNotifier.value.enabled);
+    _updateDisplayedThings();
   }
 
   void updateSearchText(String? text) {
@@ -36,17 +34,37 @@ class ThingsSearchController {
     }
   }
 
+  Future<void> updateFiltersMatches({bool forceCacheInvalidation = false}) async {
+    Set<SearchFilter> filters = _filters.map((e) => e.value).toSet();
+
+    // Get all the filters that have been invalidated
+    Set<SearchFilter> updatedFilters = await SearchFilter.getAllFiltersWithUpdatedInvalidatedMatches(
+        sections: filters.map(
+      (filter) {
+        if (forceCacheInvalidation) {
+          return filter.copyWith(invalidCachedMatches: true);
+        } else {
+          return filter;
+        }
+      },
+    ).toSet());
+
+    for (SearchFilter updatedFilter in updatedFilters) {
+      _filters.firstWhere((element) => element.value.id == updatedFilter.id).value = updatedFilter;
+    }
+  }
+
   /// With the filters registered in the service, it recalculates the displayed things
   Future<void> _updateDisplayedThings() async {
     Debug.log("Updating displayed things", signature: "🔍 ");
 
-    Set<SearchFilter> filtersWithUpdatedMatches = await SearchFilter.getAllFiltersWithUpdatedInvalidatedMatches(sections: _filters.map((e) => e.value).toSet());
+    updateFiltersMatches();
 
-    // Filters with different "filterSection" use an AND operator with filters with other "filterSection"
-    // Filters with the same "filterSection" use an OR operator with filters with the same "filterSection"
+    // Distinct filters with different "filterSection" use an AND operator
+    // Distinct filters with the same "filterSection" use an OR operator
     Set<Set<ThingFS>> filteredPerSection = {};
     for (FilterSection section in FilterSection.values) {
-      Set<SearchFilter> relatedSections = filtersWithUpdatedMatches.where((element) => element.filterSection == section && element.enabled == true).toSet();
+      Set<SearchFilter> relatedSections = _filters.map((filter) => filter.value).where((element) => element.filterSection == section && element.enabled == true).toSet();
       if (relatedSections.isNotEmpty) {
         Set<ThingFS> thingsWithSameSectionOf = {};
         for (SearchFilter section in relatedSections) {
@@ -65,23 +83,26 @@ class ThingsSearchController {
       }
     }
 
-    for (SearchFilter filter in filtersWithUpdatedMatches) {
-      _updateFilterData(
-        updated: filter.copyWith(displayedNumber: filter.getDisplayedNumber(outOf: filtered)),
-        recalculateMatchesAndUpdateDisplayedThings: false, // False because it just recalculated the matches
-      );
-    }
+    Debug.log("Filtered things: ${filtered.length}", signature: "🔍 ");
 
-    late final List<String> displayedThings;
-    // Now that the sections have been updated, we can filter by the search text
+    // Now that the filters processed, we can finally filter by the search text
+    late final List<String> results;
     if (_searchText.isNullOrEmpty) {
-      displayedThings = filtered.map((e) => e.id!).toList();
+      results = filtered.map((e) => e.id!).toList();
     } else {
-      List<ThingRef> suggestionsRef = ThingRepository().thingsSearch(searchText: _searchText!, things: filtered, limit: 50);
-      displayedThings = suggestionsRef.map((e) => e.thingId).toList();
+      List<ThingRef> searchResults = ThingRepository().thingsSearch(searchText: _searchText!, things: filtered, limit: 50);
+      results = searchResults.map((e) => e.thingId).toList();
     }
 
-    this.displayedThings.value = ThingRepository().get(displayedThings).where((thing) => thing.value != null).toList() as List<ValueNotifier<ThingFS>>;
+    displayedThings.value = ThingRepository().get(results).where((thing) => thing.value != null).toList() as List<ValueNotifier<ThingFS>>;
+
+    // Update the displayed number of each filter
+    for (ValueNotifier<SearchFilter> filterNotifier in _filters) {
+      SearchFilter filter = filterNotifier.value;
+      filterNotifier.value = filter.copyWith(displayedNumber: filter.getDisplayedNumber(outOf: displayedThings.value.map((e) => e.value).toSet()));
+    }
+
+    Debug.log("Displayed things updated: ${displayedThings.value.length}", signature: "🔍 ");
   }
 
   /// Returns the filters grouped by section, a list of the distinct sections with the filters of each section
