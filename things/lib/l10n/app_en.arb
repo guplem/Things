@@ -259,5 +259,9 @@
   "incompatibleDependenciesError": "Dependencies require full completion from a Thing that can never be fully completed",
   "nameRequired": "Name is required",
   "nothingToSave": "Nothing to save",
-  "allChangesSavedAutomatically": "Changes to required Things are saved automatically"
+  "allChangesSavedAutomatically": "Changes to required Things are saved automatically",
+  "readiness": "Readiness",
+  "completion": "Completion",
+  "archive": "Archive",
+  "timeRequired": "Time Required"
 }

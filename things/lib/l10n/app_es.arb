@@ -260,5 +260,9 @@
   "incompatibleDependenciesError": "Las dependencias requieren que una Cosa esté completamente terminada, pero esa Cosa nunca podrá estarlo",
   "nameRequired": "El nombre es obligatorio",
   "nothingToSave": "No hay ada que guardar",
-  "allChangesSavedAutomatically": "Los cambios en las Cosas requeridas se guardan automáticamente"
+  "allChangesSavedAutomatically": "Los cambios en las Cosas requeridas se guardan automáticamente",
+  "readiness": "Disponibilidad",
+  "completion": "Finalización",
+  "archive": "Archivo",
+  "timeRequired": "Tiempo Requerido"
 }
