@@ -7,10 +7,10 @@ import "package:things/flutter_essentials/library.dart";
 
 class ThingsSearchController {
   ThingsSearchController(ValueNotifier updatesNotifier) {
+    updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
     // Trigger a new search when the list of things changes
     updatesNotifier.addListener(() {
-      updateFiltersMatches(forceCacheInvalidation: true);
-      _updateDisplayedThings();
+      updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
     });
     // The list of things is not necessary to be saved since it will eb re-obtained from the repository whenever it is needed
   }
@@ -39,15 +39,10 @@ class ThingsSearchController {
 
     // Get all the filters that have been invalidated
     Set<SearchFilter> updatedFilters = await SearchFilter.getAllFiltersWithUpdatedInvalidatedMatches(
-        sections: filters.map(
-      (filter) {
-        if (forceCacheInvalidation) {
-          return filter.copyWith(invalidCachedMatches: true);
-        } else {
-          return filter;
-        }
-      },
-    ).toSet());
+      filters: filters.map((filter) {
+        return forceCacheInvalidation ? filter.copyWith(invalidCachedMatches: true) : filter;
+      }).toSet(),
+    );
 
     for (SearchFilter updatedFilter in updatedFilters) {
       _filters.firstWhere((element) => element.value.id == updatedFilter.id).value = updatedFilter;
@@ -56,14 +51,13 @@ class ThingsSearchController {
 
   /// With the filters registered in the service, it recalculates the displayed things
   Future<void> _updateDisplayedThings() async {
-    Debug.log("Updating displayed things", signature: "🔍 ");
-
-    updateFiltersMatches();
+    await updateFiltersMatches();
 
     // Distinct filters with different "filterSection" use an AND operator
     // Distinct filters with the same "filterSection" use an OR operator
     Set<Set<ThingFS>> filteredPerSection = {};
     for (FilterSection section in FilterSection.values) {
+      // Fore each section, get the filters that are enabled and belong to that section
       Set<SearchFilter> relatedSections = _filters.map((filter) => filter.value).where((element) => element.filterSection == section && element.enabled == true).toSet();
       if (relatedSections.isNotEmpty) {
         Set<ThingFS> thingsWithSameSectionOf = {};
@@ -82,8 +76,6 @@ class ThingsSearchController {
         filtered = filtered.intersection(set);
       }
     }
-
-    Debug.log("Filtered things: ${filtered.length}", signature: "🔍 ");
 
     // Now that the filters processed, we can finally filter by the search text
     late final List<String> results;

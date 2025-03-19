@@ -207,27 +207,16 @@ class SearchFilter with SearchFilterMappable {
   }
 
   /// Returns a set of sections with the matches updated only if the cache was invalidated, otherwise it returns the same matches
-  static Future<Set<SearchFilter>> getAllFiltersWithUpdatedInvalidatedMatches({required Set<SearchFilter> sections}) async {
-    Set<SearchFilter> matchesPerSection = {};
-    for (SearchFilter section in sections) {
-      matchesPerSection.add(await section.getMatchingWithUpdatedInvalidated());
+  static Future<Set<SearchFilter>> getAllFiltersWithUpdatedInvalidatedMatches({required Set<SearchFilter> filters}) async {
+    Set<SearchFilter> matchesPerFilter = {};
+    for (SearchFilter filter in filters) {
+      matchesPerFilter.add(filter.invalidCachedMatches ? await filter._getUpdatedFilterWithMatchingThings() : filter);
     }
-    return matchesPerSection;
-  }
-
-  /// Returns a section with the matches updated only if the cache was invalidated, otherwise it returns the same matches
-  Future<SearchFilter> getMatchingWithUpdatedInvalidated() async {
-    SearchFilter updatedSection = this;
-
-    if (invalidCachedMatches) {
-      updatedSection = await _getUpdatedSectionWithMatching();
-    }
-
-    return updatedSection;
+    return matchesPerFilter;
   }
 
   /// Returns a copy of the section with the matches updated
-  Future<SearchFilter> _getUpdatedSectionWithMatching() async {
+  Future<SearchFilter> _getUpdatedFilterWithMatchingThings() async {
     Debug.logWarningIf(invalidCachedMatches == false, "The matches are being recalculated even though the cache has not been invalidated");
 
     UserFS user = LoggedUserService().userNotifier.value!;
