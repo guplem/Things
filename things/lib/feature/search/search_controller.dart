@@ -94,7 +94,7 @@ class ThingsSearchController {
       results = searchResults.map((e) => e.thingId).toList();
     }
 
-    displayedThings.value = ThingRepository().get(results).where((thing) => thing.value != null).toList() as List<ValueNotifier<ThingFS>>;
+    displayedThings.value = ThingRepository().get(results).where((notifier) => notifier.value != null).map((notifier) => notifier as ValueNotifier<ThingFS>).toList();
 
     // Update the displayed number of each filter
     for (ValueNotifier<SearchFilter> filterNotifier in _filters) {
