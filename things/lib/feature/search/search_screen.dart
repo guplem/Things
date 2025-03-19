@@ -62,9 +62,12 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget filters() {
     return SingleChildScrollView(
       child: Column(
-        children: searchController.getFiltersBySection().map((List<String> sectionFiltersIds) {
+        children: searchController.getFiltersBySection().entries.map((entry) {
+          final FilterSection section = entry.key;
+          final List<String> sectionFiltersIds = entry.value;
           return Column(
             children: [
+              Text(localizedFilterSection(context, section), style: Theme.of(context).textTheme.headlineMedium),
               Gap.vertical(),
               ...sectionFiltersIds.map((String filterId) {
                 final filter = searchController.getFilterListenable(filterId: filterId);

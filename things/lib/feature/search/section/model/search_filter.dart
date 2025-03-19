@@ -355,3 +355,22 @@ enum FilterSection {
   total,
   timeRequired,
 }
+
+String localizedFilterSection(BuildContext context, FilterSection section) {
+  switch (section) {
+    case FilterSection.importance:
+      return localizedText(context).importance(1);
+    case FilterSection.duration:
+      return localizedText(context).duration;
+    case FilterSection.readiness:
+      return localizedText(context).readiness;
+    case FilterSection.completion:
+      return localizedText(context).completion;
+    case FilterSection.archive:
+      return localizedText(context).archive;
+    case FilterSection.total:
+      return localizedText(context).total;
+    case FilterSection.timeRequired:
+      return localizedText(context).timeRequired;
+  }
+}

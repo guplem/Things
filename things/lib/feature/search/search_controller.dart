@@ -97,23 +97,22 @@ class ThingsSearchController {
     Debug.log("Displayed things updated: ${displayedThings.value.length}", signature: "🔍 ");
   }
 
-  /// Returns the filters grouped by section, a list of the distinct sections with the filters of each section
-  List<List<String>> getFiltersBySection() {
+  /// Returns the filters grouped by section, a map with the filterSection as the key and the list of filter IDs as the value
+  Map<FilterSection, List<String>> getFiltersBySection() {
     Set<SearchFilter> filters = _filters.map((e) => e.value).toSet();
     filters.removeWhere((element) => element.id == null);
-    List<List<SearchFilter>> splitFilters = [];
+    Map<FilterSection, List<SearchFilter>> splitFilters = {};
     for (var filter in filters) {
-      if (splitFilters.any((element) => element.first.filterSection == filter.filterSection)) {
-        splitFilters.firstWhere((element) => element.first.filterSection == filter.filterSection).add(filter);
+      if (splitFilters.containsKey(filter.filterSection)) {
+        splitFilters[filter.filterSection]!.add(filter);
       } else {
-        splitFilters.add([filter]);
+        splitFilters[filter.filterSection] = [filter];
       }
     }
-    for (var element in splitFilters) {
+    for (var element in splitFilters.values) {
       element.sort((SearchFilter a, SearchFilter b) => a.sortIndex - b.sortIndex);
     }
-    splitFilters.sort((List<SearchFilter> a, List<SearchFilter> b) => a.first.sortIndex - b.first.sortIndex);
-    return splitFilters.map((e) => e.map((e) => e.id!).toList()).toList();
+    return splitFilters.map((key, value) => MapEntry(key, value.map((e) => e.id!).toList()));
   }
 
   ValueNotifier<SearchFilter> getFilterListenable({required String filterId}) {
