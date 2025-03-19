@@ -64,7 +64,7 @@ class SearchFilter with SearchFilterMappable {
   static const String _importanceMinId = "importanceMinId";
   static const String _importanceNoneId = "importanceNoneId";
 
-  /// Returns a set of default sections that are used in the search screen
+  /// Returns a set of default filters that are used in the search screen
   static Set<SearchFilter> defaultFilters() {
     return {
       SearchFilter(
@@ -206,7 +206,7 @@ class SearchFilter with SearchFilterMappable {
     };
   }
 
-  /// Returns a set of sections with the matches updated only if the cache was invalidated, otherwise it returns the same matches
+  /// Returns a set of filters with the matches updated only if the cache was invalidated, otherwise it returns the same matches
   static Future<Set<SearchFilter>> getAllFiltersWithUpdatedInvalidatedMatches({required Set<SearchFilter> filters}) async {
     Set<SearchFilter> matchesPerFilter = {};
     for (SearchFilter filter in filters) {
@@ -215,7 +215,7 @@ class SearchFilter with SearchFilterMappable {
     return matchesPerFilter;
   }
 
-  /// Returns a copy of the section with the matches updated
+  /// Returns a copy of the filter with the matches updated
   Future<SearchFilter> _getUpdatedFilterWithMatchingThings() async {
     Debug.logWarningIf(invalidCachedMatches == false, "The matches are being recalculated even though the cache has not been invalidated");
 
