@@ -87,17 +87,17 @@ class _SearchScreenState extends State<SearchScreen> {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (!_isSmallScreen(context))
-                    SingleChildScrollView(
-                      child: Padding(
-                        padding: ThemeCustom.paddingStandard,
-                        child: _filtersWidget(),
-                      ),
-                    ),
+                  if (!_isSmallScreen(context)) child!,
                   Expanded(child: _results(scrollController, displayedThings)),
                 ],
               );
             },
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: ThemeCustom.paddingStandard,
+                child: _filtersWidget(),
+              ),
+            ),
           ),
         ),
       ],
@@ -159,46 +159,50 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _filtersWidget({bool isWrap = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: searchController.getFiltersBySection().entries.map((entry) {
-        final FilterSection section = entry.key;
-        final List<String> sectionFiltersIds = entry.value;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(localizedFilterSection(context, section), style: Theme.of(context).textTheme.headlineMedium),
-            Gap.vertical(),
-            if (isWrap)
-              Wrap(
-                direction: Axis.horizontal,
-                runAlignment: WrapAlignment.start,
-                alignment: WrapAlignment.start,
-                spacing: ThemeCustom.spaceHorizontal,
-                runSpacing: ThemeCustom.spaceVertical,
-                children: sectionFiltersIds.map((String filterId) {
-                  final filter = searchController.getFilterListenable(filterId: filterId);
-                  return FilterCard(
-                    filter: filter,
-                    onTap: () => searchController.toggleFilter(filter.value),
-                  );
-                }).toList(),
-              )
-            else
-              ...sectionFiltersIds.map((String filterId) {
-                final filter = searchController.getFilterListenable(filterId: filterId);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-                  child: FilterCard(
-                    filter: filter,
-                    onTap: () => searchController.toggleFilter(filter.value),
-                  ),
-                );
-              }),
-            Gap.verticalNewSection(),
-          ],
-        );
-      }).toList(),
-    );
+    return ValueListenableBuilder(
+        valueListenable: searchController.filters,
+        builder: (context, _, __) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: searchController.getFiltersBySection().entries.map((entry) {
+              final FilterSection section = entry.key;
+              final List<String> sectionFiltersIds = entry.value;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(localizedFilterSection(context, section), style: Theme.of(context).textTheme.headlineMedium),
+                  Gap.vertical(),
+                  if (isWrap)
+                    Wrap(
+                      direction: Axis.horizontal,
+                      runAlignment: WrapAlignment.start,
+                      alignment: WrapAlignment.start,
+                      spacing: ThemeCustom.spaceHorizontal,
+                      runSpacing: ThemeCustom.spaceVertical,
+                      children: sectionFiltersIds.map((String filterId) {
+                        final filter = searchController.getFilterListenable(filterId: filterId);
+                        return FilterCard(
+                          filter: filter,
+                          onTap: () => searchController.toggleFilter(filter.value),
+                        );
+                      }).toList(),
+                    )
+                  else
+                    ...sectionFiltersIds.map((String filterId) {
+                      final filter = searchController.getFilterListenable(filterId: filterId);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
+                        child: FilterCard(
+                          filter: filter,
+                          onTap: () => searchController.toggleFilter(filter.value),
+                        ),
+                      );
+                    }),
+                  Gap.verticalNewSection(),
+                ],
+              );
+            }).toList(),
+          );
+        });
   }
 }
