@@ -145,30 +145,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: const Icon(Icons.color_lens_rounded),
                   label: Text(DynamicTheme.colorText[DynamicTheme.colorOptions.indexOf(colorSelected)]),
                   onPressed: () {
-                    showMenu(
-                      context: context,
-                      position: getColorPickerMenuPosition(context),
-                      initialValue: colorSelected,
-                      color: ThemeCustom.colorScheme(context).surfaceContainerHighest,
-                      items: List<PopupMenuItem<Color>>.generate(DynamicTheme.colorOptions.length, (int index) {
-                        return PopupMenuItem<Color>(
-                          value: DynamicTheme.colorOptions[index],
-                          onTap: () => handleColorSelect(DynamicTheme.colorOptions[index]),
-                          child: Wrap(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.625),
-                                child: Icon(
-                                  DynamicTheme.colorOptions[index] != colorSelected ? Icons.color_lens_rounded : Icons.color_lens_outlined,
-                                  color: DynamicTheme.colorOptions[index],
-                                ),
-                              ),
-                              Padding(padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 1.25), child: Text(DynamicTheme.colorText[index], style: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).onSurfaceVariant))),
-                            ],
-                          ),
-                        );
-                      }),
-                    );
+                    _showColorPickerDialog(context);
                   },
                 ),
               ),
@@ -402,16 +379,89 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  RelativeRect getColorPickerMenuPosition(BuildContext context) {
-    final RenderBox button = context.findRenderObject()! as RenderBox;
-    Offset offset = Offset.zero;
-    final RenderBox overlay = Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-    return RelativeRect.fromRect(
-      Rect.fromPoints(
-        button.localToGlobal(offset, ancestor: overlay),
-        button.localToGlobal(button.size.bottomRight(Offset.zero) + offset, ancestor: overlay),
-      ),
-      Offset.zero & overlay.size,
+  void _showColorPickerDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(localizedText(context).color),
+          content: SizedBox(
+            width: MediaQuery.of(context).size.width > 600 ? 600 : double.maxFinite,
+            child: SingleChildScrollView(
+              child: Wrap(
+                spacing: ThemeCustom.spaceHorizontal,
+                runSpacing: ThemeCustom.spaceVertical,
+                alignment: WrapAlignment.center,
+                children: List<Widget>.generate(
+                  DynamicTheme.colorOptions.length,
+                  (int index) {
+                    final Color color = DynamicTheme.colorOptions[index];
+                    final bool isSelected = color == colorSelected;
+                    final ColorScheme colorScheme = ColorScheme.fromSeed(
+                      seedColor: color,
+                      brightness: Theme.of(context).brightness,
+                    );
+
+                    return Theme(
+                      data: ThemeData.from(
+                        colorScheme: colorScheme,
+                        useMaterial3: materialVersion == 3,
+                      ),
+                      child: FilledButton.tonal(
+                        onPressed: () {
+                          handleColorSelect(color);
+                          Navigator.of(context).pop();
+                        },
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: ThemeCustom.spaceHorizontal,
+                            vertical: ThemeCustom.spaceVertical * 0.5,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(ThemeCustom.borderRadiusStandardValue),
+                            side: isSelected
+                                ? BorderSide(
+                                    color: colorScheme.outline,
+                                    width: 2,
+                                  )
+                                : BorderSide.none,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isSelected)
+                              Padding(
+                                padding: const EdgeInsets.only(right: ThemeCustom.spaceHorizontal),
+                                child: Icon(
+                                  Icons.check_circle,
+                                  size: 18,
+                                  color: colorScheme.onSecondaryContainer,
+                                ),
+                              ),
+                            Text(
+                              DynamicTheme.colorText[index],
+                              style: TextStyle(
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(localizedText(context).cancel),
+            ),
+          ],
+        );
+      },
     );
   }
 }
