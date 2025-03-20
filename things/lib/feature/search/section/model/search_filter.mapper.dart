@@ -39,6 +39,8 @@ class FilterSectionMapper extends EnumMapper<FilterSection> {
         return FilterSection.total;
       case 6:
         return FilterSection.timeRequired;
+      case 7:
+        return FilterSection.group;
       default:
         throw MapperException.unknownEnumValue(value);
     }
@@ -61,6 +63,8 @@ class FilterSectionMapper extends EnumMapper<FilterSection> {
         return 5;
       case FilterSection.timeRequired:
         return 6;
+      case FilterSection.group:
+        return 7;
     }
   }
 }
@@ -90,12 +94,6 @@ class SearchFilterMapper extends ClassMapperBase<SearchFilter> {
 
   static String? _$id(SearchFilter v) => v.id;
   static const Field<SearchFilter, String> _f$id = Field('id', _$id);
-  static int _$sortIndex(SearchFilter v) => v.sortIndex;
-  static const Field<SearchFilter, int> _f$sortIndex =
-      Field('sortIndex', _$sortIndex);
-  static int _$group(SearchFilter v) => v.group;
-  static const Field<SearchFilter, int> _f$group =
-      Field('group', _$group, opt: true, def: -1);
   static bool _$enabled(SearchFilter v) => v.enabled;
   static const Field<SearchFilter, bool> _f$enabled =
       Field('enabled', _$enabled, opt: true, def: true);
@@ -127,8 +125,6 @@ class SearchFilterMapper extends ClassMapperBase<SearchFilter> {
   @override
   final MappableFields<SearchFilter> fields = const {
     #id: _f$id,
-    #sortIndex: _f$sortIndex,
-    #group: _f$group,
     #enabled: _f$enabled,
     #filterSection: _f$filterSection,
     #filterMax: _f$filterMax,
@@ -142,8 +138,6 @@ class SearchFilterMapper extends ClassMapperBase<SearchFilter> {
   static SearchFilter _instantiate(DecodingData data) {
     return SearchFilter(
         id: data.dec(_f$id),
-        sortIndex: data.dec(_f$sortIndex),
-        group: data.dec(_f$group),
         enabled: data.dec(_f$enabled),
         filterSection: data.dec(_f$filterSection),
         filterMax: data.dec(_f$filterMax),
@@ -208,8 +202,6 @@ abstract class SearchFilterCopyWith<$R, $In extends SearchFilter, $Out>
     implements ClassCopyWith<$R, $In, $Out> {
   $R call(
       {String? id,
-      int? sortIndex,
-      int? group,
       bool? enabled,
       FilterSection? filterSection,
       double? filterMax,
@@ -232,8 +224,6 @@ class _SearchFilterCopyWithImpl<$R, $Out>
   @override
   $R call(
           {Object? id = $none,
-          int? sortIndex,
-          int? group,
           bool? enabled,
           FilterSection? filterSection,
           Object? filterMax = $none,
@@ -244,8 +234,6 @@ class _SearchFilterCopyWithImpl<$R, $Out>
           String Function(dynamic)? nameFunction}) =>
       $apply(FieldCopyWithData({
         if (id != $none) #id: id,
-        if (sortIndex != null) #sortIndex: sortIndex,
-        if (group != null) #group: group,
         if (enabled != null) #enabled: enabled,
         if (filterSection != null) #filterSection: filterSection,
         if (filterMax != $none) #filterMax: filterMax,
@@ -259,8 +247,6 @@ class _SearchFilterCopyWithImpl<$R, $Out>
   @override
   SearchFilter $make(CopyWithData data) => SearchFilter(
       id: data.get(#id, or: $value.id),
-      sortIndex: data.get(#sortIndex, or: $value.sortIndex),
-      group: data.get(#group, or: $value.group),
       enabled: data.get(#enabled, or: $value.enabled),
       filterSection: data.get(#filterSection, or: $value.filterSection),
       filterMax: data.get(#filterMax, or: $value.filterMax),
