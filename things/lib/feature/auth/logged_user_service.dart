@@ -60,6 +60,14 @@ class LoggedUserService {
     if (userNotifier.value != user) {
       Debug.logWarningIf(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
+      if (user != null && (userNotifier.value?.colorSelected != user.colorSelected || userNotifier.value?.useLightMode != user.useLightMode || userNotifier.value?.materialVersion != user.materialVersion)) {
+        DynamicTheme.instance.updateTheme(
+          color: Color(user.colorSelected),
+          themeMode: user.useLightMode == null ? ThemeMode.system : (user.useLightMode! ? ThemeMode.light : ThemeMode.dark),
+          materialVersion: user.materialVersion,
+        );
+      }
+
       if (user != null && user.id == userNotifier.value?.id) {
         // It is the same user but with different data
         if (scheduleNotifier.value.isEmpty || userNotifier.value?.activeThing != user.activeThing || userNotifier.value?.sessionDuration != user.sessionDuration || userNotifier.value?.sessionStart != user.sessionStart) {
@@ -112,18 +120,7 @@ class LoggedUserService {
       _userStream = UserRepository().fetchLoggedUser().stream();
       _userStreamSubscription = _userStream.listen((UserFS? newUser) {
         Debug.logDownloaded("Fetched update of logged user via stream: ${newUser?.toJson() ?? "null"}");
-
-        if (newUser != userNotifier.value) {
-          // The user has changed
-          setUser(newUser);
-          if (newUser != null) {
-            DynamicTheme.instance.updateTheme(
-              color: Color(newUser.colorSelected),
-              themeMode: newUser.useLightMode == null ? ThemeMode.system : (newUser.useLightMode! ? ThemeMode.light : ThemeMode.dark),
-              materialVersion: newUser.materialVersion,
-            );
-          }
-        }
+        setUser(newUser);
       });
     }
 
