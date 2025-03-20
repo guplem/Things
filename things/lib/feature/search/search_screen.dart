@@ -24,7 +24,6 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  final Set<SearchFilter> sections = SearchFilter.defaultFilters();
   late TextEditingController textSearchController;
   late final ThingsSearchController searchController = ThingsSearchController(ThingRepository().getAllLoaded);
   Timer? _debounce;
@@ -80,7 +79,7 @@ class _SearchScreenState extends State<SearchScreen> {
       appBarContents: _searchWidget(),
       tabs: [
         PageLayoutItem(
-          title: "Search",
+          title: localizedText(context).search,
           icon: Icons.search,
           bodyBuilder: (context, scrollController) => ValueListenableBuilder(
             valueListenable: searchController.displayedThings,
@@ -176,7 +175,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 runAlignment: WrapAlignment.start,
                 alignment: WrapAlignment.start,
                 spacing: ThemeCustom.spaceHorizontal,
-                runSpacing: 0,
+                runSpacing: ThemeCustom.spaceVertical,
                 children: sectionFiltersIds.map((String filterId) {
                   final filter = searchController.getFilterListenable(filterId: filterId);
                   return FilterCard(
@@ -195,7 +194,8 @@ class _SearchScreenState extends State<SearchScreen> {
                     onTap: () => searchController.toggleFilter(filter.value),
                   ),
                 );
-              })
+              }),
+            Gap.verticalNewSection(),
           ],
         );
       }).toList(),

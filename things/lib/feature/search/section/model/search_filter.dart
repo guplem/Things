@@ -17,8 +17,6 @@ part "search_filter.mapper.dart";
 class SearchFilter with SearchFilterMappable {
   final String? id;
   String? _name;
-  final int sortIndex;
-  final int group;
   final bool enabled;
   final FilterSection filterSection;
   final double? filterMax;
@@ -30,8 +28,6 @@ class SearchFilter with SearchFilterMappable {
 
   SearchFilter({
     required this.id,
-    required this.sortIndex,
-    this.group = -1,
     this.enabled = true,
     required this.filterSection,
     this.filterMax,
@@ -70,7 +66,6 @@ class SearchFilter with SearchFilterMappable {
       SearchFilter(
         nameFunction: (context) => "Ready To do",
         // Localize
-        sortIndex: 7,
         filterSection: FilterSection.readiness,
         id: _statusToDoId,
         enabled: false,
@@ -78,7 +73,6 @@ class SearchFilter with SearchFilterMappable {
       SearchFilter(
         nameFunction: (context) => "Blocked",
         // Localize
-        sortIndex: 8,
         filterSection: FilterSection.readiness,
         id: _statusBlockedId,
         enabled: false,
@@ -86,7 +80,6 @@ class SearchFilter with SearchFilterMappable {
       SearchFilter(
         nameFunction: (context) => "Not Started",
         // Localize
-        sortIndex: 9,
         filterSection: FilterSection.completion,
         id: _statusNotStartedId,
         enabled: true,
@@ -94,7 +87,6 @@ class SearchFilter with SearchFilterMappable {
       SearchFilter(
         nameFunction: (context) => "Ongoing",
         // Localize
-        sortIndex: 10,
         filterSection: FilterSection.completion,
         id: _statusOngoingId,
         enabled: true,
@@ -102,7 +94,6 @@ class SearchFilter with SearchFilterMappable {
       SearchFilter(
         nameFunction: (context) => "Temporally Finished",
         // Localize
-        sortIndex: 11,
         filterSection: FilterSection.completion,
         id: _statusTemporallyFinishedId,
         enabled: true,
@@ -110,14 +101,12 @@ class SearchFilter with SearchFilterMappable {
       SearchFilter(
         nameFunction: (context) => "Finished",
         // Localize
-        sortIndex: 12,
         filterSection: FilterSection.completion,
         id: _statusFinishedId,
         enabled: false,
       ),
       SearchFilter(
         nameFunction: (context) => localizedText(context).importanceMaxFem(2),
-        sortIndex: 13,
         filterSection: FilterSection.importance,
         enabled: false,
         filterMax: 1.25,
@@ -126,7 +115,6 @@ class SearchFilter with SearchFilterMappable {
       ),
       SearchFilter(
         nameFunction: (context) => localizedText(context).importanceMidFem(2),
-        sortIndex: 14,
         filterSection: FilterSection.importance,
         enabled: false,
         filterMax: 0.75,
@@ -135,7 +123,6 @@ class SearchFilter with SearchFilterMappable {
       ),
       SearchFilter(
         nameFunction: (context) => localizedText(context).importanceMinFem(2),
-        sortIndex: 15,
         filterSection: FilterSection.importance,
         enabled: false,
         filterMax: 0.5,
@@ -144,7 +131,6 @@ class SearchFilter with SearchFilterMappable {
       ),
       SearchFilter(
         nameFunction: (context) => localizedText(context).importanceNoneFem(2),
-        sortIndex: 16,
         filterSection: FilterSection.importance,
         enabled: false,
         filterMax: 0.25,
@@ -153,7 +139,6 @@ class SearchFilter with SearchFilterMappable {
       ),
       SearchFilter(
         nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
-        sortIndex: 3,
         filterSection: FilterSection.duration,
         enabled: false,
         filterMax: DurationEditor.maxDurations[3]?.toDouble(),
@@ -162,7 +147,6 @@ class SearchFilter with SearchFilterMappable {
       ),
       SearchFilter(
         nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
-        sortIndex: 4,
         filterSection: FilterSection.duration,
         enabled: false,
         filterMax: DurationEditor.maxDurations[2]?.toDouble(),
@@ -171,7 +155,6 @@ class SearchFilter with SearchFilterMappable {
       ),
       SearchFilter(
         nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
-        sortIndex: 5,
         filterSection: FilterSection.duration,
         enabled: false,
         filterMax: DurationEditor.maxDurations[1]?.toDouble(),
@@ -180,7 +163,6 @@ class SearchFilter with SearchFilterMappable {
       ),
       SearchFilter(
         nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
-        sortIndex: 6,
         filterSection: FilterSection.duration,
         enabled: false,
         filterMax: DurationEditor.maxDurations[0]?.toDouble(),
@@ -190,7 +172,6 @@ class SearchFilter with SearchFilterMappable {
       SearchFilter(
         nameFunction: (context) => "Not Deleted",
         // Localize
-        sortIndex: 17,
         filterSection: FilterSection.archive,
         id: _notDeletedId,
         enabled: true,
@@ -198,7 +179,6 @@ class SearchFilter with SearchFilterMappable {
       SearchFilter(
         nameFunction: (context) => "Deleted",
         // Localize
-        sortIndex: 18,
         filterSection: FilterSection.archive,
         id: _deletedId,
         enabled: false,
@@ -300,6 +280,10 @@ class SearchFilter with SearchFilterMappable {
       case FilterSection.timeRequired:
         matchingThings = thingsToMatch;
         break;
+
+      case FilterSection.group:
+        matchingThings = thingsToMatch.where((element) => element.groupId == id).toSet();
+        break;
     }
 
     return copyWith(matchingThings: matchingThings, invalidCachedMatches: false);
@@ -354,6 +338,7 @@ enum FilterSection {
   archive,
   total,
   timeRequired,
+  group,
 }
 
 String localizedFilterSection(BuildContext context, FilterSection section) {
@@ -372,5 +357,7 @@ String localizedFilterSection(BuildContext context, FilterSection section) {
       return localizedText(context).total;
     case FilterSection.timeRequired:
       return localizedText(context).timeRequired;
+    case FilterSection.group:
+      return localizedText(context).group(1);
   }
 }

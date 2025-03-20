@@ -1,4 +1,6 @@
 import "package:flutter/material.dart";
+import "package:things/feature/group/data/group_fs.dart";
+import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/search/section/model/search_filter.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
@@ -6,8 +8,36 @@ import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ThingsSearchController {
+  /// UpdatesNotifier is a notifier that every time it triggers an event, the search might become obsolete
   ThingsSearchController(ValueNotifier updatesNotifier) {
+    final ValueNotifier<Set<ValueNotifier<GroupFS>>> groups = GroupRepository().getAllLoaded;
+
+    final groupsFilters = groups.value.map((groupNotifier) {
+      return ValueNotifier<SearchFilter>(SearchFilter(
+        id: groupNotifier.value.id ?? groupNotifier.value.creationId,
+        nameFunction: (context) => groupNotifier.value.nameFormatted,
+        filterSection: FilterSection.group,
+        enabled: false,
+      ));
+    });
+    _filters.value = {...groupsFilters, ..._filters.value};
+
     updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
+
+    // Update the filters and triggers a new search when the list of groups changes
+    groups.addListener(() {
+      final groupsFilters = groups.value.map((groupNotifier) {
+        return ValueNotifier<SearchFilter>(SearchFilter(
+          id: groupNotifier.value.id ?? groupNotifier.value.creationId,
+          nameFunction: (context) => groupNotifier.value.nameFormatted,
+          filterSection: FilterSection.group,
+          enabled: false,
+        ));
+      });
+      _filters.value = {...groupsFilters, ..._filters.value.where((element) => element.value.filterSection != FilterSection.group)};
+      updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
+    });
+
     // Trigger a new search when the list of things changes
     updatesNotifier.addListener(() {
       updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
@@ -17,12 +47,12 @@ class ThingsSearchController {
 
   String? _searchText;
 
-  late final Set<ValueNotifier<SearchFilter>> _filters = SearchFilter.defaultFilters().map((e) => ValueNotifier<SearchFilter>(e)).toSet();
+  late final ValueNotifier<Set<ValueNotifier<SearchFilter>>> _filters = ValueNotifier(SearchFilter.defaultFilters().map((e) => ValueNotifier<SearchFilter>(e)).toSet());
 
   final ValueNotifier<List<ValueNotifier<ThingFS>>> displayedThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
   void toggleFilter(SearchFilter filterToToggle) {
-    ValueNotifier<SearchFilter> filterNotifier = _filters.firstWhere((element) => element.value.id == filterToToggle.id);
+    ValueNotifier<SearchFilter> filterNotifier = _filters.value.firstWhere((element) => element.value.id == filterToToggle.id);
     filterNotifier.value = filterNotifier.value.copyWith(enabled: !filterNotifier.value.enabled);
     _updateDisplayedThings();
   }
@@ -35,7 +65,7 @@ class ThingsSearchController {
   }
 
   Future<void> updateFiltersMatches({bool forceCacheInvalidation = false}) async {
-    Set<SearchFilter> filters = _filters.map((e) => e.value).toSet();
+    Set<SearchFilter> filters = _filters.value.map((e) => e.value).toSet();
 
     // Get all the filters that have been invalidated
     Set<SearchFilter> updatedFilters = await SearchFilter.getAllFiltersWithUpdatedInvalidatedMatches(
@@ -45,7 +75,7 @@ class ThingsSearchController {
     );
 
     for (SearchFilter updatedFilter in updatedFilters) {
-      _filters.firstWhere((element) => element.value.id == updatedFilter.id).value = updatedFilter;
+      _filters.value.firstWhere((element) => element.value.id == updatedFilter.id).value = updatedFilter;
     }
   }
 
@@ -58,7 +88,7 @@ class ThingsSearchController {
     Set<Set<ThingFS>> filteredPerSection = {};
     for (FilterSection section in FilterSection.values) {
       // Fore each section, get the filters that are enabled and belong to that section
-      Set<SearchFilter> relatedSections = _filters.map((filter) => filter.value).where((element) => element.filterSection == section && element.enabled == true).toSet();
+      Set<SearchFilter> relatedSections = _filters.value.map((filter) => filter.value).where((element) => element.filterSection == section && element.enabled == true).toSet();
       if (relatedSections.isNotEmpty) {
         Set<ThingFS> thingsWithSameSectionOf = {};
         for (SearchFilter section in relatedSections) {
@@ -89,7 +119,7 @@ class ThingsSearchController {
     displayedThings.value = ThingRepository().get(results).where((notifier) => notifier.value != null).map((notifier) => notifier as ValueNotifier<ThingFS>).toList();
 
     // Update the displayed number of each filter
-    for (ValueNotifier<SearchFilter> filterNotifier in _filters) {
+    for (ValueNotifier<SearchFilter> filterNotifier in _filters.value) {
       SearchFilter filter = filterNotifier.value;
       filterNotifier.value = filter.copyWith(displayedNumber: filter.getDisplayedNumber(outOf: displayedThings.value.map((e) => e.value).toSet()));
     }
@@ -99,7 +129,7 @@ class ThingsSearchController {
 
   /// Returns the filters grouped by section, a map with the filterSection as the key and the list of filter IDs as the value
   Map<FilterSection, List<String>> getFiltersBySection() {
-    Set<SearchFilter> filters = _filters.map((e) => e.value).toSet();
+    Set<SearchFilter> filters = _filters.value.map((e) => e.value).toSet();
     filters.removeWhere((element) => element.id == null);
     Map<FilterSection, List<SearchFilter>> splitFilters = {};
     for (var filter in filters) {
@@ -109,13 +139,10 @@ class ThingsSearchController {
         splitFilters[filter.filterSection] = [filter];
       }
     }
-    for (var element in splitFilters.values) {
-      element.sort((SearchFilter a, SearchFilter b) => a.sortIndex - b.sortIndex);
-    }
     return splitFilters.map((key, value) => MapEntry(key, value.map((e) => e.id!).toList()));
   }
 
   ValueNotifier<SearchFilter> getFilterListenable({required String filterId}) {
-    return _filters.firstWhere((element) => element.value.id == filterId);
+    return _filters.value.firstWhere((element) => element.value.id == filterId);
   }
 }
