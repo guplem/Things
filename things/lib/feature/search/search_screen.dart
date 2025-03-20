@@ -108,6 +108,7 @@ class _SearchScreenState extends State<SearchScreen> {
           },
           icon: const Icon(Icons.clear_rounded),
         ),
+        floatingLabelBehavior: FloatingLabelBehavior.never,
         border: OutlineInputBorder(borderRadius: ThemeCustom.borderRadiusFullyRounded),
       ),
       onChanged: _onSearchTextChanged,
