@@ -265,5 +265,8 @@
   "completion": "Finalización",
   "archive": "Archivo",
   "timeRequired": "Tiempo Requerido",
-  "filters": "Filtros"
+  "filters": "Filtros",
+  "system": "Sistema",
+  "light": "Claro",
+  "dark": "Oscuro"
 }
