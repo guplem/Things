@@ -20,7 +20,7 @@ class ThingsSearchController {
         enabled: false,
       ));
     });
-    _filters.value = {...groupsFilters, ..._filters.value};
+    filters.value = {...groupsFilters, ...filters.value};
 
     updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
 
@@ -34,7 +34,7 @@ class ThingsSearchController {
           enabled: false,
         ));
       });
-      _filters.value = {...groupsFilters, ..._filters.value.where((element) => element.value.filterSection != FilterSection.group)};
+      filters.value = {...groupsFilters, ...filters.value.where((element) => element.value.filterSection != FilterSection.group)};
       updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
     });
 
@@ -47,12 +47,12 @@ class ThingsSearchController {
 
   String? _searchText;
 
-  late final ValueNotifier<Set<ValueNotifier<SearchFilter>>> _filters = ValueNotifier(SearchFilter.defaultFilters().map((e) => ValueNotifier<SearchFilter>(e)).toSet());
+  late final ValueNotifier<Set<ValueNotifier<SearchFilter>>> filters = ValueNotifier(SearchFilter.defaultFilters().map((e) => ValueNotifier<SearchFilter>(e)).toSet());
 
   final ValueNotifier<List<ValueNotifier<ThingFS>>> displayedThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
   void toggleFilter(SearchFilter filterToToggle) {
-    ValueNotifier<SearchFilter> filterNotifier = _filters.value.firstWhere((element) => element.value.id == filterToToggle.id);
+    ValueNotifier<SearchFilter> filterNotifier = filters.value.firstWhere((element) => element.value.id == filterToToggle.id);
     filterNotifier.value = filterNotifier.value.copyWith(enabled: !filterNotifier.value.enabled);
     _updateDisplayedThings();
   }
@@ -65,17 +65,17 @@ class ThingsSearchController {
   }
 
   Future<void> updateFiltersMatches({bool forceCacheInvalidation = false}) async {
-    Set<SearchFilter> filters = _filters.value.map((e) => e.value).toSet();
+    Set<SearchFilter> filtersValue = filters.value.map((e) => e.value).toSet();
 
     // Get all the filters that have been invalidated
     Set<SearchFilter> updatedFilters = await SearchFilter.getAllFiltersWithUpdatedInvalidatedMatches(
-      filters: filters.map((filter) {
+      filters: filtersValue.map((filter) {
         return forceCacheInvalidation ? filter.copyWith(invalidCachedMatches: true) : filter;
       }).toSet(),
     );
 
     for (SearchFilter updatedFilter in updatedFilters) {
-      _filters.value.firstWhere((element) => element.value.id == updatedFilter.id).value = updatedFilter;
+      filters.value.firstWhere((element) => element.value.id == updatedFilter.id).value = updatedFilter;
     }
   }
 
@@ -88,7 +88,7 @@ class ThingsSearchController {
     Set<Set<ThingFS>> filteredPerSection = {};
     for (FilterSection section in FilterSection.values) {
       // Fore each section, get the filters that are enabled and belong to that section
-      Set<SearchFilter> relatedSections = _filters.value.map((filter) => filter.value).where((element) => element.filterSection == section && element.enabled == true).toSet();
+      Set<SearchFilter> relatedSections = filters.value.map((filter) => filter.value).where((element) => element.filterSection == section && element.enabled == true).toSet();
       if (relatedSections.isNotEmpty) {
         Set<ThingFS> thingsWithSameSectionOf = {};
         for (SearchFilter section in relatedSections) {
@@ -119,7 +119,7 @@ class ThingsSearchController {
     displayedThings.value = ThingRepository().get(results).where((notifier) => notifier.value != null).map((notifier) => notifier as ValueNotifier<ThingFS>).toList();
 
     // Update the displayed number of each filter
-    for (ValueNotifier<SearchFilter> filterNotifier in _filters.value) {
+    for (ValueNotifier<SearchFilter> filterNotifier in filters.value) {
       SearchFilter filter = filterNotifier.value;
       filterNotifier.value = filter.copyWith(displayedNumber: filter.getDisplayedNumber(outOf: displayedThings.value.map((e) => e.value).toSet()));
     }
@@ -129,10 +129,10 @@ class ThingsSearchController {
 
   /// Returns the filters grouped by section, a map with the filterSection as the key and the list of filter IDs as the value
   Map<FilterSection, List<String>> getFiltersBySection() {
-    Set<SearchFilter> filters = _filters.value.map((e) => e.value).toSet();
-    filters.removeWhere((element) => element.id == null);
+    Set<SearchFilter> filtersValues = filters.value.map((e) => e.value).toSet();
+    filtersValues.removeWhere((element) => element.id == null);
     Map<FilterSection, List<SearchFilter>> splitFilters = {};
-    for (var filter in filters) {
+    for (var filter in filtersValues) {
       if (splitFilters.containsKey(filter.filterSection)) {
         splitFilters[filter.filterSection]!.add(filter);
       } else {
@@ -143,6 +143,6 @@ class ThingsSearchController {
   }
 
   ValueNotifier<SearchFilter> getFilterListenable({required String filterId}) {
-    return _filters.value.firstWhere((element) => element.value.id == filterId);
+    return filters.value.firstWhere((element) => element.value.id == filterId);
   }
 }
