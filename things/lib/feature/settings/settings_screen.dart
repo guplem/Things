@@ -11,7 +11,6 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/theme/dynamic_theme.dart";
 import "package:package_info_plus/package_info_plus.dart";
 import "package:url_launcher/url_launcher.dart";
-import "package:things/feature/dev_tools/debug_tools.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:flutter/services.dart";
 
@@ -54,24 +53,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: Text(localizedText(context).settings),
         leading: BackButton(onPressed: () {
-          // UserRepository().updateDatabaseWithFirebaseAuthUserData();
           AppRouter().maybePop();
         }),
       ),
       // no providerConfigs property - global configuration will be used instead
       actions: [
-        AuthStateChangeAction((BuildContext context, Object? user) {
-          // if (user != null) {
-          //   UserRepository().updateDatabaseWithFirebaseAuthUserData();
-          // }
-        }),
+        AuthStateChangeAction((BuildContext context, Object? user) {}),
         SignedOutAction((BuildContext context) {
           AppRouter().replaceAll([const LogoutRoute()]);
         }),
       ],
 
       children: [
-        const DebugTools(),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
@@ -277,7 +270,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (kDebugMode)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical),
-            child: FilledButton.tonalIcon(onPressed: () => AppRouter().navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: ThemeCustom.spaceHorizontal,
+              children: [
+                FilledButton.tonalIcon(onPressed: () => AppRouter().navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
+                OutlinedButton.icon(onPressed: () => AppRouter().navigate(const Material3DemoRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("M3 Demo"))
+              ],
+            ),
           ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
