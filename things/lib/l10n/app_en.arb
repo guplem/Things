@@ -263,5 +263,6 @@
   "readiness": "Readiness",
   "completion": "Completion",
   "archive": "Archive",
-  "timeRequired": "Time Required"
+  "timeRequired": "Time Required",
+  "filters": "Filters"
 }

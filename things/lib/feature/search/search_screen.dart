@@ -42,6 +42,10 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  bool _isSmallScreen(BuildContext context) {
+    return MediaQuery.of(context).size.width < 800;
+  }
+
   void _onSearchTextChanged(String value) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () {
@@ -49,10 +53,31 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
+  void _showFiltersDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(localizedText(context).filtersAndStats),
+        content: SizedBox(
+          width: MediaQuery.of(context).size.width * 0.8,
+          child: SingleChildScrollView(
+            child: _filtersWidget(isWrap: true),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(localizedText(context).close),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PageLayout(
-      appBarContents: searchWidget(),
+      appBarContents: _searchWidget(),
       tabs: [
         PageLayoutItem(
           title: "Search",
@@ -63,8 +88,14 @@ class _SearchScreenState extends State<SearchScreen> {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  filters(),
-                  Expanded(child: results(scrollController, displayedThings)),
+                  if (!_isSmallScreen(context))
+                    SingleChildScrollView(
+                      child: Padding(
+                        padding: ThemeCustom.paddingStandard,
+                        child: _filtersWidget(),
+                      ),
+                    ),
+                  Expanded(child: _results(scrollController, displayedThings)),
                 ],
               );
             },
@@ -75,7 +106,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget results(ScrollController scrollController, List<ValueNotifier<ThingFS>> displayedThings) {
+  Widget _results(ScrollController scrollController, List<ValueNotifier<ThingFS>> displayedThings) {
     if (displayedThings.isEmpty) {
       return Center(
         child: Text(localizedText(context).noResultsFound),
@@ -94,56 +125,80 @@ class _SearchScreenState extends State<SearchScreen> {
     ));
   }
 
-  Widget searchWidget() {
-    return TextField(
-      controller: textSearchController,
-      decoration: InputDecoration(
-        labelText: localizedText(context).search,
-        hintText: localizedText(context).searchSomething(localizedText(context).thing(2)),
-        prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: IconButton(
-          onPressed: () {
-            searchController.updateSearchText(null);
-            textSearchController.clear();
-          },
-          icon: const Icon(Icons.clear_rounded),
+  Widget _searchWidget() {
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: textSearchController,
+            decoration: InputDecoration(
+              contentPadding: const EdgeInsets.all(0),
+              labelText: localizedText(context).search,
+              hintText: localizedText(context).searchSomething(localizedText(context).thing(2)),
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: IconButton(
+                onPressed: () {
+                  searchController.updateSearchText(null);
+                  textSearchController.clear();
+                },
+                icon: const Icon(Icons.clear_rounded),
+              ),
+              floatingLabelBehavior: FloatingLabelBehavior.never,
+              border: OutlineInputBorder(borderRadius: ThemeCustom.borderRadiusFullyRounded),
+            ),
+            onChanged: _onSearchTextChanged,
+          ),
         ),
-        floatingLabelBehavior: FloatingLabelBehavior.never,
-        border: OutlineInputBorder(borderRadius: ThemeCustom.borderRadiusFullyRounded),
-      ),
-      onChanged: _onSearchTextChanged,
+        if (_isSmallScreen(context))
+          IconButton(
+            icon: const Icon(Icons.filter_list),
+            onPressed: _showFiltersDialog,
+            tooltip: localizedText(context).filters,
+          ),
+      ],
     );
   }
 
-  Widget filters() {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: ThemeCustom.paddingStandard,
-        child: Column(
+  Widget _filtersWidget({bool isWrap = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: searchController.getFiltersBySection().entries.map((entry) {
+        final FilterSection section = entry.key;
+        final List<String> sectionFiltersIds = entry.value;
+        return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: searchController.getFiltersBySection().entries.map((entry) {
-            final FilterSection section = entry.key;
-            final List<String> sectionFiltersIds = entry.value;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(localizedFilterSection(context, section), style: Theme.of(context).textTheme.headlineMedium),
-                Gap.vertical(),
-                ...sectionFiltersIds.map((String filterId) {
+          children: [
+            Text(localizedFilterSection(context, section), style: Theme.of(context).textTheme.headlineMedium),
+            Gap.vertical(),
+            if (isWrap)
+              Wrap(
+                direction: Axis.horizontal,
+                runAlignment: WrapAlignment.start,
+                alignment: WrapAlignment.start,
+                spacing: ThemeCustom.spaceHorizontal,
+                runSpacing: 0,
+                children: sectionFiltersIds.map((String filterId) {
                   final filter = searchController.getFilterListenable(filterId: filterId);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-                    child: FilterCard(
-                      filter: filter,
-                      onTap: () => searchController.toggleFilter(filter.value),
-                    ),
+                  return FilterCard(
+                    filter: filter,
+                    onTap: () => searchController.toggleFilter(filter.value),
                   );
-                })
-              ],
-            );
-          }).toList(),
-        ),
-      ),
+                }).toList(),
+              )
+            else
+              ...sectionFiltersIds.map((String filterId) {
+                final filter = searchController.getFilterListenable(filterId: filterId);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
+                  child: FilterCard(
+                    filter: filter,
+                    onTap: () => searchController.toggleFilter(filter.value),
+                  ),
+                );
+              })
+          ],
+        );
+      }).toList(),
     );
   }
 }
