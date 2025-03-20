@@ -267,5 +267,7 @@
   "filters": "Filters",
   "system": "System",
   "light": "Light",
-  "dark": "Dark"
+  "dark": "Dark",
+  "userInformation": "User Information",
+  "userId": "User ID"
 }
