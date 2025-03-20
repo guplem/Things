@@ -22,6 +22,9 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
+// Define enums for the SegmentedButton selectors
+enum MaterialVersionOption { material2, material3 }
+
 class _SettingsScreenState extends State<SettingsScreen> {
   late int materialVersion;
   late ThemeMode themeMode;
@@ -31,6 +34,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late bool use24hourFormat;
   late final String userId;
 
+  // Add these variables to use with SegmentedButton
+  late MaterialVersionOption materialVersionOption;
+
   String? daysUntilAutomaticDeletionOfFinalizedThingsError;
   String? daysUntilPermanentDeletionOfDeletedThingsError;
 
@@ -38,6 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     materialVersion = LoggedUserService().userNotifier.value!.materialVersion;
+    materialVersionOption = materialVersion == 3 ? MaterialVersionOption.material3 : MaterialVersionOption.material2;
     colorSelected = Color(LoggedUserService().userNotifier.value!.colorSelected);
     bool? useLightMode = LoggedUserService().userNotifier.value!.useLightMode;
     themeMode = useLightMode == null ? ThemeMode.system : (useLightMode ? ThemeMode.light : ThemeMode.dark);
@@ -72,57 +79,102 @@ class _SettingsScreenState extends State<SettingsScreen> {
             style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
           ),
         ),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          // spaceBetween would follow better the aesthetics of the page but I didn't like it as much
-          Tooltip(
-            message: localizedText(context).toggleSomething(localizedText(context).brightness),
-            child: TextButton.icon(
-              icon: themeMode == ThemeMode.light ? const Icon(Icons.light_mode_rounded) : (themeMode == ThemeMode.dark ? const Icon(Icons.dark_mode_rounded) : const Icon(Icons.brightness_auto_rounded)),
-              // There is no rounded variation of outlined icon
-              onPressed: handleThemeModeChange,
-              label: Text(localizedText(context).brightness),
-            ),
-          ),
-          Tooltip(
-            message: localizedText(context).switchToSomething("${localizedText(context).material} ${materialVersion == 3 ? 2 : 3}"),
-            child: TextButton.icon(
-              icon: materialVersion == 3 ? const Icon(Icons.filter_3_rounded) : const Icon(Icons.filter_2_rounded),
-              onPressed: handleMaterialVersionChange,
-              label: Text(localizedText(context).material),
-            ),
-          ),
-          Tooltip(
-            message: "${localizedText(context).change} ${localizedText(context).main} ${localizedText(context).color}",
-            child: TextButton.icon(
-                icon: const Icon(Icons.color_lens_rounded),
-                label: Text(localizedText(context).color),
-                onPressed: () {
-                  showMenu(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(localizedText(context).brightness, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyMedium!.fontSize)),
+              const SizedBox(height: ThemeCustom.spaceVertical),
+              SegmentedButton<ThemeMode>(
+                segments: <ButtonSegment<ThemeMode>>[
+                  ButtonSegment<ThemeMode>(
+                    value: ThemeMode.light,
+                    label: Text(localizedText(context).light),
+                    icon: const Icon(Icons.light_mode_rounded),
+                  ),
+                  ButtonSegment<ThemeMode>(
+                    value: ThemeMode.system,
+                    label: Text(localizedText(context).system),
+                    icon: const Icon(Icons.brightness_auto_rounded),
+                  ),
+                  ButtonSegment<ThemeMode>(
+                    value: ThemeMode.dark,
+                    label: Text(localizedText(context).dark),
+                    icon: const Icon(Icons.dark_mode_rounded),
+                  ),
+                ],
+                selected: <ThemeMode>{themeMode},
+                onSelectionChanged: (Set<ThemeMode> newSelection) {
+                  setState(() {
+                    themeMode = newSelection.first;
+                    handleThemeModeChange(themeMode);
+                  });
+                },
+              ),
+              const SizedBox(height: ThemeCustom.spaceVertical * 2),
+              Text(localizedText(context).material, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyMedium!.fontSize)),
+              const SizedBox(height: ThemeCustom.spaceVertical),
+              SegmentedButton<MaterialVersionOption>(
+                segments: <ButtonSegment<MaterialVersionOption>>[
+                  ButtonSegment<MaterialVersionOption>(
+                    value: MaterialVersionOption.material2,
+                    label: Text("${localizedText(context).material} 2"),
+                    icon: const Icon(Icons.filter_2_rounded),
+                  ),
+                  ButtonSegment<MaterialVersionOption>(
+                    value: MaterialVersionOption.material3,
+                    label: Text("${localizedText(context).material} 3"),
+                    icon: const Icon(Icons.filter_3_rounded),
+                  ),
+                ],
+                selected: <MaterialVersionOption>{materialVersionOption},
+                onSelectionChanged: (Set<MaterialVersionOption> newSelection) {
+                  setState(() {
+                    materialVersionOption = newSelection.first;
+                    handleMaterialVersionChange(materialVersionOption);
+                  });
+                },
+              ),
+              const SizedBox(height: ThemeCustom.spaceVertical * 2),
+              Text(localizedText(context).color, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyMedium!.fontSize)),
+              const SizedBox(height: ThemeCustom.spaceVertical),
+              Tooltip(
+                message: "${localizedText(context).change} ${localizedText(context).main} ${localizedText(context).color}",
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.color_lens_rounded),
+                  label: Text(DynamicTheme.colorText[DynamicTheme.colorOptions.indexOf(colorSelected)]),
+                  onPressed: () {
+                    showMenu(
                       context: context,
-                      position: RelativeRect.fromLTRB(MediaQuery.of(context).size.width / 1.9, 0, double.infinity, 0),
-                      //getColorPickerMenuPosition(context), //const RelativeRect.fromLTRB(100, 100, 100, 100),
+                      position: getColorPickerMenuPosition(context),
                       initialValue: colorSelected,
                       color: ThemeCustom.colorScheme(context).surfaceContainerHighest,
                       items: List<PopupMenuItem<Color>>.generate(DynamicTheme.colorOptions.length, (int index) {
                         return PopupMenuItem<Color>(
-                            value: DynamicTheme.colorOptions[index],
-                            onTap: () => handleColorSelect(DynamicTheme.colorOptions[index]),
-                            child: Wrap(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.625),
-                                  child: Icon(
-                                    DynamicTheme.colorOptions[index] != colorSelected ? Icons.color_lens_rounded : Icons.color_lens_outlined, // There is no rounded variation of outlined icon
-                                    color: DynamicTheme.colorOptions[index],
-                                  ),
+                          value: DynamicTheme.colorOptions[index],
+                          onTap: () => handleColorSelect(DynamicTheme.colorOptions[index]),
+                          child: Wrap(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.625),
+                                child: Icon(
+                                  DynamicTheme.colorOptions[index] != colorSelected ? Icons.color_lens_rounded : Icons.color_lens_outlined,
+                                  color: DynamicTheme.colorOptions[index],
                                 ),
-                                Padding(padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 1.25), child: Text(DynamicTheme.colorText[index], style: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).onSurfaceVariant))),
-                              ],
-                            ));
-                      }));
-                }),
+                              ),
+                              Padding(padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 1.25), child: Text(DynamicTheme.colorText[index], style: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).onSurfaceVariant))),
+                            ],
+                          ),
+                        );
+                      }),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ]),
+        ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
@@ -272,7 +324,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: ThemeCustom.spaceHorizontal,
               children: [
                 FilledButton.tonalIcon(onPressed: () => AppRouter().navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
                 OutlinedButton.icon(onPressed: () => AppRouter().navigate(const Material3DemoRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("M3 Demo"))
@@ -295,17 +346,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  void handleThemeModeChange() {
+  void handleThemeModeChange(ThemeMode option) {
     setState(() {
-      switch (themeMode) {
+      switch (option) {
         case ThemeMode.system:
-          themeMode = ThemeMode.light;
+          themeMode = ThemeMode.system;
           break;
         case ThemeMode.light:
-          themeMode = ThemeMode.dark;
+          themeMode = ThemeMode.light;
           break;
         case ThemeMode.dark:
-          themeMode = ThemeMode.system;
+          themeMode = ThemeMode.dark;
           break;
       }
       DynamicTheme.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
@@ -313,9 +364,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  void handleMaterialVersionChange() {
+  void handleMaterialVersionChange(MaterialVersionOption option) {
     setState(() {
-      materialVersion = materialVersion == 3 ? 2 : 3;
+      materialVersion = option == MaterialVersionOption.material3 ? 3 : 2;
       DynamicTheme.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
       saveUserSettingsInFS();
     });

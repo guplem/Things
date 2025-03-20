@@ -264,5 +264,8 @@
   "completion": "Completion",
   "archive": "Archive",
   "timeRequired": "Time Required",
-  "filters": "Filters"
+  "filters": "Filters",
+  "system": "System",
+  "light": "Light",
+  "dark": "Dark"
 }
