@@ -1,6 +1,7 @@
 // ignore_for_file: unused_import
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "dart:async";
 import "package:provider/provider.dart";
 import "package:things/feature/calendar/calendar.dart";
 import "package:things/feature/search/search_controller.dart";
@@ -26,11 +27,26 @@ class _SearchScreenState extends State<SearchScreen> {
   final Set<SearchFilter> sections = SearchFilter.defaultFilters();
   late TextEditingController textSearchController;
   late final ThingsSearchController searchController = ThingsSearchController(ThingRepository().getAllLoaded);
+  Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
     textSearchController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    textSearchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchTextChanged(String value) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      searchController.updateSearchText(value);
+    });
   }
 
   @override
@@ -92,8 +108,9 @@ class _SearchScreenState extends State<SearchScreen> {
           },
           icon: const Icon(Icons.clear_rounded),
         ),
+        border: OutlineInputBorder(borderRadius: ThemeCustom.borderRadiusFullyRounded),
       ),
-      onChanged: (String value) => searchController.updateSearchText(value),
+      onChanged: _onSearchTextChanged,
     );
   }
 
