@@ -11,19 +11,20 @@ class FilterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<SearchFilter>(
-        valueListenable: filter,
-        builder: (BuildContext context, SearchFilter section, Widget? child) {
-          return CustomCard(
-            elevation: section.enabled ? 2 : 0,
-            color: null,
-            onTap: onTap,
-            child: Column(
-              children: [
-                Text(section.name(context)),
-                Text(section.displayedNumber.toString()),
-              ],
+      valueListenable: filter,
+      builder: (BuildContext context, SearchFilter section, Widget? child) {
+        return Row(
+          children: [
+            FilterChip(
+              selected: section.enabled,
+              onSelected: onTap != null ? (bool value) => onTap!() : null,
+              label: Text(section.name(context)),
             ),
-          );
-        });
+            Gap.horizontal(),
+            Text(section.displayedNumber.toString(), style: Theme.of(context).textTheme.labelMedium),
+          ],
+        );
+      },
+    );
   }
 }
