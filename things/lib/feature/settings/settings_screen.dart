@@ -13,6 +13,7 @@ import "package:package_info_plus/package_info_plus.dart";
 import "package:url_launcher/url_launcher.dart";
 import "package:things/feature/dev_tools/debug_tools.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:flutter/services.dart";
 
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
@@ -29,6 +30,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late int daysUntilAutomaticDeletionOfFinalizedThings;
   late int daysUntilPermanentDeletionOfDeletedThings;
   late bool use24hourFormat;
+  late final String userId;
 
   String? daysUntilAutomaticDeletionOfFinalizedThingsError;
   String? daysUntilPermanentDeletionOfDeletedThingsError;
@@ -43,6 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserService().userNotifier.value!.daysUntilAutomaticDeletionOfFinalizedThings;
     daysUntilPermanentDeletionOfDeletedThings = LoggedUserService().userNotifier.value!.daysUntilPermanentDeletionOfDeletedThings;
     use24hourFormat = LoggedUserService().userNotifier.value!.use24hourFormat;
+    userId = LoggedUserService().userNotifier.value!.id ?? "No ID available";
   }
 
   @override
@@ -143,6 +146,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
               handleHourFormatChange(newValue);
             },
             title: Text(localizedText(context).use24hourFormat),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
+          child: Text(
+            "User Information",
+            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextFormField(
+                  initialValue: userId,
+                  readOnly: true,
+                  decoration: InputDecoration(
+                    labelText: "User ID",
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(ThemeCustom.borderRadiusStandardValue)),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 12.0),
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.copy_rounded),
+                tooltip: localizedText(context).copy,
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: userId));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(localizedText(context).copied),
+                      behavior: SnackBarBehavior.floating,
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
         ),
         Padding(
