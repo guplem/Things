@@ -264,5 +264,6 @@
   "readiness": "Disponibilidad",
   "completion": "Finalización",
   "archive": "Archivo",
-  "timeRequired": "Tiempo Requerido"
+  "timeRequired": "Tiempo Requerido",
+  "filters": "Filtros"
 }

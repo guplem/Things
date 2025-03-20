@@ -13,16 +13,17 @@ class FilterCard extends StatelessWidget {
     return ValueListenableBuilder<SearchFilter>(
       valueListenable: filter,
       builder: (BuildContext context, SearchFilter section, Widget? child) {
-        return Row(
-          children: [
-            FilterChip(
-              selected: section.enabled,
-              onSelected: onTap != null ? (bool value) => onTap!() : null,
-              label: Text(section.name(context)),
-            ),
-            Gap.horizontal(),
-            Text(section.displayedNumber.toString(), style: Theme.of(context).textTheme.labelMedium),
-          ],
+        return FilterChip(
+          selected: section.enabled,
+          onSelected: onTap != null ? (bool value) => onTap!() : null,
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(section.name(context)),
+              Gap.horizontal(),
+              Text("(${section.displayedNumber})", style: Theme.of(context).textTheme.labelMedium),
+            ],
+          ),
         );
       },
     );
