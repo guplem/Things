@@ -17,15 +17,29 @@ import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.preselectedFilters});
+
+  final List<String>? preselectedFilters;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
+
+  static const defaultPreSelectedFilters = <String>[
+    SearchFilter.notDeletedId,
+    SearchFilter.statusTemporallyFinishedId,
+    SearchFilter.statusOngoingId,
+    SearchFilter.statusNotStartedId,
+    SearchFilter.statusBlockedId,
+    SearchFilter.statusToDoId,
+  ];
 }
 
 class _SearchScreenState extends State<SearchScreen> {
   late TextEditingController textSearchController;
-  late final ThingsSearchController searchController = ThingsSearchController(ThingRepository().getAllLoaded);
+  late final ThingsSearchController searchController = ThingsSearchController(
+    ThingRepository().getAllLoaded,
+    preselectedFilters: widget.preselectedFilters ?? SearchScreen.defaultPreSelectedFilters,
+  );
   Timer? _debounce;
 
   @override
