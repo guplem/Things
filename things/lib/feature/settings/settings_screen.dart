@@ -173,7 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
-            "User Information",
+            localizedText(context).userInformation,
             style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
           ),
         ),
@@ -186,7 +186,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   initialValue: userId,
                   readOnly: true,
                   decoration: InputDecoration(
-                    labelText: "User ID",
+                    labelText: localizedText(context).userId,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(ThemeCustom.borderRadiusStandardValue)),
                     contentPadding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 12.0),
                   ),
