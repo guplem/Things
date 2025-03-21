@@ -40,7 +40,7 @@ class _HubScreenState extends State<HubScreen> {
               onPressed: things.isEmpty
                   ? null
                   : () {
-                      AppRouter().navigate(const SearchRoute());
+                      AppRouter().navigate(SearchRoute());
                     },
               label: Text(localizedText(context).search));
         },

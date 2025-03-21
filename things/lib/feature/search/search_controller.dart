@@ -9,7 +9,7 @@ import "package:things/flutter_essentials/library.dart";
 
 class ThingsSearchController {
   /// UpdatesNotifier is a notifier that every time it triggers an event, the search might become obsolete
-  ThingsSearchController(ValueNotifier updatesNotifier) {
+  ThingsSearchController(ValueNotifier updatesNotifier, {required List<String> preselectedFilters}) {
     final ValueNotifier<Set<ValueNotifier<GroupFS>>> groups = GroupRepository().getAllLoaded;
 
     final groupsFilters = groups.value.map((groupNotifier) {
@@ -17,7 +17,7 @@ class ThingsSearchController {
         id: groupNotifier.value.id ?? groupNotifier.value.creationId,
         nameFunction: (context) => groupNotifier.value.nameFormatted,
         filterSection: FilterSection.group,
-        enabled: false,
+        enabled: preselectedFilters.contains(groupNotifier.value.id ?? groupNotifier.value.creationId),
       ));
     });
     filters.value = {...groupsFilters, ...filters.value};
@@ -27,11 +27,12 @@ class ThingsSearchController {
     // Update the filters and triggers a new search when the list of groups changes
     groups.addListener(() {
       final groupsFilters = groups.value.map((groupNotifier) {
+        final SearchFilter? existingFilter = filters.value.firstWhereOrNull((element) => element.value.id == (groupNotifier.value.id ?? groupNotifier.value.creationId))?.value;
         return ValueNotifier<SearchFilter>(SearchFilter(
           id: groupNotifier.value.id ?? groupNotifier.value.creationId,
           nameFunction: (context) => groupNotifier.value.nameFormatted,
           filterSection: FilterSection.group,
-          enabled: false,
+          enabled: existingFilter?.enabled ?? preselectedFilters.contains(groupNotifier.value.id ?? groupNotifier.value.creationId),
         ));
       });
       filters.value = {...groupsFilters, ...filters.value.where((element) => element.value.filterSection != FilterSection.group)};

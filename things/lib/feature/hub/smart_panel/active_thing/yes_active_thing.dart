@@ -4,6 +4,7 @@ import "package:intl/intl.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
+import "package:things/feature/search/search_screen.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/thing_property_chip.dart";
@@ -53,7 +54,9 @@ class _YesActiveThingState extends State<YesActiveThing> {
                                 child: ActionChip(
                                   avatar: const Icon(Icons.groups_rounded),
                                   label: Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1))),
-                                  onPressed: () => AppRouter().navigate(ThingsOfGroupRoute(groupId: thing.groupId)),
+                                  onPressed: () {
+                                    if (group?.id != null) AppRouter().navigate(SearchRoute(preselectedFilters: SearchScreen.defaultEnabledFiltersWith([group!.id!])));
+                                  },
                                 ),
                               );
                             }),
