@@ -28,7 +28,6 @@ class AppRouter extends RootStackRouter /*implements AutoRouteGuard*/ {
   @override
   List<AutoRoute> get routes => [
         AutoRoute(page: HubRoute.page, path: "/", guards: [AuthGuard()]),
-        AutoRoute(page: ThingsOfGroupRoute.page, path: "/group/:groupId/things", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: GroupRoute.page, path: "/group/:groupId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: ThingRoute.page, path: "/thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: ThingsRoute.page, path: "/things", guards: [AuthGuard()]),

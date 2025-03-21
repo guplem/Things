@@ -24,7 +24,14 @@ class SearchScreen extends StatefulWidget {
   @override
   State<SearchScreen> createState() => _SearchScreenState();
 
-  static const defaultPreSelectedFilters = <String>[
+  static List<String> defaultEnabledFiltersWith(List<String> additionalFilters) {
+    return <String>[
+      ...additionalFilters,
+      ...SearchScreen.defaultEnabledFilters,
+    ];
+  }
+
+  static const defaultEnabledFilters = <String>[
     SearchFilter.notDeletedId,
     SearchFilter.statusTemporallyFinishedId,
     SearchFilter.statusOngoingId,
@@ -38,7 +45,7 @@ class _SearchScreenState extends State<SearchScreen> {
   late TextEditingController textSearchController;
   late final ThingsSearchController searchController = ThingsSearchController(
     ThingRepository().getAllLoaded,
-    preselectedFilters: widget.preselectedFilters ?? SearchScreen.defaultPreSelectedFilters,
+    preselectedFilters: widget.preselectedFilters ?? SearchScreen.defaultEnabledFilters,
   );
   Timer? _debounce;
 

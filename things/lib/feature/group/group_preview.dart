@@ -1,5 +1,6 @@
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
+import "package:things/feature/search/search_screen.dart";
 import "package:things/global/widgets/library.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_repository.dart";
@@ -43,7 +44,7 @@ class _GroupPreviewState extends State<GroupPreview> {
           tag: "group-${group.id ?? group.creationId}",
           child: FilledCard(
             onTap: () {
-              if (group.id != null) AppRouter().navigate(ThingsOfGroupRoute(groupId: group.id!));
+              if (group.id != null) AppRouter().navigate(SearchRoute(preselectedFilters: SearchScreen.defaultEnabledFiltersWith([group.id!])));
             },
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
