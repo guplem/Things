@@ -45,7 +45,6 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   late TextEditingController textSearchController;
   late final ThingsSearchController searchController = ThingsSearchController(
-    ThingRepository().getAllLoaded,
     preselectedFilters: widget.preselectedFilters ?? SearchScreen.defaultEnabledFilters,
   );
   Timer? _debounce;

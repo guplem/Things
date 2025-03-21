@@ -5,6 +5,8 @@ import "package:things/data/firestore_document.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/data/i_repository.dart";
 
+typedef StreamUpdateCallback = void Function(Set<String> added, Set<String> kept, Set<String> removed, Set<String> updated);
+
 // ignore: camel_case_types
 abstract class iStreamedRepository<T extends FirestoreDocument> extends iRepository<T> {
   iStreamedRepository({required super.repositoryName, required super.collectionPath});
@@ -13,8 +15,19 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
   @protected
   final Map<String, ValueNotifier<T?>> dataNotifiersMap = <String, ValueNotifier<T?>>{};
 
-  /// Contains all loaded data
+  /// Contains all data objects
   final ValueNotifier<Set<ValueNotifier<T?>>> getAllLoaded = ValueNotifier<Set<ValueNotifier<T?>>>({});
+
+  /// Contains all loaded data
+  /// List of registered callbacks to be notified on stream updates
+  final List<StreamUpdateCallback> _updateListeners = [];
+
+  /// Register a callback to be notified when the stream receives updates
+  /// Returns a function that can be called to unregister the callback
+  VoidCallback addUpdateListener(StreamUpdateCallback callback) {
+    _updateListeners.add(callback);
+    return () => _updateListeners.remove(callback);
+  }
 
   /// It keeps the order of the Ids in the list.
   /// It returns a value notifier with a null value if the item has not been loaded.
@@ -110,6 +123,13 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
         afterChanges?.call(added, kept, removed);
       }
       Debug.logDownloaded("Data of $repositoryName has been updated.\nUpdated: ${updated.length}, Kept: ${kept.length}, Added: ${added.length}, Removed: ${removed.length}");
+
+      // Trigger the listeners to the updates
+      if (_updateListeners.isNotEmpty) {
+        for (var listener in _updateListeners) {
+          listener(added, kept, removed, updated);
+        }
+      }
     });
 
     Debug.logSuccess("Stream of $repositoryName has been set up");
