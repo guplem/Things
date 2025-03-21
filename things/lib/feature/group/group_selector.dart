@@ -177,7 +177,7 @@ class RadioListTileItem extends StatelessWidget {
       builder: (context, GroupFS? group, _) {
         return RadioListTile<String>(
           title: Text(
-            group?.nameFormatted ?? "",
+            group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(2)),
             overflow: TextOverflow.ellipsis,
           ),
           selected: isSelected,
