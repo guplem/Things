@@ -1,5 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/data/firestore_document.dart";
 import "package:things/feature/need/data/need_fs.dart";
 import "package:things/feature/need/data/need_repository.dart";
 import "package:things/feature/need/need_creation.dart";
@@ -34,9 +35,9 @@ class _NeedsScreenState extends State<NeedsScreen> {
         }),
       ),
       body: SmartPaddingCenterColumn(
-        child: ValueListenableBuilder<Set<ValueNotifier<NeedFS>>>(
+        child: ValueListenableBuilder(
           valueListenable: NeedRepository().getAllLoaded,
-          builder: (BuildContext context, Set<ValueNotifier<NeedFS>> needsFS, Widget? child) {
+          builder: (BuildContext context, Set<ValueNotifier<NeedFS?>> needsFS, Widget? child) {
             return Column(
               children: [
                 const Gap.vertical(),
@@ -45,14 +46,14 @@ class _NeedsScreenState extends State<NeedsScreen> {
                   style: ThemeCustom.textTheme(context).bodySmall,
                 ),
                 const Gap.vertical(),
-                ...needsFS.map((ValueNotifier<NeedFS> needNotifier) {
+                ...needsFS.map((ValueNotifier<NeedFS?> needNotifier) {
                   return ValueListenableBuilder(
                       valueListenable: needNotifier,
                       builder: (context, value, child) {
                         return NeedPreview(
-                          key: Key(value.id!),
-                          needId: value.id!,
-                          onDelete: (String needId) => NeedRepository().deleteHard(documentIds: {value.id!}),
+                          key: Key(value.idSafe),
+                          needId: value.idSafe,
+                          onDelete: (String needId) => NeedRepository().deleteHard(documentIds: {value.idSafe}),
                         );
                       });
                 }),
