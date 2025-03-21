@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:things/data/firestore_document.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/search/section/model/search_filter.dart";
@@ -6,6 +7,7 @@ import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_reference.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 
 class ThingsSearchController {
   /// UpdatesNotifier is a notifier that every time it triggers an event, the search might become obsolete
@@ -22,7 +24,7 @@ class ThingsSearchController {
   String? _searchText;
   late final List<String> _preselectedFilters;
   final ValueNotifier _updatesNotifier;
-  final ValueNotifier<Set<ValueNotifier<GroupFS>>> _groups = GroupRepository().getAllLoaded;
+  final ValueNotifier<Set<ValueNotifier<GroupFS?>>> _groups = GroupRepository().getAllLoaded;
 
   // Store listeners for disposal
   VoidCallback? _groupsListener;
@@ -37,10 +39,10 @@ class ThingsSearchController {
     // Create filters for each group
     final groupsFilters = _groups.value.map((groupNotifier) {
       return ValueNotifier<SearchFilter>(SearchFilter(
-        id: groupNotifier.value.id ?? groupNotifier.value.creationId,
-        nameBuildFunction: (context) => ValueListenableBuilder(valueListenable: groupNotifier, builder: (context, GroupFS group, _) => Text(group.nameFormatted)),
+        id: groupNotifier.value.idSafe,
+        nameBuildFunction: (context) => ValueListenableBuilder(valueListenable: groupNotifier, builder: (context, GroupFS? group, _) => Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1)))),
         filterSection: FilterSection.group,
-        enabled: _preselectedFilters.contains(groupNotifier.value.id ?? groupNotifier.value.creationId),
+        enabled: _preselectedFilters.contains(groupNotifier.value.idSafe),
       ));
     }).toSet();
 
@@ -51,12 +53,12 @@ class ThingsSearchController {
   void _setupGroupListeners() {
     _groupsListener = () {
       final groupsFilters = _groups.value.map((groupNotifier) {
-        final String groupId = groupNotifier.value.id ?? groupNotifier.value.creationId;
+        final String groupId = groupNotifier.value.idSafe;
         final SearchFilter? existingFilter = filters.value.firstWhereOrNull((element) => element.value.id == groupId)?.value;
 
         return ValueNotifier<SearchFilter>(SearchFilter(
           id: groupId,
-          nameBuildFunction: (context) => ValueListenableBuilder(valueListenable: groupNotifier, builder: (context, GroupFS group, _) => Text(group.nameFormatted)),
+          nameBuildFunction: (context) => ValueListenableBuilder(valueListenable: groupNotifier, builder: (context, GroupFS? group, _) => Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1)))),
           filterSection: FilterSection.group,
           enabled: existingFilter?.enabled ?? _preselectedFilters.contains(groupId),
         ));
