@@ -269,14 +269,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.delete_rounded),
-            label: Text(localizedText(context).trash),
-            onPressed: () => AppRouter().navigate(TrashRoute()),
-          ),
-        ),
-        Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
           child: Text(
             localizedText(context).version,
@@ -295,7 +287,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 String buildNumber = packageInfo?.buildNumber ?? "BuildNumber";
                 return kDebugMode ? Text("DevMode\n$appName ($packageName)\nUpdate built on top of v $version build $buildNumber", textAlign: TextAlign.center) : Text("v$version ($buildNumber)");
               }),
-        ), // VERSION
+        ),
         if (kDebugMode)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: ThemeCustom.spaceVertical),

@@ -1,5 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/feature/search/section/model/search_filter.dart";
 import "package:things/global/widgets/library.dart";
 import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/dependency/dependencies_required_editor.dart";
@@ -118,7 +119,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
                                     FilledButton.tonalIcon(
                                       icon: const Icon(Icons.navigate_next_rounded),
                                       label: Text(localizedText(context).restore),
-                                      onPressed: () => AppRouter().replace(TrashRoute(selectedGroupId: savedThing!.groupId)),
+                                      onPressed: () => AppRouter().replace(SearchRoute(preselectedFilters: [SearchFilter.deletedId])),
                                     )
                                   ],
                                 )
