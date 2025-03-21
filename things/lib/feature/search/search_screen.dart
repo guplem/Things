@@ -3,6 +3,7 @@ import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "dart:async";
 import "package:provider/provider.dart";
+import "package:things/data/firestore_document.dart";
 import "package:things/feature/calendar/calendar.dart";
 import "package:things/feature/search/search_controller.dart";
 import "package:things/feature/search/section/filter_card.dart";
@@ -105,7 +106,7 @@ class _SearchScreenState extends State<SearchScreen> {
           icon: Icons.search,
           bodyBuilder: (context, scrollController) => ValueListenableBuilder(
             valueListenable: searchController.displayedThings,
-            builder: (context, List<ValueNotifier<ThingFS>> displayedThings, child) {
+            builder: (context, List<ValueNotifier<ThingFS?>> displayedThings, child) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -127,7 +128,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _results(ScrollController scrollController, List<ValueNotifier<ThingFS>> displayedThings) {
+  Widget _results(ScrollController scrollController, List<ValueNotifier<ThingFS?>> displayedThings) {
     if (displayedThings.isEmpty) {
       return Center(
         child: Text(localizedText(context).noResultsFound),
@@ -140,8 +141,8 @@ class _SearchScreenState extends State<SearchScreen> {
       itemCount: displayedThings.length,
       controller: scrollController,
       itemBuilder: (context, index) {
-        final thingId = displayedThings[index].value.id;
-        return ThingPreview(thingId: thingId!, key: ValueKey(thingId));
+        final thingId = displayedThings[index].value.idSafe;
+        return ThingPreview(thingId: thingId, key: ValueKey(thingId));
       },
     ));
   }

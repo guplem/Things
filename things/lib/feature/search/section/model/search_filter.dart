@@ -302,7 +302,7 @@ class SearchFilter with SearchFilterMappable {
   /// Returns a count of the Filter taking into account all the things that are being displayed
   /// Example, calculate the number of things that are "Finished" (out of the ones that will be displayed/filtered)
   /// or, calculate the time it takes to complete all the things (out of the ones that will be displayed/filtered)
-  int? getDisplayedNumber({required Set<ThingFS> outOf}) {
+  int? getDisplayedNumber({required Set<ThingFS?> outOf}) {
     return matchingThings?.where((element) => outOf.contains(element)).length;
   }
 }
