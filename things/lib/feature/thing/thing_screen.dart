@@ -1,7 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/search/section/model/search_filter.dart";
 import "package:things/global/widgets/library.dart";
 import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/dependency/dependencies_dependant_editor.dart";
