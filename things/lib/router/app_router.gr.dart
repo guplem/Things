@@ -281,18 +281,47 @@ class SandboxRoute extends _i18.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i11.SearchScreen]
-class SearchRoute extends _i18.PageRouteInfo<void> {
-  const SearchRoute({List<_i18.PageRouteInfo>? children})
-    : super(SearchRoute.name, initialChildren: children);
+class SearchRoute extends _i18.PageRouteInfo<SearchRouteArgs> {
+  SearchRoute({
+    _i20.Key? key,
+    List<String>? preselectedFilters,
+    List<_i18.PageRouteInfo>? children,
+  }) : super(
+         SearchRoute.name,
+         args: SearchRouteArgs(
+           key: key,
+           preselectedFilters: preselectedFilters,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'SearchRoute';
 
   static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i11.SearchScreen();
+      final args = data.argsAs<SearchRouteArgs>(
+        orElse: () => const SearchRouteArgs(),
+      );
+      return _i11.SearchScreen(
+        key: args.key,
+        preselectedFilters: args.preselectedFilters,
+      );
     },
   );
+}
+
+class SearchRouteArgs {
+  const SearchRouteArgs({this.key, this.preselectedFilters});
+
+  final _i20.Key? key;
+
+  final List<String>? preselectedFilters;
+
+  @override
+  String toString() {
+    return 'SearchRouteArgs{key: $key, preselectedFilters: $preselectedFilters}';
+  }
 }
 
 /// generated route for
