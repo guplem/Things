@@ -59,6 +59,7 @@ class _SearchScreenState extends State<SearchScreen> {
   void dispose() {
     _debounce?.cancel();
     textSearchController.dispose();
+    searchController.dispose();
     super.dispose();
   }
 
