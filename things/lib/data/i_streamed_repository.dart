@@ -104,7 +104,19 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
               asAssertionInDevelopment: false);
           dataNotifiersMap.remove(id);
         }
-        getAllLoaded.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
+
+        // OLD: Wrong since it is filtering "value is not null" and never will be since the value is a ValueNotifier. It should be checked agains the value of the ValueNotifier.
+        // getAllLoaded.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
+
+        // New: This should work. But the following error is thrown: TypeError: Instance of 'ValueNotifier<ThingFS?>': type 'ValueNotifier<ThingFS?>' is not a subtype of type 'ValueNotifier<ThingFS>'
+        Set<ValueNotifier<T>> nonNullNotifiers = {};
+        for (var notifier in dataNotifiersMap.values) {
+          if (notifier.value != null) {
+            nonNullNotifiers.add(notifier as ValueNotifier<T>);
+          }
+        }
+        getAllLoaded.value = nonNullNotifiers;
+
         afterChanges?.call(added, kept, removed);
       }
       Debug.logDownloaded("Data of $repositoryName has been updated.\nUpdated: ${updated.length}, Kept: ${kept.length}, Added: ${added.length}, Removed: ${removed.length}");
