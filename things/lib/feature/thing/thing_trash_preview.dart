@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 import "package:flutter/foundation.dart";
-
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";

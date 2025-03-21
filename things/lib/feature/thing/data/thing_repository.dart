@@ -112,65 +112,65 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     return results.map((e) => e.choice.asRef()).toList();
   }
 
-  ValueListenable<List<ValueNotifier<ThingFS>>> getThingsOfGroup(String groupId) {
-    final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
+  // ValueListenable<List<ValueNotifier<ThingFS>>> getThingsOfGroup(String groupId) {
+  //   final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
-    // Update filtered list whenever the main data changes
-    getAllLoaded.addListener(() {
-      final thingsList = getAllLoaded.value.toList();
-      thingsList.removeWhere((thing) => thing.value.groupId != groupId || thing.value.deletionDate != null);
-      thingsList.sort((a, b) => a.value.compareForSorting(b.value));
-      // If the lists are different, update the value
-      if (filteredThings.value.length != thingsList.length) {
-        filteredThings.value = thingsList;
-      } else {
-        for (int i = 0; i < filteredThings.value.length; i++) {
-          if (filteredThings.value[i].value != thingsList[i].value) {
-            filteredThings.value = thingsList;
-            break;
-          }
-        }
-      }
-    });
+  //   // Update filtered list whenever the main data changes
+  //   getAllLoaded.addListener(() {
+  //     final thingsList = getAllLoaded.value.toList();
+  //     thingsList.removeWhere((thing) => thing.value.groupId != groupId || thing.value.deletionDate != null);
+  //     thingsList.sort((a, b) => a.value.compareForSorting(b.value));
+  //     // If the lists are different, update the value
+  //     if (filteredThings.value.length != thingsList.length) {
+  //       filteredThings.value = thingsList;
+  //     } else {
+  //       for (int i = 0; i < filteredThings.value.length; i++) {
+  //         if (filteredThings.value[i].value != thingsList[i].value) {
+  //           filteredThings.value = thingsList;
+  //           break;
+  //         }
+  //       }
+  //     }
+  //   });
 
-    // Initialize with current data
-    final thingsList = getAllLoaded.value.toList();
-    thingsList.removeWhere((thing) => thing.value.groupId != groupId || thing.value.deletionDate != null);
-    thingsList.sort((a, b) => a.value.compareForSorting(b.value));
-    filteredThings.value = thingsList;
+  //   // Initialize with current data
+  //   final thingsList = getAllLoaded.value.toList();
+  //   thingsList.removeWhere((thing) => thing.value.groupId != groupId || thing.value.deletionDate != null);
+  //   thingsList.sort((a, b) => a.value.compareForSorting(b.value));
+  //   filteredThings.value = thingsList;
 
-    return filteredThings;
-  }
+  //   return filteredThings;
+  // }
 
-  ValueListenable<List<ValueNotifier<ThingFS>>> getDeletedThings() {
-    final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
+  // ValueListenable<List<ValueNotifier<ThingFS>>> getDeletedThings() {
+  //   final filteredThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
 
-    // Update filtered list whenever the main data changes
-    getAllLoaded.addListener(() {
-      final thingsList = getAllLoaded.value.toList();
-      thingsList.removeWhere((thing) => thing.value.deletionDate == null);
-      thingsList.sort((b, a) => (a.value.deletionDate ?? DateTime.now()).compareTo(b.value.deletionDate ?? DateTime.now()));
-      // If the lists are different, update the value
-      if (filteredThings.value.length != thingsList.length) {
-        filteredThings.value = thingsList;
-      } else {
-        for (int i = 0; i < filteredThings.value.length; i++) {
-          if (filteredThings.value[i].value != thingsList[i].value) {
-            filteredThings.value = thingsList;
-            break;
-          }
-        }
-      }
-    });
+  //   // Update filtered list whenever the main data changes
+  //   getAllLoaded.addListener(() {
+  //     final thingsList = getAllLoaded.value.toList();
+  //     thingsList.removeWhere((thing) => thing.value.deletionDate == null);
+  //     thingsList.sort((b, a) => (a.value.deletionDate ?? DateTime.now()).compareTo(b.value.deletionDate ?? DateTime.now()));
+  //     // If the lists are different, update the value
+  //     if (filteredThings.value.length != thingsList.length) {
+  //       filteredThings.value = thingsList;
+  //     } else {
+  //       for (int i = 0; i < filteredThings.value.length; i++) {
+  //         if (filteredThings.value[i].value != thingsList[i].value) {
+  //           filteredThings.value = thingsList;
+  //           break;
+  //         }
+  //       }
+  //     }
+  //   });
 
-    // Initialize with current data
-    final thingsList = getAllLoaded.value.toList();
-    thingsList.removeWhere((thing) => thing.value.deletionDate == null);
-    thingsList.sort((b, a) => (a.value.deletionDate ?? DateTime.now()).compareTo(b.value.deletionDate ?? DateTime.now()));
-    filteredThings.value = thingsList;
+  //   // Initialize with current data
+  //   final thingsList = getAllLoaded.value.toList();
+  //   thingsList.removeWhere((thing) => thing.value.deletionDate == null);
+  //   thingsList.sort((b, a) => (a.value.deletionDate ?? DateTime.now()).compareTo(b.value.deletionDate ?? DateTime.now()));
+  //   filteredThings.value = thingsList;
 
-    return filteredThings;
-  }
+  //   return filteredThings;
+  // }
 
 //#endregion
 
