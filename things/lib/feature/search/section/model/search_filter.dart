@@ -16,7 +16,6 @@ part "search_filter.mapper.dart";
 @MappableClass()
 class SearchFilter with SearchFilterMappable {
   final String? id;
-  String? _name;
   final bool enabled;
   final FilterSection filterSection;
   final double? filterMax;
@@ -24,7 +23,7 @@ class SearchFilter with SearchFilterMappable {
   final int? displayedNumber; // includeToJson: false, includeFromJson: false
   final Set<ThingFS>? matchingThings; // includeToJson: false, includeFromJson: false
   final bool invalidCachedMatches; // includeToJson: false, includeFromJson: false
-  final String Function(dynamic context) nameFunction;
+  final Widget Function(BuildContext context) nameBuildFunction;
 
   SearchFilter({
     required this.id,
@@ -35,13 +34,8 @@ class SearchFilter with SearchFilterMappable {
     this.displayedNumber,
     this.matchingThings,
     this.invalidCachedMatches = true,
-    required this.nameFunction,
+    required this.nameBuildFunction,
   });
-
-  String name(BuildContext context) {
-    _name ??= nameFunction(context);
-    return _name!;
-  }
 
   static const String statusToDoId = "statusToDoId";
   static const String statusBlockedId = "statusBlockedId";
@@ -64,105 +58,105 @@ class SearchFilter with SearchFilterMappable {
   static Set<SearchFilter> defaultFilters() {
     return {
       SearchFilter(
-        nameFunction: (context) => "Ready To do",
+        nameBuildFunction: (context) => Text("Ready To do"),
         // Localize
         filterSection: FilterSection.readiness,
         id: statusToDoId,
       ),
       SearchFilter(
-        nameFunction: (context) => "Blocked",
+        nameBuildFunction: (context) => Text("Blocked"),
         // Localize
         filterSection: FilterSection.readiness,
         id: statusBlockedId,
       ),
       SearchFilter(
-        nameFunction: (context) => "Not Started",
+        nameBuildFunction: (context) => Text("Not Started"),
         // Localize
         filterSection: FilterSection.completion,
         id: statusNotStartedId,
       ),
       SearchFilter(
-        nameFunction: (context) => "Ongoing",
+        nameBuildFunction: (context) => Text("Ongoing"),
         // Localize
         filterSection: FilterSection.completion,
         id: statusOngoingId,
       ),
       SearchFilter(
-        nameFunction: (context) => "Temporally Finished",
+        nameBuildFunction: (context) => Text("Temporally Finished"),
         // Localize
         filterSection: FilterSection.completion,
         id: statusTemporallyFinishedId,
       ),
       SearchFilter(
-        nameFunction: (context) => "Finished",
+        nameBuildFunction: (context) => Text("Finished"),
         // Localize
         filterSection: FilterSection.completion,
         id: statusFinishedId,
       ),
       SearchFilter(
-        nameFunction: (context) => localizedText(context).importanceMaxFem(2),
+        nameBuildFunction: (context) => Text(localizedText(context).importanceMaxFem(2)),
         filterSection: FilterSection.importance,
         filterMax: 1.25,
         filterMin: 0.75,
         id: importanceMaxId,
       ),
       SearchFilter(
-        nameFunction: (context) => localizedText(context).importanceMidFem(2),
+        nameBuildFunction: (context) => Text(localizedText(context).importanceMidFem(2)),
         filterSection: FilterSection.importance,
         filterMax: 0.75,
         filterMin: 0.5,
         id: importanceMidId,
       ),
       SearchFilter(
-        nameFunction: (context) => localizedText(context).importanceMinFem(2),
+        nameBuildFunction: (context) => Text(localizedText(context).importanceMinFem(2)),
         filterSection: FilterSection.importance,
         filterMax: 0.5,
         filterMin: 0.25,
         id: importanceMinId,
       ),
       SearchFilter(
-        nameFunction: (context) => localizedText(context).importanceNoneFem(2),
+        nameBuildFunction: (context) => Text(localizedText(context).importanceNoneFem(2)),
         filterSection: FilterSection.importance,
         filterMax: 0.25,
         filterMin: -0.25,
         id: importanceNoneId,
       ),
       SearchFilter(
-        nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null),
+        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null)),
         filterSection: FilterSection.duration,
         filterMax: DurationEditor.maxDurations[3]?.toDouble(),
         filterMin: DurationEditor.minDurations[3].toDouble(),
         id: durationVeryLongId,
       ),
       SearchFilter(
-        nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null),
+        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null)),
         filterSection: FilterSection.duration,
         filterMax: DurationEditor.maxDurations[2]?.toDouble(),
         filterMin: DurationEditor.minDurations[2].toDouble(),
         id: durationLongId,
       ),
       SearchFilter(
-        nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null),
+        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null)),
         filterSection: FilterSection.duration,
         filterMax: DurationEditor.maxDurations[1]?.toDouble(),
         filterMin: DurationEditor.minDurations[1].toDouble(),
         id: durationMediumId,
       ),
       SearchFilter(
-        nameFunction: (context) => getDurationText(context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null),
+        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null)),
         filterSection: FilterSection.duration,
         filterMax: DurationEditor.maxDurations[0]?.toDouble(),
         filterMin: DurationEditor.minDurations[0].toDouble(),
         id: durationShortId,
       ),
       SearchFilter(
-        nameFunction: (context) => "Not Deleted",
+        nameBuildFunction: (context) => Text("Not Deleted"),
         // Localize
         filterSection: FilterSection.archive,
         id: notDeletedId,
       ),
       SearchFilter(
-        nameFunction: (context) => "Deleted",
+        nameBuildFunction: (context) => Text("Deleted"),
         // Localize
         filterSection: FilterSection.archive,
         id: deletedId,

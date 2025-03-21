@@ -116,11 +116,13 @@ class SearchFilterMapper extends ClassMapperBase<SearchFilter> {
   static const Field<SearchFilter, bool> _f$invalidCachedMatches = Field(
       'invalidCachedMatches', _$invalidCachedMatches,
       opt: true, def: true);
-  static Function _$nameFunction(SearchFilter v) =>
-      (v as dynamic).nameFunction as Function;
-  static dynamic _arg$nameFunction(f) => f<String Function(dynamic)>();
-  static const Field<SearchFilter, Function> _f$nameFunction =
-      Field('nameFunction', _$nameFunction, arg: _arg$nameFunction);
+  static Function _$nameBuildFunction(SearchFilter v) =>
+      (v as dynamic).nameBuildFunction as Function;
+  static dynamic _arg$nameBuildFunction(f) =>
+      f<Widget Function(BuildContext)>();
+  static const Field<SearchFilter, Function> _f$nameBuildFunction = Field(
+      'nameBuildFunction', _$nameBuildFunction,
+      arg: _arg$nameBuildFunction);
 
   @override
   final MappableFields<SearchFilter> fields = const {
@@ -132,7 +134,7 @@ class SearchFilterMapper extends ClassMapperBase<SearchFilter> {
     #displayedNumber: _f$displayedNumber,
     #matchingThings: _f$matchingThings,
     #invalidCachedMatches: _f$invalidCachedMatches,
-    #nameFunction: _f$nameFunction,
+    #nameBuildFunction: _f$nameBuildFunction,
   };
 
   static SearchFilter _instantiate(DecodingData data) {
@@ -145,7 +147,7 @@ class SearchFilterMapper extends ClassMapperBase<SearchFilter> {
         displayedNumber: data.dec(_f$displayedNumber),
         matchingThings: data.dec(_f$matchingThings),
         invalidCachedMatches: data.dec(_f$invalidCachedMatches),
-        nameFunction: data.dec(_f$nameFunction));
+        nameBuildFunction: data.dec(_f$nameBuildFunction));
   }
 
   @override
@@ -209,7 +211,7 @@ abstract class SearchFilterCopyWith<$R, $In extends SearchFilter, $Out>
       int? displayedNumber,
       Set<ThingFS>? matchingThings,
       bool? invalidCachedMatches,
-      String Function(dynamic)? nameFunction});
+      Widget Function(BuildContext)? nameBuildFunction});
   SearchFilterCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
 
@@ -231,7 +233,7 @@ class _SearchFilterCopyWithImpl<$R, $Out>
           Object? displayedNumber = $none,
           Object? matchingThings = $none,
           bool? invalidCachedMatches,
-          String Function(dynamic)? nameFunction}) =>
+          Widget Function(BuildContext)? nameBuildFunction}) =>
       $apply(FieldCopyWithData({
         if (id != $none) #id: id,
         if (enabled != null) #enabled: enabled,
@@ -242,7 +244,7 @@ class _SearchFilterCopyWithImpl<$R, $Out>
         if (matchingThings != $none) #matchingThings: matchingThings,
         if (invalidCachedMatches != null)
           #invalidCachedMatches: invalidCachedMatches,
-        if (nameFunction != null) #nameFunction: nameFunction
+        if (nameBuildFunction != null) #nameBuildFunction: nameBuildFunction
       }));
   @override
   SearchFilter $make(CopyWithData data) => SearchFilter(
@@ -255,7 +257,8 @@ class _SearchFilterCopyWithImpl<$R, $Out>
       matchingThings: data.get(#matchingThings, or: $value.matchingThings),
       invalidCachedMatches:
           data.get(#invalidCachedMatches, or: $value.invalidCachedMatches),
-      nameFunction: data.get(#nameFunction, or: $value.nameFunction));
+      nameBuildFunction:
+          data.get(#nameBuildFunction, or: $value.nameBuildFunction));
 
   @override
   SearchFilterCopyWith<$R2, SearchFilter, $Out2> $chain<$R2, $Out2>(
