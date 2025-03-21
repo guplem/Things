@@ -28,7 +28,7 @@ extension IterableExtensions<E> on Iterable<E> {
   }
 }
 
-extension INullableterableExtensions<E> on Iterable<E?> {
+extension NullableIterableExtensions<E> on Iterable<E?> {
   Iterable<E> whereNotNull() {
     return where((e) => e != null).map((e) => e!);
   }
