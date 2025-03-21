@@ -1,5 +1,4 @@
 import "dart:async";
-
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:things/data/firestore_document.dart";
@@ -15,7 +14,7 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
   final Map<String, ValueNotifier<T?>> dataNotifiersMap = <String, ValueNotifier<T?>>{};
 
   /// Contains all loaded data
-  final ValueNotifier<Set<ValueNotifier<T>>> getAllLoaded = ValueNotifier<Set<ValueNotifier<T>>>({});
+  final ValueNotifier<Set<ValueNotifier<T?>>> getAllLoaded = ValueNotifier<Set<ValueNotifier<T?>>>({});
 
   /// It keeps the order of the Ids in the list.
   /// It returns a value notifier with a null value if the item has not been loaded.
@@ -35,7 +34,7 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
 
   /// WARNING: Only use this to use the data in an instant. Otherwise use the dataNotifiers if that data is going to be used in the UI or during a long time.
   /// An example of a good reason to use this is to make some calculations with the data in a particular moment, but be aware that the data may be outdated or not fully loaded yet.
-  Set<T> get rawData => getAllLoaded.value.map((e) => e.value).toSet();
+  Set<T> get rawData => getAllLoaded.value.map((e) => e.value).whereNotNull().toSet();
 
   @protected
   Stream<Set<T>> stream = const Stream.empty();
@@ -106,16 +105,7 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
         }
 
         // OLD: Wrong since it is filtering "value is not null" and never will be since the value is a ValueNotifier. It should be checked agains the value of the ValueNotifier.
-        // getAllLoaded.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
-
-        // New: This should work. But the following error is thrown: TypeError: Instance of 'ValueNotifier<ThingFS?>': type 'ValueNotifier<ThingFS?>' is not a subtype of type 'ValueNotifier<ThingFS>'
-        final Set<ValueNotifier<T>> nonNullNotifiers = {};
-        for (var notifier in dataNotifiersMap.values) {
-          if (notifier.value != null) {
-            nonNullNotifiers.add(notifier as ValueNotifier<T>);
-          }
-        }
-        getAllLoaded.value = nonNullNotifiers;
+        getAllLoaded.value = dataNotifiersMap.values.toSet();
 
         afterChanges?.call(added, kept, removed);
       }
