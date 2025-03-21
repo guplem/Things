@@ -32,9 +32,9 @@ class _HubScreenState extends State<HubScreen> {
   Widget build(BuildContext context) {
     return PageLayout(
       pageTitle: localizedText(context).appSlogan,
-      appBarContents: ValueListenableBuilder<Set<ValueNotifier<ThingFS>>>(
+      appBarContents: ValueListenableBuilder(
         valueListenable: ThingRepository().getAllLoaded,
-        builder: (BuildContext context, Set<ValueNotifier<ThingFS>> things, Widget? child) {
+        builder: (BuildContext context, Set<ValueNotifier<ThingFS?>> things, Widget? child) {
           return OutlinedButton.icon(
               icon: const Icon(Icons.search_rounded),
               onPressed: things.isEmpty
