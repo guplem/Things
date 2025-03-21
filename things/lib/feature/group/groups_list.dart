@@ -1,7 +1,8 @@
 import "package:flutter/material.dart";
+import "package:things/data/firestore_document.dart";
+import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/group/group_preview.dart";
-import "package:things/feature/group/data/group_fs.dart";
 
 class GroupsList extends StatefulWidget {
   const GroupsList(this.scrollController, {super.key});
@@ -29,10 +30,10 @@ class _GroupsListState extends State<GroupsList> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Set<ValueNotifier<GroupFS>>>(
+    return ValueListenableBuilder(
       valueListenable: GroupRepository().getAllLoaded,
-      builder: (BuildContext context, groups, child) {
-        final List<String> groupsList = groups.map((notifier) => notifier.value.id ?? "").toList();
+      builder: (context, Set<ValueNotifier<GroupFS?>> groups, child) {
+        final List<String> groupsList = groups.map((notifier) => notifier.value.idSafe).toList();
 
         return ListView.builder(
           itemCount: groupsList.length,
