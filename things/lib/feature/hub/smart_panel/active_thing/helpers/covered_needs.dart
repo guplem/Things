@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:things/data/firestore_document.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/need/data/need_fs.dart";
 import "package:things/feature/need/data/need_repository.dart";
@@ -21,9 +22,9 @@ class CoveredNeeds extends StatefulWidget {
 class _CoveredNeedsState extends State<CoveredNeeds> {
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Set<ValueNotifier<NeedFS>>>(
+    return ValueListenableBuilder(
         valueListenable: NeedRepository().getAllLoaded,
-        builder: (BuildContext context, Set<ValueNotifier<NeedFS>> needs, Widget? child) {
+        builder: (BuildContext context, Set<ValueNotifier<NeedFS?>> needs, Widget? child) {
           return ValueListenableBuilder<UserFS?>(
               valueListenable: LoggedUserService().userNotifier,
               builder: (BuildContext context, UserFS? user, Widget? child) {
@@ -42,24 +43,30 @@ class _CoveredNeedsState extends State<CoveredNeeds> {
         });
   }
 
-  List<Widget> needsWidgets(Set<ValueNotifier<NeedFS>> needNotifiers, Set<String> unmetNeeds) {
-    List<ValueNotifier<NeedFS>> needNotifiersSorted = needNotifiers.toList()..sort((a, b) => a.value.name.compareTo(b.value.name));
+  List<Widget> needsWidgets(Set<ValueNotifier<NeedFS?>> needNotifiers, Set<String> unmetNeeds) {
+    List<ValueNotifier<NeedFS?>> needNotifiersSorted = needNotifiers.toList()
+      ..sort((a, b) {
+        if (a.value == null && b.value == null) return 0;
+        if (a.value == null) return 1;
+        if (b.value == null) return -1;
+        return a.value!.name.compareTo(b.value!.name);
+      });
 
     return needNotifiersSorted.map((needNotifier) {
       return ValueListenableBuilder(
           valueListenable: needNotifier,
           builder: (context, need, child) {
             return FilterChip(
-              selected: !unmetNeeds.contains(need.id),
-              label: Text(need.name),
+              selected: !unmetNeeds.contains(need.idSafe),
+              label: Text(need?.name ?? localizedText(context).loading(localizedText(context).need)),
               onSelected: (bool state) {
                 // Update in database
-                UserRepository().updateCoveredNeeds(needId: need.id!, isCovered: state);
+                UserRepository().updateCoveredNeeds(needId: need.idSafe, isCovered: state);
 
                 // Ask in the user if want to change the active thing if the need of the active thing is not covered
                 if (!state) {
                   ThingFS? activeThing = ThingRepository().rawData.firstWhereOrNull((thing) => thing.id == LoggedUserService().userNotifier.value!.activeThing);
-                  if (activeThing?.needs.contains(need.id) ?? false) {
+                  if (activeThing?.needs.contains(need.idSafe) ?? false) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(localizedText(context).doYouWantToGetANewActiveThing),
                       duration: const Duration(seconds: 5),
