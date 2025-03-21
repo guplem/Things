@@ -18,10 +18,24 @@ class FilterCard extends StatelessWidget {
           onSelected: onTap != null ? (bool value) => onTap!() : null,
           label: Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               section.nameBuildFunction(context),
-              Gap.horizontal(),
-              Text("(${section.displayedNumber})", style: Theme.of(context).textTheme.labelMedium),
+              // Flexible required to avoid weird overflow
+              Flexible(
+                flex: 100,
+                child: Gap.horizontal(),
+              ),
+              Text(
+                "(${section.displayedNumber})",
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+              // Flexible required to avoid weird overflow
+              Flexible(
+                flex: 1,
+                child: Gap.horizontal(),
+              ),
             ],
           ),
         );

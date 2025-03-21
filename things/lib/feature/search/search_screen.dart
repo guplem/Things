@@ -134,8 +134,7 @@ class _SearchScreenState extends State<SearchScreen> {
       );
     }
     // return SizedBox.shrink();
-    return Expanded(
-        child: ListView.builder(
+    return ListView.builder(
       shrinkWrap: true,
       itemCount: displayedThings.length,
       controller: scrollController,
@@ -143,7 +142,7 @@ class _SearchScreenState extends State<SearchScreen> {
         final thingId = displayedThings[index].value.idSafe;
         return ThingPreview(thingId: thingId, key: ValueKey(thingId));
       },
-    ));
+    );
   }
 
   Widget _searchWidget() {
