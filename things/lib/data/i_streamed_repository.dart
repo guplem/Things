@@ -98,8 +98,10 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
         // The list of dependencies has changed
         for (String id in removed) {
           // We remove the dependencies that are no longer in use
-          Debug.logWarning("Object with $id has not been found in the latest update of the stream.\n"
-              "This is only expected if the item has been deleted or if the user has tried to access an unnaccessible item.");
+          Debug.logWarning(
+              "Object with $id has not been found in the latest update of the stream.\n"
+              "This is only expected if the item has been deleted or if the user has tried to access an unnaccessible item.",
+              asAssertionInDevelopment: false);
           dataNotifiersMap.remove(id);
         }
         getAllLoaded.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
