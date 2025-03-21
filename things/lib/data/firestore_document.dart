@@ -3,6 +3,7 @@
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/widgets.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:uuid/uuid.dart";
 
 // MANDATORY PART
 part "firestore_document.mapper.dart";
@@ -29,4 +30,8 @@ class FirestoreDocument with FirestoreDocumentMappable {
 
   /// Returns an error message if the document is not valid
   String? getInvalidErrors(BuildContext context) => throw UnimplementedError("To be able to use 'getInvalidErrors', it must be implemented in the subclass of FirestoreDocument");
+}
+
+extension NullableFirestoreDocument<E> on FirestoreDocument? {
+  String get idSafe => this?.id ?? this?.creationId ?? "fakeId_${Uuid().v4()}";
 }
