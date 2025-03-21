@@ -179,7 +179,10 @@ class _ThingScreenState extends State<ThingScreen> {
                                     FilledButton.tonalIcon(
                                       icon: const Icon(Icons.navigate_next_rounded),
                                       label: Text(localizedText(context).restore),
-                                      onPressed: () => AppRouter().replace(SearchRoute(preselectedFilters: [SearchFilter.deletedId])),
+                                      onPressed: () {
+                                        if (savedThing == null) return;
+                                        ThingRepository().deleteSoftSwitch(thing: savedThing, forceDeleted: false);
+                                      },
                                     )
                                   ],
                                 )

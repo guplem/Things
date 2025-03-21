@@ -33,7 +33,7 @@ class ThingsSearchController {
   /// The filters used by the search controller.
   late final ValueNotifier<Set<ValueNotifier<SearchFilter>>> filters = ValueNotifier(SearchFilter.defaultFilters().map((e) => ValueNotifier<SearchFilter>(e)).toSet());
 
-  final ValueNotifier<List<ValueNotifier<ThingFS>>> displayedThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);
+  final ValueNotifier<List<ValueNotifier<ThingFS?>>> displayedThings = ValueNotifier<List<ValueNotifier<ThingFS?>>>([]);
 
   void _initializeFilters() {
     // Create filters for each group
@@ -42,12 +42,16 @@ class ThingsSearchController {
         id: groupNotifier.value.idSafe,
         nameBuildFunction: (context) => ValueListenableBuilder(valueListenable: groupNotifier, builder: (context, GroupFS? group, _) => Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1)))),
         filterSection: FilterSection.group,
-        enabled: _preselectedFilters.contains(groupNotifier.value.idSafe),
       ));
     }).toSet();
 
     // Add the group filters to the filters' list
     filters.value = {...groupsFilters, ...filters.value};
+
+    // Set the preselected filters as enabled
+    for (var filter in filters.value) {
+      filter.value = filter.value.copyWith(enabled: _preselectedFilters.contains(filter.value.id));
+    }
   }
 
   void _setupGroupListeners() {
@@ -158,7 +162,7 @@ class ThingsSearchController {
       results = searchResults.map((e) => e.thingId).toList();
     }
 
-    displayedThings.value = ThingRepository().get(results).where((notifier) => notifier.value != null).map((notifier) => notifier as ValueNotifier<ThingFS>).toList();
+    displayedThings.value = ThingRepository().get(results);
 
     // Update the displayed number of each filter
     for (ValueNotifier<SearchFilter> filterNotifier in filters.value) {
