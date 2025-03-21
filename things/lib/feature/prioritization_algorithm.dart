@@ -179,7 +179,7 @@ class PrioritizationAlgorithm {
           cannotBeDoneNext.clear();
           thingStart = thingStart.add(bestThing.expectedDuration);
 
-          Debug.logDev(signature: "📅 ", messageColor: ColorsConsole.green, 'Scheduled: "${bestThing.id}", remaining time: $remainingTime\nThings left to schedule: ${thingsToSchedule.map((e) => e.id).toList().join(", ")}');
+          // Debug.logDev(signature: "📅 ", messageColor: ColorsConsole.green, 'Scheduled: "${bestThing.id}", remaining time: $remainingTime\nThings left to schedule: ${thingsToSchedule.map((e) => e.id).toList().join(", ")}');
         }
       }
     }
