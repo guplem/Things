@@ -11,7 +11,7 @@ import "package:things/l10n/wrapper.dart";
 
 class ThingsSearchController {
   /// UpdatesNotifier is a notifier that every time it triggers an event, the search might become obsolete
-  ThingsSearchController(this._updatesNotifier, {required List<String> preselectedFilters}) {
+  ThingsSearchController({required List<String> preselectedFilters}) {
     _preselectedFilters = preselectedFilters;
     _initializeFilters();
     _setupGroupListeners();
@@ -23,12 +23,11 @@ class ThingsSearchController {
 
   String? _searchText;
   late final List<String> _preselectedFilters;
-  final ValueNotifier _updatesNotifier;
   final ValueNotifier<Set<ValueNotifier<GroupFS?>>> _groups = GroupRepository().getAllLoaded;
 
   // Store listeners for disposal
   VoidCallback? _groupsListener;
-  VoidCallback? _thingsListener;
+  VoidCallback? _thingsUnsubscribeFunction;
 
   /// The filters used by the search controller.
   late final ValueNotifier<Set<ValueNotifier<SearchFilter>>> filters = ValueNotifier(SearchFilter.defaultFilters().map((e) => ValueNotifier<SearchFilter>(e)).toSet());
@@ -78,10 +77,10 @@ class ThingsSearchController {
   }
 
   void _setupThingListeners() {
-    _thingsListener = () {
+    // Subscribe to ThingsRepository updates notifier
+    _thingsUnsubscribeFunction = ThingRepository().addUpdateListener((_, __, ___, ____) {
       _updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
-    };
-    _updatesNotifier.addListener(_thingsListener!);
+    });
   }
 
   /// Dispose of listeners to prevent memory leaks
@@ -91,9 +90,9 @@ class ThingsSearchController {
       _groupsListener = null;
     }
 
-    if (_thingsListener != null) {
-      _updatesNotifier.removeListener(_thingsListener!);
-      _thingsListener = null;
+    if (_thingsUnsubscribeFunction != null) {
+      _thingsUnsubscribeFunction!();
+      _thingsUnsubscribeFunction = null;
     }
   }
 
