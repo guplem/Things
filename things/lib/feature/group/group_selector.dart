@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:things/data/firestore_document.dart";
 import "package:things/global/widgets/data_widget.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
@@ -25,7 +26,7 @@ class _GroupSelectorState extends State<GroupSelector> {
   String? selected;
   String searchQuery = "";
   Timer? _debounce;
-  List<ValueNotifier<GroupFS>> filteredOptions = [];
+  List<ValueNotifier<GroupFS?>> filteredOptions = [];
   final ValueNotifier<bool> _isFiltering = ValueNotifier<bool>(false);
 
   @override
@@ -68,13 +69,15 @@ class _GroupSelectorState extends State<GroupSelector> {
     // Schedule this work to happen after the current frame
     // to avoid blocking the UI thread
     Future.microtask(() {
-      final Set<ValueNotifier<GroupFS>> options = GroupRepository().getAllLoaded.value;
-      final searchresults = options.where((option) {
+      final Set<ValueNotifier<GroupFS?>> options = GroupRepository().getAllLoaded.value;
+      final List<ValueNotifier<GroupFS?>> searchresults = options.where((option) {
+        return option.value != null;
+      }).where((option) {
         // Exclude things to exclude
-        return !widget.excludeFromResults.contains(option.value.id);
+        return !widget.excludeFromResults.contains(option.value!.id);
       }).where((option) {
         // Filter by search query
-        return searchQuery.isNullOrEmpty || (option.value.name ?? "").toLowerCase().contains(searchQuery.toLowerCase());
+        return searchQuery.isNullOrEmpty || (option.value!.name ?? "").toLowerCase().contains(searchQuery.toLowerCase());
       }).toList();
 
       if (mounted) {
@@ -123,10 +126,11 @@ class _GroupSelectorState extends State<GroupSelector> {
               List<Widget> listItems = filteredOptions.map((groupNotifier) {
                 return RadioListTileItem(
                   groupNotifier: groupNotifier,
-                  isSelected: selected == groupNotifier.value.id,
+                  isSelected: selected == groupNotifier.value.idSafe,
                   onSelect: (value) {
+                    if (groupNotifier.value == null) return;
                     setState(() => selected = value);
-                    widget.onUpdate(groupNotifier.value);
+                    widget.onUpdate(groupNotifier.value!);
                   },
                 );
               }).toList();
@@ -155,7 +159,7 @@ class _GroupSelectorState extends State<GroupSelector> {
 
 // Extract item rendering to avoid rebuilding the entire list when just one selection changes
 class RadioListTileItem extends StatelessWidget {
-  final ValueNotifier<GroupFS> groupNotifier;
+  final ValueNotifier<GroupFS?> groupNotifier;
   final bool isSelected;
   final ValueChanged<String> onSelect;
 
@@ -170,15 +174,15 @@ class RadioListTileItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
       valueListenable: groupNotifier,
-      builder: (context, GroupFS group, _) {
+      builder: (context, GroupFS? group, _) {
         return RadioListTile<String>(
           title: Text(
-            group.nameFormatted,
+            group?.nameFormatted ?? "",
             overflow: TextOverflow.ellipsis,
           ),
           selected: isSelected,
-          value: group.id ?? group.creationId,
-          groupValue: isSelected ? (group.id ?? group.creationId) : null,
+          value: group.idSafe,
+          groupValue: isSelected ? (group.idSafe) : null,
           onChanged: (value) {
             if (value != null) {
               onSelect(value);
