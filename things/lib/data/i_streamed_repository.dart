@@ -109,7 +109,7 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
         // getAllLoaded.value = dataNotifiersMap.values.whereNotNull().map((e) => e as ValueNotifier<T>).toSet();
 
         // New: This should work. But the following error is thrown: TypeError: Instance of 'ValueNotifier<ThingFS?>': type 'ValueNotifier<ThingFS?>' is not a subtype of type 'ValueNotifier<ThingFS>'
-        Set<ValueNotifier<T>> nonNullNotifiers = {};
+        final Set<ValueNotifier<T>> nonNullNotifiers = {};
         for (var notifier in dataNotifiersMap.values) {
           if (notifier.value != null) {
             nonNullNotifiers.add(notifier as ValueNotifier<T>);
