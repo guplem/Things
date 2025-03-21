@@ -10,32 +10,41 @@ import "package:things/flutter_essentials/library.dart";
 class ThingsSearchController {
   /// UpdatesNotifier is a notifier that every time it triggers an event, the search might become obsolete
   ThingsSearchController(ValueNotifier updatesNotifier, {required List<String> preselectedFilters}) {
+    // Create a filter for each group currently loaded
     final ValueNotifier<Set<ValueNotifier<GroupFS>>> groups = GroupRepository().getAllLoaded;
-
     final groupsFilters = groups.value.map((groupNotifier) {
+      // Create the filter for the loaded group
       return ValueNotifier<SearchFilter>(SearchFilter(
         id: groupNotifier.value.id ?? groupNotifier.value.creationId,
-        nameFunction: (context) => groupNotifier.value.nameFormatted,
+        nameBuildFunction: (context) => ValueListenableBuilder(valueListenable: groupNotifier, builder: (context, GroupFS group, _) => Text(group.nameFormatted)),
         filterSection: FilterSection.group,
         enabled: preselectedFilters.contains(groupNotifier.value.id ?? groupNotifier.value.creationId),
       ));
     });
+    // Add the group filters to the filters' list
     filters.value = {...groupsFilters, ...filters.value};
 
+    // Trigger the first search now that the filters are configured
     updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
 
-    // Update the filters and triggers a new search when the list of groups changes
+    // Add a listener to the full list of groups so if a new group is added or removed, the filters' list is updated to match
     groups.addListener(() {
+      // Re-create the filters for the groups
       final groupsFilters = groups.value.map((groupNotifier) {
         final SearchFilter? existingFilter = filters.value.firstWhereOrNull((element) => element.value.id == (groupNotifier.value.id ?? groupNotifier.value.creationId))?.value;
+
+        // Create the filter for the loaded group
         return ValueNotifier<SearchFilter>(SearchFilter(
           id: groupNotifier.value.id ?? groupNotifier.value.creationId,
-          nameFunction: (context) => groupNotifier.value.nameFormatted,
+          nameBuildFunction: (context) => ValueListenableBuilder(valueListenable: groupNotifier, builder: (context, GroupFS group, _) => Text(group.nameFormatted)),
           filterSection: FilterSection.group,
+          // If the group is new, it is enabled if it is in the "preselected filters". Otherwise, leave the previous state
           enabled: existingFilter?.enabled ?? preselectedFilters.contains(groupNotifier.value.id ?? groupNotifier.value.creationId),
         ));
       });
+      // Add the group filters to the filters' list, replacing the previous ones
       filters.value = {...groupsFilters, ...filters.value.where((element) => element.value.filterSection != FilterSection.group)};
+      // Trigger a new search now that the filters are updated
       updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
     });
 
@@ -43,11 +52,14 @@ class ThingsSearchController {
     updatesNotifier.addListener(() {
       updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
     });
-    // The list of things is not necessary to be saved since it will eb re-obtained from the repository whenever it is needed
+
+    //Note: The list of things is not necessary to be saved since it will eb re-obtained from the repository whenever it is needed
   }
 
   String? _searchText;
 
+  /// The filters used by the search controller.
+  /// Initially, it is set to the default filters, but they will be immediately overwritten by the constructor
   late final ValueNotifier<Set<ValueNotifier<SearchFilter>>> filters = ValueNotifier(SearchFilter.defaultFilters().map((e) => ValueNotifier<SearchFilter>(e)).toSet());
 
   final ValueNotifier<List<ValueNotifier<ThingFS>>> displayedThings = ValueNotifier<List<ValueNotifier<ThingFS>>>([]);

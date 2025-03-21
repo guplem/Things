@@ -19,7 +19,7 @@ class FilterCard extends StatelessWidget {
           label: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(section.name(context)),
+              section.nameBuildFunction(context),
               Gap.horizontal(),
               Text("(${section.displayedNumber})", style: Theme.of(context).textTheme.labelMedium),
             ],
