@@ -4,9 +4,8 @@ import "package:flutter/material.dart";
 import "dart:async";
 import "package:provider/provider.dart";
 import "package:things/data/firestore_document.dart";
-import "package:things/feature/calendar/calendar.dart";
 import "package:things/feature/search/search_controller.dart";
-import "package:things/feature/search/section/filter_card.dart";
+import "package:things/feature/search/section/filter_toggle.dart";
 import "package:things/feature/search/section/model/search_filter.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
@@ -202,7 +201,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       runSpacing: ThemeCustom.spaceVertical,
                       children: sectionFiltersIds.map((String filterId) {
                         final filter = searchController.getFilterListenable(filterId: filterId);
-                        return FilterCard(
+                        return FilterToggle(
                           filter: filter,
                           onTap: () => searchController.toggleFilter(filter.value),
                         );
@@ -213,7 +212,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       final filter = searchController.getFilterListenable(filterId: filterId);
                       return Padding(
                         padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-                        child: FilterCard(
+                        child: FilterToggle(
                           filter: filter,
                           onTap: () => searchController.toggleFilter(filter.value),
                         ),
