@@ -253,12 +253,12 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
                     crossAxisAlignment: _showLargeSizeLayout ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
                     children: widget.navigationButtons!.map((button) {
                       return _showLargeSizeLayout
-                          ? FilledButton.tonalIcon(
+                          ? TextButton.icon(
                               icon: Icon(button.icon),
                               label: Text(button.label),
                               onPressed: button.onPressed,
                             )
-                          : IconButton.filledTonal(
+                          : IconButton(
                               onPressed: button.onPressed,
                               tooltip: button.label,
                               icon: Icon(
