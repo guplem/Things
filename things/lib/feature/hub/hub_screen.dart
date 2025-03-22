@@ -31,91 +31,91 @@ class _HubScreenState extends State<HubScreen> {
   @override
   Widget build(BuildContext context) {
     return PageLayout(
-      pageTitle: localizedText(context).appSlogan,
-      appBarContents: ValueListenableBuilder(
-        valueListenable: ThingRepository().getAllLoaded,
-        builder: (BuildContext context, Set<ValueNotifier<ThingFS?>> things, Widget? child) {
-          return OutlinedButton.icon(
-              icon: const Icon(Icons.search_rounded),
-              onPressed: things.isEmpty
-                  ? null
-                  : () {
-                      AppRouter().navigate(SearchRoute());
-                    },
-              label: Text(localizedText(context).search));
-        },
-      ),
-      appBarActions: [
-        getProvider<InternetConnectivityProvider>(context, listen: true).isConnected
-            ? Tooltip(
-                message: localizedText(context).cloudConnected,
-                child: const Icon(
-                  Icons.cloud_done_rounded,
-                ))
-            : Tooltip(
-                message: localizedText(context).cloudDisconnected,
-                child: const Icon(
-                  Icons.cloud_off_rounded,
-                )),
-        const Gap.horizontal(),
-        if (LoggedUserService().userNotifier.value?.hasAdminAccess() ?? false)
-          IconButton(
-            onPressed: () => AppRouter().navigate(const NeedsRoute()),
-            icon: const Icon(Icons.fact_check_rounded),
-            tooltip: localizedText(context).need(2),
-          ),
-        const Gap.horizontal(),
-        Padding(
-          padding: const EdgeInsets.all(ThemeCustom.spaceVertical),
-          child: Tooltip(
-            message: localizedText(context).settings,
-            child: ValueListenableBuilder<UserFS?>(
-                valueListenable: LoggedUserService().userNotifier,
-                builder: (BuildContext context, UserFS? user, Widget? child) {
-                  if (user == null) return const SizedBox.shrink();
-                  return UserIcon(
-                    onPressed: () => AppRouter().navigate(const SettingsRoute()),
-                    user: user,
-                    showTooltip: false,
-                  );
-                }),
-          ),
-        )
-      ],
-      tabs: [
-        PageLayoutItem(
-          title: localizedText(context).activeThing,
-          icon: Icons.home_rounded,
-          bodyBuilder: (context, scrollController) => ActiveThing(),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => ThingCreation.openInDialog(context, groupOfThing: null),
-            label: Text(localizedText(context).newFem(localizedText(context).thing(1))),
-            icon: const Icon(Icons.add_rounded),
-          ),
+        pageTitle: localizedText(context).appSlogan,
+        appBarContents: ValueListenableBuilder(
+          valueListenable: ThingRepository().getAllLoaded,
+          builder: (BuildContext context, Set<ValueNotifier<ThingFS?>> things, Widget? child) {
+            return OutlinedButton.icon(
+                icon: const Icon(Icons.search_rounded),
+                onPressed: things.isEmpty
+                    ? null
+                    : () {
+                        AppRouter().navigate(SearchRoute());
+                      },
+                label: Text(localizedText(context).search));
+          },
         ),
-        PageLayoutItem(
-          title: localizedText(context).session,
-          icon: Icons.schedule_rounded,
-          bodyBuilder: (context, scrollController) => const Column(children: [
-            SessionDuration(),
-            Gap.verticalNewSection(),
-            GroupsPreference(),
-            Gap.verticalNewSection(),
-            CoveredNeeds(),
-          ]),
-        ),
-        PageLayoutItem(
-          title: localizedText(context).group(2),
-          icon: Icons.sticky_note_2_rounded,
-          bodyBuilder: (context, scrollController) => GroupsList(scrollController),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => GroupCreation.openInDialog(context),
-            label: Text(localizedText(context).newMasc(localizedText(context).group(1))),
-            icon: const Icon(Icons.add_circle_rounded),
+        appBarActions: [
+          getProvider<InternetConnectivityProvider>(context, listen: true).isConnected
+              ? Tooltip(
+                  message: localizedText(context).cloudConnected,
+                  child: const Icon(
+                    Icons.cloud_done_rounded,
+                  ))
+              : Tooltip(
+                  message: localizedText(context).cloudDisconnected,
+                  child: const Icon(
+                    Icons.cloud_off_rounded,
+                  )),
+          const Gap.horizontal(),
+          Padding(
+            padding: const EdgeInsets.all(ThemeCustom.spaceVertical),
+            child: Tooltip(
+              message: localizedText(context).settings,
+              child: ValueListenableBuilder<UserFS?>(
+                  valueListenable: LoggedUserService().userNotifier,
+                  builder: (BuildContext context, UserFS? user, Widget? child) {
+                    if (user == null) return const SizedBox.shrink();
+                    return UserIcon(
+                      onPressed: () => AppRouter().navigate(const SettingsRoute()),
+                      user: user,
+                      showTooltip: false,
+                    );
+                  }),
+            ),
+          )
+        ],
+        tabs: [
+          PageLayoutItem(
+            title: localizedText(context).activeThing,
+            icon: Icons.home_rounded,
+            bodyBuilder: (context, scrollController) => ActiveThing(),
+            floatingActionButton: FloatingActionButton.extended(
+              onPressed: () => ThingCreation.openInDialog(context, groupOfThing: null),
+              label: Text(localizedText(context).newFem(localizedText(context).thing(1))),
+              icon: const Icon(Icons.add_rounded),
+            ),
           ),
-        ),
-      ],
-    );
+          PageLayoutItem(
+            title: localizedText(context).session,
+            icon: Icons.schedule_rounded,
+            bodyBuilder: (context, scrollController) => const Column(children: [
+              SessionDuration(),
+              Gap.verticalNewSection(),
+              GroupsPreference(),
+              Gap.verticalNewSection(),
+              CoveredNeeds(),
+            ]),
+          ),
+          PageLayoutItem(
+            title: localizedText(context).group(2),
+            icon: Icons.sticky_note_2_rounded,
+            bodyBuilder: (context, scrollController) => GroupsList(scrollController),
+            floatingActionButton: FloatingActionButton.extended(
+              onPressed: () => GroupCreation.openInDialog(context),
+              label: Text(localizedText(context).newMasc(localizedText(context).group(1))),
+              icon: const Icon(Icons.add_circle_rounded),
+            ),
+          ),
+        ],
+        navigationButtons: [
+          if (LoggedUserService().userNotifier.value?.hasAdminAccess() ?? false)
+            NavigationItem(
+              icon: Icons.fact_check_rounded,
+              label: localizedText(context).need(2),
+              onPressed: () => AppRouter().navigate(const NeedsRoute()),
+            ),
+        ]);
   }
 
   // OLD CODE

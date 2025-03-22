@@ -24,6 +24,18 @@ class PageLayoutItem {
   });
 }
 
+class NavigationItem {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  NavigationItem({
+    required this.icon,
+    required this.label,
+    this.onPressed,
+  });
+}
+
 // Constants for responsive breakpoints
 const double _mediumWidthBreakpoint = 600;
 const double _largeWidthBreakpoint = 1200;
@@ -36,6 +48,7 @@ class PageLayout extends StatefulWidget {
   final ValueChanged<int>? onTabChanged;
   final int initialTabIndex;
   final Widget? appBarContents;
+  final List<NavigationItem>? navigationButtons;
 
   const PageLayout({
     super.key,
@@ -45,6 +58,7 @@ class PageLayout extends StatefulWidget {
     this.onTabChanged,
     this.initialTabIndex = 0,
     this.appBarContents,
+    this.navigationButtons,
   }) : assert(tabs.length > 0, "At least one tab must be provided");
 
   @override
@@ -191,15 +205,39 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
     }
     return NavigationRail(
       extended: _showLargeSizeLayout,
-      destinations: widget.tabs
-          .map((tab) => NavigationRailDestination(
-                icon: Icon(tab.icon),
-                selectedIcon: Icon(tab.icon),
-                label: Text(tab.title),
-              ))
-          .toList(),
+      destinations: widget.tabs.map((tab) {
+        return NavigationRailDestination(
+          // Remove the tooltips once this is implemented: https://github.com/flutter/flutter/issues/113103
+          icon: Tooltip(message: _showLargeSizeLayout ? "" : tab.title, child: Icon(tab.icon)),
+          selectedIcon: Tooltip(message: _showLargeSizeLayout ? "" : tab.title, child: Icon(tab.icon)),
+          label: Text(tab.title),
+        );
+      }).toList(),
       selectedIndex: _selectedIndex,
       onDestinationSelected: _handleTabChanged,
+      trailing: Expanded(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: widget.navigationButtons?.map((button) {
+                return Padding(
+                    padding: ThemeCustom.paddingStandard,
+                    child: _showLargeSizeLayout
+                        ? FilledButton.tonalIcon(
+                            icon: Icon(button.icon),
+                            label: Text(button.label),
+                            onPressed: button.onPressed,
+                          )
+                        : IconButton.filledTonal(
+                            onPressed: button.onPressed,
+                            tooltip: button.label,
+                            icon: Icon(
+                              button.icon,
+                            )));
+              }).toList() ??
+              [],
+        ),
+      ),
     );
   }
 
