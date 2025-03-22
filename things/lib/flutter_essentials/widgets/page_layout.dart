@@ -215,29 +215,34 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
       }).toList(),
       selectedIndex: _selectedIndex,
       onDestinationSelected: _handleTabChanged,
-      trailing: Expanded(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: widget.navigationButtons?.map((button) {
-                return Padding(
-                    padding: ThemeCustom.paddingStandard,
-                    child: _showLargeSizeLayout
-                        ? FilledButton.tonalIcon(
-                            icon: Icon(button.icon),
-                            label: Text(button.label),
-                            onPressed: button.onPressed,
-                          )
-                        : IconButton.filledTonal(
-                            onPressed: button.onPressed,
-                            tooltip: button.label,
-                            icon: Icon(
-                              button.icon,
-                            )));
-              }).toList() ??
-              [],
-        ),
-      ),
+      trailing: widget.navigationButtons == null
+          ? null
+          : Expanded(
+              child: Container(
+                constraints: _showLargeSizeLayout ? BoxConstraints.tightFor(width: 250) : null,
+                child: Padding(
+                  padding: ThemeCustom.paddingStandard,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: _showLargeSizeLayout ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
+                    children: widget.navigationButtons!.map((button) {
+                      return _showLargeSizeLayout
+                          ? FilledButton.tonalIcon(
+                              icon: Icon(button.icon),
+                              label: Text(button.label),
+                              onPressed: button.onPressed,
+                            )
+                          : IconButton.filledTonal(
+                              onPressed: button.onPressed,
+                              tooltip: button.label,
+                              icon: Icon(
+                                button.icon,
+                              ));
+                    }).toList(),
+                  ),
+                ),
+              ),
+            ),
     );
   }
 
