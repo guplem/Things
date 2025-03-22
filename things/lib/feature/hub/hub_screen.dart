@@ -57,9 +57,8 @@ class _HubScreenState extends State<HubScreen> {
                   child: const Icon(
                     Icons.cloud_off_rounded,
                   )),
-          const Gap.horizontal(),
           Padding(
-            padding: const EdgeInsets.all(ThemeCustom.spaceVertical),
+            padding: ThemeCustom.paddingVertical,
             child: Tooltip(
               message: localizedText(context).settings,
               child: ValueListenableBuilder<UserFS?>(

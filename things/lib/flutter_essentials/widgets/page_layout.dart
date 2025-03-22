@@ -193,9 +193,35 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
 
   PreferredSizeWidget _appBar() {
     final tab = widget.tabs[_selectedIndex];
+
+    final List<Widget> actions = [];
+    // Add navigation buttons if the screen is small
+    if (_aimationController.value <= 0 && widget.navigationButtons != null) {
+      for (var button in widget.navigationButtons!) {
+        actions.add(IconButton(
+          icon: Icon(button.icon),
+          onPressed: button.onPressed,
+          tooltip: button.label,
+        ));
+      }
+    }
+    // Add custom actions
+    if (widget.appBarActions != null) actions.addAll(widget.appBarActions!);
+
+    // Add gaps between actions
+    for (int i = 0; i < actions.length - 1; i++) {
+      if (2 * i + 1 < actions.length) {
+        actions.insert(2 * i + 1, const Gap.horizontal());
+      }
+    }
+    // Add a gap at the end
+    if (actions.isNotEmpty) {
+      actions.add(const Gap.horizontal());
+    }
+
     return AppBar(
       title: widget.appBarContents ?? Text(tab.showTitleInAppBar ? tab.title : widget.pageTitle),
-      actions: widget.appBarActions,
+      actions: actions,
     );
   }
 
