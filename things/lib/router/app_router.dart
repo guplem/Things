@@ -32,7 +32,6 @@ class AppRouter extends RootStackRouter /*implements AutoRouteGuard*/ {
         AutoRoute(page: ThingRoute.page, path: "/thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: ThingsRoute.page, path: "/things", guards: [AuthGuard()]),
         AutoRoute(page: SearchRoute.page, path: "/things-search", guards: [AuthGuard()]),
-        AutoRoute(page: CalendarConfigurationRoute.page, path: "/calendar-configuration", guards: [AuthGuard()]),
         AutoRoute(page: RejectionRoute.page, path: "/reject-thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: SettingsRoute.page, path: "/settings", guards: [AuthGuard()]),
         AutoRoute(page: AuthRoute.page, path: "/auth"), // It is required to have the route listed here in order to be usable by guards (like AuthGuard)

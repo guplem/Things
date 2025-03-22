@@ -1,9 +1,9 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/hub/smart_panel/active_thing/active_thing.dart";
-import "package:things/feature/hub/smart_panel/active_thing/helpers/covered_needs.dart";
-import "package:things/feature/hub/smart_panel/active_thing/helpers/groups_preference.dart";
-import "package:things/feature/hub/smart_panel/active_thing/helpers/session_duration.dart";
+import "package:things/feature/hub/active_thing/active_thing.dart";
+import "package:things/feature/hub/session/covered_needs.dart";
+import "package:things/feature/hub/session/groups_preference.dart";
+import "package:things/feature/hub/session/session_duration.dart";
 import "package:things/flutter_essentials/widgets/page_layout.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/group_creation.dart";

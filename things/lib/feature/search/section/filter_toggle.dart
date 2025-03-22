@@ -2,8 +2,8 @@ import "package:flutter/material.dart";
 import "package:things/feature/search/section/model/search_filter.dart";
 import "package:things/flutter_essentials/library.dart";
 
-class FilterCard extends StatelessWidget {
-  const FilterCard({super.key, required this.filter, this.onTap});
+class FilterToggle extends StatelessWidget {
+  const FilterToggle({super.key, required this.filter, this.onTap});
 
   final ValueNotifier<SearchFilter> filter;
   final VoidCallback? onTap;

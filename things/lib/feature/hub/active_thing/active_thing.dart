@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/hub/smart_panel/active_thing/no_active_thing.dart";
-import "package:things/feature/hub/smart_panel/active_thing/yes_active_thing.dart";
+import "package:things/feature/hub/active_thing/no_active_thing.dart";
+import "package:things/feature/hub/active_thing/yes_active_thing.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
