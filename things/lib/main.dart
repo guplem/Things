@@ -49,7 +49,7 @@ Future<void> main() async {
 
   runApp(
     StatsFl(
-      isEnabled: false,
+      isEnabled: kDebugMode || kProfileMode,
       align: Alignment.bottomLeft,
       child: const MyApp(),
     ),
