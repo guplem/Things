@@ -23,18 +23,10 @@ class ThingPreview extends StatefulWidget {
     required super.key,
     required this.thingId,
     this.onTap,
-    this.lightweight = false,
-    this.highlighted = true,
   });
 
   final String thingId;
   final Function()? onTap;
-
-  /// When true, reduces the content displayed (no property chips)
-  final bool lightweight;
-
-  /// Controls if the card should be highlighted with special colors
-  final bool highlighted;
 
   @override
   State<ThingPreview> createState() => _ThingPreviewState();
@@ -44,11 +36,12 @@ class _ThingPreviewState extends State<ThingPreview> {
   late final ValueListenable<ThingFS?> _thingListenable;
 
   // Cached rendering properties to avoid expensive recalculations
-  ThingFS? _cachedThingReference;
+  ThingFS? _cachedThing;
   bool? _cachedIsFinished;
   bool? _cachedIsBlocked;
-  Color? _cachedCardColor;
+
   List<Widget>? _cachedPropertyChips;
+  ValueNotifier<bool> lightweightMode = ValueNotifier(true);
 
   @override
   void initState() {
@@ -60,7 +53,7 @@ class _ThingPreviewState extends State<ThingPreview> {
   void dispose() {
     // Clear cached widgets to prevent memory leaks
     _cachedPropertyChips = null;
-    _cachedThingReference = null;
+    _cachedThing = null;
     super.dispose();
   }
 
@@ -69,21 +62,23 @@ class _ThingPreviewState extends State<ThingPreview> {
   /// This is a performance optimization to avoid recalculating expensive
   /// properties on every build cycle. We check if the reference has changed
   /// or if the content of the Thing has changed before recalculating.
-  void _updateCachedValues(ThingFS thing, BuildContext context) {
-    // Only recalculate if thing reference changed or content changed
+  void _updateCachedValues(ThingFS newThing, bool newLightweightMode, BuildContext context) {
+    // Only recalculate if thing changed or the lightweight mode changed
     // Using != for object comparison works because ThingFS should implement proper equality
-    if (_cachedThingReference != thing) {
-      // Calculate expensive states only once
-      _cachedIsFinished = thing.temporallyOrFullyFinished();
-      _cachedIsBlocked = thing.blocked();
-      _cachedCardColor = _calculateCardColor(context, _cachedIsFinished!);
+    if (_cachedThing != newThing || newLightweightMode != lightweightMode.value) {
+      // Calculate all properties if in lightweight mode
+      // _lightWithProperty = calculateProperty();
+      // Note: So far none of the properties are calculated in lightweight mode
 
-      // Only build property chips if needed (not in lightweight mode)
-      if (!widget.lightweight) {
-        _cachedPropertyChips = _buildPropertyChipsEfficiently(context, thing, _cachedIsFinished!, _cachedIsBlocked!);
+      // Only calculate expensive properties if not in lightweight mode
+      if (!lightweightMode.value) {
+        _cachedIsFinished = newThing.temporallyOrFullyFinished();
+        _cachedIsBlocked = newThing.blocked();
       }
 
-      _cachedThingReference = thing;
+      _cachedPropertyChips = _buildPropertyChipsEfficiently(context);
+
+      _cachedThing = newThing;
     }
   }
 
@@ -96,21 +91,55 @@ class _ThingPreviewState extends State<ThingPreview> {
           return kDebugMode ? const Text("TODO: Loading...") : const Center(child: CircularProgressIndicator());
         }
 
-        // Update cached values only if the Thing has changed
-        _updateCachedValues(thing, context);
+        _updateCachedValues(thing, lightweightMode.value, context);
 
         return FilledCard(
-          onTap: widget.onTap ?? () => AppRouter().navigate(ThingRoute(thingId: thing.id ?? thing.creationId, groupId: thing.groupId)),
-          color: _cachedCardColor,
-          textColor: widget.highlighted ? null : ThemeCustom.colorScheme(context).onSurface,
-          outlined: !widget.highlighted,
+          onTap: () {
+            if (lightweightMode.value) {
+              setLightweight(false);
+            } else {
+              if (widget.onTap != null) widget.onTap!();
+
+              if (thing.id != null) {
+                AppRouter().navigate(ThingRoute(thingId: thing.id!, groupId: thing.groupId));
+              } else {
+                Debug.logWarning("ThingPreview: Thing ID is null");
+              }
+            }
+          },
+          textColor: ThemeCustom.colorScheme(context).onSurface,
+          outlined: true,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Only show property chips in full mode and if they've been calculated
-              if (!widget.lightweight && _cachedPropertyChips != null) _buildPropertyChipsContainer(_cachedPropertyChips!),
+              ValueListenableBuilder(
+                valueListenable: lightweightMode,
+                builder: (context, bool isLightweight, _) {
+                  if (!isLightweight && _cachedPropertyChips != null) {
+                    return SizedBox(
+                      width: double.infinity,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              runAlignment: WrapAlignment.spaceBetween,
+                              spacing: ThemeCustom.spaceHorizontal,
+                              runSpacing: ThemeCustom.spaceVertical,
+                              children: _cachedPropertyChips!,
+                            ),
+                          ),
+                          IconButton(onPressed: () => setLightweight(true), icon: const Icon(Icons.expand_less)),
+                        ],
+                      ),
+                    );
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
               const Gap.verticalNewSection(),
               _buildTitleText(context, thing),
               const Gap.vertical(),
@@ -123,28 +152,12 @@ class _ThingPreviewState extends State<ThingPreview> {
     );
   }
 
-  /// Returns the appropriate card background color based on highlighting and completion status.
-  Color? _calculateCardColor(BuildContext context, bool isFinished) {
-    // Non-highlighted cards always use surface color
-    if (!widget.highlighted) {
-      return ThemeCustom.colorScheme(context).surface;
-    }
-
-    // Finished cards get a special color with reduced opacity
-    if (isFinished) {
-      return ThemeCustom.colorScheme(context).tertiaryContainer.withValues(alpha: 0.5);
-    }
-
-    // Default cards use null to get the default card color
-    return null;
-  }
-
   /// Efficiently builds property chips with minimal widget creation.
   ///
   /// Creates only the necessary widgets based on the thing's properties
   /// and current state. This improves performance by reducing the widget
   /// tree complexity.
-  List<Widget> _buildPropertyChipsEfficiently(BuildContext context, ThingFS thing, bool isFinished, bool isBlocked) {
+  List<Widget> _buildPropertyChipsEfficiently(BuildContext context) {
     final List<Widget> propertyChips = [];
 
     // Blocked indicator (only shown for non-finished items)
@@ -183,20 +196,6 @@ class _ThingPreviewState extends State<ThingPreview> {
     return propertyChips;
   }
 
-  /// Creates a container for property chips with optimal layout settings.
-  Widget _buildPropertyChipsContainer(List<Widget> chips) {
-    return SizedBox(
-      width: double.infinity,
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        runAlignment: WrapAlignment.spaceBetween,
-        spacing: ThemeCustom.spaceHorizontal,
-        runSpacing: ThemeCustom.spaceVertical,
-        children: chips,
-      ),
-    );
-  }
-
   /// Builds the title text with appropriate styling and link handling.
   Widget _buildTitleText(BuildContext context, ThingFS thing) {
     return Linkify(
@@ -228,5 +227,20 @@ class _ThingPreviewState extends State<ThingPreview> {
       overflow: TextOverflow.ellipsis,
       options: const LinkifyOptions(removeWww: true),
     );
+  }
+
+  void setLightweight(bool bool) {
+    if (_cachedThing == null) return;
+
+    _updateCachedValues(_cachedThing!, bool, context);
+
+    if (bool) {
+      // Is lightweight
+    } else {
+      // Is not lightweight
+      _cachedPropertyChips = _buildPropertyChipsEfficiently(context);
+    }
+
+    lightweightMode.value = bool;
   }
 }
