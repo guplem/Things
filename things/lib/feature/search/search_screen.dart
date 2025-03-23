@@ -1,7 +1,8 @@
 // ignore_for_file: unused_import
+import "dart:async";
+
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "dart:async";
 import "package:provider/provider.dart";
 import "package:things/data/firestore_document.dart";
 import "package:things/feature/search/search_controller.dart";
@@ -139,7 +140,10 @@ class _SearchScreenState extends State<SearchScreen> {
       controller: scrollController,
       itemBuilder: (context, index) {
         final thingId = displayedThings[index].value.idSafe;
-        return ThingPreview(thingId: thingId, key: ValueKey(thingId));
+        return ThingPreview(
+          thingId: thingId,
+          key: ValueKey(thingId),
+        );
       },
     );
   }
