@@ -5,10 +5,10 @@ import "package:things/feature/completion/completion_helper.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/feature/thing/thing_property_chip.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:url_launcher/url_launcher.dart";
 
 /// Widget that displays a preview of a Thing.
@@ -99,27 +99,24 @@ class _ThingPreviewState extends State<ThingPreview> {
         // Update cached values only if the Thing has changed
         _updateCachedValues(thing, context);
 
-        return Hero(
-          tag: "thing-${thing.id ?? thing.creationId}",
-          child: FilledCard(
-            onTap: widget.onTap ?? () => AppRouter().navigate(ThingRoute(thingId: thing.id ?? thing.creationId, groupId: thing.groupId)),
-            color: _cachedCardColor,
-            textColor: widget.highlighted ? null : ThemeCustom.colorScheme(context).onSurface,
-            outlined: !widget.highlighted,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Only show property chips in full mode and if they've been calculated
-                if (!widget.lightweight && _cachedPropertyChips != null) _buildPropertyChipsContainer(_cachedPropertyChips!),
-                const Gap.verticalNewSection(),
-                _buildTitleText(context, thing),
-                const Gap.vertical(),
-                if (thing.description != null) _buildDescriptionText(context, thing),
-                const Gap.vertical(),
-              ],
-            ),
+        return FilledCard(
+          onTap: widget.onTap ?? () => AppRouter().navigate(ThingRoute(thingId: thing.id ?? thing.creationId, groupId: thing.groupId)),
+          color: _cachedCardColor,
+          textColor: widget.highlighted ? null : ThemeCustom.colorScheme(context).onSurface,
+          outlined: !widget.highlighted,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Only show property chips in full mode and if they've been calculated
+              if (!widget.lightweight && _cachedPropertyChips != null) _buildPropertyChipsContainer(_cachedPropertyChips!),
+              const Gap.verticalNewSection(),
+              _buildTitleText(context, thing),
+              const Gap.vertical(),
+              if (thing.description != null) _buildDescriptionText(context, thing),
+              const Gap.vertical(),
+            ],
           ),
         );
       },

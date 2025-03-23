@@ -1,11 +1,11 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/global/widgets/library.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
 import "package:things/feature/user/user_members_editor.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/global/widgets/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
@@ -128,18 +128,15 @@ class _GroupScreenState extends State<GroupScreen> {
                           child: Column(
                             children: [
                               const Gap.vertical(),
-                              Hero(
-                                tag: "group-${widget.groupId}",
-                                child: DataWidget.inCard(
-                                  title: null,
-                                  editor: TextFormFieldCustom(
-                                    initialValue: savedGroup?.name,
-                                    onUpdate: (text) {
-                                      name = text;
-                                      setForbidingSaveErrorsFor(savedGroup);
-                                    },
-                                    label: localizedText(context).name,
-                                  ),
+                              DataWidget.inCard(
+                                title: null,
+                                editor: TextFormFieldCustom(
+                                  initialValue: savedGroup?.name,
+                                  onUpdate: (text) {
+                                    name = text;
+                                    setForbidingSaveErrorsFor(savedGroup);
+                                  },
+                                  label: localizedText(context).name,
                                 ),
                               ),
                               const Gap.vertical(),

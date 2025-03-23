@@ -1,17 +1,17 @@
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
-import "package:things/feature/search/search_screen.dart";
-import "package:things/global/widgets/library.dart";
 import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/feature/group/data/group_fs.dart";
 import "package:things/feature/group/data/group_repository.dart";
+import "package:things/feature/search/search_screen.dart";
 import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/user_members_editor.dart";
-import "package:things/feature/group/data/group_fs.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/global/widgets/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
-import "package:things/theme/theme_custom.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/theme_custom.dart";
 
 class GroupPreview extends StatefulWidget {
   const GroupPreview({required this.groupId, super.key});
@@ -40,21 +40,18 @@ class _GroupPreviewState extends State<GroupPreview> {
           return kDebugMode ? const Text("TODO: Loading...") : const Center(child: CircularProgressIndicator());
         }
 
-        return Hero(
-          tag: "group-${group.id ?? group.creationId}",
-          child: FilledCard(
-            onTap: () {
-              if (group.id != null) AppRouter().navigate(SearchRoute(preselectedFilters: SearchScreen.defaultEnabledFiltersWith([group.id!])));
-            },
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(context, group),
-                _buildDescription(group),
-                const Gap.vertical(),
-                _buildFooter(context, group),
-              ],
-            ),
+        return FilledCard(
+          onTap: () {
+            if (group.id != null) AppRouter().navigate(SearchRoute(preselectedFilters: SearchScreen.defaultEnabledFiltersWith([group.id!])));
+          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(context, group),
+              _buildDescription(group),
+              const Gap.vertical(),
+              _buildFooter(context, group),
+            ],
           ),
         );
       },
