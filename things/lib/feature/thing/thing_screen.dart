@@ -1,7 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
-import "package:things/global/widgets/library.dart";
+import "package:things/feature/completion/completion_calendar_editor.dart";
 import "package:things/feature/dependency/data/dependency.dart";
 import "package:things/feature/dependency/dependencies_dependant_editor.dart";
 import "package:things/feature/dependency/dependencies_required_editor.dart";
@@ -17,11 +17,11 @@ import "package:things/feature/schedule/schedule_editor.dart";
 import "package:things/feature/thing/data/thing_fs.dart";
 import "package:things/feature/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/global/widgets/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/feature/completion/completion_calendar_editor.dart";
 
 @RoutePage()
 class ThingScreen extends StatefulWidget {
@@ -176,7 +176,7 @@ class _ThingScreenState extends State<ThingScreen> {
                                     Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
                                     const Gap.verticalNewSection(),
                                     FilledButton.tonalIcon(
-                                      icon: const Icon(Icons.navigate_next_rounded),
+                                      icon: const Icon(Icons.restore_from_trash_rounded),
                                       label: Text(localizedText(context).restore),
                                       onPressed: () {
                                         if (savedThing == null) return;
@@ -188,18 +188,15 @@ class _ThingScreenState extends State<ThingScreen> {
                               : Column(
                                   children: [
                                     const Gap.vertical(),
-                                    Hero(
-                                      tag: "thing-${widget.thingId}",
-                                      child: DataWidget.inCard(
-                                        title: null,
-                                        editor: TextFormFieldCustom(
-                                          initialValue: savedThing?.name,
-                                          onUpdate: (text) {
-                                            name = text;
-                                            setForbidingSaveErrorsFor(savedThing);
-                                          },
-                                          label: localizedText(context).name,
-                                        ),
+                                    DataWidget.inCard(
+                                      title: null,
+                                      editor: TextFormFieldCustom(
+                                        initialValue: savedThing?.name,
+                                        onUpdate: (text) {
+                                          name = text;
+                                          setForbidingSaveErrorsFor(savedThing);
+                                        },
+                                        label: localizedText(context).name,
                                       ),
                                     ),
                                     const Gap.vertical(),
