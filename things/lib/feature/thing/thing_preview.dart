@@ -25,8 +25,13 @@ class ThingPreview extends StatefulWidget {
   State<ThingPreview> createState() => _ThingPreviewState();
 }
 
-class _ThingPreviewState extends State<ThingPreview> {
+class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderStateMixin {
   late final ValueListenable<ThingFS?> _thingListenable;
+
+  // Animation controller for scaling content
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+  static const _animationDuration = kThemeAnimationDuration;
 
   // Cached rendering properties to avoid expensive recalculations
   ThingFS? _cachedThing;
@@ -42,6 +47,17 @@ class _ThingPreviewState extends State<ThingPreview> {
   void initState() {
     super.initState();
     _thingListenable = ThingRepository().get([widget.thingId]).first;
+
+    // Initialize animation controller
+    _animationController = AnimationController(
+      vsync: this,
+      duration: _animationDuration,
+    );
+
+    _scaleAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeInOut,
+    );
   }
 
   @override
@@ -51,14 +67,29 @@ class _ThingPreviewState extends State<ThingPreview> {
     _cachedTitle = null;
     _cachedDescription = null;
     _cachedThing = null;
+    _animationController.dispose();
     super.dispose();
   }
 
-  void setLightweight(bool bool) {
+  void setLightweight(bool isLightweight) {
     if (_cachedThing == null) return;
 
-    _updateCachedValues(_cachedThing!, bool, context);
-    lightweightMode.value = bool;
+    if (lightweightMode.value != isLightweight) {
+      _updateCachedValues(_cachedThing!, isLightweight, context);
+
+      if (isLightweight) {
+        // Collapsing: animate out first, then update state
+        _animationController.reverse().then((_) {
+          if (mounted) {
+            lightweightMode.value = isLightweight;
+          }
+        });
+      } else {
+        // Expanding: update state first, then animate in
+        lightweightMode.value = isLightweight;
+        _animationController.forward(from: 0.0);
+      }
+    }
   }
 
   /// Updates all cached values only when the Thing data or the lightweight mode changes, reducing unnecessary recalculations
@@ -116,23 +147,31 @@ class _ThingPreviewState extends State<ThingPreview> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Only show property chips in full mode and if they've been calculated
+                  // Property chips with size animation to ensure smooth movement of content below
                   if (!isLightweight && _cachedPropertyChips != null && _cachedPropertyChips!.isNotEmpty)
-                    SizedBox(
-                      width: double.infinity,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              runAlignment: WrapAlignment.spaceBetween,
-                              spacing: ThemeCustom.spaceHorizontal,
-                              runSpacing: ThemeCustom.spaceVertical,
-                              children: _cachedPropertyChips!,
-                            ),
+                    SizeTransition(
+                      sizeFactor: _scaleAnimation,
+                      axisAlignment: 0.0, // Top alignment for growing downward
+                      child: AnimatedBuilder(
+                        animation: _scaleAnimation,
+                        builder: (context, child) => Opacity(opacity: _scaleAnimation.value, child: child),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  runAlignment: WrapAlignment.spaceBetween,
+                                  spacing: ThemeCustom.spaceHorizontal,
+                                  runSpacing: ThemeCustom.spaceVertical,
+                                  children: _cachedPropertyChips!,
+                                ),
+                              ),
+                              IconButton(onPressed: () => setLightweight(true), icon: const Icon(Icons.expand_less)),
+                            ],
                           ),
-                          IconButton(onPressed: () => setLightweight(true), icon: const Icon(Icons.expand_less)),
-                        ],
+                        ),
                       ),
                     ),
                   const Gap.verticalNewSection(),
