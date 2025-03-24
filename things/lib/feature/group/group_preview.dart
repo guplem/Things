@@ -25,10 +25,38 @@ class GroupPreview extends StatefulWidget {
 class _GroupPreviewState extends State<GroupPreview> {
   late final ValueListenable<GroupFS?> _groupListenable;
 
+  // Cached rendering properties to avoid expensive recalculations
+  GroupFS? _cachedGroup;
+  Widget? _cachedHeader;
+  Widget? _cachedDescription;
+  Widget? _cachedFooter;
+
   @override
   void initState() {
     super.initState();
     _groupListenable = GroupRepository().get([widget.groupId]).first;
+  }
+
+  @override
+  void dispose() {
+    // Clear cached widgets to prevent memory leaks
+    _cachedHeader = null;
+    _cachedDescription = null;
+    _cachedFooter = null;
+    _cachedGroup = null;
+    super.dispose();
+  }
+
+  /// Updates all cached values only when the Group data changes, reducing unnecessary recalculations
+  void _updateCachedValues(GroupFS newGroup, BuildContext context) {
+    // Only recalculate if group changed
+    if (_cachedGroup != newGroup) {
+      _cachedHeader = _buildHeader(context, newGroup);
+      _cachedDescription = _buildDescription(newGroup);
+      _cachedFooter = _buildFooter(context, newGroup);
+
+      _cachedGroup = newGroup;
+    }
   }
 
   @override
@@ -40,6 +68,8 @@ class _GroupPreviewState extends State<GroupPreview> {
           return kDebugMode ? const Text("TODO: Loading...") : const Center(child: CircularProgressIndicator());
         }
 
+        _updateCachedValues(group, context);
+
         return FilledCard(
           onTap: () {
             if (group.id != null) AppRouter().navigate(SearchRoute(preselectedFilters: SearchScreen.defaultEnabledFiltersWith([group.id!])));
@@ -47,10 +77,10 @@ class _GroupPreviewState extends State<GroupPreview> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(context, group),
-              _buildDescription(group),
+              if (_cachedHeader != null) _cachedHeader!,
+              if (_cachedDescription != null) _cachedDescription!,
               const Gap.vertical(),
-              _buildFooter(context, group),
+              if (_cachedFooter != null) _cachedFooter!,
             ],
           ),
         );
@@ -64,10 +94,11 @@ class _GroupPreviewState extends State<GroupPreview> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-            child: Padding(
-          padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.5),
-          child: TitleSection(group.nameFormatted, padded: false),
-        )),
+          child: Padding(
+            padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.5),
+            child: TitleSection(group.nameFormatted, padded: false),
+          ),
+        ),
         IconButton(
           icon: const Icon(Icons.edit_rounded),
           onPressed: () => AppRouter().navigate(GroupRoute(groupId: group.id!)),
@@ -96,11 +127,12 @@ class _GroupPreviewState extends State<GroupPreview> {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           UserMembersEditor(
-              hideUsersInPreview: [LoggedUserService().userNotifier.value!.id ?? "dummyId"],
-              initialValue: group.members,
-              onUpdate: (newMembers) {
-                GroupRepository().updateMembers(groupId: group.id!, newMembers: newMembers);
-              }),
+            hideUsersInPreview: [LoggedUserService().userNotifier.value!.id ?? "dummyId"],
+            initialValue: group.members,
+            onUpdate: (newMembers) {
+              GroupRepository().updateMembers(groupId: group.id!, newMembers: newMembers);
+            },
+          ),
           IconButton(
             onPressed: () => ThingCreation.openInDialog(context, groupOfThing: group.id),
             icon: const Icon(Icons.add_task_rounded),
