@@ -66,14 +66,14 @@ class _ThingPreviewState extends State<ThingPreview> {
     // Only recalculate if thing changed or the lightweight mode changed
     // Using != for object comparison works because ThingFS should implement proper equality
     if (_cachedThing != newThing || newLightweightMode != lightweightMode.value) {
-      // Calculate all properties if in lightweight mode
+      // Calculate lightweight properties always
       // _lightWithProperty = calculateProperty();
       // Note: So far none of the properties are calculated in lightweight mode
 
       // Only calculate expensive properties if not in lightweight mode
       if (!lightweightMode.value) {
-        _cachedIsFinished = newThing.temporallyOrFullyFinished();
-        _cachedIsBlocked = newThing.blocked();
+        _cachedIsFinished = lightweightMode.value ? newThing.temporallyOrFullyFinished() : null;
+        _cachedIsBlocked = lightweightMode.value ? newThing.blocked() : null;
       }
 
       _cachedPropertyChips = _buildPropertyChipsEfficiently(context);
@@ -100,8 +100,8 @@ class _ThingPreviewState extends State<ThingPreview> {
             } else {
               if (widget.onTap != null) widget.onTap!();
 
-              if (thing.id != null) {
-                AppRouter().navigate(ThingRoute(thingId: thing.id!, groupId: thing.groupId));
+              if (_cachedThing?.id != null) {
+                AppRouter().navigate(ThingRoute(thingId: _cachedThing!.id!, groupId: _cachedThing!.groupId));
               } else {
                 Debug.logWarning("ThingPreview: Thing ID is null");
               }
@@ -141,9 +141,14 @@ class _ThingPreviewState extends State<ThingPreview> {
                 },
               ),
               const Gap.verticalNewSection(),
-              _buildTitleText(context, thing),
+              _buildTitleText(context),
               const Gap.vertical(),
-              if (thing.description != null) _buildDescriptionText(context, thing),
+              if (_cachedThing?.description != null)
+                ValueListenableBuilder(
+                    valueListenable: lightweightMode,
+                    builder: (context, _, __) {
+                      return _buildDescriptionText(context);
+                    }),
               const Gap.vertical(),
             ],
           ),
@@ -159,29 +164,30 @@ class _ThingPreviewState extends State<ThingPreview> {
   /// tree complexity.
   List<Widget> _buildPropertyChipsEfficiently(BuildContext context) {
     final List<Widget> propertyChips = [];
+    if (_cachedThing == null) return propertyChips;
 
     // Blocked indicator (only shown for non-finished items)
-    if (isBlocked && !isFinished) {
+    if (_cachedIsBlocked == true && _cachedIsFinished == false) {
       propertyChips.add(ThingPropertyChip.blocked(context: context));
     }
 
     // Completion status (always shown)
-    propertyChips.add(ThingPropertyChip.completionStatus(context: context, status: getCompletionStatus(thing)));
+    propertyChips.add(ThingPropertyChip.completionStatus(context: context, status: getCompletionStatus(_cachedThing!)));
 
     // Deadline chip (only for non-finished items with deadlines)
-    if (thing.deadline != null && !isFinished) {
-      propertyChips.add(ThingPropertyChip.deadline(deadline: thing.deadline!));
+    if (_cachedThing!.deadline != null && _cachedIsFinished == false) {
+      propertyChips.add(ThingPropertyChip.deadline(deadline: _cachedThing!.deadline!));
     }
 
     // Duration and importance chips in a nested Wrap (only for non-finished items)
-    if (!isFinished) {
+    if (_cachedIsFinished == false) {
       final List<Widget> innerChips = [];
 
       // Add duration chip if available
-      innerChips.add(ThingPropertyChip.duration(durationMin: thing.durationMin, durationMax: thing.durationMax, context: context));
+      innerChips.add(ThingPropertyChip.duration(durationMin: _cachedThing!.durationMin, durationMax: _cachedThing!.durationMax, context: context));
 
       // Add importance chip if available
-      innerChips.add(ThingPropertyChip.importance(importance: thing.importance, context: context));
+      innerChips.add(ThingPropertyChip.importance(importance: _cachedThing!.importance, context: context));
 
       // Only add the container if we have chips to show
       if (innerChips.isNotEmpty) {
@@ -197,35 +203,34 @@ class _ThingPreviewState extends State<ThingPreview> {
   }
 
   /// Builds the title text with appropriate styling and link handling.
-  Widget _buildTitleText(BuildContext context, ThingFS thing) {
+  Widget _buildTitleText(BuildContext context) {
     return Linkify(
-      text: thing.name?.capitalizeFirstLetter() ?? "",
+      text: _cachedThing?.name?.capitalizeFirstLetter() ?? "",
       style: ThemeCustom.textTheme(context).headlineSmall!.copyWith(
-            decoration: thing.deleted() ? TextDecoration.lineThrough : null,
+            decoration: (_cachedThing?.deleted() ?? false) ? TextDecoration.lineThrough : null,
           ),
       linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(
             color: ThemeCustom.colorScheme(context).tertiary,
           ),
       onOpen: (link) async => launchUrl(Uri.parse(link.url)),
       options: const LinkifyOptions(removeWww: true),
-      useMouseRegion: true,
     );
   }
 
   /// Builds the description text with appropriate styling and truncation.
-  Widget _buildDescriptionText(BuildContext context, ThingFS thing) {
+  Widget _buildDescriptionText(BuildContext context) {
     return Linkify(
-      text: thing.description!.capitalizeFirstLetter()!,
+      text: _cachedThing?.description?.capitalizeFirstLetter()! ?? "",
       style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(
-            decoration: thing.deleted() ? TextDecoration.lineThrough : null,
+            decoration: (_cachedThing?.deleted() ?? false) ? TextDecoration.lineThrough : null,
           ),
       linkStyle: ThemeCustom.textTheme(context).bodyMedium!.copyWith(
             color: ThemeCustom.colorScheme(context).tertiary,
           ),
       onOpen: (link) async => launchUrl(Uri.parse(link.url)),
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
       options: const LinkifyOptions(removeWww: true),
+      maxLines: lightweightMode.value ? 2 : null,
+      overflow: TextOverflow.ellipsis,
     );
   }
 
