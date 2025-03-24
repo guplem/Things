@@ -5,8 +5,6 @@ import "package:things/feature/hub/session/covered_needs.dart";
 import "package:things/feature/hub/session/groups_preference.dart";
 import "package:things/feature/hub/session/session_duration.dart";
 import "package:things/feature/hub/session/session_schedule.dart";
-import "package:things/feature/thing/thing_preview.dart";
-import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/widgets/page_layout.dart";
 import "package:things/feature/auth/logged_user_service.dart";
 import "package:things/feature/group/group_creation.dart";
@@ -17,12 +15,10 @@ import "package:things/feature/thing/thing_creation.dart";
 import "package:things/feature/user/data/user_fs.dart";
 import "package:things/feature/user/user_icon.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/global/widgets/texts/title_section.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:uuid/uuid.dart";
 
 @RoutePage()
 class HubScreen extends StatefulWidget {
