@@ -66,7 +66,7 @@ class _ThingPreviewState extends State<ThingPreview> {
     // Only recalculate if thing changed or the lightweight mode changed
     if (_cachedThing != newThing || newLightweightMode != lightweightMode.value) {
       // Build lightweight widgets/data
-      _cachedTitle = getTitle(newThing);
+      _cachedTitle = getTitle(newThing, newLightweightMode);
       _cachedDescription = getDescription(newThing, newLightweightMode);
 
       if (!newLightweightMode) {
@@ -189,8 +189,20 @@ class _ThingPreviewState extends State<ThingPreview> {
     return propertyChips;
   }
 
-  Widget? getTitle(ThingFS newThing) {
+  Widget? getTitle(ThingFS newThing, bool newLightweightMode) {
     if (newThing.name == null) return null;
+
+    // In lightweight mode, return a simple Text widget without links
+    if (newLightweightMode) {
+      return Text(
+        newThing.name?.capitalizeFirstLetter() ?? "",
+        style: ThemeCustom.textTheme(context).headlineSmall!.copyWith(
+              decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null,
+            ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
 
     return Linkify(
       text: newThing.name?.capitalizeFirstLetter() ?? "",
@@ -208,6 +220,18 @@ class _ThingPreviewState extends State<ThingPreview> {
   Widget? getDescription(ThingFS newThing, bool newLightweightMode) {
     if (newThing.description == null) return null;
 
+    // In lightweight mode, return a simple Text widget without links
+    if (newLightweightMode) {
+      return Text(
+        newThing.description?.capitalizeFirstLetter() ?? "",
+        style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(
+              decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null,
+            ),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
     return Linkify(
       text: newThing.description?.capitalizeFirstLetter() ?? "",
       style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(
@@ -218,8 +242,6 @@ class _ThingPreviewState extends State<ThingPreview> {
           ),
       onOpen: (link) async => launchUrl(Uri.parse(link.url)),
       options: const LinkifyOptions(removeWww: true),
-      maxLines: newLightweightMode ? 2 : null,
-      overflow: TextOverflow.ellipsis,
     );
   }
 }
