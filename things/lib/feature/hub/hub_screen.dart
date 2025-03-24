@@ -4,6 +4,7 @@ import "package:things/feature/hub/active_thing/active_thing.dart";
 import "package:things/feature/hub/session/covered_needs.dart";
 import "package:things/feature/hub/session/groups_preference.dart";
 import "package:things/feature/hub/session/session_duration.dart";
+import "package:things/feature/hub/session/session_schedule.dart";
 import "package:things/feature/thing/thing_preview.dart";
 import "package:things/feature/user/data/user_repository.dart";
 import "package:things/flutter_essentials/widgets/page_layout.dart";
@@ -104,60 +105,7 @@ class _HubScreenState extends State<HubScreen> {
             title: localizedText(context).schedule,
             icon: Icons.view_list_rounded,
             bodyBuilder: (context, scrollController) {
-              return ValueListenableBuilder<UserFS?>(
-                valueListenable: LoggedUserService().userNotifier,
-                builder: (BuildContext context, UserFS? user, Widget? child) {
-                  if (user == null) return const SizedBox.shrink();
-                  bool sessionOngoing = user.remainingAvailableTime().inSeconds > 0;
-
-                  if (!sessionOngoing) return Text(localizedText(context).noSessionOngoing);
-
-                  return ValueListenableBuilder<List<ThingFS>>(
-                    valueListenable: LoggedUserService().scheduleNotifier,
-                    builder: (BuildContext context, List<ThingFS> schedule, Widget? child) {
-                      Map<String, int> appearanceCount = {};
-
-                      // Create list of widgets for the ListView
-                      List<Widget> items = [];
-
-                      // Add header if needed
-                      if ((sessionOngoing && schedule.isEmpty) || schedule.isNotEmpty) {
-                        items.add(
-                          Row(
-                            children: [
-                              TitleSection(
-                                localizedText(context).schedule,
-                              ),
-                              if (sessionOngoing)
-                                IconButton(
-                                  onPressed: () => LoggedUserService().updateSchedule(user: user),
-                                  tooltip: localizedText(context).refresh,
-                                  icon: const Icon(Icons.refresh_rounded),
-                                ),
-                            ],
-                          ),
-                        );
-                      }
-
-                      // Add things to the list
-                      items.addAll(schedule.map((ThingFS thing) {
-                        appearanceCount[thing.id!] = appearanceCount[thing.id!] == null ? 1 : appearanceCount[thing.id]! + 1;
-                        String keySuffix = appearanceCount[thing.id] == 1 ? "" : "-${appearanceCount[thing.id]}";
-                        return ThingPreview(
-                          key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
-                          thingId: thing.id!,
-                          onTap: () => UserRepository().updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
-                        );
-                      }).toList());
-
-                      return ListView(
-                        controller: scrollController,
-                        children: items,
-                      );
-                    },
-                  );
-                },
-              );
+              return SessionSchedule(scrollController: scrollController);
             },
           ),
           PageLayoutItem(
