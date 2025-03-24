@@ -35,8 +35,6 @@ class FlutterShortcuts {
           ),
         );
       },
-      // builder: (context) => SingleChildScrollView(
-      //     child: child),
     );
   }
 
