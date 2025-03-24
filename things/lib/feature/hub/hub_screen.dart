@@ -114,56 +114,56 @@ class _HubScreenState extends State<HubScreen> {
               title: localizedText(context).schedule,
               icon: Icons.view_list_rounded,
               bodyBuilder: (context, scrollController) {
-                return SingleChildScrollView(
-                  controller: scrollController,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      ValueListenableBuilder<UserFS?>(
-                        valueListenable: LoggedUserService().userNotifier,
-                        builder: (BuildContext context, UserFS? user, Widget? child) {
-                          if (user == null) return const SizedBox.shrink();
-                          bool sessionOngoing = user.remainingAvailableTime().inSeconds > 0;
-                          return ValueListenableBuilder<List<ThingFS>>(
-                            valueListenable: LoggedUserService().scheduleNotifier,
-                            builder: (BuildContext context, List<ThingFS> schedule, Widget? child) {
-                              return Row(
-                                children: [
-                                  if ((sessionOngoing && schedule.isEmpty) || schedule.isNotEmpty)
-                                    TitleSection(
-                                      localizedText(context).schedule,
-                                    ),
-                                  if (sessionOngoing)
-                                    IconButton(
-                                      onPressed: () => LoggedUserService().updateSchedule(user: user),
-                                      tooltip: localizedText(context).refresh,
-                                      icon: const Icon(Icons.refresh_rounded),
-                                    ),
-                                ],
-                              );
-                            },
+                return ValueListenableBuilder<UserFS?>(
+                  valueListenable: LoggedUserService().userNotifier,
+                  builder: (BuildContext context, UserFS? user, Widget? child) {
+                    if (user == null) return const SizedBox.shrink();
+                    bool sessionOngoing = user.remainingAvailableTime().inSeconds > 0;
+                    return ValueListenableBuilder<List<ThingFS>>(
+                      valueListenable: LoggedUserService().scheduleNotifier,
+                      builder: (BuildContext context, List<ThingFS> schedule, Widget? child) {
+                        Map<String, int> appearanceCount = {};
+
+                        // Create list of widgets for the ListView
+                        List<Widget> items = [];
+
+                        // Add header if needed
+                        if ((sessionOngoing && schedule.isEmpty) || schedule.isNotEmpty) {
+                          items.add(
+                            Row(
+                              children: [
+                                TitleSection(
+                                  localizedText(context).schedule,
+                                ),
+                                if (sessionOngoing)
+                                  IconButton(
+                                    onPressed: () => LoggedUserService().updateSchedule(user: user),
+                                    tooltip: localizedText(context).refresh,
+                                    icon: const Icon(Icons.refresh_rounded),
+                                  ),
+                              ],
+                            ),
                           );
-                        },
-                      ),
-                      ValueListenableBuilder<List<ThingFS>>(
-                        valueListenable: LoggedUserService().scheduleNotifier,
-                        builder: (BuildContext context, List<ThingFS> schedule, Widget? child) {
-                          Map<String, int> appearanceCount = {};
-                          return Column(
-                            children: schedule.map((ThingFS thing) {
-                              appearanceCount[thing.id!] = appearanceCount[thing.id!] == null ? 1 : appearanceCount[thing.id]! + 1;
-                              String keySuffix = appearanceCount[thing.id] == 1 ? "" : "-${appearanceCount[thing.id]}";
-                              return ThingPreview(
-                                key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
-                                thingId: thing.id!,
-                                onTap: () => UserRepository().updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
-                              );
-                            }).toList(),
+                        }
+
+                        // Add things to the list
+                        items.addAll(schedule.map((ThingFS thing) {
+                          appearanceCount[thing.id!] = appearanceCount[thing.id!] == null ? 1 : appearanceCount[thing.id]! + 1;
+                          String keySuffix = appearanceCount[thing.id] == 1 ? "" : "-${appearanceCount[thing.id]}";
+                          return ThingPreview(
+                            key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
+                            thingId: thing.id!,
+                            onTap: () => UserRepository().updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
                           );
-                        },
-                      ),
-                    ],
-                  ),
+                        }).toList());
+
+                        return ListView(
+                          controller: scrollController,
+                          children: items,
+                        );
+                      },
+                    );
+                  },
                 );
               }),
         ],
