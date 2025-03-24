@@ -71,10 +71,8 @@ class _ThingPreviewState extends State<ThingPreview> {
       // Note: So far none of the properties are calculated in lightweight mode
 
       // Only calculate expensive properties if not in lightweight mode
-      if (!lightweightMode.value) {
-        _cachedIsFinished = lightweightMode.value ? newThing.temporallyOrFullyFinished() : null;
-        _cachedIsBlocked = lightweightMode.value ? newThing.blocked() : null;
-      }
+      _cachedIsFinished = lightweightMode.value ? newThing.temporallyOrFullyFinished() : null;
+      _cachedIsBlocked = lightweightMode.value ? newThing.blocked() : null;
 
       _cachedPropertyChips = _buildPropertyChipsEfficiently(context);
 
@@ -118,7 +116,7 @@ class _ThingPreviewState extends State<ThingPreview> {
               ValueListenableBuilder(
                 valueListenable: lightweightMode,
                 builder: (context, bool isLightweight, _) {
-                  if (!isLightweight && _cachedPropertyChips != null) {
+                  if (_cachedPropertyChips != null && _cachedPropertyChips!.isNotEmpty) {
                     return SizedBox(
                       width: double.infinity,
                       child: Row(
