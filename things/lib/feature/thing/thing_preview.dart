@@ -11,13 +11,6 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:url_launcher/url_launcher.dart";
 
-/// Widget that displays a preview of a Thing.
-///
-/// Performance optimized with memoization techniques to avoid recalculating
-/// expensive properties on every build cycle. Uses cached values for:
-/// - Completion state (finished/blocked)
-/// - Card colors
-/// - Property chip widgets
 class ThingPreview extends StatefulWidget {
   const ThingPreview({
     required super.key,
@@ -37,6 +30,8 @@ class _ThingPreviewState extends State<ThingPreview> {
 
   // Cached rendering properties to avoid expensive recalculations
   ThingFS? _cachedThing;
+  Widget? _cachedTitle;
+  Widget? _cachedDescription;
   bool? _cachedIsFinished;
   bool? _cachedIsBlocked;
 
@@ -53,28 +48,34 @@ class _ThingPreviewState extends State<ThingPreview> {
   void dispose() {
     // Clear cached widgets to prevent memory leaks
     _cachedPropertyChips = null;
+    _cachedTitle = null;
+    _cachedDescription = null;
     _cachedThing = null;
     super.dispose();
   }
 
-  /// Updates all cached values only when the Thing data has changed.
-  ///
-  /// This is a performance optimization to avoid recalculating expensive
-  /// properties on every build cycle. We check if the reference has changed
-  /// or if the content of the Thing has changed before recalculating.
+  void setLightweight(bool bool) {
+    if (_cachedThing == null) return;
+
+    _updateCachedValues(_cachedThing!, bool, context);
+    lightweightMode.value = bool;
+  }
+
+  /// Updates all cached values only when the Thing data or the lightweight mode changes, reducing unnecessary recalculations
   void _updateCachedValues(ThingFS newThing, bool newLightweightMode, BuildContext context) {
     // Only recalculate if thing changed or the lightweight mode changed
-    // Using != for object comparison works because ThingFS should implement proper equality
     if (_cachedThing != newThing || newLightweightMode != lightweightMode.value) {
-      // Calculate lightweight properties always
-      // _lightWithProperty = calculateProperty();
-      // Note: So far none of the properties are calculated in lightweight mode
+      // Build lightweight widgets/data
+      _cachedTitle = getTitle(newThing);
+      _cachedDescription = getDescription(newThing, newLightweightMode);
 
-      // Only calculate expensive properties if not in lightweight mode
-      _cachedIsFinished = lightweightMode.value ? newThing.temporallyOrFullyFinished() : null;
-      _cachedIsBlocked = lightweightMode.value ? newThing.blocked() : null;
+      if (!newLightweightMode) {
+        // Full calculations for detailed view
+        _cachedIsFinished = newThing.temporallyOrFullyFinished();
+        _cachedIsBlocked = newThing.blocked();
 
-      _cachedPropertyChips = _buildPropertyChipsEfficiently(context);
+        _cachedPropertyChips = _buildPropertyChipsEfficiently(context);
+      }
 
       _cachedThing = newThing;
     }
@@ -107,17 +108,17 @@ class _ThingPreviewState extends State<ThingPreview> {
           },
           textColor: ThemeCustom.colorScheme(context).onSurface,
           outlined: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Only show property chips in full mode and if they've been calculated
-              ValueListenableBuilder(
-                valueListenable: lightweightMode,
-                builder: (context, bool isLightweight, _) {
-                  if (_cachedPropertyChips != null && _cachedPropertyChips!.isNotEmpty) {
-                    return SizedBox(
+          child: ValueListenableBuilder(
+            valueListenable: lightweightMode,
+            builder: (context, isLightweight, _) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Only show property chips in full mode and if they've been calculated
+                  if (!isLightweight && _cachedPropertyChips != null && _cachedPropertyChips!.isNotEmpty)
+                    SizedBox(
                       width: double.infinity,
                       child: Row(
                         children: [
@@ -133,33 +134,21 @@ class _ThingPreviewState extends State<ThingPreview> {
                           IconButton(onPressed: () => setLightweight(true), icon: const Icon(Icons.expand_less)),
                         ],
                       ),
-                    );
-                  }
-                  return const SizedBox.shrink();
-                },
-              ),
-              const Gap.verticalNewSection(),
-              _buildTitleText(context),
-              const Gap.vertical(),
-              if (_cachedThing?.description != null)
-                ValueListenableBuilder(
-                    valueListenable: lightweightMode,
-                    builder: (context, _, __) {
-                      return _buildDescriptionText(context);
-                    }),
-              const Gap.vertical(),
-            ],
+                    ),
+                  const Gap.verticalNewSection(),
+                  if (_cachedTitle != null) _cachedTitle!,
+                  const Gap.vertical(),
+                  if (_cachedDescription != null) _cachedDescription!,
+                  const Gap.vertical(),
+                ],
+              );
+            },
           ),
         );
       },
     );
   }
 
-  /// Efficiently builds property chips with minimal widget creation.
-  ///
-  /// Creates only the necessary widgets based on the thing's properties
-  /// and current state. This improves performance by reducing the widget
-  /// tree complexity.
   List<Widget> _buildPropertyChipsEfficiently(BuildContext context) {
     final List<Widget> propertyChips = [];
     if (_cachedThing == null) return propertyChips;
@@ -200,12 +189,13 @@ class _ThingPreviewState extends State<ThingPreview> {
     return propertyChips;
   }
 
-  /// Builds the title text with appropriate styling and link handling.
-  Widget _buildTitleText(BuildContext context) {
+  Widget? getTitle(ThingFS newThing) {
+    if (newThing.name == null) return null;
+
     return Linkify(
-      text: _cachedThing?.name?.capitalizeFirstLetter() ?? "",
+      text: newThing.name?.capitalizeFirstLetter() ?? "",
       style: ThemeCustom.textTheme(context).headlineSmall!.copyWith(
-            decoration: (_cachedThing?.deleted() ?? false) ? TextDecoration.lineThrough : null,
+            decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null,
           ),
       linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(
             color: ThemeCustom.colorScheme(context).tertiary,
@@ -215,35 +205,21 @@ class _ThingPreviewState extends State<ThingPreview> {
     );
   }
 
-  /// Builds the description text with appropriate styling and truncation.
-  Widget _buildDescriptionText(BuildContext context) {
+  Widget? getDescription(ThingFS newThing, bool newLightweightMode) {
+    if (newThing.description == null) return null;
+
     return Linkify(
-      text: _cachedThing?.description?.capitalizeFirstLetter()! ?? "",
+      text: newThing.description?.capitalizeFirstLetter() ?? "",
       style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(
-            decoration: (_cachedThing?.deleted() ?? false) ? TextDecoration.lineThrough : null,
+            decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null,
           ),
       linkStyle: ThemeCustom.textTheme(context).bodyMedium!.copyWith(
             color: ThemeCustom.colorScheme(context).tertiary,
           ),
       onOpen: (link) async => launchUrl(Uri.parse(link.url)),
       options: const LinkifyOptions(removeWww: true),
-      maxLines: lightweightMode.value ? 2 : null,
+      maxLines: newLightweightMode ? 2 : null,
       overflow: TextOverflow.ellipsis,
     );
-  }
-
-  void setLightweight(bool bool) {
-    if (_cachedThing == null) return;
-
-    _updateCachedValues(_cachedThing!, bool, context);
-
-    if (bool) {
-      // Is lightweight
-    } else {
-      // Is not lightweight
-      _cachedPropertyChips = _buildPropertyChipsEfficiently(context);
-    }
-
-    lightweightMode.value = bool;
   }
 }
