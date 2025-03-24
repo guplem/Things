@@ -333,7 +333,7 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
                       child: Material(
                         borderRadius: _aimationController.value > 0 && widget.tabs.length > 1 ? BorderRadius.only(topLeft: ThemeCustom.borderRadiusStandard.topLeft) : null,
                         clipBehavior: Clip.antiAlias,
-                        child: _currentTab(),
+                        child: Center(child: _currentTab()),
                       ),
                     );
                   }),
