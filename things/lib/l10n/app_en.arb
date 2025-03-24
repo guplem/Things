@@ -269,5 +269,6 @@
   "light": "Light",
   "dark": "Dark",
   "userInformation": "User Information",
-  "userId": "User ID"
+  "userId": "User ID",
+  "noSessionOngoing": "No session ongoing"
 }
