@@ -10,6 +10,7 @@ import "package:things/module/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/module/prioritization_algorithm.dart";
 import "package:things/theme/theme_dynamic.dart";
+import "package:universal_io/io.dart";
 
 class LoggedUserService {
   // Static private reference to the instance
@@ -32,7 +33,8 @@ class LoggedUserService {
     try {
       userStream = FirebaseAuth.instance.userChanges();
     } on FirebaseException catch (e) {
-      Debug.logError("Error initializing authentication stream. Expected while running tests: ${e.message}", asException: false);
+      // This is expected while running tests, this is why we check the Platform.environment.containsKey("FLUTTER_TEST") to know if it was thrown by a test
+      Debug.logError("Error initializing authentication stream. ${e.message}", asException: !Platform.environment.containsKey("FLUTTER_TEST"));
     }
     _authStream = userStream;
 
