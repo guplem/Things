@@ -3,7 +3,7 @@ description: An app that manages your tasks and projects for you.
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
@@ -30,10 +30,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-
   # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8 # To use Cupertino icons (not really in use, but can be handy)
   firebase_core: ^3.12.1 # To have access to Firebase (base package)
 
   firebase_auth: ^5.5.1 # To have authentication
@@ -42,7 +39,6 @@ dependencies:
   firebase_ui_oauth_google: ^1.4.1 # To have UI for authentication using Google
 
   cloud_firestore: ^5.6.5 # To have access to (Firebase) Firestore (base package)
-  firebase_ui_firestore: ^1.7.1  # To have UI related to (Firebase) Firestore common operations (like paginated infinite scroll, ...)
   dart_mappable: ^4.4.0 # To generate models easily and effectively for Firestore objects (documents)
 
   url_launcher: ^6.3.0 # To launch URLs in browsers
@@ -62,7 +58,6 @@ dependencies:
   uuid: ^4.4.2 # To generate unique IDs (like for Creation IDs)
   rxdart: ^0.28.0 # To be able to merge Streams
   package_info_plus: ^8.0.2 # To get app version info (like version, name, ...)
-  json_table: ^2.0.1 # Used for debugging purposes, like showing a table with information related to Things, etc
   fuzzywuzzy: ^1.1.6 # To do proper text search (like for searching for Things)
   # This was a temporary solution to use a fork PR where non ascii characters were properly handled. https://github.com/SphericalKat/dart-fuzzywuzzy/pull/10
   # fuzzywuzzy:
@@ -117,7 +112,6 @@ flutter_launcher_icons:
 
 # The following section is specific to Flutter packages.
 flutter:
-
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
