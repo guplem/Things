@@ -23,6 +23,7 @@ import "package:things/theme/theme_custom.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/duration/duration_editor.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/module/dependency/dependency_helper.dart";
 
 @RoutePage()
 class RejectionPage extends StatefulWidget {
@@ -61,94 +62,81 @@ class _RejectionPageState extends State<RejectionPage> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThingFS?>(
-        valueListenable: ThingRepository().get([widget.thingId]).first,
-        builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
-          setForbidingSaveErrorsFor(savedThing);
-          return ValueListenableBuilder<bool>(
-              valueListenable: savingNotifier,
-              builder: (context, saving, _) {
-                return ValueListenableBuilder(
+      valueListenable: ThingRepository().get([widget.thingId]).first,
+      builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
+        setForbidingSaveErrorsFor(savedThing);
+        return ValueListenableBuilder<bool>(
+          valueListenable: savingNotifier,
+          builder: (context, saving, _) {
+            return ValueListenableBuilder(
+              valueListenable: forbidingSaveErrorNotifier,
+              builder: (context, forbiddingSaveError, child) {
+                return SaveBeforeExitWarning(showWarning: _hasModifications(savedThing) && !saving, allowSave: forbiddingSaveError == null, onSave: () => _save(savedThing), currentRouteName: RejectionRoute.name, scaffold: child!);
+              },
+              child: ScaffoldCustom.scrollable(
+                pageTitle: localizedText(context).reject,
+                appBar: AppBar(title: Text(localizedText(context).reject)),
+                floatingActionButton: ValueListenableBuilder(
                   valueListenable: forbidingSaveErrorNotifier,
-                  builder: (context, forbiddingSaveError, child) {
-                    return SaveBeforeExitWarning(
-                      showWarning: _hasModifications(savedThing) && !saving,
-                      allowSave: forbiddingSaveError == null,
-                      onSave: () => _save(savedThing),
-                      currentRouteName: RejectionRoute.name,
-                      scaffold: child!,
+                  builder: (context, forbidingSaveError, _) {
+                    return FloatingButtonVisibility(
+                      visible: forbidingSaveError == null,
+                      child: FloatingActionButton.extended(
+                        enableFeedback: !saving,
+                        onPressed:
+                            saving
+                                ? null
+                                : () {
+                                  _save(savedThing);
+                                  _rejectThing(context: context, thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId), savedThing: savedThing);
+                                },
+                        tooltip: "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).getANewActiveThing}",
+                        label: Row(
+                          children: [
+                            (saving || forbidingSaveError != null) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.published_with_changes_rounded),
+                            if (saving) const Gap.horizontal(),
+                            Text("  ${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject}   "),
+                          ], // Spaces for proper positioning of icon-text inside the button
+                        ),
+                      ),
                     );
                   },
-                  child: ScaffoldCustom.scrollable(
-                    pageTitle: localizedText(context).reject,
-                    appBar: AppBar(title: Text(localizedText(context).reject)),
-                    floatingActionButton: ValueListenableBuilder(
-                        valueListenable: forbidingSaveErrorNotifier,
-                        builder: (context, forbidingSaveError, _) {
-                          return FloatingButtonVisibility(
-                            visible: forbidingSaveError == null,
-                            child: FloatingActionButton.extended(
-                              enableFeedback: !saving,
-                              onPressed: saving
-                                  ? null
-                                  : () {
-                                      _save(savedThing);
-                                      _rejectThing(context: context, thingReference: ThingRef(groupId: widget.groupId, thingId: widget.thingId), savedThing: savedThing);
-                                    },
-                              tooltip: "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).getANewActiveThing}",
-                              label: Row(
-                                children: [
-                                  (saving || forbidingSaveError != null) ? const LoadingSpinnerIndicator(small: true) : const Icon(Icons.published_with_changes_rounded),
-                                  if (saving) const Gap.horizontal(),
-                                  Text("  ${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject}   ")
-                                ], // Spaces for proper positioning of icon-text inside the button
-                              ),
-                            ),
-                          );
-                        }),
-                    bodyBuilder: (BuildContext context, ScrollController scrollController) {
-                      return SingleChildScrollView(
-                        controller: scrollController,
-                        child: SmartPaddingCenterColumn(
-                          child: savedThing?.deletionDate != null
+                ),
+                bodyBuilder: (BuildContext context, ScrollController scrollController) {
+                  return SingleChildScrollView(
+                    controller: scrollController,
+                    child: SmartPaddingCenterColumn(
+                      child:
+                          savedThing?.deletionDate != null
                               ? Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
-                                    const Gap.verticalNewSection(),
-                                    FilledButton.tonalIcon(
-                                      icon: const Icon(Icons.navigate_next_rounded),
-                                      label: Text(localizedText(context).restore),
-                                      onPressed: () => AppRouter().replace(SearchRoute(preselectedFilters: [SearchFilter.deletedId])),
-                                    )
-                                  ],
-                                )
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
+                                  const Gap.verticalNewSection(),
+                                  FilledButton.tonalIcon(icon: const Icon(Icons.navigate_next_rounded), label: Text(localizedText(context).restore), onPressed: () => AppRouter().replace(SearchRoute(preselectedFilters: [SearchFilter.deletedId]))),
+                                ],
+                              )
                               : Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Gap.vertical(),
-                                    OutlinedCard(
-                                      child: SizedBox(
-                                        width: double.infinity,
-                                        child: Padding(
-                                          padding: ThemeCustom.paddingHorizontal,
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              TitleOfCard(title: localizedText(context).thing(1), padding: false),
-                                              ShimmerEffect.lines(enabled: savedThing == null, lines: 2, child: Text(savedThing?.nameFormatted ?? "")),
-                                            ],
-                                          ),
-                                        ),
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Gap.vertical(),
+                                  OutlinedCard(
+                                    child: SizedBox(
+                                      width: double.infinity,
+                                      child: Padding(
+                                        padding: ThemeCustom.paddingHorizontal,
+                                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [TitleOfCard(title: localizedText(context).thing(1), padding: false), ShimmerEffect.lines(enabled: savedThing == null, lines: 2, child: Text(savedThing?.nameFormatted ?? ""))]),
                                       ),
                                     ),
-                                    const Gap.vertical(),
-                                    TitleSection(localizedText(context).dependency(1), padded: true),
-                                    Column(children: [
+                                  ),
+                                  const Gap.vertical(),
+                                  TitleSection(localizedText(context).dependency(1), padded: true),
+                                  Column(
+                                    children: [
                                       const Gap.horizontal(),
 
                                       //// THING NEED ////
-
                                       DataWidget.inRejection(
                                         context,
                                         editor: NeedsEditor(
@@ -167,7 +155,6 @@ class _RejectionPageState extends State<RejectionPage> {
                                       //// --- end --- ////
 
                                       //// THING REQUIREMENTS ////
-
                                       DataWidget.inRejection(
                                         context,
                                         editor: DependenciesRequiredEditor(
@@ -177,8 +164,8 @@ class _RejectionPageState extends State<RejectionPage> {
                                           onUpdate: (newValue) {
                                             dependencies = newValue;
                                             if (savedThing != null) {
-                                              warnIfCircularDependencies(savedThing);
-                                              warnIfDependencyWillBeEternallyBlocked(savedThing);
+                                              warnIfCircularDependencies(context, _getUpdated(savedThing));
+                                              warnIfDependencyWillBeEternallyBlocked(context, _getUpdated(savedThing));
                                             }
                                             setForbidingSaveErrorsFor(savedThing);
                                           },
@@ -189,15 +176,15 @@ class _RejectionPageState extends State<RejectionPage> {
                                       ),
 
                                       //// --- end --- ////
-
                                       const Gap.horizontal(),
-                                    ]),
-                                    TitleSection(localizedText(context).time, padded: true),
-                                    Column(children: [
+                                    ],
+                                  ),
+                                  TitleSection(localizedText(context).time, padded: true),
+                                  Column(
+                                    children: [
                                       const Gap.horizontal(),
 
                                       //// THING DURATION ////
-
                                       DataWidget.inRejection(
                                         context,
                                         editor: DurationEditor(
@@ -218,7 +205,6 @@ class _RejectionPageState extends State<RejectionPage> {
                                       //// --- end --- ////
 
                                       //// SCHEDULE (now can't be done) ////
-
                                       DataWidget.inRejection(
                                         context,
                                         editor: ScheduleEditor(
@@ -236,14 +222,13 @@ class _RejectionPageState extends State<RejectionPage> {
                                       //// --- end --- ////
 
                                       //// FREQUENCY (done not oo long ago, probably) ////
-
                                       DataWidget.inRejection(
                                         context,
                                         editor: FrequencyEditor(
                                           initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing),
                                           onUpdate: (newValue) {
                                             frequency = newValue;
-                                            if (savedThing != null) warnIfDependantWillBeEternallyBlocked(savedThing);
+                                            if (savedThing != null) warnIfDependantWillBeEternallyBlocked(context, _getUpdated(savedThing));
                                             setForbidingSaveErrorsFor(savedThing);
                                           },
                                         ),
@@ -253,15 +238,15 @@ class _RejectionPageState extends State<RejectionPage> {
                                       ),
 
                                       //// --- end --- ////
-
                                       const Gap.horizontal(),
-                                    ]),
-                                    TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
-                                    Column(children: [
+                                    ],
+                                  ),
+                                  TitleSection(localizedText(context).propertiesOfSomethingSomething(localizedText(context).thing(1)), padded: true),
+                                  Column(
+                                    children: [
                                       const Gap.horizontal(),
 
                                       //// IMPORTANCE ////
-
                                       DataWidget.inRejection(
                                         context,
                                         editor: ImportanceEditor(
@@ -279,13 +264,13 @@ class _RejectionPageState extends State<RejectionPage> {
                                       //// --- end --- ////
 
                                       //// STATUS (complete, delete, ...) ////
-
                                       DataWidget.inRejection(
                                         context,
                                         editor: StatusEditor(
-                                          initialValue: savedThing?.deletionDate != null
-                                              ? Status.delete
-                                              : savedThing?.temporallyOrFullyFinished() ?? false
+                                          initialValue:
+                                              savedThing?.deletionDate != null
+                                                  ? Status.delete
+                                                  : savedThing?.temporallyOrFullyFinished() ?? false
                                                   ? Status.complete
                                                   : null,
                                           disableCompleteOption: savedThing?.temporallyOrFullyFinished() ?? true,
@@ -304,56 +289,56 @@ class _RejectionPageState extends State<RejectionPage> {
                                       ),
 
                                       //// --- end --- ////
-
                                       const Gap.horizontal(),
-                                    ]),
-                                    const SizedBox(
-                                      height: ThemeCustom.spaceVertical,
-                                    ),
-                                    const SizedBox(
-                                      height: ThemeCustom.spaceVertical,
-                                    ),
-                                    ValueListenableBuilder(
-                                        valueListenable: forbidingSaveErrorNotifier,
-                                        builder: (context, forbidingSaveError, _) {
-                                          return Column(
-                                            crossAxisAlignment: CrossAxisAlignment.center,
-                                            children: [
-                                              if (_hasModifications(savedThing) && forbidingSaveError != null) Text(forbidingSaveError, style: ThemeCustom.textTheme(context).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).error)),
-                                              if (_hasModifications(savedThing) && forbidingSaveError != null) const Gap.vertical(),
-                                              _hasModifications(savedThing)
-                                                  ? FilledButton.tonalIcon(
-                                                      onPressed: (savedThing == null || saving || forbidingSaveError != null)
-                                                          ? null
-                                                          : () {
-                                                              _save(savedThing);
-                                                              _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing);
-                                                            },
-                                                      icon: const Icon(Icons.published_with_changes_rounded),
-                                                      label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
-                                                    )
-                                                  : FilledButton.tonalIcon(
-                                                      onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing),
-                                                      icon: const Icon(Icons.autorenew_rounded),
-                                                      label: Text(localizedText(context).reject),
-                                                    ),
-                                            ],
-                                          );
-                                        }),
-                                  ],
-                                ),
-                        ),
-                      );
-                    },
-                  ),
-                );
-              });
-        });
+                                    ],
+                                  ),
+                                  const SizedBox(height: ThemeCustom.spaceVertical),
+                                  const SizedBox(height: ThemeCustom.spaceVertical),
+                                  ValueListenableBuilder(
+                                    valueListenable: forbidingSaveErrorNotifier,
+                                    builder: (context, forbidingSaveError, _) {
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          if (_hasModifications(savedThing) && forbidingSaveError != null) Text(forbidingSaveError, style: ThemeCustom.textTheme(context).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).error)),
+                                          if (_hasModifications(savedThing) && forbidingSaveError != null) const Gap.vertical(),
+                                          _hasModifications(savedThing)
+                                              ? FilledButton.tonalIcon(
+                                                onPressed:
+                                                    (savedThing == null || saving || forbidingSaveError != null)
+                                                        ? null
+                                                        : () {
+                                                          _save(savedThing);
+                                                          _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing);
+                                                        },
+                                                icon: const Icon(Icons.published_with_changes_rounded),
+                                                label: Text("${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}"),
+                                              )
+                                              : FilledButton.tonalIcon(
+                                                onPressed: (savedThing == null || saving) ? null : () => _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), savedThing: savedThing),
+                                                icon: const Icon(Icons.autorenew_rounded),
+                                                label: Text(localizedText(context).reject),
+                                              ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
-// ----------------------------------- //
-// -------------- LOGIC -------------- //
-// ----------------------------------- //
+  // ----------------------------------- //
+  // -------------- LOGIC -------------- //
+  // ----------------------------------- //
 
   /// Returns a thing with all the modifications applied to it
   ThingFS _getUpdated(ThingFS savedThing) {
@@ -422,11 +407,7 @@ class _RejectionPageState extends State<RejectionPage> {
 
       // Duration
       if (durationMin != null && durationMax != null && (durationMin != savedThing.durationMin || durationMax != savedThing.durationMax)) {
-        allFutures.add(ThingRepository().durationChange(
-          thingReference: savedThing.asRef(),
-          durationMin: durationMin!,
-          durationMax: durationMax!,
-        ));
+        allFutures.add(ThingRepository().durationChange(thingReference: savedThing.asRef(), durationMin: durationMin!, durationMax: durationMax!));
         if (LoggedUserService().userNotifier.value!.sessionDuration == null || LoggedUserService().userNotifier.value!.sessionDuration! > newThing.expectedDuration) {
           allFutures.add(UserRepository().updateSessionDuration(newSessionDuration: newThing.expectedDuration));
         }
@@ -464,127 +445,17 @@ class _RejectionPageState extends State<RejectionPage> {
     // savingNotifier.value = false;
   }
 
-  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingPage
-  Future<bool> warnIfCircularDependencies(ThingFS savedThing) async {
-    if (_getUpdated(savedThing).hasCircularDependencies) {
-      // Show alert dialog alerting of the issue
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(localizedText(context).warning),
-          content: Text(localizedText(context).circularDependenciesHaveBeenCreated),
-          actions: [
-            TextButton(
-              onPressed: () => AppRouter().maybePop(),
-              child: Text(localizedText(context).accept),
-            ),
-          ],
-        ),
-      );
-      return true;
-    }
-    return false;
-  }
-
-  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingPage
-  Future<bool> warnIfDependencyWillBeEternallyBlocked(ThingFS savedThing) async {
-    var problematicDependencies = _getUpdated(savedThing).getDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished();
-
-    if (problematicDependencies.isNotEmpty) {
-      // Show alert dialog warning of the issue
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(localizedText(context).warning),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(localizedText(context).hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished),
-              const Gap.verticalNewSection(),
-              Text("${localizedText(context).thing(2)}:"),
-              const Gap.vertical(),
-              ...problematicDependencies.entries.map((entry) => MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)),
-                      child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium),
-                    ),
-                  )),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => AppRouter().maybePop(),
-              child: Text(localizedText(context).accept),
-            ),
-          ],
-        ),
-      );
-      return true;
-    }
-    return false;
-  }
-
-  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingPage
-  Future<bool> warnIfDependantWillBeEternallyBlocked(ThingFS savedThing) async {
-    var problematicDependants = _getUpdated(savedThing).getDependantsBlockedBecauseRequireThisThingToBeFullyFinished();
-
-    if (problematicDependants.isNotEmpty) {
-      // Show alert dialog warning of the issue
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(localizedText(context).warning),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(localizedText(context).hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished),
-              const Gap.verticalNewSection(),
-              Text("${localizedText(context).thing(2)}:"),
-              const Gap.vertical(),
-              ...problematicDependants.entries.map((entry) => MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)),
-                      child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium),
-                    ),
-                  )),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => AppRouter().maybePop(),
-              child: Text(localizedText(context).accept),
-            ),
-          ],
-        ),
-      );
-      return true;
-    }
-    return false;
-  }
-
   bool _willBeDeleted(ThingFS savedThing) => (isDeleted ?? false) && !savedThing.temporallyOrFullyFinished();
 
   void _deleteWarning(ThingFS savedThing) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(localizedText(context).warning),
-        content: Text(localizedText(context).deleteWarning(savedThing.nameFormatted)),
-        actions: [
-          TextButton(
-            onPressed: () => AppRouter().maybePop(),
-            child: Text(localizedText(context).cancel),
+      builder:
+          (context) => AlertDialog(
+            title: Text(localizedText(context).warning),
+            content: Text(localizedText(context).deleteWarning(savedThing.nameFormatted)),
+            actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).cancel)), FilledButton(onPressed: () => _delete(savedThing), child: Text(localizedText(context).delete))],
           ),
-          FilledButton(
-            onPressed: () => _delete(savedThing),
-            child: Text(localizedText(context).delete),
-          ),
-        ],
-      ),
     );
   }
 
@@ -609,22 +480,20 @@ class _RejectionPageState extends State<RejectionPage> {
       if (!wasModified && rejectingWithoutModificationsWarning) {
         showDialog(
           context: context,
-          builder: (context) => AlertDialog(
-            title: Text(localizedText(context).reject),
-            content: Text(localizedText(context).rejectWarningWithoutUpdate),
-            actions: [
-              FilledButton(
-                onPressed: () => AppRouter().maybePop(),
-                child: Text(localizedText(context).cancel),
+          builder:
+              (context) => AlertDialog(
+                title: Text(localizedText(context).reject),
+                content: Text(localizedText(context).rejectWarningWithoutUpdate),
+                actions: [
+                  FilledButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).cancel)),
+                  TextButton(
+                    onPressed: () {
+                      _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), rejectingWithoutModificationsWarning: false, savedThing: savedThing);
+                    },
+                    child: Text(localizedText(context).reject),
+                  ),
+                ],
               ),
-              TextButton(
-                onPressed: () {
-                  _rejectThing(context: context, thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId), rejectingWithoutModificationsWarning: false, savedThing: savedThing);
-                },
-                child: Text(localizedText(context).reject),
-              ),
-            ],
-          ),
         );
       } else {
         ThingRepository().reject(thingReference: thingReference);

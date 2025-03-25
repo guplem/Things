@@ -5,6 +5,7 @@ import "package:things/module/completion/completion_calendar_editor.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/dependency/dependencies_dependant_editor.dart";
 import "package:things/module/dependency/dependencies_required_editor.dart";
+import "package:things/module/dependency/dependency_helper.dart";
 import "package:things/module/duration/duration_editor.dart";
 import "package:things/module/frequency/frequency_data.dart";
 import "package:things/module/frequency/frequency_editor.dart";
@@ -60,291 +61,308 @@ class _ThingPageState extends State<ThingPage> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThingFS?>(
-        valueListenable: ThingRepository().get([widget.thingId]).first,
-        builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
-          // Every time the savedThing changes, the forbidingSaveError will be updated
-          setForbidingSaveErrorsFor(savedThing);
+      valueListenable: ThingRepository().get([widget.thingId]).first,
+      builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
+        // Every time the savedThing changes, the forbidingSaveError will be updated
+        setForbidingSaveErrorsFor(savedThing);
 
-          return ValueListenableBuilder<bool>(
-              valueListenable: savingNotifier,
-              builder: (context, saving, _) {
-                return ValueListenableBuilder(
-                  valueListenable: forbidingSaveErrorNotifier,
-                  builder: (context, forbiddingSaveError, child) {
-                    return SaveBeforeExitWarning(
-                      showWarning: _hasModifications(savedThing) && !saving,
-                      allowSave: forbiddingSaveError == null,
-                      onSave: () => _save(savedThing),
-                      currentRouteName: ThingRoute.name,
-                      scaffold: child!,
-                    );
-                  },
-                  child: ScaffoldCustom.scrollable(
-                    pageTitle: "${localizedText(context).thing(1)} ${localizedText(context).details}",
-                    appBar: AppBar(
-                      title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
-                      actions: [
-                        if (kDebugMode)
-                          IconButton(
-                            tooltip: "Validate save",
-                            icon: const Icon(Icons.bug_report_rounded),
-                            onPressed: () {
-                              String error = setForbidingSaveErrorsFor(savedThing) ?? "No errors found";
-                              Debug.log("Validation of save: $error\nCurrent errors: ${forbidingSaveErrorNotifier.value}");
-                            },
-                          ),
-                        if (savedThing?.id != null)
-                          IconButton(
-                            tooltip: localizedText(context).switchGroup,
-                            icon: const Icon(Icons.change_circle_rounded),
-                            onPressed: _hasModifications(savedThing)
+        return ValueListenableBuilder<bool>(
+          valueListenable: savingNotifier,
+          builder: (context, saving, _) {
+            return ValueListenableBuilder(
+              valueListenable: forbidingSaveErrorNotifier,
+              builder: (context, forbiddingSaveError, child) {
+                return SaveBeforeExitWarning(
+                  showWarning: _hasModifications(savedThing) && !saving,
+                  allowSave: forbiddingSaveError == null,
+                  onSave: () => _save(savedThing),
+                  currentRouteName: ThingRoute.name,
+                  scaffold: child!,
+                );
+              },
+              child: ScaffoldCustom.scrollable(
+                pageTitle: "${localizedText(context).thing(1)} ${localizedText(context).details}",
+                appBar: AppBar(
+                  title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
+                  actions: [
+                    if (kDebugMode)
+                      IconButton(
+                        tooltip: "Validate save",
+                        icon: const Icon(Icons.bug_report_rounded),
+                        onPressed: () {
+                          String error = setForbidingSaveErrorsFor(savedThing) ?? "No errors found";
+                          Debug.log("Validation of save: $error\nCurrent errors: ${forbidingSaveErrorNotifier.value}");
+                        },
+                      ),
+                    if (savedThing?.id != null)
+                      IconButton(
+                        tooltip: localizedText(context).switchGroup,
+                        icon: const Icon(Icons.change_circle_rounded),
+                        onPressed:
+                            _hasModifications(savedThing)
                                 ? null
                                 : () {
-                                    // Open popup to select a new group
-                                    DataWidget.inPopup(
-                                      context,
-                                      title: localizedText(context).selectTheMasc(localizedText(context).group(1)),
-                                      editor: GroupSelector(
-                                        initialValue: savedThing!.groupId,
-                                        excludeFromResults: {savedThing.groupId},
-                                        onUpdate: (GroupFS newGroup) async {
-                                          AppRouter().maybePop();
-                                          if (newGroup.id == null) return;
+                                  // Open popup to select a new group
+                                  DataWidget.inPopup(
+                                    context,
+                                    title: localizedText(context).selectTheMasc(localizedText(context).group(1)),
+                                    editor: GroupSelector(
+                                      initialValue: savedThing!.groupId,
+                                      excludeFromResults: {savedThing.groupId},
+                                      onUpdate: (GroupFS newGroup) async {
+                                        AppRouter().maybePop();
+                                        if (newGroup.id == null) return;
 
-                                          ThingFS thingInNewGroup = (await ((await ThingRepository().set(objects: {savedThing.copyWith(id: null, groupId: newGroup.id!)}, parentDocumentIds: [newGroup.id!])).future())).first;
-                                          if (thingInNewGroup.id == null) return;
+                                        ThingFS thingInNewGroup =
+                                            (await ((await ThingRepository().set(
+                                                  objects: {savedThing.copyWith(id: null, groupId: newGroup.id!)},
+                                                  parentDocumentIds: [newGroup.id!],
+                                                )).future()))
+                                                .first;
+                                        if (thingInNewGroup.id == null) return;
 
-                                          ThingRepository().deleteHard(parentDocumentIds: [savedThing.groupId], documentIds: {savedThing.id!});
+                                        ThingRepository().deleteHard(parentDocumentIds: [savedThing.groupId], documentIds: {savedThing.id!});
 
-                                          // Replace Route
-                                          AppRouter().maybePop();
-                                        },
-                                      ),
-                                    );
-                                  },
-                          ),
-                        if (savedThing != null)
-                          IconButton(
-                            tooltip: localizedText(context).delete,
-                            icon: const Icon(Icons.delete_rounded),
-                            onPressed: () {
-                              showDialog(
-                                context: context,
-                                builder: (context) => AlertDialog(
+                                        // Replace Route
+                                        AppRouter().maybePop();
+                                      },
+                                    ),
+                                  );
+                                },
+                      ),
+                    if (savedThing != null)
+                      IconButton(
+                        tooltip: localizedText(context).delete,
+                        icon: const Icon(Icons.delete_rounded),
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder:
+                                (context) => AlertDialog(
                                   title: Text(localizedText(context).warning),
                                   content: Text(localizedText(context).deleteWarning(savedThing.nameFormatted)),
                                   actions: [
-                                    TextButton(
-                                      onPressed: () => AppRouter().maybePop(),
-                                      child: Text(localizedText(context).cancel),
-                                    ),
-                                    FilledButton(
-                                      onPressed: () => _delete(savedThing),
-                                      child: Text(localizedText(context).delete),
-                                    ),
+                                    TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).cancel)),
+                                    FilledButton(onPressed: () => _delete(savedThing), child: Text(localizedText(context).delete)),
                                   ],
                                 ),
-                              );
-                            },
-                          ),
-                      ],
-                    ),
-                    floatingActionButton: ValueListenableBuilder(
-                        valueListenable: forbidingSaveErrorNotifier,
-                        builder: (context, forbidingSaveError, _) {
-                          return FloatingButtonVisibility(
-                            visible: forbidingSaveError == null,
-                            child: FloatingActionButton.extended(
-                              enableFeedback: !saving,
-                              onPressed: saving ? null : () => _save(savedThing).then((_) => AppRouter().maybePopOnNextFrame()),
-                              tooltip: localizedText(context).saveTheFem(localizedText(context).thing(1)),
-                              label: Row(
-                                children: [const Icon(Icons.save_rounded), Text("  ${localizedText(context).save} ")], // Spaces for proper positioning of icon-text inside the button
-                              ),
-                            ),
                           );
-                        }),
-                    bodyBuilder: (BuildContext context, ScrollController scrollController) {
-                      return SingleChildScrollView(
-                        controller: scrollController,
-                        child: SmartPaddingCenterColumn(
-                          child: savedThing?.deletionDate != null
-                              ? Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
-                                    const Gap.verticalNewSection(),
-                                    FilledButton.tonalIcon(
-                                      icon: const Icon(Icons.restore_from_trash_rounded),
-                                      label: Text(localizedText(context).restore),
-                                      onPressed: () {
-                                        if (savedThing == null) return;
-                                        ThingRepository().deleteSoftSwitch(thing: savedThing, forceDeleted: false);
-                                      },
-                                    )
-                                  ],
-                                )
-                              : Column(
-                                  children: [
-                                    const Gap.vertical(),
-                                    DataWidget.inCard(
-                                      title: null,
-                                      editor: TextFormFieldCustom(
-                                        initialValue: savedThing?.name,
-                                        onUpdate: (text) {
-                                          name = text;
-                                          setForbidingSaveErrorsFor(savedThing);
-                                        },
-                                        label: localizedText(context).name,
-                                      ),
-                                    ),
-                                    const Gap.vertical(),
-                                    DataWidget.inCard(
-                                      title: null,
-                                      editor: TextFormFieldCustom(
-                                        initialValue: savedThing?.description,
-                                        onUpdate: (text) {
-                                          description = text;
-                                          setForbidingSaveErrorsFor(savedThing);
-                                        },
-                                        label: localizedText(context).description,
-                                      ),
-                                    ),
-                                    const Gap.vertical(),
-                                    DataWidget.inCard(
-                                      title: localizedText(context).duration,
-                                      center: true,
-                                      editor: DurationEditor(
-                                        emptySelectionAllowed: true,
-                                        initialValue: savedThing?.expectedDuration,
-                                        onUpdate: (newValue) {
-                                          durationMin = newValue?.min;
-                                          durationMax = newValue?.max;
-                                          setForbidingSaveErrorsFor(savedThing);
-                                        },
-                                      ),
-                                    ),
-                                    const Gap.vertical(),
-                                    DataWidget.inCard(
-                                      title: localizedText(context).importance(1),
-                                      editor: ImportanceEditor(
-                                        initialValue: savedThing?.importance,
-                                        onUpdate: (newValue) => importance = newValue,
-                                      ),
-                                    ),
-                                    const Gap.vertical(),
-                                    DataWidget.inCard(
-                                      title: localizedText(context).need(2),
-                                      helpMessage: localizedText(context).needsLongDescription,
-                                      editor: NeedsEditor(
-                                        initialValue: savedThing?.needs,
-                                        onUpdate: (newValue) {
-                                          needs = newValue;
-                                          setForbidingSaveErrorsFor(savedThing);
-                                        },
-                                      ),
-                                    ),
-                                    const Gap.vertical(),
-                                    DataWidget.inCard(
-                                      title: localizedText(context).frequency,
-                                      helpMessage: localizedText(context).frequencyDescription,
-                                      center: true,
-                                      editor: FrequencyEditor(
-                                        initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing),
-                                        onUpdate: (newValue) {
-                                          frequency = newValue;
-                                          if (savedThing != null) warnIfDependantWillBeEternallyBlocked(savedThing);
-                                          setForbidingSaveErrorsFor(savedThing);
-                                        },
-                                      ),
-                                    ),
-                                    const Gap.vertical(),
-                                    DataWidget.inCard(
-                                      title: localizedText(context).scheduleThing,
-                                      helpMessage: localizedText(context).scheduleThingDescription,
-                                      editor: ScheduleEditor(
-                                        initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing),
-                                        onUpdate: (newValue) {
-                                          schedule = newValue;
-                                          setForbidingSaveErrorsFor(savedThing);
-                                        },
-                                      ),
-                                    ),
-                                    const Gap.vertical(),
-                                    DataWidget.inCard(
-                                        title: localizedText(context).requiredThings,
-                                        editor: DependenciesRequiredEditor(
-                                          thingId: savedThing?.id,
-                                          groupId: savedThing?.groupId,
-                                          initialValue: savedThing?.dependencies,
-                                          onUpdate: (newValue) {
-                                            dependencies = newValue;
-                                            if (savedThing != null) {
-                                              warnIfCircularDependencies(savedThing);
-                                              warnIfDependencyWillBeEternallyBlocked(savedThing);
-                                            }
-                                            setForbidingSaveErrorsFor(savedThing);
-                                          },
-                                        )),
-                                    const Gap.vertical(),
-                                    DataWidget.inCard(
-                                        title: localizedText(context).dependantThings,
-                                        editor: DependenciesDependantEditor(
-                                          thingId: savedThing?.id,
-                                          groupId: savedThing?.groupId,
-                                          initialValue: savedThing?.dependantsOfThing(),
-                                          onUpdate: (newValue) {
-                                            dependants = newValue;
-                                            if (savedThing != null) {
-                                              warnIfCircularDependencies(savedThing);
-                                              warnIfDependantWillBeEternallyBlocked(savedThing);
-                                            }
-                                            setForbidingSaveErrorsFor(savedThing);
-                                          },
-                                        )),
-                                    const Gap.vertical(),
-                                    DataWidget.inCard(
-                                      title: localizedText(context).completionDates,
-                                      editor: CompletionCalendarEditor(
-                                        initialValue: savedThing?.completionDates,
-                                        onUpdate: (newValue) {
-                                          completionDates = newValue;
-                                          setForbidingSaveErrorsFor(savedThing);
-                                        },
-                                      ),
-                                    ),
-                                    const Gap.vertical(),
-                                    ValueListenableBuilder(
-                                        valueListenable: forbidingSaveErrorNotifier,
-                                        builder: (context, forbidingSaveError, _) {
-                                          return Column(
-                                            crossAxisAlignment: CrossAxisAlignment.center,
-                                            children: [
-                                              if (forbidingSaveError != null) Text(forbidingSaveError, style: ThemeCustom.textTheme(context).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).error)),
-                                              if (forbidingSaveError != null) const Gap.vertical(),
-                                              FilledButton(
-                                                onPressed: saving || forbidingSaveError != null ? null : () => _save(savedThing).then((_) => AppRouter().maybePopOnNextFrame()),
-                                                child: Text(localizedText(context).saveTheFem(localizedText(context).thing(1))),
-                                              ),
-                                            ],
-                                          );
-                                        }),
-                                    const Gap.vertical(),
-                                  ],
-                                ),
+                        },
+                      ),
+                  ],
+                ),
+                floatingActionButton: ValueListenableBuilder(
+                  valueListenable: forbidingSaveErrorNotifier,
+                  builder: (context, forbidingSaveError, _) {
+                    return FloatingButtonVisibility(
+                      visible: forbidingSaveError == null,
+                      child: FloatingActionButton.extended(
+                        enableFeedback: !saving,
+                        onPressed: saving ? null : () => _save(savedThing).then((_) => AppRouter().maybePopOnNextFrame()),
+                        tooltip: localizedText(context).saveTheFem(localizedText(context).thing(1)),
+                        label: Row(
+                          children: [
+                            const Icon(Icons.save_rounded),
+                            Text("  ${localizedText(context).save} "),
+                          ], // Spaces for proper positioning of icon-text inside the button
                         ),
-                      );
-                    },
-                  ),
-                );
-              });
-        });
+                      ),
+                    );
+                  },
+                ),
+                bodyBuilder: (BuildContext context, ScrollController scrollController) {
+                  return SingleChildScrollView(
+                    controller: scrollController,
+                    child: SmartPaddingCenterColumn(
+                      child:
+                          savedThing?.deletionDate != null
+                              ? Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
+                                  const Gap.verticalNewSection(),
+                                  FilledButton.tonalIcon(
+                                    icon: const Icon(Icons.restore_from_trash_rounded),
+                                    label: Text(localizedText(context).restore),
+                                    onPressed: () {
+                                      if (savedThing == null) return;
+                                      ThingRepository().deleteSoftSwitch(thing: savedThing, forceDeleted: false);
+                                    },
+                                  ),
+                                ],
+                              )
+                              : Column(
+                                children: [
+                                  const Gap.vertical(),
+                                  DataWidget.inCard(
+                                    title: null,
+                                    editor: TextFormFieldCustom(
+                                      initialValue: savedThing?.name,
+                                      onUpdate: (text) {
+                                        name = text;
+                                        setForbidingSaveErrorsFor(savedThing);
+                                      },
+                                      label: localizedText(context).name,
+                                    ),
+                                  ),
+                                  const Gap.vertical(),
+                                  DataWidget.inCard(
+                                    title: null,
+                                    editor: TextFormFieldCustom(
+                                      initialValue: savedThing?.description,
+                                      onUpdate: (text) {
+                                        description = text;
+                                        setForbidingSaveErrorsFor(savedThing);
+                                      },
+                                      label: localizedText(context).description,
+                                    ),
+                                  ),
+                                  const Gap.vertical(),
+                                  DataWidget.inCard(
+                                    title: localizedText(context).duration,
+                                    center: true,
+                                    editor: DurationEditor(
+                                      emptySelectionAllowed: true,
+                                      initialValue: savedThing?.expectedDuration,
+                                      onUpdate: (newValue) {
+                                        durationMin = newValue?.min;
+                                        durationMax = newValue?.max;
+                                        setForbidingSaveErrorsFor(savedThing);
+                                      },
+                                    ),
+                                  ),
+                                  const Gap.vertical(),
+                                  DataWidget.inCard(
+                                    title: localizedText(context).importance(1),
+                                    editor: ImportanceEditor(initialValue: savedThing?.importance, onUpdate: (newValue) => importance = newValue),
+                                  ),
+                                  const Gap.vertical(),
+                                  DataWidget.inCard(
+                                    title: localizedText(context).need(2),
+                                    helpMessage: localizedText(context).needsLongDescription,
+                                    editor: NeedsEditor(
+                                      initialValue: savedThing?.needs,
+                                      onUpdate: (newValue) {
+                                        needs = newValue;
+                                        setForbidingSaveErrorsFor(savedThing);
+                                      },
+                                    ),
+                                  ),
+                                  const Gap.vertical(),
+                                  DataWidget.inCard(
+                                    title: localizedText(context).frequency,
+                                    helpMessage: localizedText(context).frequencyDescription,
+                                    center: true,
+                                    editor: FrequencyEditor(
+                                      initialValue: savedThing == null ? null : FrequencyData.fromThing(savedThing),
+                                      onUpdate: (newValue) {
+                                        frequency = newValue;
+                                        if (savedThing != null) warnIfDependantWillBeEternallyBlocked(context, _getUpdated(savedThing));
+                                        setForbidingSaveErrorsFor(savedThing);
+                                      },
+                                    ),
+                                  ),
+                                  const Gap.vertical(),
+                                  DataWidget.inCard(
+                                    title: localizedText(context).scheduleThing,
+                                    helpMessage: localizedText(context).scheduleThingDescription,
+                                    editor: ScheduleEditor(
+                                      initialValue: savedThing == null ? null : ScheduleData.fromThing(savedThing),
+                                      onUpdate: (newValue) {
+                                        schedule = newValue;
+                                        setForbidingSaveErrorsFor(savedThing);
+                                      },
+                                    ),
+                                  ),
+                                  const Gap.vertical(),
+                                  DataWidget.inCard(
+                                    title: localizedText(context).requiredThings,
+                                    editor: DependenciesRequiredEditor(
+                                      thingId: savedThing?.id,
+                                      groupId: savedThing?.groupId,
+                                      initialValue: savedThing?.dependencies,
+                                      onUpdate: (newValue) {
+                                        dependencies = newValue;
+                                        if (savedThing != null) {
+                                          warnIfCircularDependencies(context, _getUpdated(savedThing));
+                                          warnIfDependencyWillBeEternallyBlocked(context, _getUpdated(savedThing));
+                                        }
+                                        setForbidingSaveErrorsFor(savedThing);
+                                      },
+                                    ),
+                                  ),
+                                  const Gap.vertical(),
+                                  DataWidget.inCard(
+                                    title: localizedText(context).dependantThings,
+                                    editor: DependenciesDependantEditor(
+                                      thingId: savedThing?.id,
+                                      groupId: savedThing?.groupId,
+                                      initialValue: savedThing?.dependantsOfThing(),
+                                      onUpdate: (newValue) {
+                                        dependants = newValue;
+                                        if (savedThing != null) {
+                                          warnIfCircularDependencies(context, _getUpdated(savedThing));
+                                          warnIfDependantWillBeEternallyBlocked(context, _getUpdated(savedThing));
+                                        }
+                                        setForbidingSaveErrorsFor(savedThing);
+                                      },
+                                    ),
+                                  ),
+                                  const Gap.vertical(),
+                                  DataWidget.inCard(
+                                    title: localizedText(context).completionDates,
+                                    editor: CompletionCalendarEditor(
+                                      initialValue: savedThing?.completionDates,
+                                      onUpdate: (newValue) {
+                                        completionDates = newValue;
+                                        setForbidingSaveErrorsFor(savedThing);
+                                      },
+                                    ),
+                                  ),
+                                  const Gap.vertical(),
+                                  ValueListenableBuilder(
+                                    valueListenable: forbidingSaveErrorNotifier,
+                                    builder: (context, forbidingSaveError, _) {
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          if (forbidingSaveError != null)
+                                            Text(
+                                              forbidingSaveError,
+                                              style: ThemeCustom.textTheme(
+                                                context,
+                                              ).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).error),
+                                            ),
+                                          if (forbidingSaveError != null) const Gap.vertical(),
+                                          FilledButton(
+                                            onPressed:
+                                                saving || forbidingSaveError != null
+                                                    ? null
+                                                    : () => _save(savedThing).then((_) => AppRouter().maybePopOnNextFrame()),
+                                            child: Text(localizedText(context).saveTheFem(localizedText(context).thing(1))),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                  const Gap.vertical(),
+                                ],
+                              ),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
-// ----------------------------------- //
-// -------------- LOGIC -------------- //
-// ----------------------------------- //
+  // ----------------------------------- //
+  // -------------- LOGIC -------------- //
+  // ----------------------------------- //
 
   /// Returns a thing with all the modifications applied to it
   ThingFS _getUpdated(ThingFS savedThing) {
@@ -395,7 +413,10 @@ class _ThingPageState extends State<ThingPage> {
       return;
     }
 
-    Debug.logWarningIf(setForbidingSaveErrorsFor(savedThing) != null, "Trying to save a thing not allowed to be saved because of: ${forbidingSaveErrorNotifier.value}");
+    Debug.logWarningIf(
+      setForbidingSaveErrorsFor(savedThing) != null,
+      "Trying to save a thing not allowed to be saved because of: ${forbidingSaveErrorNotifier.value}",
+    );
 
     savingNotifier.value = true;
 
@@ -404,105 +425,6 @@ class _ThingPageState extends State<ThingPage> {
 
     // No need to set the savingNotifier to false, since the page will be popped. Setting it to false makes the "SaveBeforeExitWarning" to be shown
     // savingNotifier.value = false;
-  }
-
-  Future<bool> warnIfCircularDependencies(ThingFS savedThing) async {
-    if (_getUpdated(savedThing).hasCircularDependencies) {
-      // Show alert dialog alerting of the issue
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(localizedText(context).warning),
-          content: Text(localizedText(context).circularDependenciesHaveBeenCreated),
-          actions: [
-            TextButton(
-              onPressed: () => AppRouter().maybePop(),
-              child: Text(localizedText(context).accept),
-            ),
-          ],
-        ),
-      );
-      return true;
-    }
-    return false;
-  }
-
-  Future<bool> warnIfDependencyWillBeEternallyBlocked(ThingFS savedThing) async {
-    var problematicDependencies = _getUpdated(savedThing).getDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished();
-
-    if (problematicDependencies.isNotEmpty) {
-      // Show alert dialog warning of the issue
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(localizedText(context).warning),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(localizedText(context).hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished),
-              const Gap.verticalNewSection(),
-              Text("${localizedText(context).thing(2)}:"),
-              const Gap.vertical(),
-              ...problematicDependencies.entries.map((entry) => MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)),
-                      child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium),
-                    ),
-                  )),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => AppRouter().maybePop(),
-              child: Text(localizedText(context).accept),
-            ),
-          ],
-        ),
-      );
-      return true;
-    }
-    return false;
-  }
-
-  Future<bool> warnIfDependantWillBeEternallyBlocked(ThingFS savedThing) async {
-    var problematicDependants = _getUpdated(savedThing).getDependantsBlockedBecauseRequireThisThingToBeFullyFinished();
-
-    if (problematicDependants.isNotEmpty) {
-      // Show alert dialog warning of the issue
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(localizedText(context).warning),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(localizedText(context).hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished),
-              const Gap.verticalNewSection(),
-              Text("${localizedText(context).thing(2)}:"),
-              const Gap.vertical(),
-              ...problematicDependants.entries.map((entry) => MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)),
-                      child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium),
-                    ),
-                  )),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => AppRouter().maybePop(),
-              child: Text(localizedText(context).accept),
-            ),
-          ],
-        ),
-      );
-      return true;
-    }
-    return false;
   }
 
   /// Soft deletes the thing and pops the page

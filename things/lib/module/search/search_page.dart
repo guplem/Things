@@ -106,12 +106,15 @@ class _SearchPageState extends State<SearchPage> {
           bodyBuilder: (context, scrollController) => ValueListenableBuilder(
             valueListenable: searchController.displayedThings,
             builder: (context, List<ValueNotifier<ThingFS?>> displayedThings, child) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (!_isSmallPage(context)) child!,
-                  Expanded(child: _results(scrollController, displayedThings)),
-                ],
+              return Align(
+                alignment: Alignment.topCenter,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!_isSmallPage(context)) child!,
+                    Expanded(child: _results(scrollController, displayedThings)),
+                  ],
+                ),
               );
             },
             child: SingleChildScrollView(
