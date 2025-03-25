@@ -1,8 +1,8 @@
 import "package:flutter/foundation.dart";
 import "package:statsfl/statsfl.dart";
-import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/user/data/user_fs.dart";
-import "package:things/languages_values.dart";
+import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/user/data/user_fs.dart";
+import "package:things/global/languages_values.dart";
 import "package:universal_io/io.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/material.dart";
@@ -13,8 +13,8 @@ import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart";
 import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/theme/dynamic_theme.dart";
-import "package:things/firebase_options.dart";
+import "package:things/theme/theme_dynamic.dart";
+import "package:things/global/firebase_options.dart";
 import "package:things/l10n/wrapper.dart";
 
 // MAPPERS
@@ -35,15 +35,10 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  try {
-    // TODO: Remove this "warning ignore" after this has been resolved: https://github.com/firebase/flutterfire/issues/13290
-    // ignore: deprecated_member_use // It says its deprecated, but the documentation suggests it is still needed...
-    await FirebaseFirestore.instance.enablePersistence();
-  } catch (e) {
-    Debug.logWarning("Expected Error: ${e.toString()}", asAssertionInDevelopment: false);
-  }
+
   FirebaseFirestore.instance.settings = const Settings(
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED, // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
+    // As suggested here https://github.com/firebase/flutterfire/issues/13290#issuecomment-2616612968 we should enable persistence like this even on web, (ignoring the documentation that usggests using `FirebaseFirestore.instance.enablePersistence()`):
     persistenceEnabled: true,
   );
   FirebaseUIAuth.configureProviders([
@@ -54,7 +49,7 @@ Future<void> main() async {
 
   runApp(
     StatsFl(
-      isEnabled: kDebugMode,
+      isEnabled: kDebugMode || kProfileMode,
       align: Alignment.bottomLeft,
       child: const MyApp(),
     ),
@@ -76,9 +71,9 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
 
-    DynamicTheme.instance.addListener(() {
+    ThemeDynamic.instance.addListener(() {
       setState(() {
-        themeData = DynamicTheme.instance.lastTheme;
+        themeData = ThemeDynamic.instance.lastTheme;
       });
     });
 

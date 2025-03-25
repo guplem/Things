@@ -2,15 +2,15 @@
 
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:things/feature/need/data/need_fs.dart";
-import "package:things/languages_values.dart";
-import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/dependency/data/dependency.dart";
+import "package:things/module/need/data/need_fs.dart";
+import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/prioritization_algorithm.dart";
-import "package:things/feature/dependency/data/dependency_fs.dart";
-import "package:things/feature/thing/data/thing_fs.dart";
-import "package:things/feature/user/data/user_fs.dart";
-import "package:things/time_period_enum.dart";
+import "package:things/global/languages_values.dart";
+import "package:things/module/prioritization_algorithm.dart";
+import "package:things/global/time_period_enum.dart";
 import "package:uuid/uuid.dart";
 
 void main() {
@@ -23,7 +23,6 @@ void main() {
     void exclusionTest({
       required ThingFS thingToBeExcluded,
       Set<ThingFS> otherThings = const {},
-      Set<DependencyFS> dependencies = const {},
       DateTime? date,
       Set<String>? unmetNeeds,
       bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
@@ -34,7 +33,6 @@ void main() {
         endAvailableTime: end,
         thingsToFilter: {thingToBeExcluded},
         allThings: {thingToBeExcluded, ...otherThings},
-        allDependencies: dependencies,
         date: date,
         unmetNeeds: unmetNeeds,
         includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate,
@@ -45,7 +43,6 @@ void main() {
     void inclusionTest({
       required ThingFS thingToBeIncluded,
       Set<ThingFS> otherThings = const {},
-      Set<DependencyFS> dependencies = const {},
       DateTime? date,
       Set<String>? unmetNeeds,
       bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
@@ -56,7 +53,6 @@ void main() {
         endAvailableTime: end,
         thingsToFilter: {thingToBeIncluded},
         allThings: {thingToBeIncluded, ...otherThings},
-        allDependencies: dependencies,
         date: date,
         unmetNeeds: unmetNeeds,
         includeOnlyThoseThatCanBeDoneAtGivenDate: includeOnlyThoseThatCanBeDoneAtGivenDate,
@@ -108,13 +104,13 @@ void main() {
   });
 
   group("Sorting", () {
-    void sortTest({required List<ThingFS> thingsInOrder, DateTime? date, Duration? endAvailableTime, Set<String>? avoidedGroups, Set<DependencyFS> dependencies = const {}}) {
+    void sortTest({required List<ThingFS> thingsInOrder, DateTime? date, Duration? endAvailableTime, Set<String>? avoidedGroups}) {
       date ??= now;
       endAvailableTime ??= const Duration(days: 5000);
       Set<ThingFS> remaining = {...thingsInOrder};
       Debug.log(" --- Sort test of things --- ", ignoredFirstStackTraceRows: 3, signature: "🧾");
       for (int i = 0; i < thingsInOrder.length - 1; i++) {
-        ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, allDependencies: dependencies, date: date, availableTime: endAvailableTime, avoidedGroups: avoidedGroups);
+        ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, date: date, availableTime: endAvailableTime, avoidedGroups: avoidedGroups);
         Debug.log("Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.", ignoredFirstStackTraceRows: 3);
         expect(bestThing, thingsInOrder[i]);
         remaining.remove(bestThing);
@@ -190,17 +186,17 @@ void main() {
     test("The importance must at least as high as the dependency with the highest importance", () {
       ThingFS criticalBlocked = ThingFS(id: id(), groupId: id(), importance: 1);
       ThingFS optional = ThingFS(id: id(), groupId: id(), importance: 0);
-      DependencyFS dependency = DependencyFS(id: id(), dependent: criticalBlocked.asRef(), required: optional.asRef());
+      criticalBlocked = criticalBlocked.copyWith(dependencies: {Dependency.ofThing(optional, FinishedStatus.fullyFinished)});
 
-      sortTest(thingsInOrder: [optional, criticalBlocked], dependencies: {dependency});
+      sortTest(thingsInOrder: [optional, criticalBlocked]);
     });
 
     test("The importance of the thing must not be altered by the importance of a dependency that has lower importance", () {
       ThingFS optionalBlocked = ThingFS(id: id(), groupId: id(), importance: 0);
       ThingFS mandatory = ThingFS(id: id(), groupId: id(), importance: 0.5);
-      DependencyFS dependency = DependencyFS(id: id(), dependent: optionalBlocked.asRef(), required: mandatory.asRef());
+      optionalBlocked = optionalBlocked.copyWith(dependencies: {Dependency.ofThing(mandatory, FinishedStatus.fullyFinished)});
 
-      sortTest(thingsInOrder: [mandatory, optionalBlocked], dependencies: {dependency});
+      sortTest(thingsInOrder: [mandatory, optionalBlocked]);
     });
 
     test("Sort first by deadline than by duration", () {
@@ -247,7 +243,7 @@ void main() {
       ThingFS optionalNotRejected = ThingFS(id: id(), groupId: id(), importance: 0);
 
       Set<ThingFS> things = {criticalRejected, optionalNotRejected};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, allDependencies: {}, endOfAvailableTime: now.add(sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, endOfAvailableTime: now.add(sessionDuration));
 
       expect(result[0], optionalNotRejected);
       expect(result.length, 1);
@@ -259,7 +255,7 @@ void main() {
       ThingFS optionalShort = ThingFS(id: id(), groupId: id(), importance: 0, durationMin: sessionDuration * 0.1, durationMax: sessionDuration * 0.1);
 
       Set<ThingFS> things = {criticalLong, optionalShort};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, allDependencies: {}, endOfAvailableTime: now.add(sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, endOfAvailableTime: now.add(sessionDuration));
 
       expect(result[0], optionalShort);
       expect(result.length, 1);
@@ -273,7 +269,7 @@ void main() {
       ThingFS optionalShort = ThingFS(id: id(), groupId: id(), importance: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
 
       Set<ThingFS> things = {mandatoryMid, criticalShort, optionalShort};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, allDependencies: {}, endOfAvailableTime: now.add(sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, endOfAvailableTime: now.add(sessionDuration));
 
       expect(result.length, 3);
       expect(result[0], criticalShort);
@@ -290,7 +286,7 @@ void main() {
       ThingFS instant = ThingFS(id: id(), groupId: id(), startDate: null, importance: 0, durationMin: const Duration(seconds: 1), durationMax: const Duration(seconds: 2));
 
       Set<ThingFS> things = {instant, lowImportance, aBitDelayed, veryDelayed, notPossible};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {}, start: now, endOfAvailableTime: now.add(sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(sessionDuration));
 
       expect(result[0], instant);
       expect(result[1], lowImportance);
@@ -318,26 +314,74 @@ void main() {
       );
 
       Set<ThingFS> things = {possible, restricted};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {}, start: now, endOfAvailableTime: now.add(sessionDuration));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(sessionDuration));
 
       expect(result[0], possible);
       expect(result[1], restricted);
     });
 
-    test("Take into account the dependencies", () {
-      ThingFS firstThing = ThingFS(id: id(), groupId: id(), importance: 0.5);
-      ThingFS secondThing = ThingFS(id: id(), groupId: id(), importance: 1);
-      ThingFS thirdThing = ThingFS(id: id(), groupId: id(), importance: 0);
+    test("Take into account the dependencies temporally finished", () {
+      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5);
+      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 1);
+      ThingFS thirdThing = ThingFS(id: "third", groupId: id(), importance: 0);
+
+      secondThing = secondThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.temporallyFinished)});
 
       Set<ThingFS> things = {firstThing, secondThing, thirdThing};
-
-      DependencyFS dependency = DependencyFS(id: id(), dependent: secondThing.asRef(), required: firstThing.asRef());
-
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, allDependencies: {dependency}, start: now, endOfAvailableTime: now.add(const Duration(days: 10)));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(days: 1)));
 
       expect(result[0], firstThing);
       expect(result[1], secondThing);
       expect(result[2], thirdThing);
+    });
+
+    test("Repeat the Things that are most important, avoiding the ones that are impossible to do because of dependencies", () {
+      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5, repetitions: 3, repetitionsUnit: TimePeriod.total, durationMin: const Duration(minutes: 28), durationMax: const Duration(minutes: 28));
+      ThingFS impossibleThing = ThingFS(id: "impossibleThing", groupId: id(), importance: 1, durationMin: const Duration(minutes: 1), durationMax: const Duration(minutes: 1));
+      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 0, durationMin: const Duration(minutes: 1), durationMax: const Duration(minutes: 1));
+
+      impossibleThing = impossibleThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
+
+      Set<ThingFS> things = {firstThing, impossibleThing, secondThing};
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(hours: 1)));
+
+      expect(result[0], firstThing);
+      expect(result[1], firstThing);
+      expect(result[2], secondThing);
+      expect(result.length, 3);
+    });
+
+    test("Repeat the Things that are most important, avoiding until possible, the ones that are impossible to do because of dependencies", () {
+      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5, repetitions: 3, repetitionsUnit: TimePeriod.total, durationMin: const Duration(minutes: 29), durationMax: const Duration(minutes: 29));
+      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 1, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+      ThingFS thirdThing = ThingFS(id: "third", groupId: id(), importance: 0, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+
+      secondThing = secondThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
+
+      Set<ThingFS> things = {firstThing, secondThing, thirdThing};
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(hours: 10)));
+
+      expect(result[0], firstThing);
+      expect(result[1], firstThing);
+      expect(result[2], firstThing);
+      expect(result[3], secondThing);
+      expect(result[4], thirdThing);
+      expect(result.length, 5);
+    });
+
+    test("Avoid the Things that are impossible to do because its dependencies are not fully finished", () {
+      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5, repetitions: 3, repetitionsUnit: TimePeriod.total, durationMin: const Duration(minutes: 29), durationMax: const Duration(minutes: 29), wait: 3, waitUnit: TimePeriod.minute);
+      ThingFS impossibleThing = ThingFS(id: "impossibleThing", groupId: id(), importance: 1, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 0, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+
+      impossibleThing = impossibleThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
+
+      Set<ThingFS> things = {firstThing, impossibleThing, secondThing};
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(hours: 1)));
+
+      expect(result[0], firstThing);
+      expect(result[1], secondThing);
+      expect(result.length, 2);
     });
   });
 }
