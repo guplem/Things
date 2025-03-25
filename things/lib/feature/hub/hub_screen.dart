@@ -89,13 +89,26 @@ class _HubScreenState extends State<HubScreen> {
           PageLayoutItem(
             title: localizedText(context).session,
             icon: Icons.schedule_rounded,
-            bodyBuilder: (context, scrollController) => const Column(children: [
-              SessionDuration(),
-              Gap.verticalNewSection(),
-              GroupsPreference(),
-              Gap.verticalNewSection(),
-              CoveredNeeds(),
-            ]),
+            bodyBuilder: (context, scrollController) {
+              return Align(
+                alignment: Alignment.topCenter,
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  padding: ThemeCustom.paddingStandard,
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      SessionDuration(),
+                      Gap.verticalNewSection(),
+                      CoveredNeeds(),
+                      Gap.verticalNewSection(),
+                      GroupsPreference(),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
           PageLayoutItem(
             title: localizedText(context).schedule,

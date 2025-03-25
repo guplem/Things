@@ -38,28 +38,28 @@ class _SessionDurationState extends State<SessionDuration> {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Gap.vertical(),
-        Wrap(
-          spacing: ThemeCustom.spaceHorizontal,
-          runSpacing: ThemeCustom.spaceVertical,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          alignment: WrapAlignment.center,
-          runAlignment: WrapAlignment.center,
-          children: [
-            Text("${localizedText(context).sessionRemainingTime}:"),
-            OutlinedButton(
-              onPressed: () => showSessionDurationPicker(context),
-              child: ValueListenableBuilder<UserFS?>(
-                valueListenable: LoggedUserService().userNotifier,
-                builder: (BuildContext context, UserFS? user, Widget? child) {
-                  Duration remainingTime = user!.remainingAvailableTime();
-                  if (remainingTime.inSeconds <= 0) return Text(localizedText(context).select);
-                  return Text(remainingTime.asStringFormatted);
-                },
-              ),
-            ),
-          ],
+        Padding(
+          padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
+          child: Text(
+            localizedText(context).sessionRemainingTime,
+            style: ThemeCustom.textTheme(context).titleLarge,
+          ),
+        ),
+        FilledButton.tonalIcon(
+          icon: const Icon(Icons.timer_outlined),
+          onPressed: () => showSessionDurationPicker(context),
+          label: ValueListenableBuilder<UserFS?>(
+            valueListenable: LoggedUserService().userNotifier,
+            builder: (BuildContext context, UserFS? user, Widget? child) {
+              Duration remainingTime = user!.remainingAvailableTime();
+              if (remainingTime.inSeconds <= 0) {
+                return Text(localizedText(context).select);
+              }
+              return Text(remainingTime.asStringFormatted);
+            },
+          ),
         ),
       ],
     );
