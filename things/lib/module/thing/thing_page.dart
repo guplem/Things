@@ -85,15 +85,6 @@ class _ThingPageState extends State<ThingPage> {
                 appBar: AppBar(
                   title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
                   actions: [
-                    if (kDebugMode)
-                      IconButton(
-                        tooltip: "Validate save",
-                        icon: const Icon(Icons.bug_report_rounded),
-                        onPressed: () {
-                          String error = setForbidingSaveErrorsFor(savedThing) ?? "No errors found";
-                          Debug.log("Validation of save: $error\nCurrent errors: ${forbidingSaveErrorNotifier.value}");
-                        },
-                      ),
                     if (savedThing?.id != null)
                       IconButton(
                         tooltip: localizedText(context).switchGroup,
@@ -140,10 +131,25 @@ class _ThingPageState extends State<ThingPage> {
                             builder:
                                 (context) => AlertDialog(
                                   title: Text(localizedText(context).warning),
-                                  content: Text(localizedText(context).deleteWarning(savedThing.nameFormatted)),
+                                  content: Text(
+                                    savedThing.deleted()
+                                        ? localizedText(context).deletePermanently
+                                        : localizedText(context).deleteWarning(savedThing.nameFormatted),
+                                  ),
                                   actions: [
                                     TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).cancel)),
-                                    FilledButton(onPressed: () => _delete(savedThing), child: Text(localizedText(context).delete)),
+                                    FilledButton(
+                                      onPressed: () {
+                                        if (savedThing.deleted()) {
+                                          ThingRepository().deleteHard(parentDocumentIds: [savedThing.groupId], documentIds: {savedThing.id!});
+                                          AppRouter().popUntilPoppedRouteWithName(ThingRoute.name);
+                                        } else {
+                                          ThingRepository().deleteSoftSwitch(thing: savedThing, forceDeleted: true);
+                                          AppRouter().popUntilPoppedRouteWithName(ThingRoute.name);
+                                        }
+                                      },
+                                      child: Text(localizedText(context).delete),
+                                    ),
                                   ],
                                 ),
                           );
@@ -425,11 +431,5 @@ class _ThingPageState extends State<ThingPage> {
 
     // No need to set the savingNotifier to false, since the page will be popped. Setting it to false makes the "SaveBeforeExitWarning" to be shown
     // savingNotifier.value = false;
-  }
-
-  /// Soft deletes the thing and pops the page
-  void _delete(ThingFS savedThing) {
-    ThingRepository().deleteSoftSwitch(thing: savedThing, forceDeleted: true);
-    AppRouter().popUntilPoppedRouteWithName(ThingRoute.name);
   }
 }
