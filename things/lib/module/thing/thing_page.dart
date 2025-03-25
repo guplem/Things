@@ -1,5 +1,4 @@
 import "package:auto_route/auto_route.dart";
-import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:things/module/completion/completion_calendar_editor.dart";
 import "package:things/module/dependency/data/dependency.dart";
