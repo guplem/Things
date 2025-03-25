@@ -8,7 +8,7 @@ import "package:things/module/auth/logged_user_service.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/theme/dynamic_theme.dart";
+import "package:things/theme/theme_dynamic.dart";
 import "package:package_info_plus/package_info_plus.dart";
 import "package:url_launcher/url_launcher.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -144,7 +144,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 message: "${localizedText(context).change} ${localizedText(context).main} ${localizedText(context).color}",
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.color_lens_rounded),
-                  label: Text(DynamicTheme.colorText[DynamicTheme.colorOptions.indexOf(colorSelected)]),
+                  label: Text(ThemeDynamic.colorText[ThemeDynamic.colorOptions.indexOf(colorSelected)]),
                   onPressed: () {
                     _showColorPickerDialog(context);
                   },
@@ -329,7 +329,7 @@ class _SettingsPageState extends State<SettingsPage> {
           themeMode = ThemeMode.dark;
           break;
       }
-      DynamicTheme.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
+      ThemeDynamic.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
       saveUserSettingsInFS();
     });
   }
@@ -337,7 +337,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void handleMaterialVersionChange(MaterialVersionOption option) {
     setState(() {
       materialVersion = option == MaterialVersionOption.material3 ? 3 : 2;
-      DynamicTheme.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
+      ThemeDynamic.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
       saveUserSettingsInFS();
     });
   }
@@ -346,7 +346,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (color != colorSelected) {
       setState(() {
         colorSelected = color;
-        DynamicTheme.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
+        ThemeDynamic.instance.updateTheme(color: colorSelected, themeMode: themeMode, materialVersion: materialVersion);
         saveUserSettingsInFS();
       });
     }
@@ -386,9 +386,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 runSpacing: ThemeCustom.spaceVertical,
                 alignment: WrapAlignment.center,
                 children: List<Widget>.generate(
-                  DynamicTheme.colorOptions.length,
+                  ThemeDynamic.colorOptions.length,
                   (int index) {
-                    final Color color = DynamicTheme.colorOptions[index];
+                    final Color color = ThemeDynamic.colorOptions[index];
                     final bool isSelected = color == colorSelected;
                     final ColorScheme colorScheme = ColorScheme.fromSeed(
                       seedColor: color,
@@ -433,7 +433,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                               ),
                             Text(
-                              DynamicTheme.colorText[index],
+                              ThemeDynamic.colorText[index],
                               style: TextStyle(
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                               ),

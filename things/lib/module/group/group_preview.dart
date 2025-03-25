@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
-import "package:things/module/search/search_screen.dart";
+import "package:things/module/search/search_page.dart";
 import "package:things/module/thing/thing_creation.dart";
 import "package:things/module/user/user_members_editor.dart";
 import "package:things/flutter_essentials/library.dart";

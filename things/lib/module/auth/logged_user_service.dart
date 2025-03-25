@@ -9,7 +9,7 @@ import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/module/prioritization_algorithm.dart";
-import "package:things/theme/dynamic_theme.dart";
+import "package:things/theme/theme_dynamic.dart";
 
 class LoggedUserService {
   // Static private reference to the instance
@@ -61,7 +61,7 @@ class LoggedUserService {
       Debug.logWarningIf(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
       if (user != null && (userNotifier.value?.colorSelected != user.colorSelected || userNotifier.value?.useLightMode != user.useLightMode || userNotifier.value?.materialVersion != user.materialVersion)) {
-        DynamicTheme.instance.updateTheme(
+        ThemeDynamic.instance.updateTheme(
           color: Color(user.colorSelected),
           themeMode: user.useLightMode == null ? ThemeMode.system : (user.useLightMode! ? ThemeMode.light : ThemeMode.dark),
           materialVersion: user.materialVersion,

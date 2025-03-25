@@ -33,7 +33,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: SearchRoute.page, path: "/things-search", guards: [AuthGuard()]),
         AutoRoute(page: RejectionRoute.page, path: "/reject-thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
         AutoRoute(page: SettingsRoute.page, path: "/settings", guards: [AuthGuard()]),
-        AutoRoute(page: AuthRoute.page, path: "/auth"), // It is required to have the route listed here in order to be usable by guards (like AuthGuard)
+        AutoRoute(page: LoginRoute.page, path: "/auth"), // It is required to have the route listed here in order to be usable by guards (like AuthGuard)
         AutoRoute(page: NeedsRoute.page, path: "/needs", guards: [AuthGuard(), AdminGuard()]),
         AutoRoute(page: SandboxRoute.page, path: "/sandbox", guards: [DebugGuard()]),
         AutoRoute(page: Material3DemoRoute.page, path: "/m3demo", guards: [DebugGuard()]),

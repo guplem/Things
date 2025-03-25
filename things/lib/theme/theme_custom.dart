@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:things/theme/dynamic_theme.dart";
+import "package:things/theme/theme_dynamic.dart";
 
 class ThemeCustom {
   // ROOT VALUES
@@ -31,7 +31,7 @@ class ThemeCustom {
 
   // THEME SETTINGS
   static ThemeData get defaultTheme => getTheme(color: defaultSeedColor, themeMode: defaultThemeMode, materialVersion: defaultMaterialVersion);
-  static Color get defaultSeedColor => DynamicTheme.colorOptions[3]; // M3 Base Color
+  static Color get defaultSeedColor => ThemeDynamic.colorOptions[3]; // M3 Base Color
   static ThemeMode get defaultThemeMode => ThemeMode.system;
   static int get defaultMaterialVersion => 3;
 

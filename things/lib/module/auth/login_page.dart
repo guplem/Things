@@ -14,16 +14,16 @@ import "package:things/theme/theme_custom.dart";
 import "package:url_launcher/url_launcher.dart";
 
 @RoutePage()
-class AuthPage extends StatefulWidget {
+class LoginPage extends StatefulWidget {
   final void Function(bool didLogin)? onResult;
 
-  const AuthPage({super.key, this.onResult});
+  const LoginPage({super.key, this.onResult});
 
   @override
-  State<AuthPage> createState() => _AuthPageState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
-class _AuthPageState extends State<AuthPage> {
+class _LoginPageState extends State<LoginPage> {
   late TapGestureRecognizer _tapTaCRecognizer;
   bool didLoginFunctionCalled = false;
 
