@@ -1,3 +1,5 @@
+
+
 <!-- toc -->
 
 - [Main "Things" App](#main-things-app)
@@ -24,19 +26,19 @@
     + [Navigation](#navigation)
       - [Creation of new pages](#creation-of-new-pages)
     + [Forms](#forms)
+      - [Form Structure Example in GroupPage](#form-structure-example-in-grouppage)
+      - [DataWidget Pattern](#datawidget-pattern)
     + [Aesthetics / UI / Theme](#aesthetics--ui--theme)
       - [ThemeCustom](#themecustom)
     + [Localization](#localization)
     + [DataBase (Firebase) communication](#database-firebase-communication)
+      - [Streamed Repository Pattern](#streamed-repository-pattern)
+      - [Getting Real-Time Data in Widgets](#getting-real-time-data-in-widgets)
+      - [Example of some CRUD Operations](#example-of-some-crud-operations)
+      - [Repository Stream Setup](#repository-stream-setup)
     + [Standards](#standards)
       - [Code Comments](#code-comments)
     + [Packages and Dependencies](#packages-and-dependencies)
-    + [IDE Extensions and Configurations](#ide-extensions-and-configurations)
-      - [Android Studio](#android-studio)
-        * [IDE Settings](#ide-settings)
-        * [Plugins](#plugins)
-        * [Keymap](#keymap)
-        * [Bug Resolution: JAVA_HOME is set to an invalid directory](#bug-resolution-java_home-is-set-to-an-invalid-directory)
 
 <!-- tocstop -->
 
