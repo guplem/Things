@@ -4,8 +4,8 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 
 @RoutePage()
-class PageNotFoundScreen extends StatelessWidget {
-  const PageNotFoundScreen({super.key});
+class NotFoundPage extends StatelessWidget {
+  const NotFoundPage({super.key});
 
   @override
   Widget build(BuildContext context) {

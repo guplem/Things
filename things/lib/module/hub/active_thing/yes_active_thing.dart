@@ -55,7 +55,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
                                   avatar: const Icon(Icons.groups_rounded),
                                   label: Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1))),
                                   onPressed: () {
-                                    if (group?.id != null) AppRouter().navigate(SearchRoute(preselectedFilters: SearchScreen.defaultEnabledFiltersWith([group!.id!])));
+                                    if (group?.id != null) AppRouter().navigate(SearchRoute(preselectedFilters: SearchPage.defaultEnabledFiltersWith([group!.id!])));
                                   },
                                 ),
                               );

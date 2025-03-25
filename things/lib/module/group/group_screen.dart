@@ -12,16 +12,16 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
-class GroupScreen extends StatefulWidget {
-  const GroupScreen({@PathParam("groupId") required this.groupId, super.key});
+class GroupPage extends StatefulWidget {
+  const GroupPage({@PathParam("groupId") required this.groupId, super.key});
 
   final String groupId;
 
   @override
-  State<GroupScreen> createState() => _GroupScreenState();
+  State<GroupPage> createState() => _GroupPageState();
 }
 
-class _GroupScreenState extends State<GroupScreen> {
+class _GroupPageState extends State<GroupPage> {
   //ALL THE VALUES OF THE GROUP THAT WILL BE EDITED AND LATER, SAVED:
   // These values don't need ValueNotifiers since they don't directly trigger rebuilds
   String? name;
@@ -225,7 +225,7 @@ class _GroupScreenState extends State<GroupScreen> {
   void _delete() {
     GroupRepository().deleteHard(documentIds: {widget.groupId});
     // AppRouter().popUntilPoppedRouteWithName(GroupRoute.name);
-    // An extra pop is usually needed, but might not always be needed (Only when this page is accessed form another group-related screen like ThingsOfGroupScreen)
+    // An extra pop is usually needed, but might not always be needed (Only when this page is accessed form another group-related screen like ThingsOfGroupPage)
     // So... pop all when deleting a group:
     AppRouter().replaceAll([const HubRoute()]);
   }

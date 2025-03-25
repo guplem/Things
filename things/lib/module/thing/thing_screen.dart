@@ -24,17 +24,17 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
-class ThingScreen extends StatefulWidget {
-  const ThingScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, super.key});
+class ThingPage extends StatefulWidget {
+  const ThingPage({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, super.key});
 
   final String groupId;
   final String thingId;
 
   @override
-  State<ThingScreen> createState() => _ThingScreenState();
+  State<ThingPage> createState() => _ThingPageState();
 }
 
-class _ThingScreenState extends State<ThingScreen> {
+class _ThingPageState extends State<ThingPage> {
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   String? name;
   String? description;

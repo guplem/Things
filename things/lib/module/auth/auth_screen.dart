@@ -14,16 +14,16 @@ import "package:things/theme/theme_custom.dart";
 import "package:url_launcher/url_launcher.dart";
 
 @RoutePage()
-class AuthScreen extends StatefulWidget {
+class AuthPage extends StatefulWidget {
   final void Function(bool didLogin)? onResult;
 
-  const AuthScreen({super.key, this.onResult});
+  const AuthPage({super.key, this.onResult});
 
   @override
-  State<AuthScreen> createState() => _AuthScreenState();
+  State<AuthPage> createState() => _AuthPageState();
 }
 
-class _AuthScreenState extends State<AuthScreen> {
+class _AuthPageState extends State<AuthPage> {
   late TapGestureRecognizer _tapTaCRecognizer;
   bool didLoginFunctionCalled = false;
 
@@ -60,6 +60,7 @@ class _AuthScreenState extends State<AuthScreen> {
         // User is not signed in
         if (!snapshot.hasData) {
           // SignInScreen configuration - help page: https://github.com/firebase/flutterfire/blob/master/packages/flutterfire_ui/doc/auth/integrating-your-first-screen.md#next-steps
+          // Firebase UI widget
           return SignInScreen(
             // no providerConfigs property - global configuration will be used instead
 
