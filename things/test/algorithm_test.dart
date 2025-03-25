@@ -2,14 +2,14 @@
 
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/dependency/data/dependency.dart";
-import "package:things/feature/need/data/need_fs.dart";
-import "package:things/feature/thing/data/thing_fs.dart";
-import "package:things/feature/user/data/user_fs.dart";
+import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/dependency/data/dependency.dart";
+import "package:things/module/need/data/need_fs.dart";
+import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/global/languages_values.dart";
-import "package:things/feature/prioritization_algorithm.dart";
+import "package:things/module/prioritization_algorithm.dart";
 import "package:things/global/time_period_enum.dart";
 import "package:uuid/uuid.dart";
 

@@ -1,7 +1,7 @@
 import "package:flutter/foundation.dart";
 import "package:statsfl/statsfl.dart";
-import "package:things/feature/auth/logged_user_service.dart";
-import "package:things/feature/user/data/user_fs.dart";
+import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/user/data/user_fs.dart";
 import "package:things/global/languages_values.dart";
 import "package:universal_io/io.dart";
 import "package:cloud_firestore/cloud_firestore.dart";

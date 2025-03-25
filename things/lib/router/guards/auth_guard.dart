@@ -1,5 +1,5 @@
 import "package:auto_route/auto_route.dart";
-import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/module/auth/logged_user_service.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/flutter_essentials/library.dart";
 

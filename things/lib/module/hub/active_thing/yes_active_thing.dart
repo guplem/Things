@@ -1,0 +1,166 @@
+import "package:flutter/material.dart";
+import "package:flutter_linkify/flutter_linkify.dart";
+import "package:intl/intl.dart";
+import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/group/data/group_fs.dart";
+import "package:things/module/group/data/group_repository.dart";
+import "package:things/module/search/search_screen.dart";
+import "package:things/module/thing/data/thing_repository.dart";
+import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/thing/thing_property_chip.dart";
+import "package:things/module/prioritization_algorithm.dart";
+import "package:things/router/app_router.dart";
+import "package:things/router/app_router.gr.dart";
+import "package:things/theme/theme_custom.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:url_launcher/url_launcher.dart";
+
+class YesActiveThing extends StatefulWidget {
+  const YesActiveThing({required this.thingId, super.key});
+  final String thingId;
+
+  @override
+  State<YesActiveThing> createState() => _YesActiveThingState();
+}
+
+class _YesActiveThingState extends State<YesActiveThing> {
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ThingFS?>(
+        valueListenable: ThingRepository().get([widget.thingId]).first,
+        builder: (BuildContext context, thing, Widget? child) {
+          if (thing == null) return Text(localizedText(context).loading(localizedText(context).thing(1)));
+
+          return Column(
+            children: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      runAlignment: WrapAlignment.spaceBetween,
+                      spacing: ThemeCustom.spaceHorizontal * 2,
+                      runSpacing: ThemeCustom.spaceVertical,
+                      children: [
+                        ValueListenableBuilder<GroupFS?>(
+                            valueListenable: GroupRepository().get([thing.groupId]).first,
+                            builder: (BuildContext context, GroupFS? group, Widget? child) {
+                              return ShimmerEffect(
+                                enabled: group == null,
+                                child: ActionChip(
+                                  avatar: const Icon(Icons.groups_rounded),
+                                  label: Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1))),
+                                  onPressed: () {
+                                    if (group?.id != null) AppRouter().navigate(SearchRoute(preselectedFilters: SearchScreen.defaultEnabledFiltersWith([group!.id!])));
+                                  },
+                                ),
+                              );
+                            }),
+                        Wrap(
+                          spacing: ThemeCustom.spaceHorizontal,
+                          runSpacing: ThemeCustom.spaceVertical,
+                          children: [
+                            ThingPropertyChip.duration(durationMin: thing.durationMin, durationMax: thing.durationMax, context: context),
+                            ThingPropertyChip.importance(importance: thing.importance, context: context),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                  const Gap.verticalNewSection(),
+                  Linkify(
+                    text: thing.name?.capitalizeFirstLetter() ?? "",
+                    style: ThemeCustom.textTheme(context).headlineSmall,
+                    linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+                    onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+                    options: const LinkifyOptions(removeWww: true),
+                  ),
+                  const Gap.verticalNewSection(),
+                  Linkify(
+                    text: thing.description?.capitalizeFirstLetter() ?? "",
+                    style: ThemeCustom.textTheme(context).bodyLarge,
+                    linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+                    onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+                    options: const LinkifyOptions(removeWww: true),
+                  ),
+                ],
+              ),
+              const Gap.verticalNewSection(),
+              if (thing.deadline != null) Text("${localizedText(context).deadline}: ${DateFormat.yMMMMd().add_Hm().format(thing.deadline!.toLocal())}"),
+              if (thing.deadline != null) const Gap.vertical(),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: WrapAlignment.center,
+                runAlignment: WrapAlignment.center,
+                spacing: ThemeCustom.spaceSquared,
+                runSpacing: ThemeCustom.spaceSquared,
+                children: [
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.cancel_rounded),
+                    onPressed: () => rejectIntent(thing, context),
+                    label: Text(localizedText(context).reject),
+                  ),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.check_circle_rounded),
+                    onPressed: () {
+                      ThingRepository().completed(thing: thing);
+                    },
+                    label: Text(localizedText(context).done),
+                  ),
+                ],
+              )
+            ],
+          );
+        });
+  }
+
+  void rejectIntent(ThingFS thing, BuildContext context) async {
+    bool continueRejection = true;
+    if (isActiveThingOld(thing)) {
+      continueRejection = await showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(localizedText(context).thingHasBeenSetAsActiveLongTimeAgoExplanation),
+                  const Gap.vertical(),
+                  Text(localizedText(context).rejectConfirmationVersusUpdateThing),
+                ],
+              ),
+              actions: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.cancel_rounded),
+                  onPressed: () => AppRouter().maybePop(true),
+                  label: Text(localizedText(context).reject),
+                ),
+                Tooltip(
+                  message: localizedText(context).getNewThingToDoTooltip,
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.change_circle_rounded),
+                    onPressed: () => AppRouter().maybePop(false),
+                    label: Text(localizedText(context).update),
+                  ),
+                )
+              ],
+            );
+          });
+    }
+    if (continueRejection) {
+      AppRouter().navigate(RejectionRoute(thingId: thing.id!, groupId: thing.groupId));
+    } else {
+      PrioritizationAlgorithm.updateActiveThing(context);
+    }
+  }
+
+  bool isActiveThingOld(ThingFS thing) {
+    Duration timeSinceStart = DateTime.now().difference(LoggedUserService().userNotifier.value!.activeThingSetDate ?? DateTime.now());
+    return timeSinceStart > (thing.durationMax * 1.5);
+  }
+}
