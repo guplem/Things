@@ -233,7 +233,7 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
       extended: _showLargeSizeLayout,
       destinations: widget.tabs.map((tab) {
         return NavigationRailDestination(
-          // Remove the tooltips once this is implemented: https://github.com/flutter/flutter/issues/113103
+          // WaitingForUpdate: Remove the tooltips once this is implemented: https://github.com/flutter/flutter/issues/113103
           icon: Tooltip(message: _showLargeSizeLayout ? "" : tab.title, child: Icon(tab.icon)),
           selectedIcon: Tooltip(message: _showLargeSizeLayout ? "" : tab.title, child: Icon(tab.icon)),
           label: Text(tab.title),
