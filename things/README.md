@@ -261,46 +261,108 @@ The app uses [auto_route](https://github.com/Milad-Akarie/auto_route_library) fo
 > Use `navigate` instead of `push` to allow for better navigation control on the web.
 
 ### Forms
-The app uses a custom form handling approach with widgets inheriting from DataWidget:
+The app uses a layered approach to forms with a combination of:
+1. StatefulWidget for maintaining form state
+2. Custom form fields wrapped in `DataWidget.inCard`
+3. ValueNotifiers for validation and state
 
+#### Form Structure Example in GroupPage
 ```dart
-// Example of a data editor
-class MyDataEditor extends StatefulWidget {
-  final MyData? initialValue;
-  final Function(MyData) onUpdate;
+class _GroupPageState extends State<GroupPage> {
+  // Form state variables
+  String? name;
+  String? description;
+  Set<String>? members;
 
-  const MyDataEditor({
-    Key? key,
-    this.initialValue,
-    required this.onUpdate,
-  }) : super(key: key);
-
-  @override
-  State<MyDataEditor> createState() => _MyDataEditorState();
-}
-
-class _MyDataEditorState extends State<MyDataEditor> {
-  late MyData _data;
-
-  @override
-  void initState() {
-    super.initState();
-    _data = widget.initialValue ?? MyData();
-  }
-
-  void _updateValue(String newValue) {
-    setState(() {
-      _data = _data.copyWith(value: newValue);
-    });
-    widget.onUpdate(_data);
-  }
+  // Form validation/state notifiers
+  final ValueNotifier<bool> savingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<String?> forbidingSaveErrorNotifier = ValueNotifier<String?>(null);
 
   @override
   Widget build(BuildContext context) {
-    // Build form UI
+    return ValueListenableBuilder<GroupFS?>(
+      valueListenable: GroupRepository().get([widget.groupId]).first,
+      builder: (context, savedGroup, _) {
+        // Validation
+        setForbidingSaveErrorsFor(savedGroup);
+
+        return ScaffoldCustom.scrollable(
+          // ...scaffold properties...
+          bodyBuilder: (context, scrollController) {
+            return SingleChildScrollView(
+              controller: scrollController,
+              child: SmartPaddingCenterColumn(
+                child: Column(
+                  children: [
+                    // Name field
+                    DataWidget.inCard(
+                      title: null,
+                      editor: TextFormFieldCustom(
+                        initialValue: savedGroup?.name,
+                        onUpdate: (text) {
+                          name = text;
+                          setForbidingSaveErrorsFor(savedGroup);
+                        },
+                        label: localizedText(context).name,
+                      ),
+                    ),
+                    // ...other fields...
+                    FilledButton(
+                      onPressed: canSave ? () => _save(savedGroup) : null,
+                      child: Text("Save"),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      }
+    );
+  }
+
+  // Form validation
+  String? setForbidingSaveErrorsFor(GroupFS? savedGroup) {
+    String? error;
+    // Check if there are changes
+    if (!_hasModifications(savedGroup)) {
+      error = "Nothing to save";
+    }
+    // Check model-specific validation
+    error ??= _getUpdated(savedGroup!).getInvalidErrors(context);
+    
+    // Update notifier to control button state
+    forbidingSaveErrorNotifier.value = error;
+    return error;
+  }
+
+  // Save action
+  Future<void> _save(GroupFS? savedGroup) async {
+    savingNotifier.value = true;
+    
+    // Create updated model with form values
+    GroupFS newGroup = savedGroup!.copyWith(
+      name: name ?? savedGroup.name,
+      description: description ?? savedGroup.description,
+      members: members ?? savedGroup.members,
+    );
+    
+    // Save to database
+    await GroupRepository().set(objects: {newGroup});
+    
+    // Navigate away or reset save state
+    AppRouter().maybePopOnNextFrame();
   }
 }
 ```
+
+#### DataWidget Pattern
+The `DataWidget` pattern used in forms provides:
+
+1. **Consistent UI**: Wrapping form fields in cards with consistent styling
+2. **Validation**: Centralizing validation logic 
+3. **Two-way binding**: Passing initial values down and changes back up
+4. **Reusability**: Common widgets like editors, selectors, and pickers
 
 ### Aesthetics / UI / Theme
 The app follows [Material 3 guidelines](https://m3.material.io/).
@@ -335,12 +397,86 @@ currentLanguage(context) == 'en'
 ```
 
 ### DataBase (Firebase) communication
-Firebase interactions happen through model classes and repositories:
+The app uses a repository pattern with real-time data streams to interact with Firebase Firestore:
+
+#### Streamed Repository Pattern
+The app implements a custom repository pattern with two main interfaces:
+- `iRepository`: Basic CRUD operations
+- `iStreamedRepository`: Extends iRepository to maintain an in-memory cache of Firestore data and provide real-time updates
+
+#### Getting Real-Time Data in Widgets
+```dart
+class ThingPreview extends StatefulWidget {
+  final String thingId;
+  // ...existing code...
+}
+
+class _ThingPreviewState extends State<ThingPreview> {
+  // Get a ValueNotifier that will update when the Thing changes in Firestore
+  late final ValueListenable<ThingFS?> _thingListenable;
+  
+  @override
+  void initState() {
+    super.initState();
+    // Get real-time data stream from repository
+    _thingListenable = ThingRepository().get([widget.thingId]).first;
+  }
+  
+  @override
+  Widget build(BuildContext context) {
+    // Use ValueListenableBuilder to rebuild when data changes
+    return ValueListenableBuilder<ThingFS?>(
+      valueListenable: _thingListenable,
+      builder: (context, thing, _) {
+        if (thing == null) {
+          return const CircularProgressIndicator();
+        }
+        
+        // Build UI with the data
+        return Text(thing.nameFormatted);
+      },
+    );
+  }
+}
+```
+
+#### Example of some CRUD Operations
+```dart
+// Create or Update
+Future<void> saveGroup(GroupFS group) async {
+  await GroupRepository().set(objects: {group});
+}
+
+// Delete
+Future<void> delete(String thingId, String groupId) async {
+  await ThingRepository().deleteHard(
+    parentDocumentIds: [groupId], 
+    documentIds: {thingId}
+  );
+}
+```
+
+#### Repository Stream Setup
+When a user logs in, the `LoggedUserService` sets up streams for all repositories:
 
 ```dart
-// Example repository usage
-final thing = await ThingRepository().get([thingId]).first.value;
-await ThingRepository().set(objects: {updatedThing}, parentDocumentIds: [groupId]);
+// This happens automatically in LoggedUserService after authentication
+void setupRepositoryStreams() {
+  // Set up group repository with user's groups
+  GroupRepository().setupStream(
+    clearAndIgnoreNewStream: false,
+    newStream: GroupRepository().groupsOfUser().stream(),
+    afterChanges: (_, _, _) => GroupRepository().updateDependantStreams(
+      clearAndIgnoreNewStream: false
+    ),
+  );
+
+  // Set up need repository
+  NeedRepository().setupStream(
+    clearAndIgnoreNewStream: false,
+    newStream: NeedRepository().fetchAll().stream(),
+  );
+}
 ```
 
 ### Standards
