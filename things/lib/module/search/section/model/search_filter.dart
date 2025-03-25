@@ -1,0 +1,341 @@
+// ignore_for_file: invalid_annotation_target
+
+import "package:dart_mappable/dart_mappable.dart";
+import "package:flutter/material.dart";
+import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/duration/duration_editor.dart";
+import "package:things/module/duration/duration_helper.dart";
+import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/thing/data/thing_repository.dart";
+import "package:things/module/user/data/user_fs.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
+
+part "search_filter.mapper.dart";
+
+@MappableClass()
+class SearchFilter with SearchFilterMappable {
+  final String? id;
+  final bool enabled;
+  final FilterSection filterSection;
+  final double? filterMax;
+  final double? filterMin;
+  final int? displayedNumber; // includeToJson: false, includeFromJson: false
+  final Set<ThingFS>? matchingThings; // includeToJson: false, includeFromJson: false
+  final bool invalidCachedMatches; // includeToJson: false, includeFromJson: false
+  final Widget Function(BuildContext context) nameBuildFunction;
+
+  SearchFilter({
+    required this.id,
+    this.enabled = true,
+    required this.filterSection,
+    this.filterMax,
+    this.filterMin,
+    this.displayedNumber,
+    this.matchingThings,
+    this.invalidCachedMatches = true,
+    required this.nameBuildFunction,
+  });
+
+  static const String statusToDoId = "statusToDoId";
+  static const String statusBlockedId = "statusBlockedId";
+  static const String statusNotStartedId = "statusNotStartedId";
+  static const String statusOngoingId = "statusOngoingId";
+  static const String statusTemporallyFinishedId = "statusTemporallyFinishedId";
+  static const String statusFinishedId = "statusFinishedId";
+  static const String deletedId = "deletedId";
+  static const String notDeletedId = "notDeletedId";
+  static const String durationVeryLongId = "durationVeryLongId";
+  static const String durationLongId = "durationLongId";
+  static const String durationMediumId = "durationMediumId";
+  static const String durationShortId = "durationShortId";
+  static const String importanceMaxId = "importanceMaxId";
+  static const String importanceMidId = "importanceMidId";
+  static const String importanceMinId = "importanceMinId";
+  static const String importanceNoneId = "importanceNoneId";
+
+  /// Returns a set of default filters that are used in the search screen
+  static Set<SearchFilter> defaultFilters() {
+    return {
+      SearchFilter(
+        nameBuildFunction: (context) => Text("Ready To do"),
+        // Localize
+        filterSection: FilterSection.readiness,
+        id: statusToDoId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text("Blocked"),
+        // Localize
+        filterSection: FilterSection.readiness,
+        id: statusBlockedId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text("Not Started"),
+        // Localize
+        filterSection: FilterSection.completion,
+        id: statusNotStartedId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text("Ongoing"),
+        // Localize
+        filterSection: FilterSection.completion,
+        id: statusOngoingId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text("Temporally Finished"),
+        // Localize
+        filterSection: FilterSection.completion,
+        id: statusTemporallyFinishedId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text("Finished"),
+        // Localize
+        filterSection: FilterSection.completion,
+        id: statusFinishedId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text(localizedText(context).importanceMaxFem(2)),
+        filterSection: FilterSection.importance,
+        filterMax: 1.25,
+        filterMin: 0.75,
+        id: importanceMaxId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text(localizedText(context).importanceMidFem(2)),
+        filterSection: FilterSection.importance,
+        filterMax: 0.75,
+        filterMin: 0.5,
+        id: importanceMidId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text(localizedText(context).importanceMinFem(2)),
+        filterSection: FilterSection.importance,
+        filterMax: 0.5,
+        filterMin: 0.25,
+        id: importanceMinId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text(localizedText(context).importanceNoneFem(2)),
+        filterSection: FilterSection.importance,
+        filterMax: 0.25,
+        filterMin: -0.25,
+        id: importanceNoneId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null)),
+        filterSection: FilterSection.duration,
+        filterMax: DurationEditor.maxDurations[3]?.toDouble(),
+        filterMin: DurationEditor.minDurations[3].toDouble(),
+        id: durationVeryLongId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null)),
+        filterSection: FilterSection.duration,
+        filterMax: DurationEditor.maxDurations[2]?.toDouble(),
+        filterMin: DurationEditor.minDurations[2].toDouble(),
+        id: durationLongId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null)),
+        filterSection: FilterSection.duration,
+        filterMax: DurationEditor.maxDurations[1]?.toDouble(),
+        filterMin: DurationEditor.minDurations[1].toDouble(),
+        id: durationMediumId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null)),
+        filterSection: FilterSection.duration,
+        filterMax: DurationEditor.maxDurations[0]?.toDouble(),
+        filterMin: DurationEditor.minDurations[0].toDouble(),
+        id: durationShortId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text("Not Deleted"),
+        // Localize
+        filterSection: FilterSection.archive,
+        id: notDeletedId,
+      ),
+      SearchFilter(
+        nameBuildFunction: (context) => Text("Deleted"),
+        // Localize
+        filterSection: FilterSection.archive,
+        id: deletedId,
+      ),
+    };
+  }
+
+  /// Returns a set of filters with the matches updated only if the cache was invalidated, otherwise it returns the same matches
+  static Future<Set<SearchFilter>> getAllFiltersWithUpdatedInvalidatedMatches({required Set<SearchFilter> filters}) async {
+    Set<SearchFilter> matchesPerFilter = {};
+    for (SearchFilter filter in filters) {
+      matchesPerFilter.add(filter.invalidCachedMatches ? await filter._getUpdatedFilterWithMatchingThings() : filter);
+    }
+    return matchesPerFilter;
+  }
+
+  /// Returns a copy of the filter with the matches updated
+  Future<SearchFilter> _getUpdatedFilterWithMatchingThings() async {
+    Debug.logWarningIf(invalidCachedMatches == false, "The matches are being recalculated even though the cache has not been invalidated");
+
+    UserFS user = LoggedUserService().userNotifier.value!;
+    DateTime date = DateTime.now();
+    Set<ThingFS> thingsToMatch = ThingRepository().rawData;
+    Set<ThingFS>? matchingThings = {};
+
+    switch (filterSection) {
+      case FilterSection.duration:
+        List<Set<ThingFS>> thingsByDuration = _getThingsByDuration(thingsToMatch);
+        Set<ThingFS> t = {};
+        if ((filterMin ?? 0) >= DurationEditor.minDurations[3] && (filterMax ?? double.infinity) <= DurationEditor.maxDurations[3]!) {
+          t = thingsByDuration[3];
+        } else if ((filterMin ?? 0) >= DurationEditor.minDurations[2] && (filterMax ?? double.infinity) <= DurationEditor.maxDurations[2]!) {
+          t = thingsByDuration[2];
+        } else if ((filterMin ?? 0) >= DurationEditor.minDurations[1] && (filterMax ?? double.infinity) <= DurationEditor.maxDurations[1]!) {
+          t = thingsByDuration[1];
+        } else if ((filterMin ?? 0) >= DurationEditor.minDurations[0] && (filterMax ?? double.infinity) <= DurationEditor.maxDurations[0]!) {
+          t = thingsByDuration[0];
+        }
+        matchingThings = t;
+        break;
+
+      case FilterSection.readiness:
+        Set<ThingFS> t = {};
+        if (id == statusToDoId) {
+          t = thingsToMatch.where((element) => element.readyToDo(date: date, allThings: thingsToMatch)).toSet();
+        } else if (id == statusBlockedId) {
+          t = thingsToMatch
+              .where((element) => element.blocked(
+                    date: date,
+                    endAvailableTime: date.add(user.remainingAvailableTime(date: date)),
+                    allThings: thingsToMatch,
+                  ))
+              .toSet();
+        }
+        matchingThings = t;
+        break;
+
+      case FilterSection.completion:
+        Set<ThingFS> t = {};
+        if (id == statusTemporallyFinishedId) {
+          t = thingsToMatch.where((element) => element.temporallyFinished(date: date)).toSet();
+        } else if (id == statusFinishedId) {
+          t = thingsToMatch.where((element) => element.fullyFinished(date: date)).toSet();
+        } else if (id == statusNotStartedId) {
+          t = thingsToMatch.where((element) => element.notStarted(date: date)).toSet();
+        } else if (id == statusOngoingId) {
+          t = thingsToMatch.where((element) => element.ongoing(date: date)).toSet();
+        }
+        matchingThings = t;
+        break;
+
+      case FilterSection.archive:
+        Set<ThingFS> t = {};
+        if (id == notDeletedId) {
+          t = thingsToMatch.where((element) => !element.deleted(date: date)).toSet();
+        } else if (id == deletedId) {
+          t = thingsToMatch.where((element) => element.deleted(date: date)).toSet();
+        }
+        matchingThings = t;
+        break;
+
+      case FilterSection.importance:
+        List<Set<ThingFS>> thingsByImportance = _getThingsByImportance(thingsToMatch);
+        Set<ThingFS> t = {};
+        if ((filterMin ?? 0) >= -0.25 && (filterMax ?? double.infinity) <= 0.25) {
+          t = thingsByImportance[0];
+        } else if ((filterMin ?? 0) >= 0.25 && (filterMax ?? double.infinity) <= 0.75) {
+          t = thingsByImportance[1];
+        } else if ((filterMin ?? 0) >= 0.75 && (filterMax ?? double.infinity) <= 1.25) {
+          t = thingsByImportance[2];
+        }
+        matchingThings = t;
+        break;
+
+      case FilterSection.total:
+        matchingThings = thingsToMatch;
+        break;
+
+      case FilterSection.timeRequired:
+        matchingThings = thingsToMatch;
+        break;
+
+      case FilterSection.group:
+        matchingThings = thingsToMatch.where((element) => element.groupId == id).toSet();
+        break;
+    }
+
+    return copyWith(matchingThings: matchingThings, invalidCachedMatches: false);
+  }
+
+  List<Set<ThingFS>> _getThingsByDuration(Set<ThingFS> thingsToDo) {
+    Set<ThingFS> short = {}, medium = {}, long = {}, veryLong = {};
+    for (var thing in thingsToDo) {
+      if ((thing.durationMin.inMinutes) < DurationEditor.minDurations[1]) {
+        short.add(thing);
+      } else if ((thing.durationMin.inMinutes) < DurationEditor.minDurations[2]) {
+        medium.add(thing);
+      } else if ((thing.durationMin.inMinutes) < DurationEditor.minDurations[3]) {
+        long.add(thing);
+      } else {
+        veryLong.add(thing);
+      }
+    }
+
+    return [short, medium, long, veryLong];
+  }
+
+  List<Set<ThingFS>> _getThingsByImportance(Set<ThingFS> thingsToDo) {
+    Set<ThingFS> critical = {}, mandatory = {}, optional = {};
+    for (var thing in thingsToDo) {
+      if (thing.importance == 0) {
+        optional.add(thing);
+      } else if (thing.importance == 1) {
+        critical.add(thing);
+      } else {
+        mandatory.add(thing);
+      }
+    }
+
+    return [optional, mandatory, critical];
+  }
+
+  /// Returns a count of the Filter taking into account all the things that are being displayed
+  /// Example, calculate the number of things that are "Finished" (out of the ones that will be displayed/filtered)
+  /// or, calculate the time it takes to complete all the things (out of the ones that will be displayed/filtered)
+  int? getDisplayedNumber({required Set<ThingFS?> outOf}) {
+    return matchingThings?.where((element) => outOf.contains(element)).length;
+  }
+}
+
+@MappableEnum(mode: ValuesMode.indexed)
+enum FilterSection {
+  importance,
+  duration,
+  readiness,
+  completion,
+  archive,
+  total,
+  timeRequired,
+  group,
+}
+
+String localizedFilterSection(BuildContext context, FilterSection section) {
+  switch (section) {
+    case FilterSection.importance:
+      return localizedText(context).importance(1);
+    case FilterSection.duration:
+      return localizedText(context).duration;
+    case FilterSection.readiness:
+      return localizedText(context).readiness;
+    case FilterSection.completion:
+      return localizedText(context).completion;
+    case FilterSection.archive:
+      return localizedText(context).archive;
+    case FilterSection.total:
+      return localizedText(context).total;
+    case FilterSection.timeRequired:
+      return localizedText(context).timeRequired;
+    case FilterSection.group:
+      return localizedText(context).group(1);
+  }
+}

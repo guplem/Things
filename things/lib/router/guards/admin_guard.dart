@@ -1,5 +1,5 @@
 import "package:auto_route/auto_route.dart";
-import "package:things/feature/auth/logged_user_service.dart";
+import "package:things/module/auth/logged_user_service.dart";
 
 /// A guard/middleware that allows navigation only to specific users.
 class AdminGuard extends AutoRouteGuard {
