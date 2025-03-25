@@ -1,8 +1,8 @@
 import "package:flutter/material.dart";
 import "package:things/theme/theme_custom.dart";
 
-class DynamicTheme extends ChangeNotifier {
-  static final DynamicTheme instance = DynamicTheme(); // Singleton pattern
+class ThemeDynamic extends ChangeNotifier {
+  static final ThemeDynamic instance = ThemeDynamic(); // Singleton pattern
 
   ThemeData lastTheme = ThemeCustom.defaultTheme;
 

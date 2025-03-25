@@ -4,7 +4,7 @@ import "package:intl/intl.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
-import "package:things/module/search/search_screen.dart";
+import "package:things/module/search/search_page.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/thing_property_chip.dart";

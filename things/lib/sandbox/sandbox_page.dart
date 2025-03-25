@@ -11,7 +11,7 @@ import "package:things/flutter_essentials/widgets/page_layout.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
-import "package:things/theme/dynamic_theme.dart";
+import "package:things/theme/theme_dynamic.dart";
 import "package:things/flutter_essentials/library.dart";
 
 /// A screen to test stuff. Should be protected by the guard/middleware DebugGuard so it is not accessible in production.
@@ -51,7 +51,7 @@ class _SandboxPageState extends State<SandboxPage> {
     return [
       // Theme color randomizer
       OutlinedButton(
-        onPressed: () => setState(() => DynamicTheme.instance.updateTheme(color: DynamicTheme.colorOptions.randomElement)),
+        onPressed: () => setState(() => ThemeDynamic.instance.updateTheme(color: ThemeDynamic.colorOptions.randomElement)),
         child: const Icon(Icons.auto_fix_high_rounded),
       ),
       const Gap.horizontal(),
@@ -75,7 +75,7 @@ class _SandboxPageState extends State<SandboxPage> {
 
   Widget _themeModeButton(ThemeMode mode, IconData icon) {
     return IconButton(
-      onPressed: DynamicTheme.instance.lastThemeMode == mode ? null : () => setState(() => DynamicTheme.instance.updateTheme(themeMode: mode)),
+      onPressed: ThemeDynamic.instance.lastThemeMode == mode ? null : () => setState(() => ThemeDynamic.instance.updateTheme(themeMode: mode)),
       icon: Icon(icon),
     );
   }
@@ -158,7 +158,7 @@ class _SandboxPageState extends State<SandboxPage> {
 
   /// Handle the login process
   void _handleLogin() {
-    AppRouter().push(AuthRoute(
+    AppRouter().push(LoginRoute(
       onResult: (didLogin) {
         if (didLogin) {
           Debug.logSuccess("Sandbox Authentication successful");

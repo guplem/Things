@@ -28,7 +28,7 @@ class AuthGuard extends AutoRouteGuard {
       Debug.log("Authentication is required. Navigating to AuthRoute");
 
       router.navigate(
-        AuthRoute(
+        LoginRoute(
           onResult: (didLogin) {
             if (didLogin) {
               Debug.logSuccess("Guard Authentication successful");
@@ -36,7 +36,7 @@ class AuthGuard extends AutoRouteGuard {
               Debug.log("Guard Authentication unsuccessful", messageColor: ColorsConsole.yellow);
             }
             resolver.next(didLogin);
-            router.removeWhere((route) => route.name == AuthRoute.name);
+            router.removeWhere((route) => route.name == LoginRoute.name);
           },
         ),
       );

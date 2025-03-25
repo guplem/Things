@@ -13,7 +13,7 @@ import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart";
 import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/theme/dynamic_theme.dart";
+import "package:things/theme/theme_dynamic.dart";
 import "package:things/global/firebase_options.dart";
 import "package:things/l10n/wrapper.dart";
 
@@ -71,9 +71,9 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
 
-    DynamicTheme.instance.addListener(() {
+    ThemeDynamic.instance.addListener(() {
       setState(() {
-        themeData = DynamicTheme.instance.lastTheme;
+        themeData = ThemeDynamic.instance.lastTheme;
       });
     });
 
