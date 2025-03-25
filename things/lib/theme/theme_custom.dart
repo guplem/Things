@@ -1,10 +1,7 @@
 import "package:flutter/material.dart";
-import "package:flutter/scheduler.dart";
-import "package:things/theme/dynamic_theme.dart";
+import "package:things/theme/theme_dynamic.dart";
 
 class ThemeCustom {
-  ThemeCustom._();
-
   // ROOT VALUES
   /// Space that must exist between cards (from M3 specs)
   static const double spaceVertical = 8; // Original value: 8
@@ -32,11 +29,9 @@ class ThemeCustom {
   static BorderRadius borderRadiusFullyRounded = BorderRadius.circular(999999);
   static double borderRadiusStandardValue = 12; //INFO: https://m3.material.io/styles/shape/shape-scale-tokens
 
-  static String text = "TEST";
-
   // THEME SETTINGS
   static ThemeData get defaultTheme => getTheme(color: defaultSeedColor, themeMode: defaultThemeMode, materialVersion: defaultMaterialVersion);
-  static Color get defaultSeedColor => DynamicTheme.colorOptions[9]; // Teal
+  static Color get defaultSeedColor => ThemeDynamic.colorOptions[3]; // M3 Base Color
   static ThemeMode get defaultThemeMode => ThemeMode.system;
   static int get defaultMaterialVersion => 3;
 
@@ -44,7 +39,7 @@ class ThemeCustom {
     bool useLightMode = true;
     switch (themeMode) {
       case ThemeMode.system:
-        useLightMode = SchedulerBinding.instance.window.platformBrightness == Brightness.light;
+        useLightMode = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.light;
         break;
       case ThemeMode.dark:
         useLightMode = false;
@@ -82,5 +77,4 @@ class ThemeCustom {
   static TextTheme textTheme(BuildContext context) => ThemeCustom.of(context).textTheme;
 
   static SliderThemeData sliderTheme(BuildContext context) => SliderTheme.of(context);
-
 }

@@ -70,7 +70,7 @@ class Debug {
 
     if (stack == null) {
       stack = StackTrace.current;
-      stack = stack.withoutLines(ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 2);
+      stack = stack.withoutLines(ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 1);
     }
     stack = stack.withoutLines(maxStackTraceRows: maxStackTraceRows ?? _getMaxDefaultStackTraceRowsFor(logType));
 
@@ -116,7 +116,7 @@ class Debug {
   /// Used to quickly debug things during development, this messages won't be printed in release mode.
   static void logDev(String message, {String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = false, ColorsConsole? messageColor, bool? useDebugPrint = true, StackTrace? stack}) {
     if (!_shouldPrint(printInRelease)) return;
-    log(message, stack: stack, logType: LogType.dev, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint);
+    log(message, stack: stack, logType: LogType.dev, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 2, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint);
   }
 
   /// Used to log warnings. Things that didn't go as expected, but the app can still continue working properly.
