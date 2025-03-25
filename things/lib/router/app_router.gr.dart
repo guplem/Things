@@ -14,8 +14,6 @@ import 'package:flutter/foundation.dart' as _i16;
 import 'package:flutter/material.dart' as _i15;
 import 'package:things/module/auth/login_page.dart' as _i3;
 import 'package:things/module/auth/logout_page.dart' as _i4;
-import 'package:things/module/error/not_found_page.dart' as _i7;
-import 'package:things/module/error/unauthorized_page.dart' as _i13;
 import 'package:things/module/group/group_page.dart' as _i1;
 import 'package:things/module/hub/hub_page.dart' as _i2;
 import 'package:things/module/need/needs_page.dart' as _i6;
@@ -23,6 +21,8 @@ import 'package:things/module/rejection/rejection_page.dart' as _i8;
 import 'package:things/module/search/search_page.dart' as _i10;
 import 'package:things/module/settings/settings_page.dart' as _i11;
 import 'package:things/module/thing/thing_page.dart' as _i12;
+import 'package:things/router/error_page/not_found_page.dart' as _i7;
+import 'package:things/router/error_page/unauthorized_page.dart' as _i13;
 import 'package:things/sandbox/sandbox_page.dart' as _i9;
 import 'package:things/theme/m3_demo/main.dart' as _i5;
 

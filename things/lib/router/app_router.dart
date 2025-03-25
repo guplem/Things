@@ -1,10 +1,10 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/widgets.dart";
-import "package:things/router/guards/access_guard.dart";
-import "package:things/router/guards/auth_guard.dart";
-import "package:things/router/guards/debug_guard.dart";
+import "package:things/router/guard/access_guard.dart";
+import "package:things/router/guard/auth_guard.dart";
+import "package:things/router/guard/debug_guard.dart";
 import "package:things/router/app_router.gr.dart";
-import "package:things/router/guards/admin_guard.dart";
+import "package:things/router/guard/admin_guard.dart";
 
 // Command to regenerate routes:
 // dart run build_runner build --delete-conflicting-outputs
