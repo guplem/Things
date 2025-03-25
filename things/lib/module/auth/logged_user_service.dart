@@ -28,7 +28,13 @@ class LoggedUserService {
 
   /// Initializes the authentication stream and listens to changes in the authentication state
   void _initializeAuthenticationStream() {
-    _authStream = FirebaseAuth.instance.userChanges();
+    Stream<User?> userStream = const Stream.empty();
+    try {
+      userStream = FirebaseAuth.instance.userChanges();
+    } on FirebaseException catch (e) {
+      Debug.logError("Error initializing authentication stream. Expected while running tests: ${e.message}", asException: false);
+    }
+    _authStream = userStream;
 
     _authStream.listen((firebaseUser) {
       if (firebaseUser == null) {
@@ -48,7 +54,7 @@ class LoggedUserService {
     });
   }
 
-//#region User
+  //#region User
   final ValueNotifier<UserFS?> userNotifier = ValueNotifier<UserFS?>(null);
 
   bool get userIsLogged => userNotifier.value != null;
@@ -61,11 +67,7 @@ class LoggedUserService {
       Debug.logWarningIf(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
 
       if (user != null && (userNotifier.value?.colorSelected != user.colorSelected || userNotifier.value?.useLightMode != user.useLightMode || userNotifier.value?.materialVersion != user.materialVersion)) {
-        ThemeDynamic.instance.updateTheme(
-          color: Color(user.colorSelected),
-          themeMode: user.useLightMode == null ? ThemeMode.system : (user.useLightMode! ? ThemeMode.light : ThemeMode.dark),
-          materialVersion: user.materialVersion,
-        );
+        ThemeDynamic.instance.updateTheme(color: Color(user.colorSelected), themeMode: user.useLightMode == null ? ThemeMode.system : (user.useLightMode! ? ThemeMode.light : ThemeMode.dark), materialVersion: user.materialVersion);
       }
 
       if (user != null && user.id == userNotifier.value?.id) {
@@ -127,9 +129,9 @@ class LoggedUserService {
     Debug.logSuccess("Stream of logged user has been set up");
   }
 
-//#endregion
+  //#endregion
 
-//#region Schedule
+  //#region Schedule
   final ValueNotifier<List<ThingFS>> scheduleNotifier = ValueNotifier<List<ThingFS>>([]);
 
   void updateSchedule({Duration? remainingAvailableTime, DateTime? start, UserFS? user, Set<String>? avoidedGroups}) {
@@ -142,12 +144,7 @@ class LoggedUserService {
     assert(user != null || avoidedGroups != null, "Either user or avoidedGroups must be provided");
     avoidedGroups ??= user!.avoidedGroups;
 
-    scheduleNotifier.value = PrioritizationAlgorithm.getSchedule(
-      avoidedGroups: avoidedGroups,
-      endOfAvailableTime: start.add(remainingAvailableTime),
-      start: start,
-      unmetNeeds: user?.unmetNeeds,
-    );
+    scheduleNotifier.value = PrioritizationAlgorithm.getSchedule(avoidedGroups: avoidedGroups, endOfAvailableTime: start.add(remainingAvailableTime), start: start, unmetNeeds: user?.unmetNeeds);
   }
 }
 
