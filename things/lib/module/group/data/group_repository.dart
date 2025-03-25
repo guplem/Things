@@ -45,7 +45,7 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
       clearAndIgnoreNewStream: clearAndIgnoreNewStream,
       // ignore: deprecated_member_use_from_same_package
       newStream: ThingRepository().fetchAllFromManyStream(parentDocumentIds: allRoutes),
-      afterChanges: (Set<String> added, _, __) async {
+      afterChanges: (Set<String> added, _, _) async {
         await ThingRepository().processMigrations(added);
       },
     );

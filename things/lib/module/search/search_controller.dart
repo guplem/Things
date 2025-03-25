@@ -78,7 +78,7 @@ class ThingsSearchController {
 
   void _setupThingListeners() {
     // Subscribe to ThingsRepository updates notifier
-    _thingsUnsubscribeFunction = ThingRepository().addUpdateListener((_, __, ___, ____) {
+    _thingsUnsubscribeFunction = ThingRepository().addUpdateListener((_, _, _, _) {
       _updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
     });
   }

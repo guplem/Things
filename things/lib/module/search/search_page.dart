@@ -185,7 +185,7 @@ class _SearchPageState extends State<SearchPage> {
   Widget _filtersWidget({bool isWrap = false}) {
     return ValueListenableBuilder(
         valueListenable: searchController.filters,
-        builder: (context, _, __) {
+        builder: (context, _, _) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: searchController.getFiltersBySection().entries.map((entry) {
