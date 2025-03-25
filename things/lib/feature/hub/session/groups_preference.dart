@@ -18,25 +18,33 @@ class GroupsPreference extends StatefulWidget {
 class _GroupsPreferenceState extends State<GroupsPreference> {
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Set<ValueNotifier<GroupFS?>>>(
-        valueListenable: GroupRepository().getAllLoaded,
-        builder: (BuildContext context, Set<ValueNotifier<GroupFS?>> groups, Widget? child) {
-          return ValueListenableBuilder<UserFS?>(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
+          child: Text(
+            localizedText(context).preferredGroups(2),
+            style: ThemeCustom.textTheme(context).titleLarge,
+          ),
+        ),
+        ValueListenableBuilder<Set<ValueNotifier<GroupFS?>>>(
+          valueListenable: GroupRepository().getAllLoaded,
+          builder: (BuildContext context, Set<ValueNotifier<GroupFS?>> groups, Widget? child) {
+            return ValueListenableBuilder<UserFS?>(
               valueListenable: LoggedUserService().userNotifier,
               builder: (BuildContext context, UserFS? user, Widget? child) {
                 return Wrap(
-                  spacing: ThemeCustom.spaceHorizontal,
-                  runSpacing: ThemeCustom.spaceVertical,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  alignment: WrapAlignment.center,
-                  runAlignment: WrapAlignment.center,
-                  children: [
-                    Text("${localizedText(context).preferredGroups(2)}:"),
-                    ...groupsWidgets(groups, user!.avoidedGroups),
-                  ],
+                  spacing: ThemeCustom.spaceHorizontal * 0.5,
+                  runSpacing: ThemeCustom.spaceVertical * 0.5,
+                  children: groupsWidgets(groups, user!.avoidedGroups),
                 );
-              });
-        });
+              },
+            );
+          },
+        ),
+      ],
+    );
   }
 
   List<Widget> groupsWidgets(Set<ValueNotifier<GroupFS?>> groupNotifiers, Set<String> avoidedGroupsIds) {

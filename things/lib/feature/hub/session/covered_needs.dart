@@ -22,25 +22,33 @@ class CoveredNeeds extends StatefulWidget {
 class _CoveredNeedsState extends State<CoveredNeeds> {
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-        valueListenable: NeedRepository().getAllLoaded,
-        builder: (BuildContext context, Set<ValueNotifier<NeedFS?>> needs, Widget? child) {
-          return ValueListenableBuilder<UserFS?>(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
+          child: Text(
+            localizedText(context).metNeeds(2),
+            style: ThemeCustom.textTheme(context).titleLarge,
+          ),
+        ),
+        ValueListenableBuilder(
+          valueListenable: NeedRepository().getAllLoaded,
+          builder: (BuildContext context, Set<ValueNotifier<NeedFS?>> needs, Widget? child) {
+            return ValueListenableBuilder<UserFS?>(
               valueListenable: LoggedUserService().userNotifier,
               builder: (BuildContext context, UserFS? user, Widget? child) {
                 return Wrap(
-                  spacing: ThemeCustom.spaceHorizontal,
-                  runSpacing: ThemeCustom.spaceVertical,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  alignment: WrapAlignment.center,
-                  runAlignment: WrapAlignment.center,
-                  children: [
-                    Text("${localizedText(context).metNeeds(2)}:"),
-                    ...needsWidgets(needs, user!.unmetNeeds),
-                  ],
+                  spacing: ThemeCustom.spaceHorizontal * 0.5,
+                  runSpacing: ThemeCustom.spaceVertical * 0.5,
+                  children: needsWidgets(needs, user!.unmetNeeds),
                 );
-              });
-        });
+              },
+            );
+          },
+        ),
+      ],
+    );
   }
 
   List<Widget> needsWidgets(Set<ValueNotifier<NeedFS?>> needNotifiers, Set<String> unmetNeeds) {
