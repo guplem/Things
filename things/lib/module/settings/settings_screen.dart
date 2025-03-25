@@ -15,17 +15,17 @@ import "package:things/flutter_essentials/library.dart";
 import "package:flutter/services.dart";
 
 @RoutePage()
-class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  State<SettingsPage> createState() => _SettingsPageState();
 }
 
 // Define enums for the SegmentedButton selectors
 enum MaterialVersionOption { material2, material3 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsPageState extends State<SettingsPage> {
   late int materialVersion;
   late ThemeMode themeMode;
   late Color colorSelected;
@@ -56,6 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Firebase UI widget
     return ProfileScreen(
       appBar: AppBar(
         title: Text(localizedText(context).settings),

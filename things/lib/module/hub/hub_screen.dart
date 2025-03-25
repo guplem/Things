@@ -21,14 +21,14 @@ import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
-class HubScreen extends StatefulWidget {
-  const HubScreen({super.key});
+class HubPage extends StatefulWidget {
+  const HubPage({super.key});
 
   @override
-  State<HubScreen> createState() => _HubScreenState();
+  State<HubPage> createState() => _HubPageState();
 }
 
-class _HubScreenState extends State<HubScreen> {
+class _HubPageState extends State<HubPage> {
   @override
   Widget build(BuildContext context) {
     return PageLayout(

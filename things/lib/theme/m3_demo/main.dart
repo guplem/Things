@@ -11,14 +11,14 @@ import 'src/constants.dart';
 import 'src/home.dart';
 
 @RoutePage()
-class Material3DemoScreen extends StatefulWidget {
-  const Material3DemoScreen({super.key});
+class Material3DemoPage extends StatefulWidget {
+  const Material3DemoPage({super.key});
 
   @override
-  State<Material3DemoScreen> createState() => _Material3DemoScreenState();
+  State<Material3DemoPage> createState() => _Material3DemoPageState();
 }
 
-class _Material3DemoScreenState extends State<Material3DemoScreen> {
+class _Material3DemoPageState extends State<Material3DemoPage> {
   bool _useMaterial3 = true;
   ThemeMode _themeMode = ThemeMode.system;
   ColorSeed _colorSelected = ColorSeed.baseColor;

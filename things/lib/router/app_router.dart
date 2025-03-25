@@ -12,8 +12,8 @@ import "package:things/router/guards/admin_guard.dart";
 // flutter packages pub run build_runner build --delete-conflicting-outputs
 // Docs: https://github.com/Milad-Akarie/auto_route_library
 
-@AutoRouterConfig(replaceInRouteName: "Screen,Route")
-class AppRouter extends RootStackRouter /*implements AutoRouteGuard*/ {
+@AutoRouterConfig(replaceInRouteName: "Page,Route")
+class AppRouter extends RootStackRouter {
   @override
   RouteType get defaultRouteType => const RouteType.material(); //.cupertino, .adaptive ..etc
 
@@ -39,6 +39,6 @@ class AppRouter extends RootStackRouter /*implements AutoRouteGuard*/ {
         AutoRoute(page: Material3DemoRoute.page, path: "/m3demo", guards: [DebugGuard()]),
         AutoRoute(page: UnauthorizedRoute.page, path: "/unauthorized"),
         AutoRoute(page: LogoutRoute.page, path: "/logout"),
-        AutoRoute(page: PageNotFoundRoute.page, path: "*"), // https://github.com/Milad-Akarie/auto_route_library#wildcards
+        AutoRoute(page: NotFoundRoute.page, path: "*"), // https://github.com/Milad-Akarie/auto_route_library#wildcards
       ];
 }

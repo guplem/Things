@@ -17,18 +17,18 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
-class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key, this.preselectedFilters});
+class SearchPage extends StatefulWidget {
+  const SearchPage({super.key, this.preselectedFilters});
 
   final List<String>? preselectedFilters;
 
   @override
-  State<SearchScreen> createState() => _SearchScreenState();
+  State<SearchPage> createState() => _SearchPageState();
 
   static List<String> defaultEnabledFiltersWith(List<String> additionalFilters) {
     return <String>[
       ...additionalFilters,
-      ...SearchScreen.defaultEnabledFilters,
+      ...SearchPage.defaultEnabledFilters,
     ];
   }
 
@@ -42,10 +42,10 @@ class SearchScreen extends StatefulWidget {
   ];
 }
 
-class _SearchScreenState extends State<SearchScreen> {
+class _SearchPageState extends State<SearchPage> {
   late TextEditingController textSearchController;
   late final ThingsSearchController searchController = ThingsSearchController(
-    preselectedFilters: widget.preselectedFilters ?? SearchScreen.defaultEnabledFilters,
+    preselectedFilters: widget.preselectedFilters ?? SearchPage.defaultEnabledFilters,
   );
   Timer? _debounce;
 
@@ -63,7 +63,7 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
-  bool _isSmallScreen(BuildContext context) {
+  bool _isSmallPage(BuildContext context) {
     return MediaQuery.of(context).size.width < 800;
   }
 
@@ -109,7 +109,7 @@ class _SearchScreenState extends State<SearchScreen> {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (!_isSmallScreen(context)) child!,
+                  if (!_isSmallPage(context)) child!,
                   Expanded(child: _results(scrollController, displayedThings)),
                 ],
               );
@@ -172,7 +172,7 @@ class _SearchScreenState extends State<SearchScreen> {
             onChanged: _onSearchTextChanged,
           ),
         ),
-        if (_isSmallScreen(context))
+        if (_isSmallPage(context))
           IconButton(
             icon: const Icon(Icons.filter_list),
             onPressed: _showFiltersDialog,

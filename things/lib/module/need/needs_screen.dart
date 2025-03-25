@@ -9,8 +9,8 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/module/need/need_preview.dart";
 
 @RoutePage()
-class NeedsScreen extends StatelessWidget {
-  const NeedsScreen({super.key});
+class NeedsPage extends StatelessWidget {
+  const NeedsPage({super.key});
 
   @override
   Widget build(BuildContext context) {

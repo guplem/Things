@@ -72,7 +72,7 @@ class _GroupPreviewState extends State<GroupPreview> {
 
         return FilledCard(
           onTap: () {
-            if (group.id != null) AppRouter().navigate(SearchRoute(preselectedFilters: SearchScreen.defaultEnabledFiltersWith([group.id!])));
+            if (group.id != null) AppRouter().navigate(SearchRoute(preselectedFilters: SearchPage.defaultEnabledFiltersWith([group.id!])));
           },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

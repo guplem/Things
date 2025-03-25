@@ -25,18 +25,18 @@ import "package:things/module/duration/duration_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 
 @RoutePage()
-class RejectionScreen extends StatefulWidget {
-  const RejectionScreen({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, super.key});
+class RejectionPage extends StatefulWidget {
+  const RejectionPage({@PathParam("thingId") required this.thingId, @PathParam("groupId") required this.groupId, super.key});
 
   final String groupId;
   final String thingId;
 
   @override
-  State<RejectionScreen> createState() => _RejectionScreenState();
+  State<RejectionPage> createState() => _RejectionPageState();
 }
 
-class _RejectionScreenState extends State<RejectionScreen> {
-  final DateTime timeOfLoadingScreen = DateTime.now();
+class _RejectionPageState extends State<RejectionPage> {
+  final DateTime timeOfLoadingPage = DateTime.now();
 
   //ALL THE VALUES OF THE THING THAT WILL BE EDITED AND LATER, SAVED:
   Set<String>? needs;
@@ -464,7 +464,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     // savingNotifier.value = false;
   }
 
-  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingScreen
+  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingPage
   Future<bool> warnIfCircularDependencies(ThingFS savedThing) async {
     if (_getUpdated(savedThing).hasCircularDependencies) {
       // Show alert dialog alerting of the issue
@@ -486,7 +486,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     return false;
   }
 
-  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingScreen
+  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingPage
   Future<bool> warnIfDependencyWillBeEternallyBlocked(ThingFS savedThing) async {
     var problematicDependencies = _getUpdated(savedThing).getDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished();
 
@@ -526,7 +526,7 @@ class _RejectionScreenState extends State<RejectionScreen> {
     return false;
   }
 
-  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingScreen
+  // TODO: Move this method to a helper class or something so it is not duplicated with the ThingPage
   Future<bool> warnIfDependantWillBeEternallyBlocked(ThingFS savedThing) async {
     var problematicDependants = _getUpdated(savedThing).getDependantsBlockedBecauseRequireThisThingToBeFullyFinished();
 
