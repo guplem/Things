@@ -39,6 +39,8 @@
     + [Standards](#standards)
       - [Code Comments](#code-comments)
     + [Packages and Dependencies](#packages-and-dependencies)
+- [Tips](#tips)
+  * [File nesting in Android Studio](#file-nesting-in-android-studio)
 
 <!-- tocstop -->
 
