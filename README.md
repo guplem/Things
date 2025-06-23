@@ -11,18 +11,8 @@
 # Things (old Time Manager)
 Let's manage your things so you don't have to.
 
-# Architecture
-TODO Add more information about the project
+> The README related to the project code is available [here](/things/README.md).
 
-# Tips
-## File nesting in Android Studio
-To make the file structure more readable, you can use the following settings in Android Studio:
-1. In the "Project" view, click on the gear icon in the top right corner.
-2. Select "File Nesting...".
-3. Add the following nesting rules:
+## Overview
 
-| Parent File Suffix | Child File Suffix                                      |
-|--------------------|-------------------------------------------------------|
-| .dart              | .dart.js; .dart.js.deps; .dart.js.map; .dart.js.tar.gz; .freezed.dart; .g.dart; .module |
-
-> This will group related files together (generated files, etc.) and make the project structure cleaner.
+**Things** is a software that helps you manage your tasks and projects. It is designed to be simple, intuitive, and efficient, allowing you to focus on what matters most and more importantly, to avoid wasting time choosing what to do next by selecting for you *thing* that you should do at any given time.
