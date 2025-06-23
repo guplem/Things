@@ -1,5 +1,3 @@
-
-
 <!-- toc -->
 
 - [Things (old Time Manager)](#things-old-time-manager)
@@ -13,21 +11,18 @@
 # Things (old Time Manager)
 Let's manage your things so you don't have to.
 
-## Overview of the projects
- - [Flutter App](things/README.md)
- - Firebase
- 	- Firestore
+# Architecture
+TODO Add more information about the project
 
-## GitHub conventions
-### Branches
-In order to manage the release status of each update, the repositories have 3 main branches:
-- **```main```**: where all features are pushed after implementing them. 
+# Tips
+## File nesting in Android Studio
+To make the file structure more readable, you can use the following settings in Android Studio:
+1. In the "Project" view, click on the gear icon in the top right corner.
+2. Select "File Nesting...".
+3. Add the following nesting rules:
 
-Apart from these branches, additional branches are created branching out from the ```main``` branch to implement any new feature.
+| Parent File Suffix | Child File Suffix                                      |
+|--------------------|-------------------------------------------------------|
+| .dart              | .dart.js; .dart.js.deps; .dart.js.map; .dart.js.tar.gz; .freezed.dart; .g.dart; .module |
 
-### Implementing new features
-1. Create a new branch branching out from the ```main``` branch.
-1. Make any changes needed in this new branch.
-1. Merge the newly created branch into to the ```main``` branch with all the changes.
-
-Once the merge is completed, the changes will become available in the ```main``` branch, which should mean available to the public.
+> This will group related files together (generated files, etc.) and make the project structure cleaner.
