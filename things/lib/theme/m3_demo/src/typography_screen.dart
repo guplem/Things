@@ -9,37 +9,17 @@ class TypographyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(
-      context,
-    ).textTheme.apply(displayColor: Theme.of(context).colorScheme.onSurface);
+    final textTheme = Theme.of(context).textTheme.apply(displayColor: Theme.of(context).colorScheme.onSurface);
     return Expanded(
       child: ListView(
         children: <Widget>[
           const SizedBox(height: 8),
-          TextStyleExample(
-            name: 'Display Large',
-            style: textTheme.displayLarge!,
-          ),
-          TextStyleExample(
-            name: 'Display Medium',
-            style: textTheme.displayMedium!,
-          ),
-          TextStyleExample(
-            name: 'Display Small',
-            style: textTheme.displaySmall!,
-          ),
-          TextStyleExample(
-            name: 'Headline Large',
-            style: textTheme.headlineLarge!,
-          ),
-          TextStyleExample(
-            name: 'Headline Medium',
-            style: textTheme.headlineMedium!,
-          ),
-          TextStyleExample(
-            name: 'Headline Small',
-            style: textTheme.headlineSmall!,
-          ),
+          TextStyleExample(name: 'Display Large', style: textTheme.displayLarge!),
+          TextStyleExample(name: 'Display Medium', style: textTheme.displayMedium!),
+          TextStyleExample(name: 'Display Small', style: textTheme.displaySmall!),
+          TextStyleExample(name: 'Headline Large', style: textTheme.headlineLarge!),
+          TextStyleExample(name: 'Headline Medium', style: textTheme.headlineMedium!),
+          TextStyleExample(name: 'Headline Small', style: textTheme.headlineSmall!),
           TextStyleExample(name: 'Title Large', style: textTheme.titleLarge!),
           TextStyleExample(name: 'Title Medium', style: textTheme.titleMedium!),
           TextStyleExample(name: 'Title Small', style: textTheme.titleSmall!),

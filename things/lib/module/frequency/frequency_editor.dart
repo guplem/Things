@@ -10,11 +10,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
 class FrequencyEditor extends DataWidget<FrequencyData?, FrequencyData?> {
-  const FrequencyEditor({
-    super.key,
-    required super.initialValue,
-    required super.onUpdate,
-  });
+  const FrequencyEditor({super.key, required super.initialValue, required super.onUpdate});
 
   @override
   State<FrequencyEditor> createState() => _FrequencyEditorState();
@@ -68,52 +64,60 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
               Flexible(
                 flex: 1,
                 child: TextFormField(
-                    controller: _repetitionsController,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    validator: (String? value) {
-                      if (value == null || value.isEmpty || int.tryParse(value) == null || int.tryParse(value)! <= 0) {
-                        return localizedText(context).mustBeGreaterThan(0);
-                      }
-                      return null;
-                    },
-                    onChanged: frequencyData == null
-                        ? null
-                        : (String val) {
-                            setState(() {
-                              int reps = int.tryParse(val) ?? 1;
-                              frequencyData = frequencyData?.copyWith(repetitions: reps > 0 ? reps : 1);
-                              widget.onUpdate(frequencyData);
-                              _hasUserEdited = true;
-                            });
-                          }),
+                  controller: _repetitionsController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  validator: (String? value) {
+                    if (value == null || value.isEmpty || int.tryParse(value) == null || int.tryParse(value)! <= 0) {
+                      return localizedText(context).mustBeGreaterThan(0);
+                    }
+                    return null;
+                  },
+                  onChanged: frequencyData == null
+                      ? null
+                      : (String val) {
+                          setState(() {
+                            int reps = int.tryParse(val) ?? 1;
+                            frequencyData = frequencyData?.copyWith(repetitions: reps > 0 ? reps : 1);
+                            widget.onUpdate(frequencyData);
+                            _hasUserEdited = true;
+                          });
+                        },
+                ),
               ),
             if (frequencyData?.repetitionsUnit != TimePeriod.anyTime) const Gap.horizontal(),
-            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime) Text((frequencyData?.repetitionsUnit == TimePeriod.total ? localizedText(context).timesIn(frequencyData?.repetitions ?? -1) : localizedText(context).timesEvery(frequencyData?.repetitions ?? -1)).toLowerCase()),
+            if (frequencyData?.repetitionsUnit != TimePeriod.anyTime)
+              Text(
+                (frequencyData?.repetitionsUnit == TimePeriod.total
+                        ? localizedText(context).timesIn(frequencyData?.repetitions ?? -1)
+                        : localizedText(context).timesEvery(frequencyData?.repetitions ?? -1))
+                    .toLowerCase(),
+              ),
             if (frequencyData?.repetitionsUnit != TimePeriod.anyTime) const Gap.horizontal(),
             Flexible(
               flex: 2,
               child: DropdownButton<TimePeriod>(
-                  value: frequencyData?.repetitionsUnit,
-                  items: [
-                    DropdownMenuItem(value: TimePeriod.anyTime, child: Text(localizedText(context).anyTime)),
-                    DropdownMenuItem(value: TimePeriod.total, child: Text(localizedText(context).total)),
-                    DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(1))),
-                    DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(1))),
-                    DropdownMenuItem(value: TimePeriod.week, child: Text(localizedText(context).week(1))),
-                    DropdownMenuItem(value: TimePeriod.month, child: Text(localizedText(context).month(1))),
-                    DropdownMenuItem(value: TimePeriod.year, child: Text(localizedText(context).year(1))),
-                  ],
-                  onChanged: frequencyData == null
-                      ? null
-                      : (TimePeriod? value) {
-                          setState(() {
-                            frequencyData = frequencyData?.copyWith(repetitionsUnit: value ?? TimePeriod.total);
-                            widget.onUpdate(frequencyData);
-                            _hasUserEdited = true;
-                          });
-                        }),
+                value: frequencyData?.repetitionsUnit,
+                items: [
+                  DropdownMenuItem(value: TimePeriod.anyTime, child: Text(localizedText(context).anyTime)),
+                  DropdownMenuItem(value: TimePeriod.total, child: Text(localizedText(context).total)),
+                  DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(1))),
+                  DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(1))),
+                  DropdownMenuItem(value: TimePeriod.week, child: Text(localizedText(context).week(1))),
+                  DropdownMenuItem(value: TimePeriod.month, child: Text(localizedText(context).month(1))),
+                  DropdownMenuItem(value: TimePeriod.year, child: Text(localizedText(context).year(1))),
+                ],
+                onChanged: frequencyData == null
+                    ? null
+                    : (TimePeriod? value) {
+                        setState(() {
+                          frequencyData = frequencyData?.copyWith(repetitionsUnit: value ?? TimePeriod.total);
+                          widget.onUpdate(frequencyData);
+                          _hasUserEdited = true;
+                        });
+                      },
+              ),
             ),
           ],
         ),
@@ -127,41 +131,43 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
               Flexible(
                 flex: 1,
                 child: TextFormField(
-                    controller: _waitController,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-                    onChanged: frequencyData == null
-                        ? null
-                        : (String val) {
-                            setState(() {
-                              frequencyData = frequencyData?.copyWith(wait: int.tryParse(val) ?? 1);
-                              widget.onUpdate(frequencyData);
-                              _hasUserEdited = true;
-                            });
-                          }),
+                  controller: _waitController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+                  onChanged: frequencyData == null
+                      ? null
+                      : (String val) {
+                          setState(() {
+                            frequencyData = frequencyData?.copyWith(wait: int.tryParse(val) ?? 1);
+                            widget.onUpdate(frequencyData);
+                            _hasUserEdited = true;
+                          });
+                        },
+                ),
               ),
               const Gap.horizontal(),
               Flexible(
                 flex: 2,
                 child: DropdownButton<TimePeriod>(
-                    value: frequencyData?.waitUnit,
-                    items: [
-                      DropdownMenuItem(value: TimePeriod.minute, child: Text(localizedText(context).minute(frequencyData?.wait ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(frequencyData?.wait ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(frequencyData?.wait ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.week, child: Text(localizedText(context).week(frequencyData?.wait ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.month, child: Text(localizedText(context).month(frequencyData?.wait ?? -1))),
-                      DropdownMenuItem(value: TimePeriod.year, child: Text(localizedText(context).year(frequencyData?.wait ?? -1))),
-                    ],
-                    onChanged: frequencyData == null
-                        ? null
-                        : (TimePeriod? value) {
-                            setState(() {
-                              frequencyData = frequencyData?.copyWith(waitUnit: value ?? TimePeriod.total);
-                              widget.onUpdate(frequencyData);
-                              _hasUserEdited = true;
-                            });
-                          }),
+                  value: frequencyData?.waitUnit,
+                  items: [
+                    DropdownMenuItem(value: TimePeriod.minute, child: Text(localizedText(context).minute(frequencyData?.wait ?? -1))),
+                    DropdownMenuItem(value: TimePeriod.hour, child: Text(localizedText(context).hour(frequencyData?.wait ?? -1))),
+                    DropdownMenuItem(value: TimePeriod.day, child: Text(localizedText(context).day(frequencyData?.wait ?? -1))),
+                    DropdownMenuItem(value: TimePeriod.week, child: Text(localizedText(context).week(frequencyData?.wait ?? -1))),
+                    DropdownMenuItem(value: TimePeriod.month, child: Text(localizedText(context).month(frequencyData?.wait ?? -1))),
+                    DropdownMenuItem(value: TimePeriod.year, child: Text(localizedText(context).year(frequencyData?.wait ?? -1))),
+                  ],
+                  onChanged: frequencyData == null
+                      ? null
+                      : (TimePeriod? value) {
+                          setState(() {
+                            frequencyData = frequencyData?.copyWith(waitUnit: value ?? TimePeriod.total);
+                            widget.onUpdate(frequencyData);
+                            _hasUserEdited = true;
+                          });
+                        },
+                ),
               ),
               const Gap.horizontal(),
               Text(localizedText(context).afterCompleting.toLowerCase()),
@@ -169,60 +175,72 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
           ),
         const Gap.verticalNewSection(),
         Flexible(child: Text(getFrequencyExplanation(context, frequencyData))),
-        const Padding(
-          padding: ThemeCustom.paddingVertical,
-          child: Divider(),
-        ),
+        const Padding(padding: ThemeCustom.paddingVertical, child: Divider()),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text((frequencyData?.repetitionsUnit == TimePeriod.total) ? localizedText(context).shouldBeCompletedBefore : localizedText(context).until),
+            Text(
+              (frequencyData?.repetitionsUnit == TimePeriod.total) ? localizedText(context).shouldBeCompletedBefore : localizedText(context).until,
+            ),
             const Gap.horizontal(),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextButton(
-                    onPressed: () => showDatePicker(
-                          initialDate: frequencyData?.finishDate ?? DateTime.now(),
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
-                          helpText: localizedText(context).selectEndDate,
+                  onPressed: () =>
+                      showDatePicker(
+                        initialDate: frequencyData?.finishDate ?? DateTime.now(),
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
+                        helpText: localizedText(context).selectEndDate,
+                        context: context,
+                      ).then((DateTime? selected) {
+                        if (selected != null) {
+                          DateTime date = frequencyData?.finishDate?.toLocal() ?? DateTime(0, 0, 0, 0, 0, 0, 0, 0); // So it is at 00:00
+                          setState(() {
+                            frequencyData = frequencyData?.copyWith(
+                              finishDate: date.copyWith(year: selected.year, month: selected.month, day: selected.day),
+                            );
+                            _hasUserEdited = true;
+                            widget.onUpdate(frequencyData);
+                          });
+                        }
+                      }),
+                  child: Text(
+                    frequencyData?.finishDate == null
+                        ? localizedText(context).setDate
+                        : DateFormat.yMMMd().format(frequencyData!.finishDate!.toLocal()),
+                  ),
+                ),
+                if (frequencyData?.finishDate != null)
+                  TextButton(
+                    onPressed: () =>
+                        showTimePicker(
+                          initialTime: TimeOfDay.fromDateTime(frequencyData!.finishDate!),
+                          helpText: localizedText(context).selectEndTime,
                           context: context,
-                        ).then((DateTime? selected) {
+                        ).then((TimeOfDay? selected) {
                           if (selected != null) {
-                            DateTime date = frequencyData?.finishDate?.toLocal() ?? DateTime(0, 0, 0, 0, 0, 0, 0, 0); // So it is at 00:00
                             setState(() {
-                              frequencyData = frequencyData?.copyWith(finishDate: date.copyWith(year: selected.year, month: selected.month, day: selected.day));
+                              frequencyData = frequencyData?.copyWith(
+                                finishDate: frequencyData!.finishDate!.toLocal().copyWith(hour: selected.hour, minute: selected.minute),
+                              );
                               _hasUserEdited = true;
                               widget.onUpdate(frequencyData);
                             });
                           }
                         }),
-                    child: Text(frequencyData?.finishDate == null ? localizedText(context).setDate : DateFormat.yMMMd().format(frequencyData!.finishDate!.toLocal()))),
-                if (frequencyData?.finishDate != null)
-                  TextButton(
-                      onPressed: () => showTimePicker(
-                            initialTime: TimeOfDay.fromDateTime(frequencyData!.finishDate!),
-                            helpText: localizedText(context).selectEndTime,
-                            context: context,
-                          ).then((TimeOfDay? selected) {
-                            if (selected != null) {
-                              setState(() {
-                                frequencyData = frequencyData?.copyWith(finishDate: frequencyData!.finishDate!.toLocal().copyWith(hour: selected.hour, minute: selected.minute));
-                                _hasUserEdited = true;
-                                widget.onUpdate(frequencyData);
-                              });
-                            }
-                          }),
-                      child: Text(DateFormat.Hm().format(frequencyData!.finishDate!.toLocal()))),
+                    child: Text(DateFormat.Hm().format(frequencyData!.finishDate!.toLocal())),
+                  ),
                 if (frequencyData?.finishDate != null)
                   IconButton(
-                      onPressed: () => setState(() {
-                            frequencyData = frequencyData?.copyWith(finishDate: null);
-                            widget.onUpdate(frequencyData);
-                            _hasUserEdited = true;
-                          }),
-                      icon: const Icon(Icons.remove_circle_rounded))
+                    onPressed: () => setState(() {
+                      frequencyData = frequencyData?.copyWith(finishDate: null);
+                      widget.onUpdate(frequencyData);
+                      _hasUserEdited = true;
+                    }),
+                    icon: const Icon(Icons.remove_circle_rounded),
+                  ),
               ],
             ),
           ],

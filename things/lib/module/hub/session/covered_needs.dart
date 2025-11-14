@@ -27,10 +27,7 @@ class _CoveredNeedsState extends State<CoveredNeeds> {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-          child: Text(
-            localizedText(context).metNeeds(2),
-            style: ThemeCustom.textTheme(context).titleLarge,
-          ),
+          child: Text(localizedText(context).metNeeds(2), style: ThemeCustom.textTheme(context).titleLarge),
         ),
         ValueListenableBuilder(
           valueListenable: NeedRepository().getAllLoaded,
@@ -62,20 +59,23 @@ class _CoveredNeedsState extends State<CoveredNeeds> {
 
     return needNotifiersSorted.map((needNotifier) {
       return ValueListenableBuilder(
-          valueListenable: needNotifier,
-          builder: (context, need, child) {
-            return FilterChip(
-              selected: !unmetNeeds.contains(need.idSafe),
-              label: Text(need?.name ?? localizedText(context).loading(localizedText(context).need)),
-              onSelected: (bool state) {
-                // Update in database
-                UserRepository().updateCoveredNeeds(needId: need.idSafe, isCovered: state);
+        valueListenable: needNotifier,
+        builder: (context, need, child) {
+          return FilterChip(
+            selected: !unmetNeeds.contains(need.idSafe),
+            label: Text(need?.name ?? localizedText(context).loading(localizedText(context).need)),
+            onSelected: (bool state) {
+              // Update in database
+              UserRepository().updateCoveredNeeds(needId: need.idSafe, isCovered: state);
 
-                // Ask in the user if want to change the active thing if the need of the active thing is not covered
-                if (!state) {
-                  ThingFS? activeThing = ThingRepository().rawData.firstWhereOrNull((thing) => thing.id == LoggedUserService().userNotifier.value!.activeThing);
-                  if (activeThing?.needs.contains(need.idSafe) ?? false) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              // Ask in the user if want to change the active thing if the need of the active thing is not covered
+              if (!state) {
+                ThingFS? activeThing = ThingRepository().rawData.firstWhereOrNull(
+                  (thing) => thing.id == LoggedUserService().userNotifier.value!.activeThing,
+                );
+                if (activeThing?.needs.contains(need.idSafe) ?? false) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
                       content: Text(localizedText(context).doYouWantToGetANewActiveThing),
                       duration: const Duration(seconds: 5),
                       action: SnackBarAction(
@@ -86,12 +86,14 @@ class _CoveredNeedsState extends State<CoveredNeeds> {
                         },
                       ),
                       showCloseIcon: true,
-                    ));
-                  }
+                    ),
+                  );
                 }
-              },
-            );
-          });
+              }
+            },
+          );
+        },
+      );
     }).toList();
   }
 }

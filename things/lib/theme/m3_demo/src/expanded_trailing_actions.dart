@@ -58,9 +58,7 @@ class ExpandedTrailingActions extends StatelessWidget {
           ),
           Row(
             children: [
-              useMaterial3
-                  ? const Text('Material 3')
-                  : const Text('Material 2'),
+              useMaterial3 ? const Text('Material 3') : const Text('Material 2'),
               Expanded(child: Container()),
               Switch(
                 value: useMaterial3,
@@ -71,22 +69,12 @@ class ExpandedTrailingActions extends StatelessWidget {
             ],
           ),
           const Divider(),
-          ExpandedColorSeedAction(
-            handleColorSelect: handleColorSelect,
-            colorSelected: colorSelected,
-            colorSelectionMethod: colorSelectionMethod,
-          ),
+          ExpandedColorSeedAction(handleColorSelect: handleColorSelect, colorSelected: colorSelected, colorSelectionMethod: colorSelectionMethod),
           const Divider(),
-          ExpandedImageColorAction(
-            handleImageSelect: handleImageSelect,
-            imageSelected: imageSelected,
-            colorSelectionMethod: colorSelectionMethod,
-          ),
+          ExpandedImageColorAction(handleImageSelect: handleImageSelect, imageSelected: imageSelected, colorSelectionMethod: colorSelectionMethod),
         ],
       ),
     );
-    return screenHeight > 740
-        ? trailingActionsBody
-        : SingleChildScrollView(child: trailingActionsBody);
+    return screenHeight > 740 ? trailingActionsBody : SingleChildScrollView(child: trailingActionsBody);
   }
 }

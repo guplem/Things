@@ -18,11 +18,7 @@ class UserRepository extends iRepository<UserFS> {
   factory UserRepository() => _instance ??= UserRepository._initialize();
 
   // Private constructor
-  UserRepository._initialize()
-      : super(
-          repositoryName: "UserRepository",
-          collectionPath: ["users"],
-        );
+  UserRepository._initialize() : super(repositoryName: "UserRepository", collectionPath: ["users"]);
 
   @override
   @protected
@@ -41,7 +37,7 @@ class UserRepository extends iRepository<UserFS> {
     return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
 
-//#region Fetching
+  //#region Fetching
 
   DocumentReference<UserFS?> fetchFirebaseAuthLoggedUserFromDatabase() {
     if (FirebaseAuth.instance.currentUser == null) {
@@ -69,12 +65,15 @@ class UserRepository extends iRepository<UserFS> {
     String filteredSearchText = searchText.trim();
     if (filteredSearchText.isNullOrEmpty) return {};
     // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    return await collectionReference().where("displayName", isGreaterThanOrEqualTo: filteredSearchText).where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff").future();
+    return await collectionReference()
+        .where("displayName", isGreaterThanOrEqualTo: filteredSearchText)
+        .where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
+        .future();
   }
 
-//#endregion
+  //#endregion
 
-//#region Update
+  //#region Update
 
   /// Creates the user if it does not exist yet.
   /// If the user already exists, it will not be created again and the existing user will be returned.
@@ -103,7 +102,9 @@ class UserRepository extends iRepository<UserFS> {
   @override
   Future<Query<UserFS>> set({required Set<UserFS> objects, List<String>? parentDocumentIds}) async {
     if (objects.any((user) => user.id != FirebaseAuth.instance.currentUser!.uid)) {
-      Debug.logError("Trying to update a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | Unexpected users to update: ${objects.where((user) => user.id != FirebaseAuth.instance.currentUser!.uid).map((user) => user.id).toList().join(", ")}");
+      Debug.logError(
+        "Trying to update a user that is not the logged one. Logged user: ${FirebaseAuth.instance.currentUser!.uid} | Unexpected users to update: ${objects.where((user) => user.id != FirebaseAuth.instance.currentUser!.uid).map((user) => user.id).toList().join(", ")}",
+      );
       // Avoid continuing with the update
       throw Exception("Trying to update a user that is not the logged one.");
     }
@@ -146,7 +147,10 @@ class UserRepository extends iRepository<UserFS> {
 
     if (changes.isNotEmpty) {
       // Update the user in Firestore
-      return _documentOfLoggedUser().update(changes).then((_) => Debug.logUploaded("Logged user updated in FS with the local data: ${changes.toString()}")).catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
+      return _documentOfLoggedUser()
+          .update(changes)
+          .then((_) => Debug.logUploaded("Logged user updated in FS with the local data: ${changes.toString()}"))
+          .catchError((error) => Debug.logError("Failed to update logged user in FS with the local data: ${changes.toString()}. Error: $error"));
     }
 
     return Future.value();
@@ -174,16 +178,15 @@ class UserRepository extends iRepository<UserFS> {
           "activeThingSetDate": userJson["activeThingSetDate"],
         })
         .then((_) => Debug.logUploaded("Active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup'"))
-        .catchError((error) => Debug.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"));
+        .catchError(
+          (error) => Debug.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"),
+        );
   }
 
   Future<void> updateSessionDuration({required Duration newSessionDuration}) {
     Map<String, dynamic> userJson = UserFS(sessionDuration: newSessionDuration, sessionStart: DateTime.now()).toMap();
     return _documentOfLoggedUser()
-        .update({
-          "sessionDuration": userJson["sessionDuration"],
-          "sessionStart": userJson["sessionStart"],
-        })
+        .update({"sessionDuration": userJson["sessionDuration"], "sessionStart": userJson["sessionStart"]})
         .then((_) => Debug.logUploaded("Session duration of logged user updated to '$newSessionDuration'"))
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
   }
@@ -191,12 +194,17 @@ class UserRepository extends iRepository<UserFS> {
   Future<void> updateCalendar({required ScheduleData? newCalendar}) {
     Map<String, dynamic> thingJson = UserFS(calendarStartDate: newCalendar?.start, calendarWeeklySchedule: newCalendar?.weeklySchedule).toMap();
     return _documentOfLoggedUser()
-        .update({
-          "calendarStartDate": thingJson["calendarStartDate"],
-          "calendarWeeklySchedule": thingJson["calendarWeeklySchedule"],
-        })
-        .then((_) => Debug.logUploaded("Updated thing to have a calendar of 'Start: ${thingJson["calendarStartDate"]},\n Weekly Schedule: ${thingJson["calendarWeeklySchedule"]}'"))
-        .catchError((error) => Debug.logError("Failed to update thing to have a calendar of '${thingJson["calendarStartDate"]},\n ${thingJson["calendarWeeklySchedule"]}'"));
+        .update({"calendarStartDate": thingJson["calendarStartDate"], "calendarWeeklySchedule": thingJson["calendarWeeklySchedule"]})
+        .then(
+          (_) => Debug.logUploaded(
+            "Updated thing to have a calendar of 'Start: ${thingJson["calendarStartDate"]},\n Weekly Schedule: ${thingJson["calendarWeeklySchedule"]}'",
+          ),
+        )
+        .catchError(
+          (error) => Debug.logError(
+            "Failed to update thing to have a calendar of '${thingJson["calendarStartDate"]},\n ${thingJson["calendarWeeklySchedule"]}'",
+          ),
+        );
   }
 
   Future<void> updateGroupPreference({required String groupId, required bool isPreferred}) {
@@ -208,9 +216,7 @@ class UserRepository extends iRepository<UserFS> {
     }
     Map<String, dynamic> userJson = UserFS(avoidedGroups: avoidedGroupsIds).toMap();
     return _documentOfLoggedUser()
-        .update({
-          "avoidedGroups": userJson["avoidedGroups"],
-        })
+        .update({"avoidedGroups": userJson["avoidedGroups"]})
         .then((_) => Debug.logUploaded("Avoided groups of logged user updated to '$avoidedGroupsIds'"))
         .catchError((error) => Debug.logError("Failed to update avoided groups of logged user updated to '$avoidedGroupsIds': $error"));
   }
@@ -228,12 +234,10 @@ class UserRepository extends iRepository<UserFS> {
   Future<void> updateUnmetNeeds({required Set<String> newUnmetNeeds}) {
     Map<String, dynamic> userJson = UserFS(unmetNeeds: newUnmetNeeds).toMap();
     return _documentOfLoggedUser()
-        .update({
-          "unmetNeeds": userJson["unmetNeeds"],
-        })
+        .update({"unmetNeeds": userJson["unmetNeeds"]})
         .then((_) => Debug.logUploaded("Unmet needs of logged user updated to '$newUnmetNeeds'"))
         .catchError((error) => Debug.logError("Failed to update unmet needs of logged user updated to '$newUnmetNeeds': $error"));
   }
 
-//#endregion
+  //#endregion
 }

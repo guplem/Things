@@ -1,5 +1,6 @@
 // coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
@@ -21,11 +22,18 @@ class FirestoreDocumentMapper extends ClassMapperBase<FirestoreDocument> {
   final String id = 'FirestoreDocument';
 
   static String? _$id(FirestoreDocument v) => v.id;
-  static const Field<FirestoreDocument, String> _f$id =
-      Field('id', _$id, opt: true);
+  static const Field<FirestoreDocument, String> _f$id = Field(
+    'id',
+    _$id,
+    opt: true,
+  );
   static String _$creationId(FirestoreDocument v) => v.creationId;
-  static const Field<FirestoreDocument, String> _f$creationId =
-      Field('creationId', _$creationId, opt: true, def: "");
+  static const Field<FirestoreDocument, String> _f$creationId = Field(
+    'creationId',
+    _$creationId,
+    opt: true,
+    def: "",
+  );
 
   @override
   final MappableFields<FirestoreDocument> fields = const {
@@ -35,7 +43,9 @@ class FirestoreDocumentMapper extends ClassMapperBase<FirestoreDocument> {
 
   static FirestoreDocument _instantiate(DecodingData data) {
     return FirestoreDocument(
-        id: data.dec(_f$id), creationId: data.dec(_f$creationId));
+      id: data.dec(_f$id),
+      creationId: data.dec(_f$creationId),
+    );
   }
 
   @override
@@ -61,41 +71,58 @@ mixin FirestoreDocumentMappable {
         .encodeMap<FirestoreDocument>(this as FirestoreDocument);
   }
 
-  FirestoreDocumentCopyWith<FirestoreDocument, FirestoreDocument,
-          FirestoreDocument>
-      get copyWith => _FirestoreDocumentCopyWithImpl(
-          this as FirestoreDocument, $identity, $identity);
+  FirestoreDocumentCopyWith<
+    FirestoreDocument,
+    FirestoreDocument,
+    FirestoreDocument
+  >
+  get copyWith =>
+      _FirestoreDocumentCopyWithImpl<FirestoreDocument, FirestoreDocument>(
+        this as FirestoreDocument,
+        $identity,
+        $identity,
+      );
   @override
   String toString() {
-    return FirestoreDocumentMapper.ensureInitialized()
-        .stringifyValue(this as FirestoreDocument);
+    return FirestoreDocumentMapper.ensureInitialized().stringifyValue(
+      this as FirestoreDocument,
+    );
   }
 
   @override
   bool operator ==(Object other) {
-    return FirestoreDocumentMapper.ensureInitialized()
-        .equalsValue(this as FirestoreDocument, other);
+    return FirestoreDocumentMapper.ensureInitialized().equalsValue(
+      this as FirestoreDocument,
+      other,
+    );
   }
 
   @override
   int get hashCode {
-    return FirestoreDocumentMapper.ensureInitialized()
-        .hashValue(this as FirestoreDocument);
+    return FirestoreDocumentMapper.ensureInitialized().hashValue(
+      this as FirestoreDocument,
+    );
   }
 }
 
 extension FirestoreDocumentValueCopy<$R, $Out>
     on ObjectCopyWith<$R, FirestoreDocument, $Out> {
   FirestoreDocumentCopyWith<$R, FirestoreDocument, $Out>
-      get $asFirestoreDocument =>
-          $base.as((v, t, t2) => _FirestoreDocumentCopyWithImpl(v, t, t2));
+  get $asFirestoreDocument => $base.as(
+    (v, t, t2) => _FirestoreDocumentCopyWithImpl<$R, $Out>(v, t, t2),
+  );
 }
 
-abstract class FirestoreDocumentCopyWith<$R, $In extends FirestoreDocument,
-    $Out> implements ClassCopyWith<$R, $In, $Out> {
+abstract class FirestoreDocumentCopyWith<
+  $R,
+  $In extends FirestoreDocument,
+  $Out
+>
+    implements ClassCopyWith<$R, $In, $Out> {
   $R call({String? id, String? creationId});
   FirestoreDocumentCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
-      Then<$Out2, $R2> t);
+    Then<$Out2, $R2> t,
+  );
 }
 
 class _FirestoreDocumentCopyWithImpl<$R, $Out>
@@ -107,18 +134,21 @@ class _FirestoreDocumentCopyWithImpl<$R, $Out>
   late final ClassMapperBase<FirestoreDocument> $mapper =
       FirestoreDocumentMapper.ensureInitialized();
   @override
-  $R call({Object? id = $none, String? creationId}) =>
-      $apply(FieldCopyWithData({
-        if (id != $none) #id: id,
-        if (creationId != null) #creationId: creationId
-      }));
+  $R call({Object? id = $none, String? creationId}) => $apply(
+    FieldCopyWithData({
+      if (id != $none) #id: id,
+      if (creationId != null) #creationId: creationId,
+    }),
+  );
   @override
   FirestoreDocument $make(CopyWithData data) => FirestoreDocument(
-      id: data.get(#id, or: $value.id),
-      creationId: data.get(#creationId, or: $value.creationId));
+    id: data.get(#id, or: $value.id),
+    creationId: data.get(#creationId, or: $value.creationId),
+  );
 
   @override
   FirestoreDocumentCopyWith<$R2, FirestoreDocument, $Out2> $chain<$R2, $Out2>(
-          Then<$Out2, $R2> t) =>
-      _FirestoreDocumentCopyWithImpl($value, $cast, t);
+    Then<$Out2, $R2> t,
+  ) => _FirestoreDocumentCopyWithImpl<$R2, $Out2>($value, $cast, t);
 }
+

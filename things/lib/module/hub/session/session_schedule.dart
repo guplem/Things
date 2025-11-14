@@ -9,10 +9,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:uuid/uuid.dart";
 
 class SessionSchedule extends StatelessWidget {
-  const SessionSchedule({
-    super.key,
-    required this.scrollController,
-  });
+  const SessionSchedule({super.key, required this.scrollController});
 
   final ScrollController scrollController;
 
@@ -39,9 +36,7 @@ class SessionSchedule extends StatelessWidget {
               items.add(
                 Row(
                   children: [
-                    TitleSection(
-                      localizedText(context).schedule,
-                    ),
+                    TitleSection(localizedText(context).schedule),
                     if (sessionOngoing)
                       IconButton(
                         onPressed: () => LoggedUserService().updateSchedule(user: user),
@@ -54,20 +49,19 @@ class SessionSchedule extends StatelessWidget {
             }
 
             // Add things to the list
-            items.addAll(schedule.map((ThingFS thing) {
-              appearanceCount[thing.id!] = appearanceCount[thing.id!] == null ? 1 : appearanceCount[thing.id]! + 1;
-              String keySuffix = appearanceCount[thing.id] == 1 ? "" : "-${appearanceCount[thing.id]}";
-              return ThingPreview(
-                key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
-                thingId: thing.id!,
-                onTap: () => UserRepository().updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
-              );
-            }).toList());
-
-            return ListView(
-              controller: scrollController,
-              children: items,
+            items.addAll(
+              schedule.map((ThingFS thing) {
+                appearanceCount[thing.id!] = appearanceCount[thing.id!] == null ? 1 : appearanceCount[thing.id]! + 1;
+                String keySuffix = appearanceCount[thing.id] == 1 ? "" : "-${appearanceCount[thing.id]}";
+                return ThingPreview(
+                  key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
+                  thingId: thing.id!,
+                  onTap: () => UserRepository().updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
+                );
+              }).toList(),
             );
+
+            return ListView(controller: scrollController, children: items);
           },
         );
       },

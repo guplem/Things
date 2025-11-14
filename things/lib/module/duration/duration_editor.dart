@@ -16,12 +16,7 @@ class DurationEditor extends DataWidget<Duration?, MinMaxDuration?> {
   final bool emptySelectionAllowed;
 
   // initialValue is the initialValueMax, the initialValueMin is calculated automatically
-  const DurationEditor({
-    super.key,
-    required this.emptySelectionAllowed,
-    required super.initialValue,
-    required super.onUpdate,
-  });
+  const DurationEditor({super.key, required this.emptySelectionAllowed, required super.initialValue, required super.onUpdate});
 
   @override
   State<DurationEditor> createState() => _DurationEditorState();

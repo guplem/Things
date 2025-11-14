@@ -10,14 +10,7 @@ class RejectionReason extends StatefulWidget {
   final DataWidget child;
   final String? selectedText;
 
-  const RejectionReason({
-    super.key,
-    required this.image,
-    this.explanation = "",
-    required this.title,
-    required this.child,
-    this.selectedText,
-  });
+  const RejectionReason({super.key, required this.image, this.explanation = "", required this.title, required this.child, this.selectedText});
 
   @override
   State<RejectionReason> createState() => _RejectionReasonState();
@@ -43,25 +36,18 @@ class _RejectionReasonState extends State<RejectionReason> {
             // Padding around the card ListTile
             title: Text(widget.title),
             subtitle: widget.explanation.isNullOrEmpty ? null : Text(widget.explanation),
-            onTap: () => setState(() => selected = true/*!selected*/), // Removed to prevent the edits from going away
+            onTap: () => setState(() => selected = true /*!selected*/), // Removed to prevent the edits from going away
             leading: Image(image: widget.image.image),
             trailing: Icon(selected ? Icons.expand_less_rounded : Icons.expand_more_rounded),
             selected: selected,
-
           ),
           if (selected) const Divider(height: 0),
           if (selected && widget.selectedText != null)
             Padding(
               padding: ThemeCustom.paddingStandard,
-              child: Row(
-                children: [Text(widget.selectedText!), const Spacer()],
-              ),
+              child: Row(children: [Text(widget.selectedText!), const Spacer()]),
             ),
-          if (selected)
-            Padding(
-              padding: ThemeCustom.paddingStandard,
-              child: widget.child,
-            ),
+          if (selected) Padding(padding: ThemeCustom.paddingStandard, child: widget.child),
         ],
       ),
     );

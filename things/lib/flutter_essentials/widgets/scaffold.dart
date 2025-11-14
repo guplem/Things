@@ -31,8 +31,8 @@ class ScaffoldCustom extends StatefulWidget {
     this.isInBottomSheet = false,
     this.floatingActionButton,
     this.showFloatingActionButtonIfNoScrollableContent = true,
-  })  : bodyBuilder = null,
-        assert(body != null);
+  }) : bodyBuilder = null,
+       assert(body != null);
 
   const ScaffoldCustom.scrollable({
     required this.pageTitle,
@@ -43,8 +43,8 @@ class ScaffoldCustom extends StatefulWidget {
     this.floatingActionButton,
     this.showFloatingActionButtonIfNoScrollableContent = true,
     required this.bodyBuilder,
-  })  : body = null,
-        assert(bodyBuilder != null);
+  }) : body = null,
+       assert(bodyBuilder != null);
 
   @override
   State<ScaffoldCustom> createState() => _ScaffoldCustomState();
@@ -65,7 +65,10 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         setState(() {
-          _showFloatingActionButton = widget.floatingActionButton != null && ((_scrollController.position.maxScrollExtent > 0) || (_scrollController.position.maxScrollExtent <= 0 && widget.showFloatingActionButtonIfNoScrollableContent));
+          _showFloatingActionButton =
+              widget.floatingActionButton != null &&
+              ((_scrollController.position.maxScrollExtent > 0) ||
+                  (_scrollController.position.maxScrollExtent <= 0 && widget.showFloatingActionButtonIfNoScrollableContent));
         });
       }
     });
@@ -83,28 +86,30 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
       key: _key,
       onVisibilityChanged: (info) {
         if (info.visibleFraction > 0.0) {
-          Debug.logUpdate('New visible screen: "${widget.pageTitle}". Setting application switcher description.', maxStackTraceRows: 0, signature: "👀 ");
+          Debug.logUpdate(
+            'New visible screen: "${widget.pageTitle}". Setting application switcher description.',
+            maxStackTraceRows: 0,
+            signature: "👀 ",
+          );
           SystemChrome.setApplicationSwitcherDescription(
-            ApplicationSwitcherDescription(
-              label: widget.pageTitle,
-              primaryColor: ThemeCustom.colorScheme(context).primary.toARGB32(),
-            ),
+            ApplicationSwitcherDescription(label: widget.pageTitle, primaryColor: ThemeCustom.colorScheme(context).primary.toARGB32()),
           );
         }
       },
-      child: Builder(builder: (context) {
-        if (!widget.isInBottomSheet) {
-          return Scaffold(
-            // If issues with the "back button" are detected, maybe this is necessary:
-            // https://github.com/Milad-Akarie/auto_route_library#autoleadingbutton-backbutton
-            // https://stackoverflow.com/a/72134444/7927429
-            appBar: (kIsWeb && !kDebugMode && !widget.showAppBarInWeb) ? null : widget.appBar,
-            floatingActionButton: FloatingButtonVisibility(
-              duration: floatingActionButtonAnimationDuration,
-              visible: _showFloatingActionButton,
-              child: widget.floatingActionButton,
-            ),
-            body: NotificationListener<UserScrollNotification>(
+      child: Builder(
+        builder: (context) {
+          if (!widget.isInBottomSheet) {
+            return Scaffold(
+              // If issues with the "back button" are detected, maybe this is necessary:
+              // https://github.com/Milad-Akarie/auto_route_library#autoleadingbutton-backbutton
+              // https://stackoverflow.com/a/72134444/7927429
+              appBar: (kIsWeb && !kDebugMode && !widget.showAppBarInWeb) ? null : widget.appBar,
+              floatingActionButton: FloatingButtonVisibility(
+                duration: floatingActionButtonAnimationDuration,
+                visible: _showFloatingActionButton,
+                child: widget.floatingActionButton,
+              ),
+              body: NotificationListener<UserScrollNotification>(
                 onNotification: (UserScrollNotification notification) {
                   if (notification.metrics.axis == Axis.vertical) {
                     if (notification.metrics.extentAfter > 0 || notification.metrics.extentBefore > 0) {
@@ -125,20 +130,18 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
 
                   return true;
                 },
-                child: getBody(context)),
-          );
-        } else {
-          return getBody(context);
-        }
-      }),
+                child: getBody(context),
+              ),
+            );
+          } else {
+            return getBody(context);
+          }
+        },
+      ),
     );
   }
 
   Widget getBody(BuildContext context) {
-    return SafeArea(
-      maintainBottomViewPadding: true,
-      bottom: false,
-      child: widget.body ?? widget.bodyBuilder!(context, _scrollController),
-    );
+    return SafeArea(maintainBottomViewPadding: true, bottom: false, child: widget.body ?? widget.bodyBuilder!(context, _scrollController));
   }
 }

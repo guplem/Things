@@ -9,11 +9,7 @@ import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
 
 class GroupSelectedEditor extends DataWidget<String?, String> {
-  const GroupSelectedEditor({
-    super.key,
-    required super.onUpdate,
-    required super.initialValue,
-  });
+  const GroupSelectedEditor({super.key, required super.onUpdate, required super.initialValue});
 
   @override
   State<GroupSelectedEditor> createState() => _GroupSelectedEditorState();
@@ -36,19 +32,20 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
       children: [
         if (groupId != null)
           ValueListenableBuilder<GroupFS?>(
-              valueListenable: GroupRepository().get([groupId!]).first,
-              builder: (BuildContext context, GroupFS? group, Widget? child) {
-                return ShimmerEffect(
-                  enabled: group == null,
-                  fill: true,
-                  child: Text((group == null ? "Null ${localizedText(context).group(1)}" : group.nameFormatted), style: ThemeCustom.textTheme(context).titleLarge),
-                );
-              }),
-        if (groupId == null)
-          FilledButton(
-            onPressed: openGroupSelector,
-            child: Text(localizedText(context).selectTheMasc(localizedText(context).group(1))),
+            valueListenable: GroupRepository().get([groupId!]).first,
+            builder: (BuildContext context, GroupFS? group, Widget? child) {
+              return ShimmerEffect(
+                enabled: group == null,
+                fill: true,
+                child: Text(
+                  (group == null ? "Null ${localizedText(context).group(1)}" : group.nameFormatted),
+                  style: ThemeCustom.textTheme(context).titleLarge,
+                ),
+              );
+            },
           ),
+        if (groupId == null)
+          FilledButton(onPressed: openGroupSelector, child: Text(localizedText(context).selectTheMasc(localizedText(context).group(1)))),
         if (groupId != null) IconButton(onPressed: openGroupSelector, icon: const Icon(Icons.compare_arrows_rounded)),
       ],
     );

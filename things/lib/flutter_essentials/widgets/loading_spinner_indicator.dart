@@ -2,7 +2,6 @@ import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class LoadingSpinnerIndicator extends StatelessWidget {
-
   /// Use Small for buttons, inline loading indicators, ...
   const LoadingSpinnerIndicator({super.key, this.text, this.small = false});
 
@@ -13,11 +12,7 @@ class LoadingSpinnerIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     // https://stackoverflow.com/a/66711802/7927429
     if (small) {
-      return SizedBox(
-        height: 15,
-        width: 15,
-        child: getInner(),
-      );
+      return SizedBox(height: 15, width: 15, child: getInner());
     }
     return getInner();
   }

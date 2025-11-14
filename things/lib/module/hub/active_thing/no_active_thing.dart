@@ -51,13 +51,16 @@ class _NoActiveThingState extends State<NoActiveThing> {
                   setState(() => quickThings = getQuickThingsToDo());
                 },
               ),
-            )
+            ),
         ],
       ),
     );
   }
 
   int getQuickThingsToDo() {
-    return PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: true, endAvailableTime: DateTime.now().add(NoActiveThing.quickThingDuration)).length;
+    return PrioritizationAlgorithm.getThingsToDo(
+      includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+      endAvailableTime: DateTime.now().add(NoActiveThing.quickThingDuration),
+    ).length;
   }
 }

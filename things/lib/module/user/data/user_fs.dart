@@ -12,7 +12,9 @@ part "user_fs.mapper.dart";
 
 // TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
-@MappableClass(discriminatorValue: "User") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
+@MappableClass(
+  discriminatorValue: "User",
+) // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
 class UserFS extends FirestoreDocument with UserFSMappable {
   /// The [activeThing] field points to the ID of the thing that is currently being worked on.
   @MappableField(key: "activeThing")
@@ -79,7 +81,8 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     this.unmetNeeds = const {},
   });
 
-  ThingRef? get activeThingRef => activeThing != null && activeThingGroup != null ? ThingRef(thingId: activeThing!, groupId: activeThingGroup!) : null;
+  ThingRef? get activeThingRef =>
+      activeThing != null && activeThingGroup != null ? ThingRef(thingId: activeThing!, groupId: activeThingGroup!) : null;
 
   Duration remainingAvailableTime({DateTime? date}) {
     date ??= DateTime.now();

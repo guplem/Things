@@ -93,9 +93,14 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
                       filled: true,
                       labelText: widget.label,
                       fillColor: Colors.transparent,
-                      floatingLabelStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(fontSize: ThemeCustom.textTheme(context).headlineSmall!.fontSize! * 1.35),
+                      floatingLabelStyle: ThemeCustom.textTheme(
+                        context,
+                      ).headlineSmall!.copyWith(fontSize: ThemeCustom.textTheme(context).headlineSmall!.fontSize! * 1.35),
                       labelStyle: ThemeCustom.textTheme(context).headlineSmall,
-                      border: const OutlineInputBorder(borderSide: BorderSide.none /*transparent border*/, borderRadius: BorderRadius.all(Radius.circular(999999))),
+                      border: const OutlineInputBorder(
+                        borderSide: BorderSide.none /*transparent border*/,
+                        borderRadius: BorderRadius.all(Radius.circular(999999)),
+                      ),
                     ),
                     maxLines: null,
                   ),

@@ -51,9 +51,7 @@ class _LoginPageState extends State<LoginPage> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return ScaffoldCustom(
             pageTitle: localizedText(context).loading(""),
-            body: const Center(
-              child: LoadingSpinnerIndicator(),
-            ),
+            body: const Center(child: LoadingSpinnerIndicator()),
           );
         }
 
@@ -63,12 +61,13 @@ class _LoginPageState extends State<LoginPage> {
           // Firebase UI widget
           return SignInScreen(
             // no providerConfigs property - global configuration will be used instead
-
             subtitleBuilder: (BuildContext context, AuthAction action) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
                 child: Text(
-                  action == AuthAction.signIn ? "${localizedText(context).welcome} ${localizedText(context).signInRequest}" : "${localizedText(context).welcome} ${localizedText(context).registerRequest}",
+                  action == AuthAction.signIn
+                      ? "${localizedText(context).welcome} ${localizedText(context).signInRequest}"
+                      : "${localizedText(context).welcome} ${localizedText(context).registerRequest}",
                 ),
               );
             },
@@ -78,13 +77,17 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   children: <Widget>[
                     RichText(
-                      text: TextSpan(text: "${localizedText(context).bySigningInYouAgreeToOur} ", style: ThemeCustom.textTheme(context).bodyMedium, children: [
-                        TextSpan(
-                          text: localizedText(context).termsAndConditions.toLowerCase(),
-                          style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
-                          recognizer: _tapTaCRecognizer,
-                        )
-                      ]),
+                      text: TextSpan(
+                        text: "${localizedText(context).bySigningInYouAgreeToOur} ",
+                        style: ThemeCustom.textTheme(context).bodyMedium,
+                        children: [
+                          TextSpan(
+                            text: localizedText(context).termsAndConditions.toLowerCase(),
+                            style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
+                            recognizer: _tapTaCRecognizer,
+                          ),
+                        ],
+                      ),
                     ),
                     if (kDebugMode)
                       Padding(
@@ -92,11 +95,19 @@ class _LoginPageState extends State<LoginPage> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: <Widget>[
-                            FilledButton.icon(onPressed: () => AppRouter().navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
-                            OutlinedButton.icon(onPressed: () => AppRouter().navigate(const Material3DemoRoute()), icon: const Icon(Icons.palette_rounded), label: const Text("M3 demo")),
+                            FilledButton.icon(
+                              onPressed: () => AppRouter().navigate(const SandboxRoute()),
+                              icon: const Icon(Icons.construction_rounded),
+                              label: const Text("Sandbox"),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () => AppRouter().navigate(const Material3DemoRoute()),
+                              icon: const Icon(Icons.palette_rounded),
+                              label: const Text("M3 demo"),
+                            ),
                           ],
                         ),
-                      )
+                      ),
                   ],
                 ),
               );
@@ -123,7 +134,9 @@ class _LoginPageState extends State<LoginPage> {
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: Padding(
-                    padding: EdgeInsets.all(((MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 7).clamp(0.0, double.infinity)),
+                    padding: EdgeInsets.all(
+                      ((MediaQuery.of(context).size.width - MediaQuery.of(context).size.height) / 7).clamp(0.0, double.infinity),
+                    ),
                     // child: ClipRRect(
                     // borderRadius: BorderRadius.circular(100),
                     child: Image.asset("assets/images/iconHD.png"),
@@ -138,31 +151,32 @@ class _LoginPageState extends State<LoginPage> {
         // User is signed in
         // Display loading spinner until user is fetched from Firestore, then do the onResult function (which will probably navigate to another screen. If onResult is not provided, it will navigate to the HubRoute)
         return ValueListenableBuilder<UserFS?>(
-            valueListenable: LoggedUserService().userNotifier,
-            child: ScaffoldCustom(
-              body: LoadingSpinnerIndicatorFullscreen(text: localizedText(context).loginSuccessful),
-              pageTitle: localizedText(context).loginSuccessful,
-            ),
-            builder: (BuildContext context, UserFS? value, Widget? child) {
-              if (value != null) {
-                // User is logged in
-                if (widget.onResult != null) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (!didLoginFunctionCalled) {
-                      widget.onResult!(true);
-                      setState(() {
-                        didLoginFunctionCalled = true;
-                      });
-                    }
-                  });
-                } else {
-                  // Just in case, but shouldn't be necessary
-                  AppRouter().replace(const HubRoute());
-                }
+          valueListenable: LoggedUserService().userNotifier,
+          child: ScaffoldCustom(
+            body: LoadingSpinnerIndicatorFullscreen(text: localizedText(context).loginSuccessful),
+            pageTitle: localizedText(context).loginSuccessful,
+          ),
+          builder: (BuildContext context, UserFS? value, Widget? child) {
+            if (value != null) {
+              // User is logged in
+              if (widget.onResult != null) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!didLoginFunctionCalled) {
+                    widget.onResult!(true);
+                    setState(() {
+                      didLoginFunctionCalled = true;
+                    });
+                  }
+                });
+              } else {
+                // Just in case, but shouldn't be necessary
+                AppRouter().replace(const HubRoute());
               }
+            }
 
-              return child!;
-            });
+            return child!;
+          },
+        );
       },
     );
   }

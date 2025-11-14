@@ -110,8 +110,16 @@ void main() {
       Set<ThingFS> remaining = {...thingsInOrder};
       Debug.log(" --- Sort test of things --- ", ignoredFirstStackTraceRows: 3, signature: "🧾");
       for (int i = 0; i < thingsInOrder.length - 1; i++) {
-        ThingFS? bestThing = PrioritizationAlgorithm.getBest(allThings: remaining, date: date, availableTime: endAvailableTime, avoidedGroups: avoidedGroups);
-        Debug.log("Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.", ignoredFirstStackTraceRows: 3);
+        ThingFS? bestThing = PrioritizationAlgorithm.getBest(
+          allThings: remaining,
+          date: date,
+          availableTime: endAvailableTime,
+          avoidedGroups: avoidedGroups,
+        );
+        Debug.log(
+          "Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.",
+          ignoredFirstStackTraceRows: 3,
+        );
         expect(bestThing, thingsInOrder[i]);
         remaining.remove(bestThing);
       }
@@ -131,14 +139,22 @@ void main() {
       ThingFS almostMandatory = ThingFS(id: id(), groupId: id(), importance: 0.4999);
       ThingFS mandatoryAvoided = ThingFS(id: id(), groupId: id(), importance: 0.5);
 
-      sortTest(thingsInOrder: [almostCritical, criticalAvoided, almostMandatory, mandatoryAvoided], avoidedGroups: {criticalAvoided.groupId, mandatoryAvoided.groupId});
+      sortTest(
+        thingsInOrder: [almostCritical, criticalAvoided, almostMandatory, mandatoryAvoided],
+        avoidedGroups: {criticalAvoided.groupId, mandatoryAvoided.groupId},
+      );
     });
 
     test("First are Things with closer deadline", () {
       ThingFS passedDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.subtract(const Duration(minutes: 10)));
       ThingFS veryClose = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(minutes: 10)));
       ThingFS furtherDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(minutes: 15)));
-      ThingFS noDeadlineBecauseItsRoutine = ThingFS(id: id(), groupId: id(), repetitionsUnit: TimePeriod.day, finishDate: now.add(const Duration(minutes: 5)));
+      ThingFS noDeadlineBecauseItsRoutine = ThingFS(
+        id: id(),
+        groupId: id(),
+        repetitionsUnit: TimePeriod.day,
+        finishDate: now.add(const Duration(minutes: 5)),
+      );
       ThingFS noDeadlineSet = ThingFS(id: id(), groupId: id());
 
       sortTest(thingsInOrder: [passedDeadline, veryClose, furtherDeadline, noDeadlineBecauseItsRoutine]);
@@ -155,11 +171,7 @@ void main() {
       ThingFS mediumToLong = ThingFS(id: id(), groupId: id(), name: "f", durationMin: medium, durationMax: long); // Avg. 15
       ThingFS longToLong = ThingFS(id: id(), groupId: id(), name: "i", durationMin: long, durationMax: long); // Avg. 20
 
-      sortTest(thingsInOrder: [
-        longToLong,
-        mediumToLong,
-        shortToMedium /*, nullAndLong, shortAndNull*/
-      ]);
+      sortTest(thingsInOrder: [longToLong, mediumToLong, shortToMedium /*, nullAndLong, shortAndNull*/]);
     });
 
     test("First are Things with longer time since last rejection", () {
@@ -203,8 +215,18 @@ void main() {
       ThingFS shortDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 1)));
       ThingFS midDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 100)));
       ThingFS longDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(days: 1000)));
-      ThingFS shortDuration = longDeadline.copyWith(id: id(), groupId: id(), durationMin: const Duration(minutes: 0), durationMax: const Duration(minutes: 5));
-      ThingFS longDuration = longDeadline.copyWith(id: id(), groupId: id(), durationMin: const Duration(minutes: 500), durationMax: const Duration(minutes: 600));
+      ThingFS shortDuration = longDeadline.copyWith(
+        id: id(),
+        groupId: id(),
+        durationMin: const Duration(minutes: 0),
+        durationMax: const Duration(minutes: 5),
+      );
+      ThingFS longDuration = longDeadline.copyWith(
+        id: id(),
+        groupId: id(),
+        durationMin: const Duration(minutes: 500),
+        durationMax: const Duration(minutes: 600),
+      );
 
       sortTest(thingsInOrder: [shortDeadline, midDeadline, longDuration, shortDuration]);
     });
@@ -264,9 +286,27 @@ void main() {
     test("First are Things with higher priority", () {
       Duration sessionDuration = const Duration(minutes: 90);
       Duration durShort = const Duration(minutes: 0);
-      ThingFS mandatoryMid = ThingFS(id: id(), groupId: id(), importance: 0.5, durationMin: sessionDuration * 0.2 - durShort, durationMax: sessionDuration * 0.2 + durShort);
-      ThingFS criticalShort = ThingFS(id: id(), groupId: id(), importance: 1, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
-      ThingFS optionalShort = ThingFS(id: id(), groupId: id(), importance: 0, durationMin: sessionDuration * 0.1 - durShort, durationMax: sessionDuration * 0.1 + durShort);
+      ThingFS mandatoryMid = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 0.5,
+        durationMin: sessionDuration * 0.2 - durShort,
+        durationMax: sessionDuration * 0.2 + durShort,
+      );
+      ThingFS criticalShort = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 1,
+        durationMin: sessionDuration * 0.1 - durShort,
+        durationMax: sessionDuration * 0.1 + durShort,
+      );
+      ThingFS optionalShort = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 0,
+        durationMin: sessionDuration * 0.1 - durShort,
+        durationMax: sessionDuration * 0.1 + durShort,
+      );
 
       Set<ThingFS> things = {mandatoryMid, criticalShort, optionalShort};
       List<ThingFS> result = PrioritizationAlgorithm.getSchedule(start: now, thingsToSchedule: things, endOfAvailableTime: now.add(sessionDuration));
@@ -279,11 +319,46 @@ void main() {
 
     test("Take into account the time at which a Thing will finish to get the next thing", () {
       Duration sessionDuration = const Duration(days: 1);
-      ThingFS notPossible = ThingFS(id: id(), groupId: id(), startDate: now.add(sessionDuration * 2), importance: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
-      ThingFS veryDelayed = ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(hours: 2, minutes: 4)), importance: 1, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
-      ThingFS aBitDelayed = ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(hours: 1, minutes: 4)), importance: 0.5, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
-      ThingFS lowImportance = ThingFS(id: id(), groupId: id(), startDate: now.add(const Duration(minutes: 5)), importance: 0, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 90));
-      ThingFS instant = ThingFS(id: id(), groupId: id(), startDate: null, importance: 0, durationMin: const Duration(seconds: 1), durationMax: const Duration(seconds: 2));
+      ThingFS notPossible = ThingFS(
+        id: id(),
+        groupId: id(),
+        startDate: now.add(sessionDuration * 2),
+        importance: 1,
+        durationMin: const Duration(minutes: 30),
+        durationMax: const Duration(minutes: 90),
+      );
+      ThingFS veryDelayed = ThingFS(
+        id: id(),
+        groupId: id(),
+        startDate: now.add(const Duration(hours: 2, minutes: 4)),
+        importance: 1,
+        durationMin: const Duration(minutes: 30),
+        durationMax: const Duration(minutes: 90),
+      );
+      ThingFS aBitDelayed = ThingFS(
+        id: id(),
+        groupId: id(),
+        startDate: now.add(const Duration(hours: 1, minutes: 4)),
+        importance: 0.5,
+        durationMin: const Duration(minutes: 30),
+        durationMax: const Duration(minutes: 90),
+      );
+      ThingFS lowImportance = ThingFS(
+        id: id(),
+        groupId: id(),
+        startDate: now.add(const Duration(minutes: 5)),
+        importance: 0,
+        durationMin: const Duration(minutes: 30),
+        durationMax: const Duration(minutes: 90),
+      );
+      ThingFS instant = ThingFS(
+        id: id(),
+        groupId: id(),
+        startDate: null,
+        importance: 0,
+        durationMin: const Duration(seconds: 1),
+        durationMax: const Duration(seconds: 2),
+      );
 
       Set<ThingFS> things = {instant, lowImportance, aBitDelayed, veryDelayed, notPossible};
       List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(sessionDuration));
@@ -298,16 +373,24 @@ void main() {
 
     test("Take into account the weekly schedule of things", () {
       Duration sessionDuration = const Duration(days: 10);
-      ThingFS possible = ThingFS(id: id(), groupId: id(), importance: 0, durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 30));
+      ThingFS possible = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 0,
+        durationMin: const Duration(minutes: 30),
+        durationMax: const Duration(minutes: 30),
+      );
       ThingFS restricted = ThingFS(
         id: id(),
         groupId: id(),
         importance: 1,
         weeklySchedule: WeeklySchedule([
-          WeekSchedule.allDays(DayTimeFrame(
-            start: TimeOfDay.fromDateTime(now.add(const Duration(hours: 2))),
-            end: TimeOfDay.fromDateTime(now.add(const Duration(hours: 3))),
-          )),
+          WeekSchedule.allDays(
+            DayTimeFrame(
+              start: TimeOfDay.fromDateTime(now.add(const Duration(hours: 2))),
+              end: TimeOfDay.fromDateTime(now.add(const Duration(hours: 3))),
+            ),
+          ),
         ]),
         durationMin: const Duration(minutes: 5),
         durationMax: const Duration(minutes: 5),
@@ -328,7 +411,11 @@ void main() {
       secondThing = secondThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.temporallyFinished)});
 
       Set<ThingFS> things = {firstThing, secondThing, thirdThing};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(days: 1)));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(
+        thingsToSchedule: things,
+        start: now,
+        endOfAvailableTime: now.add(const Duration(days: 1)),
+      );
 
       expect(result[0], firstThing);
       expect(result[1], secondThing);
@@ -336,14 +423,38 @@ void main() {
     });
 
     test("Repeat the Things that are most important, avoiding the ones that are impossible to do because of dependencies", () {
-      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5, repetitions: 3, repetitionsUnit: TimePeriod.total, durationMin: const Duration(minutes: 28), durationMax: const Duration(minutes: 28));
-      ThingFS impossibleThing = ThingFS(id: "impossibleThing", groupId: id(), importance: 1, durationMin: const Duration(minutes: 1), durationMax: const Duration(minutes: 1));
-      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 0, durationMin: const Duration(minutes: 1), durationMax: const Duration(minutes: 1));
+      ThingFS firstThing = ThingFS(
+        id: "first",
+        groupId: id(),
+        importance: 0.5,
+        repetitions: 3,
+        repetitionsUnit: TimePeriod.total,
+        durationMin: const Duration(minutes: 28),
+        durationMax: const Duration(minutes: 28),
+      );
+      ThingFS impossibleThing = ThingFS(
+        id: "impossibleThing",
+        groupId: id(),
+        importance: 1,
+        durationMin: const Duration(minutes: 1),
+        durationMax: const Duration(minutes: 1),
+      );
+      ThingFS secondThing = ThingFS(
+        id: "second",
+        groupId: id(),
+        importance: 0,
+        durationMin: const Duration(minutes: 1),
+        durationMax: const Duration(minutes: 1),
+      );
 
       impossibleThing = impossibleThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
 
       Set<ThingFS> things = {firstThing, impossibleThing, secondThing};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(hours: 1)));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(
+        thingsToSchedule: things,
+        start: now,
+        endOfAvailableTime: now.add(const Duration(hours: 1)),
+      );
 
       expect(result[0], firstThing);
       expect(result[1], firstThing);
@@ -352,14 +463,38 @@ void main() {
     });
 
     test("Repeat the Things that are most important, avoiding until possible, the ones that are impossible to do because of dependencies", () {
-      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5, repetitions: 3, repetitionsUnit: TimePeriod.total, durationMin: const Duration(minutes: 29), durationMax: const Duration(minutes: 29));
-      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 1, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
-      ThingFS thirdThing = ThingFS(id: "third", groupId: id(), importance: 0, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+      ThingFS firstThing = ThingFS(
+        id: "first",
+        groupId: id(),
+        importance: 0.5,
+        repetitions: 3,
+        repetitionsUnit: TimePeriod.total,
+        durationMin: const Duration(minutes: 29),
+        durationMax: const Duration(minutes: 29),
+      );
+      ThingFS secondThing = ThingFS(
+        id: "second",
+        groupId: id(),
+        importance: 1,
+        durationMin: const Duration(minutes: 5),
+        durationMax: const Duration(minutes: 5),
+      );
+      ThingFS thirdThing = ThingFS(
+        id: "third",
+        groupId: id(),
+        importance: 0,
+        durationMin: const Duration(minutes: 5),
+        durationMax: const Duration(minutes: 5),
+      );
 
       secondThing = secondThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
 
       Set<ThingFS> things = {firstThing, secondThing, thirdThing};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(hours: 10)));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(
+        thingsToSchedule: things,
+        start: now,
+        endOfAvailableTime: now.add(const Duration(hours: 10)),
+      );
 
       expect(result[0], firstThing);
       expect(result[1], firstThing);
@@ -370,14 +505,40 @@ void main() {
     });
 
     test("Avoid the Things that are impossible to do because its dependencies are not fully finished", () {
-      ThingFS firstThing = ThingFS(id: "first", groupId: id(), importance: 0.5, repetitions: 3, repetitionsUnit: TimePeriod.total, durationMin: const Duration(minutes: 29), durationMax: const Duration(minutes: 29), wait: 3, waitUnit: TimePeriod.minute);
-      ThingFS impossibleThing = ThingFS(id: "impossibleThing", groupId: id(), importance: 1, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
-      ThingFS secondThing = ThingFS(id: "second", groupId: id(), importance: 0, durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+      ThingFS firstThing = ThingFS(
+        id: "first",
+        groupId: id(),
+        importance: 0.5,
+        repetitions: 3,
+        repetitionsUnit: TimePeriod.total,
+        durationMin: const Duration(minutes: 29),
+        durationMax: const Duration(minutes: 29),
+        wait: 3,
+        waitUnit: TimePeriod.minute,
+      );
+      ThingFS impossibleThing = ThingFS(
+        id: "impossibleThing",
+        groupId: id(),
+        importance: 1,
+        durationMin: const Duration(minutes: 5),
+        durationMax: const Duration(minutes: 5),
+      );
+      ThingFS secondThing = ThingFS(
+        id: "second",
+        groupId: id(),
+        importance: 0,
+        durationMin: const Duration(minutes: 5),
+        durationMax: const Duration(minutes: 5),
+      );
 
       impossibleThing = impossibleThing.copyWith(dependencies: {Dependency.ofThing(firstThing, FinishedStatus.fullyFinished)});
 
       Set<ThingFS> things = {firstThing, impossibleThing, secondThing};
-      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(thingsToSchedule: things, start: now, endOfAvailableTime: now.add(const Duration(hours: 1)));
+      List<ThingFS> result = PrioritizationAlgorithm.getSchedule(
+        thingsToSchedule: things,
+        start: now,
+        endOfAvailableTime: now.add(const Duration(hours: 1)),
+      );
 
       expect(result[0], firstThing);
       expect(result[1], secondThing);

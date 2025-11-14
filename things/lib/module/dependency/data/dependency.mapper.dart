@@ -1,5 +1,6 @@
 // coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
@@ -68,15 +69,21 @@ class DependencyMapper extends ClassMapperBase<Dependency> {
   final String id = 'Dependency';
 
   static String _$thingId(Dependency v) => v.thingId;
-  static const Field<Dependency, String> _f$thingId =
-      Field('thingId', _$thingId);
+  static const Field<Dependency, String> _f$thingId = Field(
+    'thingId',
+    _$thingId,
+  );
   static String _$groupId(Dependency v) => v.groupId;
-  static const Field<Dependency, String> _f$groupId =
-      Field('groupId', _$groupId);
+  static const Field<Dependency, String> _f$groupId = Field(
+    'groupId',
+    _$groupId,
+  );
   static FinishedStatus _$completionCriteria(Dependency v) =>
       v.completionCriteria;
-  static const Field<Dependency, FinishedStatus> _f$completionCriteria =
-      Field('completionCriteria', _$completionCriteria);
+  static const Field<Dependency, FinishedStatus> _f$completionCriteria = Field(
+    'completionCriteria',
+    _$completionCriteria,
+  );
 
   @override
   final MappableFields<Dependency> fields = const {
@@ -87,9 +94,10 @@ class DependencyMapper extends ClassMapperBase<Dependency> {
 
   static Dependency _instantiate(DecodingData data) {
     return Dependency(
-        thingId: data.dec(_f$thingId),
-        groupId: data.dec(_f$groupId),
-        completionCriteria: data.dec(_f$completionCriteria));
+      thingId: data.dec(_f$thingId),
+      groupId: data.dec(_f$groupId),
+      completionCriteria: data.dec(_f$completionCriteria),
+    );
   }
 
   @override
@@ -106,27 +114,36 @@ class DependencyMapper extends ClassMapperBase<Dependency> {
 
 mixin DependencyMappable {
   String toJson() {
-    return DependencyMapper.ensureInitialized()
-        .encodeJson<Dependency>(this as Dependency);
+    return DependencyMapper.ensureInitialized().encodeJson<Dependency>(
+      this as Dependency,
+    );
   }
 
   Map<String, dynamic> toMap() {
-    return DependencyMapper.ensureInitialized()
-        .encodeMap<Dependency>(this as Dependency);
+    return DependencyMapper.ensureInitialized().encodeMap<Dependency>(
+      this as Dependency,
+    );
   }
 
   DependencyCopyWith<Dependency, Dependency, Dependency> get copyWith =>
-      _DependencyCopyWithImpl(this as Dependency, $identity, $identity);
+      _DependencyCopyWithImpl<Dependency, Dependency>(
+        this as Dependency,
+        $identity,
+        $identity,
+      );
   @override
   String toString() {
-    return DependencyMapper.ensureInitialized()
-        .stringifyValue(this as Dependency);
+    return DependencyMapper.ensureInitialized().stringifyValue(
+      this as Dependency,
+    );
   }
 
   @override
   bool operator ==(Object other) {
-    return DependencyMapper.ensureInitialized()
-        .equalsValue(this as Dependency, other);
+    return DependencyMapper.ensureInitialized().equalsValue(
+      this as Dependency,
+      other,
+    );
   }
 
   @override
@@ -138,13 +155,16 @@ mixin DependencyMappable {
 extension DependencyValueCopy<$R, $Out>
     on ObjectCopyWith<$R, Dependency, $Out> {
   DependencyCopyWith<$R, Dependency, $Out> get $asDependency =>
-      $base.as((v, t, t2) => _DependencyCopyWithImpl(v, t, t2));
+      $base.as((v, t, t2) => _DependencyCopyWithImpl<$R, $Out>(v, t, t2));
 }
 
 abstract class DependencyCopyWith<$R, $In extends Dependency, $Out>
     implements ClassCopyWith<$R, $In, $Out> {
-  $R call(
-      {String? thingId, String? groupId, FinishedStatus? completionCriteria});
+  $R call({
+    String? thingId,
+    String? groupId,
+    FinishedStatus? completionCriteria,
+  });
   DependencyCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
 
@@ -157,24 +177,30 @@ class _DependencyCopyWithImpl<$R, $Out>
   late final ClassMapperBase<Dependency> $mapper =
       DependencyMapper.ensureInitialized();
   @override
-  $R call(
-          {String? thingId,
-          String? groupId,
-          FinishedStatus? completionCriteria}) =>
-      $apply(FieldCopyWithData({
-        if (thingId != null) #thingId: thingId,
-        if (groupId != null) #groupId: groupId,
-        if (completionCriteria != null) #completionCriteria: completionCriteria
-      }));
+  $R call({
+    String? thingId,
+    String? groupId,
+    FinishedStatus? completionCriteria,
+  }) => $apply(
+    FieldCopyWithData({
+      if (thingId != null) #thingId: thingId,
+      if (groupId != null) #groupId: groupId,
+      if (completionCriteria != null) #completionCriteria: completionCriteria,
+    }),
+  );
   @override
   Dependency $make(CopyWithData data) => Dependency(
-      thingId: data.get(#thingId, or: $value.thingId),
-      groupId: data.get(#groupId, or: $value.groupId),
-      completionCriteria:
-          data.get(#completionCriteria, or: $value.completionCriteria));
+    thingId: data.get(#thingId, or: $value.thingId),
+    groupId: data.get(#groupId, or: $value.groupId),
+    completionCriteria: data.get(
+      #completionCriteria,
+      or: $value.completionCriteria,
+    ),
+  );
 
   @override
   DependencyCopyWith<$R2, Dependency, $Out2> $chain<$R2, $Out2>(
-          Then<$Out2, $R2> t) =>
-      _DependencyCopyWithImpl($value, $cast, t);
+    Then<$Out2, $R2> t,
+  ) => _DependencyCopyWithImpl<$R2, $Out2>($value, $cast, t);
 }
+

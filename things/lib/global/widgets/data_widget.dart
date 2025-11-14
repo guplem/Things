@@ -23,10 +23,7 @@ abstract class DataWidget<I, U> extends StatefulWidget {
       builder: (BuildContext context) => AlertDialog(
         title: title != null ? Text(title) : null,
         content: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height,
-            maxWidth: MediaQuery.of(context).size.width,
-          ),
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height, maxWidth: MediaQuery.of(context).size.width),
           child: editor,
         ),
         actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).okay))],
@@ -34,14 +31,15 @@ abstract class DataWidget<I, U> extends StatefulWidget {
     );
   }
 
-  static Widget inRejection(BuildContext context, {required DataWidget editor, required Image image, String? explanation, required String title, String? selectedText}) {
-    return RejectionReason(
-      image: image,
-      title: title,
-      explanation: explanation ?? "",
-      selectedText: selectedText,
-      child: editor,
-    );
+  static Widget inRejection(
+    BuildContext context, {
+    required DataWidget editor,
+    required Image image,
+    String? explanation,
+    required String title,
+    String? selectedText,
+  }) {
+    return RejectionReason(image: image, title: title, explanation: explanation ?? "", selectedText: selectedText, child: editor);
   }
 
   static Widget inCard({required String? title, required DataWidget editor, String? helpMessage, bool center = false}) {
@@ -59,12 +57,13 @@ abstract class DataWidget<I, U> extends StatefulWidget {
                   TitleOfCard(title: title, padding: false),
                   if (helpMessage != null)
                     Tooltip(
-                        triggerMode: TooltipTriggerMode.tap,
-                        message: helpMessage,
-                        child: const Padding(
-                          padding: EdgeInsets.only(bottom: 5, left: ThemeCustom.spaceHorizontal),
-                          child: Icon(Icons.info_outline_rounded, size: 18),
-                        )),
+                      triggerMode: TooltipTriggerMode.tap,
+                      message: helpMessage,
+                      child: const Padding(
+                        padding: EdgeInsets.only(bottom: 5, left: ThemeCustom.spaceHorizontal),
+                        child: Icon(Icons.info_outline_rounded, size: 18),
+                      ),
+                    ),
                 ],
               ),
             center ? Center(child: editor) : editor,

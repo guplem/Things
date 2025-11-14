@@ -16,7 +16,9 @@ part "thing_fs.mapper.dart";
 
 // TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
-@MappableClass(discriminatorValue: "Thing") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
+@MappableClass(
+  discriminatorValue: "Thing",
+) // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
 class ThingFS extends FirestoreDocument with ThingFSMappable {
   @MappableField(key: "groupId")
   final String groupId; // Not stored in database, only for use in the front-end
@@ -113,7 +115,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     allThings ??= ThingRepository().rawData;
     final found = {
       for (var dependency in dependencies)
-        if (allThings.any((thing) => thing.id == dependency.thingId)) dependency: allThings.firstWhere((thing) => thing.id == dependency.thingId)
+        if (allThings.any((thing) => thing.id == dependency.thingId)) dependency: allThings.firstWhere((thing) => thing.id == dependency.thingId),
     };
     Debug.logWarningIf(
       found.length != dependencies.length,
@@ -198,7 +200,8 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   }
 
   /// Returns true if any dependency requires full completion from a thing that can never be fully completed
-  bool get hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished => getDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished().isNotEmpty;
+  bool get hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished =>
+      getDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished().isNotEmpty;
 
   /// Checks if this thing will block any dependants that require it to be fully completed
   /// This happens when this thing has periodic repetitions but some dependants require it to be fully finished
@@ -232,7 +235,11 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   ///  - Permanently deletes soft-deleted items after another period
   ///
   /// These actions are performed automatically based on time conditions
-  Future<void> processThingDeletionStages({required int daysFromFinalizedUntilSoftDeleted, required int daysFromSoftDeletedToPermanentlyDeleted, DateTime? date}) async {
+  Future<void> processThingDeletionStages({
+    required int daysFromFinalizedUntilSoftDeleted,
+    required int daysFromSoftDeletedToPermanentlyDeleted,
+    DateTime? date,
+  }) async {
     date ??= DateTime.now();
 
     // Automatic deletion of finalized things
@@ -286,9 +293,13 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     if (repetitionsUnit == TimePeriod.total) {
       completionsInTimeFrame = completionDates;
     } else if (repetitionsUnit == TimePeriod.minute) {
-      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date) && completionDate.hour == date!.hour && completionDate.minute == date.minute).toList();
+      completionsInTimeFrame = completionDates
+          .where((completionDate) => completionDate.isSameDay(date) && completionDate.hour == date!.hour && completionDate.minute == date.minute)
+          .toList();
     } else if (repetitionsUnit == TimePeriod.hour) {
-      completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date) && completionDate.hour == date!.hour).toList();
+      completionsInTimeFrame = completionDates
+          .where((completionDate) => completionDate.isSameDay(date) && completionDate.hour == date!.hour)
+          .toList();
     } else if (repetitionsUnit == TimePeriod.day) {
       completionsInTimeFrame = completionDates.where((completionDate) => completionDate.isSameDay(date)).toList();
     } else if (repetitionsUnit == TimePeriod.week) {
@@ -524,7 +535,8 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
         if (last.isBefore(nextExecution)) {
           // The thing has been completed before the next planned execution date
           // Return true if the waiting period indicates that the next execution should wait after the current date or the Thing has been completed all the expected times on the time frame of the date
-          return nextExecutionDateAfterWaitPeriod(date: date).isAfter(date) || hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate(date: lastCompletionDate);
+          return nextExecutionDateAfterWaitPeriod(date: date).isAfter(date) ||
+              hasBeenCompletedAllTheTimesItShouldHaveBeenCompletedInTheTimeFrameOfTheGivenDate(date: lastCompletionDate);
         }
       }
     }
@@ -552,5 +564,5 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// The Thing has been deleted
   bool deleted({DateTime? date}) => deletionDate != null && deletionDate!.isBefore(date ?? DateTime.now());
 
-//#endregion
+  //#endregion
 }

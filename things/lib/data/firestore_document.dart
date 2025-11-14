@@ -16,10 +16,7 @@ class FirestoreDocument with FirestoreDocumentMappable {
   @MappableField(key: "creationId")
   final String creationId;
 
-  FirestoreDocument({
-    this.id,
-    this.creationId = "",
-  });
+  FirestoreDocument({this.id, this.creationId = ""});
 
   List<String> get path {
     Debug.logWarningIf(id == null, "Trying to get a path of a document with no id (probably not saved yet)");
@@ -29,7 +26,8 @@ class FirestoreDocument with FirestoreDocumentMappable {
   List<String> get parentDocumentIds => [];
 
   /// Returns an error message if the document is not valid
-  String? getInvalidErrors(BuildContext context) => throw UnimplementedError("To be able to use 'getInvalidErrors', it must be implemented in the subclass of FirestoreDocument");
+  String? getInvalidErrors(BuildContext context) =>
+      throw UnimplementedError("To be able to use 'getInvalidErrors', it must be implemented in the subclass of FirestoreDocument");
 }
 
 extension NullableFirestoreDocument<E> on FirestoreDocument? {

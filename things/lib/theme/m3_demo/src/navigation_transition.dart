@@ -46,9 +46,7 @@ class _NavigationTransitionState extends State<NavigationTransition> {
     controller = widget.animationController;
     railAnimation = widget.railAnimation;
 
-    barAnimation = ReverseAnimation(
-      CurvedAnimation(parent: controller, curve: const Interval(0.0, 0.5)),
-    );
+    barAnimation = ReverseAnimation(CurvedAnimation(parent: controller, curve: const Interval(0.0, 0.5)));
   }
 
   @override
@@ -60,19 +58,11 @@ class _NavigationTransitionState extends State<NavigationTransition> {
       appBar: widget.appBar,
       body: Row(
         children: <Widget>[
-          RailTransition(
-            animation: railAnimation,
-            backgroundColor: colorScheme.surface,
-            child: widget.navigationRail,
-          ),
+          RailTransition(animation: railAnimation, backgroundColor: colorScheme.surface, child: widget.navigationRail),
           widget.body,
         ],
       ),
-      bottomNavigationBar: BarTransition(
-        animation: barAnimation,
-        backgroundColor: colorScheme.surface,
-        child: widget.navigationBar,
-      ),
+      bottomNavigationBar: BarTransition(animation: barAnimation, backgroundColor: colorScheme.surface, child: widget.navigationBar),
       endDrawer: const NavigationDrawerSection(),
     );
   }

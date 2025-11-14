@@ -10,6 +10,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:auto_route/auto_route.dart' as _i14;
+import 'package:collection/collection.dart' as _i17;
 import 'package:flutter/foundation.dart' as _i16;
 import 'package:flutter/material.dart' as _i15;
 import 'package:things/module/auth/login_page.dart' as _i3;
@@ -65,6 +66,16 @@ class GroupRouteArgs {
   String toString() {
     return 'GroupRouteArgs{groupId: $groupId, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! GroupRouteArgs) return false;
+    return groupId == other.groupId && key == other.key;
+  }
+
+  @override
+  int get hashCode => groupId.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -120,6 +131,16 @@ class LoginRouteArgs {
   String toString() {
     return 'LoginRouteArgs{key: $key, onResult: $onResult}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! LoginRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for
@@ -208,11 +229,10 @@ class RejectionRoute extends _i14.PageRouteInfo<RejectionRouteArgs> {
     builder: (data) {
       final pathParams = data.inheritedPathParams;
       final args = data.argsAs<RejectionRouteArgs>(
-        orElse:
-            () => RejectionRouteArgs(
-              thingId: pathParams.getString('thingId'),
-              groupId: pathParams.getString('groupId'),
-            ),
+        orElse: () => RejectionRouteArgs(
+          thingId: pathParams.getString('thingId'),
+          groupId: pathParams.getString('groupId'),
+        ),
       );
       return _i8.RejectionPage(
         thingId: args.thingId,
@@ -240,6 +260,18 @@ class RejectionRouteArgs {
   String toString() {
     return 'RejectionRouteArgs{thingId: $thingId, groupId: $groupId, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! RejectionRouteArgs) return false;
+    return thingId == other.thingId &&
+        groupId == other.groupId &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode => thingId.hashCode ^ groupId.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -301,6 +333,21 @@ class SearchRouteArgs {
   String toString() {
     return 'SearchRouteArgs{key: $key, preselectedFilters: $preselectedFilters}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SearchRouteArgs) return false;
+    return key == other.key &&
+        const _i17.ListEquality<String>().equals(
+          preselectedFilters,
+          other.preselectedFilters,
+        );
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ const _i17.ListEquality<String>().hash(preselectedFilters);
 }
 
 /// generated route for
@@ -325,7 +372,7 @@ class ThingRoute extends _i14.PageRouteInfo<ThingRouteArgs> {
   ThingRoute({
     required String thingId,
     required String groupId,
-    _i16.Key? key,
+    _i15.Key? key,
     List<_i14.PageRouteInfo>? children,
   }) : super(
          ThingRoute.name,
@@ -341,11 +388,10 @@ class ThingRoute extends _i14.PageRouteInfo<ThingRouteArgs> {
     builder: (data) {
       final pathParams = data.inheritedPathParams;
       final args = data.argsAs<ThingRouteArgs>(
-        orElse:
-            () => ThingRouteArgs(
-              thingId: pathParams.getString('thingId'),
-              groupId: pathParams.getString('groupId'),
-            ),
+        orElse: () => ThingRouteArgs(
+          thingId: pathParams.getString('thingId'),
+          groupId: pathParams.getString('groupId'),
+        ),
       );
       return _i12.ThingPage(
         thingId: args.thingId,
@@ -367,12 +413,24 @@ class ThingRouteArgs {
 
   final String groupId;
 
-  final _i16.Key? key;
+  final _i15.Key? key;
 
   @override
   String toString() {
     return 'ThingRouteArgs{thingId: $thingId, groupId: $groupId, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ThingRouteArgs) return false;
+    return thingId == other.thingId &&
+        groupId == other.groupId &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode => thingId.hashCode ^ groupId.hashCode ^ key.hashCode;
 }
 
 /// generated route for

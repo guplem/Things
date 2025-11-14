@@ -1,28 +1,24 @@
-import "package:flutter/foundation.dart";
-import "package:statsfl/statsfl.dart";
-import "package:things/module/auth/logged_user_service.dart";
-import "package:things/module/user/data/user_fs.dart";
-import "package:things/global/languages_values.dart";
-import "package:universal_io/io.dart";
 import "package:cloud_firestore/cloud_firestore.dart";
-import "package:flutter/material.dart";
+import "package:dart_mappable/dart_mappable.dart";
 import "package:firebase_core/firebase_core.dart";
-import "package:provider/provider.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/material.dart";
+import "package:flutter_localizations/flutter_localizations.dart";
+import "package:provider/provider.dart";
+import "package:statsfl/statsfl.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/global/firebase_options.dart";
+import "package:things/global/languages_values.dart";
+import "package:things/l10n/app_localizations.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/user/data/user_fs.dart";
 import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/theme_dynamic.dart";
-import "package:things/global/firebase_options.dart";
-import "package:things/l10n/wrapper.dart";
-
-// MAPPERS
-import "package:dart_mappable/dart_mappable.dart";
-
-// ignore: depend_on_referenced_packages
-import "package:flutter_localizations/flutter_localizations.dart";
-import "package:flutter_gen/gen_l10n/app_localizations.dart";
+import "package:universal_io/io.dart";
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,12 +28,11 @@ Future<void> main() async {
   MapperContainer.globals.use(const DurationMapper());
 
   // Configure firebase
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   FirebaseFirestore.instance.settings = const Settings(
-    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED, // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
+    cacheSizeBytes: Settings
+        .CACHE_SIZE_UNLIMITED, // The default value is 40 MB. The threshold must be set to at least 1 MB, and can be set to Settings.CACHE_SIZE_UNLIMITED to disable garbage collection.
     // As suggested here https://github.com/firebase/flutterfire/issues/13290#issuecomment-2616612968 we should enable persistence like this even on web, (ignoring the documentation that usggests using `FirebaseFirestore.instance.enablePersistence()`):
     persistenceEnabled: true,
   );
@@ -47,13 +42,7 @@ Future<void> main() async {
     GoogleProvider(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
   ]);
 
-  runApp(
-    StatsFl(
-      isEnabled: kDebugMode || kProfileMode,
-      align: Alignment.bottomLeft,
-      child: const MyApp(),
-    ),
-  );
+  runApp(StatsFl(isEnabled: kDebugMode || kProfileMode, align: Alignment.bottomLeft, child: const MyApp()));
 }
 
 class MyApp extends StatefulWidget {
@@ -100,45 +89,43 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => InternetConnectivityProvider()),
       ],
       child: MaterialApp.router(
-          // ROUTER
-          routerConfig: AppRouter().config(),
-          //make sure you don't initiate your router inside of the build function if it is not singleton
-          // THEME
-          theme: themeData,
-          themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
-          // LOCALES SETUP
-          locale: Locale.fromSubtags(languageCode: systemLocale),
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [
-            Locale(english),
-            Locale(spanish),
-          ],
-          // OTHER
-          debugShowCheckedModeBanner: false,
-          onGenerateTitle: (context) => localizedText(context).appName,
-          builder: (context, child) {
-            if (child == null) Debug.logError("The child is unexpectedly null", signature: "🚼 ");
+        // ROUTER
+        routerConfig: AppRouter().config(),
+        //make sure you don't initiate your router inside of the build function if it is not singleton
+        // THEME
+        theme: themeData,
+        themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
+        // LOCALES SETUP
+        locale: Locale.fromSubtags(languageCode: systemLocale),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale(english), Locale(spanish)],
+        // OTHER
+        debugShowCheckedModeBanner: false,
+        onGenerateTitle: (context) => localizedText(context).appName,
+        builder: (context, child) {
+          if (child == null) Debug.logError("The child is unexpectedly null", signature: "🚼 ");
 
-            // Update the App every time the user changes, but keep the child so not everything is rebuilt
-            return ValueListenableBuilder<UserFS?>(
-              valueListenable: LoggedUserService().userNotifier, // Listen to changes in user
-              child: child,
-              builder: (BuildContext context, UserFS? user, Widget? child) {
-                return MediaQuery(
-                  data: MediaQuery.of(context).copyWith(
-                    // To set the time format to 24 hours: https://stackoverflow.com/a/52012115/7927429
-                    alwaysUse24HourFormat: user?.use24hourFormat ?? false,
-                  ),
-                  child: child ?? const SizedBox(),
-                );
-              },
-            );
-          }),
+          // Update the App every time the user changes, but keep the child so not everything is rebuilt
+          return ValueListenableBuilder<UserFS?>(
+            valueListenable: LoggedUserService().userNotifier, // Listen to changes in user
+            child: child,
+            builder: (BuildContext context, UserFS? user, Widget? child) {
+              return MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  // To set the time format to 24 hours: https://stackoverflow.com/a/52012115/7927429
+                  alwaysUse24HourFormat: user?.use24hourFormat ?? false,
+                ),
+                child: child ?? const SizedBox(),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

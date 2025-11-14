@@ -1,29 +1,9 @@
 import "package:flutter/foundation.dart";
 import "package:things/flutter_essentials/library.dart";
 
-enum ColorsConsole {
-  black,
-  red,
-  green,
-  yellow,
-  blue,
-  magenta,
-  cyan,
-  white,
-  standard,
-}
+enum ColorsConsole { black, red, green, yellow, blue, magenta, cyan, white, standard }
 
-enum LogType {
-  log,
-  warning,
-  error,
-  start,
-  success,
-  uploaded,
-  downloaded,
-  update,
-  dev,
-}
+enum LogType { log, warning, error, start, success, uploaded, downloaded, update, dev }
 
 class Debug {
   static String _getColorCode(ColorsConsole? color) {
@@ -74,7 +54,13 @@ class Debug {
     }
     stack = stack.withoutLines(maxStackTraceRows: maxStackTraceRows ?? _getMaxDefaultStackTraceRowsFor(logType));
 
-    String printMsg = _getFormattedMessageWithStackTrace(stack: stack, messageColor: messageColor, logType: logType, signature: signature, message: message);
+    String printMsg = _getFormattedMessageWithStackTrace(
+      stack: stack,
+      messageColor: messageColor,
+      logType: logType,
+      signature: signature,
+      message: message,
+    );
     if (useDebugPrint ?? true) {
       debugPrint(printMsg);
     } else {
@@ -84,69 +70,234 @@ class Debug {
   }
 
   /// Used to log successful general operations that are not directly related to the upload or download of resources.
-  static void logStart(String message, {String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint, StackTrace? stack}) {
+  static void logStart(
+    String message, {
+    String? signature,
+    int? maxStackTraceRows,
+    int? ignoredFirstStackTraceRows,
+    bool? printInRelease = true,
+    ColorsConsole? messageColor,
+    bool? useDebugPrint,
+    StackTrace? stack,
+  }) {
     if (!_shouldPrint(printInRelease)) return;
-    log(message, stack: stack, logType: LogType.start, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint);
+    log(
+      message,
+      stack: stack,
+      logType: LogType.start,
+      signature: signature,
+      maxStackTraceRows: maxStackTraceRows,
+      ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3,
+      printInRelease: printInRelease,
+      messageColor: messageColor,
+      useDebugPrint: useDebugPrint,
+    );
   }
 
   /// Used to log successful general operations that are not directly related to the upload or download of resources.
-  static void logSuccess(String message, {String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint, StackTrace? stack}) {
+  static void logSuccess(
+    String message, {
+    String? signature,
+    int? maxStackTraceRows,
+    int? ignoredFirstStackTraceRows,
+    bool? printInRelease = true,
+    ColorsConsole? messageColor,
+    bool? useDebugPrint,
+    StackTrace? stack,
+  }) {
     if (!_shouldPrint(printInRelease)) return;
-    log(message, stack: stack, logType: LogType.success, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint);
+    log(
+      message,
+      stack: stack,
+      logType: LogType.success,
+      signature: signature,
+      maxStackTraceRows: maxStackTraceRows,
+      ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3,
+      printInRelease: printInRelease,
+      messageColor: messageColor,
+      useDebugPrint: useDebugPrint,
+    );
   }
 
   /// Used to log successful upload operations.
-  static void logUploaded(String message, {String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint, StackTrace? stack}) {
+  static void logUploaded(
+    String message, {
+    String? signature,
+    int? maxStackTraceRows,
+    int? ignoredFirstStackTraceRows,
+    bool? printInRelease = true,
+    ColorsConsole? messageColor,
+    bool? useDebugPrint,
+    StackTrace? stack,
+  }) {
     if (!_shouldPrint(printInRelease)) return;
-    log(message, stack: stack, logType: LogType.uploaded, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint);
+    log(
+      message,
+      stack: stack,
+      logType: LogType.uploaded,
+      signature: signature,
+      maxStackTraceRows: maxStackTraceRows,
+      ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3,
+      printInRelease: printInRelease,
+      messageColor: messageColor,
+      useDebugPrint: useDebugPrint,
+    );
   }
 
   /// Used to log successful Download operations.
-  static void logDownloaded(String message, {String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint, StackTrace? stack}) {
+  static void logDownloaded(
+    String message, {
+    String? signature,
+    int? maxStackTraceRows,
+    int? ignoredFirstStackTraceRows,
+    bool? printInRelease = true,
+    ColorsConsole? messageColor,
+    bool? useDebugPrint,
+    StackTrace? stack,
+  }) {
     if (!_shouldPrint(printInRelease)) return;
-    log(message, stack: stack, logType: LogType.downloaded, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint);
+    log(
+      message,
+      stack: stack,
+      logType: LogType.downloaded,
+      signature: signature,
+      maxStackTraceRows: maxStackTraceRows,
+      ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3,
+      printInRelease: printInRelease,
+      messageColor: messageColor,
+      useDebugPrint: useDebugPrint,
+    );
   }
 
   /// Used to log updates on the state/configuration of the app.
-  static void logUpdate(String message, {String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint, StackTrace? stack}) {
+  static void logUpdate(
+    String message, {
+    String? signature,
+    int? maxStackTraceRows,
+    int? ignoredFirstStackTraceRows,
+    bool? printInRelease = true,
+    ColorsConsole? messageColor,
+    bool? useDebugPrint,
+    StackTrace? stack,
+  }) {
     if (!_shouldPrint(printInRelease)) return;
-    log(message, stack: stack, logType: LogType.update, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint);
+    log(
+      message,
+      stack: stack,
+      logType: LogType.update,
+      signature: signature,
+      maxStackTraceRows: maxStackTraceRows,
+      ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3,
+      printInRelease: printInRelease,
+      messageColor: messageColor,
+      useDebugPrint: useDebugPrint,
+    );
   }
 
   /// Used to quickly debug things during development, this messages won't be printed in release mode.
-  static void logDev(String message, {String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = false, ColorsConsole? messageColor, bool? useDebugPrint = true, StackTrace? stack}) {
+  static void logDev(
+    String message, {
+    String? signature,
+    int? maxStackTraceRows,
+    int? ignoredFirstStackTraceRows,
+    bool? printInRelease = false,
+    ColorsConsole? messageColor,
+    bool? useDebugPrint = true,
+    StackTrace? stack,
+  }) {
     if (!_shouldPrint(printInRelease)) return;
-    log(message, stack: stack, logType: LogType.dev, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 2, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint);
+    log(
+      message,
+      stack: stack,
+      logType: LogType.dev,
+      signature: signature,
+      maxStackTraceRows: maxStackTraceRows,
+      ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 2,
+      printInRelease: printInRelease,
+      messageColor: messageColor,
+      useDebugPrint: useDebugPrint,
+    );
   }
 
   /// Used to log warnings. Things that didn't go as expected, but the app can still continue working properly.
   /// Use [asAssertionInDevelopment] to configure if the warning should be thrown as an assertion during development or just reported/printed.
-  static void logWarning(String message, {String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint = false, StackTrace? stack, bool asAssertionInDevelopment = true}) {
+  static void logWarning(
+    String message, {
+    String? signature,
+    int? maxStackTraceRows,
+    int? ignoredFirstStackTraceRows,
+    bool? printInRelease = true,
+    ColorsConsole? messageColor,
+    bool? useDebugPrint = false,
+    StackTrace? stack,
+    bool asAssertionInDevelopment = true,
+  }) {
     if (asAssertionInDevelopment && !kReleaseMode) {
       signature ??= _getSignatureFor(LogType.warning);
       assertion(message, showIf: true, signature: signature);
     } else {
       if (!_shouldPrint(printInRelease)) return;
-      log(message, stack: stack, logType: LogType.warning, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint);
+      log(
+        message,
+        stack: stack,
+        logType: LogType.warning,
+        signature: signature,
+        maxStackTraceRows: maxStackTraceRows,
+        ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3,
+        printInRelease: printInRelease,
+        messageColor: messageColor,
+        useDebugPrint: useDebugPrint,
+      );
     }
   }
 
   /// Used to log warnings. Things that didn't go as expected, but the app can still continue working properly.
   /// Uses assertion by default, but can be configured to just print the warning message.
   /// Use [asAssertionInDevelopment] to configure if the warning should be thrown as an assertion during development or just reported/printed.
-  static void logWarningIf(bool showIf, String message, {StackTrace? stack, bool asAssertionInDevelopment = true, String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint = false}) {
+  static void logWarningIf(
+    bool showIf,
+    String message, {
+    StackTrace? stack,
+    bool asAssertionInDevelopment = true,
+    String? signature,
+    int? maxStackTraceRows,
+    int? ignoredFirstStackTraceRows,
+    bool? printInRelease = true,
+    ColorsConsole? messageColor,
+    bool? useDebugPrint = false,
+  }) {
     if (asAssertionInDevelopment && !kReleaseMode) {
       signature ??= _getSignatureFor(LogType.warning);
       assertion(message, showIf: showIf, signature: signature);
     } else if (showIf) {
-      logWarning(message, stack: stack, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint, asAssertionInDevelopment: false);
+      logWarning(
+        message,
+        stack: stack,
+        signature: signature,
+        maxStackTraceRows: maxStackTraceRows,
+        ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3,
+        printInRelease: printInRelease,
+        messageColor: messageColor,
+        useDebugPrint: useDebugPrint,
+        asAssertionInDevelopment: false,
+      );
     }
   }
 
   /// Used to log errors. Things that didn't go as expected and the app might not continue working properly.
   /// Throws an exception by default, but can be configured to just print the error message.
   /// Use [asException] to configure if the error should be thrown as an exception or just reported/printed.
-  static void logError(String message, {bool asException = true, StackTrace? stack, String? signature, int? maxStackTraceRows, int? ignoredFirstStackTraceRows, bool? printInRelease = true, ColorsConsole? messageColor, bool? useDebugPrint = false}) {
+  static void logError(
+    String message, {
+    bool asException = true,
+    StackTrace? stack,
+    String? signature,
+    int? maxStackTraceRows,
+    int? ignoredFirstStackTraceRows,
+    bool? printInRelease = true,
+    ColorsConsole? messageColor,
+    bool? useDebugPrint = false,
+  }) {
     if (!_shouldPrint(printInRelease)) return;
     if (asException) {
       signature ??= _getSignatureFor(LogType.error);
@@ -157,7 +308,17 @@ class Debug {
       // }
       Error.throwWithStackTrace("$signature$message", stack);
     } else {
-      log(message, logType: LogType.error, signature: signature, maxStackTraceRows: maxStackTraceRows, ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3, printInRelease: printInRelease, messageColor: messageColor, useDebugPrint: useDebugPrint, stack: stack);
+      log(
+        message,
+        logType: LogType.error,
+        signature: signature,
+        maxStackTraceRows: maxStackTraceRows,
+        ignoredFirstStackTraceRows: ignoredFirstStackTraceRows ?? 0 + 3,
+        printInRelease: printInRelease,
+        messageColor: messageColor,
+        useDebugPrint: useDebugPrint,
+        stack: stack,
+      );
     }
   }
 
@@ -247,7 +408,14 @@ class Debug {
   }
 
   /// Returns a string with the message with the appropriate colors, contents, stack trace, signature, ...
-  static String _getFormattedMessageWithStackTrace({required String message, required LogType? logType, required StackTrace stack, ColorsConsole? messageColor, String? signature, bool startWithNewLine = true}) {
+  static String _getFormattedMessageWithStackTrace({
+    required String message,
+    required LogType? logType,
+    required StackTrace stack,
+    ColorsConsole? messageColor,
+    String? signature,
+    bool startWithNewLine = true,
+  }) {
     signature ??= _getSignatureFor(logType);
     messageColor ??= _getColorFor(logType);
     return "${startWithNewLine ? "\n" : ""}${_getColorCode(messageColor)}$signature${_getMessageWithStackTrace(message + _getColorCode(ColorsConsole.standard), stack: stack, showFullStackTrace: false)}";
@@ -277,7 +445,8 @@ class Debug {
       String callLoc = "";
       if (!showFullStackTrace) {
         final split = list[i].split(" ");
-        callLoc = "${split.lastOrNull} [${split.first.split('/').lastOrNull} ${split.length > 1 ? split[1] : ''}]${useTabsToSeparateLines ? ' \t' : '\n'}";
+        callLoc =
+            "${split.lastOrNull} [${split.first.split('/').lastOrNull} ${split.length > 1 ? split[1] : ''}]${useTabsToSeparateLines ? ' \t' : '\n'}";
       } else {
         callLoc = '${list[i]}${useTabsToSeparateLines ? ' \t' : '\n'}';
       }

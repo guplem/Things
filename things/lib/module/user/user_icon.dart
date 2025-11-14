@@ -14,22 +14,25 @@ class UserIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     bool isLoggedUser = (user.id == LoggedUserService().userNotifier.value!.id);
     return MouseRegion(
-      cursor: onPressed == null ? SystemMouseCursors.basic : SystemMouseCursors.click, // To disable clicking on the widget with the same effect as if the widget underneath was clicked
+      cursor: onPressed == null
+          ? SystemMouseCursors.basic
+          : SystemMouseCursors.click, // To disable clicking on the widget with the same effect as if the widget underneath was clicked
       child: GestureDetector(
-        onTap: onPressed == null ? () {} : () => onPressed!(), // To disable clicking on the widget with the same effect as if the widget underneath was clicked
+        onTap: onPressed == null
+            ? () {}
+            : () => onPressed!(), // To disable clicking on the widget with the same effect as if the widget underneath was clicked
         child: Tooltip(
           message: showTooltip ? user.displayName ?? "" : "",
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              border: Border.all(
-                color: !isLoggedUser ? Color(user.colorSelected) : ThemeCustom.colorScheme(context).primary,
-                width: 2.5,
-              ),
+              border: Border.all(color: !isLoggedUser ? Color(user.colorSelected) : ThemeCustom.colorScheme(context).primary, width: 2.5),
             ),
             child: CircleAvatar(
-              backgroundColor: user.photoURL != null ? ThemeCustom.colorScheme(context).surfaceContainerHighest : ThemeCustom.colorScheme(context).primary,
+              backgroundColor: user.photoURL != null
+                  ? ThemeCustom.colorScheme(context).surfaceContainerHighest
+                  : ThemeCustom.colorScheme(context).primary,
               backgroundImage: user.photoURL == null ? null : Image.network(user.photoURL!, fit: BoxFit.fill).image,
               child: user.photoURL == null ? Icon(Icons.person_rounded, color: ThemeCustom.colorScheme(context).onPrimary) : const SizedBox.shrink(),
             ),

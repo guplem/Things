@@ -1,5 +1,6 @@
 // coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
@@ -21,8 +22,10 @@ class DayTimeFrameMapper extends ClassMapperBase<DayTimeFrame> {
   final String id = 'DayTimeFrame';
 
   static TimeOfDay _$start(DayTimeFrame v) => v.start;
-  static const Field<DayTimeFrame, TimeOfDay> _f$start =
-      Field('start', _$start);
+  static const Field<DayTimeFrame, TimeOfDay> _f$start = Field(
+    'start',
+    _$start,
+  );
   static TimeOfDay _$end(DayTimeFrame v) => v.end;
   static const Field<DayTimeFrame, TimeOfDay> _f$end = Field('end', _$end);
 
@@ -50,40 +53,50 @@ class DayTimeFrameMapper extends ClassMapperBase<DayTimeFrame> {
 
 mixin DayTimeFrameMappable {
   String toJson() {
-    return DayTimeFrameMapper.ensureInitialized()
-        .encodeJson<DayTimeFrame>(this as DayTimeFrame);
+    return DayTimeFrameMapper.ensureInitialized().encodeJson<DayTimeFrame>(
+      this as DayTimeFrame,
+    );
   }
 
   Map<String, dynamic> toMap() {
-    return DayTimeFrameMapper.ensureInitialized()
-        .encodeMap<DayTimeFrame>(this as DayTimeFrame);
+    return DayTimeFrameMapper.ensureInitialized().encodeMap<DayTimeFrame>(
+      this as DayTimeFrame,
+    );
   }
 
   DayTimeFrameCopyWith<DayTimeFrame, DayTimeFrame, DayTimeFrame> get copyWith =>
-      _DayTimeFrameCopyWithImpl(this as DayTimeFrame, $identity, $identity);
+      _DayTimeFrameCopyWithImpl<DayTimeFrame, DayTimeFrame>(
+        this as DayTimeFrame,
+        $identity,
+        $identity,
+      );
   @override
   String toString() {
-    return DayTimeFrameMapper.ensureInitialized()
-        .stringifyValue(this as DayTimeFrame);
+    return DayTimeFrameMapper.ensureInitialized().stringifyValue(
+      this as DayTimeFrame,
+    );
   }
 
   @override
   bool operator ==(Object other) {
-    return DayTimeFrameMapper.ensureInitialized()
-        .equalsValue(this as DayTimeFrame, other);
+    return DayTimeFrameMapper.ensureInitialized().equalsValue(
+      this as DayTimeFrame,
+      other,
+    );
   }
 
   @override
   int get hashCode {
-    return DayTimeFrameMapper.ensureInitialized()
-        .hashValue(this as DayTimeFrame);
+    return DayTimeFrameMapper.ensureInitialized().hashValue(
+      this as DayTimeFrame,
+    );
   }
 }
 
 extension DayTimeFrameValueCopy<$R, $Out>
     on ObjectCopyWith<$R, DayTimeFrame, $Out> {
   DayTimeFrameCopyWith<$R, DayTimeFrame, $Out> get $asDayTimeFrame =>
-      $base.as((v, t, t2) => _DayTimeFrameCopyWithImpl(v, t, t2));
+      $base.as((v, t, t2) => _DayTimeFrameCopyWithImpl<$R, $Out>(v, t, t2));
 }
 
 abstract class DayTimeFrameCopyWith<$R, $In extends DayTimeFrame, $Out>
@@ -101,15 +114,21 @@ class _DayTimeFrameCopyWithImpl<$R, $Out>
   late final ClassMapperBase<DayTimeFrame> $mapper =
       DayTimeFrameMapper.ensureInitialized();
   @override
-  $R call({TimeOfDay? start, TimeOfDay? end}) => $apply(FieldCopyWithData(
-      {if (start != null) #start: start, if (end != null) #end: end}));
+  $R call({TimeOfDay? start, TimeOfDay? end}) => $apply(
+    FieldCopyWithData({
+      if (start != null) #start: start,
+      if (end != null) #end: end,
+    }),
+  );
   @override
   DayTimeFrame $make(CopyWithData data) => DayTimeFrame(
-      start: data.get(#start, or: $value.start),
-      end: data.get(#end, or: $value.end));
+    start: data.get(#start, or: $value.start),
+    end: data.get(#end, or: $value.end),
+  );
 
   @override
   DayTimeFrameCopyWith<$R2, DayTimeFrame, $Out2> $chain<$R2, $Out2>(
-          Then<$Out2, $R2> t) =>
-      _DayTimeFrameCopyWithImpl($value, $cast, t);
+    Then<$Out2, $R2> t,
+  ) => _DayTimeFrameCopyWithImpl<$R2, $Out2>($value, $cast, t);
 }
+

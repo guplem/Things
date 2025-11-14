@@ -19,29 +19,30 @@ class _NeedPreviewState extends State<NeedPreview> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-        valueListenable: NeedRepository().get([widget.needId]).first,
-        builder: (context, need, child) {
-          return FilledCard(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.5),
-                    child: TitleSection(need?.name ?? "", padded: false),
-                  ),
+      valueListenable: NeedRepository().get([widget.needId]).first,
+      builder: (context, need, child) {
+        return FilledCard(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.5),
+                  child: TitleSection(need?.name ?? "", padded: false),
                 ),
-                if (widget.onDelete != null)
-                  IconButton(
-                    onPressed: (need?.id == null) ? null : () => widget.onDelete!(widget.needId),
-                    icon: const Icon(Icons.delete_rounded),
-                    tooltip: localizedText(context).delete,
-                    color: ThemeCustom.colorScheme(context).error,
-                  ),
-              ],
-            ),
-          );
-        });
+              ),
+              if (widget.onDelete != null)
+                IconButton(
+                  onPressed: (need?.id == null) ? null : () => widget.onDelete!(widget.needId),
+                  icon: const Icon(Icons.delete_rounded),
+                  tooltip: localizedText(context).delete,
+                  color: ThemeCustom.colorScheme(context).error,
+                ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

@@ -27,10 +27,10 @@ class _Material3DemoPageState extends State<Material3DemoPage> {
   ColorSelectionMethod _colorSelectionMethod = ColorSelectionMethod.colorSeed;
 
   bool get _useLightMode => switch (_themeMode) {
-        ThemeMode.system => View.of(context).platformDispatcher.platformBrightness == Brightness.light,
-        ThemeMode.light => true,
-        ThemeMode.dark => false,
-      };
+    ThemeMode.system => View.of(context).platformDispatcher.platformBrightness == Brightness.light,
+    ThemeMode.light => true,
+    ThemeMode.dark => false,
+  };
 
   void _handleBrightnessChange(bool useLightMode) {
     setState(() {
@@ -53,9 +53,7 @@ class _Material3DemoPageState extends State<Material3DemoPage> {
 
   void _handleImageSelect(int value) {
     final String url = ColorImageProvider.values[value].url;
-    ColorScheme.fromImageProvider(provider: NetworkImage(url)).then((
-      newScheme,
-    ) {
+    ColorScheme.fromImageProvider(provider: NetworkImage(url)).then((newScheme) {
       setState(() {
         _colorSelectionMethod = ColorSelectionMethod.image;
         _imageSelected = ColorImageProvider.values[value];

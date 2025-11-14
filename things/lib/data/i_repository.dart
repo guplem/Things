@@ -22,14 +22,11 @@ class FirestoreLocation {
 
 // ignore: camel_case_types
 abstract class iRepository<T extends FirestoreDocument> {
-// #region BASIC CONFIGURATION
+  // #region BASIC CONFIGURATION
 
-  iRepository({
-    required this.repositoryName,
-    required List<String> collectionPath,
-  }) {
+  iRepository({required this.repositoryName, required List<String> collectionPath}) {
     Debug.assertion("The collection path of $repositoryName must contain at least one element.", showIf: collectionPath.isEmpty);
-    this._collectionPath = collectionPath;
+    _collectionPath = collectionPath;
   }
 
   final String repositoryName;
@@ -43,7 +40,10 @@ abstract class iRepository<T extends FirestoreDocument> {
   List<FirestoreLocation> _collectionFirestoreLocation([List<String>? parentDocumentIds]) {
     int providedParents = parentDocumentIds != null ? parentDocumentIds.length : 0;
 
-    Debug.assertion("To obtain the path for the collection of the $repositoryName, $_requiredParentDocuments document${_requiredParentDocuments > 1 ? "s" : ""} must be provided. Instead, $providedParents were provided.", showIf: providedParents != _requiredParentDocuments);
+    Debug.assertion(
+      "To obtain the path for the collection of the $repositoryName, $_requiredParentDocuments document${_requiredParentDocuments > 1 ? "s" : ""} must be provided. Instead, $providedParents were provided.",
+      showIf: providedParents != _requiredParentDocuments,
+    );
 
     List<FirestoreLocation> path = [];
     for (int i = 0; i < _collectionPath.length; i++) {
@@ -82,7 +82,9 @@ abstract class iRepository<T extends FirestoreDocument> {
       }
     }
 
-    Debug.logError("The last route in the path must contain only a collection, not a document.\nReturning the last collection ignoring the document in the last route.");
+    Debug.logError(
+      "The last route in the path must contain only a collection, not a document.\nReturning the last collection ignoring the document in the last route.",
+    );
     return lastCollection!;
   }
 
@@ -109,16 +111,19 @@ abstract class iRepository<T extends FirestoreDocument> {
     int documentsLength = documentIds.length;
     int requiredDocumentsLength = _collectionPath.length;
 
-    Debug.assertion("To obtain the reference for the document of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.", showIf: documentsLength != requiredDocumentsLength);
+    Debug.assertion(
+      "To obtain the reference for the document of the $repositoryName, $requiredDocumentsLength document${requiredDocumentsLength > 1 ? "s" : ""} must be provided.",
+      showIf: documentsLength != requiredDocumentsLength,
+    );
 
     List<String> collectionPath = documentIds.sublist(0, max(0, documentIds.length - 1));
     CollectionReference<T> collectionRef = collectionReference(collectionPath);
     return collectionRef.doc(documentIds.last);
   }
 
-// #endregion
+  // #endregion
 
-// #region OPERATIONS
+  // #region OPERATIONS
 
   /// Fetches a single object (from a single ID).
   /// If the "future" is wanted, do `fetchSingle(...).future()`.
@@ -134,14 +139,21 @@ abstract class iRepository<T extends FirestoreDocument> {
   Query<T> fetchMany({List<String>? parentDocumentIds, required Set<String> documentIds}) {
     if (documentIds.isEmpty) {
       // TO-DO: There must be a better way to do this... Maybe a query that always returns nothing? But it does not seem possible
-      return collectionReference(List.generate(_requiredParentDocuments, (_) => const Uuid().v4())).where(FieldPath.documentId, isEqualTo: const Uuid().v4());
+      return collectionReference(
+        List.generate(_requiredParentDocuments, (_) => const Uuid().v4()),
+      ).where(FieldPath.documentId, isEqualTo: const Uuid().v4());
     }
     // https://stackoverflow.com/a/64603480/7927429 // https://firebase.google.com/docs/firestore/query-data/queries#in_not-in_and_array-contains-any
     // Firestore has a hard limit of 30 elements in an "in" query.
     const int limit = 30;
-    Debug.logWarningIf(documentIds.length > limit, "The number of document IDs to fetch is greater than 30. This is not supported by Firestore. Only 30 will be fetched.");
+    Debug.logWarningIf(
+      documentIds.length > limit,
+      "The number of document IDs to fetch is greater than 30. This is not supported by Firestore. Only 30 will be fetched.",
+    );
     //TO-DO: Do multiple searches if documentIds.length > limit (something like this maybe? https://stackoverflow.com/a/74932140/7927429 )
-    Set<String> sublist = documentIds.length > limit /*if the "check" is removed, the "members.sublist(0,10)" won't work*/ ? documentIds.take(limit).toSet() : documentIds;
+    Set<String> sublist = documentIds.length > limit /*if the "check" is removed, the "members.sublist(0,10)" won't work*/
+        ? documentIds.take(limit).toSet()
+        : documentIds;
     return collectionReference(parentDocumentIds).where(FieldPath.documentId, whereIn: sublist);
   }
 
@@ -160,17 +172,17 @@ abstract class iRepository<T extends FirestoreDocument> {
       return collectionReference.stream();
     });
 
-    return CombineLatestStream(
-      list,
-      (List<Set<T>> streamResult) => streamResult.expand((all) => all).toSet(),
-    );
+    return CombineLatestStream(list, (List<Set<T>> streamResult) => streamResult.expand((all) => all).toSet());
   }
 
   /// Full update or create objects within the collection of the repository given a list of parent document IDs (the ones that are previous in the path).
   /// If the "future" is wanted of the updated/created objects, do `set(...).future()`.
   /// If the "stream" is wanted of the updated/created objects, do `set(...).stream()`.
   Future<Query<T>> set({required Set<T> objects, List<String>? parentDocumentIds}) async {
-    Set<T> objectsToCreate = objects.where((T element) => element.id == null).map((T toCreate) => toCreate.copyWith(creationId: const Uuid().v1()) as T).toSet();
+    Set<T> objectsToCreate = objects
+        .where((T element) => element.id == null)
+        .map((T toCreate) => toCreate.copyWith(creationId: const Uuid().v1()) as T)
+        .toSet();
     Set<T> objectsToUpdate = objects.where((element) => element.id != null).toSet();
 
     WriteBatch batch = FirebaseFirestore.instance.batch();
@@ -190,8 +202,14 @@ abstract class iRepository<T extends FirestoreDocument> {
 
     // https://stackoverflow.com/a/64603480/7927429 // https://firebase.google.com/docs/firestore/query-data/queries#in_not-in_and_array-contains-any
     // Firestore has a hard limit of 30 elements in an "in" query.
-    Debug.logWarningIf(objectsToCreate.length > 30, "The number of objects to create is greater than 30. So fetching them is not supported by Firestore.");
-    Debug.logWarningIf(objectsToUpdate.length > 30, "The number of objects to update is greater than 30. So fetching them is not supported by Firestore.");
+    Debug.logWarningIf(
+      objectsToCreate.length > 30,
+      "The number of objects to create is greater than 30. So fetching them is not supported by Firestore.",
+    );
+    Debug.logWarningIf(
+      objectsToUpdate.length > 30,
+      "The number of objects to update is greater than 30. So fetching them is not supported by Firestore.",
+    );
 
     // Get the references to the updated /created things
 
@@ -220,5 +238,5 @@ abstract class iRepository<T extends FirestoreDocument> {
     Debug.logSuccess("Deleted $repositoryName objects: ${documentIds.length}");
   }
 
-// #endregion
+  // #endregion
 }

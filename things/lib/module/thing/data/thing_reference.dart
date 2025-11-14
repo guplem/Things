@@ -16,10 +16,7 @@ class ThingRef with ThingRefMappable {
   @MappableField(key: "groupId")
   final String groupId;
 
-  ThingRef({
-    required this.thingId,
-    required this.groupId,
-  });
+  ThingRef({required this.thingId, required this.groupId});
 
   factory ThingRef.ofThing(ThingFS thing) => ThingRef(thingId: thing.id!, groupId: thing.groupId);
 }

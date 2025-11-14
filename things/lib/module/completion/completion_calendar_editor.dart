@@ -8,11 +8,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
 class CompletionCalendarEditor extends DataWidget<List<DateTime>?, List<DateTime>> {
-  const CompletionCalendarEditor({
-    super.key,
-    required super.initialValue,
-    required super.onUpdate,
-  });
+  const CompletionCalendarEditor({super.key, required super.initialValue, required super.onUpdate});
 
   @override
   State<CompletionCalendarEditor> createState() => _CompletionCalendarEditorState();

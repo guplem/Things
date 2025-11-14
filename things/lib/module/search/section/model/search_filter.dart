@@ -122,28 +122,52 @@ class SearchFilter with SearchFilterMappable {
         id: importanceNoneId,
       ),
       SearchFilter(
-        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[3]), DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null)),
+        nameBuildFunction: (context) => Text(
+          getDurationText(
+            context,
+            Duration(minutes: DurationEditor.minDurations[3]),
+            DurationEditor.maxDurations[3] != null ? Duration(minutes: DurationEditor.maxDurations[3]!) : null,
+          ),
+        ),
         filterSection: FilterSection.duration,
         filterMax: DurationEditor.maxDurations[3]?.toDouble(),
         filterMin: DurationEditor.minDurations[3].toDouble(),
         id: durationVeryLongId,
       ),
       SearchFilter(
-        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[2]), DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null)),
+        nameBuildFunction: (context) => Text(
+          getDurationText(
+            context,
+            Duration(minutes: DurationEditor.minDurations[2]),
+            DurationEditor.maxDurations[2] != null ? Duration(minutes: DurationEditor.maxDurations[2]!) : null,
+          ),
+        ),
         filterSection: FilterSection.duration,
         filterMax: DurationEditor.maxDurations[2]?.toDouble(),
         filterMin: DurationEditor.minDurations[2].toDouble(),
         id: durationLongId,
       ),
       SearchFilter(
-        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[1]), DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null)),
+        nameBuildFunction: (context) => Text(
+          getDurationText(
+            context,
+            Duration(minutes: DurationEditor.minDurations[1]),
+            DurationEditor.maxDurations[1] != null ? Duration(minutes: DurationEditor.maxDurations[1]!) : null,
+          ),
+        ),
         filterSection: FilterSection.duration,
         filterMax: DurationEditor.maxDurations[1]?.toDouble(),
         filterMin: DurationEditor.minDurations[1].toDouble(),
         id: durationMediumId,
       ),
       SearchFilter(
-        nameBuildFunction: (context) => Text(getDurationText(context, Duration(minutes: DurationEditor.minDurations[0]), DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null)),
+        nameBuildFunction: (context) => Text(
+          getDurationText(
+            context,
+            Duration(minutes: DurationEditor.minDurations[0]),
+            DurationEditor.maxDurations[0] != null ? Duration(minutes: DurationEditor.maxDurations[0]!) : null,
+          ),
+        ),
         filterSection: FilterSection.duration,
         filterMax: DurationEditor.maxDurations[0]?.toDouble(),
         filterMin: DurationEditor.minDurations[0].toDouble(),
@@ -204,11 +228,13 @@ class SearchFilter with SearchFilterMappable {
           t = thingsToMatch.where((element) => element.readyToDo(date: date, allThings: thingsToMatch)).toSet();
         } else if (id == statusBlockedId) {
           t = thingsToMatch
-              .where((element) => element.blocked(
-                    date: date,
-                    endAvailableTime: date.add(user.remainingAvailableTime(date: date)),
-                    allThings: thingsToMatch,
-                  ))
+              .where(
+                (element) => element.blocked(
+                  date: date,
+                  endAvailableTime: date.add(user.remainingAvailableTime(date: date)),
+                  allThings: thingsToMatch,
+                ),
+              )
               .toSet();
         }
         matchingThings = t;
@@ -308,16 +334,7 @@ class SearchFilter with SearchFilterMappable {
 }
 
 @MappableEnum(mode: ValuesMode.indexed)
-enum FilterSection {
-  importance,
-  duration,
-  readiness,
-  completion,
-  archive,
-  total,
-  timeRequired,
-  group,
-}
+enum FilterSection { importance, duration, readiness, completion, archive, total, timeRequired, group }
 
 String localizedFilterSection(BuildContext context, FilterSection section) {
   switch (section) {

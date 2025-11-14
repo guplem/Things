@@ -14,17 +14,16 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
   factory GroupRepository() => _instance ??= GroupRepository._initialize();
 
   // Private constructor
-  GroupRepository._initialize()
-      : super(
-          repositoryName: "GroupRepository",
-          collectionPath: ["groups"],
-        );
+  GroupRepository._initialize() : super(repositoryName: "GroupRepository", collectionPath: ["groups"]);
 
   @override
   @protected
   CollectionReference<GroupFS> collectionReference([List<String>? parentDocumentIds]) {
     cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)] ??= collectionPath(parentDocumentIds).withConverter<GroupFS>(
-      fromFirestore: (snapshot, _) => GroupFSMapper.fromMap({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
+      fromFirestore: (snapshot, _) => GroupFSMapper.fromMap({
+        ...snapshot.data()!,
+        "id": snapshot.id,
+      }), // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (GroupFS dataObj, _) {
         Map<String, dynamic> json = dataObj.toMap();
         // json.remove("members"); json.addAll({"members": dataObj.members.map((e) => e.toJson()).toList()}); // Removed because in method "getStreamGroupsOfLoggedUser" I couldn't figure out how to search within a property in an json inside an array
@@ -36,7 +35,7 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
     return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
 
-//#region data STREAM
+  //#region data STREAM
 
   void updateDependantStreams({required bool clearAndIgnoreNewStream}) {
     // The things of the groups must be fetched to update the things of the user
@@ -51,9 +50,9 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
     );
   }
 
-//#endregion
+  //#endregion
 
-//#region Fetching
+  //#region Fetching
 
   @Deprecated("Use dataNotifiers (ValueNotifier) provided by the data streams unless used to initialize a new stream")
   Query<GroupFS> groupsOfUser({String? userId}) {
@@ -61,18 +60,21 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
     return collectionReference().where("members", arrayContains: userId ?? LoggedUserService().userNotifier.value?.id ?? "userNotSignedIn");
   }
 
-//#endregion
+  //#endregion
 
-//#region Update
+  //#region Update
 
   Future<void> updateMembers({required String groupId, required Iterable<String> newMembers}) {
     Map<String, dynamic> groupJson = GroupFS(id: groupId, members: newMembers.toSet()).toMap();
-    return documentReference([groupId]).update({"members": groupJson["members"]}).then((_) {
-      Debug.logUploaded("Members of group $groupId updated to '${newMembers.toString()}'");
-    }).catchError((error) {
-      Debug.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error");
-    });
+    return documentReference([groupId])
+        .update({"members": groupJson["members"]})
+        .then((_) {
+          Debug.logUploaded("Members of group $groupId updated to '${newMembers.toString()}'");
+        })
+        .catchError((error) {
+          Debug.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error");
+        });
   }
 
-//#endregion
+  //#endregion
 }

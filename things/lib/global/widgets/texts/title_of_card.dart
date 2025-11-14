@@ -15,7 +15,7 @@ class TitleOfCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: padding ? ThemeCustom.paddingHorizontal*1.5 : EdgeInsets.zero,
+          padding: padding ? ThemeCustom.paddingHorizontal * 1.5 : EdgeInsets.zero,
           child: Text(title, style: ThemeCustom.textTheme(context).headlineSmall),
         ),
         const Gap.vertical(),

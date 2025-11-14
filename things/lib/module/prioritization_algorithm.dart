@@ -108,7 +108,9 @@ class PrioritizationAlgorithm {
       int sortingElements = 0;
 
       // DATE REJECTION
-      sortingValue += (a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0));
+      sortingValue += (a.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(
+        b.lastRejection ?? DateTime.fromMillisecondsSinceEpoch(0),
+      );
       sortingElements++;
 
       // Add here other things to sort by
@@ -183,7 +185,10 @@ class PrioritizationAlgorithm {
         }
       }
     }
-    Debug.logWarningIf(iterations >= maxIterations, "Exited schedule loop after $iterations iterations to avoid infinite loop. Something did probably go wrong.");
+    Debug.logWarningIf(
+      iterations >= maxIterations,
+      "Exited schedule loop after $iterations iterations to avoid infinite loop. Something did probably go wrong.",
+    );
 
     return scheduledThings.map((e) => unalteredThingsMap[e.id]!).toList();
   }
@@ -200,16 +205,15 @@ class PrioritizationAlgorithm {
         UserRepository().updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
       } else {
         showDialog(
-            context: context,
-            builder: (context) {
-              return AlertDialog(
-                title: Text(localizedText(context).noThingToActivateFound),
-                content: Text(localizedText(context).noThingToActivateFoundExplanation),
-                actions: [
-                  TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).okay)),
-                ],
-              );
-            });
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: Text(localizedText(context).noThingToActivateFound),
+              content: Text(localizedText(context).noThingToActivateFoundExplanation),
+              actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).okay))],
+            );
+          },
+        );
       }
     }
   }
@@ -230,12 +234,7 @@ class PrioritizationAlgorithm {
 
     Set<ThingFS> notBlockedThings = thingsToFilter.where((ThingFS thing) {
       if (includeOnlyThoseThatCanBeDoneAtGivenDate &&
-          !thing.readyToDo(
-            date: date,
-            endAvailableTime: endAvailableTime,
-            allThings: allThings,
-            unmetNeeds: unmetNeeds,
-          )) {
+          !thing.readyToDo(date: date, endAvailableTime: endAvailableTime, allThings: allThings, unmetNeeds: unmetNeeds)) {
         return false;
       }
       return !thing.temporallyOrFullyFinished(date: date);
@@ -276,7 +275,13 @@ class PrioritizationAlgorithm {
     List<ThingFS> sorted = [];
 
     while (allThings.isNotEmpty) {
-      ThingFS? bestThing = getBest(allThings: allThings, date: date, availableTime: endAvailableTime.difference(date), unmetNeeds: unmetNeeds, avoidedGroups: avoidedGroups);
+      ThingFS? bestThing = getBest(
+        allThings: allThings,
+        date: date,
+        availableTime: endAvailableTime.difference(date),
+        unmetNeeds: unmetNeeds,
+        avoidedGroups: avoidedGroups,
+      );
 
       if (bestThing == null) {
         break;

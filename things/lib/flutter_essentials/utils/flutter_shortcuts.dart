@@ -4,7 +4,6 @@ import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
 
 class FlutterShortcuts {
-
   static Future showInBottomSheet({required BuildContext context, required Widget child, bool isScrollControlled = true}) async {
     return await showModalBottomSheet(
       context: context,
@@ -26,7 +25,9 @@ class FlutterShortcuts {
               top: true,
               child: Column(
                 children: [
-                  Row(children: [IconButton(onPressed: () => AppRouter().maybePop(), icon: const Icon(Icons.close_rounded))]),
+                  Row(
+                    children: [IconButton(onPressed: () => AppRouter().maybePop(), icon: const Icon(Icons.close_rounded))],
+                  ),
                   child,
                   const Gap.vertical(),
                 ],
@@ -39,13 +40,23 @@ class FlutterShortcuts {
   }
 
   // https://stackoverflow.com/a/45948243/7927429
-  static void showSnackBar(BuildContext context, {required String text, Map<String, VoidCallback?>? action, Duration duration = const Duration(milliseconds: 4000), bool isError = false}) {
+  static void showSnackBar(
+    BuildContext context, {
+    required String text,
+    Map<String, VoidCallback?>? action,
+    Duration duration = const Duration(milliseconds: 4000),
+    bool isError = false,
+  }) {
     final scaffold = ScaffoldMessenger.of(context);
-    /*return*/ scaffold.showSnackBar(
+    /*return*/
+    scaffold.showSnackBar(
       SnackBar(
         duration: duration,
         backgroundColor: isError ? ThemeCustom.colorScheme(context).errorContainer : ThemeCustom.colorScheme(context).inverseSurface,
-        content: Text(text, style: TextStyle(color: isError ? ThemeCustom.colorScheme(context).onErrorContainer : ThemeCustom.colorScheme(context).onInverseSurface)),
+        content: Text(
+          text,
+          style: TextStyle(color: isError ? ThemeCustom.colorScheme(context).onErrorContainer : ThemeCustom.colorScheme(context).onInverseSurface),
+        ),
         action: (action != null && action.isNotEmpty)
             ? SnackBarAction(
                 textColor: ThemeCustom.colorScheme(context).inversePrimary,
@@ -53,7 +64,8 @@ class FlutterShortcuts {
                 onPressed: () {
                   action.values.first!();
                   scaffold.hideCurrentSnackBar;
-                })
+                },
+              )
             : null,
       ),
     );
@@ -86,12 +98,15 @@ class FlutterShortcuts {
   // }
 
   /// This will load the resource with the given loadFunction and then call the afterLoad with the result.
-  static Future<T?> ensureResourceLoaded<T>({required T? resourceOriginal, required Future<T?> Function() loadFunction, Function(T?)? onceLoaded}) async {
+  static Future<T?> ensureResourceLoaded<T>({
+    required T? resourceOriginal,
+    required Future<T?> Function() loadFunction,
+    Function(T?)? onceLoaded,
+  }) async {
     T? resource = resourceOriginal;
     resource ??= await loadFunction();
     Debug.logWarningIf(resource == null, "Resource could not be loaded.");
     if (onceLoaded != null) await onceLoaded(resource);
     return resource;
   }
-
 }

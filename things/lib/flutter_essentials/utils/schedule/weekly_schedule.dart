@@ -9,7 +9,6 @@ part "weekly_schedule.mapper.dart";
 
 @MappableClass()
 class WeeklySchedule with WeeklyScheduleMappable {
-
   @MappableField(key: "list")
   List<WeekSchedule>? list;
 

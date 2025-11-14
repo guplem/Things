@@ -76,7 +76,10 @@ class _ThingCreationState extends State<ThingCreation> {
                       setState(() => creating = true);
                       ThingFS thing = ThingFS(groupId: selectedGroupId!, name: name?.trimAndSetNullIfEmpty);
 
-                      final Query<ThingFS> queryOfCreatedThings = await ThingRepository().set(objects: {thing}, parentDocumentIds: [selectedGroupId!]);
+                      final Query<ThingFS> queryOfCreatedThings = await ThingRepository().set(
+                        objects: {thing},
+                        parentDocumentIds: [selectedGroupId!],
+                      );
                       // Debug.log("Obtained Query of created things: $queryOfCreatedThings");
                       final Set<ThingFS> createdThings = await queryOfCreatedThings.future<ThingFS>();
                       // Debug.log("Created things: ${createdThings.map((e) => e.id).join(", ")}");

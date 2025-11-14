@@ -7,11 +7,7 @@ import 'package:flutter/material.dart';
 import 'constants.dart';
 
 class BrightnessButton extends StatelessWidget {
-  const BrightnessButton({
-    super.key,
-    required this.handleBrightnessChange,
-    this.showTooltipBelow = true,
-  });
+  const BrightnessButton({super.key, required this.handleBrightnessChange, this.showTooltipBelow = true});
 
   final void Function(bool useLightMode) handleBrightnessChange;
   final bool showTooltipBelow;
@@ -23,10 +19,7 @@ class BrightnessButton extends StatelessWidget {
       preferBelow: showTooltipBelow,
       message: 'Toggle brightness',
       child: IconButton(
-        icon:
-            isBright
-                ? const Icon(Icons.dark_mode_outlined)
-                : const Icon(Icons.light_mode_outlined),
+        icon: isBright ? const Icon(Icons.dark_mode_outlined) : const Icon(Icons.light_mode_outlined),
         onPressed: () => handleBrightnessChange(!isBright),
       ),
     );
@@ -34,11 +27,7 @@ class BrightnessButton extends StatelessWidget {
 }
 
 class Material3Button extends StatelessWidget {
-  const Material3Button({
-    super.key,
-    required this.handleMaterialVersionChange,
-    this.showTooltipBelow = true,
-  });
+  const Material3Button({super.key, required this.handleMaterialVersionChange, this.showTooltipBelow = true});
 
   final void Function() handleMaterialVersionChange;
   final bool showTooltipBelow;
@@ -49,24 +38,13 @@ class Material3Button extends StatelessWidget {
     return Tooltip(
       preferBelow: showTooltipBelow,
       message: 'Switch to Material ${useMaterial3 ? 2 : 3}',
-      child: IconButton(
-        icon:
-            useMaterial3
-                ? const Icon(Icons.filter_2)
-                : const Icon(Icons.filter_3),
-        onPressed: handleMaterialVersionChange,
-      ),
+      child: IconButton(icon: useMaterial3 ? const Icon(Icons.filter_2) : const Icon(Icons.filter_3), onPressed: handleMaterialVersionChange),
     );
   }
 }
 
 class ColorSeedButton extends StatelessWidget {
-  const ColorSeedButton({
-    super.key,
-    required this.handleColorSelect,
-    required this.colorSelected,
-    required this.colorSelectionMethod,
-  });
+  const ColorSeedButton({super.key, required this.handleColorSelect, required this.colorSelected, required this.colorSelectionMethod});
 
   final void Function(int) handleColorSelect;
   final ColorSeed colorSelected;
@@ -84,25 +62,19 @@ class ColorSeedButton extends StatelessWidget {
 
           return PopupMenuItem(
             value: index,
-            enabled:
-                currentColor != colorSelected ||
-                colorSelectionMethod != ColorSelectionMethod.colorSeed,
+            enabled: currentColor != colorSelected || colorSelectionMethod != ColorSelectionMethod.colorSeed,
             child: Wrap(
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 10),
                   child: Icon(
-                    currentColor == colorSelected &&
-                            colorSelectionMethod != ColorSelectionMethod.image
+                    currentColor == colorSelected && colorSelectionMethod != ColorSelectionMethod.image
                         ? Icons.color_lens
                         : Icons.color_lens_outlined,
                     color: currentColor.color,
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 20),
-                  child: Text(currentColor.label),
-                ),
+                Padding(padding: const EdgeInsets.only(left: 20), child: Text(currentColor.label)),
               ],
             ),
           );
@@ -114,12 +86,7 @@ class ColorSeedButton extends StatelessWidget {
 }
 
 class ColorImageButton extends StatelessWidget {
-  const ColorImageButton({
-    super.key,
-    required this.handleImageSelect,
-    required this.imageSelected,
-    required this.colorSelectionMethod,
-  });
+  const ColorImageButton({super.key, required this.handleImageSelect, required this.imageSelected, required this.colorSelectionMethod});
 
   final void Function(int) handleImageSelect;
   final ColorImageProvider imageSelected;
@@ -137,9 +104,7 @@ class ColorImageButton extends StatelessWidget {
 
           return PopupMenuItem(
             value: index,
-            enabled:
-                currentImageProvider != imageSelected ||
-                colorSelectionMethod != ColorSelectionMethod.image,
+            enabled: currentImageProvider != imageSelected || colorSelectionMethod != ColorSelectionMethod.image,
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -151,17 +116,12 @@ class ColorImageButton extends StatelessWidget {
                       padding: const EdgeInsets.all(4.0),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(8.0),
-                        child: Image(
-                          image: NetworkImage(currentImageProvider.url),
-                        ),
+                        child: Image(image: NetworkImage(currentImageProvider.url)),
                       ),
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 20),
-                  child: Text(currentImageProvider.label),
-                ),
+                Padding(padding: const EdgeInsets.only(left: 20), child: Text(currentImageProvider.label)),
               ],
             ),
           );

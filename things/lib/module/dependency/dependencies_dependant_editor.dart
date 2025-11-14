@@ -10,13 +10,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class DependenciesDependantEditor extends DataWidget<Map<Dependency, ThingFS>?, Map<Dependency, ThingFS>> {
-  const DependenciesDependantEditor({
-    required this.thingId,
-    required this.groupId,
-    required super.onUpdate,
-    required super.initialValue,
-    super.key,
-  });
+  const DependenciesDependantEditor({required this.thingId, required this.groupId, required super.onUpdate, required super.initialValue, super.key});
 
   final String? thingId, groupId;
 
@@ -52,31 +46,22 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         TextButton.icon(
-          label: Text(
-            localizedText(context).setAsDependency,
-            softWrap: true,
-          ),
+          label: Text(localizedText(context).setAsDependency, softWrap: true),
           onPressed: dependants == null || widget.thingId == null || widget.groupId == null
               ? null
               : () => DataWidget.inPopup(
-                    context,
-                    title: localizedText(context).selectSomething(localizedText(context).thing(2)),
-                    editor: ThingsSelector(
-                      thingIdsToExcludeFromResults: {widget.thingId!},
-                      initialValue: dependants!.values.map((t) => t.asRef()).toSet(),
-                      onUpdate: (selectedThings) => _handleSelectedDependants(selectedThings),
-                    ),
+                  context,
+                  title: localizedText(context).selectSomething(localizedText(context).thing(2)),
+                  editor: ThingsSelector(
+                    thingIdsToExcludeFromResults: {widget.thingId!},
+                    initialValue: dependants!.values.map((t) => t.asRef()).toSet(),
+                    onUpdate: (selectedThings) => _handleSelectedDependants(selectedThings),
                   ),
+                ),
           icon: const Icon(Icons.add_circle_rounded),
         ),
         if (!(dependants != null && widget.thingId != null && widget.groupId != null))
-          ShimmerEffect.lines(
-            enabled: true,
-            lines: 1,
-            linesHeight: 50,
-            randomWidth: false,
-            fullyRoundedBorder: false,
-          ),
+          ShimmerEffect.lines(enabled: true, lines: 1, linesHeight: 50, randomWidth: false, fullyRoundedBorder: false),
         if (dependants != null && widget.thingId != null && widget.groupId != null)
           ...(dependants?.entries ?? {}).map((entry) {
             return DependencyPreview(
@@ -88,7 +73,9 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
                 Dependency updatedDependency = entry.key.copyWith(completionCriteria: newStatus);
 
                 // Update the thing in the repository
-                ThingFS updatedThing = entry.value.copyWith(dependencies: entry.value.dependencies.map((d) => d == entry.key ? updatedDependency : d).toSet());
+                ThingFS updatedThing = entry.value.copyWith(
+                  dependencies: entry.value.dependencies.map((d) => d == entry.key ? updatedDependency : d).toSet(),
+                );
                 await ThingRepository().dependenciesChange(thingReference: updatedThing.asRef(), dependencies: updatedThing.dependencies);
                 registerDependantsUpdate();
 
@@ -106,10 +93,7 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
         Gap.vertical(),
         Text(
           localizedText(context).allChangesSavedAutomatically,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontStyle: FontStyle.italic,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -139,7 +123,10 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
       );
 
       // Update the thing in the repository
-      await ThingRepository().dependenciesChange(thingReference: addedDependantThing.asRef(), dependencies: {...addedDependantThing.dependencies, newDependency});
+      await ThingRepository().dependenciesChange(
+        thingReference: addedDependantThing.asRef(),
+        dependencies: {...addedDependantThing.dependencies, newDependency},
+      );
       registerDependantsUpdate();
     }
 
@@ -165,11 +152,9 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
     // Update our local state and notify parent
     Map<Dependency, ThingFS> newDependencies = {
       for (ThingRef thingRef in selectedThings)
-        Dependency(
-          thingId: thingRef.thingId,
-          groupId: thingRef.groupId,
-          completionCriteria: FinishedStatus.temporallyFinished,
-        ): allThings.firstWhere((t) => t.id == thingRef.thingId && t.groupId == thingRef.groupId)
+        Dependency(thingId: thingRef.thingId, groupId: thingRef.groupId, completionCriteria: FinishedStatus.temporallyFinished): allThings.firstWhere(
+          (t) => t.id == thingRef.thingId && t.groupId == thingRef.groupId,
+        ),
     };
     setState(() {
       dependants = newDependencies;
@@ -206,7 +191,9 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
 
   void registerDependantsUpdate() {
     if (widget.thingId != null && widget.groupId != null) {
-      ThingRepository().dependantsUpdate(thingReference: ThingRef(thingId: widget.thingId!, groupId: widget.groupId!));
+      ThingRepository().dependantsUpdate(
+        thingReference: ThingRef(thingId: widget.thingId!, groupId: widget.groupId!),
+      );
     }
   }
 }

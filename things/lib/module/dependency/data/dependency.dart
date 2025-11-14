@@ -18,7 +18,7 @@ enum FinishedStatus {
   fullyFinished,
   // The dependency thing requires to be temporarily finished to be considered finished.
   @MappableValue(1)
-  temporallyFinished
+  temporallyFinished,
 }
 
 @MappableClass() // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
@@ -30,16 +30,9 @@ class Dependency with DependencyMappable {
   @MappableField(key: "completionCriteria")
   final FinishedStatus completionCriteria;
 
-  Dependency({
-    required this.thingId,
-    required this.groupId,
-    required this.completionCriteria,
-  });
+  Dependency({required this.thingId, required this.groupId, required this.completionCriteria});
 
-  factory Dependency.ofThing(
-    ThingFS thing,
-    FinishedStatus completionCriteria,
-  ) =>
+  factory Dependency.ofThing(ThingFS thing, FinishedStatus completionCriteria) =>
       Dependency(thingId: thing.id!, groupId: thing.groupId, completionCriteria: completionCriteria);
 
   ThingRef get thingReference => ThingRef(thingId: thingId, groupId: groupId);

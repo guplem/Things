@@ -20,11 +20,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   factory ThingRepository() => _instance ??= ThingRepository._initialize();
 
   // Private constructor
-  ThingRepository._initialize()
-      : super(
-          repositoryName: "ThingRepository",
-          collectionPath: ["groups", "things"],
-        );
+  ThingRepository._initialize() : super(repositoryName: "ThingRepository", collectionPath: ["groups", "things"]);
 
   @override
   @protected
@@ -33,11 +29,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
       fromFirestore: (DocumentSnapshot<Map<String, dynamic>> snapshot, _) {
         Map<String, dynamic> json = snapshot.data()!;
 
-        ThingFS ret = ThingFSMapper.fromMap({
-          ...json,
-          "id": snapshot.id,
-          "groupId": parentDocumentIds![0],
-        });
+        ThingFS ret = ThingFSMapper.fromMap({...json, "id": snapshot.id, "groupId": parentDocumentIds![0]});
 
         // This could be deleted after a (long) while (like 2026), after no Things with "Priority" field in the database are left (now it's "importance")
         if (json["priority"] != null) {
@@ -68,7 +60,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
 
-//#region data STREAM
+  //#region data STREAM
 
   Future<void> processMigrations(Set<String> added) async {
     // For each newly received thing (all on the first fetch), we process the deletion stages
@@ -81,18 +73,20 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
 
       final List<Future<void>> futures = [];
       for (final ThingFS newThing in newThings) {
-        futures.add(newThing.processThingDeletionStages(
-          daysFromFinalizedUntilSoftDeleted: daysUntilAutomaticDeletionOfFinalizedThings,
-          daysFromSoftDeletedToPermanentlyDeleted: daysUntilPermanentDeletionOfDeletedThings,
-        ));
+        futures.add(
+          newThing.processThingDeletionStages(
+            daysFromFinalizedUntilSoftDeleted: daysUntilAutomaticDeletionOfFinalizedThings,
+            daysFromSoftDeletedToPermanentlyDeleted: daysUntilPermanentDeletionOfDeletedThings,
+          ),
+        );
       }
       await Future.wait(futures);
     }
   }
 
-//#endregion
+  //#endregion
 
-//#region Fetching
+  //#region Fetching
 
   Set<ThingFS> get thingsNotDeletedRawData => rawData.where((element) => element.deletionDate == null).toSet();
 
@@ -172,9 +166,9 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   //   return filteredThings;
   // }
 
-//#endregion
+  //#endregion
 
-//#region Update
+  //#region Update
 
   @override
   Future<void> deleteHard({List<String>? parentDocumentIds, required Set<String> documentIds}) async {
@@ -185,7 +179,12 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
       for (ThingFS dependant in dependants) {
         Set<Dependency> updatedDependencies = {...dependant.dependencies};
         updatedDependencies.removeWhere((element) => element.thingId == id);
-        dependenciesFutures.add(set(objects: {dependant.copyWith(dependencies: updatedDependencies)}, parentDocumentIds: [dependant.groupId]));
+        dependenciesFutures.add(
+          set(
+            objects: {dependant.copyWith(dependencies: updatedDependencies)},
+            parentDocumentIds: [dependant.groupId],
+          ),
+        );
       }
     }
     await Future.wait(dependenciesFutures);
@@ -204,9 +203,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, deletionDate: resultDeletionDate).toMap();
 
     return documentReference([thing.asRef().groupId, thing.asRef().thingId])
-        .update({
-          "deletionDate": thingJson["deletionDate"],
-        })
+        .update({"deletionDate": thingJson["deletionDate"]})
         .then((_) => Debug.logUploaded("Updated thing ${thing.id} to be soft deleted with date '$resultDeletionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
   }
@@ -220,9 +217,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     completionDates.sort();
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toMap();
     return documentReference([thing.asRef().groupId, thing.asRef().thingId])
-        .update({
-          "completionDates": thingJson["completionDates"],
-        })
+        .update({"completionDates": thingJson["completionDates"]})
         .then((_) => Debug.logUploaded("Updated thing to be completed with dates '$completionDates'"))
         .catchError((error) => Debug.logError("Failed to update thing to be completed with dates '$completionDates': $error"));
   }
@@ -232,9 +227,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     completionDates.remove(date);
     Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates).toMap();
     return documentReference([thing.asRef().groupId, thing.asRef().thingId])
-        .update({
-          "completionDates": thingJson["completionDates"],
-        })
+        .update({"completionDates": thingJson["completionDates"]})
         .then((_) => Debug.logUploaded("Updated thing to be completed with completed date removed '$date'"))
         .catchError((error) => Debug.logError("Failed to update thing to be completed with completed date removed '$date': $error"));
   }
@@ -243,42 +236,49 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     DateTime rejectionDate = DateTime.now();
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, lastRejection: rejectionDate).toMap();
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({
-          "lastRejection": thingJson["lastRejection"],
-        })
+        .update({"lastRejection": thingJson["lastRejection"]})
         .then((_) => Debug.logUploaded("Updated thing to be rejected for last time with date '$rejectionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
   }
 
   Future<void> durationChange({required ThingRef thingReference, required Duration durationMin, required Duration durationMax}) {
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, durationMin: durationMin, durationMax: durationMax).toMap();
+    Map<String, dynamic> thingJson = ThingFS(
+      groupId: thingReference.groupId,
+      id: thingReference.thingId,
+      durationMin: durationMin,
+      durationMax: durationMax,
+    ).toMap();
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({
-          "durationMin": thingJson["durationMin"],
-          "durationMax": thingJson["durationMax"],
-        })
-        .then((_) => Debug.logUploaded("Updated thing to have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min"))
-        .catchError((error) => Debug.logError("Failed to update thing have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min: $error"));
+        .update({"durationMin": thingJson["durationMin"], "durationMax": thingJson["durationMax"]})
+        .then(
+          (_) => Debug.logUploaded(
+            "Updated thing to have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min",
+          ),
+        )
+        .catchError(
+          (error) => Debug.logError(
+            "Failed to update thing have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min: $error",
+          ),
+        );
   }
 
   Future<void> importanceChange({required ThingRef thingReference, required double importance}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, importance: importance).toMap();
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({
-          "priority": null,
-          "importance": thingJson["importance"],
-        })
+        .update({"priority": null, "importance": thingJson["importance"]})
         .then((_) => Debug.logUploaded("Updated thing to have an importance of '$importance'"))
         .catchError((error) => Debug.logError("Failed to update thing to have an importance of '$importance': $error"));
   }
 
   Future<void> scheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, startDate: schedule?.start, weeklySchedule: schedule?.weeklySchedule).toMap();
+    Map<String, dynamic> thingJson = ThingFS(
+      groupId: thingReference.groupId,
+      id: thingReference.thingId,
+      startDate: schedule?.start,
+      weeklySchedule: schedule?.weeklySchedule,
+    ).toMap();
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({
-          "startDate": thingJson["startDate"],
-          "weeklySchedule": thingJson["weeklySchedule"],
-        })
+        .update({"startDate": thingJson["startDate"], "weeklySchedule": thingJson["weeklySchedule"]})
         .then((_) => Debug.logUploaded("Updated thing to have a schedule of '$schedule'"))
         .catchError((error) => Debug.logError("Failed to update thing to have a schedule of '$schedule': $error"));
   }
@@ -308,9 +308,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   Future<void> dependenciesChange({required ThingRef thingReference, required Set<Dependency> dependencies}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, dependencies: dependencies).toMap();
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({
-          "dependencies": thingJson["dependencies"],
-        })
+        .update({"dependencies": thingJson["dependencies"]})
         .then((_) => Debug.logUploaded("Updated thing to have dependencies of '$dependencies'"))
         .catchError((error) => Debug.logError("Failed to update thing to have dependencies of '$dependencies': $error"));
   }
@@ -318,23 +316,23 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   Future<void> needsChange({required ThingRef thingReference, required Set<String> needs}) {
     Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, needs: needs).toMap();
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({
-          "needs": thingJson["needs"],
-        })
+        .update({"needs": thingJson["needs"]})
         .then((_) => Debug.logUploaded("Updated thing to have needs of '$needs'"))
         .catchError((error) => Debug.logError("Failed to update thing to have needs of '$needs': $error"));
   }
 
   /// This is done to trigger the value listenables of all devices listening to the thing, to know that something related to the thing has changed
   Future<void> dependantsUpdate({required ThingRef thingReference}) {
-    Map<String, dynamic> thingJson = ThingFS(groupId: thingReference.groupId, id: thingReference.thingId, lastUpdateOfDependants: DateTime.now()).toMap();
+    Map<String, dynamic> thingJson = ThingFS(
+      groupId: thingReference.groupId,
+      id: thingReference.thingId,
+      lastUpdateOfDependants: DateTime.now(),
+    ).toMap();
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({
-          "lastUpdateOfDependants": thingJson["lastUpdateOfDependants"],
-        })
+        .update({"lastUpdateOfDependants": thingJson["lastUpdateOfDependants"]})
         .then((_) => Debug.logUploaded("Updated thing dependants"))
         .catchError((error) => Debug.logError("Failed to update thing dependants: $error"));
   }
 
-//#endregion
+  //#endregion
 }

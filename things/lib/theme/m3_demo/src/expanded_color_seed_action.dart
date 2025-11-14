@@ -7,12 +7,7 @@ import 'package:flutter/material.dart';
 import 'constants.dart';
 
 class ExpandedColorSeedAction extends StatelessWidget {
-  const ExpandedColorSeedAction({
-    super.key,
-    required this.handleColorSelect,
-    required this.colorSelected,
-    required this.colorSelectionMethod,
-  });
+  const ExpandedColorSeedAction({super.key, required this.handleColorSelect, required this.colorSelected, required this.colorSelectionMethod});
 
   final void Function(int) handleColorSelect;
   final ColorSeed colorSelected;
@@ -29,9 +24,7 @@ class ExpandedColorSeedAction extends StatelessWidget {
           (i) => IconButton(
             icon: const Icon(Icons.radio_button_unchecked),
             color: ColorSeed.values[i].color,
-            isSelected:
-                colorSelected.color == ColorSeed.values[i].color &&
-                colorSelectionMethod == ColorSelectionMethod.colorSeed,
+            isSelected: colorSelected.color == ColorSeed.values[i].color && colorSelectionMethod == ColorSelectionMethod.colorSeed,
             selectedIcon: const Icon(Icons.circle),
             onPressed: () {
               handleColorSelect(i);

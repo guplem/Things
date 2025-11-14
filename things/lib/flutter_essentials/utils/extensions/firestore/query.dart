@@ -4,10 +4,15 @@ import "package:things/flutter_essentials/library.dart";
 
 extension QueryExtensions on Query {
   Stream<Set<T>> stream<T>() {
-    return (snapshots() as Stream<QuerySnapshot<T>>).doOnError((error, stack) {
-      Debug.logError("Error getting contents of a query stream: $error\nCollection: ${_getQueryPath()}\nType: ${T.toString()}", asException: false);
-      throw error;
-    }).map((event) => event.docs.map((doc) => doc.data()).toSet());
+    return (snapshots() as Stream<QuerySnapshot<T>>)
+        .doOnError((error, stack) {
+          Debug.logError(
+            "Error getting contents of a query stream: $error\nCollection: ${_getQueryPath()}\nType: ${T.toString()}",
+            asException: false,
+          );
+          throw error;
+        })
+        .map((event) => event.docs.map((doc) => doc.data()).toSet());
   }
 
   Future<Set<T>> future<T>() async {

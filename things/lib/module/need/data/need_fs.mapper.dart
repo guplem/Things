@@ -1,5 +1,6 @@
 // coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
@@ -24,8 +25,12 @@ class NeedFSMapper extends SubClassMapperBase<NeedFS> {
   static String? _$id(NeedFS v) => v.id;
   static const Field<NeedFS, String> _f$id = Field('id', _$id, opt: true);
   static String _$creationId(NeedFS v) => v.creationId;
-  static const Field<NeedFS, String> _f$creationId =
-      Field('creationId', _$creationId, opt: true, def: "");
+  static const Field<NeedFS, String> _f$creationId = Field(
+    'creationId',
+    _$creationId,
+    opt: true,
+    def: "",
+  );
   static String _$name(NeedFS v) => v.name;
   static const Field<NeedFS, String> _f$name = Field('name', _$name);
 
@@ -46,9 +51,10 @@ class NeedFSMapper extends SubClassMapperBase<NeedFS> {
 
   static NeedFS _instantiate(DecodingData data) {
     return NeedFS(
-        id: data.dec(_f$id),
-        creationId: data.dec(_f$creationId),
-        name: data.dec(_f$name));
+      id: data.dec(_f$id),
+      creationId: data.dec(_f$creationId),
+      name: data.dec(_f$name),
+    );
   }
 
   @override
@@ -73,7 +79,7 @@ mixin NeedFSMappable {
   }
 
   NeedFSCopyWith<NeedFS, NeedFS, NeedFS> get copyWith =>
-      _NeedFSCopyWithImpl(this as NeedFS, $identity, $identity);
+      _NeedFSCopyWithImpl<NeedFS, NeedFS>(this as NeedFS, $identity, $identity);
   @override
   String toString() {
     return NeedFSMapper.ensureInitialized().stringifyValue(this as NeedFS);
@@ -92,7 +98,7 @@ mixin NeedFSMappable {
 
 extension NeedFSValueCopy<$R, $Out> on ObjectCopyWith<$R, NeedFS, $Out> {
   NeedFSCopyWith<$R, NeedFS, $Out> get $asNeedFS =>
-      $base.as((v, t, t2) => _NeedFSCopyWithImpl(v, t, t2));
+      $base.as((v, t, t2) => _NeedFSCopyWithImpl<$R, $Out>(v, t, t2));
 }
 
 abstract class NeedFSCopyWith<$R, $In extends NeedFS, $Out>
@@ -109,19 +115,22 @@ class _NeedFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, NeedFS, $Out>
   @override
   late final ClassMapperBase<NeedFS> $mapper = NeedFSMapper.ensureInitialized();
   @override
-  $R call({Object? id = $none, String? creationId, String? name}) =>
-      $apply(FieldCopyWithData({
-        if (id != $none) #id: id,
-        if (creationId != null) #creationId: creationId,
-        if (name != null) #name: name
-      }));
+  $R call({Object? id = $none, String? creationId, String? name}) => $apply(
+    FieldCopyWithData({
+      if (id != $none) #id: id,
+      if (creationId != null) #creationId: creationId,
+      if (name != null) #name: name,
+    }),
+  );
   @override
   NeedFS $make(CopyWithData data) => NeedFS(
-      id: data.get(#id, or: $value.id),
-      creationId: data.get(#creationId, or: $value.creationId),
-      name: data.get(#name, or: $value.name));
+    id: data.get(#id, or: $value.id),
+    creationId: data.get(#creationId, or: $value.creationId),
+    name: data.get(#name, or: $value.name),
+  );
 
   @override
   NeedFSCopyWith<$R2, NeedFS, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t) =>
-      _NeedFSCopyWithImpl($value, $cast, t);
+      _NeedFSCopyWithImpl<$R2, $Out2>($value, $cast, t);
 }
+

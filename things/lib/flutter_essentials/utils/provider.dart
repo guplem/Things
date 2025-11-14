@@ -3,7 +3,10 @@ import "package:provider/provider.dart";
 import "package:things/flutter_essentials/library.dart";
 
 T getProvider<T>(BuildContext context, {required bool listen, bool suppressSingletonWarning = false}) {
-  Debug.logWarningIf(!listen && !suppressSingletonWarning, "Trying to get a provider of type $T without listening to it going through the BuildContext. It is recommended to use the singleton pattern instead (instance of the provider).");
+  Debug.logWarningIf(
+    !listen && !suppressSingletonWarning,
+    "Trying to get a provider of type $T without listening to it going through the BuildContext. It is recommended to use the singleton pattern instead (instance of the provider).",
+  );
 
   try {
     // Provider.of<X> vs. Consumer<X> https://stackoverflow.com/a/58774889/7927429

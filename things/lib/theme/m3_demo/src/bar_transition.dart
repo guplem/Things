@@ -7,12 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'animations.dart';
 
 class BarTransition extends StatefulWidget {
-  const BarTransition({
-    super.key,
-    required this.animation,
-    required this.backgroundColor,
-    required this.child,
-  });
+  const BarTransition({super.key, required this.animation, required this.backgroundColor, required this.child});
 
   final Animation<double> animation;
   final Color backgroundColor;
@@ -30,15 +25,9 @@ class _BarTransition extends State<BarTransition> {
   void initState() {
     super.initState();
 
-    offsetAnimation = Tween<Offset>(
-      begin: const Offset(0, 1),
-      end: Offset.zero,
-    ).animate(OffsetAnimation(widget.animation));
+    offsetAnimation = Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(OffsetAnimation(widget.animation));
 
-    heightAnimation = Tween<double>(
-      begin: 0,
-      end: 1,
-    ).animate(SizeAnimation(widget.animation));
+    heightAnimation = Tween<double>(begin: 0, end: 1).animate(SizeAnimation(widget.animation));
   }
 
   @override
@@ -49,10 +38,7 @@ class _BarTransition extends State<BarTransition> {
         child: Align(
           alignment: Alignment.topLeft,
           heightFactor: heightAnimation.value,
-          child: FractionalTranslation(
-            translation: offsetAnimation.value,
-            child: widget.child,
-          ),
+          child: FractionalTranslation(translation: offsetAnimation.value, child: widget.child),
         ),
       ),
     );

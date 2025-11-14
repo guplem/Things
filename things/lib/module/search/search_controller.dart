@@ -30,18 +30,25 @@ class ThingsSearchController {
   VoidCallback? _thingsUnsubscribeFunction;
 
   /// The filters used by the search controller.
-  late final ValueNotifier<Set<ValueNotifier<SearchFilter>>> filters = ValueNotifier(SearchFilter.defaultFilters().map((e) => ValueNotifier<SearchFilter>(e)).toSet());
+  late final ValueNotifier<Set<ValueNotifier<SearchFilter>>> filters = ValueNotifier(
+    SearchFilter.defaultFilters().map((e) => ValueNotifier<SearchFilter>(e)).toSet(),
+  );
 
   final ValueNotifier<List<ValueNotifier<ThingFS?>>> displayedThings = ValueNotifier<List<ValueNotifier<ThingFS?>>>([]);
 
   void _initializeFilters() {
     // Create filters for each group
     final groupsFilters = _groups.value.map((groupNotifier) {
-      return ValueNotifier<SearchFilter>(SearchFilter(
-        id: groupNotifier.value.idSafe,
-        nameBuildFunction: (context) => ValueListenableBuilder(valueListenable: groupNotifier, builder: (context, GroupFS? group, _) => Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1)))),
-        filterSection: FilterSection.group,
-      ));
+      return ValueNotifier<SearchFilter>(
+        SearchFilter(
+          id: groupNotifier.value.idSafe,
+          nameBuildFunction: (context) => ValueListenableBuilder(
+            valueListenable: groupNotifier,
+            builder: (context, GroupFS? group, _) => Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1))),
+          ),
+          filterSection: FilterSection.group,
+        ),
+      );
     }).toSet();
 
     // Add the group filters to the filters' list
@@ -59,12 +66,17 @@ class ThingsSearchController {
         final String groupId = groupNotifier.value.idSafe;
         final SearchFilter? existingFilter = filters.value.firstWhereOrNull((element) => element.value.id == groupId)?.value;
 
-        return ValueNotifier<SearchFilter>(SearchFilter(
-          id: groupId,
-          nameBuildFunction: (context) => ValueListenableBuilder(valueListenable: groupNotifier, builder: (context, GroupFS? group, _) => Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1)))),
-          filterSection: FilterSection.group,
-          enabled: existingFilter?.enabled ?? _preselectedFilters.contains(groupId),
-        ));
+        return ValueNotifier<SearchFilter>(
+          SearchFilter(
+            id: groupId,
+            nameBuildFunction: (context) => ValueListenableBuilder(
+              valueListenable: groupNotifier,
+              builder: (context, GroupFS? group, _) => Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1))),
+            ),
+            filterSection: FilterSection.group,
+            enabled: existingFilter?.enabled ?? _preselectedFilters.contains(groupId),
+          ),
+        );
       }).toSet();
 
       // Replace only the group filters, keep other section filters
@@ -133,7 +145,10 @@ class ThingsSearchController {
     Set<Set<ThingFS>> filteredPerSection = {};
     for (FilterSection section in FilterSection.values) {
       // Fore each section, get the filters that are enabled and belong to that section
-      Set<SearchFilter> relatedSections = filters.value.map((filter) => filter.value).where((element) => element.filterSection == section && element.enabled == true).toSet();
+      Set<SearchFilter> relatedSections = filters.value
+          .map((filter) => filter.value)
+          .where((element) => element.filterSection == section && element.enabled == true)
+          .toSet();
       if (relatedSections.isNotEmpty) {
         Set<ThingFS> thingsWithSameSectionOf = {};
         for (SearchFilter section in relatedSections) {

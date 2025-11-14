@@ -12,11 +12,7 @@ import "package:things/theme/theme_custom.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class ThingPreview extends StatefulWidget {
-  const ThingPreview({
-    required super.key,
-    required this.thingId,
-    this.onTap,
-  });
+  const ThingPreview({required super.key, required this.thingId, this.onTap});
 
   final String thingId;
   final Function()? onTap;
@@ -49,15 +45,9 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
     _thingListenable = ThingRepository().get([widget.thingId]).first;
 
     // Initialize animation controller
-    _animationController = AnimationController(
-      vsync: this,
-      duration: _animationDuration,
-    );
+    _animationController = AnimationController(vsync: this, duration: _animationDuration);
 
-    _scaleAnimation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeInOut,
-    );
+    _scaleAnimation = CurvedAnimation(parent: _animationController, curve: Curves.easeInOut);
   }
 
   @override
@@ -217,11 +207,7 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
 
       // Only add the container if we have chips to show
       if (innerChips.isNotEmpty) {
-        propertyChips.add(Wrap(
-          spacing: ThemeCustom.spaceHorizontal,
-          runSpacing: ThemeCustom.spaceVertical,
-          children: innerChips,
-        ));
+        propertyChips.add(Wrap(spacing: ThemeCustom.spaceHorizontal, runSpacing: ThemeCustom.spaceVertical, children: innerChips));
       }
     }
 
@@ -235,9 +221,7 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
     if (newLightweightMode) {
       return Text(
         newThing.name?.capitalizeFirstLetter() ?? "",
-        style: ThemeCustom.textTheme(context).headlineSmall!.copyWith(
-              decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null,
-            ),
+        style: ThemeCustom.textTheme(context).headlineSmall!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       );
@@ -245,12 +229,8 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
 
     return Linkify(
       text: newThing.name?.capitalizeFirstLetter() ?? "",
-      style: ThemeCustom.textTheme(context).headlineSmall!.copyWith(
-            decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null,
-          ),
-      linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(
-            color: ThemeCustom.colorScheme(context).tertiary,
-          ),
+      style: ThemeCustom.textTheme(context).headlineSmall!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null),
+      linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
       onOpen: (link) async => launchUrl(Uri.parse(link.url)),
       options: const LinkifyOptions(removeWww: true),
     );
@@ -263,9 +243,7 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
     if (newLightweightMode) {
       return Text(
         newThing.description?.capitalizeFirstLetter() ?? "",
-        style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(
-              decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null,
-            ),
+        style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       );
@@ -273,12 +251,8 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
 
     return Linkify(
       text: newThing.description?.capitalizeFirstLetter() ?? "",
-      style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(
-            decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null,
-          ),
-      linkStyle: ThemeCustom.textTheme(context).bodyMedium!.copyWith(
-            color: ThemeCustom.colorScheme(context).tertiary,
-          ),
+      style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null),
+      linkStyle: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
       onOpen: (link) async => launchUrl(Uri.parse(link.url)),
       options: const LinkifyOptions(removeWww: true),
     );
