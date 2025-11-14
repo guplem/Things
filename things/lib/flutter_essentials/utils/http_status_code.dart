@@ -71,4 +71,3 @@ class HttpStatusCode {
 
   static bool isAnyError(int status) => isClientError(status) || isServerError(status);
 }
-

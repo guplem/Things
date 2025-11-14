@@ -51,11 +51,7 @@ class _ColorBoxState extends State<ColorBox> {
           child: Stack(
             children: [
               Positioned(top: 10, left: 10, child: Text(widget.label)),
-              Positioned(
-                bottom: 10,
-                right: 10,
-                child: Text(widget.displayPaletteInfo ? widget.tone : ''),
-              ),
+              Positioned(bottom: 10, right: 10, child: Text(widget.displayPaletteInfo ? widget.tone : '')),
               if (hovered)
                 Positioned(
                   top: 0,
@@ -78,9 +74,7 @@ class _ColorBoxState extends State<ColorBox> {
                       final data = ClipboardData(text: hex);
                       await Clipboard.setData(data);
                       messenger.hideCurrentSnackBar();
-                      messenger.showSnackBar(
-                        SnackBar(content: Text('Copied $hex to clipboard')),
-                      );
+                      messenger.showSnackBar(SnackBar(content: Text('Copied $hex to clipboard')));
                     },
                   ),
                 ),

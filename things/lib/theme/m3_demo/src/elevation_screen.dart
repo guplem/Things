@@ -17,41 +17,26 @@ class ElevationScreen extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16.0, 20, 16.0, 0),
-              child: Text(
-                'Surface Tint Color Only',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+              child: Text('Surface Tint Color Only', style: Theme.of(context).textTheme.titleLarge),
             ),
           ),
-          ElevationGrid(
-            surfaceTintColor: surfaceTint,
-            shadowColor: Colors.transparent,
-          ),
+          ElevationGrid(surfaceTintColor: surfaceTint, shadowColor: Colors.transparent),
           SliverList(
             delegate: SliverChildListDelegate(<Widget>[
               const SizedBox(height: 10),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 0),
-                child: Text(
-                  'Surface Tint Color and Shadow Color',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+                child: Text('Surface Tint Color and Shadow Color', style: Theme.of(context).textTheme.titleLarge),
               ),
             ]),
           ),
-          ElevationGrid(
-            shadowColor: shadowColor,
-            surfaceTintColor: surfaceTint,
-          ),
+          ElevationGrid(shadowColor: shadowColor, surfaceTintColor: surfaceTint),
           SliverList(
             delegate: SliverChildListDelegate(<Widget>[
               const SizedBox(height: 10),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 0),
-                child: Text(
-                  'Shadow Color Only',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+                child: Text('Shadow Color Only', style: Theme.of(context).textTheme.titleLarge),
               ),
             ]),
           ),
@@ -70,19 +55,8 @@ class ElevationGrid extends StatelessWidget {
   final Color? shadowColor;
   final Color? surfaceTintColor;
 
-  List<ElevationCard> elevationCards(
-    Color? shadowColor,
-    Color? surfaceTintColor,
-  ) {
-    return elevations
-        .map(
-          (elevationInfo) => ElevationCard(
-            info: elevationInfo,
-            shadowColor: shadowColor,
-            surfaceTint: surfaceTintColor,
-          ),
-        )
-        .toList();
+  List<ElevationCard> elevationCards(Color? shadowColor, Color? surfaceTintColor) {
+    return elevations.map((elevationInfo) => ElevationCard(info: elevationInfo, shadowColor: shadowColor, surfaceTint: surfaceTintColor)).toList();
   }
 
   @override
@@ -92,15 +66,9 @@ class ElevationGrid extends StatelessWidget {
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
           if (constraints.crossAxisExtent < narrowScreenWidthThreshold) {
-            return SliverGrid.count(
-              crossAxisCount: 3,
-              children: elevationCards(shadowColor, surfaceTintColor),
-            );
+            return SliverGrid.count(crossAxisCount: 3, children: elevationCards(shadowColor, surfaceTintColor));
           } else {
-            return SliverGrid.count(
-              crossAxisCount: 6,
-              children: elevationCards(shadowColor, surfaceTintColor),
-            );
+            return SliverGrid.count(crossAxisCount: 6, children: elevationCards(shadowColor, surfaceTintColor));
           }
         },
       ),
@@ -109,12 +77,7 @@ class ElevationGrid extends StatelessWidget {
 }
 
 class ElevationCard extends StatefulWidget {
-  const ElevationCard({
-    super.key,
-    required this.info,
-    this.shadowColor,
-    this.surfaceTint,
-  });
+  const ElevationCard({super.key, required this.info, this.shadowColor, this.surfaceTint});
 
   final ElevationInfo info;
   final Color? shadowColor;
@@ -152,22 +115,13 @@ class _ElevationCardState extends State<ElevationCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                'Level ${widget.info.level}',
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-              Text(
-                '${widget.info.elevation.toInt()} dp',
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
+              Text('Level ${widget.info.level}', style: Theme.of(context).textTheme.labelMedium),
+              Text('${widget.info.elevation.toInt()} dp', style: Theme.of(context).textTheme.labelMedium),
               if (widget.surfaceTint != null)
                 Expanded(
                   child: Align(
                     alignment: Alignment.bottomRight,
-                    child: Text(
-                      '${widget.info.overlayPercent}%',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                    child: Text('${widget.info.overlayPercent}%', style: Theme.of(context).textTheme.bodySmall),
                   ),
                 ),
             ],

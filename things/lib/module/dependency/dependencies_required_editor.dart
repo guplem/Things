@@ -8,13 +8,7 @@ import "package:things/module/thing/things_selector.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class DependenciesRequiredEditor extends DataWidget<Set<Dependency>?, Set<Dependency>> {
-  const DependenciesRequiredEditor({
-    required this.thingId,
-    required this.groupId,
-    required super.onUpdate,
-    required super.initialValue,
-    super.key,
-  });
+  const DependenciesRequiredEditor({required this.thingId, required this.groupId, required super.onUpdate, required super.initialValue, super.key});
 
   final String? thingId, groupId;
 
@@ -49,44 +43,31 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         TextButton.icon(
-          label: Text(
-            localizedText(context).addRequirement,
-            softWrap: true,
-          ),
+          label: Text(localizedText(context).addRequirement, softWrap: true),
           onPressed: dependencies == null || widget.thingId == null || widget.groupId == null
               ? null
               : () => DataWidget.inPopup(
-                    context,
-                    title: localizedText(context).selectSomething(localizedText(context).thing(2)),
-                    editor: ThingsSelector(
-                      thingIdsToExcludeFromResults: {widget.thingId!},
-                      initialValue: dependencies!.map((e) => e.thingReference).toSet(),
-                      onUpdate: (selectedThings) {
-                        Set<Dependency> newDependencies = selectedThings.map((ThingRef thing) {
-                          return Dependency(
-                            thingId: thing.thingId,
-                            groupId: thing.groupId,
-                            completionCriteria: FinishedStatus.temporallyFinished,
-                          );
-                        }).toSet();
-                        setState(() {
-                          dependencies = newDependencies;
-                          _hasUserEdited = true;
-                          widget.onUpdate(newDependencies);
-                        });
-                      },
-                    ),
+                  context,
+                  title: localizedText(context).selectSomething(localizedText(context).thing(2)),
+                  editor: ThingsSelector(
+                    thingIdsToExcludeFromResults: {widget.thingId!},
+                    initialValue: dependencies!.map((e) => e.thingReference).toSet(),
+                    onUpdate: (selectedThings) {
+                      Set<Dependency> newDependencies = selectedThings.map((ThingRef thing) {
+                        return Dependency(thingId: thing.thingId, groupId: thing.groupId, completionCriteria: FinishedStatus.temporallyFinished);
+                      }).toSet();
+                      setState(() {
+                        dependencies = newDependencies;
+                        _hasUserEdited = true;
+                        widget.onUpdate(newDependencies);
+                      });
+                    },
                   ),
+                ),
           icon: const Icon(Icons.add_circle_rounded),
         ),
         if (!(dependencies != null && widget.thingId != null && widget.groupId != null))
-          ShimmerEffect.lines(
-            enabled: true,
-            lines: 1,
-            linesHeight: 50,
-            randomWidth: false,
-            fullyRoundedBorder: false,
-          ),
+          ShimmerEffect.lines(enabled: true, lines: 1, linesHeight: 50, randomWidth: false, fullyRoundedBorder: false),
         if (dependencies != null && widget.thingId != null && widget.groupId != null)
           ...(dependencies ?? {}).map((Dependency dependency) {
             return DependencyPreview(

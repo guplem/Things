@@ -23,19 +23,10 @@ class FilterToggle extends StatelessWidget {
             children: [
               section.nameBuildFunction(context),
               // Flexible required to avoid weird overflow
-              Flexible(
-                flex: 100,
-                child: Gap.horizontal(),
-              ),
-              Text(
-                "(${section.displayedNumber})",
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
+              Flexible(flex: 100, child: Gap.horizontal()),
+              Text("(${section.displayedNumber})", style: Theme.of(context).textTheme.labelMedium),
               // Flexible required to avoid weird overflow
-              Flexible(
-                flex: 1,
-                child: Gap.horizontal(),
-              ),
+              Flexible(flex: 1, child: Gap.horizontal()),
             ],
           ),
         );

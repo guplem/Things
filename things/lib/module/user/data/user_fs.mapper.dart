@@ -1,5 +1,6 @@
 // coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
@@ -25,71 +26,132 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
   static String? _$id(UserFS v) => v.id;
   static const Field<UserFS, String> _f$id = Field('id', _$id, opt: true);
   static String _$creationId(UserFS v) => v.creationId;
-  static const Field<UserFS, String> _f$creationId =
-      Field('creationId', _$creationId, opt: true, def: "");
+  static const Field<UserFS, String> _f$creationId = Field(
+    'creationId',
+    _$creationId,
+    opt: true,
+    def: "",
+  );
   static String? _$activeThing(UserFS v) => v.activeThing;
-  static const Field<UserFS, String> _f$activeThing =
-      Field('activeThing', _$activeThing, opt: true);
+  static const Field<UserFS, String> _f$activeThing = Field(
+    'activeThing',
+    _$activeThing,
+    opt: true,
+  );
   static String? _$activeThingGroup(UserFS v) => v.activeThingGroup;
-  static const Field<UserFS, String> _f$activeThingGroup =
-      Field('activeThingGroup', _$activeThingGroup, opt: true);
+  static const Field<UserFS, String> _f$activeThingGroup = Field(
+    'activeThingGroup',
+    _$activeThingGroup,
+    opt: true,
+  );
   static String? _$displayName(UserFS v) => v.displayName;
-  static const Field<UserFS, String> _f$displayName =
-      Field('displayName', _$displayName, opt: true);
+  static const Field<UserFS, String> _f$displayName = Field(
+    'displayName',
+    _$displayName,
+    opt: true,
+  );
   static String? _$email(UserFS v) => v.email;
-  static const Field<UserFS, String> _f$email =
-      Field('email', _$email, opt: true);
+  static const Field<UserFS, String> _f$email = Field(
+    'email',
+    _$email,
+    opt: true,
+  );
   static String? _$photoURL(UserFS v) => v.photoURL;
-  static const Field<UserFS, String> _f$photoURL =
-      Field('photoURL', _$photoURL, opt: true);
+  static const Field<UserFS, String> _f$photoURL = Field(
+    'photoURL',
+    _$photoURL,
+    opt: true,
+  );
   static int _$materialVersion(UserFS v) => v.materialVersion;
-  static const Field<UserFS, int> _f$materialVersion =
-      Field('materialVersion', _$materialVersion, opt: true, def: 3);
+  static const Field<UserFS, int> _f$materialVersion = Field(
+    'materialVersion',
+    _$materialVersion,
+    opt: true,
+    def: 3,
+  );
   static bool? _$useLightMode(UserFS v) => v.useLightMode;
-  static const Field<UserFS, bool> _f$useLightMode =
-      Field('useLightMode', _$useLightMode, opt: true);
+  static const Field<UserFS, bool> _f$useLightMode = Field(
+    'useLightMode',
+    _$useLightMode,
+    opt: true,
+  );
   static int _$colorSelected(UserFS v) => v.colorSelected;
-  static const Field<UserFS, int> _f$colorSelected =
-      Field('colorSelected', _$colorSelected, opt: true, def: 0xFF009688);
+  static const Field<UserFS, int> _f$colorSelected = Field(
+    'colorSelected',
+    _$colorSelected,
+    opt: true,
+    def: 0xFF009688,
+  );
   static DateTime? _$sessionStart(UserFS v) => v.sessionStart;
-  static const Field<UserFS, DateTime> _f$sessionStart =
-      Field('sessionStart', _$sessionStart, opt: true);
+  static const Field<UserFS, DateTime> _f$sessionStart = Field(
+    'sessionStart',
+    _$sessionStart,
+    opt: true,
+  );
   static DateTime? _$activeThingSetDate(UserFS v) => v.activeThingSetDate;
-  static const Field<UserFS, DateTime> _f$activeThingSetDate =
-      Field('activeThingSetDate', _$activeThingSetDate, opt: true);
+  static const Field<UserFS, DateTime> _f$activeThingSetDate = Field(
+    'activeThingSetDate',
+    _$activeThingSetDate,
+    opt: true,
+  );
   static Duration? _$sessionDuration(UserFS v) => v.sessionDuration;
-  static const Field<UserFS, Duration> _f$sessionDuration =
-      Field('sessionDuration', _$sessionDuration, opt: true);
+  static const Field<UserFS, Duration> _f$sessionDuration = Field(
+    'sessionDuration',
+    _$sessionDuration,
+    opt: true,
+  );
   static Set<String> _$avoidedGroups(UserFS v) => v.avoidedGroups;
-  static const Field<UserFS, Set<String>> _f$avoidedGroups =
-      Field('avoidedGroups', _$avoidedGroups, opt: true, def: const {});
+  static const Field<UserFS, Set<String>> _f$avoidedGroups = Field(
+    'avoidedGroups',
+    _$avoidedGroups,
+    opt: true,
+    def: const {},
+  );
   static WeeklySchedule? _$calendarWeeklySchedule(UserFS v) =>
       v.calendarWeeklySchedule;
-  static const Field<UserFS, WeeklySchedule> _f$calendarWeeklySchedule =
-      Field('calendarWeeklySchedule', _$calendarWeeklySchedule, opt: true);
+  static const Field<UserFS, WeeklySchedule> _f$calendarWeeklySchedule = Field(
+    'calendarWeeklySchedule',
+    _$calendarWeeklySchedule,
+    opt: true,
+  );
   static DateTime? _$calendarStartDate(UserFS v) => v.calendarStartDate;
-  static const Field<UserFS, DateTime> _f$calendarStartDate =
-      Field('calendarStartDate', _$calendarStartDate, opt: true);
+  static const Field<UserFS, DateTime> _f$calendarStartDate = Field(
+    'calendarStartDate',
+    _$calendarStartDate,
+    opt: true,
+  );
   static int _$daysUntilAutomaticDeletionOfFinalizedThings(UserFS v) =>
       v.daysUntilAutomaticDeletionOfFinalizedThings;
   static const Field<UserFS, int>
-      _f$daysUntilAutomaticDeletionOfFinalizedThings = Field(
-          'daysUntilAutomaticDeletionOfFinalizedThings',
-          _$daysUntilAutomaticDeletionOfFinalizedThings,
-          opt: true,
-          def: 7);
+  _f$daysUntilAutomaticDeletionOfFinalizedThings = Field(
+    'daysUntilAutomaticDeletionOfFinalizedThings',
+    _$daysUntilAutomaticDeletionOfFinalizedThings,
+    opt: true,
+    def: 7,
+  );
   static int _$daysUntilPermanentDeletionOfDeletedThings(UserFS v) =>
       v.daysUntilPermanentDeletionOfDeletedThings;
   static const Field<UserFS, int> _f$daysUntilPermanentDeletionOfDeletedThings =
-      Field('daysUntilPermanentDeletionOfDeletedThings',
-          _$daysUntilPermanentDeletionOfDeletedThings,
-          opt: true, def: 30);
+      Field(
+        'daysUntilPermanentDeletionOfDeletedThings',
+        _$daysUntilPermanentDeletionOfDeletedThings,
+        opt: true,
+        def: 30,
+      );
   static bool _$use24hourFormat(UserFS v) => v.use24hourFormat;
-  static const Field<UserFS, bool> _f$use24hourFormat =
-      Field('use24hourFormat', _$use24hourFormat, opt: true, def: true);
+  static const Field<UserFS, bool> _f$use24hourFormat = Field(
+    'use24hourFormat',
+    _$use24hourFormat,
+    opt: true,
+    def: true,
+  );
   static Set<String> _$unmetNeeds(UserFS v) => v.unmetNeeds;
-  static const Field<UserFS, Set<String>> _f$unmetNeeds =
-      Field('unmetNeeds', _$unmetNeeds, opt: true, def: const {});
+  static const Field<UserFS, Set<String>> _f$unmetNeeds = Field(
+    'unmetNeeds',
+    _$unmetNeeds,
+    opt: true,
+    def: const {},
+  );
 
   @override
   final MappableFields<UserFS> fields = const {
@@ -127,28 +189,31 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
 
   static UserFS _instantiate(DecodingData data) {
     return UserFS(
-        id: data.dec(_f$id),
-        creationId: data.dec(_f$creationId),
-        activeThing: data.dec(_f$activeThing),
-        activeThingGroup: data.dec(_f$activeThingGroup),
-        displayName: data.dec(_f$displayName),
-        email: data.dec(_f$email),
-        photoURL: data.dec(_f$photoURL),
-        materialVersion: data.dec(_f$materialVersion),
-        useLightMode: data.dec(_f$useLightMode),
-        colorSelected: data.dec(_f$colorSelected),
-        sessionStart: data.dec(_f$sessionStart),
-        activeThingSetDate: data.dec(_f$activeThingSetDate),
-        sessionDuration: data.dec(_f$sessionDuration),
-        avoidedGroups: data.dec(_f$avoidedGroups),
-        calendarWeeklySchedule: data.dec(_f$calendarWeeklySchedule),
-        calendarStartDate: data.dec(_f$calendarStartDate),
-        daysUntilAutomaticDeletionOfFinalizedThings:
-            data.dec(_f$daysUntilAutomaticDeletionOfFinalizedThings),
-        daysUntilPermanentDeletionOfDeletedThings:
-            data.dec(_f$daysUntilPermanentDeletionOfDeletedThings),
-        use24hourFormat: data.dec(_f$use24hourFormat),
-        unmetNeeds: data.dec(_f$unmetNeeds));
+      id: data.dec(_f$id),
+      creationId: data.dec(_f$creationId),
+      activeThing: data.dec(_f$activeThing),
+      activeThingGroup: data.dec(_f$activeThingGroup),
+      displayName: data.dec(_f$displayName),
+      email: data.dec(_f$email),
+      photoURL: data.dec(_f$photoURL),
+      materialVersion: data.dec(_f$materialVersion),
+      useLightMode: data.dec(_f$useLightMode),
+      colorSelected: data.dec(_f$colorSelected),
+      sessionStart: data.dec(_f$sessionStart),
+      activeThingSetDate: data.dec(_f$activeThingSetDate),
+      sessionDuration: data.dec(_f$sessionDuration),
+      avoidedGroups: data.dec(_f$avoidedGroups),
+      calendarWeeklySchedule: data.dec(_f$calendarWeeklySchedule),
+      calendarStartDate: data.dec(_f$calendarStartDate),
+      daysUntilAutomaticDeletionOfFinalizedThings: data.dec(
+        _f$daysUntilAutomaticDeletionOfFinalizedThings,
+      ),
+      daysUntilPermanentDeletionOfDeletedThings: data.dec(
+        _f$daysUntilPermanentDeletionOfDeletedThings,
+      ),
+      use24hourFormat: data.dec(_f$use24hourFormat),
+      unmetNeeds: data.dec(_f$unmetNeeds),
+    );
   }
 
   @override
@@ -173,7 +238,7 @@ mixin UserFSMappable {
   }
 
   UserFSCopyWith<UserFS, UserFS, UserFS> get copyWith =>
-      _UserFSCopyWithImpl(this as UserFS, $identity, $identity);
+      _UserFSCopyWithImpl<UserFS, UserFS>(this as UserFS, $identity, $identity);
   @override
   String toString() {
     return UserFSMapper.ensureInitialized().stringifyValue(this as UserFS);
@@ -192,35 +257,36 @@ mixin UserFSMappable {
 
 extension UserFSValueCopy<$R, $Out> on ObjectCopyWith<$R, UserFS, $Out> {
   UserFSCopyWith<$R, UserFS, $Out> get $asUserFS =>
-      $base.as((v, t, t2) => _UserFSCopyWithImpl(v, t, t2));
+      $base.as((v, t, t2) => _UserFSCopyWithImpl<$R, $Out>(v, t, t2));
 }
 
 abstract class UserFSCopyWith<$R, $In extends UserFS, $Out>
     implements FirestoreDocumentCopyWith<$R, $In, $Out> {
   WeeklyScheduleCopyWith<$R, WeeklySchedule, WeeklySchedule>?
-      get calendarWeeklySchedule;
+  get calendarWeeklySchedule;
   @override
-  $R call(
-      {String? id,
-      String? creationId,
-      String? activeThing,
-      String? activeThingGroup,
-      String? displayName,
-      String? email,
-      String? photoURL,
-      int? materialVersion,
-      bool? useLightMode,
-      int? colorSelected,
-      DateTime? sessionStart,
-      DateTime? activeThingSetDate,
-      Duration? sessionDuration,
-      Set<String>? avoidedGroups,
-      WeeklySchedule? calendarWeeklySchedule,
-      DateTime? calendarStartDate,
-      int? daysUntilAutomaticDeletionOfFinalizedThings,
-      int? daysUntilPermanentDeletionOfDeletedThings,
-      bool? use24hourFormat,
-      Set<String>? unmetNeeds});
+  $R call({
+    String? id,
+    String? creationId,
+    String? activeThing,
+    String? activeThingGroup,
+    String? displayName,
+    String? email,
+    String? photoURL,
+    int? materialVersion,
+    bool? useLightMode,
+    int? colorSelected,
+    DateTime? sessionStart,
+    DateTime? activeThingSetDate,
+    Duration? sessionDuration,
+    Set<String>? avoidedGroups,
+    WeeklySchedule? calendarWeeklySchedule,
+    DateTime? calendarStartDate,
+    int? daysUntilAutomaticDeletionOfFinalizedThings,
+    int? daysUntilPermanentDeletionOfDeletedThings,
+    bool? use24hourFormat,
+    Set<String>? unmetNeeds,
+  });
   UserFSCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
 
@@ -232,90 +298,101 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
   late final ClassMapperBase<UserFS> $mapper = UserFSMapper.ensureInitialized();
   @override
   WeeklyScheduleCopyWith<$R, WeeklySchedule, WeeklySchedule>?
-      get calendarWeeklySchedule => $value.calendarWeeklySchedule?.copyWith
-          .$chain((v) => call(calendarWeeklySchedule: v));
+  get calendarWeeklySchedule => $value.calendarWeeklySchedule?.copyWith.$chain(
+    (v) => call(calendarWeeklySchedule: v),
+  );
   @override
-  $R call(
-          {Object? id = $none,
-          String? creationId,
-          Object? activeThing = $none,
-          Object? activeThingGroup = $none,
-          Object? displayName = $none,
-          Object? email = $none,
-          Object? photoURL = $none,
-          int? materialVersion,
-          Object? useLightMode = $none,
-          int? colorSelected,
-          Object? sessionStart = $none,
-          Object? activeThingSetDate = $none,
-          Object? sessionDuration = $none,
-          Set<String>? avoidedGroups,
-          Object? calendarWeeklySchedule = $none,
-          Object? calendarStartDate = $none,
-          int? daysUntilAutomaticDeletionOfFinalizedThings,
-          int? daysUntilPermanentDeletionOfDeletedThings,
-          bool? use24hourFormat,
-          Set<String>? unmetNeeds}) =>
-      $apply(FieldCopyWithData({
-        if (id != $none) #id: id,
-        if (creationId != null) #creationId: creationId,
-        if (activeThing != $none) #activeThing: activeThing,
-        if (activeThingGroup != $none) #activeThingGroup: activeThingGroup,
-        if (displayName != $none) #displayName: displayName,
-        if (email != $none) #email: email,
-        if (photoURL != $none) #photoURL: photoURL,
-        if (materialVersion != null) #materialVersion: materialVersion,
-        if (useLightMode != $none) #useLightMode: useLightMode,
-        if (colorSelected != null) #colorSelected: colorSelected,
-        if (sessionStart != $none) #sessionStart: sessionStart,
-        if (activeThingSetDate != $none)
-          #activeThingSetDate: activeThingSetDate,
-        if (sessionDuration != $none) #sessionDuration: sessionDuration,
-        if (avoidedGroups != null) #avoidedGroups: avoidedGroups,
-        if (calendarWeeklySchedule != $none)
-          #calendarWeeklySchedule: calendarWeeklySchedule,
-        if (calendarStartDate != $none) #calendarStartDate: calendarStartDate,
-        if (daysUntilAutomaticDeletionOfFinalizedThings != null)
-          #daysUntilAutomaticDeletionOfFinalizedThings:
-              daysUntilAutomaticDeletionOfFinalizedThings,
-        if (daysUntilPermanentDeletionOfDeletedThings != null)
-          #daysUntilPermanentDeletionOfDeletedThings:
-              daysUntilPermanentDeletionOfDeletedThings,
-        if (use24hourFormat != null) #use24hourFormat: use24hourFormat,
-        if (unmetNeeds != null) #unmetNeeds: unmetNeeds
-      }));
+  $R call({
+    Object? id = $none,
+    String? creationId,
+    Object? activeThing = $none,
+    Object? activeThingGroup = $none,
+    Object? displayName = $none,
+    Object? email = $none,
+    Object? photoURL = $none,
+    int? materialVersion,
+    Object? useLightMode = $none,
+    int? colorSelected,
+    Object? sessionStart = $none,
+    Object? activeThingSetDate = $none,
+    Object? sessionDuration = $none,
+    Set<String>? avoidedGroups,
+    Object? calendarWeeklySchedule = $none,
+    Object? calendarStartDate = $none,
+    int? daysUntilAutomaticDeletionOfFinalizedThings,
+    int? daysUntilPermanentDeletionOfDeletedThings,
+    bool? use24hourFormat,
+    Set<String>? unmetNeeds,
+  }) => $apply(
+    FieldCopyWithData({
+      if (id != $none) #id: id,
+      if (creationId != null) #creationId: creationId,
+      if (activeThing != $none) #activeThing: activeThing,
+      if (activeThingGroup != $none) #activeThingGroup: activeThingGroup,
+      if (displayName != $none) #displayName: displayName,
+      if (email != $none) #email: email,
+      if (photoURL != $none) #photoURL: photoURL,
+      if (materialVersion != null) #materialVersion: materialVersion,
+      if (useLightMode != $none) #useLightMode: useLightMode,
+      if (colorSelected != null) #colorSelected: colorSelected,
+      if (sessionStart != $none) #sessionStart: sessionStart,
+      if (activeThingSetDate != $none) #activeThingSetDate: activeThingSetDate,
+      if (sessionDuration != $none) #sessionDuration: sessionDuration,
+      if (avoidedGroups != null) #avoidedGroups: avoidedGroups,
+      if (calendarWeeklySchedule != $none)
+        #calendarWeeklySchedule: calendarWeeklySchedule,
+      if (calendarStartDate != $none) #calendarStartDate: calendarStartDate,
+      if (daysUntilAutomaticDeletionOfFinalizedThings != null)
+        #daysUntilAutomaticDeletionOfFinalizedThings:
+            daysUntilAutomaticDeletionOfFinalizedThings,
+      if (daysUntilPermanentDeletionOfDeletedThings != null)
+        #daysUntilPermanentDeletionOfDeletedThings:
+            daysUntilPermanentDeletionOfDeletedThings,
+      if (use24hourFormat != null) #use24hourFormat: use24hourFormat,
+      if (unmetNeeds != null) #unmetNeeds: unmetNeeds,
+    }),
+  );
   @override
   UserFS $make(CopyWithData data) => UserFS(
-      id: data.get(#id, or: $value.id),
-      creationId: data.get(#creationId, or: $value.creationId),
-      activeThing: data.get(#activeThing, or: $value.activeThing),
-      activeThingGroup:
-          data.get(#activeThingGroup, or: $value.activeThingGroup),
-      displayName: data.get(#displayName, or: $value.displayName),
-      email: data.get(#email, or: $value.email),
-      photoURL: data.get(#photoURL, or: $value.photoURL),
-      materialVersion: data.get(#materialVersion, or: $value.materialVersion),
-      useLightMode: data.get(#useLightMode, or: $value.useLightMode),
-      colorSelected: data.get(#colorSelected, or: $value.colorSelected),
-      sessionStart: data.get(#sessionStart, or: $value.sessionStart),
-      activeThingSetDate:
-          data.get(#activeThingSetDate, or: $value.activeThingSetDate),
-      sessionDuration: data.get(#sessionDuration, or: $value.sessionDuration),
-      avoidedGroups: data.get(#avoidedGroups, or: $value.avoidedGroups),
-      calendarWeeklySchedule:
-          data.get(#calendarWeeklySchedule, or: $value.calendarWeeklySchedule),
-      calendarStartDate:
-          data.get(#calendarStartDate, or: $value.calendarStartDate),
-      daysUntilAutomaticDeletionOfFinalizedThings: data.get(
-          #daysUntilAutomaticDeletionOfFinalizedThings,
-          or: $value.daysUntilAutomaticDeletionOfFinalizedThings),
-      daysUntilPermanentDeletionOfDeletedThings: data.get(
-          #daysUntilPermanentDeletionOfDeletedThings,
-          or: $value.daysUntilPermanentDeletionOfDeletedThings),
-      use24hourFormat: data.get(#use24hourFormat, or: $value.use24hourFormat),
-      unmetNeeds: data.get(#unmetNeeds, or: $value.unmetNeeds));
+    id: data.get(#id, or: $value.id),
+    creationId: data.get(#creationId, or: $value.creationId),
+    activeThing: data.get(#activeThing, or: $value.activeThing),
+    activeThingGroup: data.get(#activeThingGroup, or: $value.activeThingGroup),
+    displayName: data.get(#displayName, or: $value.displayName),
+    email: data.get(#email, or: $value.email),
+    photoURL: data.get(#photoURL, or: $value.photoURL),
+    materialVersion: data.get(#materialVersion, or: $value.materialVersion),
+    useLightMode: data.get(#useLightMode, or: $value.useLightMode),
+    colorSelected: data.get(#colorSelected, or: $value.colorSelected),
+    sessionStart: data.get(#sessionStart, or: $value.sessionStart),
+    activeThingSetDate: data.get(
+      #activeThingSetDate,
+      or: $value.activeThingSetDate,
+    ),
+    sessionDuration: data.get(#sessionDuration, or: $value.sessionDuration),
+    avoidedGroups: data.get(#avoidedGroups, or: $value.avoidedGroups),
+    calendarWeeklySchedule: data.get(
+      #calendarWeeklySchedule,
+      or: $value.calendarWeeklySchedule,
+    ),
+    calendarStartDate: data.get(
+      #calendarStartDate,
+      or: $value.calendarStartDate,
+    ),
+    daysUntilAutomaticDeletionOfFinalizedThings: data.get(
+      #daysUntilAutomaticDeletionOfFinalizedThings,
+      or: $value.daysUntilAutomaticDeletionOfFinalizedThings,
+    ),
+    daysUntilPermanentDeletionOfDeletedThings: data.get(
+      #daysUntilPermanentDeletionOfDeletedThings,
+      or: $value.daysUntilPermanentDeletionOfDeletedThings,
+    ),
+    use24hourFormat: data.get(#use24hourFormat, or: $value.use24hourFormat),
+    unmetNeeds: data.get(#unmetNeeds, or: $value.unmetNeeds),
+  );
 
   @override
   UserFSCopyWith<$R2, UserFS, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t) =>
-      _UserFSCopyWithImpl($value, $cast, t);
+      _UserFSCopyWithImpl<$R2, $Out2>($value, $cast, t);
 }
+

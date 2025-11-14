@@ -5,11 +5,7 @@ class TitleSection extends StatelessWidget {
   final String text;
   final bool padded;
 
-  const TitleSection(
-    this.text, {
-    this.padded = true,
-    super.key,
-  });
+  const TitleSection(this.text, {this.padded = true, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +15,7 @@ class TitleSection extends StatelessWidget {
 
     return Padding(
       padding: ThemeCustom.paddingHorizontal,
-      child: Padding(
-        padding: ThemeCustom.paddingVertical,
-        child: getText(context),
-      ),
+      child: Padding(padding: ThemeCustom.paddingVertical, child: getText(context)),
     );
   }
 

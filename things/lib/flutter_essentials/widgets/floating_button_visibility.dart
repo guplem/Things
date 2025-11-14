@@ -12,11 +12,7 @@ class FloatingButtonVisibility extends StatelessWidget {
     return AnimatedSlide(
       duration: duration,
       offset: visible ? Offset.zero : const Offset(0, 2),
-      child: AnimatedOpacity(
-        duration: duration,
-        opacity: visible ? 1 : 0,
-        child: child,
-      ),
+      child: AnimatedOpacity(duration: duration, opacity: visible ? 1 : 0, child: child),
     );
   }
 }

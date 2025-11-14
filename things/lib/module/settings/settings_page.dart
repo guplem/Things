@@ -60,9 +60,11 @@ class _SettingsPageState extends State<SettingsPage> {
     return ProfileScreen(
       appBar: AppBar(
         title: Text(localizedText(context).settings),
-        leading: BackButton(onPressed: () {
-          AppRouter().maybePop();
-        }),
+        leading: BackButton(
+          onPressed: () {
+            AppRouter().maybePop();
+          },
+        ),
       ),
       // no providerConfigs property - global configuration will be used instead
       actions: [
@@ -75,10 +77,7 @@ class _SettingsPageState extends State<SettingsPage> {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
-          child: Text(
-            localizedText(context).aesthetics,
-            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
-          ),
+          child: Text(localizedText(context).aesthetics, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize)),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal),
@@ -155,10 +154,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
-          child: Text(
-            localizedText(context).preferences,
-            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
-          ),
+          child: Text(localizedText(context).preferences, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize)),
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
@@ -173,10 +169,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
-          child: Text(
-            localizedText(context).userInformation,
-            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
-          ),
+          child: Text(localizedText(context).userInformation, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize)),
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
@@ -199,11 +192,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: userId));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(localizedText(context).copied),
-                      behavior: SnackBarBehavior.floating,
-                      duration: const Duration(seconds: 2),
-                    ),
+                    SnackBar(content: Text(localizedText(context).copied), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)),
                   );
                 },
               ),
@@ -212,10 +201,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
-          child: Text(
-            localizedText(context).tools,
-            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
-          ),
+          child: Text(localizedText(context).tools, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize)),
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
@@ -271,23 +257,23 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
-          child: Text(
-            localizedText(context).version,
-            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
-          ),
+          child: Text(localizedText(context).version, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize)),
         ),
         Padding(
           padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.4),
           child: FutureBuilder(
-              future: PackageInfo.fromPlatform(),
-              builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
-                PackageInfo? packageInfo = snapshot.data;
-                String appName = packageInfo?.appName ?? "AppName";
-                String packageName = packageInfo?.packageName ?? "PackageName";
-                String version = packageInfo?.version ?? "VersionNumber";
-                String buildNumber = packageInfo?.buildNumber ?? "BuildNumber";
-                return kDebugMode ? Text("DevMode\n$appName ($packageName)\nUpdate built on top of v $version build $buildNumber", textAlign: TextAlign.center) : Text("v$version ($buildNumber)");
-              }),
+            future: PackageInfo.fromPlatform(),
+            builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
+              PackageInfo? packageInfo = snapshot.data;
+              String appName = packageInfo?.appName ?? "AppName";
+              String packageName = packageInfo?.packageName ?? "PackageName";
+              String version = packageInfo?.version ?? "VersionNumber";
+              String buildNumber = packageInfo?.buildNumber ?? "BuildNumber";
+              return kDebugMode
+                  ? Text("DevMode\n$appName ($packageName)\nUpdate built on top of v $version build $buildNumber", textAlign: TextAlign.center)
+                  : Text("v$version ($buildNumber)");
+            },
+          ),
         ),
         if (kDebugMode)
           Padding(
@@ -295,21 +281,29 @@ class _SettingsPageState extends State<SettingsPage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                FilledButton.tonalIcon(onPressed: () => AppRouter().navigate(const SandboxRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("Sandbox")),
-                OutlinedButton.icon(onPressed: () => AppRouter().navigate(const Material3DemoRoute()), icon: const Icon(Icons.construction_rounded), label: const Text("M3 Demo"))
+                FilledButton.tonalIcon(
+                  onPressed: () => AppRouter().navigate(const SandboxRoute()),
+                  icon: const Icon(Icons.construction_rounded),
+                  label: const Text("Sandbox"),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => AppRouter().navigate(const Material3DemoRoute()),
+                  icon: const Icon(Icons.construction_rounded),
+                  label: const Text("M3 Demo"),
+                ),
               ],
             ),
           ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
-          child: Text(
-            localizedText(context).about,
-            style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize),
-          ),
+          child: Text(localizedText(context).about, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize)),
         ),
         Padding(
           padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.4),
-          child: GestureDetector(child: Text(localizedText(context).credits, textAlign: TextAlign.center), onTap: () => launchUrl(Uri.parse("https://triunitystudios.com"))),
+          child: GestureDetector(
+            child: Text(localizedText(context).credits, textAlign: TextAlign.center),
+            onTap: () => launchUrl(Uri.parse("https://triunitystudios.com")),
+          ),
         ),
         const SizedBox(height: 20),
       ],
@@ -360,16 +354,18 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void saveUserSettingsInFS() {
-    UserRepository().set(objects: {
-      LoggedUserService().userNotifier.value!.copyWith(
-            colorSelected: colorSelected.toARGB32(),
-            useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
-            materialVersion: materialVersion,
-            daysUntilAutomaticDeletionOfFinalizedThings: daysUntilAutomaticDeletionOfFinalizedThings,
-            daysUntilPermanentDeletionOfDeletedThings: daysUntilPermanentDeletionOfDeletedThings,
-            use24hourFormat: use24hourFormat,
-          )
-    });
+    UserRepository().set(
+      objects: {
+        LoggedUserService().userNotifier.value!.copyWith(
+          colorSelected: colorSelected.toARGB32(),
+          useLightMode: themeMode == ThemeMode.light ? true : (themeMode == ThemeMode.dark ? false : null),
+          materialVersion: materialVersion,
+          daysUntilAutomaticDeletionOfFinalizedThings: daysUntilAutomaticDeletionOfFinalizedThings,
+          daysUntilPermanentDeletionOfDeletedThings: daysUntilPermanentDeletionOfDeletedThings,
+          use24hourFormat: use24hourFormat,
+        ),
+      },
+    );
   }
 
   void _showColorPickerDialog(BuildContext context) {
@@ -385,74 +381,43 @@ class _SettingsPageState extends State<SettingsPage> {
                 spacing: ThemeCustom.spaceHorizontal,
                 runSpacing: ThemeCustom.spaceVertical,
                 alignment: WrapAlignment.center,
-                children: List<Widget>.generate(
-                  ThemeDynamic.colorOptions.length,
-                  (int index) {
-                    final Color color = ThemeDynamic.colorOptions[index];
-                    final bool isSelected = color == colorSelected;
-                    final ColorScheme colorScheme = ColorScheme.fromSeed(
-                      seedColor: color,
-                      brightness: Theme.of(context).brightness,
-                    );
+                children: List<Widget>.generate(ThemeDynamic.colorOptions.length, (int index) {
+                  final Color color = ThemeDynamic.colorOptions[index];
+                  final bool isSelected = color == colorSelected;
+                  final ColorScheme colorScheme = ColorScheme.fromSeed(seedColor: color, brightness: Theme.of(context).brightness);
 
-                    return Theme(
-                      data: ThemeData.from(
-                        colorScheme: colorScheme,
-                        useMaterial3: materialVersion == 3,
-                      ),
-                      child: FilledButton.tonal(
-                        onPressed: () {
-                          handleColorSelect(color);
-                          Navigator.of(context).pop();
-                        },
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: ThemeCustom.spaceHorizontal,
-                            vertical: ThemeCustom.spaceVertical * 0.5,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(ThemeCustom.borderRadiusStandardValue),
-                            side: isSelected
-                                ? BorderSide(
-                                    color: colorScheme.outline,
-                                    width: 2,
-                                  )
-                                : BorderSide.none,
-                          ),
+                  return Theme(
+                    data: ThemeData.from(colorScheme: colorScheme, useMaterial3: materialVersion == 3),
+                    child: FilledButton.tonal(
+                      onPressed: () {
+                        handleColorSelect(color);
+                        Navigator.of(context).pop();
+                      },
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: ThemeCustom.spaceHorizontal, vertical: ThemeCustom.spaceVertical * 0.5),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(ThemeCustom.borderRadiusStandardValue),
+                          side: isSelected ? BorderSide(color: colorScheme.outline, width: 2) : BorderSide.none,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (isSelected)
-                              Padding(
-                                padding: const EdgeInsets.only(right: ThemeCustom.spaceHorizontal),
-                                child: Icon(
-                                  Icons.check_circle,
-                                  size: 18,
-                                  color: colorScheme.onSecondaryContainer,
-                                ),
-                              ),
-                            Text(
-                              ThemeDynamic.colorText[index],
-                              style: TextStyle(
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                              ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isSelected)
+                            Padding(
+                              padding: const EdgeInsets.only(right: ThemeCustom.spaceHorizontal),
+                              child: Icon(Icons.check_circle, size: 18, color: colorScheme.onSecondaryContainer),
                             ),
-                          ],
-                        ),
+                          Text(ThemeDynamic.colorText[index], style: TextStyle(fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+                        ],
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                }),
               ),
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(localizedText(context).cancel),
-            ),
-          ],
+          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(localizedText(context).cancel))],
         );
       },
     );

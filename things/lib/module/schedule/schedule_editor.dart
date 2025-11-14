@@ -8,11 +8,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
 class ScheduleEditor extends DataWidget<ScheduleData?, ScheduleData> {
-  const ScheduleEditor({
-    super.key,
-    required super.initialValue,
-    required super.onUpdate,
-  });
+  const ScheduleEditor({super.key, required super.initialValue, required super.onUpdate});
 
   @override
   State<ScheduleEditor> createState() => _DateEditorState();
@@ -57,9 +53,13 @@ class _DateEditorState extends State<ScheduleEditor> {
                 child: Column(
                   children: [
                     Text(localizedText(context).startDate, style: ThemeCustom.textTheme(context).titleSmall),
-                    Wrap(runAlignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      TextButton(
-                          onPressed: () => showDatePicker(
+                    Wrap(
+                      runAlignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: () =>
+                              showDatePicker(
                                 initialDate: start ?? DateTime.now(),
                                 firstDate: DateTime.now(),
                                 lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
@@ -75,10 +75,12 @@ class _DateEditorState extends State<ScheduleEditor> {
                                   });
                                 }
                               }),
-                          child: Text(start == null ? localizedText(context).setDate : DateFormat.yMMMd().format(start!.toLocal()))),
-                      if (start != null)
-                        TextButton(
-                            onPressed: () => showTimePicker(
+                          child: Text(start == null ? localizedText(context).setDate : DateFormat.yMMMd().format(start!.toLocal())),
+                        ),
+                        if (start != null)
+                          TextButton(
+                            onPressed: () =>
+                                showTimePicker(
                                   initialTime: TimeOfDay.fromDateTime(DateTime.now()),
                                   helpText: localizedText(context).selectStartTime,
                                   context: context,
@@ -91,17 +93,20 @@ class _DateEditorState extends State<ScheduleEditor> {
                                     });
                                   }
                                 }),
-                            child: Text(DateFormat.Hm().format(start!.toLocal()))),
-                      // const Spacer(),
-                      if (start != null)
-                        IconButton(
+                            child: Text(DateFormat.Hm().format(start!.toLocal())),
+                          ),
+                        // const Spacer(),
+                        if (start != null)
+                          IconButton(
                             onPressed: () => setState(() {
-                                  start = null;
-                                  _hasUserEdited = true;
-                                  widget.onUpdate(getUpdatedSchedule());
-                                }),
-                            icon: const Icon(Icons.remove_circle_rounded)),
-                    ]),
+                              start = null;
+                              _hasUserEdited = true;
+                              widget.onUpdate(getUpdatedSchedule());
+                            }),
+                            icon: const Icon(Icons.remove_circle_rounded),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -115,19 +120,20 @@ class _DateEditorState extends State<ScheduleEditor> {
           ...weeklySchedule!.list!.map((WeekSchedule entry) {
             return OutlinedCard(
               child: WeekScheduleEditor(
-                  key: ValueKey(entry.id),
-                  initialValue: entry,
-                  onUpdate: (WeekSchedule? updatedSchedule) {
-                    setState(() {
-                      if (updatedSchedule == null) {
-                        weeklySchedule!.remove(entry.id);
-                      } else {
-                        weeklySchedule!.update(updatedSchedule);
-                      }
-                      _hasUserEdited = true;
-                      widget.onUpdate(getUpdatedSchedule());
-                    });
-                  }),
+                key: ValueKey(entry.id),
+                initialValue: entry,
+                onUpdate: (WeekSchedule? updatedSchedule) {
+                  setState(() {
+                    if (updatedSchedule == null) {
+                      weeklySchedule!.remove(entry.id);
+                    } else {
+                      weeklySchedule!.update(updatedSchedule);
+                    }
+                    _hasUserEdited = true;
+                    widget.onUpdate(getUpdatedSchedule());
+                  });
+                },
+              ),
             );
           }),
         TextButton.icon(
@@ -140,7 +146,10 @@ class _DateEditorState extends State<ScheduleEditor> {
                     int startMin = 0;
                     late DayTimeFrame timeFrame;
                     // do {
-                    timeFrame = DayTimeFrame(start: TimeOfDay(hour: 0, minute: startMin), end: const TimeOfDay(hour: 23, minute: 59));
+                    timeFrame = DayTimeFrame(
+                      start: TimeOfDay(hour: 0, minute: startMin),
+                      end: const TimeOfDay(hour: 23, minute: 59),
+                    );
                     // startMin ++;
                     // } while (weeklySchedule!.containsScheduleWithSameTimeFrame(timeFrame) && startMin < 10);
                     //if (!weeklySchedule!.containsScheduleWithSameTimeFrame(timeFrame))
@@ -151,7 +160,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                     }
                   });
                 },
-        )
+        ),
       ],
     );
   }

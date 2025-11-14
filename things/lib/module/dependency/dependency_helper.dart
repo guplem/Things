@@ -11,7 +11,14 @@ import "package:things/theme/theme_custom.dart";
 Future<bool> warnIfCircularDependencies(BuildContext context, ThingFS updatedThing) async {
   if (updatedThing.hasCircularDependencies) {
     // Show alert dialog alerting of the issue
-    showDialog(context: context, builder: (context) => AlertDialog(title: Text(localizedText(context).warning), content: Text(localizedText(context).circularDependenciesHaveBeenCreated), actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).accept))]));
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(localizedText(context).warning),
+        content: Text(localizedText(context).circularDependenciesHaveBeenCreated),
+        actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).accept))],
+      ),
+    );
     return true;
   }
   return false;
@@ -27,24 +34,29 @@ Future<bool> warnIfDependencyWillBeEternallyBlocked(BuildContext context, ThingF
     // Show alert dialog warning of the issue
     showDialog(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text(localizedText(context).warning),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(localizedText(context).hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished),
-                const Gap.verticalNewSection(),
-                Text("${localizedText(context).thing(2)}:"),
-                const Gap.vertical(),
-                ...problematicDependencies.entries.map(
-                  (entry) => MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)), child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium))),
+      builder: (context) => AlertDialog(
+        title: Text(localizedText(context).warning),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(localizedText(context).hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished),
+            const Gap.verticalNewSection(),
+            Text("${localizedText(context).thing(2)}:"),
+            const Gap.vertical(),
+            ...problematicDependencies.entries.map(
+              (entry) => MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)),
+                  child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium),
                 ),
-              ],
+              ),
             ),
-            actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).accept))],
-          ),
+          ],
+        ),
+        actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).accept))],
+      ),
     );
     return true;
   }
@@ -61,24 +73,29 @@ Future<bool> warnIfDependantWillBeEternallyBlocked(BuildContext context, ThingFS
     // Show alert dialog warning of the issue
     showDialog(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text(localizedText(context).warning),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(localizedText(context).hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished),
-                const Gap.verticalNewSection(),
-                Text("${localizedText(context).thing(2)}:"),
-                const Gap.vertical(),
-                ...problematicDependants.entries.map(
-                  (entry) => MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)), child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium))),
+      builder: (context) => AlertDialog(
+        title: Text(localizedText(context).warning),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(localizedText(context).hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished),
+            const Gap.verticalNewSection(),
+            Text("${localizedText(context).thing(2)}:"),
+            const Gap.vertical(),
+            ...problematicDependants.entries.map(
+              (entry) => MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: () => AppRouter().navigate(ThingRoute(thingId: entry.value.id!, groupId: entry.value.groupId)),
+                  child: Text("• ${entry.value.nameFormatted}", style: ThemeCustom.textTheme(context).bodyMedium),
                 ),
-              ],
+              ),
             ),
-            actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).accept))],
-          ),
+          ],
+        ),
+        actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).accept))],
+      ),
     );
     return true;
   }

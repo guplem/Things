@@ -29,11 +29,7 @@ class NavigationItem {
   final String label;
   final VoidCallback? onPressed;
 
-  NavigationItem({
-    required this.icon,
-    required this.label,
-    this.onPressed,
-  });
+  NavigationItem({required this.icon, required this.label, this.onPressed});
 }
 
 // Constants for responsive breakpoints
@@ -88,20 +84,20 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
     _scrollController = ScrollController();
 
     // Initialize FAB visibility
-    _showFloatingActionButton = widget.tabs[_selectedIndex].showFloatingActionButtonIfNoScrollableContent && widget.tabs[_selectedIndex].floatingActionButton != null;
+    _showFloatingActionButton =
+        widget.tabs[_selectedIndex].showFloatingActionButtonIfNoScrollableContent && widget.tabs[_selectedIndex].floatingActionButton != null;
 
-    _aimationController = AnimationController(
-      duration: kThemeAnimationDuration * 4,
-      value: 0,
-      vsync: this,
-    );
+    _aimationController = AnimationController(duration: kThemeAnimationDuration * 4, value: 0, vsync: this);
 
     // Check scroll extent after the first build
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         setState(() {
           PageLayoutItem tab = widget.tabs[_selectedIndex];
-          _showFloatingActionButton = tab.floatingActionButton != null && ((_scrollController.position.maxScrollExtent > 0) || (_scrollController.position.maxScrollExtent <= 0 && tab.showFloatingActionButtonIfNoScrollableContent));
+          _showFloatingActionButton =
+              tab.floatingActionButton != null &&
+              ((_scrollController.position.maxScrollExtent > 0) ||
+                  (_scrollController.position.maxScrollExtent <= 0 && tab.showFloatingActionButtonIfNoScrollableContent));
         });
       }
     });
@@ -151,7 +147,8 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
         _selectedIndex = index;
 
         // Reset FAB visibility when tab changes
-        _showFloatingActionButton = widget.tabs[index].showFloatingActionButtonIfNoScrollableContent && widget.tabs[index].floatingActionButton != null;
+        _showFloatingActionButton =
+            widget.tabs[index].showFloatingActionButtonIfNoScrollableContent && widget.tabs[index].floatingActionButton != null;
       });
 
       if (widget.onTabChanged != null) {
@@ -183,11 +180,7 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
         }
         return true;
       },
-      child: SafeArea(
-        maintainBottomViewPadding: true,
-        bottom: false,
-        child: tab.bodyBuilder!(context, _scrollController),
-      ),
+      child: SafeArea(maintainBottomViewPadding: true, bottom: false, child: tab.bodyBuilder!(context, _scrollController)),
     );
   }
 
@@ -198,11 +191,7 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
     // Add navigation buttons if the screen is small
     if (_aimationController.value <= 0 && widget.navigationButtons != null) {
       for (var button in widget.navigationButtons!) {
-        actions.add(IconButton(
-          icon: Icon(button.icon),
-          onPressed: button.onPressed,
-          tooltip: button.label,
-        ));
+        actions.add(IconButton(icon: Icon(button.icon), onPressed: button.onPressed, tooltip: button.label));
       }
     }
     // Add custom actions
@@ -219,10 +208,7 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
       actions.add(const Gap.horizontal());
     }
 
-    return AppBar(
-      title: widget.appBarContents ?? Text(tab.showTitleInAppBar ? tab.title : widget.pageTitle),
-      actions: actions,
-    );
+    return AppBar(title: widget.appBarContents ?? Text(tab.showTitleInAppBar ? tab.title : widget.pageTitle), actions: actions);
   }
 
   Widget _navigationRail() {
@@ -253,17 +239,8 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
                     crossAxisAlignment: _showLargeSizeLayout ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
                     children: widget.navigationButtons!.map((button) {
                       return _showLargeSizeLayout
-                          ? TextButton.icon(
-                              icon: Icon(button.icon),
-                              label: Text(button.label),
-                              onPressed: button.onPressed,
-                            )
-                          : IconButton(
-                              onPressed: button.onPressed,
-                              tooltip: button.label,
-                              icon: Icon(
-                                button.icon,
-                              ));
+                          ? TextButton.icon(icon: Icon(button.icon), label: Text(button.label), onPressed: button.onPressed)
+                          : IconButton(onPressed: button.onPressed, tooltip: button.label, icon: Icon(button.icon));
                     }).toList(),
                   ),
                 ),
@@ -277,13 +254,7 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
       return SizedBox.shrink();
     }
     return NavigationBar(
-      destinations: widget.tabs
-          .map((tab) => NavigationDestination(
-                icon: Icon(tab.icon),
-                selectedIcon: Icon(tab.icon),
-                label: tab.title,
-              ))
-          .toList(),
+      destinations: widget.tabs.map((tab) => NavigationDestination(icon: Icon(tab.icon), selectedIcon: Icon(tab.icon), label: tab.title)).toList(),
       selectedIndex: _selectedIndex,
       onDestinationSelected: _handleTabChanged,
     );
@@ -300,10 +271,7 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
         if (info.visibleFraction > 0.0) {
           Debug.logUpdate('New visible screen: "$combinedTitle". Setting application switcher description.', maxStackTraceRows: 0, signature: "👀 ");
           SystemChrome.setApplicationSwitcherDescription(
-            ApplicationSwitcherDescription(
-              label: combinedTitle,
-              primaryColor: ThemeCustom.colorScheme(context).primary.toARGB32(),
-            ),
+            ApplicationSwitcherDescription(label: combinedTitle, primaryColor: ThemeCustom.colorScheme(context).primary.toARGB32()),
           );
         }
       },
@@ -327,16 +295,20 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
 
                 // Main content
                 Expanded(
-                  child: Builder(builder: (context) {
-                    return Container(
-                      color: _aimationController.value > 0 ? ThemeCustom.colorScheme(context).surface : null,
-                      child: Material(
-                        borderRadius: _aimationController.value > 0 && widget.tabs.length > 1 ? BorderRadius.only(topLeft: ThemeCustom.borderRadiusStandard.topLeft) : null,
-                        clipBehavior: Clip.antiAlias,
-                        child: Center(child: _currentTab()),
-                      ),
-                    );
-                  }),
+                  child: Builder(
+                    builder: (context) {
+                      return Container(
+                        color: _aimationController.value > 0 ? ThemeCustom.colorScheme(context).surface : null,
+                        child: Material(
+                          borderRadius: _aimationController.value > 0 && widget.tabs.length > 1
+                              ? BorderRadius.only(topLeft: ThemeCustom.borderRadiusStandard.topLeft)
+                              : null,
+                          clipBehavior: Clip.antiAlias,
+                          child: Center(child: _currentTab()),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),

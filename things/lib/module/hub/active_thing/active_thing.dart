@@ -24,16 +24,20 @@ class ActiveThing extends StatelessWidget {
               elevation: 0,
               color: ThemeCustom.colorScheme(context).surface,
               textColor: ThemeCustom.colorScheme(context).onSurface,
-              onTap: user.activeThingRef != null ? () => AppRouter().navigate(ThingRoute(thingId: user.activeThingRef!.thingId, groupId: user.activeThingRef!.groupId)) : null,
-              child: Builder(builder: (context) {
-                if (user.activeThingRef == null) {
-                  // The user does not have an active thing right now
-                  return const NoActiveThing();
-                }
+              onTap: user.activeThingRef != null
+                  ? () => AppRouter().navigate(ThingRoute(thingId: user.activeThingRef!.thingId, groupId: user.activeThingRef!.groupId))
+                  : null,
+              child: Builder(
+                builder: (context) {
+                  if (user.activeThingRef == null) {
+                    // The user does not have an active thing right now
+                    return const NoActiveThing();
+                  }
 
-                // The user does have an active thing now
-                return YesActiveThing(thingId: user.activeThingRef!.thingId);
-              }),
+                  // The user does have an active thing now
+                  return YesActiveThing(thingId: user.activeThingRef!.thingId);
+                },
+              ),
             ),
           ],
         );

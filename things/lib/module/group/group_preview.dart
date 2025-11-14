@@ -103,7 +103,7 @@ class _GroupPreviewState extends State<GroupPreview> {
           icon: const Icon(Icons.edit_rounded),
           onPressed: () => AppRouter().navigate(GroupRoute(groupId: group.id!)),
           tooltip: "${localizedText(context).edit} ${localizedText(context).group(1).toLowerCase()}",
-        )
+        ),
       ],
     );
   }

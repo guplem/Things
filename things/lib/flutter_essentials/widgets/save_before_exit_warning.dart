@@ -33,10 +33,7 @@ class SaveBeforeExitWarning extends StatelessWidget {
             title: Text(localizedText(context).saveChanges),
             content: Text(localizedText(context).saveChangesExitWarning),
             actions: [
-              TextButton(
-                onPressed: () => AppRouter().maybePop(true),
-                child: Text(localizedText(context).exitWithoutSaving),
-              ),
+              TextButton(onPressed: () => AppRouter().maybePop(true), child: Text(localizedText(context).exitWithoutSaving)),
               FilledButton(
                 onPressed: !allowSave
                     ? null

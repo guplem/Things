@@ -13,17 +13,16 @@ class NeedRepository extends iStreamedRepository<NeedFS> {
   factory NeedRepository() => _instance ??= NeedRepository._initialize();
 
   // Private constructor
-  NeedRepository._initialize()
-      : super(
-          repositoryName: "NeedRepository",
-          collectionPath: ["needs"],
-        );
+  NeedRepository._initialize() : super(repositoryName: "NeedRepository", collectionPath: ["needs"]);
 
   @override
   @protected
   CollectionReference<NeedFS> collectionReference([List<String>? parentDocumentIds]) {
     cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)] ??= collectionPath(parentDocumentIds).withConverter<NeedFS>(
-      fromFirestore: (snapshot, _) => NeedFSMapper.fromMap({...snapshot.data()!, "id": snapshot.id}), // Because ID is not stored as a property in the database, it is the document "name"
+      fromFirestore: (snapshot, _) => NeedFSMapper.fromMap({
+        ...snapshot.data()!,
+        "id": snapshot.id,
+      }), // Because ID is not stored as a property in the database, it is the document "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toMap();
         json.remove("id"); // Because the ID is not stored as a property in the database, it is the document "name"
@@ -34,7 +33,7 @@ class NeedRepository extends iStreamedRepository<NeedFS> {
     return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
 
-//#region Fetching
+  //#region Fetching
 
   List<NeedFS> needsSearch({required String searchText, Set<NeedFS>? needs, int limit = 20}) {
     needs ??= rawData;
@@ -50,5 +49,5 @@ class NeedRepository extends iStreamedRepository<NeedFS> {
     return results.map((e) => e.choice).toList();
   }
 
-//#endregion
+  //#endregion
 }

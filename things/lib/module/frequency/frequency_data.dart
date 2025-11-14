@@ -55,7 +55,12 @@ class FrequencyData {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is FrequencyData && other.repetitions == repetitions && other.repetitionsUnit == repetitionsUnit && other.wait == wait && other.waitUnit == waitUnit && other.finishDate == finishDate;
+    return other is FrequencyData &&
+        other.repetitions == repetitions &&
+        other.repetitionsUnit == repetitionsUnit &&
+        other.wait == wait &&
+        other.waitUnit == waitUnit &&
+        other.finishDate == finishDate;
   }
 
   @override

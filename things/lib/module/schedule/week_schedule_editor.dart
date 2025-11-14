@@ -6,12 +6,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:weekday_selector/weekday_selector.dart";
 
 class WeekScheduleEditor extends DataWidget<WeekSchedule?, WeekSchedule?> {
-  const WeekScheduleEditor({
-    super.key,
-    required super.initialValue,
-    required super.onUpdate,
-    this.allowRemove = true,
-  });
+  const WeekScheduleEditor({super.key, required super.initialValue, required super.onUpdate, this.allowRemove = true});
 
   @override
   State<WeekScheduleEditor> createState() => _DateEditorState();
@@ -47,34 +42,32 @@ class _DateEditorState extends State<WeekScheduleEditor> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             TextButton(
-                onPressed: weekSchedule == null
-                    ? null
-                    : () {
-                        showTimePicker(
-                          context: context,
-                          initialTime: weekSchedule!.timeFrame.start,
-                          helpText: localizedText(context).selectStartTime,
-                        ).then((TimeOfDay? selected) {
-                          if (selected != null) {
-                            setState(() {
-                              weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(start: selected));
-                              _hasUserEdited = true;
-                              widget.onUpdate(weekSchedule);
-                            });
-                          }
-                        });
-                      },
-                child: Text(weekSchedule?.timeFrame.start.toStringFormatted ?? "XX:XX")),
+              onPressed: weekSchedule == null
+                  ? null
+                  : () {
+                      showTimePicker(
+                        context: context,
+                        initialTime: weekSchedule!.timeFrame.start,
+                        helpText: localizedText(context).selectStartTime,
+                      ).then((TimeOfDay? selected) {
+                        if (selected != null) {
+                          setState(() {
+                            weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(start: selected));
+                            _hasUserEdited = true;
+                            widget.onUpdate(weekSchedule);
+                          });
+                        }
+                      });
+                    },
+              child: Text(weekSchedule?.timeFrame.start.toStringFormatted ?? "XX:XX"),
+            ),
             const Text(" - "),
             TextButton(
-                onPressed: weekSchedule == null
-                    ? null
-                    : () {
-                        showTimePicker(
-                          context: context,
-                          initialTime: weekSchedule!.timeFrame.end,
-                          helpText: localizedText(context).selectEndTime,
-                        ).then((TimeOfDay? selected) {
+              onPressed: weekSchedule == null
+                  ? null
+                  : () {
+                      showTimePicker(context: context, initialTime: weekSchedule!.timeFrame.end, helpText: localizedText(context).selectEndTime).then(
+                        (TimeOfDay? selected) {
                           if (selected != null) {
                             setState(() {
                               weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(end: selected));
@@ -82,9 +75,11 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                               widget.onUpdate(weekSchedule);
                             });
                           }
-                        });
-                      },
-                child: Text(weekSchedule?.timeFrame.end.toStringFormatted ?? "XX:XX")),
+                        },
+                      );
+                    },
+              child: Text(weekSchedule?.timeFrame.end.toStringFormatted ?? "XX:XX"),
+            ),
             const Spacer(),
             if (widget.allowRemove)
               IconButton(
@@ -94,7 +89,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                   _hasUserEdited = true;
                   widget.onUpdate(null);
                 },
-              )
+              ),
           ],
         ),
         const Gap.vertical(),
@@ -116,10 +111,10 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                 onChanged: weekSchedule == null
                     ? null
                     : (int tapped) => setState(() {
-                          weekSchedule = weekSchedule!.getWithSwitchedDay(tapped);
-                          _hasUserEdited = true;
-                          widget.onUpdate(weekSchedule);
-                        }),
+                        weekSchedule = weekSchedule!.getWithSwitchedDay(tapped);
+                        _hasUserEdited = true;
+                        widget.onUpdate(weekSchedule);
+                      }),
               ),
             ),
           ],

@@ -7,12 +7,7 @@ import 'package:flutter/material.dart';
 import 'constants.dart';
 
 class ExpandedImageColorAction extends StatelessWidget {
-  const ExpandedImageColorAction({
-    super.key,
-    required this.handleImageSelect,
-    required this.imageSelected,
-    required this.colorSelectionMethod,
-  });
+  const ExpandedImageColorAction({super.key, required this.handleImageSelect, required this.imageSelected, required this.colorSelectionMethod});
 
   final void Function(int) handleImageSelect;
   final ColorImageProvider imageSelected;
@@ -30,11 +25,9 @@ class ExpandedImageColorAction extends StatelessWidget {
             ColorImageProvider.values.length,
             (i) => _ImageButton(
               index: i,
-              select:
-                  imageSelected == ColorImageProvider.values[i] &&
-                          colorSelectionMethod == ColorSelectionMethod.image
-                      ? null
-                      : () => handleImageSelect(i),
+              select: imageSelected == ColorImageProvider.values[i] && colorSelectionMethod == ColorSelectionMethod.image
+                  ? null
+                  : () => handleImageSelect(i),
             ),
           ),
         ),
@@ -65,9 +58,7 @@ class _ImageButton extends StatelessWidget {
               padding: const EdgeInsets.all(4.0),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(4.0),
-                child: Image(
-                  image: NetworkImage(ColorImageProvider.values[index].url),
-                ),
+                child: Image(image: NetworkImage(ColorImageProvider.values[index].url)),
               ),
             ),
           ),

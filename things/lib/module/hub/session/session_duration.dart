@@ -10,9 +10,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/theme/theme_custom.dart";
 
 class SessionDuration extends StatefulWidget {
-  const SessionDuration({
-    super.key,
-  });
+  const SessionDuration({super.key});
 
   @override
   State<SessionDuration> createState() => _SessionDurationState();
@@ -42,10 +40,7 @@ class _SessionDurationState extends State<SessionDuration> {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-          child: Text(
-            localizedText(context).sessionRemainingTime,
-            style: ThemeCustom.textTheme(context).titleLarge,
-          ),
+          child: Text(localizedText(context).sessionRemainingTime, style: ThemeCustom.textTheme(context).titleLarge),
         ),
         FilledButton.tonalIcon(
           icon: const Icon(Icons.timer_outlined),

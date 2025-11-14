@@ -111,9 +111,10 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
         for (String id in removed) {
           // We remove the dependencies that are no longer in use
           Debug.logWarning(
-              "Object with $id has not been found in the latest update of the stream.\n"
-              "This is only expected if the item has been deleted or if the user has tried to access an unnaccessible item.",
-              asAssertionInDevelopment: false);
+            "Object with $id has not been found in the latest update of the stream.\n"
+            "This is only expected if the item has been deleted or if the user has tried to access an unnaccessible item.",
+            asAssertionInDevelopment: false,
+          );
           dataNotifiersMap.remove(id);
         }
 
@@ -122,7 +123,9 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
 
         afterChanges?.call(added, kept, removed);
       }
-      Debug.logDownloaded("Data of $repositoryName has been updated.\nUpdated: ${updated.length}, Kept: ${kept.length}, Added: ${added.length}, Removed: ${removed.length}");
+      Debug.logDownloaded(
+        "Data of $repositoryName has been updated.\nUpdated: ${updated.length}, Kept: ${kept.length}, Added: ${added.length}, Removed: ${removed.length}",
+      );
 
       // Trigger the listeners to the updates
       if (_updateListeners.isNotEmpty) {
@@ -135,7 +138,7 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
     Debug.logSuccess("Stream of $repositoryName has been set up");
   }
 
-//  #region OBSOLETE methods due to data streams
+  //  #region OBSOLETE methods due to data streams
 
   @override
   @Deprecated("Use dataNotifiers (ValueNotifier) provided by the data streams unless used to initialize a new stream")
@@ -161,5 +164,5 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
     return super.fetchAllFromManyStream(parentDocumentIds: parentDocumentIds);
   }
 
-// #endregion
+  // #endregion
 }

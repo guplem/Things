@@ -45,12 +45,7 @@ class _SchemePreviewState extends State<SchemePreview> {
           decoration: BoxDecoration(
             color: scheme.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color:
-                  theme.brightness == widget.brightness
-                      ? colors.outlineVariant
-                      : Colors.transparent,
-            ),
+            border: Border.all(color: theme.brightness == widget.brightness ? colors.outlineVariant : Colors.transparent),
           ),
           padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
           child: Column(
@@ -63,10 +58,7 @@ class _SchemePreviewState extends State<SchemePreview> {
                   Expanded(
                     child: Text(
                       widget.label,
-                      style: fonts.titleMedium!.copyWith(
-                        color: scheme.onSurface,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: fonts.titleMedium!.copyWith(color: scheme.onSurface, fontWeight: FontWeight.bold),
                       textAlign: TextAlign.start,
                     ),
                   ),
@@ -322,14 +314,7 @@ class _SchemePreviewState extends State<SchemePreview> {
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ColorBox(
-                        label: 'Error',
-                        tone: dark ? 'E-80' : 'E-40',
-                        color: scheme.error,
-                        onColor: scheme.onError,
-                        height: 87,
-                        width: 208,
-                      ),
+                      ColorBox(label: 'Error', tone: dark ? 'E-80' : 'E-40', color: scheme.error, onColor: scheme.onError, height: 87, width: 208),
                       ColorBox(
                         label: 'On Error',
                         tone: dark ? 'E-20' : 'E-100',
@@ -385,23 +370,9 @@ class _SchemePreviewState extends State<SchemePreview> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          ColorBox(
-                            label: 'Scrim',
-                            tone: 'N-0',
-                            color: scheme.scrim,
-                            onColor: Colors.white,
-                            height: 40,
-                            width: 96.31,
-                          ),
+                          ColorBox(label: 'Scrim', tone: 'N-0', color: scheme.scrim, onColor: Colors.white, height: 40, width: 96.31),
                           const SizedBox(width: 20),
-                          ColorBox(
-                            label: 'Shadow',
-                            tone: 'N-0',
-                            color: scheme.shadow,
-                            onColor: Colors.white,
-                            height: 40,
-                            width: 96.31,
-                          ),
+                          ColorBox(label: 'Shadow', tone: 'N-0', color: scheme.shadow, onColor: Colors.white, height: 40, width: 96.31),
                         ],
                       ),
                       const SizedBox(height: 8),

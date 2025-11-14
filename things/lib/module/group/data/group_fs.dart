@@ -13,7 +13,9 @@ part "group_fs.mapper.dart";
 
 // TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
-@MappableClass(discriminatorValue: "Group") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
+@MappableClass(
+  discriminatorValue: "Group",
+) // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
 class GroupFS extends FirestoreDocument with GroupFSMappable {
   @MappableField(key: "name")
   final String? name;
@@ -22,13 +24,7 @@ class GroupFS extends FirestoreDocument with GroupFSMappable {
   @MappableField(key: "members")
   final Set<String> members;
 
-  GroupFS({
-    super.id,
-    super.creationId,
-    this.name,
-    this.description,
-    this.members = const {},
-  });
+  GroupFS({super.id, super.creationId, this.name, this.description, this.members = const {}});
 
   @override
   String? getInvalidErrors(BuildContext context) {

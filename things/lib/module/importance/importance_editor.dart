@@ -4,11 +4,7 @@ import "package:things/module/importance/importance_helper.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class ImportanceEditor extends DataWidget<double?, double> {
-  const ImportanceEditor({
-    super.key,
-    required super.initialValue,
-    required super.onUpdate,
-  });
+  const ImportanceEditor({super.key, required super.initialValue, required super.onUpdate});
 
   @override
   State<ImportanceEditor> createState() => _ImportanceEditorState();

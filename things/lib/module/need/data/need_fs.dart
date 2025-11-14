@@ -7,17 +7,12 @@ part "need_fs.mapper.dart";
 
 // TO GENERATE MAPPER CODE : dart run build_runner build --delete-conflicting-outputs
 
-@MappableClass(discriminatorValue: "Need") // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
+@MappableClass(
+  discriminatorValue: "Need",
+) // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
 class NeedFS extends FirestoreDocument with NeedFSMappable {
   @MappableField(key: "name")
   final String name;
 
-
-  NeedFS({
-    super.id,
-    super.creationId,
-    required this.name,
-  });
-
-
+  NeedFS({super.id, super.creationId, required this.name});
 }

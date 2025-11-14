@@ -6,12 +6,7 @@ import "package:things/l10n/wrapper.dart";
 class CompletionEditor extends DataWidget<List<DateTime>?, List<DateTime>> {
   final DateTime selectedDate;
 
-  const CompletionEditor({
-    super.key,
-    required super.initialValue,
-    required super.onUpdate,
-    required this.selectedDate,
-  });
+  const CompletionEditor({super.key, required super.initialValue, required super.onUpdate, required this.selectedDate});
 
   @override
   State<CompletionEditor> createState() => _CompletionEditorState();
@@ -43,17 +38,20 @@ class _CompletionEditorState extends State<CompletionEditor> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ...dates.map((DateTime e) => ListTile(
-              title: Text(DateFormat.Hm().format(e.toLocal())),
-              trailing: IconButton(
-                  icon: const Icon(Icons.remove_circle_rounded),
-                  onPressed: () => setState(() {
-                        dates.remove(e);
-                        _hasUserEdited = true;
-                        widget.onUpdate(dates);
-                      })),
-              onTap: () {}, // Just to show the hover effect. The remove action should be done by specifically taping on the remove IconButton
-            )),
+        ...dates.map(
+          (DateTime e) => ListTile(
+            title: Text(DateFormat.Hm().format(e.toLocal())),
+            trailing: IconButton(
+              icon: const Icon(Icons.remove_circle_rounded),
+              onPressed: () => setState(() {
+                dates.remove(e);
+                _hasUserEdited = true;
+                widget.onUpdate(dates);
+              }),
+            ),
+            onTap: () {}, // Just to show the hover effect. The remove action should be done by specifically taping on the remove IconButton
+          ),
+        ),
         TextButton.icon(
           icon: const Icon(Icons.add_rounded),
           onPressed: () {

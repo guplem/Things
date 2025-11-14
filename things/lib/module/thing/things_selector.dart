@@ -10,12 +10,7 @@ import "package:things/l10n/wrapper.dart";
 class ThingsSelector extends DataWidget<Set<ThingRef>?, Set<ThingRef>> {
   final Set<String> thingIdsToExcludeFromResults;
 
-  const ThingsSelector({
-    super.key,
-    super.initialValue,
-    required super.onUpdate,
-    this.thingIdsToExcludeFromResults = const {},
-  });
+  const ThingsSelector({super.key, super.initialValue, required super.onUpdate, this.thingIdsToExcludeFromResults = const {}});
 
   @override
   State<ThingsSelector> createState() => _ThingsSelectorState();
@@ -103,9 +98,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
               return TextField(
                 controller: searchTextController,
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.0),
-                  ),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: Padding(
                     padding: const EdgeInsets.all(10),
@@ -121,29 +114,26 @@ class _ThingsSelectorState extends State<ThingsSelector> {
           const Gap.verticalNewSection(),
           Builder(
             builder: (context) {
-              List<Widget> listItems = [
-                ...selected,
-                ...filteredOptions.where((element) => !selected.contains(element)),
-              ].map(
-                (ValueNotifier<ThingFS?> thingNotifier) {
-                  return CheckboxListTileItem(
-                    thingNotifier: thingNotifier,
-                    isSelected: selected.contains(thingNotifier),
-                    onSelectionChanged: (isSelected) {
-                      setState(() {
-                        if (isSelected) {
-                          selected.add(thingNotifier);
-                        } else {
-                          selected.remove(thingNotifier);
-                          // Refresh filtered options, maybe the search matches the unselected
-                          _updateFilteredOptions();
-                        }
-                        widget.onUpdate(selected.map((e) => e.value!.asRef()).toSet());
-                      });
-                    },
-                  );
-                },
-              ).toList();
+              List<Widget> listItems = [...selected, ...filteredOptions.where((element) => !selected.contains(element))].map((
+                ValueNotifier<ThingFS?> thingNotifier,
+              ) {
+                return CheckboxListTileItem(
+                  thingNotifier: thingNotifier,
+                  isSelected: selected.contains(thingNotifier),
+                  onSelectionChanged: (isSelected) {
+                    setState(() {
+                      if (isSelected) {
+                        selected.add(thingNotifier);
+                      } else {
+                        selected.remove(thingNotifier);
+                        // Refresh filtered options, maybe the search matches the unselected
+                        _updateFilteredOptions();
+                      }
+                      widget.onUpdate(selected.map((e) => e.value!.asRef()).toSet());
+                    });
+                  },
+                );
+              }).toList();
 
               return Flexible(
                 child: SingleChildScrollView(
@@ -151,10 +141,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                     children: [
                       ...listItems,
                       if (searchQuery.isNotEmpty && filteredOptions.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16.0),
-                          child: Text(localizedText(context).noResultsFound),
-                        ),
+                        Padding(padding: const EdgeInsets.symmetric(vertical: 16.0), child: Text(localizedText(context).noResultsFound)),
                     ],
                   ),
                 ),
@@ -173,26 +160,22 @@ class CheckboxListTileItem extends StatelessWidget {
   final bool isSelected;
   final ValueChanged<bool> onSelectionChanged;
 
-  const CheckboxListTileItem({
-    super.key,
-    required this.thingNotifier,
-    required this.isSelected,
-    required this.onSelectionChanged,
-  });
+  const CheckboxListTileItem({super.key, required this.thingNotifier, required this.isSelected, required this.onSelectionChanged});
 
   @override
   Widget build(BuildContext context) {
     try {
       return ValueListenableBuilder(
-          valueListenable: thingNotifier,
-          builder: (context, ThingFS? thing, _) {
-            return CheckboxListTile(
-              value: isSelected,
-              selected: isSelected,
-              title: thing != null ? Text(thing.nameFormatted) : Text(localizedText(context).loading(localizedText(context).thing(1))),
-              onChanged: (state) => onSelectionChanged(state ?? false),
-            );
-          });
+        valueListenable: thingNotifier,
+        builder: (context, ThingFS? thing, _) {
+          return CheckboxListTile(
+            value: isSelected,
+            selected: isSelected,
+            title: thing != null ? Text(thing.nameFormatted) : Text(localizedText(context).loading(localizedText(context).thing(1))),
+            onChanged: (state) => onSelectionChanged(state ?? false),
+          );
+        },
+      );
     } catch (e) {
       // Thing might have been removed or not found
       return const SizedBox.shrink();

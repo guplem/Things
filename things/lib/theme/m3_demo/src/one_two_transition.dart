@@ -8,12 +8,7 @@ import 'animations.dart';
 import 'constants.dart';
 
 class OneTwoTransition extends StatefulWidget {
-  const OneTwoTransition({
-    super.key,
-    required this.animation,
-    required this.one,
-    required this.two,
-  });
+  const OneTwoTransition({super.key, required this.animation, required this.one, required this.two});
 
   final Animation<double> animation;
   final Widget one;
@@ -31,15 +26,9 @@ class _OneTwoTransitionState extends State<OneTwoTransition> {
   void initState() {
     super.initState();
 
-    offsetAnimation = Tween<Offset>(
-      begin: const Offset(1, 0),
-      end: Offset.zero,
-    ).animate(OffsetAnimation(widget.animation));
+    offsetAnimation = Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(OffsetAnimation(widget.animation));
 
-    widthAnimation = Tween<double>(
-      begin: 0,
-      end: mediumWidthBreakpoint,
-    ).animate(SizeAnimation(widget.animation));
+    widthAnimation = Tween<double>(begin: 0, end: mediumWidthBreakpoint).animate(SizeAnimation(widget.animation));
   }
 
   @override
@@ -50,10 +39,7 @@ class _OneTwoTransitionState extends State<OneTwoTransition> {
         if (widthAnimation.value.toInt() > 0) ...[
           Flexible(
             flex: widthAnimation.value.toInt(),
-            child: FractionalTranslation(
-              translation: offsetAnimation.value,
-              child: widget.two,
-            ),
+            child: FractionalTranslation(translation: offsetAnimation.value, child: widget.two),
           ),
         ],
       ],

@@ -10,12 +10,7 @@ import "dart:async";
 class GroupSelector extends DataWidget<String?, GroupFS> {
   final Set<String> excludeFromResults;
 
-  const GroupSelector({
-    super.key,
-    super.initialValue,
-    required super.onUpdate,
-    this.excludeFromResults = const {},
-  });
+  const GroupSelector({super.key, super.initialValue, required super.onUpdate, this.excludeFromResults = const {}});
 
   @override
   State<GroupSelector> createState() => _GroupSelectorState();
@@ -70,15 +65,19 @@ class _GroupSelectorState extends State<GroupSelector> {
     // to avoid blocking the UI thread
     Future.microtask(() {
       final Set<ValueNotifier<GroupFS?>> options = GroupRepository().getAllLoaded.value;
-      final List<ValueNotifier<GroupFS?>> searchresults = options.where((option) {
-        return option.value != null;
-      }).where((option) {
-        // Exclude things to exclude
-        return !widget.excludeFromResults.contains(option.value!.id);
-      }).where((option) {
-        // Filter by search query
-        return searchQuery.isNullOrEmpty || (option.value!.name ?? "").toLowerCase().contains(searchQuery.toLowerCase());
-      }).toList();
+      final List<ValueNotifier<GroupFS?>> searchresults = options
+          .where((option) {
+            return option.value != null;
+          })
+          .where((option) {
+            // Exclude things to exclude
+            return !widget.excludeFromResults.contains(option.value!.id);
+          })
+          .where((option) {
+            // Filter by search query
+            return searchQuery.isNullOrEmpty || (option.value!.name ?? "").toLowerCase().contains(searchQuery.toLowerCase());
+          })
+          .toList();
 
       if (mounted) {
         setState(() {
@@ -110,9 +109,7 @@ class _GroupSelectorState extends State<GroupSelector> {
                     padding: const EdgeInsets.all(10),
                     child: SizedBox.square(dimension: 10, child: isFiltering ? const CircularProgressIndicator() : null),
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.0),
-                  ),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
                 ),
                 onEditingComplete: () => FocusManager.instance.primaryFocus?.unfocus(),
                 onChanged: _onSearchChanged,
@@ -141,10 +138,7 @@ class _GroupSelectorState extends State<GroupSelector> {
                     children: [
                       ...listItems,
                       if (searchQuery.isNotEmpty && filteredOptions.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16.0),
-                          child: Text(localizedText(context).noResultsFound),
-                        )
+                        Padding(padding: const EdgeInsets.symmetric(vertical: 16.0), child: Text(localizedText(context).noResultsFound)),
                     ],
                   ),
                 ),
@@ -163,12 +157,7 @@ class RadioListTileItem extends StatelessWidget {
   final bool isSelected;
   final ValueChanged<String> onSelect;
 
-  const RadioListTileItem({
-    super.key,
-    required this.groupNotifier,
-    required this.isSelected,
-    required this.onSelect,
-  });
+  const RadioListTileItem({super.key, required this.groupNotifier, required this.isSelected, required this.onSelect});
 
   @override
   Widget build(BuildContext context) {
@@ -176,10 +165,7 @@ class RadioListTileItem extends StatelessWidget {
       valueListenable: groupNotifier,
       builder: (context, GroupFS? group, _) {
         return RadioListTile<String>(
-          title: Text(
-            group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(2)),
-            overflow: TextOverflow.ellipsis,
-          ),
+          title: Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(2)), overflow: TextOverflow.ellipsis),
           selected: isSelected,
           value: group.idSafe,
           groupValue: isSelected ? (group.idSafe) : null,

@@ -59,10 +59,7 @@ class ThemeCustom {
     if (materialVersion == 3) {
       Color surfaceColor = ElevationOverlay.applySurfaceTint(themeData.colorScheme.surface, themeData.colorScheme.surfaceTint, 1);
       themeData = themeData.copyWith(
-        colorScheme: themeData.colorScheme.copyWith(
-          surface: surfaceColor,
-          onSurface: themeData.colorScheme.onSurfaceVariant,
-        ),
+        colorScheme: themeData.colorScheme.copyWith(surface: surfaceColor, onSurface: themeData.colorScheme.onSurfaceVariant),
       );
     }
 

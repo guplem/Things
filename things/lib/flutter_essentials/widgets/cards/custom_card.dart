@@ -25,10 +25,7 @@ class CustomCard extends StatelessWidget {
           borderRadius: ThemeCustom.borderRadiusStandard,
           child: DefaultTextStyle.merge(
             style: TextStyle(color: textColor),
-            child: Padding(
-              padding: padding ?? ThemeCustom.paddingInnerCard,
-              child: child,
-            ),
+            child: Padding(padding: padding ?? ThemeCustom.paddingInnerCard, child: child),
           ),
         ),
       ),

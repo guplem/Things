@@ -23,10 +23,7 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-          child: Text(
-            localizedText(context).preferredGroups(2),
-            style: ThemeCustom.textTheme(context).titleLarge,
-          ),
+          child: Text(localizedText(context).preferredGroups(2), style: ThemeCustom.textTheme(context).titleLarge),
         ),
         ValueListenableBuilder<Set<ValueNotifier<GroupFS?>>>(
           valueListenable: GroupRepository().getAllLoaded,
@@ -48,23 +45,25 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
   }
 
   List<Widget> groupsWidgets(Set<ValueNotifier<GroupFS?>> groupNotifiers, Set<String> avoidedGroupsIds) {
-    List<ValueNotifier<GroupFS?>> groupNotifiersSorted = groupNotifiers.toList()..sort((a, b) => a.value?.nameFormatted.compareTo(b.value?.nameFormatted ?? "") ?? 0);
+    List<ValueNotifier<GroupFS?>> groupNotifiersSorted = groupNotifiers.toList()
+      ..sort((a, b) => a.value?.nameFormatted.compareTo(b.value?.nameFormatted ?? "") ?? 0);
 
     return groupNotifiersSorted.map((groupNotifier) {
       return ValueListenableBuilder<GroupFS?>(
-          valueListenable: groupNotifier,
-          builder: (context, group, child) {
-            return FilterChip(
-              selected: !avoidedGroupsIds.contains(group?.id),
-              label: Text(group?.nameFormatted ?? ""),
-              onSelected: (bool state) {
-                if (group == null) return;
-                // Update in database
-                UserRepository().updateGroupPreference(groupId: group.id!, isPreferred: state);
+        valueListenable: groupNotifier,
+        builder: (context, group, child) {
+          return FilterChip(
+            selected: !avoidedGroupsIds.contains(group?.id),
+            label: Text(group?.nameFormatted ?? ""),
+            onSelected: (bool state) {
+              if (group == null) return;
+              // Update in database
+              UserRepository().updateGroupPreference(groupId: group.id!, isPreferred: state);
 
-                // Ask in the user if want to change the active thing if the group of the active thing is being avoided or a new group is being added
-                if (state == true || LoggedUserService().userNotifier.value!.activeThingGroup == group.id) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              // Ask in the user if want to change the active thing if the group of the active thing is being avoided or a new group is being added
+              if (state == true || LoggedUserService().userNotifier.value!.activeThingGroup == group.id) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
                     content: Text(localizedText(context).doYouWantToGetANewActiveThing),
                     duration: const Duration(seconds: 5),
                     action: SnackBarAction(
@@ -75,11 +74,13 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
                       },
                     ),
                     showCloseIcon: true,
-                  ));
-                }
-              },
-            );
-          });
+                  ),
+                );
+              }
+            },
+          );
+        },
+      );
     }).toList();
   }
 }

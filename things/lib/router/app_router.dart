@@ -27,18 +27,18 @@ class AppRouter extends RootStackRouter {
 
   @override
   List<AutoRoute> get routes => [
-        AutoRoute(page: HubRoute.page, path: "/", guards: [AuthGuard()]),
-        AutoRoute(page: GroupRoute.page, path: "/group/:groupId", guards: [AuthGuard(), AccessGuard()]),
-        AutoRoute(page: ThingRoute.page, path: "/thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
-        AutoRoute(page: SearchRoute.page, path: "/things-search", guards: [AuthGuard()]),
-        AutoRoute(page: RejectionRoute.page, path: "/reject-thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
-        AutoRoute(page: SettingsRoute.page, path: "/settings", guards: [AuthGuard()]),
-        AutoRoute(page: LoginRoute.page, path: "/auth"), // It is required to have the route listed here in order to be usable by guards (like AuthGuard)
-        AutoRoute(page: NeedsRoute.page, path: "/needs", guards: [AuthGuard(), AdminGuard()]),
-        AutoRoute(page: SandboxRoute.page, path: "/sandbox", guards: [DebugGuard()]),
-        AutoRoute(page: Material3DemoRoute.page, path: "/m3demo", guards: [DebugGuard()]),
-        AutoRoute(page: UnauthorizedRoute.page, path: "/unauthorized"),
-        AutoRoute(page: LogoutRoute.page, path: "/logout"),
-        AutoRoute(page: NotFoundRoute.page, path: "*"), // https://github.com/Milad-Akarie/auto_route_library#wildcards
-      ];
+    AutoRoute(page: HubRoute.page, path: "/", guards: [AuthGuard()]),
+    AutoRoute(page: GroupRoute.page, path: "/group/:groupId", guards: [AuthGuard(), AccessGuard()]),
+    AutoRoute(page: ThingRoute.page, path: "/thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
+    AutoRoute(page: SearchRoute.page, path: "/things-search", guards: [AuthGuard()]),
+    AutoRoute(page: RejectionRoute.page, path: "/reject-thing/:groupId/:thingId", guards: [AuthGuard(), AccessGuard()]),
+    AutoRoute(page: SettingsRoute.page, path: "/settings", guards: [AuthGuard()]),
+    AutoRoute(page: LoginRoute.page, path: "/auth"), // It is required to have the route listed here in order to be usable by guards (like AuthGuard)
+    AutoRoute(page: NeedsRoute.page, path: "/needs", guards: [AuthGuard(), AdminGuard()]),
+    AutoRoute(page: SandboxRoute.page, path: "/sandbox", guards: [DebugGuard()]),
+    AutoRoute(page: Material3DemoRoute.page, path: "/m3demo", guards: [DebugGuard()]),
+    AutoRoute(page: UnauthorizedRoute.page, path: "/unauthorized"),
+    AutoRoute(page: LogoutRoute.page, path: "/logout"),
+    AutoRoute(page: NotFoundRoute.page, path: "*"), // https://github.com/Milad-Akarie/auto_route_library#wildcards
+  ];
 }

@@ -15,7 +15,6 @@ part "week_schedule.mapper.dart";
 
 @MappableClass()
 class WeekSchedule with WeekScheduleMappable {
-
   @MappableField(key: "id")
   late final String id;
   @MappableField(key: "timeFrame")
@@ -53,60 +52,20 @@ class WeekSchedule with WeekScheduleMappable {
     }
   }
 
-  factory WeekSchedule.only(DayTimeFrame timeFrame, int i) => WeekSchedule(
-        timeFrame,
-        monday: i == 1,
-        tuesday: i == 2,
-        wednesday: i == 3,
-        thursday: i == 4,
-        friday: i == 5,
-        saturday: i == 6,
-        sunday: i == 7,
-      );
+  factory WeekSchedule.only(DayTimeFrame timeFrame, int i) =>
+      WeekSchedule(timeFrame, monday: i == 1, tuesday: i == 2, wednesday: i == 3, thursday: i == 4, friday: i == 5, saturday: i == 6, sunday: i == 7);
 
-  factory WeekSchedule.allDays(DayTimeFrame timeFrame) => WeekSchedule(
-        timeFrame,
-        monday: true,
-        tuesday: true,
-        wednesday: true,
-        thursday: true,
-        friday: true,
-        saturday: true,
-        sunday: true,
-      );
+  factory WeekSchedule.allDays(DayTimeFrame timeFrame) =>
+      WeekSchedule(timeFrame, monday: true, tuesday: true, wednesday: true, thursday: true, friday: true, saturday: true, sunday: true);
 
-  factory WeekSchedule.noDays(DayTimeFrame timeFrame) => WeekSchedule(
-        timeFrame,
-        monday: false,
-        tuesday: false,
-        wednesday: false,
-        thursday: false,
-        friday: false,
-        saturday: false,
-        sunday: false,
-      );
+  factory WeekSchedule.noDays(DayTimeFrame timeFrame) =>
+      WeekSchedule(timeFrame, monday: false, tuesday: false, wednesday: false, thursday: false, friday: false, saturday: false, sunday: false);
 
-  factory WeekSchedule.weekdays(DayTimeFrame timeFrame) => WeekSchedule(
-        timeFrame,
-        monday: true,
-        tuesday: true,
-        wednesday: true,
-        thursday: true,
-        friday: true,
-        saturday: false,
-        sunday: false,
-      );
+  factory WeekSchedule.weekdays(DayTimeFrame timeFrame) =>
+      WeekSchedule(timeFrame, monday: true, tuesday: true, wednesday: true, thursday: true, friday: true, saturday: false, sunday: false);
 
-  factory WeekSchedule.weekends(DayTimeFrame timeFrame) => WeekSchedule(
-        timeFrame,
-        monday: false,
-        tuesday: false,
-        wednesday: false,
-        thursday: false,
-        friday: false,
-        saturday: true,
-        sunday: true,
-      );
+  factory WeekSchedule.weekends(DayTimeFrame timeFrame) =>
+      WeekSchedule(timeFrame, monday: false, tuesday: false, wednesday: false, thursday: false, friday: false, saturday: true, sunday: true);
 
   bool isDayIncluded(int day) {
     switch (day) {

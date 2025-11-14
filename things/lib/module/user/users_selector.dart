@@ -9,12 +9,7 @@ import "package:things/flutter_essentials/library.dart";
 class UsersSelector extends DataWidget<Set<UserFS>, Set<UserFS>> {
   final Set<String> usersThatCannotBeInteractedWith;
 
-  const UsersSelector({
-    super.key,
-    required super.initialValue,
-    required this.usersThatCannotBeInteractedWith,
-    required super.onUpdate,
-  });
+  const UsersSelector({super.key, required super.initialValue, required this.usersThatCannotBeInteractedWith, required super.onUpdate});
 
   @override
   State<UsersSelector> createState() => _UsersSelectorState();
@@ -100,9 +95,7 @@ class _UsersSelectorState extends State<UsersSelector> {
               return TextField(
                 controller: searchTextController,
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.0),
-                  ),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: Padding(
                     padding: const EdgeInsets.all(10),
@@ -156,10 +149,7 @@ class _UsersSelectorState extends State<UsersSelector> {
                       ...listItems,
                       // Simplify the no results check like in ThingsSelector
                       if (searchQuery.isNotEmpty && filteredOptions.isEmpty && !_isFiltering.value)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16.0),
-                          child: Text(localizedText(context).noResultsFound),
-                        ),
+                        Padding(padding: const EdgeInsets.symmetric(vertical: 16.0), child: Text(localizedText(context).noResultsFound)),
                     ],
                   ),
                 ),
@@ -177,10 +167,7 @@ class UserData {
   final UserFS user;
   final bool isInSelected;
 
-  UserData({
-    required this.user,
-    required this.isInSelected,
-  });
+  UserData({required this.user, required this.isInSelected});
 }
 
 // Extract checkbox item to avoid rebuilding the entire list when just one selection changes
@@ -190,13 +177,7 @@ class UserCheckboxListTileItem extends StatelessWidget {
   final bool isEnabled;
   final ValueChanged<bool> onSelectionChanged;
 
-  const UserCheckboxListTileItem({
-    super.key,
-    required this.user,
-    required this.isSelected,
-    required this.onSelectionChanged,
-    this.isEnabled = true,
-  });
+  const UserCheckboxListTileItem({super.key, required this.user, required this.isSelected, required this.onSelectionChanged, this.isEnabled = true});
 
   @override
   Widget build(BuildContext context) {

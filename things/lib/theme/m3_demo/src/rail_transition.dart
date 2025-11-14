@@ -7,12 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'animations.dart';
 
 class RailTransition extends StatefulWidget {
-  const RailTransition({
-    super.key,
-    required this.animation,
-    required this.backgroundColor,
-    required this.child,
-  });
+  const RailTransition({super.key, required this.animation, required this.backgroundColor, required this.child});
 
   final Animation<double> animation;
   final Widget child;
@@ -34,10 +29,7 @@ class _RailTransition extends State<RailTransition> {
     // direction changes because this widget only depends on Directionality.
     final bool ltr = Directionality.of(context) == TextDirection.ltr;
 
-    widthAnimation = Tween<double>(
-      begin: 0,
-      end: 1,
-    ).animate(SizeAnimation(widget.animation));
+    widthAnimation = Tween<double>(begin: 0, end: 1).animate(SizeAnimation(widget.animation));
 
     offsetAnimation = Tween<Offset>(
       begin: ltr ? const Offset(-1, 0) : const Offset(1, 0),
@@ -53,10 +45,7 @@ class _RailTransition extends State<RailTransition> {
         child: Align(
           alignment: Alignment.topLeft,
           widthFactor: widthAnimation.value,
-          child: FractionalTranslation(
-            translation: offsetAnimation.value,
-            child: widget.child,
-          ),
+          child: FractionalTranslation(translation: offsetAnimation.value, child: widget.child),
         ),
       ),
     );

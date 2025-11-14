@@ -66,15 +66,28 @@ class LoggedUserService {
 
   void setUser(UserFS? user) {
     if (userNotifier.value != user) {
-      Debug.logWarningIf(user?.id != FirebaseAuth.instance.currentUser?.uid, "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}");
+      Debug.logWarningIf(
+        user?.id != FirebaseAuth.instance.currentUser?.uid,
+        "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}",
+      );
 
-      if (user != null && (userNotifier.value?.colorSelected != user.colorSelected || userNotifier.value?.useLightMode != user.useLightMode || userNotifier.value?.materialVersion != user.materialVersion)) {
-        ThemeDynamic.instance.updateTheme(color: Color(user.colorSelected), themeMode: user.useLightMode == null ? ThemeMode.system : (user.useLightMode! ? ThemeMode.light : ThemeMode.dark), materialVersion: user.materialVersion);
+      if (user != null &&
+          (userNotifier.value?.colorSelected != user.colorSelected ||
+              userNotifier.value?.useLightMode != user.useLightMode ||
+              userNotifier.value?.materialVersion != user.materialVersion)) {
+        ThemeDynamic.instance.updateTheme(
+          color: Color(user.colorSelected),
+          themeMode: user.useLightMode == null ? ThemeMode.system : (user.useLightMode! ? ThemeMode.light : ThemeMode.dark),
+          materialVersion: user.materialVersion,
+        );
       }
 
       if (user != null && user.id == userNotifier.value?.id) {
         // It is the same user but with different data
-        if (scheduleNotifier.value.isEmpty || userNotifier.value?.activeThing != user.activeThing || userNotifier.value?.sessionDuration != user.sessionDuration || userNotifier.value?.sessionStart != user.sessionStart) {
+        if (scheduleNotifier.value.isEmpty ||
+            userNotifier.value?.activeThing != user.activeThing ||
+            userNotifier.value?.sessionDuration != user.sessionDuration ||
+            userNotifier.value?.sessionStart != user.sessionStart) {
           updateSchedule(user: user);
         }
         userNotifier.value = user;
@@ -146,7 +159,12 @@ class LoggedUserService {
     assert(user != null || avoidedGroups != null, "Either user or avoidedGroups must be provided");
     avoidedGroups ??= user!.avoidedGroups;
 
-    scheduleNotifier.value = PrioritizationAlgorithm.getSchedule(avoidedGroups: avoidedGroups, endOfAvailableTime: start.add(remainingAvailableTime), start: start, unmetNeeds: user?.unmetNeeds);
+    scheduleNotifier.value = PrioritizationAlgorithm.getSchedule(
+      avoidedGroups: avoidedGroups,
+      endOfAvailableTime: start.add(remainingAvailableTime),
+      start: start,
+      unmetNeeds: user?.unmetNeeds,
+    );
   }
 }
 

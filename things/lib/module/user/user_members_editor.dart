@@ -33,7 +33,8 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
   late Set<String>? members;
   bool _hasUserEdited = false; // Add this to track user edits
 
-  List<UserFS> get dummyUsers => List.generate(members == null ? 3 : members!.length - (widget.hideUsersInPreview?.length ?? 0), (index) => UserFS(id: index.toString()));
+  List<UserFS> get dummyUsers =>
+      List.generate(members == null ? 3 : members!.length - (widget.hideUsersInPreview?.length ?? 0), (index) => UserFS(id: index.toString()));
 
   @override
   void initState() {
@@ -58,7 +59,9 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
       builder: ((BuildContext context, AsyncSnapshot<Set<UserFS>> snapshot) {
         return ShimmerEffect(
           enabled: !snapshot.hasData || widget.initialValue == null,
-          color: ThemeCustom.colorScheme(context).onSurfaceVariant, // Not the ideal way, since the stack of images might be on top of the "GroupCard" or not, it looks weird on "MembersOfGroupField"
+          color: ThemeCustom.colorScheme(
+            context,
+          ).onSurfaceVariant, // Not the ideal way, since the stack of images might be on top of the "GroupCard" or not, it looks weird on "MembersOfGroupField"
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             // mainAxisSize: MainAxisSize.min,
@@ -76,25 +79,28 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
               ),
               if (widget.showEditButton)
                 IconButton(
-                    tooltip: localizedText(context).addSomethingToTheGroup("", localizedText(context).user(1).toLowerCase()).trim(),
-                    onPressed: !snapshot.hasData
-                        ? null
-                        : () => DataWidget.inPopup(
-                              context,
-                              title: localizedText(context).whoAreYouMissing,
-                              editor: UsersSelector(
-                                initialValue: snapshot.data?.toSet() ?? dummyUsers.toSet(),
-                                onUpdate: (selectedUsers) {
-                                  setState(() {
-                                    members = selectedUsers.map((e) => e.id!).toSet();
-                                    _hasUserEdited = true;
-                                    widget.onUpdate(members!);
-                                  });
-                                },
-                                usersThatCannotBeInteractedWith: widget.forbidInteractionWithLoggedUser ? (LoggedUserService().userNotifier.value?.id != null ? {LoggedUserService().userNotifier.value!.id!} : {}) : {},
-                              ),
-                            ),
-                    icon: const Icon(Icons.group_add_rounded)),
+                  tooltip: localizedText(context).addSomethingToTheGroup("", localizedText(context).user(1).toLowerCase()).trim(),
+                  onPressed: !snapshot.hasData
+                      ? null
+                      : () => DataWidget.inPopup(
+                          context,
+                          title: localizedText(context).whoAreYouMissing,
+                          editor: UsersSelector(
+                            initialValue: snapshot.data?.toSet() ?? dummyUsers.toSet(),
+                            onUpdate: (selectedUsers) {
+                              setState(() {
+                                members = selectedUsers.map((e) => e.id!).toSet();
+                                _hasUserEdited = true;
+                                widget.onUpdate(members!);
+                              });
+                            },
+                            usersThatCannotBeInteractedWith: widget.forbidInteractionWithLoggedUser
+                                ? (LoggedUserService().userNotifier.value?.id != null ? {LoggedUserService().userNotifier.value!.id!} : {})
+                                : {},
+                          ),
+                        ),
+                  icon: const Icon(Icons.group_add_rounded),
+                ),
             ],
           ),
         );

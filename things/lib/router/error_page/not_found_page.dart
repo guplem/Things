@@ -12,11 +12,7 @@ class NotFoundPage extends StatelessWidget {
     return ScaffoldCustom(
       pageTitle: localizedText(context).pageNotFound,
       appBar: AppBar(),
-      body: Center(
-        child: Text(
-          localizedText(context).pageNotFound,
-        ),
-      ),
+      body: Center(child: Text(localizedText(context).pageNotFound)),
     );
   }
 }

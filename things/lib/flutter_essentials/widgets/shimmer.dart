@@ -54,11 +54,19 @@ class ShimmerEffect extends StatelessWidget {
           return Row(
             children: [
               Flexible(
-                  flex: randomWidth ? (1 + random.nextInt(10)) : 1,
-                  child: ClipRRect(
-                    borderRadius: fullyRoundedBorder ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard,
-                    child: Container(decoration: BoxDecoration(borderRadius: fullyRoundedBorder ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard, color: Colors.black), height: linesHeight, width: double.infinity),
-                  )),
+                flex: randomWidth ? (1 + random.nextInt(10)) : 1,
+                child: ClipRRect(
+                  borderRadius: fullyRoundedBorder ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: fullyRoundedBorder ? ThemeCustom.borderRadiusFullyRounded : ThemeCustom.borderRadiusStandard,
+                      color: Colors.black,
+                    ),
+                    height: linesHeight,
+                    width: double.infinity,
+                  ),
+                ),
+              ),
               Flexible(flex: randomWidth ? (2 + random.nextInt(9)) : 0, child: Container()),
             ],
           );
@@ -99,13 +107,7 @@ class ShimmerEffect extends StatelessWidget {
       duration: kThemeAnimationDuration,
       child: AnimatedSwitcher(
         layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
-          return Stack(
-            alignment: alignment ?? Alignment.center,
-            children: <Widget>[
-              ...previousChildren,
-              if (currentChild != null) currentChild,
-            ],
-          );
+          return Stack(alignment: alignment ?? Alignment.center, children: <Widget>[...previousChildren, if (currentChild != null) currentChild]);
         },
         duration: animateTransitionToChild ? kThemeAnimationDuration * 2 : Duration.zero,
         child: !enabled
@@ -116,14 +118,22 @@ class ShimmerEffect extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [baseColor, baseColor, highlightColor, highlightColor, baseColor, baseColor],
-                  stops: const <double>[0.0, baseColorSize / 2, 0.5 - highlightColorSize / 2, 0.5 + highlightColorSize / 2, 1 - baseColorSize / 2, 1.0],
+                  stops: const <double>[
+                    0.0,
+                    baseColorSize / 2,
+                    0.5 - highlightColorSize / 2,
+                    0.5 + highlightColorSize / 2,
+                    1 - baseColorSize / 2,
+                    1.0,
+                  ],
                 ),
                 // baseColor: ThemeCustom.colorScheme(context).onSurface,
                 // highlightColor: ThemeCustom.colorScheme(context).onSurface.withValues(alpha: 0.35),
                 // direction: ShimmerDirection.ltr,
                 period: kThemeAnimationDuration * 10,
                 child: Container(
-                  child: shimmerWidget ??
+                  child:
+                      shimmerWidget ??
                       ClipRRect(
                         borderRadius: shimmerRadius,
                         child: fill

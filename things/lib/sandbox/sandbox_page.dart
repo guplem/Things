@@ -31,18 +31,10 @@ class _SandboxPageState extends State<SandboxPage> {
       appBarActions: _appBarActions(),
       tabs: [
         // Main tab
-        PageLayoutItem(
-          title: "Main Title",
-          icon: Icons.home_rounded,
-          bodyBuilder: _mainTab,
-        ),
+        PageLayoutItem(title: "Main Title", icon: Icons.home_rounded, bodyBuilder: _mainTab),
 
         // Repositories tab
-        PageLayoutItem(
-          title: "Repositories Title",
-          icon: Icons.storage_rounded,
-          bodyBuilder: _repositoresTab,
-        ),
+        PageLayoutItem(title: "Repositories Title", icon: Icons.storage_rounded, bodyBuilder: _repositoresTab),
       ],
     );
   }
@@ -158,16 +150,18 @@ class _SandboxPageState extends State<SandboxPage> {
 
   /// Handle the login process
   void _handleLogin() {
-    AppRouter().push(LoginRoute(
-      onResult: (didLogin) {
-        if (didLogin) {
-          Debug.logSuccess("Sandbox Authentication successful");
-        } else {
-          Debug.log("Sandbox Authentication unsuccessful", messageColor: ColorsConsole.yellow);
-        }
-        AppRouter().maybePop();
-      },
-    ));
+    AppRouter().push(
+      LoginRoute(
+        onResult: (didLogin) {
+          if (didLogin) {
+            Debug.logSuccess("Sandbox Authentication successful");
+          } else {
+            Debug.log("Sandbox Authentication unsuccessful", messageColor: ColorsConsole.yellow);
+          }
+          AppRouter().maybePop();
+        },
+      ),
+    );
   }
 
   /// Build the things repository section
