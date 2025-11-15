@@ -1,11 +1,12 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 import "package:things/data/firestore_document.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/data_widget.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
-import "package:things/l10n/wrapper.dart";
-import "package:things/flutter_essentials/library.dart";
-import "dart:async";
 
 class GroupSelector extends DataWidget<String?, GroupFS> {
   final Set<String> excludeFromResults;
@@ -121,25 +122,38 @@ class _GroupSelectorState extends State<GroupSelector> {
           Builder(
             builder: (context) {
               List<Widget> listItems = filteredOptions.map((groupNotifier) {
-                return RadioListTileItem(
-                  groupNotifier: groupNotifier,
-                  isSelected: selected == groupNotifier.value.idSafe,
-                  onSelect: (value) {
-                    if (groupNotifier.value == null) return;
-                    setState(() => selected = value);
-                    widget.onUpdate(groupNotifier.value!);
+                return ValueListenableBuilder(
+                  valueListenable: groupNotifier,
+                  builder: (context, GroupFS? group, _) {
+                    if (group == null) return const SizedBox.shrink();
+                    return RadioListTile<String>(
+                      title: Text(group.nameFormatted, overflow: TextOverflow.ellipsis),
+                      selected: selected == group.idSafe,
+                      value: group.idSafe,
+                      dense: true,
+                    );
                   },
                 );
               }).toList();
 
               return Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      ...listItems,
-                      if (searchQuery.isNotEmpty && filteredOptions.isEmpty)
-                        Padding(padding: const EdgeInsets.symmetric(vertical: 16.0), child: Text(localizedText(context).noResultsFound)),
-                    ],
+                child: RadioGroup<String>(
+                  groupValue: selected,
+                  onChanged: (value) {
+                    if (value == null) return;
+                    final notifier = filteredOptions.firstWhere((g) => g.value?.idSafe == value, orElse: () => ValueNotifier(null));
+                    if (notifier.value == null) return;
+                    setState(() => selected = value);
+                    widget.onUpdate(notifier.value!);
+                  },
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        ...listItems,
+                        if (searchQuery.isNotEmpty && filteredOptions.isEmpty)
+                          Padding(padding: const EdgeInsets.symmetric(vertical: 16.0), child: Text(localizedText(context).noResultsFound)),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -168,12 +182,6 @@ class RadioListTileItem extends StatelessWidget {
           title: Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(2)), overflow: TextOverflow.ellipsis),
           selected: isSelected,
           value: group.idSafe,
-          groupValue: isSelected ? (group.idSafe) : null,
-          onChanged: (value) {
-            if (value != null) {
-              onSelect(value);
-            }
-          },
           dense: true,
         );
       },
