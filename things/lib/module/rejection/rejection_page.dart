@@ -1,9 +1,13 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/module/search/section/model/search_filter.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/library.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/dependency/dependencies_required_editor.dart";
+import "package:things/module/dependency/dependency_helper.dart";
+import "package:things/module/duration/duration_editor.dart";
 import "package:things/module/duration/min_max_duration.dart";
 import "package:things/module/frequency/frequency_data.dart";
 import "package:things/module/frequency/frequency_editor.dart";
@@ -11,19 +15,15 @@ import "package:things/module/importance/importance_editor.dart";
 import "package:things/module/need/needs_editor.dart";
 import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/schedule/schedule_editor.dart";
-import "package:things/module/thing/data/thing_repository.dart";
-import "package:things/module/thing/status_editor.dart";
+import "package:things/module/search/section/model/search_filter.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
+import "package:things/module/thing/data/thing_repository.dart";
+import "package:things/module/thing/status_editor.dart";
 import "package:things/module/user/data/user_repository.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/module/auth/logged_user_service.dart";
-import "package:things/module/duration/duration_editor.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/module/dependency/dependency_helper.dart";
 
 @RoutePage()
 class RejectionPage extends StatefulWidget {
@@ -393,8 +393,9 @@ class _RejectionPageState extends State<RejectionPage> {
 
     // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.
     if ((isDeleted ?? false) && !newThing.temporallyOrFullyFinished()) newThing = newThing.copyWith(deletionDate: DateTime.now());
-    if ((isFinished ?? false) && !newThing.temporallyOrFullyFinished())
+    if ((isFinished ?? false) && !newThing.temporallyOrFullyFinished()) {
       newThing = newThing.copyWith(completionDates: [...newThing.completionDates, DateTime.now()]);
+    }
 
     return newThing;
   }
