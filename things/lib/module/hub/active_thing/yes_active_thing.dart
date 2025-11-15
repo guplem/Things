@@ -1,19 +1,19 @@
 import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
-import "package:things/module/search/search_page.dart";
-import "package:things/module/thing/data/thing_repository.dart";
-import "package:things/module/thing/data/thing_fs.dart";
-import "package:things/module/thing/thing_property_chip.dart";
 import "package:things/module/prioritization_algorithm.dart";
+import "package:things/module/search/search_page.dart";
+import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/thing/data/thing_repository.dart";
+import "package:things/module/thing/thing_property_chip.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class YesActiveThing extends StatefulWidget {
@@ -55,8 +55,9 @@ class _YesActiveThingState extends State<YesActiveThing> {
                               avatar: const Icon(Icons.groups_rounded),
                               label: Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1))),
                               onPressed: () {
-                                if (group?.id != null)
+                                if (group?.id != null) {
                                   AppRouter().navigate(SearchRoute(preselectedFilters: SearchPage.defaultEnabledFiltersWith([group!.id!])));
+                                }
                               },
                             ),
                           );
