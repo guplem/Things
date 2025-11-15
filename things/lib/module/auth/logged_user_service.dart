@@ -1,14 +1,15 @@
 import "dart:async";
 
 import "package:firebase_auth/firebase_auth.dart";
+import "package:firebase_core/firebase_core.dart";
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/need/data/need_repository.dart";
+import "package:things/module/prioritization_algorithm.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/module/prioritization_algorithm.dart";
 import "package:things/theme/theme_dynamic.dart";
 import "package:universal_io/io.dart";
 
@@ -31,6 +32,12 @@ class LoggedUserService {
   void _initializeAuthenticationStream() {
     Stream<User?> userStream = const Stream.empty();
     try {
+      // If no Firebase app is initialized (common during tests), avoid registering to the auth stream.
+      if (Firebase.apps.isEmpty) {
+        Debug.logDev("No Firebase apps found, skipping authentication stream initialization.");
+        _authStream = userStream;
+        return;
+      }
       userStream = FirebaseAuth.instance.userChanges();
     } on FirebaseException catch (e) {
       // This is expected while running tests, this is why we check the Platform.environment.containsKey("FLUTTER_TEST") to know if it was thrown by a test
