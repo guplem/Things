@@ -10,6 +10,9 @@ flutter pub run build_runner build --delete-conflicting-outputs
 //Clean
 flutter clean
 
+// Clean all, upgrade and rebuild all:
+flutter clean; flutter pub cache clean; flutter upgrade; flutter pub get; dart run build_runner build --delete-conflicting-outputs; flutter gen-l10n
+
 //Import packages
 flutter pub get
 
