@@ -32,6 +32,18 @@
     <title>things</title>
     <link rel="manifest" href="manifest.json" />
 
+    <style>
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden; /* Prevents the browser itself from scrolling */
+        position: fixed; /* Locks the body in place */
+      }
+    </style>
+
     <script>
       // The value below is injected by flutter build, do not touch.
       var flutter_service_worker_version = null;
