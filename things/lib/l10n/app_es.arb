@@ -276,7 +276,7 @@
   "selectGroupsForSession": "Selecciona los grupos que quieres incluir en esta sesión",
   "continueText": "Continuar",
   "removeSomething": "Quitar {name}",
-  "avoidanceType": "Tipo de evitación",
+  "groupsAvoidanceType": "Cómo tratar los grupos no seleccionados",
   "deprioritize": "Despriorizar",
   "deprioritizeGroupsTooltip": "Los grupos no seleccionados tendrán prioridad reducida pero pueden aparecer",
   "avoid": "Evitar",
