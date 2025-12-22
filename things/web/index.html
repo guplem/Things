@@ -32,6 +32,37 @@
     <title>things</title>
     <link rel="manifest" href="manifest.json" />
 
+    <style>
+      html,
+      body {
+        height: 100dvh; /* Use 100dvh to adapt to dynamic UI elements like keyboards */
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden; /* Prevents the browser itself from scrolling */
+        position: fixed; /* Locks the body in place */
+        top: 0;
+        left: 0;
+      }
+    </style>
+
+    <script>
+      // Force Flutter to recalculate layout when the visual viewport changes
+      // (e.g., keyboard opens/closes on mobile)
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", () => {
+          // Small delay ensures the keyboard animation is finished
+          setTimeout(() => {
+            window.dispatchEvent(new Event("resize"));
+          }, 100);
+          // Fire a second time to be safe
+          setTimeout(() => {
+            window.dispatchEvent(new Event("resize"));
+          }, 300);
+        });
+      }
+    </script>
+
     <script>
       // The value below is injected by flutter build, do not touch.
       var flutter_service_worker_version = null;
