@@ -5,6 +5,7 @@ import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
+import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/session_start.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -18,6 +19,7 @@ class PrioritizationAlgorithm {
     DateTime? date,
     Duration? availableTime,
     Set<String>? avoidedGroups,
+    GroupAvoidanceType? groupAvoidanceType,
     Set<String>? unmetNeeds,
   }) {
     allThings ??= ThingRepository().rawData;
@@ -25,17 +27,18 @@ class PrioritizationAlgorithm {
     date ??= DateTime.now();
     availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
     avoidedGroups ??= {};
+    groupAvoidanceType ??= LoggedUserService().userNotifier.value?.groupAvoidanceType ?? GroupAvoidanceType.deprioritize;
 
     // For each Thing, calculate the importance of the Thing, considering the importance of the Things that are dependent on it
     Map<ThingFS, double> importanceMap = {};
     for (ThingFS thing in allThings) {
-      importanceMap[thing] = thing.importanceComputed(avoidedGroups);
+      importanceMap[thing] = thing.importanceComputed(avoidedGroups, avoidanceType: groupAvoidanceType);
       Map<Dependency, ThingFS> dependencyMap = thing.dependenciesThings(allThings: allThings);
       for (MapEntry<Dependency, ThingFS> entry in dependencyMap.entries) {
         ThingFS? requiredThing = entry.value;
         Dependency dependency = entry.key;
         if (!dependency.isCompleted(date: date, requiredThing: requiredThing)) {
-          final double importanceComputed = thing.importanceComputed(avoidedGroups);
+          final double importanceComputed = thing.importanceComputed(avoidedGroups, avoidanceType: groupAvoidanceType);
           if (importanceMap[requiredThing] == null || importanceMap[requiredThing]! < importanceComputed) {
             importanceMap[requiredThing] = importanceComputed;
           }

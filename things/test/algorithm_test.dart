@@ -2,15 +2,16 @@
 
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/global/languages_values.dart";
+import "package:things/global/time_period_enum.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/need/data/need_fs.dart";
-import "package:things/module/thing/data/thing_fs.dart";
-import "package:things/module/user/data/user_fs.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/global/languages_values.dart";
 import "package:things/module/prioritization_algorithm.dart";
-import "package:things/global/time_period_enum.dart";
+import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/user/data/group_avoidance_type.dart";
+import "package:things/module/user/data/user_fs.dart";
 import "package:uuid/uuid.dart";
 
 void main() {
@@ -104,7 +105,13 @@ void main() {
   });
 
   group("Sorting", () {
-    void sortTest({required List<ThingFS> thingsInOrder, DateTime? date, Duration? endAvailableTime, Set<String>? avoidedGroups}) {
+    void sortTest({
+      required List<ThingFS> thingsInOrder,
+      DateTime? date,
+      Duration? endAvailableTime,
+      Set<String>? avoidedGroups,
+      GroupAvoidanceType? groupAvoidanceType,
+    }) {
       date ??= now;
       endAvailableTime ??= const Duration(days: 5000);
       Set<ThingFS> remaining = {...thingsInOrder};
@@ -115,6 +122,7 @@ void main() {
           date: date,
           availableTime: endAvailableTime,
           avoidedGroups: avoidedGroups,
+          groupAvoidanceType: groupAvoidanceType,
         );
         Debug.log(
           "Checking element with index '$i'. Expected indices: [0, ${thingsInOrder.length - 1}] including both.",
@@ -133,15 +141,36 @@ void main() {
       sortTest(thingsInOrder: [critical, mandatory, optional]);
     });
 
-    test("First are Things with not avoided groups", () {
+    test("First are Things with not avoided groups (deprioritize mode)", () {
+      // In deprioritize mode, avoided groups get importance * 0.9
+      // So a critical (1.0) avoided thing becomes 0.9, which is less than 0.9999 but more than 0.4999
       ThingFS criticalAvoided = ThingFS(id: id(), groupId: id(), importance: 1);
       ThingFS almostCritical = ThingFS(id: id(), groupId: id(), importance: 0.9999);
       ThingFS almostMandatory = ThingFS(id: id(), groupId: id(), importance: 0.4999);
       ThingFS mandatoryAvoided = ThingFS(id: id(), groupId: id(), importance: 0.5);
 
+      // Expected order: almostCritical (0.9999) > criticalAvoided (1.0*0.9=0.9) > almostMandatory (0.4999) > mandatoryAvoided (0.5*0.9=0.45)
       sortTest(
         thingsInOrder: [almostCritical, criticalAvoided, almostMandatory, mandatoryAvoided],
         avoidedGroups: {criticalAvoided.groupId, mandatoryAvoided.groupId},
+        groupAvoidanceType: GroupAvoidanceType.deprioritize,
+      );
+    });
+
+    test("First are Things with not avoided groups (avoid mode)", () {
+      // In avoid mode, avoided groups get importance * 0.01
+      // So a critical (1.0) avoided thing becomes 0.01, which is very low
+      ThingFS criticalAvoided = ThingFS(id: id(), groupId: id(), importance: 1);
+      ThingFS almostCritical = ThingFS(id: id(), groupId: id(), importance: 0.9999);
+      ThingFS almostMandatory = ThingFS(id: id(), groupId: id(), importance: 0.4999);
+      ThingFS optionalNotAvoided = ThingFS(id: id(), groupId: id(), importance: 0.1);
+      ThingFS mandatoryAvoided = ThingFS(id: id(), groupId: id(), importance: 0.5);
+
+      // Expected order: almostCritical (0.9999) > almostMandatory (0.4999) > optionalNotAvoided (0.1) > criticalAvoided (1.0*0.01=0.01) > mandatoryAvoided (0.5*0.01=0.005)
+      sortTest(
+        thingsInOrder: [almostCritical, almostMandatory, optionalNotAvoided, criticalAvoided, mandatoryAvoided],
+        avoidedGroups: {criticalAvoided.groupId, mandatoryAvoided.groupId},
+        groupAvoidanceType: GroupAvoidanceType.avoid,
       );
     });
 

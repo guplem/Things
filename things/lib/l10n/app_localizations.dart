@@ -1729,6 +1729,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove {name}'**
   String removeSomething(Object name);
+
+  /// No description provided for @avoidanceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoidance type'**
+  String get avoidanceType;
+
+  /// No description provided for @deprioritize.
+  ///
+  /// In en, this message translates to:
+  /// **'Deprioritize'**
+  String get deprioritize;
+
+  /// No description provided for @deprioritizeGroupsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-selected groups will have reduced priority but may still appear'**
+  String get deprioritizeGroupsTooltip;
+
+  /// No description provided for @avoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid'**
+  String get avoid;
+
+  /// No description provided for @avoidGroupsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-selected groups will only appear when no other Things are available'**
+  String get avoidGroupsTooltip;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -274,5 +274,10 @@
   "whichGroupsToWorkOn": "Which groups do you want to work on?",
   "selectGroupsForSession": "Select the groups you want to include in this session",
   "continueText": "Continue",
-  "removeSomething": "Remove {name}"
+  "removeSomething": "Remove {name}",
+  "avoidanceType": "Avoidance type",
+  "deprioritize": "Deprioritize",
+  "deprioritizeGroupsTooltip": "Non-selected groups will have reduced priority but may still appear",
+  "avoid": "Avoid",
+  "avoidGroupsTooltip": "Non-selected groups will only appear when no other Things are available"
 }

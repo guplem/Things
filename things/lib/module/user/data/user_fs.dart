@@ -1,11 +1,11 @@
-import "package:flutter/foundation.dart";
-import "package:things/module/thing/data/thing_reference.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/data/firestore_document.dart";
-
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
 import "package:dart_mappable/dart_mappable.dart";
+import "package:flutter/foundation.dart";
+import "package:things/data/firestore_document.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/module/thing/data/thing_reference.dart";
+import "package:things/module/user/data/group_avoidance_type.dart";
 
 // MANDATORY PART
 part "user_fs.mapper.dart";
@@ -57,6 +57,8 @@ class UserFS extends FirestoreDocument with UserFSMappable {
   final bool use24hourFormat;
   @MappableField(key: "unmetNeeds")
   final Set<String> unmetNeeds;
+  @MappableField(key: "groupAvoidanceType")
+  final GroupAvoidanceType groupAvoidanceType;
 
   UserFS({
     super.id,
@@ -79,6 +81,7 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     this.daysUntilPermanentDeletionOfDeletedThings = 30,
     this.use24hourFormat = true,
     this.unmetNeeds = const {},
+    this.groupAvoidanceType = GroupAvoidanceType.deprioritize,
   });
 
   ThingRef? get activeThingRef =>

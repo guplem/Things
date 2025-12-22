@@ -3,6 +3,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/hub/session/groups_preference.dart";
+import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/session_duration.dart";
 import "package:things/theme/theme_custom.dart";
@@ -66,6 +67,8 @@ class _GroupsPreferenceDialogState extends State<_GroupsPreferenceDialog> {
 
   void _onContinue() {
     final Set<String> selectedGroupIds = _groupsPreferenceKey.currentState?.selectedGroupIds ?? {};
+    final GroupAvoidanceType avoidanceType =
+        _groupsPreferenceKey.currentState?.selectedAvoidanceType ?? GroupAvoidanceType.deprioritize;
 
     // Calculate avoided groups: all groups that are NOT selected
     final Set<ValueNotifier<GroupFS?>> allGroupNotifiers = GroupRepository().getAllLoaded.value;
@@ -73,8 +76,9 @@ class _GroupsPreferenceDialogState extends State<_GroupsPreferenceDialog> {
 
     final Set<String> avoidedGroupIds = allGroupIds.difference(selectedGroupIds);
 
-    // Update the user's avoided groups in the database
+    // Update the user's avoided groups and avoidance type in the database
     UserRepository().updateAvoidedGroups(avoidedGroupsIds: avoidedGroupIds);
+    UserRepository().updateGroupAvoidanceType(newAvoidanceType: avoidanceType);
 
     Navigator.of(context).pop(true);
   }

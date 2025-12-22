@@ -275,5 +275,10 @@
   "whichGroupsToWorkOn": "¿En qué grupos quieres trabajar?",
   "selectGroupsForSession": "Selecciona los grupos que quieres incluir en esta sesión",
   "continueText": "Continuar",
-  "removeSomething": "Quitar {name}"
+  "removeSomething": "Quitar {name}",
+  "avoidanceType": "Tipo de evitación",
+  "deprioritize": "Despriorizar",
+  "deprioritizeGroupsTooltip": "Los grupos no seleccionados tendrán prioridad reducida pero pueden aparecer",
+  "avoid": "Evitar",
+  "avoidGroupsTooltip": "Los grupos no seleccionados solo aparecerán cuando no haya otras Cosas disponibles"
 }
