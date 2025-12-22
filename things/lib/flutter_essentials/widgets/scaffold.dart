@@ -35,7 +35,7 @@ class ScaffoldCustom extends StatefulWidget {
     this.isInBottomSheet = false,
     this.floatingActionButton,
     this.showFloatingActionButtonIfNoScrollableContent = true,
-    this.resizeToAvoidBottomInset = false,
+    this.resizeToAvoidBottomInset = true,
   }) : bodyBuilder = null,
        assert(body != null);
 
