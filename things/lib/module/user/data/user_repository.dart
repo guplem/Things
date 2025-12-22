@@ -3,12 +3,12 @@ import "dart:async";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
+import "package:things/data/i_repository.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/user_fs.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/data/i_repository.dart";
 
 class UserRepository extends iRepository<UserFS> {
   // Static private reference to the instance
@@ -214,6 +214,12 @@ class UserRepository extends iRepository<UserFS> {
     } else {
       avoidedGroupsIds.add(groupId);
     }
+    return updateAvoidedGroups(avoidedGroupsIds: avoidedGroupsIds);
+  }
+
+  /// Updates the avoided groups for the logged user with the given set.
+  /// Groups in [avoidedGroupsIds] will be marked as avoided.
+  Future<void> updateAvoidedGroups({required Set<String> avoidedGroupsIds}) {
     Map<String, dynamic> userJson = UserFS(avoidedGroups: avoidedGroupsIds).toMap();
     return _documentOfLoggedUser()
         .update({"avoidedGroups": userJson["avoidedGroups"]})

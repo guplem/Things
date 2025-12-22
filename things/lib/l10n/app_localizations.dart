@@ -1705,6 +1705,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No session ongoing'**
   String get noSessionOngoing;
+
+  /// No description provided for @whichGroupsToWorkOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Which groups do you want to work on?'**
+  String get whichGroupsToWorkOn;
+
+  /// No description provided for @selectGroupsForSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the groups you want to include in this session'**
+  String get selectGroupsForSession;
+
+  /// No description provided for @continueText.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueText;
+
+  /// No description provided for @removeSomething.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removeSomething(Object name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
