@@ -1730,11 +1730,11 @@ abstract class AppLocalizations {
   /// **'Remove {name}'**
   String removeSomething(Object name);
 
-  /// No description provided for @avoidanceType.
+  /// No description provided for @groupsAvoidanceType.
   ///
   /// In en, this message translates to:
-  /// **'Avoidance type'**
-  String get avoidanceType;
+  /// **'How to treat non-selected groups'**
+  String get groupsAvoidanceType;
 
   /// No description provided for @deprioritize.
   ///

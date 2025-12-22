@@ -1011,7 +1011,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get avoidanceType => 'Avoidance type';
+  String get groupsAvoidanceType => 'How to treat non-selected groups';
 
   @override
   String get deprioritize => 'Deprioritize';

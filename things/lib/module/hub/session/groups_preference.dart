@@ -220,7 +220,7 @@ class _AvoidanceTypeSelector extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical * 0.5),
-          child: Text(localizedText(context).avoidanceType, style: ThemeCustom.textTheme(context).titleSmall),
+          child: Text(localizedText(context).groupsAvoidanceType, style: ThemeCustom.textTheme(context).titleSmall),
         ),
         SegmentedButton<GroupAvoidanceType>(
           segments: [

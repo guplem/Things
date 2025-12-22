@@ -1013,7 +1013,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get avoidanceType => 'Tipo de evitación';
+  String get groupsAvoidanceType => 'Cómo tratar los grupos no seleccionados';
 
   @override
   String get deprioritize => 'Despriorizar';
