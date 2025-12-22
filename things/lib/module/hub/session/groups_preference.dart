@@ -1,50 +1,158 @@
 import "package:flutter/material.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
+import "package:things/module/prioritization_algorithm.dart";
 import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
-import "package:things/l10n/wrapper.dart";
-import "package:things/module/prioritization_algorithm.dart";
 import "package:things/theme/theme_custom.dart";
 
+/// A widget that displays a list of groups as filter chips, allowing the user to select which groups they want to work on.
+///
+/// When [onSelectionChanged] is null, the widget updates the database immediately on each chip selection
+/// and shows a SnackBar asking if the user wants a new active thing.
+///
+/// When [onSelectionChanged] is provided, the widget calls this callback with the current selection
+/// instead of updating the database, allowing for batched updates.
 class GroupsPreference extends StatefulWidget {
-  const GroupsPreference({super.key});
+  const GroupsPreference({super.key, this.onSelectionChanged, this.showTitle = true});
+
+  /// Callback triggered when selection changes. If null, updates are persisted immediately.
+  /// The set contains the IDs of groups that are selected (preferred).
+  final void Function(Set<String> selectedGroupIds)? onSelectionChanged;
+
+  /// Whether to show the title above the group chips.
+  final bool showTitle;
 
   @override
-  State<GroupsPreference> createState() => _GroupsPreferenceState();
+  State<GroupsPreference> createState() => GroupsPreferenceState();
 }
 
-class _GroupsPreferenceState extends State<GroupsPreference> {
+class GroupsPreferenceState extends State<GroupsPreference> {
+  late Set<String> _selectedGroupIds;
+  bool _initialized = false;
+
+  /// Returns the current set of selected (preferred) group IDs.
+  Set<String> get selectedGroupIds => Set.unmodifiable(_selectedGroupIds);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initializeSelection();
+      _initialized = true;
+    }
+  }
+
+  void _initializeSelection() {
+    final UserFS? user = LoggedUserService().userNotifier.value;
+    final Set<ValueNotifier<GroupFS?>> groupNotifiers = GroupRepository().getAllLoaded.value;
+    final Set<String> avoidedGroups = user?.avoidedGroups ?? {};
+
+    // Initialize with all groups that are NOT avoided (i.e., preferred groups)
+    _selectedGroupIds = groupNotifiers
+        .where((notifier) => notifier.value?.id != null && !avoidedGroups.contains(notifier.value!.id))
+        .map((notifier) => notifier.value!.id!)
+        .toSet();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-          child: Text(localizedText(context).preferredGroups(2), style: ThemeCustom.textTheme(context).titleLarge),
-        ),
+        if (widget.showTitle)
+          Padding(
+            padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
+            child: Text(localizedText(context).preferredGroups(2), style: ThemeCustom.textTheme(context).titleLarge),
+          ),
         ValueListenableBuilder<Set<ValueNotifier<GroupFS?>>>(
           valueListenable: GroupRepository().getAllLoaded,
           builder: (BuildContext context, Set<ValueNotifier<GroupFS?>> groups, Widget? child) {
-            return ValueListenableBuilder<UserFS?>(
-              valueListenable: LoggedUserService().userNotifier,
-              builder: (BuildContext context, UserFS? user, Widget? child) {
-                return Wrap(
-                  spacing: ThemeCustom.spaceHorizontal * 0.5,
-                  runSpacing: ThemeCustom.spaceVertical * 0.5,
-                  children: groupsWidgets(groups, user!.avoidedGroups),
-                );
-              },
-            );
+            if (widget.onSelectionChanged != null) {
+              // Controlled mode: use local state for selection
+              return Wrap(
+                spacing: ThemeCustom.spaceHorizontal * 0.5,
+                runSpacing: ThemeCustom.spaceVertical * 0.5,
+                children: _groupsWidgetsControlled(groups),
+              );
+            } else {
+              // Uncontrolled mode: read selection from user notifier
+              return ValueListenableBuilder<UserFS?>(
+                valueListenable: LoggedUserService().userNotifier,
+                builder: (BuildContext context, UserFS? user, Widget? child) {
+                  return Wrap(
+                    spacing: ThemeCustom.spaceHorizontal * 0.5,
+                    runSpacing: ThemeCustom.spaceVertical * 0.5,
+                    children: _groupsWidgetsUncontrolled(groups, user!.avoidedGroups),
+                  );
+                },
+              );
+            }
           },
         ),
       ],
     );
   }
 
-  List<Widget> groupsWidgets(Set<ValueNotifier<GroupFS?>> groupNotifiers, Set<String> avoidedGroupsIds) {
+  /// Builds group chips for controlled mode (batched updates via callback).
+  List<Widget> _groupsWidgetsControlled(Set<ValueNotifier<GroupFS?>> groupNotifiers) {
+    return _buildGroupChips(
+      groupNotifiers,
+      isSelected: (group) => _selectedGroupIds.contains(group.id),
+      onSelected: (group, state) {
+        setState(() {
+          if (state) {
+            _selectedGroupIds.add(group.id!);
+          } else {
+            _selectedGroupIds.remove(group.id!);
+          }
+        });
+        widget.onSelectionChanged?.call(_selectedGroupIds);
+      },
+    );
+  }
+
+  /// Builds group chips for uncontrolled mode (immediate database updates).
+  List<Widget> _groupsWidgetsUncontrolled(Set<ValueNotifier<GroupFS?>> groupNotifiers, Set<String> avoidedGroupsIds) {
+    return _buildGroupChips(
+      groupNotifiers,
+      isSelected: (group) => !avoidedGroupsIds.contains(group.id),
+      onSelected: (group, state) {
+        // Update in database
+        UserRepository().updateGroupPreference(groupId: group.id!, isPreferred: state);
+
+        // Ask in the user if want to change the active thing if the group of the active thing is being avoided or a new group is being added
+        if (state == true || LoggedUserService().userNotifier.value!.activeThingGroup == group.id) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(localizedText(context).doYouWantToGetANewActiveThing),
+              duration: const Duration(seconds: 5),
+              action: SnackBarAction(
+                label: localizedText(context).yes,
+                onPressed: () {
+                  PrioritizationAlgorithm.updateActiveThing(context);
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                },
+              ),
+              showCloseIcon: true,
+            ),
+          );
+        }
+      },
+    );
+  }
+
+  /// Builds a list of FilterChip widgets for the given group notifiers.
+  /// The [isSelected] function determines if a group should be shown as selected.
+  /// The [onSelected] callback is called when a chip is tapped.
+  List<Widget> _buildGroupChips(
+    Set<ValueNotifier<GroupFS?>> groupNotifiers, {
+    required bool Function(GroupFS group) isSelected,
+    required void Function(GroupFS group, bool state) onSelected,
+  }) {
     List<ValueNotifier<GroupFS?>> groupNotifiersSorted = groupNotifiers.toList()
       ..sort((a, b) => a.value?.nameFormatted.compareTo(b.value?.nameFormatted ?? "") ?? 0);
 
@@ -52,33 +160,8 @@ class _GroupsPreferenceState extends State<GroupsPreference> {
       return ValueListenableBuilder<GroupFS?>(
         valueListenable: groupNotifier,
         builder: (context, group, child) {
-          return FilterChip(
-            selected: !avoidedGroupsIds.contains(group?.id),
-            label: Text(group?.nameFormatted ?? ""),
-            onSelected: (bool state) {
-              if (group == null) return;
-              // Update in database
-              UserRepository().updateGroupPreference(groupId: group.id!, isPreferred: state);
-
-              // Ask in the user if want to change the active thing if the group of the active thing is being avoided or a new group is being added
-              if (state == true || LoggedUserService().userNotifier.value!.activeThingGroup == group.id) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(localizedText(context).doYouWantToGetANewActiveThing),
-                    duration: const Duration(seconds: 5),
-                    action: SnackBarAction(
-                      label: localizedText(context).yes,
-                      onPressed: () {
-                        PrioritizationAlgorithm.updateActiveThing(context);
-                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                      },
-                    ),
-                    showCloseIcon: true,
-                  ),
-                );
-              }
-            },
-          );
+          if (group?.id == null) return const SizedBox.shrink();
+          return FilterChip(selected: isSelected(group!), label: Text(group.nameFormatted), onSelected: (bool state) => onSelected(group, state));
         },
       );
     }).toList();

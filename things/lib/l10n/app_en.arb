@@ -270,5 +270,9 @@
   "dark": "Dark",
   "userInformation": "User Information",
   "userId": "User ID",
-  "noSessionOngoing": "No session ongoing"
+  "noSessionOngoing": "No session ongoing",
+  "whichGroupsToWorkOn": "Which groups do you want to work on?",
+  "selectGroupsForSession": "Select the groups you want to include in this session",
+  "continueText": "Continue",
+  "removeSomething": "Remove {name}"
 }

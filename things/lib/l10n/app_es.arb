@@ -271,5 +271,9 @@
   "dark": "Oscuro",
   "userInformation": "Información del usuario",
   "userId": "ID de usuario",
-  "noSessionOngoing": "No hay ninguna sesión en curso"
+  "noSessionOngoing": "No hay ninguna sesión en curso",
+  "whichGroupsToWorkOn": "¿En qué grupos quieres trabajar?",
+  "selectGroupsForSession": "Selecciona los grupos que quieres incluir en esta sesión",
+  "continueText": "Continuar",
+  "removeSomething": "Quitar {name}"
 }

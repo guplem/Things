@@ -6,7 +6,7 @@ import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/data/user_repository.dart";
-import "package:things/module/user/session_duration.dart";
+import "package:things/module/user/session_start.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
@@ -198,7 +198,7 @@ class PrioritizationAlgorithm {
     remainingTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime();
     int availableTimeInSeconds = remainingTime.inSeconds;
     if (availableTimeInSeconds <= 0) {
-      showSessionDurationPicker(context);
+      showSessionStartFlow(context);
     } else {
       ThingFS? selectedThing = PrioritizationAlgorithm.getBest(availableTime: Duration(seconds: availableTimeInSeconds));
       if (selectedThing != null) {

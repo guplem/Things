@@ -995,4 +995,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSessionOngoing => 'No session ongoing';
+
+  @override
+  String get whichGroupsToWorkOn => 'Which groups do you want to work on?';
+
+  @override
+  String get selectGroupsForSession => 'Select the groups you want to include in this session';
+
+  @override
+  String get continueText => 'Continue';
+
+  @override
+  String removeSomething(Object name) {
+    return 'Remove $name';
+  }
 }
