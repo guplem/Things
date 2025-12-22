@@ -3,13 +3,14 @@
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/widgets.dart";
 import "package:things/data/firestore_document.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/global/time_period_enum.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/global/time_period_enum.dart";
-import "package:things/l10n/wrapper.dart";
+import "package:things/module/user/data/group_avoidance_type.dart";
 
 // MANDATORY PART
 part "thing_fs.mapper.dart";
@@ -433,9 +434,16 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   }
 
   /// Returns the importance of the Thing, taking into account if the user has avoided the group of the Thing
-  double importanceComputed(Set<String>? avoidedGroups) {
-    if (avoidedGroups == null) return importance;
-    return importance * (avoidedGroups.contains(groupId) ? 0.9 : 1);
+  /// and the avoidance type setting.
+  double importanceComputed(Set<String>? avoidedGroups, {GroupAvoidanceType avoidanceType = GroupAvoidanceType.deprioritize}) {
+    if (avoidedGroups == null || !avoidedGroups.contains(groupId)) return importance;
+
+    switch (avoidanceType) {
+      case GroupAvoidanceType.deprioritize:
+        return importance * 0.9;
+      case GroupAvoidanceType.avoid:
+        return importance * 0.01;
+    }
   }
 
   int compareForSorting(ThingFS other, {DateTime? date}) {

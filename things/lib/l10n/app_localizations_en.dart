@@ -1009,4 +1009,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String removeSomething(Object name) {
     return 'Remove $name';
   }
+
+  @override
+  String get avoidanceType => 'Avoidance type';
+
+  @override
+  String get deprioritize => 'Deprioritize';
+
+  @override
+  String get deprioritizeGroupsTooltip => 'Non-selected groups will have reduced priority but may still appear';
+
+  @override
+  String get avoid => 'Avoid';
+
+  @override
+  String get avoidGroupsTooltip => 'Non-selected groups will only appear when no other Things are available';
 }

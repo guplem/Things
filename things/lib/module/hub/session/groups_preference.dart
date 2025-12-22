@@ -4,6 +4,7 @@ import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/prioritization_algorithm.dart";
+import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/theme/theme_custom.dart";
@@ -31,10 +32,14 @@ class GroupsPreference extends StatefulWidget {
 
 class GroupsPreferenceState extends State<GroupsPreference> {
   late Set<String> _selectedGroupIds;
+  late GroupAvoidanceType _selectedAvoidanceType;
   bool _initialized = false;
 
   /// Returns the current set of selected (preferred) group IDs.
   Set<String> get selectedGroupIds => Set.unmodifiable(_selectedGroupIds);
+
+  /// Returns the current avoidance type selection.
+  GroupAvoidanceType get selectedAvoidanceType => _selectedAvoidanceType;
 
   @override
   void didChangeDependencies() {
@@ -55,6 +60,8 @@ class GroupsPreferenceState extends State<GroupsPreference> {
         .where((notifier) => notifier.value?.id != null && !avoidedGroups.contains(notifier.value!.id))
         .map((notifier) => notifier.value!.id!)
         .toSet();
+
+    _selectedAvoidanceType = user?.groupAvoidanceType ?? GroupAvoidanceType.deprioritize;
   }
 
   @override
@@ -93,8 +100,38 @@ class GroupsPreferenceState extends State<GroupsPreference> {
             }
           },
         ),
+        const SizedBox(height: ThemeCustom.spaceVertical),
+        _buildAvoidanceTypeSelector(),
       ],
     );
+  }
+
+  Widget _buildAvoidanceTypeSelector() {
+    if (widget.onSelectionChanged != null) {
+      // Controlled mode: use local state
+      return _AvoidanceTypeSelector(
+        selectedType: _selectedAvoidanceType,
+        onChanged: (GroupAvoidanceType type) {
+          setState(() {
+            _selectedAvoidanceType = type;
+          });
+          widget.onSelectionChanged?.call(_selectedGroupIds);
+        },
+      );
+    } else {
+      // Uncontrolled mode: read from user notifier and update immediately
+      return ValueListenableBuilder<UserFS?>(
+        valueListenable: LoggedUserService().userNotifier,
+        builder: (BuildContext context, UserFS? user, Widget? child) {
+          return _AvoidanceTypeSelector(
+            selectedType: user?.groupAvoidanceType ?? GroupAvoidanceType.deprioritize,
+            onChanged: (GroupAvoidanceType type) {
+              UserRepository().updateGroupAvoidanceType(newAvoidanceType: type);
+            },
+          );
+        },
+      );
+    }
   }
 
   /// Builds group chips for controlled mode (batched updates via callback).
@@ -165,5 +202,47 @@ class GroupsPreferenceState extends State<GroupsPreference> {
         },
       );
     }).toList();
+  }
+}
+
+/// A widget that allows selecting between different group avoidance types.
+class _AvoidanceTypeSelector extends StatelessWidget {
+  const _AvoidanceTypeSelector({required this.selectedType, required this.onChanged});
+
+  final GroupAvoidanceType selectedType;
+  final void Function(GroupAvoidanceType) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical * 0.5),
+          child: Text(localizedText(context).avoidanceType, style: ThemeCustom.textTheme(context).titleSmall),
+        ),
+        SegmentedButton<GroupAvoidanceType>(
+          segments: [
+            ButtonSegment<GroupAvoidanceType>(
+              value: GroupAvoidanceType.deprioritize,
+              label: Text(localizedText(context).deprioritize),
+              tooltip: localizedText(context).deprioritizeGroupsTooltip,
+            ),
+            ButtonSegment<GroupAvoidanceType>(
+              value: GroupAvoidanceType.avoid,
+              label: Text(localizedText(context).avoid),
+              tooltip: localizedText(context).avoidGroupsTooltip,
+            ),
+          ],
+          selected: {selectedType},
+          onSelectionChanged: (Set<GroupAvoidanceType> selection) {
+            if (selection.isNotEmpty) {
+              onChanged(selection.first);
+            }
+          },
+        ),
+      ],
+    );
   }
 }

@@ -8,6 +8,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_fs.dart";
 
 class UserRepository extends iRepository<UserFS> {
@@ -243,6 +244,15 @@ class UserRepository extends iRepository<UserFS> {
         .update({"unmetNeeds": userJson["unmetNeeds"]})
         .then((_) => Debug.logUploaded("Unmet needs of logged user updated to '$newUnmetNeeds'"))
         .catchError((error) => Debug.logError("Failed to update unmet needs of logged user updated to '$newUnmetNeeds': $error"));
+  }
+
+  /// Updates the group avoidance type for the logged user.
+  Future<void> updateGroupAvoidanceType({required GroupAvoidanceType newAvoidanceType}) {
+    Map<String, dynamic> userJson = UserFS(groupAvoidanceType: newAvoidanceType).toMap();
+    return _documentOfLoggedUser()
+        .update({"groupAvoidanceType": userJson["groupAvoidanceType"]})
+        .then((_) => Debug.logUploaded("Group avoidance type of logged user updated to '$newAvoidanceType'"))
+        .catchError((error) => Debug.logError("Failed to update group avoidance type of logged user to '$newAvoidanceType': $error"));
   }
 
   //#endregion

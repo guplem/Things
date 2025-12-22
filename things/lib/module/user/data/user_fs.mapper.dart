@@ -16,6 +16,7 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
       MapperContainer.globals.use(_instance = UserFSMapper._());
       FirestoreDocumentMapper.ensureInitialized().addSubMapper(_instance!);
       WeeklyScheduleMapper.ensureInitialized();
+      GroupAvoidanceTypeMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -152,6 +153,14 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     opt: true,
     def: const {},
   );
+  static GroupAvoidanceType _$groupAvoidanceType(UserFS v) =>
+      v.groupAvoidanceType;
+  static const Field<UserFS, GroupAvoidanceType> _f$groupAvoidanceType = Field(
+    'groupAvoidanceType',
+    _$groupAvoidanceType,
+    opt: true,
+    def: GroupAvoidanceType.deprioritize,
+  );
 
   @override
   final MappableFields<UserFS> fields = const {
@@ -177,6 +186,7 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
         _f$daysUntilPermanentDeletionOfDeletedThings,
     #use24hourFormat: _f$use24hourFormat,
     #unmetNeeds: _f$unmetNeeds,
+    #groupAvoidanceType: _f$groupAvoidanceType,
   };
 
   @override
@@ -213,6 +223,7 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
       ),
       use24hourFormat: data.dec(_f$use24hourFormat),
       unmetNeeds: data.dec(_f$unmetNeeds),
+      groupAvoidanceType: data.dec(_f$groupAvoidanceType),
     );
   }
 
@@ -286,6 +297,7 @@ abstract class UserFSCopyWith<$R, $In extends UserFS, $Out>
     int? daysUntilPermanentDeletionOfDeletedThings,
     bool? use24hourFormat,
     Set<String>? unmetNeeds,
+    GroupAvoidanceType? groupAvoidanceType,
   });
   UserFSCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -323,6 +335,7 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
     int? daysUntilPermanentDeletionOfDeletedThings,
     bool? use24hourFormat,
     Set<String>? unmetNeeds,
+    GroupAvoidanceType? groupAvoidanceType,
   }) => $apply(
     FieldCopyWithData({
       if (id != $none) #id: id,
@@ -350,6 +363,7 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
             daysUntilPermanentDeletionOfDeletedThings,
       if (use24hourFormat != null) #use24hourFormat: use24hourFormat,
       if (unmetNeeds != null) #unmetNeeds: unmetNeeds,
+      if (groupAvoidanceType != null) #groupAvoidanceType: groupAvoidanceType,
     }),
   );
   @override
@@ -389,6 +403,10 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
     ),
     use24hourFormat: data.get(#use24hourFormat, or: $value.use24hourFormat),
     unmetNeeds: data.get(#unmetNeeds, or: $value.unmetNeeds),
+    groupAvoidanceType: data.get(
+      #groupAvoidanceType,
+      or: $value.groupAvoidanceType,
+    ),
   );
 
   @override
