@@ -11,6 +11,7 @@ import "package:things/module/search/search_page.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/thing/thing_property_chip.dart";
+import "package:things/module/user/data/user_repository.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
@@ -30,7 +31,20 @@ class _YesActiveThingState extends State<YesActiveThing> {
     return ValueListenableBuilder<ThingFS?>(
       valueListenable: ThingRepository().get([widget.thingId]).first,
       builder: (BuildContext context, thing, Widget? child) {
-        if (thing == null) return Text(localizedText(context).loading(localizedText(context).thing(1)));
+        if (thing == null) {
+          return Column(
+            children: [
+              Text(localizedText(context).loading(localizedText(context).thing(1))),
+              const SizedBox(height: ThemeCustom.spaceVertical),
+              const LinearProgressIndicator(),
+              const SizedBox(height: ThemeCustom.spaceVertical),
+              OutlinedButton(
+                onPressed: () => UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false),
+                child: Text(localizedText(context).removeSomething(localizedText(context).activeThing)),
+              ),
+            ],
+          );
+        }
 
         return Column(
           children: [
