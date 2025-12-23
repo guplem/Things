@@ -22,10 +22,6 @@ class ScaffoldCustom extends StatefulWidget {
   final String pageTitle;
   final Widget Function(BuildContext context, ScrollController scrollController)? bodyBuilder;
 
-  /// Whether the body should be resized when the keyboard is shown.
-  /// Defaults to false to prevent the "squish" effect when the keyboard opens.
-  final bool resizeToAvoidBottomInset;
-
   const ScaffoldCustom({
     required this.pageTitle,
     this.body,
@@ -35,7 +31,6 @@ class ScaffoldCustom extends StatefulWidget {
     this.isInBottomSheet = false,
     this.floatingActionButton,
     this.showFloatingActionButtonIfNoScrollableContent = true,
-    this.resizeToAvoidBottomInset = true,
   }) : bodyBuilder = null,
        assert(body != null);
 
@@ -48,7 +43,6 @@ class ScaffoldCustom extends StatefulWidget {
     this.floatingActionButton,
     this.showFloatingActionButtonIfNoScrollableContent = true,
     required this.bodyBuilder,
-    this.resizeToAvoidBottomInset = false,
   }) : body = null,
        assert(bodyBuilder != null);
 
@@ -109,7 +103,6 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
               // If issues with the "back button" are detected, maybe this is necessary:
               // https://github.com/Milad-Akarie/auto_route_library#autoleadingbutton-backbutton
               // https://stackoverflow.com/a/72134444/7927429
-              resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
               appBar: (kIsWeb && !kDebugMode && !widget.showAppBarInWeb) ? null : widget.appBar,
               floatingActionButton: FloatingButtonVisibility(
                 duration: floatingActionButtonAnimationDuration,

@@ -32,52 +32,6 @@
     <title>things</title>
     <link rel="manifest" href="manifest.json" />
 
-    <style>
-      html {
-        height: 100%;
-        width: 100%;
-      }
-      body {
-        position: absolute;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        right: 0;
-        margin: 0;
-        padding: 0;
-        overflow: hidden; /* Important to prevent double scrolling */
-      }
-    </style>
-
-    <script>
-      // Variable to track the previous height
-      let previousHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-
-      function handleResize() {
-        const currentHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-
-        // If the height has INCREASED significantly (e.g., > 150px), the keyboard likely closed.
-        if (currentHeight > previousHeight + 150) {
-          // Force the active element (the text input) to lose focus.
-          // This triggers the same cleanup logic as "tapping outside".
-          if (document.activeElement && document.activeElement.blur) {
-            document.activeElement.blur();
-          }
-          // Force a scroll reset to the top to prevent visual glitches
-          window.scrollTo(0, 0);
-        }
-
-        // Update previous height for the next event
-        previousHeight = currentHeight;
-      }
-
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener("resize", handleResize);
-      } else {
-        window.addEventListener("resize", handleResize);
-      }
-    </script>
-
     <script>
       // The value below is injected by flutter build, do not touch.
       var flutter_service_worker_version = null;
