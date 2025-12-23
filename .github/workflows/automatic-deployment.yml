@@ -1,122 +1,124 @@
 name: Deployment to all sites
 
 # Initial tutorial https://betterprogramming.pub/creating-a-complete-github-workflow-for-flutter-529f6bd7bb10
-# Tools used: 
-  # https://github.com/marketplace/actions/upload-android-release-to-play-store
-  # https://github.com/marketplace/actions/flutter-action
+# Tools used:
+# https://github.com/marketplace/actions/upload-android-release-to-play-store
+# https://github.com/marketplace/actions/flutter-action
 
 on:
   push:
-    branches:    
+    branches:
       - main # Only run on pushes to main branch
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
+      - name: Clone repository to the runner machine
+        uses: actions/checkout@v3
 
-    - name: Clone repository to the runner machine  
-      uses: actions/checkout@v3
+      - name: Update the version/build version
+        run: |
+          cd things
+          version=$(grep 'version: ' pubspec.yaml | awk '{print $2}')
+          year=$(date +'%Y')
+          month_day=$(date +'%m%d')
+          version_month_day=$(echo $version | awk -F. '{print $2}')
+          a=$(echo $version | awk -F. '{print $3}' | awk -F+ '{print $1}')
+          if [ "${version%%.*}" != "$year" ] || [ "$version_month_day" != "$month_day" ]; then
+            a=0
+          else
+            a=$((a+1))
+          fi
+          b=$(echo $version | awk -F+ '{print $2}')
+          b=$((b+1))
+          new_version="$year.$month_day.$a+$b"
+          sed -i "s/version: .*/version: $new_version/" pubspec.yaml
 
-    - name: Update the version/build version
-      run: |
-        cd things
-        version=$(grep 'version: ' pubspec.yaml | awk '{print $2}')
-        year=$(date +'%Y')
-        month_day=$(date +'%m%d')
-        version_month_day=$(echo $version | awk -F. '{print $2}')
-        a=$(echo $version | awk -F. '{print $3}' | awk -F+ '{print $1}')
-        if [ "${version%%.*}" != "$year" ] || [ "$version_month_day" != "$month_day" ]; then
-          a=0
-        else
-          a=$((a+1))
-        fi
-        b=$(echo $version | awk -F+ '{print $2}')
-        b=$((b+1))
-        new_version="$year.$month_day.$a+$b"
-        sed -i "s/version: .*/version: $new_version/" pubspec.yaml
+      #    - name: Set up JDK 11
+      #      uses: actions/setup-java@v2
+      #      with:
+      #        java-version: '11'
+      #        distribution: 'adopt'
 
-#    - name: Set up JDK 11
-#      uses: actions/setup-java@v2
-#      with:
-#        java-version: '11'
-#        distribution: 'adopt'
+      # Using 'master' channel to test fix for keyboard viewport issue on Android Web
+      # Issue: https://github.com/flutter/flutter/issues/175074
+      # Fix PR: https://github.com/flutter/flutter/pull/179581
+      # TODO: Switch back to 'stable' once fix is released to stable channel
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+          architecture: x64
+          cache: true
 
-    - name: Install Flutter
-      uses: subosito/flutter-action@v2
-      with:
-        channel: 'stable'
-        architecture: x64
-        cache: true
+      - name: Install dependencies
+        run: flutter pub get
+        working-directory: ./things
 
-    - name: Install dependencies
-      run: flutter pub get
-      working-directory: ./things
+      - name: Generate routes and FireStore models (and maybe more)
+        run: dart run build_runner build --delete-conflicting-outputs
+        working-directory: ./things
 
-    - name: Generate routes and FireStore models (and maybe more)
-      run: dart run build_runner build --delete-conflicting-outputs
-      working-directory: ./things
+      - name: Generate localizations
+        run: flutter gen-l10n
+        working-directory: ./things
 
-    - name: Generate localizations
-      run: flutter gen-l10n
-      working-directory: ./things
+      # Keystore signing done following tutorial: https://damienaicheh.github.io/flutter/github/actions/2021/04/29/build-sign-flutter-android-github-actions-en.html
+      # Generation of keystore done with command: keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+      #
+      #    - name: Build for Android
+      #      run: flutter build appbundle --dart-define=API_ENDPOINT=dev
+      #      working-directory: ./things
+      #
+      #    - name: Sign Android App Bundle
+      #      uses: r0adkll/sign-android-release@v1
+      #      # ID used to access action output
+      #      id: sign_app
+      #      with:
+      #        releaseDirectory: things/build/app/outputs/bundle/release
+      #        # Base_64 generated with the command: openssl base64 -A -in upload-keystore.jks -out base64.txt
+      #        signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
+      #        alias: upload
+      #        keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+      #        # Optional: The private key password for your signing keystore
+      #        # keyPassword: ${{ secrets.KEYSTORE_PASSWORD }}
 
-# Keystore signing done following tutorial: https://damienaicheh.github.io/flutter/github/actions/2021/04/29/build-sign-flutter-android-github-actions-en.html
-# Generation of keystore done with command: keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
-#
-#    - name: Build for Android
-#      run: flutter build appbundle --dart-define=API_ENDPOINT=dev
-#      working-directory: ./things
-#
-#    - name: Sign Android App Bundle
-#      uses: r0adkll/sign-android-release@v1
-#      # ID used to access action output
-#      id: sign_app
-#      with:
-#        releaseDirectory: things/build/app/outputs/bundle/release
-#        # Base_64 generated with the command: openssl base64 -A -in upload-keystore.jks -out base64.txt
-#        signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
-#        alias: upload
-#        keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
-#        # Optional: The private key password for your signing keystore
-#        # keyPassword: ${{ secrets.KEYSTORE_PASSWORD }}
+      #    - name: Save signed Android release file into artifact
+      #      uses: actions/upload-artifact@v2
+      #      with:
+      #        name: Signed Android app bundle
+      #        path: ${{steps.sign_app.outputs.signedReleaseFile}}
 
-#    - name: Save signed Android release file into artifact
-#      uses: actions/upload-artifact@v2
-#      with:
-#        name: Signed Android app bundle
-#        path: ${{steps.sign_app.outputs.signedReleaseFile}}
+      # Followed this tutorial to set it up: https://medium.com/@josealfonsomora/publishing-android-apps-with-github-actions-3cb9a90396ca#:~:text=provide%20a%20service%20account%20details
+      # Followed this answer to show the service account in the developer's console: https://stackoverflow.com/a/54717925/7927429
+      #    - name: Upload Android Release to Play Store
+      #      uses: r0adkll/upload-google-play@v1
+      #      with:
+      #          serviceAccountJsonPlainText: ${{secrets.GOOGLE_PLAY_SERVICE_ACCOUNT}}
+      #          packageName: com.triunitystudios.things
+      #          releaseFiles: ${{steps.sign_app.outputs.signedReleaseFile}}
+      #          track: dev
+      #          changesNotSentForReview: true # Why can't it be "false"?
 
-# Followed this tutorial to set it up: https://medium.com/@josealfonsomora/publishing-android-apps-with-github-actions-3cb9a90396ca#:~:text=provide%20a%20service%20account%20details
-# Followed this answer to show the service account in the developer's console: https://stackoverflow.com/a/54717925/7927429
-#    - name: Upload Android Release to Play Store
-#      uses: r0adkll/upload-google-play@v1
-#      with:
-#          serviceAccountJsonPlainText: ${{secrets.GOOGLE_PLAY_SERVICE_ACCOUNT}}
-#          packageName: com.triunitystudios.things
-#          releaseFiles: ${{steps.sign_app.outputs.signedReleaseFile}}
-#          track: dev
-#          changesNotSentForReview: true # Why can't it be "false"?
+      - name: Build for web
+        run: flutter build web --release --verbose
+        working-directory: ./things
 
-    - name: Build for web
-      run: flutter build web --release --verbose
-      working-directory: ./things
+      - name: Deploy to Firebase
+        uses: w9jds/firebase-action@master
+        with:
+          args: deploy --only hosting
+        env:
+          PROJECT_PATH: ./things
+          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_THINGS_7529C }}
 
-    - name: Deploy to Firebase
-      uses: w9jds/firebase-action@master
-      with:
-        args: deploy --only hosting
-      env:
-        PROJECT_PATH: ./things 
-        GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_THINGS_7529C }}
-
-    - name: Commit changes of update of build version after finishing
-      run: |
-        git config --global user.name "GitHub Actions"
-        git config user.email github-actions@github.com
-        git add things/pubspec.yaml
-        git commit -m "Update build version"
-        git push
-      continue-on-error: true # So if nothing changed, no error is thrown because "there is nothing to commit"
+      - name: Commit changes of update of build version after finishing
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config user.email github-actions@github.com
+          git add things/pubspec.yaml
+          git commit -m "Update build version"
+          git push
+        continue-on-error: true # So if nothing changed, no error is thrown because "there is nothing to commit"
