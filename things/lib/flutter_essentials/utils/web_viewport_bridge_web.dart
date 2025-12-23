@@ -6,7 +6,6 @@ import "dart:js" as js;
 
 import "package:flutter/widgets.dart";
 import "package:things/flutter_essentials/utils/web_viewport_sync.dart";
-import "package:things/flutter_essentials/widgets/viewport_debug_overlay.dart";
 
 /// Web-specific implementation for viewport synchronization.
 ///
@@ -34,7 +33,6 @@ class WebViewportBridge {
     _injectBlurEnforcer();
 
     debugPrint("[WebViewportBridge] Initialized JavaScript bridge");
-    ViewportDebugOverlay.log("🌉 JS Bridge initialized", isSuccess: true);
   }
 
   /// Set up listener for visualViewport resize events.
@@ -47,10 +45,8 @@ class WebViewportBridge {
       _visualViewport!.addEventListener("resize", _onVisualViewportResize);
 
       debugPrint("[WebViewportBridge] Visual viewport listener attached. Initial height: $_lastViewportHeight");
-      ViewportDebugOverlay.log("📏 visualViewport attached, h=${_lastViewportHeight.toStringAsFixed(0)}");
     } else {
       debugPrint("[WebViewportBridge] Warning: visualViewport API not available");
-      ViewportDebugOverlay.log("⚠️ visualViewport API NOT available!", isError: true);
 
       // Fallback to window resize
       html.window.addEventListener("resize", _onWindowResize);
@@ -63,18 +59,12 @@ class WebViewportBridge {
     final double heightDifference = newHeight - _lastViewportHeight;
 
     debugPrint("[WebViewportBridge] Viewport resize detected. Old: $_lastViewportHeight, New: $newHeight, Diff: $heightDifference");
-    ViewportDebugOverlay.log(
-      "📐 JS resize: ${_lastViewportHeight.toStringAsFixed(0)} → ${newHeight.toStringAsFixed(0)} (Δ${heightDifference.toStringAsFixed(0)})",
-    );
 
     // Significant height increase indicates keyboard dismissal
     // Typical keyboard heights are 200-400 pixels
     if (heightDifference > 100) {
       debugPrint("[WebViewportBridge] Detected keyboard dismissal (height increased by $heightDifference)");
-      ViewportDebugOverlay.log("🎹 JS: Keyboard DISMISSED! (Δ${heightDifference.toStringAsFixed(0)})", isSuccess: true);
       _handleKeyboardDismissal();
-    } else if (heightDifference < -100) {
-      ViewportDebugOverlay.log("🎹 JS: Keyboard OPENED? (Δ${heightDifference.toStringAsFixed(0)})");
     }
 
     _lastViewportHeight = newHeight;
@@ -86,7 +76,6 @@ class WebViewportBridge {
     _resizeDebounceTimer?.cancel();
     _resizeDebounceTimer = Timer(const Duration(milliseconds: 150), () {
       debugPrint("[WebViewportBridge] Window resize detected (fallback)");
-      ViewportDebugOverlay.log("📐 Window resize (fallback)");
       WebViewportSyncService.instance.triggerSyncCheck();
     });
   }
@@ -96,7 +85,6 @@ class WebViewportBridge {
     // Listen for popstate events which can indicate back button press
     html.window.addEventListener("popstate", (html.Event event) {
       debugPrint("[WebViewportBridge] Popstate event detected");
-      ViewportDebugOverlay.log("🔙 BACK BUTTON (popstate) detected!", isSuccess: true);
       _handleKeyboardDismissal();
     });
 
@@ -109,35 +97,27 @@ class WebViewportBridge {
 
         if (!isInputFocused) {
           debugPrint("[WebViewportBridge] Focus lost from input element");
-          ViewportDebugOverlay.log("👆 DOM focusout (not on input)");
           WebViewportSyncService.instance.triggerSyncCheck();
         }
       });
     });
-
-    ViewportDebugOverlay.log("🔙 Back button listener attached");
   }
 
   /// Handle keyboard dismissal event.
   void _handleKeyboardDismissal() {
-    ViewportDebugOverlay.log("🎹 Handling keyboard dismissal...");
-
     // Force blur on any active input element
     _forceBlurActiveElement();
 
     // Trigger sync check with staggered delays for race condition handling
     Timer(const Duration(milliseconds: 50), () {
-      ViewportDebugOverlay.log("  → 50ms: triggerSyncCheck");
       WebViewportSyncService.instance.triggerSyncCheck();
     });
 
     Timer(const Duration(milliseconds: 150), () {
-      ViewportDebugOverlay.log("  → 150ms: triggerSyncCheck");
       WebViewportSyncService.instance.triggerSyncCheck();
     });
 
     Timer(const Duration(milliseconds: 300), () {
-      ViewportDebugOverlay.log("  → 300ms: forceViewportSync");
       WebViewportSyncService.instance.forceViewportSync();
     });
 
@@ -149,7 +129,6 @@ class WebViewportBridge {
   void _forceBlurActiveElement() {
     final html.Element? activeElement = html.document.activeElement;
     if (activeElement != null) {
-      ViewportDebugOverlay.log("  → Blurring: ${activeElement.tagName}");
       try {
         // Check if it's an input or textarea element
         if (activeElement is html.InputElement) {

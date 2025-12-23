@@ -3,7 +3,6 @@ import "package:flutter/material.dart";
 import "package:flutter/scheduler.dart";
 import "package:things/flutter_essentials/utils/web_viewport_bridge.dart";
 import "package:things/flutter_essentials/utils/web_viewport_sync.dart";
-import "package:things/flutter_essentials/widgets/viewport_debug_overlay.dart";
 
 /// A wrapper widget that ensures viewport synchronization on Flutter Web.
 ///
@@ -50,7 +49,6 @@ class _ViewportSyncWrapperState extends State<ViewportSyncWrapper> with WidgetsB
       });
 
       debugPrint("[ViewportSyncWrapper] Initialized for web platform");
-      ViewportDebugOverlay.log("🌐 ViewportSyncWrapper initialized", isSuccess: true);
     }
   }
 
@@ -69,7 +67,6 @@ class _ViewportSyncWrapperState extends State<ViewportSyncWrapper> with WidgetsB
     super.didChangeMetrics();
 
     if (kIsWeb) {
-      ViewportDebugOverlay.log("📐 didChangeMetrics called");
       _updateViewInsets();
     }
   }
@@ -80,7 +77,6 @@ class _ViewportSyncWrapperState extends State<ViewportSyncWrapper> with WidgetsB
 
     if (kIsWeb && state == AppLifecycleState.resumed) {
       debugPrint("[ViewportSyncWrapper] App resumed - triggering sync check");
-      ViewportDebugOverlay.log("▶️ App resumed - triggering sync", isSuccess: true);
       WebViewportSyncService.instance.triggerSyncCheck();
     }
   }
@@ -97,14 +93,12 @@ class _ViewportSyncWrapperState extends State<ViewportSyncWrapper> with WidgetsB
     if (_wasKeyboardVisible && !isKeyboardVisible) {
       // Keyboard was just hidden
       debugPrint("[ViewportSyncWrapper] Keyboard hidden detected via MediaQuery");
-      ViewportDebugOverlay.log("⌨️ Keyboard HIDDEN (MediaQuery)", isSuccess: true);
 
       // Force a sync check to ensure everything is properly updated
       WebViewportSyncService.instance.triggerSyncCheck();
     } else if (!_wasKeyboardVisible && isKeyboardVisible) {
       // Keyboard was just shown
       debugPrint("[ViewportSyncWrapper] Keyboard shown detected via MediaQuery");
-      ViewportDebugOverlay.log("⌨️ Keyboard SHOWN (inset=${currentViewInsets.bottom.toStringAsFixed(0)})");
     }
 
     // Check for potential stuck state
@@ -112,7 +106,6 @@ class _ViewportSyncWrapperState extends State<ViewportSyncWrapper> with WidgetsB
       // We have the same insets, we thought keyboard was visible, but no text field is focused
       // This might be a stuck state
       debugPrint("[ViewportSyncWrapper] Potential stuck state detected - insets unchanged but no focus");
-      ViewportDebugOverlay.log("⚠️ Stuck state? insets=${currentViewInsets.bottom.toStringAsFixed(0)}, no focus", isError: true);
       WebViewportSyncService.instance.forceViewportSync();
     }
 
