@@ -82,49 +82,51 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        // Provider(create: (context) => SomeOtherClass()),
-        // ChangeNotifierProvider(create: (context) => LoggedUserProvider()), // It was in the past, now it is using ValueNotifiers
-        ChangeNotifierProvider(create: (context) => InternetConnectivityProvider()),
-      ],
-      child: MaterialApp.router(
-        // ROUTER
-        routerConfig: AppRouter().config(),
-        //make sure you don't initiate your router inside of the build function if it is not singleton
-        // THEME
-        theme: themeData,
-        themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
-        // LOCALES SETUP
-        locale: Locale.fromSubtags(languageCode: systemLocale),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+    return ViewportSyncWrapper(
+      child: MultiProvider(
+        providers: [
+          // Provider(create: (context) => SomeOtherClass()),
+          // ChangeNotifierProvider(create: (context) => LoggedUserProvider()), // It was in the past, now it is using ValueNotifiers
+          ChangeNotifierProvider(create: (context) => InternetConnectivityProvider()),
         ],
-        supportedLocales: const [Locale(english), Locale(spanish)],
-        // OTHER
-        debugShowCheckedModeBanner: false,
-        onGenerateTitle: (context) => localizedText(context).appName,
-        builder: (context, child) {
-          if (child == null) Debug.logError("The child is unexpectedly null", signature: "🚼 ");
+        child: MaterialApp.router(
+          // ROUTER
+          routerConfig: AppRouter().config(),
+          //make sure you don't initiate your router inside of the build function if it is not singleton
+          // THEME
+          theme: themeData,
+          themeMode: themeData.brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
+          // LOCALES SETUP
+          locale: Locale.fromSubtags(languageCode: systemLocale),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale(english), Locale(spanish)],
+          // OTHER
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (context) => localizedText(context).appName,
+          builder: (context, child) {
+            if (child == null) Debug.logError("The child is unexpectedly null", signature: "🚼 ");
 
-          // Update the App every time the user changes, but keep the child so not everything is rebuilt
-          return ValueListenableBuilder<UserFS?>(
-            valueListenable: LoggedUserService().userNotifier, // Listen to changes in user
-            child: child,
-            builder: (BuildContext context, UserFS? user, Widget? child) {
-              return MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  // To set the time format to 24 hours: https://stackoverflow.com/a/52012115/7927429
-                  alwaysUse24HourFormat: user?.use24hourFormat ?? false,
-                ),
-                child: child ?? const SizedBox(),
-              );
-            },
-          );
-        },
+            // Update the App every time the user changes, but keep the child so not everything is rebuilt
+            return ValueListenableBuilder<UserFS?>(
+              valueListenable: LoggedUserService().userNotifier, // Listen to changes in user
+              child: child,
+              builder: (BuildContext context, UserFS? user, Widget? child) {
+                return MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    // To set the time format to 24 hours: https://stackoverflow.com/a/52012115/7927429
+                    alwaysUse24HourFormat: user?.use24hourFormat ?? false,
+                  ),
+                  child: child ?? const SizedBox(),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
