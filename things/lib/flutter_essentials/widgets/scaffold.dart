@@ -56,7 +56,7 @@ class ScaffoldCustom extends StatefulWidget {
   State<ScaffoldCustom> createState() => _ScaffoldCustomState();
 }
 
-class _ScaffoldCustomState extends State<ScaffoldCustom> with WidgetsBindingObserver {
+class _ScaffoldCustomState extends State<ScaffoldCustom> {
   final _key = UniqueKey();
   late bool _showFloatingActionButton;
   Duration floatingActionButtonAnimationDuration = kThemeAnimationDuration;
@@ -66,7 +66,6 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> with WidgetsBindingObse
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _showFloatingActionButton = widget.showFloatingActionButtonIfNoScrollableContent && widget.floatingActionButton != null;
     _scrollController = ScrollController();
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -83,20 +82,8 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> with WidgetsBindingObse
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
     _scrollController.dispose();
-  }
-
-  @override
-  void didChangeMetrics() {
-    super.didChangeMetrics();
-    // Force widget rebuild when metrics change (e.g., keyboard open/close)
-    if (mounted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        setState(() {});
-      });
-    }
   }
 
   @override
