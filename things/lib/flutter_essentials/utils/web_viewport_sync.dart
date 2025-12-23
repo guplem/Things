@@ -5,6 +5,7 @@ import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter/scheduler.dart";
 import "package:flutter/services.dart";
+import "package:things/flutter_essentials/widgets/viewport_debug_overlay.dart";
 
 /// A service that handles viewport synchronization for Flutter Web.
 ///
@@ -37,6 +38,7 @@ class WebViewportSyncService {
     _startHeartbeat();
 
     debugPrint("[WebViewportSyncService] Initialized for web platform");
+    ViewportDebugOverlay.log("🚀 ViewportSync initialized", isSuccess: true);
   }
 
   /// Dispose the service and clean up resources.
@@ -73,9 +75,14 @@ class WebViewportSyncService {
         final FocusNode? primaryFocus = FocusManager.instance.primaryFocus;
         final bool hasTextFieldFocus = primaryFocus != null && _isTextInputFocus(primaryFocus);
 
+        ViewportDebugOverlay.log(
+          "⏱️ Heartbeat: inset=${currentViewInsetBottom.toStringAsFixed(0)}, focus=$hasTextFieldFocus, stuck=$_stuckFrameCount",
+        );
+
         if (!hasTextFieldFocus && currentViewInsetBottom > 0) {
           // We have keyboard insets but no text field is focused - this is a desync!
           debugPrint("[WebViewportSyncService] Detected viewport desync! Forcing sync...");
+          ViewportDebugOverlay.log("🚨 DESYNC DETECTED! Inset=${currentViewInsetBottom.toStringAsFixed(0)} but no focus!", isError: true);
           forceViewportSync();
         }
         _stuckFrameCount = 0;
@@ -106,12 +113,16 @@ class WebViewportSyncService {
     if (!kIsWeb) return;
 
     debugPrint("[WebViewportSyncService] Forcing viewport sync...");
+    ViewportDebugOverlay.log("🔄 FORCING viewport sync...", isSuccess: true);
 
     // Step 1: Unfocus any currently focused element
     final FocusNode? primaryFocus = FocusManager.instance.primaryFocus;
     if (primaryFocus != null) {
       primaryFocus.unfocus();
       debugPrint("[WebViewportSyncService] Unfocused primary focus node");
+      ViewportDebugOverlay.log("  → Unfocused: ${primaryFocus.debugLabel ?? 'unknown'}");
+    } else {
+      ViewportDebugOverlay.log("  → No focus to unfocus");
     }
 
     // Step 2: Close any active text input connection
@@ -119,12 +130,14 @@ class WebViewportSyncService {
     SystemChannels.textInput.invokeMethod<void>("TextInput.hide");
     SystemChannels.textInput.invokeMethod<void>("TextInput.clearClient");
     debugPrint("[WebViewportSyncService] Closed text input connection");
+    ViewportDebugOverlay.log("  → TextInput.hide + clearClient called");
 
     // Step 3: Schedule frame callbacks to force layout recalculation
     SchedulerBinding.instance.scheduleFrameCallback((_) {
       // Force a rebuild by scheduling another frame
       SchedulerBinding.instance.scheduleFrameCallback((_) {
         debugPrint("[WebViewportSyncService] Frame callbacks executed");
+        ViewportDebugOverlay.log("  → Frame callbacks executed", isSuccess: true);
       });
     });
 
@@ -139,11 +152,14 @@ class WebViewportSyncService {
     if (!kIsWeb) return;
 
     debugPrint("[WebViewportSyncService] Manual sync check triggered");
+    ViewportDebugOverlay.log("🔍 Manual sync check triggered");
 
     // Delay slightly to allow browser viewport to settle
     Timer(const Duration(milliseconds: 100), () {
       final FocusNode? primaryFocus = FocusManager.instance.primaryFocus;
       final bool hasTextFocus = primaryFocus != null && _isTextInputFocus(primaryFocus);
+
+      ViewportDebugOverlay.log("  → After 100ms: hasTextFocus=$hasTextFocus");
 
       if (!hasTextFocus) {
         forceViewportSync();
