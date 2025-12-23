@@ -50,7 +50,7 @@ class ScaffoldCustom extends StatefulWidget {
   State<ScaffoldCustom> createState() => _ScaffoldCustomState();
 }
 
-class _ScaffoldCustomState extends State<ScaffoldCustom> {
+class _ScaffoldCustomState extends State<ScaffoldCustom> with WidgetsBindingObserver {
   final _key = UniqueKey();
   late bool _showFloatingActionButton;
   Duration floatingActionButtonAnimationDuration = kThemeAnimationDuration;
@@ -60,6 +60,7 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _showFloatingActionButton = widget.showFloatingActionButtonIfNoScrollableContent && widget.floatingActionButton != null;
     _scrollController = ScrollController();
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -76,8 +77,28 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
     _scrollController.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    // Force rebuild when metrics change (e.g., keyboard open/close)
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    // Sometimes closing the keyboard triggers a swift 'inactive' -> 'resumed' cycle
+    if (state == AppLifecycleState.resumed) {
+      if (mounted) {
+        // Force a focus cleanup and rebuild
+        FocusManager.instance.primaryFocus?.unfocus();
+        setState(() {});
+      }
+    }
   }
 
   @override
