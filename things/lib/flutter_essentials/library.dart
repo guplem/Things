@@ -38,4 +38,5 @@ export "package:things/flutter_essentials/widgets/loading_spinner_indicator.dart
 export "package:things/flutter_essentials/widgets/save_before_exit_warning.dart";
 export "package:things/flutter_essentials/widgets/scaffold.dart";
 export "package:things/flutter_essentials/widgets/shimmer.dart";
+export "package:things/flutter_essentials/widgets/viewport_debug_overlay.dart";
 export "package:things/flutter_essentials/widgets/viewport_sync_wrapper.dart";
