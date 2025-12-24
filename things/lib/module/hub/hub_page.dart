@@ -69,7 +69,12 @@ class _HubPageState extends State<HubPage> {
         PageLayoutItem(
           title: localizedText(context).activeThing,
           icon: Icons.home_rounded,
-          bodyBuilder: (context, scrollController) => ActiveThing(),
+          bodyBuilder: (context, scrollController) {
+            return Align(
+              alignment: Alignment.topCenter,
+              child: SingleChildScrollView(controller: scrollController, padding: ThemeCustom.paddingStandard, child: const ActiveThing()),
+            );
+          },
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => ThingCreation.openInDialog(context, groupOfThing: null),
             label: Text(localizedText(context).newFem(localizedText(context).thing(1))),
