@@ -1,10 +1,10 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/widgets.dart";
+import "package:things/router/app_router.gr.dart";
 import "package:things/router/guard/access_guard.dart";
+import "package:things/router/guard/admin_guard.dart";
 import "package:things/router/guard/auth_guard.dart";
 import "package:things/router/guard/debug_guard.dart";
-import "package:things/router/app_router.gr.dart";
-import "package:things/router/guard/admin_guard.dart";
 
 // Command to regenerate routes:
 // dart run build_runner build --delete-conflicting-outputs
@@ -35,6 +35,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: SettingsRoute.page, path: "/settings", guards: [AuthGuard()]),
     AutoRoute(page: LoginRoute.page, path: "/auth"), // It is required to have the route listed here in order to be usable by guards (like AuthGuard)
     AutoRoute(page: NeedsRoute.page, path: "/needs", guards: [AuthGuard(), AdminGuard()]),
+    AutoRoute(page: NeedRoute.page, path: "/need/:needId", guards: [AuthGuard(), AdminGuard()]),
     AutoRoute(page: SandboxRoute.page, path: "/sandbox", guards: [DebugGuard()]),
     AutoRoute(page: Material3DemoRoute.page, path: "/m3demo", guards: [DebugGuard()]),
     AutoRoute(page: UnauthorizedRoute.page, path: "/unauthorized"),
