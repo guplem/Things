@@ -1,21 +1,21 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/module/hub/active_thing/active_thing.dart";
-import "package:things/module/hub/session/covered_needs.dart";
-import "package:things/module/hub/session/groups_preference.dart";
-import "package:things/module/hub/session/session_duration.dart";
-import "package:things/module/hub/session/session_schedule.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/flutter_essentials/widgets/page_layout.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/group_creation.dart";
 import "package:things/module/group/groups_list.dart";
+import "package:things/module/hub/active_thing/active_thing.dart";
+import "package:things/module/hub/session/groups_preference.dart";
+import "package:things/module/hub/session/needs_covered.dart";
+import "package:things/module/hub/session/session_duration.dart";
+import "package:things/module/hub/session/session_schedule.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/thing/thing_creation.dart";
 import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/user_icon.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
@@ -88,7 +88,7 @@ class _HubPageState extends State<HubPage> {
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisAlignment: MainAxisAlignment.start,
-                  children: [SessionDuration(), Gap.verticalNewSection(), CoveredNeeds(), Gap.verticalNewSection(), GroupsPreference()],
+                  children: [SessionDuration(), Gap.verticalNewSection(), NeedsPreference(), Gap.verticalNewSection(), GroupsPreference()],
                 ),
               ),
             );

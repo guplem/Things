@@ -275,6 +275,8 @@
   "selectGroupsForSession": "Select the groups you want to include in this session",
   "continueText": "Continue",
   "removeSomething": "Remove {name}",
+  "whichNeedsAreCovered": "Which needs are covered?",
+  "selectCoveredNeedsForSession": "Select the needs that are currently covered",
   "groupsAvoidanceType": "How to treat non-selected groups",
   "deprioritize": "Deprioritize",
   "deprioritizeGroupsTooltip": "Non-selected groups will have reduced priority but may still appear",

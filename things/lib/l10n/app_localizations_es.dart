@@ -1013,6 +1013,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get whichNeedsAreCovered => '¿Qué necesidades están cubiertas?';
+
+  @override
+  String get selectCoveredNeedsForSession => 'Selecciona las necesidades que actualmente están cubiertas';
+
+  @override
   String get groupsAvoidanceType => 'Cómo tratar los grupos no seleccionados';
 
   @override

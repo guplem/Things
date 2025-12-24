@@ -1730,6 +1730,18 @@ abstract class AppLocalizations {
   /// **'Remove {name}'**
   String removeSomething(Object name);
 
+  /// No description provided for @whichNeedsAreCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Which needs are covered?'**
+  String get whichNeedsAreCovered;
+
+  /// No description provided for @selectCoveredNeedsForSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the needs that are currently covered'**
+  String get selectCoveredNeedsForSession;
+
   /// No description provided for @groupsAvoidanceType.
   ///
   /// In en, this message translates to:
