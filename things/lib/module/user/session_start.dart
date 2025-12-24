@@ -3,17 +3,24 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/hub/session/groups_preference.dart";
+import "package:things/module/hub/session/needs_covered.dart";
+import "package:things/module/need/data/need_fs.dart";
+import "package:things/module/need/data/need_repository.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/session_duration.dart";
 import "package:things/theme/theme_custom.dart";
 
-/// Shows the session start flow: first the groups preference dialog, then the session duration picker.
-/// This is used when starting a new session to allow the user to select which groups they want to work on.
+/// Shows the session start flow: groups preference → covered needs → session duration picker.
+/// This is used when starting a new session to allow the user to configure session preferences.
 void showSessionStartFlow(BuildContext context) {
   showGroupsPreferenceDialog(context).then((bool? confirmed) {
     if (confirmed == true) {
-      showSessionDurationPicker(context);
+      showNeedsPreferenceDialog(context).then((bool? confirmed) {
+        if (confirmed == true) {
+          showSessionDurationPicker(context);
+        }
+      });
     }
   });
 }
@@ -67,8 +74,7 @@ class _GroupsPreferenceDialogState extends State<_GroupsPreferenceDialog> {
 
   void _onContinue() {
     final Set<String> selectedGroupIds = _groupsPreferenceKey.currentState?.selectedGroupIds ?? {};
-    final GroupAvoidanceType avoidanceType =
-        _groupsPreferenceKey.currentState?.selectedAvoidanceType ?? GroupAvoidanceType.deprioritize;
+    final GroupAvoidanceType avoidanceType = _groupsPreferenceKey.currentState?.selectedAvoidanceType ?? GroupAvoidanceType.deprioritize;
 
     // Calculate avoided groups: all groups that are NOT selected
     final Set<ValueNotifier<GroupFS?>> allGroupNotifiers = GroupRepository().getAllLoaded.value;
@@ -79,6 +85,69 @@ class _GroupsPreferenceDialogState extends State<_GroupsPreferenceDialog> {
     // Update the user's avoided groups and avoidance type in the database
     UserRepository().updateAvoidedGroups(avoidedGroupsIds: avoidedGroupIds);
     UserRepository().updateGroupAvoidanceType(newAvoidanceType: avoidanceType);
+
+    Navigator.of(context).pop(true);
+  }
+}
+
+/// Shows a dialog for selecting covered needs for the session.
+/// Returns true if the user confirmed the selection, false otherwise.
+Future<bool?> showNeedsPreferenceDialog(BuildContext context) {
+  return showDialog<bool>(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return _NeedsPreferenceDialog();
+    },
+  );
+}
+
+class _NeedsPreferenceDialog extends StatefulWidget {
+  @override
+  State<_NeedsPreferenceDialog> createState() => _NeedsPreferenceDialogState();
+}
+
+class _NeedsPreferenceDialogState extends State<_NeedsPreferenceDialog> {
+  final GlobalKey<NeedsPreferenceState> _needsPreferenceKey = GlobalKey<NeedsPreferenceState>();
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(localizedText(context).whichNeedsAreCovered),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(localizedText(context).selectCoveredNeedsForSession, style: ThemeCustom.textTheme(context).bodyMedium),
+            const SizedBox(height: ThemeCustom.spaceVertical),
+            NeedsPreference(
+              key: _needsPreferenceKey,
+              showTitle: false,
+              onSelectionChanged: (_) {
+                // Selection is tracked internally by the widget
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(localizedText(context).cancel)),
+        FilledButton(onPressed: _onContinue, child: Text(localizedText(context).continueText)),
+      ],
+    );
+  }
+
+  void _onContinue() {
+    final Set<String> coveredNeedIds = _needsPreferenceKey.currentState?.coveredNeedIds ?? {};
+
+    // Calculate unmet needs: all needs that are NOT covered
+    final Set<ValueNotifier<NeedFS?>> allNeedNotifiers = NeedRepository().getAllLoaded.value;
+    final Set<String> allNeedIds = allNeedNotifiers.where((notifier) => notifier.value?.id != null).map((notifier) => notifier.value!.id!).toSet();
+
+    final Set<String> unmetNeedIds = allNeedIds.difference(coveredNeedIds);
+
+    // Update the user's unmet needs in the database
+    UserRepository().updateUnmetNeeds(newUnmetNeeds: unmetNeedIds);
 
     Navigator.of(context).pop(true);
   }
