@@ -46,19 +46,12 @@ jobs:
       # Issue: https://github.com/flutter/flutter/issues/175074
       # Fix PR: https://github.com/flutter/flutter/pull/179581
       # TODO: Switch back to 'stable' once fix is released to stable channel
-      # NOTE: Cache disabled to ensure we get the latest master version
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: "master"
           architecture: x64
-          cache: false
-
-      - name: Verify Flutter version
-        run: |
-          flutter --version
-          flutter doctor -v
-        working-directory: ./things
+          cache: true
 
       - name: Install dependencies
         run: flutter pub get
