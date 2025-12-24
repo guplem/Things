@@ -1,7 +1,11 @@
-import "package:things/data/firestore_document.dart";
-import "package:dart_mappable/dart_mappable.dart";
-
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
+// MANDATORY IMPORTS
+import "package:dart_mappable/dart_mappable.dart";
+import "package:flutter/material.dart";
+import "package:things/data/firestore_document.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
+
 // MANDATORY PART
 part "need_fs.mapper.dart";
 
@@ -15,4 +19,21 @@ class NeedFS extends FirestoreDocument with NeedFSMappable {
   final String name;
 
   NeedFS({super.id, super.creationId, required this.name});
+
+  @override
+  String? getInvalidErrors(BuildContext context) {
+    if (name.trimAndSetNullIfEmpty == null) return localizedText(context).nameRequired;
+    return null;
+  }
+
+  String get nameFormatted {
+    String? retName = name.trimAndSetNullIfEmpty.capitalizeFirstLetter();
+
+    const int maxLength = 40;
+    if (retName != null && retName.length > maxLength) {
+      retName = "${retName.substring(0, maxLength)}...";
+    }
+
+    return retName ?? (id == null ? "CreationID: $creationId" : "ID: $id");
+  }
 }
