@@ -103,7 +103,10 @@ jobs:
       #          changesNotSentForReview: true # Why can't it be "false"?
 
       - name: Build for web
-        run: flutter build web --release --verbose
+        run: |
+          BUILD_TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          GIT_COMMIT_HASH=$(git rev-parse --short HEAD)
+          flutter build web --release --verbose --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH
         working-directory: ./things
 
       - name: Deploy to Firebase

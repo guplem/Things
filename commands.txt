@@ -23,8 +23,12 @@ flutter pub get
 
 -------- TO BUILD & MANUAL DEPLOY --------
 
-// To build
-flutter build web --release --verbose --web-renderer canvaskit
+// To build (with embedded build timestamp for version tracking)
+// PowerShell:
+$BUILD_TIMESTAMP = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); $GIT_COMMIT_HASH = git rev-parse --short HEAD; flutter build web --release --verbose --web-renderer canvaskit --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH
+
+// Bash/Linux:
+BUILD_TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ") && GIT_COMMIT_HASH=$(git rev-parse --short HEAD) && flutter build web --release --verbose --web-renderer canvaskit --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH
 
 // To manually deploy (to default site)
 firebase deploy
@@ -46,7 +50,8 @@ firebase deploy --only hosting
 
 
 **** Build and deploy to all hostings ****
-flutter build web --release --verbose --web-renderer canvaskit; firebase deploy --only hosting
+// PowerShell:
+$BUILD_TIMESTAMP = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); $GIT_COMMIT_HASH = git rev-parse --short HEAD; flutter build web --release --verbose --web-renderer canvaskit --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH; firebase deploy --only hosting
 
 
 -------- Test user --------
@@ -58,11 +63,12 @@ test@test.com
 
 
 -------- All deployment commands together: --------
-flutter clean ; flutter pub get ; flutter build web --release --verbose --web-renderer canvaskit ; firebase deploy --only hosting
+// PowerShell (recommended for Windows):
+flutter clean; flutter pub get; $BUILD_TIMESTAMP = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); $GIT_COMMIT_HASH = git rev-parse --short HEAD; flutter build web --release --verbose --web-renderer canvaskit --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH; firebase deploy --only hosting
 
-flutter clean ; flutter pub get ; flutter build web --release --verbose --web-renderer canvaskit ; firebase deploy --only hosting:thingsapp
-flutter clean ; flutter pub get ; flutter build web --release --verbose --web-renderer canvaskit ; firebase deploy --only hosting:whatisnext
-flutter clean ; flutter pub get ; flutter build web --release --verbose --web-renderer canvaskit ; firebase deploy --only hosting:default
+flutter clean; flutter pub get; $BUILD_TIMESTAMP = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); $GIT_COMMIT_HASH = git rev-parse --short HEAD; flutter build web --release --verbose --web-renderer canvaskit --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH; firebase deploy --only hosting:thingsapp
+flutter clean; flutter pub get; $BUILD_TIMESTAMP = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); $GIT_COMMIT_HASH = git rev-parse --short HEAD; flutter build web --release --verbose --web-renderer canvaskit --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH; firebase deploy --only hosting:whatisnext
+flutter clean; flutter pub get; $BUILD_TIMESTAMP = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); $GIT_COMMIT_HASH = git rev-parse --short HEAD; flutter build web --release --verbose --web-renderer canvaskit --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH; firebase deploy --only hosting:default
 
 
 

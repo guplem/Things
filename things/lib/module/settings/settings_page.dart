@@ -1,18 +1,19 @@
 import "package:auto_route/auto_route.dart";
+import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
-import "package:firebase_ui_auth/firebase_ui_auth.dart";
-import "package:things/module/user/data/user_repository.dart";
+import "package:flutter/services.dart";
+import "package:package_info_plus/package_info_plus.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/global/build_info.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/user/data/user_repository.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/theme_dynamic.dart";
-import "package:package_info_plus/package_info_plus.dart";
 import "package:url_launcher/url_launcher.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:flutter/services.dart";
 
 @RoutePage()
 class SettingsPage extends StatefulWidget {
@@ -269,9 +270,25 @@ class _SettingsPageState extends State<SettingsPage> {
               String packageName = packageInfo?.packageName ?? "PackageName";
               String version = packageInfo?.version ?? "VersionNumber";
               String buildNumber = packageInfo?.buildNumber ?? "BuildNumber";
+              // BuildInfo contains compile-time constants that are embedded in the code,
+              // ensuring the displayed info always matches the running code version.
+              String buildInfo = BuildInfo.formattedBuildInfo;
               return kDebugMode
-                  ? Text("DevMode\n$appName ($packageName)\nUpdate built on top of v $version build $buildNumber", textAlign: TextAlign.center)
-                  : Text("v$version ($buildNumber)");
+                  ? Text("DevMode\n$appName ($packageName)\nv$version build $buildNumber\n$buildInfo", textAlign: TextAlign.center)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text("v$version ($buildNumber)"),
+                        const SizedBox(height: 4),
+                        Text(
+                          buildInfo,
+                          style: TextStyle(
+                            fontSize: ThemeCustom.textTheme(context).bodySmall!.fontSize,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    );
             },
           ),
         ),
