@@ -107,10 +107,7 @@ class AppUpdateService {
   /// Starts the periodic timer to check for updates.
   void _startPeriodicCheck() {
     _checkTimer?.cancel();
-    _checkTimer = Timer.periodic(
-      const Duration(minutes: _checkIntervalMinutes),
-      (_) => checkForUpdate(),
-    );
+    _checkTimer = Timer.periodic(const Duration(minutes: _checkIntervalMinutes), (_) => checkForUpdate());
   }
 
   /// Fetches the version.json from the root of the hosted site.

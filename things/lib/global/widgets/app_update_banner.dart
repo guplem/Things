@@ -41,25 +41,16 @@ class AppUpdateBanner extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: <Widget>[
-                  Icon(
-                    Icons.system_update,
-                    color: ThemeCustom.colorScheme(context).onPrimaryContainer,
-                    size: 24,
-                  ),
+                  Icon(Icons.system_update, color: ThemeCustom.colorScheme(context).onPrimaryContainer, size: 24),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       localizedText(context).newVersionAvailable,
-                      style: ThemeCustom.textTheme(context).bodyMedium?.copyWith(
-                            color: ThemeCustom.colorScheme(context).onPrimaryContainer,
-                          ),
+                      style: ThemeCustom.textTheme(context).bodyMedium?.copyWith(color: ThemeCustom.colorScheme(context).onPrimaryContainer),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  FilledButton.tonal(
-                    onPressed: () => _refreshPage(),
-                    child: Text(localizedText(context).refresh),
-                  ),
+                  FilledButton.tonal(onPressed: () => _refreshPage(), child: Text(localizedText(context).refresh)),
                 ],
               ),
             ),
