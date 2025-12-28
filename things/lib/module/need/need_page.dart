@@ -7,6 +7,7 @@ import "package:things/module/need/data/need_fs.dart";
 import "package:things/module/need/data/need_repository.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
@@ -66,7 +67,7 @@ class _NeedPageState extends State<NeedPage> {
                     if (savedNeed != null)
                       IconButton(
                         tooltip: localizedText(context).delete,
-                        icon: const Icon(Icons.delete_rounded),
+                        icon: const Icon(AppIcons.delete),
                         onPressed: () {
                           showDialog(
                             context: context,
@@ -94,7 +95,7 @@ class _NeedPageState extends State<NeedPage> {
                         tooltip: localizedText(context).saveTheFem(localizedText(context).need(1).toLowerCase()),
                         label: Row(
                           children: [
-                            const Icon(Icons.save_rounded),
+                            const Icon(AppIcons.save),
                             Text("  ${localizedText(context).save} "),
                           ], // Spaces for proper positioning of icon-text inside the button
                         ),

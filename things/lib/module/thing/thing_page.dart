@@ -22,6 +22,7 @@ import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
@@ -88,7 +89,7 @@ class _ThingPageState extends State<ThingPage> {
                     if (savedThing != null)
                       IconButton(
                         tooltip: localizedText(context).delete,
-                        icon: const Icon(Icons.delete_rounded),
+                        icon: const Icon(AppIcons.delete),
                         onPressed: () {
                           showDialog(
                             context: context,
@@ -131,7 +132,7 @@ class _ThingPageState extends State<ThingPage> {
                         tooltip: localizedText(context).saveTheFem(localizedText(context).thing(1)),
                         label: Row(
                           children: [
-                            const Icon(Icons.save_rounded),
+                            const Icon(AppIcons.save),
                             Text("  ${localizedText(context).save} "),
                           ], // Spaces for proper positioning of icon-text inside the button
                         ),
@@ -151,7 +152,7 @@ class _ThingPageState extends State<ThingPage> {
                                 Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
                                 const Gap.verticalNewSection(),
                                 FilledButton.tonalIcon(
-                                  icon: const Icon(Icons.restore_from_trash_rounded),
+                                  icon: const Icon(AppIcons.restore),
                                   label: Text(localizedText(context).restore),
                                   onPressed: () {
                                     if (savedThing == null) return;
@@ -338,7 +339,7 @@ class _ThingPageState extends State<ThingPage> {
         padding: ThemeCustom.paddingInnerCard,
         child: Row(
           children: [
-            Icon(Icons.folder_rounded, color: ThemeCustom.colorScheme(context).primary),
+            Icon(AppIcons.group, color: ThemeCustom.colorScheme(context).primary),
             const Gap.horizontal(),
             Expanded(
               child: ValueListenableBuilder<GroupFS?>(
@@ -355,7 +356,7 @@ class _ThingPageState extends State<ThingPage> {
             if (savedThing?.id != null)
               IconButton(
                 tooltip: localizedText(context).switchGroup,
-                icon: const Icon(Icons.change_circle_rounded),
+                icon: const Icon(AppIcons.switchChange),
                 onPressed: _hasModifications(savedThing)
                     ? null
                     : () {

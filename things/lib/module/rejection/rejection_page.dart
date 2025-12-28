@@ -23,6 +23,7 @@ import "package:things/module/thing/status_editor.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
@@ -102,9 +103,7 @@ class _RejectionPageState extends State<RejectionPage> {
                         tooltip: "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).getANewActiveThing}",
                         label: Row(
                           children: [
-                            (saving || forbidingSaveError != null)
-                                ? const LoadingSpinnerIndicator(small: true)
-                                : const Icon(Icons.published_with_changes_rounded),
+                            (saving || forbidingSaveError != null) ? const LoadingSpinnerIndicator(small: true) : const Icon(AppIcons.confirm),
                             if (saving) const Gap.horizontal(),
                             Text("  ${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject}   "),
                           ], // Spaces for proper positioning of icon-text inside the button
@@ -125,7 +124,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                 Text(localizedText(context).thisHasBeenDeleted(localizedText(context).thing(1).toLowerCase())),
                                 const Gap.verticalNewSection(),
                                 FilledButton.tonalIcon(
-                                  icon: const Icon(Icons.navigate_next_rounded),
+                                  icon: const Icon(AppIcons.next),
                                   label: Text(localizedText(context).restore),
                                   onPressed: () => AppRouter().replace(SearchRoute(preselectedFilters: [SearchFilter.deletedId])),
                                 ),
@@ -337,7 +336,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                                           savedThing: savedThing,
                                                         );
                                                       },
-                                                icon: const Icon(Icons.published_with_changes_rounded),
+                                                icon: const Icon(AppIcons.confirm),
                                                 label: Text(
                                                   "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}",
                                                 ),
@@ -350,7 +349,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                                         thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId),
                                                         savedThing: savedThing,
                                                       ),
-                                                icon: const Icon(Icons.autorenew_rounded),
+                                                icon: const Icon(AppIcons.renew),
                                                 label: Text(localizedText(context).reject),
                                               ),
                                       ],

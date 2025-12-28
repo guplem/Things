@@ -7,6 +7,7 @@ import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/things_selector.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class DependenciesDependantEditor extends DataWidget<Map<Dependency, ThingFS>?, Map<Dependency, ThingFS>> {
@@ -58,7 +59,7 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
                     onUpdate: (selectedThings) => _handleSelectedDependants(selectedThings),
                   ),
                 ),
-          icon: const Icon(Icons.add_circle_rounded),
+          icon: const Icon(AppIcons.addCircle),
         ),
         if (!(dependants != null && widget.thingId != null && widget.groupId != null))
           ShimmerEffect.lines(enabled: true, lines: 1, linesHeight: 50, randomWidth: false, fullyRoundedBorder: false),

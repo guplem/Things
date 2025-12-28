@@ -6,6 +6,7 @@ import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -38,11 +39,11 @@ class DependencyPreview extends StatelessWidget {
               if (savedThing == null) {
                 return Row(
                   children: [
-                    const Icon(Icons.warning_rounded),
+                    const Icon(AppIcons.statusWarning),
                     const Gap.horizontal(),
                     Text(localizedText(context).thingNotFound(thingToDisplay.thingId)),
                     const Spacer(),
-                    IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove),
+                    IconButton(onPressed: () => onDelete(), icon: const Icon(AppIcons.remove), tooltip: localizedText(context).remove),
                   ],
                 );
               }
@@ -57,7 +58,7 @@ class DependencyPreview extends StatelessWidget {
                     children: [
                       Expanded(child: Text(thing.nameFormatted, style: ThemeCustom.textTheme(context).titleMedium)),
                       // const Spacer(),
-                      IconButton(onPressed: () => onDelete(), icon: const Icon(Icons.remove_circle_rounded), tooltip: localizedText(context).remove),
+                      IconButton(onPressed: () => onDelete(), icon: const Icon(AppIcons.remove), tooltip: localizedText(context).remove),
                     ],
                   ),
                   if (!thing.name.isNullOrEmpty) const Gap.vertical(),

@@ -2,6 +2,7 @@ import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:things/module/completion/completion_helper.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/thing/thing_property_chip.dart";
@@ -158,7 +159,7 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
                                   children: _cachedPropertyChips!,
                                 ),
                               ),
-                              IconButton(onPressed: () => setLightweight(true), icon: const Icon(Icons.expand_less)),
+                              IconButton(onPressed: () => setLightweight(true), icon: const Icon(AppIcons.collapse)),
                             ],
                           ),
                         ),

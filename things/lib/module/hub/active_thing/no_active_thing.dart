@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/prioritization_algorithm.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -45,7 +46,7 @@ class _NoActiveThingState extends State<NoActiveThing> {
               message: localizedText(context).quickThingExplanation,
               child: TextButton.icon(
                 label: Text(localizedText(context).quickThing),
-                icon: const Icon(Icons.bolt_rounded),
+                icon: const Icon(AppIcons.start),
                 onPressed: () {
                   PrioritizationAlgorithm.updateActiveThing(context, remainingTime: NoActiveThing.quickThingDuration);
                   setState(() => quickThings = getQuickThingsToDo());

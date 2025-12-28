@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/global/widgets/data_widget.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class RejectionReason extends StatefulWidget {
@@ -38,7 +39,7 @@ class _RejectionReasonState extends State<RejectionReason> {
             subtitle: widget.explanation.isNullOrEmpty ? null : Text(widget.explanation),
             onTap: () => setState(() => selected = true /*!selected*/), // Removed to prevent the edits from going away
             leading: Image(image: widget.image.image),
-            trailing: Icon(selected ? Icons.expand_less_rounded : Icons.expand_more_rounded),
+            trailing: Icon(selected ? AppIcons.collapse : AppIcons.expand),
             selected: selected,
           ),
           if (selected) const Divider(height: 0),

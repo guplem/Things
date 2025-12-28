@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:intl/intl.dart";
 import "package:things/global/widgets/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 
 class CompletionEditor extends DataWidget<List<DateTime>?, List<DateTime>> {
   final DateTime selectedDate;
@@ -42,7 +43,7 @@ class _CompletionEditorState extends State<CompletionEditor> {
           (DateTime e) => ListTile(
             title: Text(DateFormat.Hm().format(e.toLocal())),
             trailing: IconButton(
-              icon: const Icon(Icons.remove_circle_rounded),
+              icon: const Icon(AppIcons.remove),
               onPressed: () => setState(() {
                 dates.remove(e);
                 _hasUserEdited = true;
@@ -53,7 +54,7 @@ class _CompletionEditorState extends State<CompletionEditor> {
           ),
         ),
         TextButton.icon(
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(AppIcons.add),
           onPressed: () {
             showTimePicker(
               initialTime: TimeOfDay.fromDateTime(DateTime.now()),

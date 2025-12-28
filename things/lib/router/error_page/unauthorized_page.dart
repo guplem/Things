@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
+import "package:things/theme/app_icons.dart";
 
 @RoutePage()
 class UnauthorizedPage extends StatelessWidget {
@@ -20,7 +21,7 @@ class UnauthorizedPage extends StatelessWidget {
             const Gap.vertical(),
             FilledButton.tonalIcon(
               onPressed: () => AppRouter().replacePath("/"),
-              icon: const Icon(Icons.arrow_back_rounded),
+              icon: const Icon(AppIcons.back),
               label: Text(localizedText(context).goBackHome),
             ),
           ],

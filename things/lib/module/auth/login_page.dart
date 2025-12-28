@@ -10,6 +10,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:url_launcher/url_launcher.dart";
 
@@ -97,12 +98,12 @@ class _LoginPageState extends State<LoginPage> {
                           children: <Widget>[
                             FilledButton.icon(
                               onPressed: () => AppRouter().navigate(const SandboxRoute()),
-                              icon: const Icon(Icons.construction_rounded),
+                              icon: const Icon(AppIcons.debug),
                               label: const Text("Sandbox"),
                             ),
                             OutlinedButton.icon(
                               onPressed: () => AppRouter().navigate(const Material3DemoRoute()),
-                              icon: const Icon(Icons.palette_rounded),
+                              icon: const Icon(AppIcons.palette),
                               label: const Text("M3 demo"),
                             ),
                           ],

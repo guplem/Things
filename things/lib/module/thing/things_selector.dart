@@ -1,6 +1,7 @@
 import "dart:async";
 import "package:flutter/material.dart";
 import "package:things/global/widgets/data_widget.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
@@ -99,7 +100,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
                 controller: searchTextController,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const Icon(AppIcons.search),
                   suffixIcon: Padding(
                     padding: const EdgeInsets.all(10),
                     child: SizedBox.square(dimension: 10, child: isFiltering ? const CircularProgressIndicator() : null),

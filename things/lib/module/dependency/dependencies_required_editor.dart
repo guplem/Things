@@ -5,6 +5,7 @@ import "package:things/module/dependency/dependency_preview.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/thing/things_selector.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/flutter_essentials/library.dart";
 
 class DependenciesRequiredEditor extends DataWidget<Set<Dependency>?, Set<Dependency>> {
@@ -64,7 +65,7 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
                     },
                   ),
                 ),
-          icon: const Icon(Icons.add_circle_rounded),
+          icon: const Icon(AppIcons.addCircle),
         ),
         if (!(dependencies != null && widget.thingId != null && widget.groupId != null))
           ShimmerEffect.lines(enabled: true, lines: 1, linesHeight: 50, randomWidth: false, fullyRoundedBorder: false),

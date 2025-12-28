@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:intl/intl.dart";
 import "package:things/module/completion/completion_helper.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/module/duration/duration_helper.dart";
 import "package:things/module/importance/importance_helper.dart";
 import "package:things/l10n/wrapper.dart";
@@ -15,21 +16,21 @@ class ThingPropertyChip extends StatelessWidget {
   }
 
   ThingPropertyChip.duration({super.key, required Duration durationMin, required Duration durationMax, required BuildContext context}) {
-    icon = Icons.timer_rounded;
+    icon = AppIcons.duration;
     text = getDurationText(context, durationMin, durationMax);
     color = null;
     tooltip = null;
   }
 
   ThingPropertyChip.blocked({super.key, required BuildContext context}) {
-    icon = Icons.hourglass_top_rounded;
+    icon = AppIcons.timeEstimate;
     text = localizedText(context).blocked;
     color = null;
     tooltip = null;
   }
 
   ThingPropertyChip.deadline({super.key, required DateTime deadline}) {
-    icon = Icons.calendar_today_rounded;
+    icon = AppIcons.calendarDate;
     text = DateFormat.yMMMMd().add_Hm().format(deadline.toLocal());
     color = null;
     tooltip = null;

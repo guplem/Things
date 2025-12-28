@@ -1,12 +1,13 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:things/data/firestore_document.dart";
+import "package:things/flutter_essentials/widgets/page_layout.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/need/data/need_fs.dart";
 import "package:things/module/need/data/need_repository.dart";
 import "package:things/module/need/need_creation.dart";
-import "package:things/flutter_essentials/widgets/page_layout.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/module/need/need_preview.dart";
+import "package:things/theme/app_icons.dart";
 
 @RoutePage()
 class NeedsPage extends StatelessWidget {
@@ -18,7 +19,7 @@ class NeedsPage extends StatelessWidget {
       pageTitle: localizedText(context).need(2),
       appBarActions: [
         IconButton(
-          icon: const Icon(Icons.help),
+          icon: const Icon(AppIcons.help),
           onPressed: () {
             showDialog(
               context: context,
@@ -36,11 +37,11 @@ class NeedsPage extends StatelessWidget {
       tabs: [
         PageLayoutItem(
           title: localizedText(context).need(2),
-          icon: Icons.fact_check_rounded,
+          icon: AppIcons.need,
           floatingActionButton: FloatingActionButton.extended(
             label: Text(localizedText(context).createNewFem(localizedText(context).need(1).toLowerCase())),
             onPressed: () => NeedCreation.openInDialog(context),
-            icon: const Icon(Icons.add),
+            icon: const Icon(AppIcons.add),
           ),
           bodyBuilder: (context, scroll) {
             return ValueListenableBuilder(

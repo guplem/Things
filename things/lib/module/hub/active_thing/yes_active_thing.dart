@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
@@ -66,7 +67,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
                           return ShimmerEffect(
                             enabled: group == null,
                             child: ActionChip(
-                              avatar: const Icon(Icons.groups_rounded),
+                              avatar: const Icon(AppIcons.users),
                               label: Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1))),
                               onPressed: () {
                                 if (group?.id != null) {
@@ -117,12 +118,12 @@ class _YesActiveThingState extends State<YesActiveThing> {
               runSpacing: ThemeCustom.spaceSquared,
               children: [
                 OutlinedButton.icon(
-                  icon: const Icon(Icons.cancel_rounded),
+                  icon: const Icon(AppIcons.reject),
                   onPressed: () => rejectIntent(thing, context),
                   label: Text(localizedText(context).reject),
                 ),
                 FilledButton.icon(
-                  icon: const Icon(Icons.check_circle_rounded),
+                  icon: const Icon(AppIcons.done),
                   onPressed: () {
                     ThingRepository().completed(thing: thing);
                   },
@@ -154,14 +155,14 @@ class _YesActiveThingState extends State<YesActiveThing> {
             ),
             actions: [
               OutlinedButton.icon(
-                icon: const Icon(Icons.cancel_rounded),
+                icon: const Icon(AppIcons.reject),
                 onPressed: () => AppRouter().maybePop(true),
                 label: Text(localizedText(context).reject),
               ),
               Tooltip(
                 message: localizedText(context).getNewThingToDoTooltip,
                 child: FilledButton.icon(
-                  icon: const Icon(Icons.change_circle_rounded),
+                  icon: const Icon(AppIcons.update),
                   onPressed: () => AppRouter().maybePop(false),
                   label: Text(localizedText(context).update),
                 ),

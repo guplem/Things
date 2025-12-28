@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class FlutterShortcuts {
@@ -26,7 +27,7 @@ class FlutterShortcuts {
               child: Column(
                 children: [
                   Row(
-                    children: [IconButton(onPressed: () => AppRouter().maybePop(), icon: const Icon(Icons.close_rounded))],
+                    children: [IconButton(onPressed: () => AppRouter().maybePop(), icon: const Icon(AppIcons.close))],
                   ),
                   child,
                   const Gap.vertical(),
