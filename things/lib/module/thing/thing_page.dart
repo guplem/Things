@@ -1,5 +1,8 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/global/widgets/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/completion/completion_calendar_editor.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/dependency/dependencies_dependant_editor.dart";
@@ -9,6 +12,7 @@ import "package:things/module/duration/duration_editor.dart";
 import "package:things/module/frequency/frequency_data.dart";
 import "package:things/module/frequency/frequency_editor.dart";
 import "package:things/module/group/data/group_fs.dart";
+import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/group/group_selector.dart";
 import "package:things/module/importance/importance_editor.dart";
 import "package:things/module/need/needs_editor.dart";
@@ -16,9 +20,6 @@ import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/schedule/schedule_editor.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/global/widgets/library.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
@@ -84,39 +85,6 @@ class _ThingPageState extends State<ThingPage> {
                 appBar: AppBar(
                   title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
                   actions: [
-                    if (savedThing?.id != null)
-                      IconButton(
-                        tooltip: localizedText(context).switchGroup,
-                        icon: const Icon(Icons.change_circle_rounded),
-                        onPressed: _hasModifications(savedThing)
-                            ? null
-                            : () {
-                                // Open popup to select a new group
-                                DataWidget.inPopup(
-                                  context,
-                                  title: localizedText(context).selectTheMasc(localizedText(context).group(1)),
-                                  editor: GroupSelector(
-                                    initialValue: savedThing!.groupId,
-                                    excludeFromResults: {savedThing.groupId},
-                                    onUpdate: (GroupFS newGroup) async {
-                                      AppRouter().maybePop();
-                                      if (newGroup.id == null) return;
-
-                                      ThingFS thingInNewGroup = (await ((await ThingRepository().set(
-                                        objects: {savedThing.copyWith(id: null, groupId: newGroup.id!)},
-                                        parentDocumentIds: [newGroup.id!],
-                                      )).future())).first;
-                                      if (thingInNewGroup.id == null) return;
-
-                                      ThingRepository().deleteHard(parentDocumentIds: [savedThing.groupId], documentIds: {savedThing.id!});
-
-                                      // Replace Route
-                                      AppRouter().maybePop();
-                                    },
-                                  ),
-                                );
-                              },
-                      ),
                     if (savedThing != null)
                       IconButton(
                         tooltip: localizedText(context).delete,
@@ -194,6 +162,8 @@ class _ThingPageState extends State<ThingPage> {
                             )
                           : Column(
                               children: [
+                                const Gap.vertical(),
+                                _buildGroupVisualization(context, savedThing),
                                 const Gap.vertical(),
                                 DataWidget.inCard(
                                   title: null,
@@ -354,6 +324,70 @@ class _ThingPageState extends State<ThingPage> {
           },
         );
       },
+    );
+  }
+
+  // ----------------------------------- //
+  // -------------- WIDGETS ------------ //
+  // ----------------------------------- //
+
+  /// Builds a visualization of the group the Thing belongs to with an option to change it
+  Widget _buildGroupVisualization(BuildContext context, ThingFS? savedThing) {
+    return AreaCard(
+      child: Padding(
+        padding: ThemeCustom.paddingInnerCard,
+        child: Row(
+          children: [
+            Icon(Icons.folder_rounded, color: ThemeCustom.colorScheme(context).primary),
+            const Gap.horizontal(),
+            Expanded(
+              child: ValueListenableBuilder<GroupFS?>(
+                valueListenable: GroupRepository().get([savedThing?.groupId ?? widget.groupId]).first,
+                builder: (BuildContext context, GroupFS? group, Widget? child) {
+                  return Text(
+                    group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1)),
+                    style: ThemeCustom.textTheme(context).titleMedium,
+                    overflow: TextOverflow.ellipsis,
+                  );
+                },
+              ),
+            ),
+            if (savedThing?.id != null)
+              IconButton(
+                tooltip: localizedText(context).switchGroup,
+                icon: const Icon(Icons.change_circle_rounded),
+                onPressed: _hasModifications(savedThing)
+                    ? null
+                    : () {
+                        // Open popup to select a new group
+                        DataWidget.inPopup(
+                          context,
+                          title: localizedText(context).selectTheMasc(localizedText(context).group(1)),
+                          editor: GroupSelector(
+                            initialValue: savedThing!.groupId,
+                            excludeFromResults: {savedThing.groupId},
+                            onUpdate: (GroupFS newGroup) async {
+                              AppRouter().maybePop();
+                              if (newGroup.id == null) return;
+
+                              ThingFS thingInNewGroup = (await ((await ThingRepository().set(
+                                objects: {savedThing.copyWith(id: null, groupId: newGroup.id!)},
+                                parentDocumentIds: [newGroup.id!],
+                              )).future())).first;
+                              if (thingInNewGroup.id == null) return;
+
+                              ThingRepository().deleteHard(parentDocumentIds: [savedThing.groupId], documentIds: {savedThing.id!});
+
+                              // Replace Route
+                              AppRouter().maybePop();
+                            },
+                          ),
+                        );
+                      },
+              ),
+          ],
+        ),
+      ),
     );
   }
 
