@@ -1,15 +1,19 @@
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/data_widget.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/dependency/dependency_preview.dart";
+import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
-import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/things_selector.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/theme/app_icons.dart";
-import "package:things/flutter_essentials/library.dart";
 
+/// Editor for managing which things depend on the current thing (dependants).
+///
+/// This editor saves changes directly to the database (unlike other editors that wait for a page save).
+/// Each Dependency includes a `dependantThingId` field to ensure uniqueness in Map keys.
 class DependenciesDependantEditor extends DataWidget<Map<Dependency, ThingFS>?, Map<Dependency, ThingFS>> {
   const DependenciesDependantEditor({required this.thingId, required this.groupId, required super.onUpdate, required super.initialValue, super.key});
 
@@ -20,7 +24,9 @@ class DependenciesDependantEditor extends DataWidget<Map<Dependency, ThingFS>?, 
 }
 
 class _DependenciesAreaState extends State<DependenciesDependantEditor> {
-  /// The dependants of the current thing. Key: the dependency object, Value: the dependant thing
+  /// The dependants of the current thing.
+  /// Key: Dependency object.
+  /// Value: The dependant ThingFS.
   Map<Dependency, ThingFS>? dependants;
 
   @override
@@ -46,6 +52,7 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
+        // Button to open the dependants selector popup
         TextButton.icon(
           label: Text(localizedText(context).setAsDependency, softWrap: true),
           onPressed: dependants == null || widget.thingId == null || widget.groupId == null
@@ -54,39 +61,50 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
                   context,
                   title: localizedText(context).selectSomething(localizedText(context).thing(2)),
                   editor: ThingsSelector(
+                    // Don't allow selecting the current thing as its own dependant
                     thingIdsToExcludeFromResults: {widget.thingId!},
+                    // Show currently selected dependant things
                     initialValue: dependants!.values.map((t) => t.asRef()).toSet(),
                     onUpdate: (selectedThings) => _handleSelectedDependants(selectedThings),
                   ),
                 ),
           icon: const Icon(AppIcons.addCircle),
         ),
+        // Loading shimmer while data is not available
         if (!(dependants != null && widget.thingId != null && widget.groupId != null))
           ShimmerEffect.lines(enabled: true, lines: 1, linesHeight: 50, randomWidth: false, fullyRoundedBorder: false),
+        // Display each dependant thing with its dependency settings
         if (dependants != null && widget.thingId != null && widget.groupId != null)
-          ...(dependants?.entries ?? {}).map((entry) {
+          ...(dependants!.entries).map((entry) {
             return DependencyPreview(
               completionCriteria: entry.key.completionCriteria,
               thingToDisplay: entry.value.asRef(),
               onDelete: () => _removeFromDependant(entry.value),
               onChangeCompletionCriteria: (FinishedStatus newStatus) async {
-                // Update the dependency object
+                // Create updated dependency with new completion criteria (preserving dependantThingId)
                 Dependency updatedDependency = entry.key.copyWith(completionCriteria: newStatus);
 
-                // Update the thing in the repository
-                ThingFS updatedThing = entry.value.copyWith(
-                  dependencies: entry.value.dependencies.map((d) => d == entry.key ? updatedDependency : d).toSet(),
-                );
-                await ThingRepository().dependenciesChange(thingReference: updatedThing.asRef(), dependencies: updatedThing.dependencies);
+                // Update the dependant thing's dependencies set
+                Set<Dependency> updatedDependantDependencies = entry.value.dependencies.map((Dependency d) {
+                  if (d.thingId == widget.thingId && d.groupId == widget.groupId) {
+                    return d.copyWith(completionCriteria: newStatus);
+                  }
+                  return d;
+                }).toSet();
+
+                // Save to database
+                await ThingRepository().dependenciesChange(thingReference: entry.value.asRef(), dependencies: updatedDependantDependencies);
                 registerDependantsUpdate();
 
-                // Update our local state and notify parent
-                Map<Dependency, ThingFS> newDependencies = {...dependants!};
-                newDependencies.remove(entry.key);
-                newDependencies[updatedDependency] = updatedThing;
+                // Update local state
+                ThingFS updatedDependantThing = entry.value.copyWith(dependencies: updatedDependantDependencies);
+                Map<Dependency, ThingFS> newDependants = Map<Dependency, ThingFS>.from(dependants!);
+                newDependants.remove(entry.key);
+                newDependants[updatedDependency] = updatedDependantThing;
+
                 setState(() {
-                  dependants = newDependencies;
-                  widget.onUpdate(newDependencies);
+                  dependants = newDependants;
+                  widget.onUpdate(newDependants);
                 });
               },
             );
@@ -103,63 +121,76 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
   void _handleSelectedDependants(Set<ThingRef> selectedThings) async {
     Set<ThingFS> allThings = ThingRepository().rawData;
 
-    Set<ThingRef> removedThings = dependants!.values.map((t) => t.asRef()).toSet().difference(selectedThings);
-    Set<ThingRef> addedThings = selectedThings.difference(dependants!.values.map((t) => t.asRef()).toSet());
+    // Calculate what was added and removed
+    Set<ThingRef> currentDependantRefs = dependants!.values.map((t) => t.asRef()).toSet();
+    Set<ThingRef> removedThings = currentDependantRefs.difference(selectedThings);
+    Set<ThingRef> addedThings = selectedThings.difference(currentDependantRefs);
 
-    for (ThingRef addedThing in addedThings) {
-      // Find the actual thing object
+    // Handle additions
+    for (ThingRef addedThingRef in addedThings) {
       ThingFS? addedDependantThing;
       try {
-        addedDependantThing = allThings.firstWhere((thing) => thing.id == addedThing.thingId && thing.groupId == addedThing.groupId);
+        addedDependantThing = allThings.firstWhere((thing) => thing.id == addedThingRef.thingId && thing.groupId == addedThingRef.groupId);
       } catch (e) {
-        Debug.logError("Could not find added dependant thing: ${addedThing.thingId}");
+        Debug.logError("Could not find added dependant thing: ${addedThingRef.thingId}");
         continue;
       }
 
-      // Create a dependency where the current thing is a prerequisite for the selected thing
+      // Create dependency with dependantThingId for uniqueness
       Dependency newDependency = Dependency(
         thingId: widget.thingId!,
         groupId: widget.groupId!,
         completionCriteria: FinishedStatus.temporallyFinished,
+        dependantThingId: addedDependantThing.id,
       );
 
-      // Update the thing in the repository
-      await ThingRepository().dependenciesChange(
-        thingReference: addedDependantThing.asRef(),
-        dependencies: {...addedDependantThing.dependencies, newDependency},
-      );
-      registerDependantsUpdate();
+      // Update the dependant thing's dependencies and save
+      Set<Dependency> updatedDependencies = {...addedDependantThing.dependencies, newDependency};
+      await ThingRepository().dependenciesChange(thingReference: addedDependantThing.asRef(), dependencies: updatedDependencies);
     }
 
-    for (ThingRef removedThing in removedThings) {
-      // Find the actual thing object
+    // Handle removals
+    for (ThingRef removedThingRef in removedThings) {
       ThingFS? removedDependantThing;
       try {
-        removedDependantThing = allThings.firstWhere((thing) => thing.id == removedThing.thingId && thing.groupId == removedThing.groupId);
+        removedDependantThing = allThings.firstWhere((thing) => thing.id == removedThingRef.thingId && thing.groupId == removedThingRef.groupId);
       } catch (e) {
-        Debug.logError("Could not find removed dependant thing: ${removedThing.thingId}");
+        Debug.logError("Could not find removed dependant thing: ${removedThingRef.thingId}");
         continue;
       }
 
-      // Remove the dependency where the current thing is a prerequisite for the selected thing
+      // Remove the dependency pointing to the current thing
       Set<Dependency> updatedDependencies = {...removedDependantThing.dependencies};
       updatedDependencies.removeWhere((element) => element.thingId == widget.thingId && element.groupId == widget.groupId);
-
-      // Update the thing in the repository
+      // Update the Thing in the repository
       await ThingRepository().dependenciesChange(thingReference: removedDependantThing.asRef(), dependencies: updatedDependencies);
-      registerDependantsUpdate();
     }
 
-    // Update our local state and notify parent
-    Map<Dependency, ThingFS> newDependencies = {
-      for (ThingRef thingRef in selectedThings)
-        Dependency(thingId: thingRef.thingId, groupId: thingRef.groupId, completionCriteria: FinishedStatus.temporallyFinished): allThings.firstWhere(
-          (t) => t.id == thingRef.thingId && t.groupId == thingRef.groupId,
-        ),
-    };
+    registerDependantsUpdate();
+
+    // Build new local state from the selected things
+    Map<Dependency, ThingFS> newDependants = {};
+    for (ThingRef thingRef in selectedThings) {
+      ThingFS? thing;
+      try {
+        thing = allThings.firstWhere((t) => t.id == thingRef.thingId && t.groupId == thingRef.groupId);
+      } catch (e) {
+        continue;
+      }
+
+      // Create dependency with dependantThingId for uniqueness
+      Dependency dependency = Dependency(
+        thingId: widget.thingId!,
+        groupId: widget.groupId!,
+        completionCriteria: FinishedStatus.temporallyFinished,
+        dependantThingId: thing.id,
+      );
+      newDependants[dependency] = thing;
+    }
+
     setState(() {
-      dependants = newDependencies;
-      widget.onUpdate(newDependencies);
+      dependants = newDependants;
+      widget.onUpdate(newDependants);
     });
   }
 
@@ -173,7 +204,7 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
       return;
     }
 
-    // Remove the dependency where the current thing is a prerequisite for the selected thing
+    // Remove the dependency pointing to the current thing
     Set<Dependency> updatedDependencies = {...removedDependantThing.dependencies};
     updatedDependencies.removeWhere((element) => element.thingId == widget.thingId && element.groupId == widget.groupId);
 
@@ -181,16 +212,18 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
     await ThingRepository().dependenciesChange(thingReference: removedDependantThing.asRef(), dependencies: updatedDependencies);
     registerDependantsUpdate();
 
-    // Update our local state and notify parent
-    Map<Dependency, ThingFS> newDependencies = {...dependants!};
-    newDependencies.removeWhere((dependency, thing) => thing.id == dependant.id && thing.groupId == dependant.groupId);
+    // Update local state
+    Map<Dependency, ThingFS> newDependants = Map<Dependency, ThingFS>.from(dependants!);
+    newDependants.removeWhere((dependency, thing) => thing.id == dependant.id && thing.groupId == dependant.groupId);
+
     setState(() {
-      dependants = newDependencies;
-      widget.onUpdate(newDependencies);
+      dependants = newDependants;
+      widget.onUpdate(newDependants);
     });
   }
 
   void registerDependantsUpdate() {
+    // Notify the repository that the dependants of the current thing have changed.
     if (widget.thingId != null && widget.groupId != null) {
       ThingRepository().dependantsUpdate(
         thingReference: ThingRef(thingId: widget.thingId!, groupId: widget.groupId!),
