@@ -106,7 +106,13 @@ jobs:
         run: |
           BUILD_TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           GIT_COMMIT_HASH=$(git rev-parse --short HEAD)
-          flutter build web --release --verbose --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH
+          flutter build web --release --verbose --pwa-strategy none --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH
+        working-directory: ./things
+
+      - name: Post-process build for versioned deployment
+        run: |
+          chmod +x deploy/post-process.sh
+          ./deploy/post-process.sh
         working-directory: ./things
 
       - name: Deploy to Firebase

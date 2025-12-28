@@ -114,9 +114,13 @@ The workflow configuration file can be found in `.github/workflows/`
 
 1. Build the app:
 ```bash
-flutter build web --release --verbose --web-renderer canvaskit
+flutter build web --release --verbose --pwa-strategy none
 ```
-2. Deploy to all Firebase hostings:
+2. Post-process for versioned deployment (cache busting):
+```bash
+chmod +x deploy/post-process.sh && ./deploy/post-process.sh
+```
+3. Deploy to all Firebase hostings:
 ```bash
 firebase deploy --only hosting
 ```
@@ -137,8 +141,13 @@ To deploy to specific sites:
 
 Complete build and deploy command:
 ```bash
-flutter clean ; flutter pub get ; flutter build web --release --verbose --web-renderer canvaskit ; firebase deploy --only hosting
+flutter clean ; flutter pub get ; flutter build web --release --verbose --pwa-strategy none ; chmod +x deploy/post-process.sh && ./deploy/post-process.sh ; firebase deploy --only hosting
 ```
+
+> **Note:** The post-process script restructures the build output into versioned directories 
+> (e.g., `/dist/2025.1228.0+123/`) and modifies the `<base href>` tag in `index.html` to ensure 
+> users always get the latest version on refresh, while allowing active sessions to continue 
+> functioning with their current version.
 
 ### Workflow
 It is recommended to commit changes using the Android Studio "commit" tool, which will highlight issues that should be fixed before committing.

@@ -1030,4 +1030,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avoidGroupsTooltip => 'Non-selected groups will only appear when no other Things are available';
+
+  @override
+  String get newVersionAvailable => 'A new version is available. Refresh to update.';
 }
