@@ -90,6 +90,7 @@ class _ThingPageState extends State<ThingPage> {
               child: ScaffoldCustom.scrollable(
                 pageTitle: "${localizedText(context).thing(1)} ${localizedText(context).details}",
                 appBar: AppBar(
+                  leading: const AppBarBackButton(),
                   title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
                   actions: [
                     if (kDebugMode)

@@ -11,7 +11,7 @@ class NotFoundPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScaffoldCustom(
       pageTitle: localizedText(context).pageNotFound,
-      appBar: AppBar(),
+      appBar: AppBar(leading: const AppBarBackButton()),
       body: Center(child: Text(localizedText(context).pageNotFound)),
     );
   }

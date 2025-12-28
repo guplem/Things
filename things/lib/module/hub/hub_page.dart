@@ -34,6 +34,7 @@ class _HubPageState extends State<HubPage> {
   Widget build(BuildContext context) {
     return PageLayout(
       pageTitle: localizedText(context).appSlogan,
+      showBackButton: false, // Hub is the root page, no back button needed
       appBarContents: ValueListenableBuilder(
         valueListenable: ThingRepository().getAllLoaded,
         builder: (BuildContext context, Set<ValueNotifier<ThingFS?>> things, Widget? child) {

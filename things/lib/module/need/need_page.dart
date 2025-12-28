@@ -62,6 +62,7 @@ class _NeedPageState extends State<NeedPage> {
               child: ScaffoldCustom.scrollable(
                 pageTitle: "${localizedText(context).need(1)} ${localizedText(context).details}",
                 appBar: AppBar(
+                  leading: const AppBarBackButton(),
                   title: Text("${localizedText(context).need(1)} ${localizedText(context).details}"),
                   actions: [
                     if (savedNeed != null)
