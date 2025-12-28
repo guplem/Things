@@ -2,14 +2,14 @@
 
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/duration/duration_editor.dart";
 import "package:things/module/duration/duration_helper.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/data/user_fs.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/l10n/wrapper.dart";
 
 part "search_filter.mapper.dart";
 
@@ -267,12 +267,15 @@ class SearchFilter with SearchFilterMappable {
       case FilterSection.importance:
         List<Set<ThingFS>> thingsByImportance = _getThingsByImportance(thingsToMatch);
         Set<ThingFS> t = {};
+        // thingsByImportance: [negligible, desirable, mandatory, critical]
         if ((filterMin ?? 0) >= -0.25 && (filterMax ?? double.infinity) <= 0.25) {
           t = thingsByImportance[0];
-        } else if ((filterMin ?? 0) >= 0.25 && (filterMax ?? double.infinity) <= 0.75) {
+        } else if ((filterMin ?? 0) >= 0.25 && (filterMax ?? double.infinity) <= 0.5) {
           t = thingsByImportance[1];
-        } else if ((filterMin ?? 0) >= 0.75 && (filterMax ?? double.infinity) <= 1.25) {
+        } else if ((filterMin ?? 0) >= 0.5 && (filterMax ?? double.infinity) <= 0.75) {
           t = thingsByImportance[2];
+        } else if ((filterMin ?? 0) >= 0.75 && (filterMax ?? double.infinity) <= 1.25) {
+          t = thingsByImportance[3];
         }
         matchingThings = t;
         break;
@@ -310,19 +313,27 @@ class SearchFilter with SearchFilterMappable {
     return [short, medium, long, veryLong];
   }
 
+  /// Returns things categorized by importance level.
+  /// Returns [negligible, desirable, mandatory, critical] where:
+  /// - negligible: importance < 0.25
+  /// - desirable: 0.25 <= importance < 0.5
+  /// - mandatory: 0.5 <= importance < 0.75
+  /// - critical: importance >= 0.75
   List<Set<ThingFS>> _getThingsByImportance(Set<ThingFS> thingsToDo) {
-    Set<ThingFS> critical = {}, mandatory = {}, optional = {};
+    Set<ThingFS> negligible = {}, desirable = {}, mandatory = {}, critical = {};
     for (var thing in thingsToDo) {
-      if (thing.importance == 0) {
-        optional.add(thing);
-      } else if (thing.importance == 1) {
+      if (thing.importance >= 0.75) {
         critical.add(thing);
-      } else {
+      } else if (thing.importance >= 0.5) {
         mandatory.add(thing);
+      } else if (thing.importance >= 0.25) {
+        desirable.add(thing);
+      } else {
+        negligible.add(thing);
       }
     }
 
-    return [optional, mandatory, critical];
+    return [negligible, desirable, mandatory, critical];
   }
 
   /// Returns a count of the Filter taking into account all the things that are being displayed
