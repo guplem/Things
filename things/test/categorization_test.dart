@@ -1,10 +1,10 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/global/time_period_enum.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/thing/data/thing_fs.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/global/time_period_enum.dart";
 import "package:uuid/uuid.dart";
 
 void main() {
@@ -1718,6 +1718,207 @@ void main() {
         thing: withPastTemporallyFinishedDependency,
         otherThings: allThings,
       );
+    });
+
+    // ========================================================================
+    // Explicit tests for dependency finished status scenarios
+    // ========================================================================
+
+    group("Dependency finished status - temporallyFinished criteria", () {
+      test("Temporally finished dependency is non-blocking", () {
+        // Dependency: a routine task that is temporally finished (completed for this period)
+        ThingFS temporallyFinishedDependency = ThingFS(
+          id: id(),
+          groupId: id(),
+          completionDates: [now.subtract(const Duration(hours: 1))],
+          repetitionsUnit: TimePeriod.day,
+          repetitions: 1,
+        );
+        // Main thing depends on temporallyFinishedDependency being temporally finished
+        ThingFS mainThing = ThingFS(id: id(), groupId: id());
+        mainThing = mainThing.copyWith(dependencies: {Dependency.ofThing(temporallyFinishedDependency, FinishedStatus.temporallyFinished)});
+
+        testStatus(
+          blocked: false,
+          impossibleToDo: false,
+          readyToDo: true,
+          temporallyFinished: false,
+          finished: false,
+          thing: mainThing,
+          otherThings: {temporallyFinishedDependency},
+        );
+      });
+
+      test("Fully finished dependency is non-blocking", () {
+        // Dependency: a one-time task that is fully finished (completed once, total)
+        ThingFS fullyFinishedDependency = ThingFS(
+          id: id(),
+          groupId: id(),
+          completionDates: [now.subtract(const Duration(hours: 1))],
+          repetitionsUnit: TimePeriod.total,
+          repetitions: 1,
+        );
+        // Main thing depends on fullyFinishedDependency being temporally finished
+        // (fully finished also satisfies temporally finished)
+        ThingFS mainThing = ThingFS(id: id(), groupId: id());
+        mainThing = mainThing.copyWith(dependencies: {Dependency.ofThing(fullyFinishedDependency, FinishedStatus.temporallyFinished)});
+
+        testStatus(
+          blocked: false,
+          impossibleToDo: false,
+          readyToDo: true,
+          temporallyFinished: false,
+          finished: false,
+          thing: mainThing,
+          otherThings: {fullyFinishedDependency},
+        );
+      });
+
+      test("NOT temporally finished dependency is blocking", () {
+        // Dependency: a routine task that is NOT temporally finished (needs more completions today)
+        ThingFS notTemporallyFinishedDependency = ThingFS(
+          id: id(),
+          groupId: id(),
+          completionDates: [], // No completions yet
+          repetitionsUnit: TimePeriod.day,
+          repetitions: 1,
+        );
+        // Main thing depends on notTemporallyFinishedDependency being temporally finished
+        ThingFS mainThing = ThingFS(id: id(), groupId: id());
+        mainThing = mainThing.copyWith(dependencies: {Dependency.ofThing(notTemporallyFinishedDependency, FinishedStatus.temporallyFinished)});
+
+        testStatus(
+          blocked: true,
+          impossibleToDo: false,
+          readyToDo: false,
+          temporallyFinished: false,
+          finished: false,
+          thing: mainThing,
+          otherThings: {notTemporallyFinishedDependency},
+        );
+      });
+
+      test("Past temporally finished (no longer finished) dependency is blocking", () {
+        // Dependency: a routine task that WAS temporally finished but the period has passed
+        ThingFS expiredTemporallyFinishedDependency = ThingFS(
+          id: id(),
+          groupId: id(),
+          completionDates: [now.subtract(const Duration(hours: 60))], // Completed 60 hours ago
+          repetitionsUnit: TimePeriod.day,
+          repetitions: 1,
+        );
+        // Main thing depends on expiredTemporallyFinishedDependency being temporally finished
+        ThingFS mainThing = ThingFS(id: id(), groupId: id());
+        mainThing = mainThing.copyWith(dependencies: {Dependency.ofThing(expiredTemporallyFinishedDependency, FinishedStatus.temporallyFinished)});
+
+        testStatus(
+          blocked: true,
+          impossibleToDo: false,
+          readyToDo: false,
+          temporallyFinished: false,
+          finished: false,
+          thing: mainThing,
+          otherThings: {expiredTemporallyFinishedDependency},
+        );
+      });
+    });
+
+    group("Dependency finished status - fullyFinished criteria", () {
+      test("Fully finished dependency is non-blocking", () {
+        // Dependency: a one-time task that is fully finished
+        ThingFS fullyFinishedDependency = ThingFS(
+          id: id(),
+          groupId: id(),
+          completionDates: [now.subtract(const Duration(hours: 1))],
+          repetitionsUnit: TimePeriod.total,
+          repetitions: 1,
+        );
+        // Main thing requires dependency to be fully finished
+        ThingFS mainThing = ThingFS(id: id(), groupId: id());
+        mainThing = mainThing.copyWith(dependencies: {Dependency.ofThing(fullyFinishedDependency, FinishedStatus.fullyFinished)});
+
+        testStatus(
+          blocked: false,
+          impossibleToDo: false,
+          readyToDo: true,
+          temporallyFinished: false,
+          finished: false,
+          thing: mainThing,
+          otherThings: {fullyFinishedDependency},
+        );
+      });
+
+      test("Temporally finished (but not fully) dependency is blocking", () {
+        // Dependency: a routine task that is only temporally finished, not fully finished
+        ThingFS temporallyButNotFullyFinished = ThingFS(
+          id: id(),
+          groupId: id(),
+          completionDates: [now.subtract(const Duration(hours: 1))],
+          repetitionsUnit: TimePeriod.day,
+          repetitions: 1,
+        );
+        // Main thing requires dependency to be FULLY finished (not just temporally)
+        ThingFS mainThing = ThingFS(id: id(), groupId: id());
+        mainThing = mainThing.copyWith(dependencies: {Dependency.ofThing(temporallyButNotFullyFinished, FinishedStatus.fullyFinished)});
+
+        testStatus(
+          blocked: true,
+          impossibleToDo: false,
+          readyToDo: false,
+          temporallyFinished: false,
+          finished: false,
+          thing: mainThing,
+          otherThings: {temporallyButNotFullyFinished},
+        );
+      });
+
+      test("NOT fully finished dependency is blocking", () {
+        // Dependency: a one-time task that is NOT fully finished
+        ThingFS notFullyFinishedDependency = ThingFS(
+          id: id(),
+          groupId: id(),
+          completionDates: [], // No completions yet
+          repetitionsUnit: TimePeriod.total,
+          repetitions: 1,
+        );
+        // Main thing requires dependency to be fully finished
+        ThingFS mainThing = ThingFS(id: id(), groupId: id());
+        mainThing = mainThing.copyWith(dependencies: {Dependency.ofThing(notFullyFinishedDependency, FinishedStatus.fullyFinished)});
+
+        testStatus(
+          blocked: true,
+          impossibleToDo: false,
+          readyToDo: false,
+          temporallyFinished: false,
+          finished: false,
+          thing: mainThing,
+          otherThings: {notFullyFinishedDependency},
+        );
+      });
+
+      test("Partially finished (needs more total completions) dependency is blocking", () {
+        // Dependency: a task that needs 3 total completions but only has 2
+        ThingFS partiallyFinishedDependency = ThingFS(
+          id: id(),
+          groupId: id(),
+          completionDates: [now.subtract(const Duration(days: 2)), now.subtract(const Duration(days: 1))],
+          repetitionsUnit: TimePeriod.total,
+          repetitions: 3, // Needs 3, only has 2
+        );
+        // Main thing requires dependency to be fully finished
+        ThingFS mainThing = ThingFS(id: id(), groupId: id());
+        mainThing = mainThing.copyWith(dependencies: {Dependency.ofThing(partiallyFinishedDependency, FinishedStatus.fullyFinished)});
+
+        testStatus(
+          blocked: true,
+          impossibleToDo: false,
+          readyToDo: false,
+          temporallyFinished: false,
+          finished: false,
+          thing: mainThing,
+          otherThings: {partiallyFinishedDependency},
+        );
+      });
     });
   });
 
