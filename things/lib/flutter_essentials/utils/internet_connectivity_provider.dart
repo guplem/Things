@@ -39,11 +39,11 @@ class InternetConnectivityProvider extends ChangeNotifier {
 
   void setAndNotifyIfUpdated(bool isConnected) {
     if (_isConnected != isConnected) {
-      Debug.logUpdate("Connexion state has been updated. Notifying listeners.");
+      Debug.logUpdate("Connection state has been updated. Notifying listeners.");
       _isConnected = isConnected;
       notifyListeners(); // This call tells the widgets that are listening to this model to rebuild.
     } else {
-      // Debug.logDev("No update of the connexion state.");
+      // Debug.logDev("No update of the connection state.");
     }
   }
 

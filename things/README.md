@@ -57,7 +57,7 @@ By providing developers with a reliable and easy-to-use codebase, they can focus
 
 ### Software requirements
 - Flutter ^3.29.2
-- Dart SDK ^3.0.0 (comes with Flutter)
+- Dart SDK >=3.10.0 (comes with Flutter)
 - Firebase CLI (for manual deployments)
 
 ### Setup
@@ -198,6 +198,7 @@ The view contains visualizations linked to data (editors, selectors, previews, e
 ├── lib                            
 .   ├── flutter_essentials         # Extension methods and widgets missing in Flutter but helpful
 .   ├── global                     # Global widgets, constants, and utilities
+.   │   └── firebase_options.dart  # Firebase configuration
 .   ├── l10n                       # Localization/Translation related files
 .   ├── module                     # Feature modules of the app
 .   │   └── MODULE_NAME            # One directory per feature
@@ -212,7 +213,6 @@ The view contains visualizations linked to data (editors, selectors, previews, e
 .   │       └── OTHER.dart                 # Other feature-specific components
 .   ├── router                     # Navigation/routing
 .   ├── theme                      # Theme configuration
-.   ├── firebase_options.dart      # Firebase configuration
 .   └── main.dart                  # Entry point
 └── test                           # Tests
 ```

@@ -47,9 +47,11 @@ class _NoActiveThingState extends State<NoActiveThing> {
               child: TextButton.icon(
                 label: Text(localizedText(context).quickThing),
                 icon: const Icon(AppIcons.start),
-                onPressed: () {
-                  PrioritizationAlgorithm.updateActiveThing(context, remainingTime: NoActiveThing.quickThingDuration);
-                  setState(() => quickThings = getQuickThingsToDo());
+                onPressed: () async {
+                  await PrioritizationAlgorithm.updateActiveThing(context, remainingTime: NoActiveThing.quickThingDuration);
+                  if (mounted) {
+                    setState(() => quickThings = getQuickThingsToDo());
+                  }
                 },
               ),
             ),
