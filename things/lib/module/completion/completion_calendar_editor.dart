@@ -1,10 +1,10 @@
 import "package:flutter/material.dart";
-import "package:flutter_heatmap_calendar/flutter_heatmap_calendar.dart";
 import "package:intl/intl.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/data_widget.dart";
-import "package:things/module/completion/completion_editor.dart";
+import "package:things/global/widgets/heatmap/heatmap.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/module/completion/completion_editor.dart";
 import "package:things/theme/theme_custom.dart";
 
 class CompletionCalendarEditor extends DataWidget<List<DateTime>?, List<DateTime>> {
@@ -49,17 +49,15 @@ class _CompletionCalendarEditorState extends State<CompletionCalendarEditor> {
   Widget build(BuildContext context) {
     return Center(
       child: HeatMap(
-        colorsets: {0: ThemeCustom.colorScheme(context).primaryContainer},
+        color: ThemeCustom.colorScheme(context).primaryContainer,
         datasets: getCompletionTimesPerDay(completionDates),
         startDate: completionDates.isNotEmpty ? completionDates.firstOrNull : null,
         endDate: DateTime.now(),
         defaultColor: Colors.transparent,
-        colorMode: ColorMode.opacity,
         textColor: ThemeCustom.colorScheme(context).onSurface,
         borderRadius: ThemeCustom.borderRadiusStandardValue,
         scrollable: true,
         showText: true,
-        showColorTip: false,
         onClick: (DateTime selectedDate) {
           DataWidget.inPopup(
             context,
