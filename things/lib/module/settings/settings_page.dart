@@ -11,6 +11,7 @@ import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/theme_dynamic.dart";
 import "package:url_launcher/url_launcher.dart";
@@ -89,21 +90,9 @@ class _SettingsPageState extends State<SettingsPage> {
               const SizedBox(height: ThemeCustom.spaceVertical),
               SegmentedButton<ThemeMode>(
                 segments: <ButtonSegment<ThemeMode>>[
-                  ButtonSegment<ThemeMode>(
-                    value: ThemeMode.light,
-                    label: Text(localizedText(context).light),
-                    icon: const Icon(Icons.light_mode_rounded),
-                  ),
-                  ButtonSegment<ThemeMode>(
-                    value: ThemeMode.system,
-                    label: Text(localizedText(context).system),
-                    icon: const Icon(Icons.brightness_auto_rounded),
-                  ),
-                  ButtonSegment<ThemeMode>(
-                    value: ThemeMode.dark,
-                    label: Text(localizedText(context).dark),
-                    icon: const Icon(Icons.dark_mode_rounded),
-                  ),
+                  ButtonSegment<ThemeMode>(value: ThemeMode.light, label: Text(localizedText(context).light), icon: const Icon(AppIcons.themeLight)),
+                  ButtonSegment<ThemeMode>(value: ThemeMode.system, label: Text(localizedText(context).system), icon: const Icon(AppIcons.themeAuto)),
+                  ButtonSegment<ThemeMode>(value: ThemeMode.dark, label: Text(localizedText(context).dark), icon: const Icon(AppIcons.themeDark)),
                 ],
                 selected: <ThemeMode>{themeMode},
                 onSelectionChanged: (Set<ThemeMode> newSelection) {
@@ -121,12 +110,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   ButtonSegment<MaterialVersionOption>(
                     value: MaterialVersionOption.material2,
                     label: Text("${localizedText(context).material} 2"),
-                    icon: const Icon(Icons.filter_2_rounded),
+                    icon: const Icon(AppIcons.material2),
                   ),
                   ButtonSegment<MaterialVersionOption>(
                     value: MaterialVersionOption.material3,
                     label: Text("${localizedText(context).material} 3"),
-                    icon: const Icon(Icons.filter_3_rounded),
+                    icon: const Icon(AppIcons.material3),
                   ),
                 ],
                 selected: <MaterialVersionOption>{materialVersionOption},
@@ -143,7 +132,7 @@ class _SettingsPageState extends State<SettingsPage> {
               Tooltip(
                 message: "${localizedText(context).change} ${localizedText(context).main} ${localizedText(context).color}",
                 child: OutlinedButton.icon(
-                  icon: const Icon(Icons.color_lens_rounded),
+                  icon: const Icon(AppIcons.colorPicker),
                   label: Text(ThemeDynamic.colorText[ThemeDynamic.colorOptions.indexOf(colorSelected)]),
                   onPressed: () {
                     _showColorPickerDialog(context);
@@ -188,7 +177,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.copy_rounded),
+                icon: const Icon(AppIcons.copy),
                 tooltip: localizedText(context).copy,
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: userId));
@@ -300,12 +289,12 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 FilledButton.tonalIcon(
                   onPressed: () => AppRouter().navigate(const SandboxRoute()),
-                  icon: const Icon(Icons.construction_rounded),
+                  icon: const Icon(AppIcons.debug),
                   label: const Text("Sandbox"),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => AppRouter().navigate(const Material3DemoRoute()),
-                  icon: const Icon(Icons.construction_rounded),
+                  icon: const Icon(AppIcons.debug),
                   label: const Text("M3 Demo"),
                 ),
               ],
@@ -423,7 +412,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           if (isSelected)
                             Padding(
                               padding: const EdgeInsets.only(right: ThemeCustom.spaceHorizontal),
-                              child: Icon(Icons.check_circle, size: 18, color: colorScheme.onSecondaryContainer),
+                              child: Icon(AppIcons.selectedIndicator, size: 18, color: colorScheme.onSecondaryContainer),
                             ),
                           Text(ThemeDynamic.colorText[index], style: TextStyle(fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
                         ],

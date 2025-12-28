@@ -3,6 +3,7 @@ import "package:intl/intl.dart";
 import "package:things/global/widgets/data_widget.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 import "package:weekday_selector/weekday_selector.dart";
 
 class WeekScheduleEditor extends DataWidget<WeekSchedule?, WeekSchedule?> {
@@ -84,7 +85,7 @@ class _DateEditorState extends State<WeekScheduleEditor> {
             if (widget.allowRemove)
               IconButton(
                 tooltip: localizedText(context).remove,
-                icon: const Icon(Icons.remove_circle_rounded),
+                icon: const Icon(AppIcons.remove),
                 onPressed: () {
                   _hasUserEdited = true;
                   widget.onUpdate(null);

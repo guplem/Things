@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/global/widgets/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 
 enum Status { delete, complete }
 
@@ -56,7 +57,7 @@ class _StatusEditorState extends State<StatusEditor> {
               title: Text(localizedText(context).markAsCompleted),
               value: Status.complete,
               toggleable: widget.allowDeselectComplete,
-              secondary: Icon(Icons.check_circle_rounded, color: _selectedOption == Status.complete ? Theme.of(context).colorScheme.primary : null),
+              secondary: Icon(AppIcons.statusComplete, color: _selectedOption == Status.complete ? Theme.of(context).colorScheme.primary : null),
             ),
           if (!widget.disableDeleteOption)
             RadioListTile<Status>(
@@ -64,7 +65,7 @@ class _StatusEditorState extends State<StatusEditor> {
               // subtitle: Text(localizedText(context).dependenciesAndRequirementsWillBeDeleted),
               value: Status.delete,
               toggleable: widget.allowDeselectDelete,
-              secondary: Icon(Icons.delete_rounded, color: _selectedOption == Status.delete ? Theme.of(context).colorScheme.error : null),
+              secondary: Icon(AppIcons.delete, color: _selectedOption == Status.delete ? Theme.of(context).colorScheme.error : null),
             ),
         ],
       ),

@@ -7,6 +7,7 @@ import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/session_duration.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class SessionDuration extends StatefulWidget {
@@ -43,7 +44,7 @@ class _SessionDurationState extends State<SessionDuration> {
           child: Text(localizedText(context).sessionRemainingTime, style: ThemeCustom.textTheme(context).titleLarge),
         ),
         FilledButton.tonalIcon(
-          icon: const Icon(Icons.timer_outlined),
+          icon: const Icon(AppIcons.timerOutlined),
           onPressed: () => showSessionDurationPicker(context),
           label: ValueListenableBuilder<UserFS?>(
             valueListenable: LoggedUserService().userNotifier,

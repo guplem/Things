@@ -1,14 +1,15 @@
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/global/widgets/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/user/user_members_editor.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/global/widgets/library.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
@@ -73,7 +74,7 @@ class _GroupPageState extends State<GroupPage> {
                           if (savedGroup.members.length <= 1) {
                             return IconButton(
                               tooltip: localizedText(context).delete,
-                              icon: const Icon(Icons.delete_rounded),
+                              icon: const Icon(AppIcons.delete),
                               onPressed: () {
                                 showDialog(
                                   context: context,
@@ -91,7 +92,7 @@ class _GroupPageState extends State<GroupPage> {
                           } else {
                             return IconButton(
                               tooltip: localizedText(context).abandonGroup,
-                              icon: const Icon(Icons.group_remove_rounded),
+                              icon: const Icon(AppIcons.leaveGroup),
                               onPressed: () {
                                 GroupRepository().updateMembers(
                                   groupId: savedGroup.id!,
@@ -116,7 +117,7 @@ class _GroupPageState extends State<GroupPage> {
                         tooltip: localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase()),
                         label: Row(
                           children: [
-                            const Icon(Icons.save_rounded),
+                            const Icon(AppIcons.save),
                             Text("  ${localizedText(context).save} "),
                           ], // Spaces for proper positioning of icon-text inside the button
                         ),

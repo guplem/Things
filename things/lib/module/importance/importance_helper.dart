@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 
 String getImportanceLabel(BuildContext context, double importance, {bool feminine = true, bool singular = true}) {
   if (importance < 0.25) {
@@ -27,13 +28,13 @@ String getImportanceExplanation(BuildContext context, double importance) {
 
 IconData getImportanceIcon(double importance) {
   if (importance < 0.25) {
-    return Icons.local_cafe_rounded;
+    return AppIcons.importanceLow;
   } else if (importance < 0.5) {
-    return Icons.grade;
+    return AppIcons.importanceMedium;
   } else if (importance < 0.75) {
-    return Icons.priority_high_rounded;
+    return AppIcons.importanceHigh;
   } else {
-    return Icons.whatshot_rounded;
+    return AppIcons.importanceCritical;
   }
 }
 

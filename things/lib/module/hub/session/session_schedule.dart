@@ -6,6 +6,7 @@ import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/global/widgets/texts/title_section.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 import "package:uuid/uuid.dart";
 
 class SessionSchedule extends StatelessWidget {
@@ -41,7 +42,7 @@ class SessionSchedule extends StatelessWidget {
                       IconButton(
                         onPressed: () => LoggedUserService().updateSchedule(user: user),
                         tooltip: localizedText(context).refresh,
-                        icon: const Icon(Icons.refresh_rounded),
+                        icon: const Icon(AppIcons.refresh),
                       ),
                   ],
                 ),

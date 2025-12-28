@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/user/data/user_fs.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class UserIcon extends StatelessWidget {
@@ -34,7 +35,7 @@ class UserIcon extends StatelessWidget {
                   ? ThemeCustom.colorScheme(context).surfaceContainerHighest
                   : ThemeCustom.colorScheme(context).primary,
               backgroundImage: user.photoURL == null ? null : Image.network(user.photoURL!, fit: BoxFit.fill).image,
-              child: user.photoURL == null ? Icon(Icons.person_rounded, color: ThemeCustom.colorScheme(context).onPrimary) : const SizedBox.shrink(),
+              child: user.photoURL == null ? Icon(AppIcons.user, color: ThemeCustom.colorScheme(context).onPrimary) : const SizedBox.shrink(),
             ),
           ),
         ),

@@ -1,11 +1,12 @@
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/data_widget.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/group/group_selector.dart";
-import "package:things/module/group/data/group_fs.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class GroupSelectedEditor extends DataWidget<String?, String> {
@@ -46,7 +47,7 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
           ),
         if (groupId == null)
           FilledButton(onPressed: openGroupSelector, child: Text(localizedText(context).selectTheMasc(localizedText(context).group(1)))),
-        if (groupId != null) IconButton(onPressed: openGroupSelector, icon: const Icon(Icons.compare_arrows_rounded)),
+        if (groupId != null) IconButton(onPressed: openGroupSelector, icon: const Icon(AppIcons.compare)),
       ],
     );
   }

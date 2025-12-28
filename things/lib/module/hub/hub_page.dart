@@ -18,6 +18,7 @@ import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/user_icon.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
@@ -37,7 +38,7 @@ class _HubPageState extends State<HubPage> {
         valueListenable: ThingRepository().getAllLoaded,
         builder: (BuildContext context, Set<ValueNotifier<ThingFS?>> things, Widget? child) {
           return OutlinedButton.icon(
-            icon: const Icon(Icons.search_rounded),
+            icon: const Icon(AppIcons.search),
             onPressed: things.isEmpty
                 ? null
                 : () {
@@ -49,8 +50,8 @@ class _HubPageState extends State<HubPage> {
       ),
       appBarActions: [
         getProvider<InternetConnectivityProvider>(context, listen: true).isConnected
-            ? Tooltip(message: localizedText(context).cloudConnected, child: const Icon(Icons.cloud_done_rounded))
-            : Tooltip(message: localizedText(context).cloudDisconnected, child: const Icon(Icons.cloud_off_rounded)),
+            ? Tooltip(message: localizedText(context).cloudConnected, child: const Icon(AppIcons.cloudConnected))
+            : Tooltip(message: localizedText(context).cloudDisconnected, child: const Icon(AppIcons.cloudDisconnected)),
         Padding(
           padding: ThemeCustom.paddingVertical,
           child: Tooltip(
@@ -68,7 +69,7 @@ class _HubPageState extends State<HubPage> {
       tabs: [
         PageLayoutItem(
           title: localizedText(context).activeThing,
-          icon: Icons.home_rounded,
+          icon: AppIcons.home,
           bodyBuilder: (context, scrollController) {
             return Align(
               alignment: Alignment.topCenter,
@@ -78,12 +79,12 @@ class _HubPageState extends State<HubPage> {
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => ThingCreation.openInDialog(context, groupOfThing: null),
             label: Text(localizedText(context).newFem(localizedText(context).thing(1))),
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(AppIcons.add),
           ),
         ),
         PageLayoutItem(
           title: localizedText(context).session,
-          icon: Icons.schedule_rounded,
+          icon: AppIcons.session,
           bodyBuilder: (context, scrollController) {
             return Align(
               alignment: Alignment.topCenter,
@@ -101,29 +102,25 @@ class _HubPageState extends State<HubPage> {
         ),
         PageLayoutItem(
           title: localizedText(context).schedule,
-          icon: Icons.view_list_rounded,
+          icon: AppIcons.scheduleList,
           bodyBuilder: (context, scrollController) {
             return SessionSchedule(scrollController: scrollController);
           },
         ),
         PageLayoutItem(
           title: localizedText(context).group(2),
-          icon: Icons.sticky_note_2_rounded,
+          icon: AppIcons.group,
           bodyBuilder: (context, scrollController) => GroupsList(scrollController),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => GroupCreation.openInDialog(context),
             label: Text(localizedText(context).newMasc(localizedText(context).group(1))),
-            icon: const Icon(Icons.add_circle_rounded),
+            icon: const Icon(AppIcons.addCircle),
           ),
         ),
       ],
       navigationButtons: [
         if (LoggedUserService().userNotifier.value?.hasAdminAccess() ?? false)
-          NavigationItem(
-            icon: Icons.fact_check_rounded,
-            label: localizedText(context).need(2),
-            onPressed: () => AppRouter().navigate(const NeedsRoute()),
-          ),
+          NavigationItem(icon: AppIcons.need, label: localizedText(context).need(2), onPressed: () => AppRouter().navigate(const NeedsRoute())),
       ],
     );
   }

@@ -7,6 +7,7 @@ import "package:things/global/widgets/data_widget.dart";
 import "package:things/module/frequency/frequency_data.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class FrequencyEditor extends DataWidget<FrequencyData?, FrequencyData?> {
@@ -239,7 +240,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
                       widget.onUpdate(frequencyData);
                       _hasUserEdited = true;
                     }),
-                    icon: const Icon(Icons.remove_circle_rounded),
+                    icon: const Icon(AppIcons.remove),
                   ),
               ],
             ),

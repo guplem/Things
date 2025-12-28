@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 
 Map<DateTime, int>? getCompletionTimesPerDay(List<DateTime>? dates) {
   if (dates == null) return null;
@@ -45,15 +46,15 @@ String getCompletionStatusTooltip(BuildContext context, int status) {
 IconData getCompletionStatusIcon(int status) {
   switch (status) {
     case 0:
-      return Icons.play_arrow_rounded;
+      return AppIcons.statusNotStarted;
     case 1:
-      return Icons.play_circle_fill_rounded;
+      return AppIcons.statusInProgress;
     case 2:
-      return Icons.hourglass_bottom_rounded;
+      return AppIcons.statusAlmostComplete;
     case 3:
-      return Icons.check_circle_rounded;
+      return AppIcons.statusComplete;
     default:
-      return Icons.error_rounded;
+      return AppIcons.statusError;
   }
 }
 

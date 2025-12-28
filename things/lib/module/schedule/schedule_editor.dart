@@ -5,6 +5,7 @@ import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/schedule/week_schedule_editor.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class ScheduleEditor extends DataWidget<ScheduleData?, ScheduleData> {
@@ -103,7 +104,7 @@ class _DateEditorState extends State<ScheduleEditor> {
                               _hasUserEdited = true;
                               widget.onUpdate(getUpdatedSchedule());
                             }),
-                            icon: const Icon(Icons.remove_circle_rounded),
+                            icon: const Icon(AppIcons.remove),
                           ),
                       ],
                     ),
@@ -138,7 +139,7 @@ class _DateEditorState extends State<ScheduleEditor> {
           }),
         TextButton.icon(
           label: Text(localizedText(context).addWeeklySchedule),
-          icon: const Icon(Icons.add_circle_rounded),
+          icon: const Icon(AppIcons.addCircle),
           onPressed: weeklySchedule == null
               ? null
               : () {

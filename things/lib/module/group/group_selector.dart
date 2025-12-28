@@ -7,6 +7,7 @@ import "package:things/global/widgets/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
+import "package:things/theme/app_icons.dart";
 
 class GroupSelector extends DataWidget<String?, GroupFS> {
   final Set<String> excludeFromResults;
@@ -105,7 +106,7 @@ class _GroupSelectorState extends State<GroupSelector> {
                 controller: searchTextController,
                 decoration: InputDecoration(
                   hintText: localizedText(context).searchSomething(localizedText(context).group(2)),
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const Icon(AppIcons.search),
                   suffixIcon: Padding(
                     padding: const EdgeInsets.all(10),
                     child: SizedBox.square(dimension: 10, child: isFiltering ? const CircularProgressIndicator() : null),

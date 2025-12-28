@@ -2,6 +2,7 @@ import "dart:math";
 import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
 import "package:things/global/widgets/data_widget.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/user_icon.dart";
@@ -99,7 +100,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                                 : {},
                           ),
                         ),
-                  icon: const Icon(Icons.group_add_rounded),
+                  icon: const Icon(AppIcons.addMembers),
                 ),
             ],
           ),

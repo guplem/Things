@@ -1,16 +1,17 @@
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/global/widgets/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/search/search_page.dart";
 import "package:things/module/thing/thing_creation.dart";
 import "package:things/module/user/user_members_editor.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/global/widgets/library.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class GroupPreview extends StatefulWidget {
@@ -100,7 +101,7 @@ class _GroupPreviewState extends State<GroupPreview> {
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.edit_rounded),
+          icon: const Icon(AppIcons.edit),
           onPressed: () => AppRouter().navigate(GroupRoute(groupId: group.id!)),
           tooltip: "${localizedText(context).edit} ${localizedText(context).group(1).toLowerCase()}",
         ),
@@ -135,7 +136,7 @@ class _GroupPreviewState extends State<GroupPreview> {
           ),
           IconButton(
             onPressed: () => ThingCreation.openInDialog(context, groupOfThing: group.id),
-            icon: const Icon(Icons.add_task_rounded),
+            icon: const Icon(AppIcons.addTask),
             tooltip: localizedText(context).createNewFem(localizedText(context).thing(1)),
             color: ThemeCustom.colorScheme(context).primary,
           ),

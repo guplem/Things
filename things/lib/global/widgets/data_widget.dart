@@ -7,6 +7,7 @@ import "package:things/module/rejection/rejection_reason.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 /// The first type parameter is the type of the initial value.
@@ -61,7 +62,7 @@ abstract class DataWidget<I, U> extends StatefulWidget {
                       message: helpMessage,
                       child: const Padding(
                         padding: EdgeInsets.only(bottom: 5, left: ThemeCustom.spaceHorizontal),
-                        child: Icon(Icons.info_outline_rounded, size: 18),
+                        child: Icon(AppIcons.info, size: 18),
                       ),
                     ),
                 ],

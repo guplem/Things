@@ -5,15 +5,16 @@ import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
 import "package:things/data/firestore_document.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/flutter_essentials/widgets/page_layout.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/search/search_controller.dart";
 import "package:things/module/search/section/filter_toggle.dart";
 import "package:things/module/search/section/model/search_filter.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/thing/thing_preview.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/flutter_essentials/widgets/page_layout.dart";
-import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 @RoutePage()
@@ -92,7 +93,7 @@ class _SearchPageState extends State<SearchPage> {
       tabs: [
         PageLayoutItem(
           title: localizedText(context).search,
-          icon: Icons.search,
+          icon: AppIcons.search,
           bodyBuilder: (context, scrollController) => ValueListenableBuilder(
             valueListenable: searchController.displayedThings,
             builder: (context, List<ValueNotifier<ThingFS?>> displayedThings, child) {
@@ -143,13 +144,13 @@ class _SearchPageState extends State<SearchPage> {
               contentPadding: const EdgeInsets.all(0),
               labelText: localizedText(context).search,
               hintText: localizedText(context).searchSomething(localizedText(context).thing(2)),
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(AppIcons.search),
               suffixIcon: IconButton(
                 onPressed: () {
                   searchController.updateSearchText(null);
                   textSearchController.clear();
                 },
-                icon: const Icon(Icons.clear_rounded),
+                icon: const Icon(AppIcons.clear),
               ),
               floatingLabelBehavior: FloatingLabelBehavior.never,
               border: OutlineInputBorder(borderRadius: ThemeCustom.borderRadiusFullyRounded),
@@ -158,7 +159,7 @@ class _SearchPageState extends State<SearchPage> {
           ),
         ),
         if (_isSmallPage(context))
-          IconButton(icon: const Icon(Icons.filter_list), onPressed: _showFiltersDialog, tooltip: localizedText(context).filters),
+          IconButton(icon: const Icon(AppIcons.filter), onPressed: _showFiltersDialog, tooltip: localizedText(context).filters),
       ],
     );
   }
