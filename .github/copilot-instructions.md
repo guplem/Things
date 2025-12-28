@@ -42,6 +42,11 @@ ValueListenableBuilder<ThingFS?>(
 )
 ```
 
+**Dependencies & Dependants** – Core concept for task prerequisites:
+
+- **Dependencies**: Things that THIS thing requires to be completed first. Stored in `ThingFS.dependencies`.
+- **Dependants**: Other things that require THIS thing. Computed dynamically by scanning all things for dependencies (not stored on the thing itself). Editors like `DependenciesDependantEditor` immediately save changes to dependant things' dependencies.
+
 **Models** – Use `@MappableClass` with `dart_mappable`. Include validation via `getInvalidErrors(context)`:
 
 ```dart
