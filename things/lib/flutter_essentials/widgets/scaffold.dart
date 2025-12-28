@@ -4,6 +4,7 @@ import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
 import "package:flutter/services.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/global/widgets/app_update_banner.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:visibility_detector/visibility_detector.dart";
 
@@ -142,6 +143,13 @@ class _ScaffoldCustomState extends State<ScaffoldCustom> {
   }
 
   Widget getBody(BuildContext context) {
-    return SafeArea(maintainBottomViewPadding: true, bottom: false, child: widget.body ?? widget.bodyBuilder!(context, _scrollController));
+    return Column(
+      children: <Widget>[
+        const AppUpdateBanner(),
+        Expanded(
+          child: SafeArea(maintainBottomViewPadding: true, bottom: false, child: widget.body ?? widget.bodyBuilder!(context, _scrollController)),
+        ),
+      ],
+    );
   }
 }

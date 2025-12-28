@@ -47,6 +47,7 @@ dependencies:
   async: ^2.11.0 # To work with asynchronous computations
   http: ^1.2.2 # To make HTTP requests
   universal_io: ^2.2.2 # To have access to IO operations in the web
+  web: ^1.1.1 # For web-specific APIs (window.location.reload, etc.)
   internet_connection_checker_plus: ^2.5.1 # To check if the user has internet connection
   visibility_detector: ^0.4.0+2 # To detect if a widget is visible on the screen
   animate_do: ^4.2.0 # To animate widgets

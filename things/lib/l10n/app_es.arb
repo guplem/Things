@@ -282,5 +282,6 @@
   "deprioritize": "Despriorizar",
   "deprioritizeGroupsTooltip": "Los grupos no seleccionados tendrán prioridad reducida pero pueden aparecer",
   "avoid": "Evitar",
-  "avoidGroupsTooltip": "Los grupos no seleccionados solo aparecerán cuando no haya otras Cosas disponibles"
+  "avoidGroupsTooltip": "Los grupos no seleccionados solo aparecerán cuando no haya otras Cosas disponibles",
+  "newVersionAvailable": "Hay una nueva versión disponible. Actualiza para obtenerla."
 }
