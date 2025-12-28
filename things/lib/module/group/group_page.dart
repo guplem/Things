@@ -1,4 +1,5 @@
 import "package:auto_route/auto_route.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/library.dart";
@@ -32,6 +33,9 @@ class _GroupPageState extends State<GroupPage> {
   // PAGE CONFIGURATION VARIABLES
   final ValueNotifier<bool> savingNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<String?> forbidingSaveErrorNotifier = ValueNotifier<String?>(null);
+
+  /// Whether to show raw JSON data instead of the regular editor UI
+  bool _rawMode = false;
 
   @override
   void dispose() {
@@ -68,6 +72,12 @@ class _GroupPageState extends State<GroupPage> {
                 appBar: AppBar(
                   title: Text("${localizedText(context).group(1)} ${localizedText(context).details}"),
                   actions: [
+                    if (kDebugMode)
+                      IconButton(
+                        tooltip: _rawMode ? localizedText(context).details : "Raw Data",
+                        icon: Icon(_rawMode ? AppIcons.edit : AppIcons.debug),
+                        onPressed: () => setState(() => _rawMode = !_rawMode),
+                      ),
                     if (savedGroup != null)
                       Builder(
                         builder: (context) {
@@ -126,6 +136,19 @@ class _GroupPageState extends State<GroupPage> {
                   },
                 ),
                 bodyBuilder: (BuildContext context, ScrollController scrollController) {
+                  // Raw mode: Show JSON data for debugging
+                  if (_rawMode) {
+                    return RawDataView(
+                      title: "${localizedText(context).group(1)} Raw Data",
+                      data: {
+                        "savedGroup": savedGroup?.toMap(),
+                        "localEdits": {"name": name, "description": description, "members": members?.toList()},
+                        "hasModifications": _hasModifications(savedGroup),
+                        "forbidingSaveError": forbidingSaveErrorNotifier.value,
+                      },
+                    );
+                  }
+
                   return SingleChildScrollView(
                     controller: scrollController,
                     child: SmartPaddingCenterColumn(
