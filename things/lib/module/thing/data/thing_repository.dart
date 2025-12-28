@@ -2,6 +2,8 @@ import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:fuzzywuzzy/fuzzywuzzy.dart";
 import "package:fuzzywuzzy/model/extracted_result.dart";
+import "package:things/data/i_streamed_repository.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/frequency/frequency_data.dart";
@@ -9,8 +11,6 @@ import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/user/data/user_repository.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/data/i_streamed_repository.dart";
 
 class ThingRepository extends iStreamedRepository<ThingFS> {
   // Static private reference to the instance
@@ -332,6 +332,91 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
         .update({"lastUpdateOfDependants": thingJson["lastUpdateOfDependants"]})
         .then((_) => Debug.logUploaded("Updated thing dependants"))
         .catchError((error) => Debug.logError("Failed to update thing dependants: $error"));
+  }
+
+  /// Moves a Thing from one group to another.
+  ///
+  /// This involves:
+  /// 1. Creating the Thing in the new group (with a new ID)
+  /// 2. Updating other Things that depend on the moved Thing (their dependencies point to the old thingId/groupId)
+  /// 3. Updating the user's active thing reference if it was the moved Thing
+  /// 4. Deleting the old Thing from the original group
+  ///
+  /// Returns the newly created Thing in the new group, or null if the operation failed.
+  Future<ThingFS?> moveToGroup({
+    required ThingFS thing,
+    required String newGroupId,
+    required String? currentActiveThingId,
+    required Future<void> Function(ThingFS newThing) updateActiveThingCallback,
+  }) async {
+    if (thing.id == null) {
+      Debug.logError("Cannot move a Thing without an ID to a new group");
+      return null;
+    }
+
+    final String oldThingId = thing.id!;
+    final String oldGroupId = thing.groupId;
+
+    // 1. Create the Thing in the new group (with a new ID)
+    final ThingFS thingForNewGroup = thing.copyWith(id: null, groupId: newGroupId);
+    final Set<ThingFS> createdThings = await (await set(objects: {thingForNewGroup}, parentDocumentIds: [newGroupId])).future();
+
+    if (createdThings.isEmpty || createdThings.first.id == null) {
+      Debug.logError("Failed to create Thing in new group");
+      return null;
+    }
+
+    final ThingFS newThing = createdThings.first;
+    final String newThingId = newThing.id!;
+
+    Debug.log("Thing moved: old($oldGroupId/$oldThingId) -> new($newGroupId/$newThingId)");
+
+    // 2. Update other Things that depend on the moved Thing
+    // Find all things that have a dependency pointing to the old thing
+    final Set<ThingFS> allThings = rawData;
+    final List<Future<void>> updateFutures = [];
+
+    for (final ThingFS otherThing in allThings) {
+      // Skip the old thing itself
+      if (otherThing.id == oldThingId && otherThing.groupId == oldGroupId) continue;
+      // Skip the new thing (just created)
+      if (otherThing.id == newThingId && otherThing.groupId == newGroupId) continue;
+
+      // Check if this thing has any dependencies pointing to the old thing
+      final Set<Dependency> oldDependencies = otherThing.dependencies;
+      final bool hasDependencyToOldThing = oldDependencies.any((Dependency dep) => dep.thingId == oldThingId && dep.groupId == oldGroupId);
+
+      if (hasDependencyToOldThing) {
+        // Update dependencies to point to the new thing
+        final Set<Dependency> updatedDependencies = oldDependencies.map((Dependency dep) {
+          if (dep.thingId == oldThingId && dep.groupId == oldGroupId) {
+            return Dependency(thingId: newThingId, groupId: newGroupId, completionCriteria: dep.completionCriteria);
+          }
+          return dep;
+        }).toSet();
+
+        Debug.log("Updating dependencies of ${otherThing.id} to point to new thing location");
+        updateFutures.add(dependenciesChange(thingReference: otherThing.asRef(), dependencies: updatedDependencies));
+      }
+    }
+
+    // Wait for all dependency updates to complete
+    if (updateFutures.isNotEmpty) {
+      await Future.wait(updateFutures);
+      Debug.log("Updated ${updateFutures.length} things with dependencies pointing to the moved thing");
+    }
+
+    // 3. Update the user's active thing reference if it was the moved Thing
+    if (currentActiveThingId == oldThingId) {
+      await updateActiveThingCallback(newThing);
+    }
+
+    // 4. Delete the old Thing from the original group
+    await deleteHard(parentDocumentIds: [oldGroupId], documentIds: {oldThingId});
+
+    Debug.logUploaded("Successfully moved Thing from $oldGroupId/$oldThingId to $newGroupId/$newThingId");
+
+    return newThing;
   }
 
   //#endregion
