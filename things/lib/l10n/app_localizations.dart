@@ -1771,12 +1771,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Non-selected groups will only appear when no other Things are available'**
   String get avoidGroupsTooltip;
-
-  /// No description provided for @newVersionAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'A new version is available. Refresh to update.'**
-  String get newVersionAvailable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
