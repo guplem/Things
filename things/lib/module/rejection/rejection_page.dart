@@ -315,47 +315,53 @@ class _RejectionPageState extends State<RejectionPage> {
                                 ValueListenableBuilder(
                                   valueListenable: forbidingSaveErrorNotifier,
                                   builder: (context, forbidingSaveError, _) {
-                                    return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      children: [
-                                        if (_hasModifications(savedThing) && forbidingSaveError != null)
-                                          Text(
-                                            forbidingSaveError,
-                                            style: ThemeCustom.textTheme(context).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).error),
-                                          ),
-                                        if (_hasModifications(savedThing) && forbidingSaveError != null) const Gap.vertical(),
-                                        _hasModifications(savedThing)
-                                            ? FilledButton.tonalIcon(
-                                                onPressed: (savedThing == null || saving || forbidingSaveError != null)
-                                                    ? null
-                                                    : () {
-                                                        _save(savedThing);
-                                                        _rejectThing(
+                                    return SizedBox(
+                                      width: double.infinity,
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          if (_hasModifications(savedThing) && forbidingSaveError != null)
+                                            Text(
+                                              forbidingSaveError,
+                                              style: ThemeCustom.textTheme(
+                                                context,
+                                              ).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).error),
+                                            ),
+                                          if (_hasModifications(savedThing) && forbidingSaveError != null) const Gap.vertical(),
+                                          _hasModifications(savedThing)
+                                              ? FilledButton.tonalIcon(
+                                                  onPressed: (savedThing == null || saving || forbidingSaveError != null)
+                                                      ? null
+                                                      : () {
+                                                          _save(savedThing);
+                                                          _rejectThing(
+                                                            context: context,
+                                                            thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId),
+                                                            savedThing: savedThing,
+                                                          );
+                                                        },
+                                                  icon: const Icon(AppIcons.confirm),
+                                                  label: Text(
+                                                    "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}",
+                                                  ),
+                                                )
+                                              : FilledButton.tonalIcon(
+                                                  onPressed: (savedThing == null || saving)
+                                                      ? null
+                                                      : () => _rejectThing(
                                                           context: context,
                                                           thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId),
                                                           savedThing: savedThing,
-                                                        );
-                                                      },
-                                                icon: const Icon(AppIcons.confirm),
-                                                label: Text(
-                                                  "${localizedText(context).save} ${localizedText(context).and} ${localizedText(context).reject} ${localizedText(context).thing(1)}",
+                                                        ),
+                                                  icon: const Icon(AppIcons.renew),
+                                                  label: Text(localizedText(context).reject),
                                                 ),
-                                              )
-                                            : FilledButton.tonalIcon(
-                                                onPressed: (savedThing == null || saving)
-                                                    ? null
-                                                    : () => _rejectThing(
-                                                        context: context,
-                                                        thingReference: ThingRef(thingId: widget.thingId, groupId: widget.groupId),
-                                                        savedThing: savedThing,
-                                                      ),
-                                                icon: const Icon(AppIcons.renew),
-                                                label: Text(localizedText(context).reject),
-                                              ),
-                                      ],
+                                        ],
+                                      ),
                                     );
                                   },
                                 ),
+                                const SizedBox(height: ThemeCustom.spaceVertical),
                               ],
                             ),
                     ),
