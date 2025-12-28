@@ -31,21 +31,24 @@ class BuildInfo {
 
   /// Returns a formatted string showing the build info.
   /// Example: "Built: 2024-01-15 10:30 (abc1234)"
-  static String get formattedBuildInfo {
+  static String formattedBuildInfo({bool utc = true}) {
     if (isDevBuild) {
       return "Development Build";
     }
 
     String formattedTimestamp = buildTimestamp;
     try {
-      final DateTime dateTime = DateTime.parse(buildTimestamp);
-      // Format as "YYYY-MM-DD HH:mm UTC"
+      final DateTime parsed = DateTime.parse(buildTimestamp);
+      // toUtc()/toLocal() return a new DateTime; assign the result.
+      final DateTime dateTime = utc ? parsed.toUtc() : parsed.toLocal();
+      final String zoneLabel = utc ? "UTC" : "Local";
+      // Format as "YYYY-MM-DD HH:mm <zone>"
       formattedTimestamp =
           "${dateTime.year.toString().padLeft(4, '0')}-"
           "${dateTime.month.toString().padLeft(2, '0')}-"
           "${dateTime.day.toString().padLeft(2, '0')} "
           "${dateTime.hour.toString().padLeft(2, '0')}:"
-          "${dateTime.minute.toString().padLeft(2, '0')} UTC";
+          "${dateTime.minute.toString().padLeft(2, '0')} $zoneLabel";
     } catch (e) {
       // Keep original if parsing fails
     }

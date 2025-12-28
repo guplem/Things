@@ -261,7 +261,7 @@ class _SettingsPageState extends State<SettingsPage> {
               String buildNumber = packageInfo?.buildNumber ?? "BuildNumber";
               // BuildInfo contains compile-time constants that are embedded in the code,
               // ensuring the displayed info always matches the running code version.
-              String buildInfo = BuildInfo.formattedBuildInfo;
+              String buildInfo = BuildInfo.formattedBuildInfo(utc: false);
               return kDebugMode
                   ? Text("DevMode\n$appName ($packageName)\nv$version build $buildNumber\n$buildInfo", textAlign: TextAlign.center)
                   : Column(
