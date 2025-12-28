@@ -1,7 +1,9 @@
 // Copyright 2021 The Flutter team. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-// ignore_for_file: prefer_double_quotes, always_use_package_imports
+
+// ignore_for_file: prefer_double_quotes, always_use_package_imports, always_declare_return_types, type_annotate_public_apis
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';

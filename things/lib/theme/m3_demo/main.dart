@@ -2,11 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: prefer_double_quotes, always_use_package_imports
+// Extracted from: https://github.com/flutter/samples/tree/main/material_3_demo/lib/src
+
+// ignore_for_file: prefer_double_quotes, always_use_package_imports, always_declare_return_types, type_annotate_public_apis
 
 import "package:auto_route/auto_route.dart";
-
 import 'package:flutter/material.dart';
+
 import 'src/constants.dart';
 import 'src/home.dart';
 
