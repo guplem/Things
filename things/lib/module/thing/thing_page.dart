@@ -1,4 +1,5 @@
 import "package:auto_route/auto_route.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/library.dart";
@@ -55,6 +56,9 @@ class _ThingPageState extends State<ThingPage> {
   final ValueNotifier<bool> savingNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<String?> forbidingSaveErrorNotifier = ValueNotifier<String?>(null);
 
+  /// Whether to show raw JSON data instead of the regular editor UI
+  bool _rawMode = false;
+
   @override
   void dispose() {
     savingNotifier.dispose();
@@ -88,6 +92,12 @@ class _ThingPageState extends State<ThingPage> {
                 appBar: AppBar(
                   title: Text("${localizedText(context).thing(1)} ${localizedText(context).details}"),
                   actions: [
+                    if (kDebugMode)
+                      IconButton(
+                        tooltip: _rawMode ? localizedText(context).details : "Raw Data",
+                        icon: Icon(_rawMode ? AppIcons.edit : AppIcons.debug),
+                        onPressed: () => setState(() => _rawMode = !_rawMode),
+                      ),
                     if (savedThing != null)
                       IconButton(
                         tooltip: localizedText(context).delete,
@@ -143,6 +153,41 @@ class _ThingPageState extends State<ThingPage> {
                   },
                 ),
                 bodyBuilder: (BuildContext context, ScrollController scrollController) {
+                  // Raw mode: Show JSON data for debugging
+                  if (_rawMode) {
+                    return RawDataView(
+                      title: "${localizedText(context).thing(1)} Raw Data",
+                      data: {
+                        "savedThing": savedThing?.toMap(),
+                        "localEdits": {
+                          "name": name,
+                          "description": description,
+                          "importance": importance,
+                          "needs": needs?.toList(),
+                          "durationMin": durationMin?.inSeconds,
+                          "durationMax": durationMax?.inSeconds,
+                          "schedule": schedule != null
+                              ? {"start": schedule!.start?.toIso8601String(), "weeklySchedule": schedule!.weeklySchedule.toString()}
+                              : null,
+                          "frequency": frequency != null
+                              ? {
+                                  "repetitions": frequency!.repetitions,
+                                  "repetitionsUnit": frequency!.repetitionsUnit.name,
+                                  "wait": frequency!.wait,
+                                  "waitUnit": frequency!.waitUnit.name,
+                                  "finishDate": frequency!.finishDate?.toIso8601String(),
+                                }
+                              : null,
+                          "completionDates": completionDates?.map((d) => d.toIso8601String()).toList(),
+                          "dependencies": dependencies?.map((d) => d.toMap()).toList(),
+                          "dependants": dependants?.map((k, v) => MapEntry(k.toMap().toString(), v.toMap())),
+                        },
+                        "hasModifications": _hasModifications(savedThing),
+                        "forbidingSaveError": forbidingSaveErrorNotifier.value,
+                      },
+                    );
+                  }
+
                   return SingleChildScrollView(
                     controller: scrollController,
                     child: SmartPaddingCenterColumn(
