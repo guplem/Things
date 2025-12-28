@@ -1,9 +1,8 @@
-import "package:things/module/thing/data/thing_reference.dart";
-
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
 import "package:dart_mappable/dart_mappable.dart";
 import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 
 // MANDATORY PART
@@ -23,17 +22,27 @@ enum FinishedStatus {
 
 @MappableClass() // to be able to know the type while using polymorphism: https://pub.dev/documentation/dart_mappable/latest/topics/Polymorphism-topic.html
 class Dependency with DependencyMappable {
+  /// The ID of the thing that is required (the prerequisite).
   @MappableField(key: "thingId")
   final String thingId;
+
+  /// The group ID of the thing that is required.
   @MappableField(key: "groupId")
   final String groupId;
+
+  /// The ID of the thing that HAS this dependency (the dependant).
+  /// This field ensures each Dependency is unique (when used as a Map key),
+  /// since multiple things can depend on the same required thing.
+  @MappableField(key: "dependantThingId")
+  final String? dependantThingId;
+
   @MappableField(key: "completionCriteria")
   final FinishedStatus completionCriteria;
 
-  Dependency({required this.thingId, required this.groupId, required this.completionCriteria});
+  Dependency({required this.thingId, required this.groupId, required this.completionCriteria, this.dependantThingId});
 
-  factory Dependency.ofThing(ThingFS thing, FinishedStatus completionCriteria) =>
-      Dependency(thingId: thing.id!, groupId: thing.groupId, completionCriteria: completionCriteria);
+  factory Dependency.ofThing(ThingFS thing, FinishedStatus completionCriteria, {String? dependantThingId}) =>
+      Dependency(thingId: thing.id!, groupId: thing.groupId, completionCriteria: completionCriteria, dependantThingId: dependantThingId);
 
   ThingRef get thingReference => ThingRef(thingId: thingId, groupId: groupId);
 

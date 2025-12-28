@@ -371,6 +371,15 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
 
     Debug.log("Thing moved: old($oldGroupId/$oldThingId) -> new($newGroupId/$newThingId)");
 
+    // 1b. Update the moved thing's own dependencies to use the new thing ID as dependantThingId
+    if (newThing.dependencies.isNotEmpty) {
+      final Set<Dependency> updatedOwnDependencies = newThing.dependencies.map((Dependency dep) {
+        return dep.copyWith(dependantThingId: newThingId);
+      }).toSet();
+      await dependenciesChange(thingReference: newThing.asRef(), dependencies: updatedOwnDependencies);
+      Debug.log("Updated moved thing's own dependencies with new dependantThingId: $newThingId");
+    }
+
     // 2. Update other Things that depend on the moved Thing
     // Find all things that have a dependency pointing to the old thing
     final Set<ThingFS> allThings = rawData;
@@ -390,7 +399,12 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
         // Update dependencies to point to the new thing
         final Set<Dependency> updatedDependencies = oldDependencies.map((Dependency dep) {
           if (dep.thingId == oldThingId && dep.groupId == oldGroupId) {
-            return Dependency(thingId: newThingId, groupId: newGroupId, completionCriteria: dep.completionCriteria);
+            return Dependency(
+              thingId: newThingId,
+              groupId: newGroupId,
+              completionCriteria: dep.completionCriteria,
+              dependantThingId: dep.dependantThingId,
+            );
           }
           return dep;
         }).toSet();

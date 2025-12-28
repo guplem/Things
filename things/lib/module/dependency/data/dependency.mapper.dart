@@ -84,12 +84,19 @@ class DependencyMapper extends ClassMapperBase<Dependency> {
     'completionCriteria',
     _$completionCriteria,
   );
+  static String? _$dependantThingId(Dependency v) => v.dependantThingId;
+  static const Field<Dependency, String> _f$dependantThingId = Field(
+    'dependantThingId',
+    _$dependantThingId,
+    opt: true,
+  );
 
   @override
   final MappableFields<Dependency> fields = const {
     #thingId: _f$thingId,
     #groupId: _f$groupId,
     #completionCriteria: _f$completionCriteria,
+    #dependantThingId: _f$dependantThingId,
   };
 
   static Dependency _instantiate(DecodingData data) {
@@ -97,6 +104,7 @@ class DependencyMapper extends ClassMapperBase<Dependency> {
       thingId: data.dec(_f$thingId),
       groupId: data.dec(_f$groupId),
       completionCriteria: data.dec(_f$completionCriteria),
+      dependantThingId: data.dec(_f$dependantThingId),
     );
   }
 
@@ -164,6 +172,7 @@ abstract class DependencyCopyWith<$R, $In extends Dependency, $Out>
     String? thingId,
     String? groupId,
     FinishedStatus? completionCriteria,
+    String? dependantThingId,
   });
   DependencyCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -181,11 +190,13 @@ class _DependencyCopyWithImpl<$R, $Out>
     String? thingId,
     String? groupId,
     FinishedStatus? completionCriteria,
+    Object? dependantThingId = $none,
   }) => $apply(
     FieldCopyWithData({
       if (thingId != null) #thingId: thingId,
       if (groupId != null) #groupId: groupId,
       if (completionCriteria != null) #completionCriteria: completionCriteria,
+      if (dependantThingId != $none) #dependantThingId: dependantThingId,
     }),
   );
   @override
@@ -196,6 +207,7 @@ class _DependencyCopyWithImpl<$R, $Out>
       #completionCriteria,
       or: $value.completionCriteria,
     ),
+    dependantThingId: data.get(#dependantThingId, or: $value.dependantThingId),
   );
 
   @override

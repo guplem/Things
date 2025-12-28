@@ -1,12 +1,12 @@
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/data_widget.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/dependency/dependency_preview.dart";
 import "package:things/module/thing/data/thing_reference.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/module/thing/things_selector.dart";
 import "package:things/theme/app_icons.dart";
-import "package:things/flutter_essentials/library.dart";
 
 class DependenciesRequiredEditor extends DataWidget<Set<Dependency>?, Set<Dependency>> {
   const DependenciesRequiredEditor({required this.thingId, required this.groupId, required super.onUpdate, required super.initialValue, super.key});
@@ -55,7 +55,12 @@ class _DependenciesAreaState extends State<DependenciesRequiredEditor> {
                     initialValue: dependencies!.map((e) => e.thingReference).toSet(),
                     onUpdate: (selectedThings) {
                       Set<Dependency> newDependencies = selectedThings.map((ThingRef thing) {
-                        return Dependency(thingId: thing.thingId, groupId: thing.groupId, completionCriteria: FinishedStatus.temporallyFinished);
+                        return Dependency(
+                          thingId: thing.thingId,
+                          groupId: thing.groupId,
+                          completionCriteria: FinishedStatus.temporallyFinished,
+                          dependantThingId: widget.thingId,
+                        );
                       }).toSet();
                       setState(() {
                         dependencies = newDependencies;
