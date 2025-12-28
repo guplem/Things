@@ -92,9 +92,6 @@ class _HeatMapState extends State<HeatMap> {
   /// Cached list of week data for efficient rendering
   late List<_WeekData> _weeks;
 
-  /// Cached month labels
-  late List<_MonthLabel> _monthLabels;
-
   @override
   void initState() {
     super.initState();
@@ -119,7 +116,6 @@ class _HeatMapState extends State<HeatMap> {
     _normalizedDatasets = _normalizeDatasets(widget.datasets);
     _maxValue = _computeMaxValue(_normalizedDatasets);
     _weeks = _computeWeeks();
-    _monthLabels = _computeMonthLabels();
   }
 
   static DateTime _oneYearBefore(DateTime date) => DateTime(date.year - 1, date.month, date.day);
@@ -172,21 +168,6 @@ class _HeatMapState extends State<HeatMap> {
     }
 
     return weeks;
-  }
-
-  List<_MonthLabel> _computeMonthLabels() {
-    final List<_MonthLabel> labels = [];
-    int? lastMonth;
-
-    for (int i = 0; i < _weeks.length; i++) {
-      final int month = _weeks[i].month;
-      if (month != lastMonth) {
-        labels.add(_MonthLabel(weekIndex: i, month: month));
-        lastMonth = month;
-      }
-    }
-
-    return labels;
   }
 
   Color? _getColorForValue(int? value) {
@@ -245,34 +226,34 @@ class _HeatMapState extends State<HeatMap> {
     const List<String> monthLabels = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     final double fontSize = widget.fontSize ?? 12;
 
+    // Build a list of widgets, one per week column
     final List<Widget> labelWidgets = [];
-    int lastLabelEndIndex = 0;
 
-    for (int i = 0; i < _monthLabels.length; i++) {
-      final _MonthLabel label = _monthLabels[i];
-      final int nextLabelIndex = i + 1 < _monthLabels.length ? _monthLabels[i + 1].weekIndex : _weeks.length;
+    for (int weekIndex = 0; weekIndex < _weeks.length; weekIndex++) {
+      final int currentMonth = _weeks[weekIndex].month;
 
-      if (label.weekIndex > lastLabelEndIndex) {
-        final int gapWeeks = label.weekIndex - lastLabelEndIndex;
-        labelWidgets.add(SizedBox(width: gapWeeks * cellTotalSize));
+      // Check if this is the first week or if the month changed from previous week
+      final bool isFirstWeekOfMonth = weekIndex == 0 || _weeks[weekIndex - 1].month != currentMonth;
+
+      // Check if there's enough space (at least 2 weeks) before next month change
+      int weeksUntilNextMonth = 1;
+      for (int j = weekIndex + 1; j < _weeks.length && _weeks[j].month == currentMonth; j++) {
+        weeksUntilNextMonth++;
       }
 
-      final int weeksForLabel = nextLabelIndex - label.weekIndex;
-      if (weeksForLabel >= 2 || i == 0) {
+      if (isFirstWeekOfMonth && weeksUntilNextMonth >= 2) {
         labelWidgets.add(
-          Container(
-            width: weeksForLabel * cellTotalSize,
-            margin: EdgeInsets.only(left: widget.margin.left, right: widget.margin.right),
+          SizedBox(
+            width: cellTotalSize,
             child: Text(
-              monthLabels[label.month],
+              monthLabels[currentMonth],
               style: TextStyle(fontSize: fontSize, color: widget.textColor),
             ),
           ),
         );
-        lastLabelEndIndex = nextLabelIndex;
       } else {
+        // Empty spacer for this week
         labelWidgets.add(SizedBox(width: cellTotalSize));
-        lastLabelEndIndex = label.weekIndex + 1;
       }
     }
 
@@ -316,13 +297,6 @@ class _WeekData {
   final int month;
 
   const _WeekData({required this.startDate, required this.days, required this.month});
-}
-
-class _MonthLabel {
-  final int weekIndex;
-  final int month;
-
-  const _MonthLabel({required this.weekIndex, required this.month});
 }
 
 class _HeatMapGrid extends StatelessWidget {
@@ -413,7 +387,11 @@ class _HeatMapPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double cellTotalSize = cellSize + cellMargin * 2;
     final Paint defaultPaint = Paint()..color = defaultColor;
-    final TextPainter textPainter = TextPainter(textDirection: TextDirection.ltr, textAlign: TextAlign.center);
+    final TextPainter textPainter = TextPainter(
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.center,
+      strutStyle: StrutStyle(fontSize: fontSize, forceStrutHeight: true),
+    );
 
     for (int weekIndex = 0; weekIndex < weeks.length; weekIndex++) {
       final _WeekData week = weeks[weekIndex];
@@ -436,10 +414,13 @@ class _HeatMapPainter extends CustomPainter {
         if (showText) {
           textPainter.text = TextSpan(
             text: day.date.day.toString(),
-            style: TextStyle(color: textColor, fontSize: fontSize),
+            style: TextStyle(color: textColor, fontSize: fontSize, height: 1.0),
           );
           textPainter.layout();
-          textPainter.paint(canvas, Offset(x + (cellSize - textPainter.width) / 2, y + (cellSize - textPainter.height) / 2));
+          // Center horizontally and vertically with slight downward adjustment for optical centering
+          final double textX = x + (cellSize - textPainter.width) / 2;
+          final double textY = y + (cellSize - textPainter.height) / 2 + (fontSize * 0.08);
+          textPainter.paint(canvas, Offset(textX, textY));
         }
       }
     }
