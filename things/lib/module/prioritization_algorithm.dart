@@ -1,6 +1,8 @@
 import "dart:math";
 
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/thing/data/thing_fs.dart";
@@ -8,8 +10,6 @@ import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/session_start.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 
 class PrioritizationAlgorithm {
@@ -26,7 +26,7 @@ class PrioritizationAlgorithm {
     avoidSelecting ??= {};
     date ??= DateTime.now();
     availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
-    avoidedGroups ??= {};
+    avoidedGroups ??= LoggedUserService().userNotifier.value?.avoidedGroups ?? {};
     groupAvoidanceType ??= LoggedUserService().userNotifier.value?.groupAvoidanceType ?? GroupAvoidanceType.deprioritize;
 
     // For each Thing, calculate the importance of the Thing, considering the importance of the Things that are dependent on it
