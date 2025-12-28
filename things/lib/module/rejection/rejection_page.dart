@@ -82,7 +82,7 @@ class _RejectionPageState extends State<RejectionPage> {
               },
               child: ScaffoldCustom.scrollable(
                 pageTitle: localizedText(context).reject,
-                appBar: AppBar(title: Text(localizedText(context).reject)),
+                appBar: AppBar(title: Text(localizedText(context).reject), leading: const AppBarBackButton()),
                 floatingActionButton: ValueListenableBuilder(
                   valueListenable: forbidingSaveErrorNotifier,
                   builder: (context, forbidingSaveError, _) {

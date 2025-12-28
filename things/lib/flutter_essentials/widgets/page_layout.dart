@@ -45,6 +45,7 @@ class PageLayout extends StatefulWidget {
   final int initialTabIndex;
   final Widget? appBarContents;
   final List<NavigationItem>? navigationButtons;
+  final bool showBackButton;
 
   const PageLayout({
     super.key,
@@ -55,6 +56,7 @@ class PageLayout extends StatefulWidget {
     this.initialTabIndex = 0,
     this.appBarContents,
     this.navigationButtons,
+    this.showBackButton = true,
   }) : assert(tabs.length > 0, "At least one tab must be provided");
 
   @override
@@ -208,7 +210,11 @@ class _PageLayoutState extends State<PageLayout> with SingleTickerProviderStateM
       actions.add(const Gap.horizontal());
     }
 
-    return AppBar(title: widget.appBarContents ?? Text(tab.showTitleInAppBar ? tab.title : widget.pageTitle), actions: actions);
+    return AppBar(
+      leading: widget.showBackButton ? const AppBarBackButton() : null,
+      title: widget.appBarContents ?? Text(tab.showTitleInAppBar ? tab.title : widget.pageTitle),
+      actions: actions,
+    );
   }
 
   Widget _navigationRail() {

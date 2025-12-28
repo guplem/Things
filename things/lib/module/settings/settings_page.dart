@@ -62,11 +62,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return ProfileScreen(
       appBar: AppBar(
         title: Text(localizedText(context).settings),
-        leading: BackButton(
-          onPressed: () {
-            AppRouter().maybePop();
-          },
-        ),
+        leading: const AppBarBackButton(),
       ),
       // no providerConfigs property - global configuration will be used instead
       actions: [
