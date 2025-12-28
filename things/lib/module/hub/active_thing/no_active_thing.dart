@@ -48,7 +48,7 @@ class _NoActiveThingState extends State<NoActiveThing> {
                 label: Text(localizedText(context).quickThing),
                 icon: const Icon(AppIcons.start),
                 onPressed: () async {
-                  await PrioritizationAlgorithm.updateActiveThing(context, remainingTime: NoActiveThing.quickThingDuration);
+                  PrioritizationAlgorithm.updateActiveThing(context, remainingTime: NoActiveThing.quickThingDuration);
                   if (mounted) {
                     setState(() => quickThings = getQuickThingsToDo());
                   }
