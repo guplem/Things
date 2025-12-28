@@ -464,9 +464,11 @@ class _RejectionPageState extends State<RejectionPage> {
       }
 
       // Schedule
-      ScheduleData newSchedule = ScheduleData(start: schedule!.start, weeklySchedule: schedule!.weeklySchedule);
-      if (newSchedule != ScheduleData.fromThing(savedThing)) {
-        allFutures.add(ThingRepository().scheduleChange(thingReference: savedThing.asRef(), schedule: newSchedule));
+      if (schedule != null) {
+        ScheduleData newSchedule = ScheduleData(start: schedule!.start, weeklySchedule: schedule!.weeklySchedule);
+        if (newSchedule != ScheduleData.fromThing(savedThing)) {
+          allFutures.add(ThingRepository().scheduleChange(thingReference: savedThing.asRef(), schedule: newSchedule));
+        }
       }
 
       // Importance
@@ -475,14 +477,16 @@ class _RejectionPageState extends State<RejectionPage> {
       }
 
       // Frequency
-      FrequencyData newFrequency = FrequencyData(
-        waitUnit: frequency!.waitUnit,
-        repetitionsUnit: frequency!.repetitionsUnit,
-        repetitions: frequency!.repetitions,
-        wait: frequency!.wait,
-      );
-      if (newFrequency != FrequencyData.fromThing(savedThing)) {
-        allFutures.add(ThingRepository().frequencyChange(thingReference: savedThing.asRef(), frequency: newFrequency));
+      if (frequency != null) {
+        FrequencyData newFrequency = FrequencyData(
+          waitUnit: frequency!.waitUnit,
+          repetitionsUnit: frequency!.repetitionsUnit,
+          repetitions: frequency!.repetitions,
+          wait: frequency!.wait,
+        );
+        if (newFrequency != FrequencyData.fromThing(savedThing)) {
+          allFutures.add(ThingRepository().frequencyChange(thingReference: savedThing.asRef(), frequency: newFrequency));
+        }
       }
 
       // Await for all to finish
