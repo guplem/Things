@@ -192,7 +192,7 @@ class _HeatMapState extends State<HeatMap> {
   Color? _getColorForValue(int? value) {
     if (value == null) return null;
     final double opacity = value / _maxValue;
-    return widget.color.withOpacity(opacity.clamp(0.0, 1.0));
+    return widget.color.withValues(alpha: opacity.clamp(0.0, 1.0));
   }
 
   @override
