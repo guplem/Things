@@ -70,7 +70,6 @@ dependencies:
     git:
       url: https://github.com/smaho-engineering/weekday_selector.git
       ref: e9c604a8cabb04ea3a169c3379c270c59810e4b0
-  flutter_heatmap_calendar: ^1.0.5 # To display calendar of the completion dates
   statsfl: ^2.3.0 # To display FPS counter/monitor
 
 dev_dependencies:
