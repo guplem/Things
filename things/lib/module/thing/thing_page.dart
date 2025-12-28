@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/completion/completion_calendar_editor.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/dependency/dependencies_dependant_editor.dart";
@@ -20,6 +21,7 @@ import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/schedule/schedule_editor.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
+import "package:things/module/user/data/user_repository.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/app_icons.dart";
@@ -376,6 +378,11 @@ class _ThingPageState extends State<ThingPage> {
                                 parentDocumentIds: [newGroup.id!],
                               )).future())).first;
                               if (thingInNewGroup.id == null) return;
+
+                              // Check if this thing is the currently active thing and update the user's active thing reference
+                              if (LoggedUserService().userNotifier.value!.activeThing == savedThing.id) {
+                                await UserRepository().updateActiveThing(newThing: thingInNewGroup, removeActiveThingIfEqualsGivenThing: false);
+                              }
 
                               ThingRepository().deleteHard(parentDocumentIds: [savedThing.groupId], documentIds: {savedThing.id!});
 
