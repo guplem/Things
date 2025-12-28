@@ -148,6 +148,8 @@ flutter clean ; flutter pub get ; flutter build web --release --verbose --pwa-st
 > (e.g., `/dist/2025.1228.0+123/`) and modifies the `<base href>` tag in `index.html` to ensure 
 > users always get the latest version on refresh, while allowing active sessions to continue 
 > functioning with their current version.
+>
+> For detailed documentation on the caching strategy, see [deploy/README.md](deploy/README.md).
 
 ### Workflow
 It is recommended to commit changes using the Android Studio "commit" tool, which will highlight issues that should be fixed before committing.
