@@ -427,7 +427,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletePermanently => 'Delete permanently';
 
   @override
-  String get noThingsInTrash => 'There are not Things in the trash';
+  String get noThingsInTrash => 'There are no Things in the trash';
 
   @override
   String get remove => 'Remove';
@@ -467,7 +467,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thingStatusRejectionTitle => 'This Thing is no longer required';
 
   @override
-  String get thingStatusRejectionExplanation => 'Mark this things as completed or delete it';
+  String get thingStatusRejectionExplanation => 'Mark this Thing as completed or delete it';
 
   @override
   String get time => 'Time';
@@ -590,7 +590,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudConnected => 'Connected to the cloud';
 
   @override
-  String get cloudDisconnected => 'No internet connexion';
+  String get cloudDisconnected => 'No internet connection';
 
   @override
   String get noThingToActivateFound => 'No things can be done now';
@@ -805,10 +805,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullyFinishedExplanation => 'This Thing has been fully finished and will not be done again';
 
   @override
-  String get temporallyFinished => 'Temporally Finished';
+  String get temporallyFinished => 'Temporarily Finished';
 
   @override
-  String get temporallyFinishedExplanation => 'This Thing has been temporally finished, but will be done again in the future';
+  String get temporallyFinishedExplanation => 'This Thing has been temporarily finished, but will be done again in the future';
 
   @override
   String get ongoing => 'Ongoing';

@@ -749,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @noThingsInTrash.
   ///
   /// In en, this message translates to:
-  /// **'There are not Things in the trash'**
+  /// **'There are no Things in the trash'**
   String get noThingsInTrash;
 
   /// No description provided for @remove.
@@ -821,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @thingStatusRejectionExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Mark this things as completed or delete it'**
+  /// **'Mark this Thing as completed or delete it'**
   String get thingStatusRejectionExplanation;
 
   /// No description provided for @time.
@@ -1013,7 +1013,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudDisconnected.
   ///
   /// In en, this message translates to:
-  /// **'No internet connexion'**
+  /// **'No internet connection'**
   String get cloudDisconnected;
 
   /// No description provided for @noThingToActivateFound.
@@ -1373,13 +1373,13 @@ abstract class AppLocalizations {
   /// No description provided for @temporallyFinished.
   ///
   /// In en, this message translates to:
-  /// **'Temporally Finished'**
+  /// **'Temporarily Finished'**
   String get temporallyFinished;
 
   /// No description provided for @temporallyFinishedExplanation.
   ///
   /// In en, this message translates to:
-  /// **'This Thing has been temporally finished, but will be done again in the future'**
+  /// **'This Thing has been temporarily finished, but will be done again in the future'**
   String get temporallyFinishedExplanation;
 
   /// No description provided for @ongoing.
