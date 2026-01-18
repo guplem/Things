@@ -24,7 +24,7 @@ abstract class DataWidget<I, U> extends StatefulWidget {
     Widget? footer,
     required Widget Function(BuildContext) editor,
     String? closeButtonText,
-    Widget? additionalActions,
+    List<Widget>? additionalActions,
   }) {
     showDialog(
       context: context,
@@ -35,7 +35,7 @@ abstract class DataWidget<I, U> extends StatefulWidget {
           child: Column(spacing: ThemeCustom.spaceVertical, mainAxisSize: MainAxisSize.min, children: [editor(context), if (footer != null) footer]),
         ),
         actions: [
-          if (additionalActions != null) additionalActions,
+          if (additionalActions != null) ...additionalActions,
           TextButton(onPressed: () => AppRouter().maybePop(), child: Text(closeButtonText ?? localizedText(context).okay)),
         ],
       ),

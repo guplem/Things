@@ -211,6 +211,17 @@ class _YesActiveThingState extends State<YesActiveThing> {
       context,
       title: localizedText(context).updateRemainingTime,
       closeButtonText: localizedText(context).cancel,
+      additionalActions: [
+        TextButton(
+          onPressed: () async {
+            // Clear the active thing without updating duration
+            await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
+            // Close the popup
+            AppRouter().maybePop();
+          },
+          child: Text(localizedText(context).dontChange),
+        ),
+      ],
       editor: (BuildContext dialogContext) => DurationEditor(
         emptySelectionAllowed: false,
         initialValue: thing.expectedDuration,
