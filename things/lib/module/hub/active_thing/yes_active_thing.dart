@@ -2,7 +2,6 @@ import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/global/time_period_enum.dart";
 import "package:things/global/widgets/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
@@ -203,9 +202,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
   }
 
   void _handleCouldNotFinish(BuildContext context, ThingFS thing) async {
-    bool isRecurrent = thing.repetitionsUnit != TimePeriod.total || thing.repetitions > 1;
-
-    if (isRecurrent) {
+    if (thing.isRecurrent) {
       // Simply remove the active thing without updating duration
       await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
     }
