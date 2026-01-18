@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/data_widget.dart";
 import "package:things/module/duration/min_max_duration.dart";
-import "package:things/flutter_essentials/library.dart";
 
 enum DurationOption {
   short, // <5 min

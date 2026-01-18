@@ -1,18 +1,18 @@
 import "package:auto_route/auto_route.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/flutter_essentials/widgets/page_layout.dart";
 import "package:things/global/widgets/data_widget.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/group/group_selector.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/thing/things_selector.dart";
-import "package:things/flutter_essentials/widgets/page_layout.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_dynamic.dart";
-import "package:things/flutter_essentials/library.dart";
 
 /// A screen to test stuff. Should be protected by the guard/middleware DebugGuard so it is not accessible in production.
 @RoutePage()
@@ -178,7 +178,7 @@ class _SandboxPageState extends State<SandboxPage> {
           onPressed: () => DataWidget.inPopup(
             context,
             title: localizedText(context).selectSomething(localizedText(context).thing(2)),
-            editor: ThingsSelector(
+            editor: (BuildContext dialogContext) => ThingsSelector(
               onUpdate: (selectedThings) {
                 Debug.logDev("Selected things: $selectedThings");
               },
@@ -204,7 +204,7 @@ class _SandboxPageState extends State<SandboxPage> {
           onPressed: () => DataWidget.inPopup(
             context,
             title: localizedText(context).selectSomething(localizedText(context).group(1)),
-            editor: GroupSelector(
+            editor: (BuildContext dialogContext) => GroupSelector(
               onUpdate: (selectedGroup) {
                 Debug.logDev("Selected group: $selectedGroup");
               },

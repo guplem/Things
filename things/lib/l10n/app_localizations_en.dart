@@ -1030,4 +1030,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avoidGroupsTooltip => 'Non-selected groups will only appear when no other Things are available';
+
+  @override
+  String get couldNotFinish => 'I couldn\'t finish';
+
+  @override
+  String get updateRemainingTime => 'Set remaining time';
+
+  @override
+  String get thingDurationWillBeAdjustedForAllIterations => 'The duration of this Thing will be adjusted for all iterations';
 }

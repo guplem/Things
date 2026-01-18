@@ -56,7 +56,7 @@ class _GroupSelectedEditorState extends State<GroupSelectedEditor> {
     DataWidget.inPopup(
       context,
       title: localizedText(context).selectTheMasc(localizedText(context).group(1)),
-      editor: GroupSelector(
+      editor: (BuildContext dialogContext) => GroupSelector(
         initialValue: groupId,
         excludeFromResults: const {},
         onUpdate: (GroupFS newValue) => setState(() {

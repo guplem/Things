@@ -11,8 +11,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:auto_route/auto_route.dart' as _i15;
 import 'package:collection/collection.dart' as _i18;
-import 'package:flutter/foundation.dart' as _i17;
-import 'package:flutter/material.dart' as _i16;
+import 'package:flutter/foundation.dart' as _i16;
+import 'package:flutter/material.dart' as _i17;
 import 'package:things/module/auth/login_page.dart' as _i3;
 import 'package:things/module/auth/logout_page.dart' as _i4;
 import 'package:things/module/group/group_page.dart' as _i1;
@@ -99,7 +99,7 @@ class HubRoute extends _i15.PageRouteInfo<void> {
 /// [_i3.LoginPage]
 class LoginRoute extends _i15.PageRouteInfo<LoginRouteArgs> {
   LoginRoute({
-    _i17.Key? key,
+    _i16.Key? key,
     void Function(bool)? onResult,
     List<_i15.PageRouteInfo>? children,
   }) : super(
@@ -124,7 +124,7 @@ class LoginRoute extends _i15.PageRouteInfo<LoginRouteArgs> {
 class LoginRouteArgs {
   const LoginRouteArgs({this.key, this.onResult});
 
-  final _i17.Key? key;
+  final _i16.Key? key;
 
   final void Function(bool)? onResult;
 
@@ -181,7 +181,7 @@ class Material3DemoRoute extends _i15.PageRouteInfo<void> {
 class NeedRoute extends _i15.PageRouteInfo<NeedRouteArgs> {
   NeedRoute({
     required String needId,
-    _i16.Key? key,
+    _i17.Key? key,
     List<_i15.PageRouteInfo>? children,
   }) : super(
          NeedRoute.name,
@@ -209,7 +209,7 @@ class NeedRouteArgs {
 
   final String needId;
 
-  final _i16.Key? key;
+  final _i17.Key? key;
 
   @override
   String toString() {
@@ -265,7 +265,7 @@ class RejectionRoute extends _i15.PageRouteInfo<RejectionRouteArgs> {
   RejectionRoute({
     required String thingId,
     required String groupId,
-    _i16.Key? key,
+    _i17.Key? key,
     List<_i15.PageRouteInfo>? children,
   }) : super(
          RejectionRoute.name,
@@ -306,7 +306,7 @@ class RejectionRouteArgs {
 
   final String groupId;
 
-  final _i16.Key? key;
+  final _i17.Key? key;
 
   @override
   String toString() {
@@ -346,7 +346,7 @@ class SandboxRoute extends _i15.PageRouteInfo<void> {
 /// [_i11.SearchPage]
 class SearchRoute extends _i15.PageRouteInfo<SearchRouteArgs> {
   SearchRoute({
-    _i16.Key? key,
+    _i17.Key? key,
     List<String>? preselectedFilters,
     List<_i15.PageRouteInfo>? children,
   }) : super(
@@ -377,7 +377,7 @@ class SearchRoute extends _i15.PageRouteInfo<SearchRouteArgs> {
 class SearchRouteArgs {
   const SearchRouteArgs({this.key, this.preselectedFilters});
 
-  final _i16.Key? key;
+  final _i17.Key? key;
 
   final List<String>? preselectedFilters;
 

@@ -87,7 +87,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
                       : () => DataWidget.inPopup(
                           context,
                           title: localizedText(context).whoAreYouMissing,
-                          editor: UsersSelector(
+                          editor: (BuildContext dialogContext) => UsersSelector(
                             initialValue: snapshot.data?.toSet() ?? dummyUsers.toSet(),
                             onUpdate: (selectedUsers) {
                               setState(() {
