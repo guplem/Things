@@ -2,10 +2,10 @@
 
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
-import "package:things/global/widgets/texts/title_of_card.dart";
-import "package:things/module/rejection/rejection_reason.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/global/widgets/texts/title_of_card.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/module/rejection/rejection_reason.dart";
 import "package:things/router/app_router.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
@@ -18,16 +18,26 @@ abstract class DataWidget<I, U> extends StatefulWidget {
 
   const DataWidget({super.key, required this.onUpdate, required this.initialValue});
 
-  static void inPopup(BuildContext context, {required String? title, required DataWidget editor}) {
+  static void inPopup(
+    BuildContext context, {
+    required String? title,
+    Widget? footer,
+    required Widget Function(BuildContext) editor,
+    String? closeButtonText,
+    Widget? additionalActions,
+  }) {
     showDialog(
       context: context,
       builder: (BuildContext context) => AlertDialog(
         title: title != null ? Text(title) : null,
         content: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height, maxWidth: MediaQuery.of(context).size.width),
-          child: editor,
+          child: Column(spacing: ThemeCustom.spaceVertical, mainAxisSize: MainAxisSize.min, children: [editor(context), if (footer != null) footer]),
         ),
-        actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).okay))],
+        actions: [
+          if (additionalActions != null) additionalActions,
+          TextButton(onPressed: () => AppRouter().maybePop(), child: Text(closeButtonText ?? localizedText(context).okay)),
+        ],
       ),
     );
   }

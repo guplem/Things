@@ -412,7 +412,7 @@ class _ThingPageState extends State<ThingPage> {
                         DataWidget.inPopup(
                           context,
                           title: localizedText(context).selectTheMasc(localizedText(context).group(1)),
-                          editor: GroupSelector(
+                          editor: (BuildContext dialogContext) => GroupSelector(
                             initialValue: savedThing!.groupId,
                             excludeFromResults: {savedThing.groupId},
                             onUpdate: (GroupFS newGroup) async {

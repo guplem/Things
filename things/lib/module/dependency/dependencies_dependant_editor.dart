@@ -60,7 +60,7 @@ class _DependenciesAreaState extends State<DependenciesDependantEditor> {
               : () => DataWidget.inPopup(
                   context,
                   title: localizedText(context).selectSomething(localizedText(context).thing(2)),
-                  editor: ThingsSelector(
+                  editor: (BuildContext dialogContext) => ThingsSelector(
                     // Don't allow selecting the current thing as its own dependant
                     thingIdsToExcludeFromResults: {widget.thingId!},
                     // Show currently selected dependant things

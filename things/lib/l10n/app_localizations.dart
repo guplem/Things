@@ -1771,6 +1771,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Non-selected groups will only appear when no other Things are available'**
   String get avoidGroupsTooltip;
+
+  /// No description provided for @couldNotFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t finish'**
+  String get couldNotFinish;
+
+  /// No description provided for @updateRemainingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set remaining time'**
+  String get updateRemainingTime;
+
+  /// No description provided for @thingDurationWillBeAdjustedForAllIterations.
+  ///
+  /// In en, this message translates to:
+  /// **'The duration of this Thing will be adjusted for all iterations'**
+  String get thingDurationWillBeAdjustedForAllIterations;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

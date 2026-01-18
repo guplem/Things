@@ -2,9 +2,12 @@ import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/theme/app_icons.dart";
+import "package:things/global/time_period_enum.dart";
+import "package:things/global/widgets/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/duration/duration_editor.dart";
+import "package:things/module/duration/min_max_duration.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/prioritization_algorithm.dart";
@@ -12,9 +15,11 @@ import "package:things/module/search/search_page.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/thing/thing_property_chip.dart";
+import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:url_launcher/url_launcher.dart";
 
@@ -131,6 +136,24 @@ class _YesActiveThingState extends State<YesActiveThing> {
                 ),
               ],
             ),
+            ValueListenableBuilder<UserFS?>(
+              valueListenable: LoggedUserService().userNotifier,
+              builder: (context, user, _) {
+                if (user == null) return const SizedBox.shrink();
+
+                // Check if session is finished (remaining time <= 0)
+                final remaining = user.remainingAvailableTime();
+                if (true) {
+                  // if (remaining.inSeconds <= 0) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+                    child: TextButton(onPressed: () => _handleCouldNotFinish(context, thing), child: Text(localizedText(context).couldNotFinish)),
+                  );
+                }
+
+                return const SizedBox.shrink();
+              },
+            ),
           ],
         );
       },
@@ -177,6 +200,44 @@ class _YesActiveThingState extends State<YesActiveThing> {
     } else {
       PrioritizationAlgorithm.updateActiveThing(context);
     }
+  }
+
+  void _handleCouldNotFinish(BuildContext context, ThingFS thing) {
+    bool isRecurrent = thing.repetitionsUnit != TimePeriod.total || thing.repetitions > 1;
+    DataWidget.inPopup(
+      context,
+      title: localizedText(context).updateRemainingTime,
+      footer: isRecurrent
+          ? Text(
+              style: ThemeCustom.textTheme(context).bodyMedium?.copyWith(color: ThemeCustom.colorScheme(context).error),
+              localizedText(context).thingDurationWillBeAdjustedForAllIterations,
+            )
+          : null,
+      additionalActions: TextButton(
+        onPressed: () async {
+          await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
+          AppRouter().maybePop();
+        },
+        child: Text(localizedText(context).removeSomething(localizedText(context).activeThing)),
+      ),
+      closeButtonText: localizedText(context).cancel,
+      editor: (BuildContext dialogContext) => DurationEditor(
+        emptySelectionAllowed: false,
+        initialValue: thing.expectedDuration,
+        onUpdate: (MinMaxDuration? newValue) async {
+          if (newValue != null && newValue.min != null && newValue.max != null) {
+            // Update the thing with the new estimated duration
+            await ThingRepository().durationChange(thingReference: thing.asRef(), durationMin: newValue.min!, durationMax: newValue.max!);
+
+            // Clear the active thing
+            await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
+
+            // Close the popup
+            if (dialogContext.mounted) AppRouter().maybePop();
+          }
+        },
+      ),
+    );
   }
 
   bool isActiveThingOld(ThingFS thing) {

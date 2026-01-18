@@ -62,7 +62,7 @@ class _CompletionCalendarEditorState extends State<CompletionCalendarEditor> {
           DataWidget.inPopup(
             context,
             title: localizedText(context).completionsOf(DateFormat.yMMMMd().format(selectedDate)),
-            editor: CompletionEditor(
+            editor: (BuildContext dialogContext) => CompletionEditor(
               selectedDate: selectedDate,
               initialValue: completionDates.where((DateTime element) => element.isSameDay(selectedDate)).toList(),
               onUpdate: (List<DateTime> newValue) {
