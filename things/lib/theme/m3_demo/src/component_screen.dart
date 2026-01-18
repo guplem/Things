@@ -194,8 +194,8 @@ class Containment extends StatelessWidget {
         Carousels(),
         Dialogs(),
         Dividers(),
-        // TO-DO: Add Lists, https://github.com/flutter/flutter/issues/114006
-        // TO-DO: Add Side sheets, https://github.com/flutter/flutter/issues/119328
+        // TO-DO by Flutter Team: Add Lists, https://github.com/flutter/flutter/issues/114006
+        // TO-DO by Flutter Team: Add Side sheets, https://github.com/flutter/flutter/issues/119328
       ],
     );
   }
@@ -693,7 +693,7 @@ class _SwitchRowState extends State<SwitchRow> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: <Widget>[
-        // TO-DO: use SwitchListTile when thumbIcon is available https://github.com/flutter/flutter/issues/118616
+        // TO-DO by Flutter Team: use SwitchListTile when thumbIcon is available https://github.com/flutter/flutter/issues/118616
         Switch(
           value: value0,
           onChanged: widget.isEnabled
@@ -763,7 +763,7 @@ class _CheckboxesState extends State<Checkboxes> {
             tristate: true,
             value: isChecked2,
             title: const Text('Option 3'),
-            // TO-DO: showcase error state https://github.com/flutter/flutter/issues/118616
+            // TO-DO by Flutter Team: showcase error state https://github.com/flutter/flutter/issues/118616
             onChanged: (value) {
               setState(() {
                 isChecked2 = value;
@@ -1359,7 +1359,7 @@ class _BottomSheetSectionState extends State<BottomSheetSection> {
               showModalBottomSheet<void>(
                 showDragHandle: true,
                 context: context,
-                // TO-DO: Remove when this is in the framework https://github.com/flutter/flutter/issues/118619
+                // TO-DO by Flutter Team: Remove when this is in the framework https://github.com/flutter/flutter/issues/118619
                 constraints: const BoxConstraints(maxWidth: 640),
                 builder: (context) {
                   return SizedBox(
@@ -1391,7 +1391,7 @@ class _BottomSheetSectionState extends State<BottomSheetSection> {
               _nonModalBottomSheetController = showBottomSheet(
                 elevation: 8.0,
                 context: context,
-                // TO-DO: Remove when this is in the framework https://github.com/flutter/flutter/issues/118619
+                // TO-DO by Flutter Team: Remove when this is in the framework https://github.com/flutter/flutter/issues/118619
                 constraints: const BoxConstraints(maxWidth: 640),
                 builder: (context) {
                   return SizedBox(
@@ -1669,7 +1669,7 @@ class _TabsState extends State<Tabs> with TickerProviderStateMixin {
                 Tab(icon: Icon(Icons.audiotrack_sharp), text: 'Audio', iconMargin: EdgeInsets.only(bottom: 0.0)),
               ],
             ),
-            // TO-DO: Showcase secondary tab bar https://github.com/flutter/flutter/issues/111962
+            // TO-DO by Flutter Team: Showcase secondary tab bar https://github.com/flutter/flutter/issues/111962
           ),
         ),
       ),

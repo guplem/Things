@@ -1,14 +1,14 @@
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/module/completion/completion_helper.dart";
-import "package:things/theme/app_icons.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/thing/thing_property_chip.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:url_launcher/url_launcher.dart";
 
@@ -109,7 +109,7 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
       valueListenable: _thingListenable,
       builder: (context, thing, _) {
         if (thing == null) {
-          return kDebugMode ? const Text("TODO: Loading...") : const Center(child: CircularProgressIndicator());
+          return kDebugMode ? const Text("Loading...") : const Center(child: CircularProgressIndicator());
         }
 
         _updateCachedValues(thing, lightweightMode.value, context);

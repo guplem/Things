@@ -1,5 +1,6 @@
 import "dart:async";
 import "dart:math";
+
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:rxdart/rxdart.dart";
@@ -136,9 +137,14 @@ abstract class iRepository<T extends FirestoreDocument> {
   /// If the "future" is wanted, do `fetchMany(...).future()`.
   /// If the "stream" is wanted, do `fetchMany(...).stream()`.
   /// Note: the documentIds must all be from the same collection, specified by the parentDocumentIds.
+  /// Warning: Firestore has a limit of 30 elements in a "whereIn" query. For more than 30 IDs, use fetchManyFuture() or fetchManyStream().
+  /// Ideally, in the future, if Firestore supports larger "whereIn" queries, this method can be used directly and fetchManyFuture and fetchManyStream can be deprecated.
+  @protected // fetchMany is protected to encourage using fetchManyFuture or fetchManyStream for large sets of IDs.
   Query<T> fetchMany({List<String>? parentDocumentIds, required Set<String> documentIds}) {
     if (documentIds.isEmpty) {
-      // TO-DO: There must be a better way to do this... Maybe a query that always returns nothing? But it does not seem possible
+      // Firestore doesn't provide a native "always empty" query mechanism.
+      // Using UUIDs for both collection path and document ID ensures no matches will be found.
+      // This approach is optimal given Firestore's limitations.
       return collectionReference(
         List.generate(_requiredParentDocuments, (_) => const Uuid().v4()),
       ).where(FieldPath.documentId, isEqualTo: const Uuid().v4());
@@ -146,15 +152,85 @@ abstract class iRepository<T extends FirestoreDocument> {
     // https://stackoverflow.com/a/64603480/7927429 // https://firebase.google.com/docs/firestore/query-data/queries#in_not-in_and_array-contains-any
     // Firestore has a hard limit of 30 elements in an "in" query.
     const int limit = 30;
-    Debug.logWarningIf(
-      documentIds.length > limit,
-      "The number of document IDs to fetch is greater than 30. This is not supported by Firestore. Only 30 will be fetched.",
-    );
-    //TO-DO: Do multiple searches if documentIds.length > limit (something like this maybe? https://stackoverflow.com/a/74932140/7927429 )
-    Set<String> sublist = documentIds.length > limit /*if the "check" is removed, the "members.sublist(0,10)" won't work*/
-        ? documentIds.take(limit).toSet()
-        : documentIds;
+
+    if (documentIds.length > limit) {
+      Debug.logWarning(
+        "Fetching ${documentIds.length} documents from $repositoryName, which exceeds Firestore's 'whereIn' limit of $limit. "
+        "Only the first $limit will be returned. Use fetchManyFuture() or fetchManyStream() for automatic batching of all IDs.",
+      );
+    }
+
+    Set<String> sublist = documentIds.length > limit ? documentIds.take(limit).toSet() : documentIds;
     return collectionReference(parentDocumentIds).where(FieldPath.documentId, whereIn: sublist);
+  }
+
+  /// Fetches many objects (from a set of IDs) as a Future, automatically batching if more than 30 IDs are provided.
+  /// This method handles Firestore's "whereIn" limit of 30 elements by splitting the request into multiple queries and merging results.
+  /// The ideal way would be to use `fetchMany(...).future()` but that only works for up to 30 IDs. If firestore supports larger "whereIn" queries in the future, this method can be deprecated.
+  Future<Set<T>> fetchManyFuture({List<String>? parentDocumentIds, required Set<String> documentIds}) async {
+    if (documentIds.isEmpty) return {};
+
+    const int limit = 30;
+
+    // If within limit, use single query
+    if (documentIds.length <= limit) {
+      return await fetchMany(parentDocumentIds: parentDocumentIds, documentIds: documentIds).future();
+    }
+
+    // Split into batches and fetch all
+    Debug.logDev(
+      "Fetching ${documentIds.length} documents from $repositoryName in ${(documentIds.length / limit).ceil()} batches due to Firestore's 'whereIn' limit.",
+    );
+
+    final List<Set<String>> batches = [];
+    final List<String> idsList = documentIds.toList();
+
+    for (int i = 0; i < idsList.length; i += limit) {
+      final int end = (i + limit < idsList.length) ? i + limit : idsList.length;
+      batches.add(idsList.sublist(i, end).toSet());
+    }
+
+    final List<Future<Set<T>>> futures = batches
+        .map<Future<Set<T>>>((batch) => fetchMany(parentDocumentIds: parentDocumentIds, documentIds: batch).future())
+        .toList();
+
+    final List<Set<T>> results = await Future.wait(futures);
+    return results.expand((set) => set).toSet();
+  }
+
+  /// Fetches many objects (from a set of IDs) as a Stream, automatically batching if more than 30 IDs are provided.
+  /// This method handles Firestore's "whereIn" limit of 30 elements by splitting the request into multiple queries and combining streams.
+  /// The ideal way would be to use `fetchMany(...).stream()` but that only works for up to 30 IDs. If firestore supports larger "whereIn" queries in the future, this method can be deprecated.
+  Stream<Set<T>> fetchManyStream({List<String>? parentDocumentIds, required Set<String> documentIds}) {
+    if (documentIds.isEmpty) return Stream.value({});
+
+    const int limit = 30;
+
+    // If within limit, use single query
+    if (documentIds.length <= limit) {
+      return fetchMany(parentDocumentIds: parentDocumentIds, documentIds: documentIds).stream();
+    }
+
+    // Split into batches and combine streams
+    Debug.logDev(
+      "Fetching ${documentIds.length} documents from $repositoryName in ${(documentIds.length / limit).ceil()} batches due to Firestore's 'whereIn' limit.",
+    );
+
+    final List<Set<String>> batches = [];
+    final List<String> idsList = documentIds.toList();
+
+    for (int i = 0; i < idsList.length; i += limit) {
+      final int end = (i + limit < idsList.length) ? i + limit : idsList.length;
+      batches.add(idsList.sublist(i, end).toSet());
+    }
+
+    final Iterable<Stream<Set<T>>> streams = batches.map((batch) {
+      return fetchMany(parentDocumentIds: parentDocumentIds, documentIds: batch).stream();
+    });
+
+    return CombineLatestStream(streams.toList(), (List<Set<T>> streamResults) {
+      return streamResults.expand((set) => set).toSet();
+    });
   }
 
   /// Fetches all objects within the collection of the repository.

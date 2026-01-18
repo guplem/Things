@@ -1,9 +1,10 @@
 import "dart:async";
+
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:things/data/firestore_document.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:things/data/i_repository.dart";
+import "package:things/flutter_essentials/library.dart";
 
 typedef StreamUpdateCallback = void Function(Set<String> added, Set<String> kept, Set<String> removed, Set<String> updated);
 
@@ -150,6 +151,18 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
   @Deprecated("Use dataNotifiers (ValueNotifier) provided by the data streams unless used to initialize a new stream")
   Query<T> fetchMany({List<String>? parentDocumentIds, required Set<String> documentIds}) {
     return super.fetchMany(parentDocumentIds: parentDocumentIds, documentIds: documentIds);
+  }
+
+  @override
+  @Deprecated("Use dataNotifiers (ValueNotifier) provided by the data streams unless used to initialize a new stream")
+  Future<Set<T>> fetchManyFuture({List<String>? parentDocumentIds, required Set<String> documentIds}) {
+    return super.fetchManyFuture(parentDocumentIds: parentDocumentIds, documentIds: documentIds);
+  }
+
+  @override
+  @Deprecated("Use dataNotifiers (ValueNotifier) provided by the data streams unless used to initialize a new stream")
+  Stream<Set<T>> fetchManyStream({List<String>? parentDocumentIds, required Set<String> documentIds}) {
+    return super.fetchManyStream(parentDocumentIds: parentDocumentIds, documentIds: documentIds);
   }
 
   @override
