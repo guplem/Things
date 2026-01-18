@@ -285,5 +285,6 @@
   "avoidGroupsTooltip": "Los grupos no seleccionados solo aparecerán cuando no haya otras Cosas disponibles",
   "couldNotFinish": "No he podido terminar",
   "updateRemainingTime": "Ajustar  el tiempo restante",
-  "thingDurationWillBeAdjustedForAllIterations": "La duración de esta Cosa se ajustará para todas las iteraciones"
+  "thingDurationWillBeAdjustedForAllIterations": "La duración de esta Cosa se ajustará para todas las iteraciones",
+  "dontChange": "No cambiar"
 }

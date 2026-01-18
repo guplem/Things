@@ -1789,6 +1789,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The duration of this Thing will be adjusted for all iterations'**
   String get thingDurationWillBeAdjustedForAllIterations;
+
+  /// No description provided for @dontChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t change'**
+  String get dontChange;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

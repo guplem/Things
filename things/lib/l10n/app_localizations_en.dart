@@ -1039,4 +1039,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thingDurationWillBeAdjustedForAllIterations => 'The duration of this Thing will be adjusted for all iterations';
+
+  @override
+  String get dontChange => 'Don\'t change';
 }
