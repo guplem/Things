@@ -51,6 +51,25 @@ class FrequencyData {
     );
   }
 
+  /// Returns true if the Thing is expected to be done more than once.
+  /// This includes Things with a specific number of repetitions greater than 1,
+  /// or Things scheduled with a periodic unit (Day, Week, etc.).
+  /// 
+  /// Examples: 
+  /// - "5 times total" -> true
+  /// - "Every day" -> true
+  /// - "1 time total" -> false
+  bool get isRecurrent => repetitionsUnit != TimePeriod.total || repetitions > 1;
+
+  /// Returns true if the Thing repeats over calendar time intervals.
+  /// This specifically identifies "Infinite" tasks.
+  /// 
+  /// Examples:
+  /// - "Every day" -> true
+  /// - "5 times total" -> false
+  /// - "Any time" -> false
+  bool get isPeriodic => repetitionsUnit != TimePeriod.total && repetitionsUnit != TimePeriod.anyTime;
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;

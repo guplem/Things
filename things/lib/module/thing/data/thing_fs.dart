@@ -8,6 +8,7 @@ import "package:things/global/time_period_enum.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
+import "package:things/module/frequency/frequency_data.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
@@ -194,7 +195,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
       if (dependency.completionCriteria == FinishedStatus.fullyFinished) {
         // Check if the thing can never be fully completed (has periodic repetitions)
-        if (dependentThing.repetitionsUnit != TimePeriod.total && dependentThing.repetitionsUnit != TimePeriod.anyTime) {
+        if (dependentThing.isPeriodic) {
           problematic[dependency] = dependentThing;
         }
       }
@@ -214,7 +215,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     var problematic = <Dependency, ThingFS>{};
 
     // Only check if this thing has periodic repetitions
-    if (repetitionsUnit != TimePeriod.total && repetitionsUnit != TimePeriod.anyTime) {
+    if (isPeriodic) {
       allThings ??= ThingRepository().rawData;
       Map<Dependency, ThingFS> dependants = dependantsOfThing(allThings: allThings) ?? {};
 
@@ -422,6 +423,17 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   DateTime? get deadline => repetitionsUnit == TimePeriod.total ? finishDate : null;
 
   DateTime? get endDate => repetitionsUnit != TimePeriod.total ? finishDate : null;
+
+  // FrequencyData scope to centralize recurrence/periodic logic
+  // Only for temporal use within this class to avoid code duplication
+  FrequencyData get _frequencyDataScope =>
+      FrequencyData(repetitions: repetitions, repetitionsUnit: repetitionsUnit, wait: wait, waitUnit: waitUnit, finishDate: finishDate);
+
+  /// Returns true if the Thing is expected to be done more than once.
+  bool get isRecurrent => _frequencyDataScope.isRecurrent;
+
+  /// Returns true if the Thing repeats over calendar time intervals.
+  bool get isPeriodic => _frequencyDataScope.isPeriodic;
 
   /// Algorithm to calculate the expected duration of a Thing, based on the minimum and maximum duration selected by the user.
   /// In the future it could use some statistics of some sort to adapt to the user's habits.

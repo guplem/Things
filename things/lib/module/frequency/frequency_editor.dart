@@ -122,7 +122,7 @@ class _FrequencyEditorState extends State<FrequencyEditor> {
             ),
           ],
         ),
-        if (frequencyData?.repetitions != 1 || frequencyData?.repetitionsUnit != TimePeriod.total)
+        if (frequencyData?.isRecurrent ?? false)
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
