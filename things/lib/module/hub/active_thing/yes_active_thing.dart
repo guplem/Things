@@ -202,24 +202,17 @@ class _YesActiveThingState extends State<YesActiveThing> {
     }
   }
 
-  void _handleCouldNotFinish(BuildContext context, ThingFS thing) {
+  void _handleCouldNotFinish(BuildContext context, ThingFS thing) async {
     bool isRecurrent = thing.repetitionsUnit != TimePeriod.total || thing.repetitions > 1;
+
+    if (isRecurrent) {
+      // Simply remove the active thing without updating duration
+      await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
+    }
+
     DataWidget.inPopup(
       context,
       title: localizedText(context).updateRemainingTime,
-      footer: isRecurrent
-          ? Text(
-              style: ThemeCustom.textTheme(context).bodyMedium?.copyWith(color: ThemeCustom.colorScheme(context).error),
-              localizedText(context).thingDurationWillBeAdjustedForAllIterations,
-            )
-          : null,
-      additionalActions: TextButton(
-        onPressed: () async {
-          await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
-          AppRouter().maybePop();
-        },
-        child: Text(localizedText(context).removeSomething(localizedText(context).activeThing)),
-      ),
       closeButtonText: localizedText(context).cancel,
       editor: (BuildContext dialogContext) => DurationEditor(
         emptySelectionAllowed: false,
@@ -228,10 +221,8 @@ class _YesActiveThingState extends State<YesActiveThing> {
           if (newValue != null && newValue.min != null && newValue.max != null) {
             // Update the thing with the new estimated duration
             await ThingRepository().durationChange(thingReference: thing.asRef(), durationMin: newValue.min!, durationMax: newValue.max!);
-
             // Clear the active thing
             await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
-
             // Close the popup
             if (dialogContext.mounted) AppRouter().maybePop();
           }
