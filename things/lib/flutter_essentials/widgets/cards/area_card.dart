@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme_custom.dart";
 
-// WaitingForUpdate: Once this issue is completed, delete this class. https://github.com/flutter/flutter/issues/119401
+// Using this instead of the Card.area because that one does not have simple support for onTap and is not so easily customizable
 class AreaCard extends StatelessWidget {
   const AreaCard({super.key, required this.child, this.onTap, this.padding});
 
