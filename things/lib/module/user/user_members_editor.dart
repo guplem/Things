@@ -1,15 +1,16 @@
 import "dart:math";
+
 import "package:flutter/material.dart";
 import "package:image_stack/image_stack.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/data_widget.dart";
-import "package:things/theme/app_icons.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/user_icon.dart";
 import "package:things/module/user/users_selector.dart";
-import "package:things/module/user/data/user_fs.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class UserMembersEditor extends DataWidget<Set<String>?, Set<String>> {
@@ -56,7 +57,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<Set<UserFS>>(
-      stream: UserRepository().fetchMany(documentIds: members ?? {}).stream(),
+      stream: UserRepository().fetchManyStream(documentIds: members ?? {}),
       builder: ((BuildContext context, AsyncSnapshot<Set<UserFS>> snapshot) {
         return ShimmerEffect(
           enabled: !snapshot.hasData || widget.initialValue == null,

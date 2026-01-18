@@ -66,7 +66,7 @@ class _GroupPreviewState extends State<GroupPreview> {
       valueListenable: _groupListenable,
       builder: (context, group, _) {
         if (group == null) {
-          return kDebugMode ? const Text("TODO: Loading...") : const Center(child: CircularProgressIndicator());
+          return kDebugMode ? const Text("Loading...") : const Center(child: CircularProgressIndicator());
         }
 
         _updateCachedValues(group, context);
