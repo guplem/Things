@@ -1,14 +1,12 @@
 import "package:flutter/material.dart";
-import "package:things/module/auth/logged_user_service.dart";
-import "package:things/module/user/data/user_repository.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/prioritization_algorithm.dart";
+import "package:things/module/user/data/user_repository.dart";
 
 void showSessionDurationPicker(BuildContext context) {
   showTimePicker(
-    initialTime: TimeOfDay.fromDateTime(
-      DateTime.now(),
-    ), // TimeOfDay.fromDateTime(DateTime.now().add(UserFS.getRemainingSessionTime(user: LoggedUserProvider().user))),
+    initialTime: TimeOfDay.fromDateTime(DateTime.now().add(Duration(hours: 1))),
     helpText: localizedText(context).sessionEndTimeQuestion,
     context: context,
   ).then((TimeOfDay? selected) {
