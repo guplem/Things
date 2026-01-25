@@ -140,17 +140,10 @@ class _YesActiveThingState extends State<YesActiveThing> {
               builder: (context, user, _) {
                 if (user == null) return const SizedBox.shrink();
 
-                // Check if session is finished (remaining time <= 0)
-                final remaining = user.remainingAvailableTime();
-                if (true) {
-                  // if (remaining.inSeconds <= 0) {
-                  return Padding(
-                    padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
-                    child: TextButton(onPressed: () => _handleCouldNotFinish(context, thing), child: Text(localizedText(context).couldNotFinish)),
-                  );
-                }
-
-                return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+                  child: TextButton(onPressed: () => _handleCouldNotFinish(context, thing), child: Text(localizedText(context).couldNotFinish)),
+                );
               },
             ),
           ],
