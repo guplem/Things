@@ -54,6 +54,20 @@ class ThemeCustom {
       colorSchemeSeed: color,
       useMaterial3: materialVersion == 3,
       brightness: useLightMode ? Brightness.light : Brightness.dark,
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: Map<TargetPlatform, PageTransitionsBuilder>.fromIterable(
+          TargetPlatform.values,
+          value: (_) => const FadeForwardsPageTransitionsBuilder(), // Use the new M3 fade transition
+        ),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        // ignore: deprecated_member_use
+        year2023: false, // Opt-in to the latest M3 design
+      ),
+      sliderTheme: const SliderThemeData(
+        // ignore: deprecated_member_use
+        year2023: false, // Opt-in to the latest M3 design
+      ),
     );
 
     if (materialVersion == 3) {
