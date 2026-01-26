@@ -230,6 +230,7 @@ class SearchFilter with SearchFilterMappable {
           t = thingsToMatch
               .where(
                 (element) => element.blocked(
+                  context: null,
                   date: date,
                   endAvailableTime: date.add(user.remainingAvailableTime(date: date)),
                   allThings: thingsToMatch,

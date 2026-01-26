@@ -497,24 +497,49 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   // --- Readiness --- // Can they be done right now?
 
-  /// Waiting for something (can NOT be done right now)
-  /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement (dependency Thing) to be completed before they can begin.
-  /// This stat may be used by fully completed Thing
-  bool blocked({DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings}) {
+  /// Reason why it is waiting for something (can NOT be done right now)
+  /// If there is a reason, it returns a non-null String (which may be empty)
+  /// See [blocked] for more information
+  String? blockedReason({required BuildContext? context, DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings}) {
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
     allThings ??= ThingRepository().rawData;
 
-    return (false || // Line just for code aesthetics
-        (startDate != null && startDate!.isAfter(date)) ||
-        (deletionDate != null && deletionDate!.isBefore(date)) ||
-        (weeklySchedule != null && !weeklySchedule!.isDateIncluded(date)) ||
-        !isThereEnoughTime(remainingAvailableDuration: endAvailableTime.difference(date)) ||
-        (nextExecutionDate(date: date)?.isAfter(date) ?? false) ||
-        fullyFinished(date: date) ||
-        hasBeenRejectedRecently(date: date) ||
-        hasUnfinishedDependency(date: date, allThings: allThings) ||
-        false); // Line just for code aesthetics
+    if ((startDate != null && startDate!.isAfter(date))) {
+      return context != null ? localizedText(context).thingBlockedByStartDate : "Waiting for the start date";
+    }
+    if ((deletionDate != null && deletionDate!.isBefore(date))) {
+      return context != null ? localizedText(context).thingBlockedByDeletion : "This Thing has been deleted";
+    }
+    if ((weeklySchedule != null && !weeklySchedule!.isDateIncluded(date))) {
+      return context != null ? localizedText(context).thingBlockedBySchedule : "Not scheduled for this time";
+    }
+    if (!isThereEnoughTime(remainingAvailableDuration: endAvailableTime.difference(date))) {
+      return context != null ? localizedText(context).thingBlockedByTime : "Not enough time available";
+    }
+    if ((nextExecutionDate(date: date)?.isAfter(date) ?? false)) {
+      return context != null ? localizedText(context).thingBlockedByNextExecution : "Waiting for the next scheduled time";
+    }
+    if (fullyFinished(date: date)) {
+      return context != null ? localizedText(context).thingBlockedByCompletion : "Already fully completed";
+    }
+    if (hasBeenRejectedRecently(date: date)) {
+      return context != null ? localizedText(context).thingBlockedByRecentRejection : "Recently rejected";
+    }
+    if (hasUnfinishedDependency(date: date, allThings: allThings)) {
+      return context != null ? localizedText(context).thingBlockedByDependency : "Waiting for a requirement to be completed";
+    }
+
+    return null;
+  }
+
+  /// Waiting for something (can NOT be done right now)
+  /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement (dependency Thing) to be completed before they can begin.
+  /// This stat may be used by fully completed Thing
+  /// See [blockedReason] for more information
+  bool blocked({required BuildContext? context, DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings}) {
+    return blockedReason(context: context, date: date, endAvailableTime: endAvailableTime, allThings: allThings) !=
+        null; // Do not trim to avoid double computation
   }
 
   /// Impossible to do because there is an unmet need.
@@ -528,7 +553,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// This state is for Things that are ready to be done
   /// This stat may be used by Things that are not fully completed
   bool readyToDo({Set<String>? unmetNeeds, DateTime? endAvailableTime, DateTime? date, Set<ThingFS>? allThings}) {
-    return !blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings) && !impossibleToDo(unmetNeeds: unmetNeeds);
+    return !blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings, context: null) && !impossibleToDo(unmetNeeds: unmetNeeds);
   }
 
   // --- Completion --- // How much of the Thing has been done?

@@ -832,6 +832,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blocked => 'Blocked';
 
   @override
+  String get thingBlockedByStartDate => 'Start date has not passed';
+
+  @override
+  String get thingBlockedByDeletion => 'This Thing has been deleted';
+
+  @override
+  String get thingBlockedBySchedule => 'Not scheduled for this moment';
+
+  @override
+  String get thingBlockedByTime => 'Not enough time available';
+
+  @override
+  String get thingBlockedByNextExecution => 'Waiting for the next scheduled time';
+
+  @override
+  String get thingBlockedByCompletion => 'Already fully completed';
+
+  @override
+  String get thingBlockedByRecentRejection => 'Recently rejected';
+
+  @override
+  String get thingBlockedByDependency => 'Waiting for a requirement to be completed';
+
+  @override
   String get quickThing => 'Speedy Thing';
 
   @override

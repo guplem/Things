@@ -35,7 +35,7 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
   Widget? _cachedTitle;
   Widget? _cachedDescription;
   bool? _cachedIsFinished;
-  bool? _cachedIsBlocked;
+  String? _cachedIsBlockedReson;
 
   List<Widget>? _cachedPropertyChips;
   ValueNotifier<bool> lightweightMode = ValueNotifier(true);
@@ -94,7 +94,7 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
       if (!newLightweightMode) {
         // Full calculations for detailed view
         _cachedIsFinished = newThing.temporallyOrFullyFinished();
-        _cachedIsBlocked = newThing.blocked();
+        _cachedIsBlockedReson = newThing.blockedReason(context: context);
 
         _cachedPropertyChips = _buildPropertyChipsEfficiently(context);
       }
@@ -184,8 +184,8 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
     if (_cachedThing == null) return propertyChips;
 
     // Blocked indicator (only shown for non-finished items)
-    if (_cachedIsBlocked == true && _cachedIsFinished == false) {
-      propertyChips.add(ThingPropertyChip.blocked(context: context));
+    if (_cachedIsBlockedReson != null && _cachedIsFinished == false) {
+      propertyChips.add(ThingPropertyChip.blocked(context: context, tooltip: _cachedIsBlockedReson!));
     }
 
     // Completion status (always shown)

@@ -63,7 +63,7 @@ void main() {
 
     test("Exclude blocked Things", () {
       ThingFS thing = ThingFS(id: id(), groupId: id(), deletionDate: now.subtract(const Duration(days: 1)));
-      expect(thing.blocked(date: now, endAvailableTime: now.add(const Duration(days: 1)), allThings: {thing}), true);
+      expect(thing.blocked(date: now, endAvailableTime: now.add(const Duration(days: 1)), context: null, allThings: {thing}), true);
       exclusionTest(thingToBeExcluded: thing, date: now);
     });
 
