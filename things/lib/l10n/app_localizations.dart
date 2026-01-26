@@ -1424,6 +1424,54 @@ abstract class AppLocalizations {
   /// **'Blocked'**
   String get blocked;
 
+  /// No description provided for @thingBlockedByStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date has not passed'**
+  String get thingBlockedByStartDate;
+
+  /// No description provided for @thingBlockedByDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'This Thing has been deleted'**
+  String get thingBlockedByDeletion;
+
+  /// No description provided for @thingBlockedBySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Not scheduled for this moment'**
+  String get thingBlockedBySchedule;
+
+  /// No description provided for @thingBlockedByTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough time available'**
+  String get thingBlockedByTime;
+
+  /// No description provided for @thingBlockedByNextExecution.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the next scheduled time'**
+  String get thingBlockedByNextExecution;
+
+  /// No description provided for @thingBlockedByCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Already fully completed'**
+  String get thingBlockedByCompletion;
+
+  /// No description provided for @thingBlockedByRecentRejection.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently rejected'**
+  String get thingBlockedByRecentRejection;
+
+  /// No description provided for @thingBlockedByDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a requirement to be completed'**
+  String get thingBlockedByDependency;
+
   /// No description provided for @quickThing.
   ///
   /// In en, this message translates to:
