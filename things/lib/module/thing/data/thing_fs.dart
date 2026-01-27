@@ -196,7 +196,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
       if (dependency.completionCriteria == FinishedStatus.fullyFinished) {
         // Check if the thing can never be fully completed (has periodic repetitions)
-        if (dependentThing.isPeriodic) {
+        if (dependentThing.isInfinite) {
           problematic[dependency] = dependentThing;
         }
       }
@@ -216,7 +216,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     var problematic = <Dependency, ThingFS>{};
 
     // Only check if this thing has periodic repetitions
-    if (isPeriodic) {
+    if (isInfinite) {
       allThings ??= ThingRepository().rawData;
       Map<Dependency, ThingFS> dependants = dependantsOfThing(allThings: allThings) ?? {};
 
@@ -434,7 +434,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   bool get isRecurrent => _frequencyDataScope.isRecurrent;
 
   /// Returns true if the Thing repeats over calendar time intervals.
-  bool get isPeriodic => _frequencyDataScope.isPeriodic;
+  bool get isInfinite => _frequencyDataScope.isInfinite;
 
   /// Algorithm to calculate the expected duration of a Thing, based on the minimum and maximum duration selected by the user.
   /// In the future it could use some statistics of some sort to adapt to the user's habits.
