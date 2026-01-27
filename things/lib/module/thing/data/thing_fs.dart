@@ -2,6 +2,7 @@
 // MANDATORY IMPORTS
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/widgets.dart";
+import "package:intl/intl.dart";
 import "package:things/data/firestore_document.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/global/time_period_enum.dart";
@@ -506,7 +507,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     allThings ??= ThingRepository().rawData;
 
     if ((startDate != null && startDate!.isAfter(date))) {
-      return context != null ? localizedText(context).thingBlockedByStartDate : "";
+      return context != null ? localizedText(context).thingBlockedByStartDate(DateFormat.yMMMMd().add_Hm().format(startDate!.toLocal())) : "";
     }
     if ((deletionDate != null && deletionDate!.isBefore(date))) {
       return context != null ? localizedText(context).thingBlockedByDeletion : "";
