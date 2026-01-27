@@ -249,6 +249,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           frequency = newValue;
                                           if (savedThing != null) warnIfDependantWillBeEternallyBlocked(context, _getUpdated(savedThing));
                                           setForbidingSaveErrorsFor(savedThing);
+                                          isFinished = newValue != null && (newValue.isInfinite || newValue.repetitions > 1);
                                         },
                                       ),
                                       image: Image.asset("assets/images/frequency.png"),
