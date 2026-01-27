@@ -32,7 +32,7 @@ void main() {
 
     // Readiness tests
     Debug.logDev("Going to test if Thing is blocked", ignoredFirstStackTraceRows: 3);
-    expect(thing.blocked(date: date, endAvailableTime: endDate, context: null, allThings: {thing, ...otherThings}), blocked);
+    expect(thing.blocked(date: date, endAvailableTime: endDate, allThings: {thing, ...otherThings}), blocked);
     Debug.logDev("Going to test if Thing is impossibleToDo", ignoredFirstStackTraceRows: 3);
     expect(thing.impossibleToDo(unmetNeeds: unmetNeeds), impossibleToDo);
     Debug.logDev("Going to test if Thing is readyToDo", ignoredFirstStackTraceRows: 3);
