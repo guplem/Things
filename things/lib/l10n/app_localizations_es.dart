@@ -832,28 +832,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get blocked => 'Bloqueado';
 
   @override
-  String get thingBlockedByStartDate => 'La fecha de inicio no ha pasado';
+  String thingBlockedByStartDate(Object date) {
+    return 'Empieza el $date';
+  }
 
   @override
-  String get thingBlockedByDeletion => 'Esta Cosa ha sido eliminada';
+  String get thingBlockedByDeletion => 'Eliminada';
 
   @override
-  String get thingBlockedBySchedule => 'No programado para este momento';
+  String get thingBlockedBySchedule => 'No programada para ahora';
 
   @override
-  String get thingBlockedByTime => 'No hay suficiente tiempo disponible';
+  String get thingBlockedByTime => 'No hay tiempo suficiente';
 
   @override
-  String get thingBlockedByNextExecution => 'Esperando a la próxima fecha de ejecución';
+  String get thingBlockedByNextExecution => 'Esperando la próxima programación';
 
   @override
-  String get thingBlockedByCompletion => 'Ya completado totalmente';
+  String get thingBlockedByCompletion => 'Ya completada';
 
   @override
-  String get thingBlockedByRecentRejection => 'Rechazado recientemente';
+  String get thingBlockedByRecentRejection => 'Rechazada recientemente';
 
   @override
-  String get thingBlockedByDependency => 'Esperando a que se complete un requisito';
+  String get thingBlockedByDependency => 'Esperando un requisito';
 
   @override
   String get quickThing => 'Cosa rápida';

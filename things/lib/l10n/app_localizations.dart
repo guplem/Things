@@ -1427,19 +1427,19 @@ abstract class AppLocalizations {
   /// No description provided for @thingBlockedByStartDate.
   ///
   /// In en, this message translates to:
-  /// **'Start date has not passed'**
-  String get thingBlockedByStartDate;
+  /// **'Starts on {date}'**
+  String thingBlockedByStartDate(Object date);
 
   /// No description provided for @thingBlockedByDeletion.
   ///
   /// In en, this message translates to:
-  /// **'This Thing has been deleted'**
+  /// **'Deleted'**
   String get thingBlockedByDeletion;
 
   /// No description provided for @thingBlockedBySchedule.
   ///
   /// In en, this message translates to:
-  /// **'Not scheduled for this moment'**
+  /// **'Not scheduled for now'**
   String get thingBlockedBySchedule;
 
   /// No description provided for @thingBlockedByTime.
@@ -1451,13 +1451,13 @@ abstract class AppLocalizations {
   /// No description provided for @thingBlockedByNextExecution.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for the next scheduled time'**
+  /// **'Waiting for next scheduled time'**
   String get thingBlockedByNextExecution;
 
   /// No description provided for @thingBlockedByCompletion.
   ///
   /// In en, this message translates to:
-  /// **'Already fully completed'**
+  /// **'Already completed'**
   String get thingBlockedByCompletion;
 
   /// No description provided for @thingBlockedByRecentRejection.
@@ -1469,7 +1469,7 @@ abstract class AppLocalizations {
   /// No description provided for @thingBlockedByDependency.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for a requirement to be completed'**
+  /// **'Waiting for a requirement'**
   String get thingBlockedByDependency;
 
   /// No description provided for @quickThing.
