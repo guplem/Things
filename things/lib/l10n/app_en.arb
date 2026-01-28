@@ -293,5 +293,9 @@
   "couldNotFinish": "I couldn't finish",
   "updateRemainingTime": "Set remaining time",
   "thingDurationWillBeAdjustedForAllIterations": "The duration of this Thing will be adjusted for all iterations",
-  "dontChange": "Don't change"
+  "dontChange": "Don't change",
+  "minimumImportanceRequired": "Minimum importance required",
+  "minimumImportanceRequiredDescription": "Only Things with at least this importance level will be recommended",
+  "selectMinimumImportance": "What is the minimum importance level for this session?",
+  "anyImportance": "Any importance"
 }

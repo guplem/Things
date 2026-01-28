@@ -8,6 +8,7 @@ import "package:things/module/group/group_creation.dart";
 import "package:things/module/group/groups_list.dart";
 import "package:things/module/hub/active_thing/active_thing.dart";
 import "package:things/module/hub/session/groups_preference.dart";
+import "package:things/module/hub/session/minimum_importance_preference.dart";
 import "package:things/module/hub/session/needs_covered.dart";
 import "package:things/module/hub/session/session_duration.dart";
 import "package:things/module/hub/session/session_schedule.dart";
@@ -95,7 +96,15 @@ class _HubPageState extends State<HubPage> {
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisAlignment: MainAxisAlignment.start,
-                  children: [SessionDuration(), Gap.verticalNewSection(), NeedsPreference(), Gap.verticalNewSection(), GroupsPreference()],
+                  children: [
+                    SessionDuration(),
+                    Gap.verticalNewSection(),
+                    MinimumImportancePreference(),
+                    Gap.verticalNewSection(),
+                    NeedsPreference(),
+                    Gap.verticalNewSection(),
+                    GroupsPreference(),
+                  ],
                 ),
               ),
             );

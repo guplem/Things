@@ -1070,4 +1070,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dontChange => 'No cambiar';
+
+  @override
+  String get minimumImportanceRequired => 'Importancia mínima requerida';
+
+  @override
+  String get minimumImportanceRequiredDescription => 'Solo se recomendarán Cosas con al menos este nivel de importancia';
+
+  @override
+  String get selectMinimumImportance => '¿Cuál es el nivel mínimo de importancia para esta sesión?';
+
+  @override
+  String get anyImportance => 'Cualquier importancia';
 }

@@ -294,5 +294,9 @@
   "couldNotFinish": "No he podido terminar",
   "updateRemainingTime": "Ajustar  el tiempo restante",
   "thingDurationWillBeAdjustedForAllIterations": "La duración de esta Cosa se ajustará para todas las iteraciones",
-  "dontChange": "No cambiar"
+  "dontChange": "No cambiar",
+  "minimumImportanceRequired": "Importancia mínima requerida",
+  "minimumImportanceRequiredDescription": "Solo se recomendarán Cosas con al menos este nivel de importancia",
+  "selectMinimumImportance": "¿Cuál es el nivel mínimo de importancia para esta sesión?",
+  "anyImportance": "Cualquier importancia"
 }
