@@ -475,6 +475,13 @@ class _RejectionPageState extends State<RejectionPage> {
       // Importance
       if (importance != null && importance != savedThing.importance) {
         allFutures.add(ThingRepository().importanceChange(thingReference: savedThing.asRef(), importance: importance!));
+        // If the user sets a higher importance for the rejected thing, and that importance is higher than
+        // the current minimum importance required, update the minimum importance required.
+        // This means the user wants to avoid things of lower importance than the rejected thing.
+        final double currentMinImportance = LoggedUserService().userNotifier.value?.minimumImportanceRequired ?? 0.0;
+        if (importance! > currentMinImportance) {
+          allFutures.add(UserRepository().updateMinimumImportanceRequired(newMinimumImportance: importance!));
+        }
       }
 
       // Frequency

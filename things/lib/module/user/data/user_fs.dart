@@ -59,6 +59,8 @@ class UserFS extends FirestoreDocument with UserFSMappable {
   final Set<String> unmetNeeds;
   @MappableField(key: "groupAvoidanceType")
   final GroupAvoidanceType groupAvoidanceType;
+  @MappableField(key: "minimumImportanceRequired")
+  final double minimumImportanceRequired; // The minimum importance level required for a Thing to be recommended. Things with importance below this value will be filtered out by the prioritization algorithm.
 
   UserFS({
     super.id,
@@ -82,6 +84,7 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     this.use24hourFormat = true,
     this.unmetNeeds = const {},
     this.groupAvoidanceType = GroupAvoidanceType.deprioritize,
+    this.minimumImportanceRequired = 0.0,
   });
 
   ThingRef? get activeThingRef =>

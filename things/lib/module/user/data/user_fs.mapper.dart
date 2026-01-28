@@ -161,6 +161,14 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     opt: true,
     def: GroupAvoidanceType.deprioritize,
   );
+  static double _$minimumImportanceRequired(UserFS v) =>
+      v.minimumImportanceRequired;
+  static const Field<UserFS, double> _f$minimumImportanceRequired = Field(
+    'minimumImportanceRequired',
+    _$minimumImportanceRequired,
+    opt: true,
+    def: 0.0,
+  );
 
   @override
   final MappableFields<UserFS> fields = const {
@@ -187,6 +195,7 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     #use24hourFormat: _f$use24hourFormat,
     #unmetNeeds: _f$unmetNeeds,
     #groupAvoidanceType: _f$groupAvoidanceType,
+    #minimumImportanceRequired: _f$minimumImportanceRequired,
   };
 
   @override
@@ -224,6 +233,7 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
       use24hourFormat: data.dec(_f$use24hourFormat),
       unmetNeeds: data.dec(_f$unmetNeeds),
       groupAvoidanceType: data.dec(_f$groupAvoidanceType),
+      minimumImportanceRequired: data.dec(_f$minimumImportanceRequired),
     );
   }
 
@@ -298,6 +308,7 @@ abstract class UserFSCopyWith<$R, $In extends UserFS, $Out>
     bool? use24hourFormat,
     Set<String>? unmetNeeds,
     GroupAvoidanceType? groupAvoidanceType,
+    double? minimumImportanceRequired,
   });
   UserFSCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -336,6 +347,7 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
     bool? use24hourFormat,
     Set<String>? unmetNeeds,
     GroupAvoidanceType? groupAvoidanceType,
+    double? minimumImportanceRequired,
   }) => $apply(
     FieldCopyWithData({
       if (id != $none) #id: id,
@@ -364,6 +376,8 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
       if (use24hourFormat != null) #use24hourFormat: use24hourFormat,
       if (unmetNeeds != null) #unmetNeeds: unmetNeeds,
       if (groupAvoidanceType != null) #groupAvoidanceType: groupAvoidanceType,
+      if (minimumImportanceRequired != null)
+        #minimumImportanceRequired: minimumImportanceRequired,
     }),
   );
   @override
@@ -406,6 +420,10 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
     groupAvoidanceType: data.get(
       #groupAvoidanceType,
       or: $value.groupAvoidanceType,
+    ),
+    minimumImportanceRequired: data.get(
+      #minimumImportanceRequired,
+      or: $value.minimumImportanceRequired,
     ),
   );
 

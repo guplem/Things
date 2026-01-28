@@ -21,6 +21,7 @@ class PrioritizationAlgorithm {
     Set<String>? avoidedGroups,
     GroupAvoidanceType? groupAvoidanceType,
     Set<String>? unmetNeeds,
+    double? minimumImportance,
   }) {
     allThings ??= ThingRepository().rawData;
     avoidSelecting ??= {};
@@ -28,6 +29,7 @@ class PrioritizationAlgorithm {
     availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
     avoidedGroups ??= LoggedUserService().userNotifier.value?.avoidedGroups ?? {};
     groupAvoidanceType ??= LoggedUserService().userNotifier.value?.groupAvoidanceType ?? GroupAvoidanceType.deprioritize;
+    minimumImportance ??= LoggedUserService().userNotifier.value?.minimumImportanceRequired ?? 0.0;
 
     // For each Thing, calculate the importance of the Thing, considering the importance of the Things that are dependent on it
     Map<ThingFS, double> importanceMap = {};
@@ -54,6 +56,7 @@ class PrioritizationAlgorithm {
       includeOnlyThoseThatCanBeDoneAtGivenDate: true,
       allThings: allThings,
       unmetNeeds: unmetNeeds,
+      minimumImportance: minimumImportance,
     ).toList();
 
     // Further filter the Things keeping only those that have the highest importance.
@@ -131,9 +134,10 @@ class PrioritizationAlgorithm {
     Set<ThingFS>? thingsToSchedule,
     DateTime? start,
     Set<String>? unmetNeeds,
+    double? minimumImportance,
     required DateTime endOfAvailableTime,
   }) {
-    thingsToSchedule ??= PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false);
+    thingsToSchedule ??= PrioritizationAlgorithm.getThingsToDo(includeOnlyThoseThatCanBeDoneAtGivenDate: false, minimumImportance: minimumImportance);
     Set<ThingFS> unalteredThingsToSchedule = {...thingsToSchedule};
     Map<String, ThingFS> unalteredThingsMap = {for (ThingFS thing in unalteredThingsToSchedule) thing.id!: thing};
     start ??= DateTime.now();
@@ -157,6 +161,7 @@ class PrioritizationAlgorithm {
         availableTime: remainingTime,
         date: thingStart,
         avoidedGroups: avoidedGroups,
+        minimumImportance: minimumImportance,
       );
 
       if (bestThing == null) {
@@ -222,6 +227,7 @@ class PrioritizationAlgorithm {
   }
 
   /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will remove all blocked things. If false, all Things that "require work" will be returned, no matter the dependencies, startDate, ...
+  /// If [minimumImportance] is provided, Things with importance below this value will be filtered out.
   static Set<ThingFS> getThingsToDo({
     Set<ThingFS>? allThings,
     Set<ThingFS>? thingsToFilter,
@@ -229,13 +235,19 @@ class PrioritizationAlgorithm {
     DateTime? endAvailableTime,
     Set<String>? unmetNeeds,
     bool includeOnlyThoseThatCanBeDoneAtGivenDate = false,
+    double? minimumImportance,
   }) {
     allThings ??= ThingRepository().rawData;
     thingsToFilter ??= ThingRepository().rawData;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
+    minimumImportance ??= LoggedUserService().userNotifier.value?.minimumImportanceRequired ?? 0.0;
 
     Set<ThingFS> notBlockedThings = thingsToFilter.where((ThingFS thing) {
+      // Filter out Things below the minimum importance required
+      if (thing.importance < minimumImportance!) {
+        return false;
+      }
       if (includeOnlyThoseThatCanBeDoneAtGivenDate &&
           !thing.readyToDo(date: date, endAvailableTime: endAvailableTime, allThings: allThings, unmetNeeds: unmetNeeds)) {
         return false;

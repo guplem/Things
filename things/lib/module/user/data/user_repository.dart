@@ -255,5 +255,15 @@ class UserRepository extends iRepository<UserFS> {
         .catchError((error) => Debug.logError("Failed to update group avoidance type of logged user to '$newAvoidanceType': $error"));
   }
 
+  /// Updates the minimum importance required for the logged user.
+  /// Things with importance below this value will be filtered out by the prioritization algorithm.
+  Future<void> updateMinimumImportanceRequired({required double newMinimumImportance}) {
+    Map<String, dynamic> userJson = UserFS(minimumImportanceRequired: newMinimumImportance).toMap();
+    return _documentOfLoggedUser()
+        .update({"minimumImportanceRequired": userJson["minimumImportanceRequired"]})
+        .then((_) => Debug.logUploaded("Minimum importance required of logged user updated to '$newMinimumImportance'"))
+        .catchError((error) => Debug.logError("Failed to update minimum importance required of logged user to '$newMinimumImportance': $error"));
+  }
+
   //#endregion
 }

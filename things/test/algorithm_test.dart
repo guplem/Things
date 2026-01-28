@@ -102,6 +102,95 @@ void main() {
       expect(thing.impossibleToDo(unmetNeeds: {}), false);
       inclusionTest(thingToBeIncluded: thing, unmetNeeds: {});
     });
+
+    test("Exclude Things below minimum importance required", () {
+      // A Thing with importance 0 (negligible) should be excluded when minimum importance is 0.33 (desirable)
+      ThingFS negligibleThing = ThingFS(id: id(), groupId: id(), importance: 0.0);
+      DateTime end = now.add(const Duration(days: 5000));
+
+      Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(
+        endAvailableTime: end,
+        thingsToFilter: {negligibleThing},
+        allThings: {negligibleThing},
+        date: now,
+        minimumImportance: 1 / 3, // Desirable level
+        includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+      );
+      expect(includedThings.contains(negligibleThing), false);
+    });
+
+    test("Include Things at or above minimum importance required", () {
+      // A Thing with importance 0.5 (mandatory) should be included when minimum importance is 0.33 (desirable)
+      ThingFS mandatoryThing = ThingFS(id: id(), groupId: id(), importance: 0.5);
+      DateTime end = now.add(const Duration(days: 5000));
+
+      Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(
+        endAvailableTime: end,
+        thingsToFilter: {mandatoryThing},
+        allThings: {mandatoryThing},
+        date: now,
+        minimumImportance: 1 / 3, // Desirable level
+        includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+      );
+      expect(includedThings.contains(mandatoryThing), true);
+    });
+
+    test("Include Things when minimum importance is 0 (no filter)", () {
+      // A Thing with importance 0 (negligible) should be included when minimum importance is 0 (any)
+      ThingFS negligibleThing = ThingFS(id: id(), groupId: id(), importance: 0.0);
+      DateTime end = now.add(const Duration(days: 5000));
+
+      Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(
+        endAvailableTime: end,
+        thingsToFilter: {negligibleThing},
+        allThings: {negligibleThing},
+        date: now,
+        minimumImportance: 0.0, // Any importance
+        includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+      );
+      expect(includedThings.contains(negligibleThing), true);
+    });
+
+    // Maybe this is redundant with "First are Things with higher importance" test in sorting group
+    test("Minimum importance filters in getBest", () {
+      // When minimum importance is set to mandatory (0.66), only critical and mandatory Things should be returned
+      ThingFS criticalThing = ThingFS(id: id(), groupId: id(), importance: 1.0);
+      ThingFS mandatoryThing = ThingFS(id: id(), groupId: id(), importance: 2 / 3);
+      ThingFS desirableThing = ThingFS(id: id(), groupId: id(), importance: 1 / 3);
+      ThingFS negligibleThing = ThingFS(id: id(), groupId: id(), importance: 0.0);
+
+      Set<ThingFS> allThings = {criticalThing, mandatoryThing, desirableThing, negligibleThing};
+
+      ThingFS? best = PrioritizationAlgorithm.getBest(
+        allThings: allThings,
+        date: now,
+        availableTime: const Duration(days: 5000),
+        minimumImportance: 2 / 3, // Mandatory level
+      );
+
+      // The best Thing should be the critical one (highest importance)
+      expect(best, criticalThing);
+
+      // Remove critical and check again - should get mandatory
+      allThings = {mandatoryThing, desirableThing, negligibleThing};
+      best = PrioritizationAlgorithm.getBest(
+        allThings: allThings,
+        date: now,
+        availableTime: const Duration(days: 5000),
+        minimumImportance: 2 / 3, // Mandatory level
+      );
+      expect(best, mandatoryThing);
+
+      // Only desirable and negligible left - should return null since both are below minimum
+      allThings = {desirableThing, negligibleThing};
+      best = PrioritizationAlgorithm.getBest(
+        allThings: allThings,
+        date: now,
+        availableTime: const Duration(days: 5000),
+        minimumImportance: 2 / 3, // Mandatory level
+      );
+      expect(best, null);
+    });
   });
 
   group("Sorting", () {

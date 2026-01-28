@@ -1843,6 +1843,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t change'**
   String get dontChange;
+
+  /// No description provided for @minimumImportanceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum importance required'**
+  String get minimumImportanceRequired;
+
+  /// No description provided for @minimumImportanceRequiredDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Things with at least this importance level will be recommended'**
+  String get minimumImportanceRequiredDescription;
+
+  /// No description provided for @selectMinimumImportance.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the minimum importance level for this session?'**
+  String get selectMinimumImportance;
+
+  /// No description provided for @anyImportance.
+  ///
+  /// In en, this message translates to:
+  /// **'Any importance'**
+  String get anyImportance;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
