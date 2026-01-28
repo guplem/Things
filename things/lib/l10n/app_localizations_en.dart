@@ -1080,4 +1080,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get anyImportance => 'Any importance';
+
+  @override
+  String get endSession => 'End session';
+
+  @override
+  String get areYouSureEndSession => 'Are you sure you want to end the session?';
 }

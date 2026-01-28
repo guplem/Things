@@ -1,15 +1,13 @@
 import "package:flutter/material.dart";
 import "package:things/l10n/wrapper.dart";
-import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/hub/session/groups_preference.dart";
+import "package:things/module/hub/session/minimum_importance_preference.dart";
 import "package:things/module/hub/session/needs_covered.dart";
-import "package:things/module/importance/importance_helper.dart";
 import "package:things/module/need/data/need_fs.dart";
 import "package:things/module/need/data/need_repository.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
-import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/session_duration.dart";
 import "package:things/theme/theme_custom.dart";
@@ -177,14 +175,7 @@ class _MinimumImportanceDialog extends StatefulWidget {
 }
 
 class _MinimumImportanceDialogState extends State<_MinimumImportanceDialog> {
-  late double _selectedImportance;
-
-  @override
-  void initState() {
-    super.initState();
-    final UserFS? user = LoggedUserService().userNotifier.value;
-    _selectedImportance = user?.minimumImportanceRequired ?? 0.0;
-  }
+  final GlobalKey<MinimumImportancePreferenceState> _minimumImportanceKey = GlobalKey<MinimumImportancePreferenceState>();
 
   @override
   Widget build(BuildContext context) {
@@ -195,30 +186,12 @@ class _MinimumImportanceDialogState extends State<_MinimumImportanceDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(localizedText(context).minimumImportanceRequiredDescription, style: ThemeCustom.textTheme(context).bodyMedium),
-            const SizedBox(height: ThemeCustom.spaceVertical * 2),
-            Slider(
-              value: _selectedImportance,
-              onChanged: (double value) {
-                setState(() {
-                  _selectedImportance = value;
-                });
+            MinimumImportancePreference(
+              key: _minimumImportanceKey,
+              showTitle: false,
+              onSelectionChanged: (_) {
+                // Selection is tracked internally by the widget
               },
-              label: _getImportanceLabel(_selectedImportance),
-              min: 0.0,
-              max: 1.0,
-              divisions: 3,
-            ),
-            const SizedBox(height: ThemeCustom.spaceVertical),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(getImportanceIcon(_selectedImportance)),
-                const SizedBox(width: ThemeCustom.spaceHorizontal),
-                Flexible(child: Text(_getImportanceExplanation(_selectedImportance))),
-              ],
             ),
           ],
         ),
@@ -230,23 +203,12 @@ class _MinimumImportanceDialogState extends State<_MinimumImportanceDialog> {
     );
   }
 
-  String _getImportanceLabel(double importance) {
-    if (importance < 0.01) {
-      return localizedText(context).anyImportance;
-    }
-    return getImportanceLabel(context, importance, feminine: false);
-  }
-
-  String _getImportanceExplanation(double importance) {
-    if (importance < 0.01) {
-      return localizedText(context).minimumImportanceRequiredDescription;
-    }
-    return getImportanceExplanation(context, importance);
-  }
-
   void _onContinue() {
+    final double minimumImportance = _minimumImportanceKey.currentState?.minimumImportance ?? 0.0;
+
     // Update the user's minimum importance in the database
-    UserRepository().updateMinimumImportanceRequired(newMinimumImportance: _selectedImportance);
+    UserRepository().updateMinimumImportanceRequired(newMinimumImportance: minimumImportance);
+
     Navigator.of(context).pop(true);
   }
 }
