@@ -1867,6 +1867,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any importance'**
   String get anyImportance;
+
+  /// No description provided for @endSession.
+  ///
+  /// In en, this message translates to:
+  /// **'End session'**
+  String get endSession;
+
+  /// No description provided for @areYouSureEndSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to end the session?'**
+  String get areYouSureEndSession;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

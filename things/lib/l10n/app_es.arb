@@ -298,5 +298,8 @@
   "minimumImportanceRequired": "Importancia mínima requerida",
   "minimumImportanceRequiredDescription": "Solo se recomendarán Cosas con al menos este nivel de importancia",
   "selectMinimumImportance": "¿Cuál es el nivel mínimo de importancia para esta sesión?",
-  "anyImportance": "Cualquier importancia"
+  "anyImportance": "Cualquier importancia",
+  "endSession": "Finalizar sesión",
+  "endSession": "Terminar sesión",
+  "areYouSureEndSession": "¿Estás seguro de que quieres terminar la sesión?"
 }
