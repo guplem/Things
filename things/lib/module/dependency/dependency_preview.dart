@@ -5,8 +5,6 @@ import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
-import "package:things/router/app_router.dart";
-import "package:things/router/app_router.gr.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
@@ -29,7 +27,6 @@ class DependencyPreview extends StatelessWidget {
       valueListenable: ThingRepository().get([thingToDisplay.thingId]).first,
       builder: (BuildContext context, ThingFS? savedThing, Widget? child) {
         return CustomCard(
-          onTap: () => AppRouter().navigate(ThingRoute(thingId: thingToDisplay.thingId, groupId: thingToDisplay.groupId)),
           elevation: 0,
           color: ThemeCustom.colorScheme(context).secondaryContainer,
           textColor: ThemeCustom.colorScheme(context).onSecondaryContainer,
