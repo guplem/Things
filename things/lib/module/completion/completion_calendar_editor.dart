@@ -18,10 +18,14 @@ class _CompletionCalendarEditorState extends State<CompletionCalendarEditor> {
   late List<DateTime> completionDates;
   bool _hasUserEdited = false;
 
+  /// Cached map of completion times per day to avoid recomputation on every build
+  Map<DateTime, int> _cachedCompletionTimesPerDay = const {};
+
   @override
   void initState() {
     super.initState();
     completionDates = [...widget.initialValue ?? []];
+    _updateCachedCompletionTimes();
   }
 
   @override
@@ -31,15 +35,22 @@ class _CompletionCalendarEditorState extends State<CompletionCalendarEditor> {
     // Only update if user hasn't edited and the initial value changed
     if (!_hasUserEdited && oldWidget.initialValue != widget.initialValue) {
       completionDates = [...widget.initialValue ?? []];
+      _updateCachedCompletionTimes();
     }
   }
 
-  Map<DateTime, int> getCompletionTimesPerDay(List<DateTime>? dates) {
-    if (dates == null || dates.isEmpty) return {};
+  /// Updates the cached completion times map when completionDates changes
+  void _updateCachedCompletionTimes() {
+    _cachedCompletionTimesPerDay = _computeCompletionTimesPerDay(completionDates);
+  }
 
-    Map<DateTime, int> result = {};
-    for (DateTime date in dates) {
-      DateTime dayOnly = DateTime(date.year, date.month, date.day);
+  /// Computes a map of completion counts per day from a list of dates
+  Map<DateTime, int> _computeCompletionTimesPerDay(List<DateTime>? dates) {
+    if (dates == null || dates.isEmpty) return const {};
+
+    final Map<DateTime, int> result = {};
+    for (final DateTime date in dates) {
+      final DateTime dayOnly = DateTime(date.year, date.month, date.day);
       result[dayOnly] = (result[dayOnly] ?? 0) + 1;
     }
     return result;
@@ -50,7 +61,7 @@ class _CompletionCalendarEditorState extends State<CompletionCalendarEditor> {
     return Center(
       child: HeatMap(
         color: ThemeCustom.colorScheme(context).primaryContainer,
-        datasets: getCompletionTimesPerDay(completionDates),
+        datasets: _cachedCompletionTimesPerDay,
         startDate: completionDates.isNotEmpty ? completionDates.firstOrNull : null,
         endDate: DateTime.now(),
         defaultColor: Colors.transparent,
@@ -71,6 +82,7 @@ class _CompletionCalendarEditorState extends State<CompletionCalendarEditor> {
                   completionDates.addAll(newValue);
                   completionDates.sort();
                   _hasUserEdited = true;
+                  _updateCachedCompletionTimes();
                   widget.onUpdate(completionDates);
                 });
               },
