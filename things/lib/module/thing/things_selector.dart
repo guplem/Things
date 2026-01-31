@@ -234,6 +234,17 @@ class CheckboxListTileItem extends StatelessWidget {
             value: isSelected,
             selected: isSelected,
             title: thing != null ? Text(thing.nameFormatted) : Text(localizedText(context).loading(localizedText(context).thing(1))),
+            subtitle: thing != null
+                ? ValueListenableBuilder<GroupFS?>(
+                    valueListenable: GroupRepository().get([thing.groupId]).first,
+                    builder: (context, group, _) {
+                      return Text(
+                        group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1)),
+                        style: ThemeCustom.textTheme(context).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).outline),
+                      );
+                    },
+                  )
+                : null,
             onChanged: (state) => onSelectionChanged(state ?? false),
           );
         },
