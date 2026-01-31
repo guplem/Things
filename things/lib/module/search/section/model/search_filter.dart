@@ -188,22 +188,57 @@ class SearchFilter with SearchFilterMappable {
     };
   }
 
-  /// Returns a set of filters with the matches updated only if the cache was invalidated, otherwise it returns the same matches
+  /// Returns a set of filters with the matches updated only if the cache was invalidated.
+  ///
+  /// **Performance optimizations:**
+  /// - Shares common data (things, date, user) across all filter computations via [_FilterComputationContext]
+  /// - Pre-computes expensive readiness states (blocked/readyToDo) only when needed
+  /// - Skips readiness computation entirely if no readiness filters need updating
+  /// - Each filter that doesn't need updating is returned as-is without recomputation
   static Future<Set<SearchFilter>> getAllFiltersWithUpdatedInvalidatedMatches({required Set<SearchFilter> filters}) async {
-    Set<SearchFilter> matchesPerFilter = {};
-    for (SearchFilter filter in filters) {
-      matchesPerFilter.add(filter.invalidCachedMatches ? await filter._getUpdatedFilterWithMatchingThings() : filter);
+    // Pre-compute shared data once for all filters
+    final DateTime date = DateTime.now();
+    final Set<ThingFS> allThings = ThingRepository().rawData;
+    final UserFS? user = LoggedUserService().userNotifier.value;
+    final DateTime endAvailableTime = date.add(user?.remainingAvailableTime(date: date) ?? Duration.zero);
+
+    // Pre-compute readiness states for all things (expensive operation, do once)
+    final Map<ThingFS, bool> readyToDoCache = {};
+    final Map<ThingFS, bool> blockedCache = {};
+
+    // Optimization: only compute readiness if at least one readiness filter needs updating
+    final bool needsReadinessComputation = filters.any((f) => f.invalidCachedMatches && f.filterSection == FilterSection.readiness);
+
+    if (needsReadinessComputation) {
+      for (final ThingFS thing in allThings) {
+        final bool isBlocked = thing.blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings);
+        blockedCache[thing] = isBlocked;
+        readyToDoCache[thing] = !isBlocked && !thing.impossibleToDo();
+      }
+    }
+
+    // Create a context object to pass shared data
+    final _FilterComputationContext ctx = _FilterComputationContext(
+      date: date,
+      allThings: allThings,
+      endAvailableTime: endAvailableTime,
+      readyToDoCache: readyToDoCache,
+      blockedCache: blockedCache,
+    );
+
+    final Set<SearchFilter> matchesPerFilter = {};
+    for (final SearchFilter filter in filters) {
+      matchesPerFilter.add(filter.invalidCachedMatches ? await filter._getUpdatedFilterWithMatchingThings(ctx) : filter);
     }
     return matchesPerFilter;
   }
 
   /// Returns a copy of the filter with the matches updated
-  Future<SearchFilter> _getUpdatedFilterWithMatchingThings() async {
+  /// Optimized to use pre-computed context data
+  Future<SearchFilter> _getUpdatedFilterWithMatchingThings(_FilterComputationContext ctx) async {
     Debug.logWarningIf(invalidCachedMatches == false, "The matches are being recalculated even though the cache has not been invalidated");
 
-    UserFS user = LoggedUserService().userNotifier.value!;
-    DateTime date = DateTime.now();
-    Set<ThingFS> thingsToMatch = ThingRepository().rawData;
+    final Set<ThingFS> thingsToMatch = ctx.allThings;
     Set<ThingFS>? matchingThings = {};
 
     switch (filterSection) {
@@ -223,19 +258,12 @@ class SearchFilter with SearchFilterMappable {
         break;
 
       case FilterSection.readiness:
+        // Use pre-computed readiness cache from context
         Set<ThingFS> t = {};
         if (id == statusToDoId) {
-          t = thingsToMatch.where((element) => element.readyToDo(date: date, allThings: thingsToMatch)).toSet();
+          t = thingsToMatch.where((element) => ctx.readyToDoCache[element] ?? false).toSet();
         } else if (id == statusBlockedId) {
-          t = thingsToMatch
-              .where(
-                (element) => element.blocked(
-                  date: date,
-                  endAvailableTime: date.add(user.remainingAvailableTime(date: date)),
-                  allThings: thingsToMatch,
-                ),
-              )
-              .toSet();
+          t = thingsToMatch.where((element) => ctx.blockedCache[element] ?? false).toSet();
         }
         matchingThings = t;
         break;
@@ -243,13 +271,13 @@ class SearchFilter with SearchFilterMappable {
       case FilterSection.completion:
         Set<ThingFS> t = {};
         if (id == statusTemporallyFinishedId) {
-          t = thingsToMatch.where((element) => element.temporallyFinished(date: date)).toSet();
+          t = thingsToMatch.where((element) => element.temporallyFinished(date: ctx.date)).toSet();
         } else if (id == statusFinishedId) {
-          t = thingsToMatch.where((element) => element.fullyFinished(date: date)).toSet();
+          t = thingsToMatch.where((element) => element.fullyFinished(date: ctx.date)).toSet();
         } else if (id == statusNotStartedId) {
-          t = thingsToMatch.where((element) => element.notStarted(date: date)).toSet();
+          t = thingsToMatch.where((element) => element.notStarted(date: ctx.date)).toSet();
         } else if (id == statusOngoingId) {
-          t = thingsToMatch.where((element) => element.ongoing(date: date)).toSet();
+          t = thingsToMatch.where((element) => element.ongoing(date: ctx.date)).toSet();
         }
         matchingThings = t;
         break;
@@ -257,9 +285,9 @@ class SearchFilter with SearchFilterMappable {
       case FilterSection.archive:
         Set<ThingFS> t = {};
         if (id == notDeletedId) {
-          t = thingsToMatch.where((element) => !element.deleted(date: date)).toSet();
+          t = thingsToMatch.where((element) => !element.deleted(date: ctx.date)).toSet();
         } else if (id == deletedId) {
-          t = thingsToMatch.where((element) => element.deleted(date: date)).toSet();
+          t = thingsToMatch.where((element) => element.deleted(date: ctx.date)).toSet();
         }
         matchingThings = t;
         break;
@@ -366,4 +394,35 @@ String localizedFilterSection(BuildContext context, FilterSection section) {
     case FilterSection.group:
       return localizedText(context).group(1);
   }
+}
+
+/// Context object to share pre-computed data across filter computations.
+///
+/// **Performance optimization:**
+/// Instead of each filter independently fetching repository data and computing
+/// expensive state checks (blocked, readyToDo), this context is computed once
+/// and passed to all filter update operations.
+///
+/// Key benefits:
+/// - Single repository access instead of N accesses (one per filter)
+/// - Readiness states (blocked/readyToDo) computed once for all Things
+/// - DateTime.now() called once instead of per-filter
+class _FilterComputationContext {
+  final DateTime date;
+  final Set<ThingFS> allThings;
+  final DateTime endAvailableTime;
+
+  /// Pre-computed cache of `thing.readyToDo()` results for O(1) lookup
+  final Map<ThingFS, bool> readyToDoCache;
+
+  /// Pre-computed cache of `thing.blocked()` results for O(1) lookup
+  final Map<ThingFS, bool> blockedCache;
+
+  const _FilterComputationContext({
+    required this.date,
+    required this.allThings,
+    required this.endAvailableTime,
+    required this.readyToDoCache,
+    required this.blockedCache,
+  });
 }

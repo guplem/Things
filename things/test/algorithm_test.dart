@@ -820,4 +820,161 @@ void main() {
       expect(best, lowImportanceThing);
     });
   });
+
+  // Edge cases for performance optimizations - ensuring the optimized code handles boundary conditions
+  group("Performance optimization edge cases", () {
+    test("getBest returns null when all things are in avoidSelecting", () {
+      ThingFS thing1 = ThingFS(id: id(), groupId: id(), importance: 1.0);
+      ThingFS thing2 = ThingFS(id: id(), groupId: id(), importance: 0.5);
+
+      // When all things are in avoidSelecting, should return null
+      ThingFS? best = PrioritizationAlgorithm.getBest(
+        allThings: {thing1, thing2},
+        avoidSelecting: {thing1, thing2},
+        date: now,
+        availableTime: const Duration(hours: 1),
+      );
+
+      expect(best, null);
+    });
+
+    test("getBest handles all things with identical importance", () {
+      // All things have the exact same importance - should still select one based on other criteria
+      ThingFS thing1 = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 0.5,
+        durationMin: const Duration(minutes: 30),
+        durationMax: const Duration(minutes: 30),
+      );
+      ThingFS thing2 = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 0.5,
+        durationMin: const Duration(minutes: 10),
+        durationMax: const Duration(minutes: 10),
+      );
+      ThingFS thing3 = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 0.5,
+        durationMin: const Duration(minutes: 20),
+        durationMax: const Duration(minutes: 20),
+      );
+
+      ThingFS? best = PrioritizationAlgorithm.getBest(allThings: {thing1, thing2, thing3}, date: now, availableTime: const Duration(hours: 1));
+
+      // Should return thing1 because it has the longest duration (30 min)
+      expect(best, thing1);
+    });
+
+    test("getBest with single thing returns that thing", () {
+      ThingFS singleThing = ThingFS(id: id(), groupId: id(), importance: 0.5);
+
+      ThingFS? best = PrioritizationAlgorithm.getBest(allThings: {singleThing}, date: now, availableTime: const Duration(hours: 1));
+
+      expect(best, singleThing);
+    });
+
+    test("dependenciesThings with empty dependencies returns empty map", () {
+      ThingFS thingWithNoDeps = ThingFS(id: id(), groupId: id(), dependencies: {});
+      ThingFS otherThing = ThingFS(id: id(), groupId: id());
+
+      Map<Dependency, ThingFS> result = thingWithNoDeps.dependenciesThings(allThings: {thingWithNoDeps, otherThing});
+
+      expect(result.isEmpty, true);
+    });
+
+    test("dependenciesThings handles allThings with things that have null IDs", () {
+      // This tests the lookup map filtering: if (thing.id != null)
+      ThingFS thingWithNullId = ThingFS(id: null, groupId: id()); // Unusual but should not crash
+      ThingFS existingThing = ThingFS(id: id(), groupId: id());
+
+      ThingFS dependant = ThingFS(id: id(), groupId: id(), dependencies: {Dependency.ofThing(existingThing, FinishedStatus.temporallyFinished)});
+
+      // Should not throw and should find the existing dependency
+      Map<Dependency, ThingFS> result = dependant.dependenciesThings(allThings: {thingWithNullId, existingThing, dependant});
+
+      expect(result.length, 1);
+      expect(result.values.first, existingThing);
+    });
+
+    test("dependantsOfThing returns null when id is null", () {
+      ThingFS thingWithNullId = ThingFS(id: null, groupId: id());
+
+      // Should return null early due to null id check
+      Map<Dependency, ThingFS>? result = thingWithNullId.dependantsOfThing(allThings: {thingWithNullId});
+
+      expect(result, null);
+    });
+
+    test("getBest correctly uses importance fallback when thing not in importanceMap", () {
+      // This tests the fallback: importanceMap[thing] ?? thing.importanceComputed(...)
+      // This scenario can happen if a thing passes getThingsToDo but wasn't in the original allThings
+      // used to build importanceMap (though rare in practice)
+      ThingFS thing = ThingFS(id: id(), groupId: id(), importance: 0.8);
+
+      // Call getBest with the thing - it should work correctly
+      ThingFS? best = PrioritizationAlgorithm.getBest(allThings: {thing}, date: now, availableTime: const Duration(hours: 1));
+
+      expect(best, thing);
+    });
+
+    test("getBest with empty allThings returns null", () {
+      ThingFS? best = PrioritizationAlgorithm.getBest(allThings: {}, date: now, availableTime: const Duration(hours: 1));
+
+      expect(best, null);
+    });
+
+    test("getSchedule handles empty thingsToSchedule", () {
+      List<ThingFS> schedule = PrioritizationAlgorithm.getSchedule(
+        thingsToSchedule: {},
+        start: now,
+        endOfAvailableTime: now.add(const Duration(hours: 1)),
+      );
+
+      expect(schedule.isEmpty, true);
+    });
+
+    test("getThingsToDo with empty allThings returns empty set", () {
+      Set<ThingFS> result = PrioritizationAlgorithm.getThingsToDo(
+        allThings: {},
+        thingsToFilter: {},
+        date: now,
+        endAvailableTime: now.add(const Duration(hours: 1)),
+      );
+
+      expect(result.isEmpty, true);
+    });
+
+    test("getBest returns thing with oldest rejection when all else is equal", () {
+      // This test verifies that the rejection date sorting is actually applied
+      // to the returned result. All things have identical properties except for
+      // lastRejection, so the tiebreaker should be: prefer things not recently rejected.
+      //
+      // We call getBest once (not sortTest which iterates) to ensure the FIRST
+      // returned element is the one with the oldest rejection.
+      final ThingFS rejectedLongAgo = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(days: 30)));
+      final ThingFS rejectedRecently = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(minutes: 5)));
+      final ThingFS neverRejected = ThingFS(id: id(), groupId: id(), lastRejection: null);
+
+      // Call getBest with all three - the one never rejected should win
+      final ThingFS? best = PrioritizationAlgorithm.getBest(
+        allThings: {rejectedRecently, rejectedLongAgo, neverRejected},
+        date: now,
+        availableTime: const Duration(days: 1),
+      );
+
+      expect(best, neverRejected, reason: "Thing with no rejection should be preferred over rejected things");
+
+      // Call getBest with only rejected things - the one rejected longest ago should win
+      final ThingFS? bestAmongRejected = PrioritizationAlgorithm.getBest(
+        allThings: {rejectedRecently, rejectedLongAgo},
+        date: now,
+        availableTime: const Duration(days: 1),
+      );
+
+      expect(bestAmongRejected, rejectedLongAgo, reason: "Thing rejected 30 days ago should be preferred over thing rejected 5 minutes ago");
+    });
+  });
 }

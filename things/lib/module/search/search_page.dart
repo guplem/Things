@@ -128,14 +128,23 @@ class _SearchPageState extends State<SearchPage> {
     if (displayedThings.isEmpty) {
       return Center(child: Text(localizedText(context).noResultsFound));
     }
-    // return SizedBox.shrink();
     return ListView.builder(
-      shrinkWrap: true,
       itemCount: displayedThings.length,
       controller: scrollController,
+      // Use addAutomaticKeepAlives and addRepaintBoundaries for better list performance
+      addAutomaticKeepAlives: true,
+      addRepaintBoundaries: true,
       itemBuilder: (context, index) {
-        final thingId = displayedThings[index].value.idSafe;
-        return ThingPreview(thingId: thingId, key: ValueKey(thingId));
+        final ValueNotifier<ThingFS?> thingNotifier = displayedThings[index];
+        // Use ValueListenableBuilder to avoid rebuilding the entire list when a single item changes
+        return ValueListenableBuilder<ThingFS?>(
+          valueListenable: thingNotifier,
+          builder: (context, thing, _) {
+            final String thingId = thing?.id ?? "";
+            if (thingId.isEmpty) return const SizedBox.shrink();
+            return ThingPreview(thingId: thingId, key: ValueKey(thingId));
+          },
+        );
       },
     );
   }
@@ -173,48 +182,30 @@ class _SearchPageState extends State<SearchPage> {
   Widget _filtersWidget({bool isWrap = false}) {
     return ValueListenableBuilder(
       valueListenable: searchController.filters,
-      builder: (context, _, _) {
+      builder: (context, Set<ValueNotifier<SearchFilter>> filtersSet, _) {
+        // Pre-compute the filters grouped by section once per build
+        final Map<FilterSection, List<String>> filtersBySection = searchController.getFiltersBySection();
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Sort by section at the top
             _sortByWidget(),
             Gap.verticalNewSection(),
-            
-            // Filters by section
-            ...searchController.getFiltersBySection().entries.map((entry) {
+
+            // Filters by section - use keys for better widget recycling
+            ...filtersBySection.entries.map((entry) {
               final FilterSection section = entry.key;
               final List<String> sectionFiltersIds = entry.value;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(localizedFilterSection(context, section), style: Theme.of(context).textTheme.headlineMedium),
-                  Gap.vertical(),
-                if (isWrap)
-                  Wrap(
-                    direction: Axis.horizontal,
-                    runAlignment: WrapAlignment.start,
-                    alignment: WrapAlignment.start,
-                    spacing: ThemeCustom.spaceHorizontal,
-                    runSpacing: ThemeCustom.spaceVertical,
-                    children: sectionFiltersIds.map((String filterId) {
-                      final filter = searchController.getFilterListenable(filterId: filterId);
-                      return FilterToggle(filter: filter, onTap: () => searchController.toggleFilter(filter.value));
-                    }).toList(),
-                  )
-                else
-                  ...sectionFiltersIds.map((String filterId) {
-                    final filter = searchController.getFilterListenable(filterId: filterId);
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-                      child: FilterToggle(filter: filter, onTap: () => searchController.toggleFilter(filter.value)),
-                    );
-                  }),
-                Gap.verticalNewSection(),
-              ],
-            );
-          }),
-        ],
+              return _FilterSectionWidget(
+                key: ValueKey(section),
+                section: section,
+                filterIds: sectionFiltersIds,
+                searchController: searchController,
+                isWrap: isWrap,
+              );
+            }),
+          ],
         );
       },
     );
@@ -222,7 +213,7 @@ class _SearchPageState extends State<SearchPage> {
 
   Widget _sortByWidget() {
     final bool hasSearchText = _searchText.isNotEmpty;
-    
+
     return ValueListenableBuilder(
       valueListenable: searchController.sortingMethod,
       builder: (context, SortingMethod currentSorting, _) {
@@ -255,5 +246,49 @@ class _SearchPageState extends State<SearchPage> {
         );
       },
     );
+  }
+}
+
+/// Optimized widget for displaying a section of filters
+/// Uses ValueListenableBuilder for each individual filter to minimize rebuilds
+class _FilterSectionWidget extends StatelessWidget {
+  const _FilterSectionWidget({super.key, required this.section, required this.filterIds, required this.searchController, required this.isWrap});
+
+  final FilterSection section;
+  final List<String> filterIds;
+  final ThingsSearchController searchController;
+  final bool isWrap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(localizedFilterSection(context, section), style: Theme.of(context).textTheme.headlineMedium),
+        Gap.vertical(),
+        if (isWrap)
+          Wrap(
+            direction: Axis.horizontal,
+            runAlignment: WrapAlignment.start,
+            alignment: WrapAlignment.start,
+            spacing: ThemeCustom.spaceHorizontal,
+            runSpacing: ThemeCustom.spaceVertical,
+            children: filterIds.map((String filterId) => _buildFilterToggle(filterId)).toList(),
+          )
+        else
+          ...filterIds.map((String filterId) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
+              child: _buildFilterToggle(filterId),
+            );
+          }),
+        Gap.verticalNewSection(),
+      ],
+    );
+  }
+
+  Widget _buildFilterToggle(String filterId) {
+    final ValueNotifier<SearchFilter> filter = searchController.getFilterListenable(filterId: filterId);
+    return FilterToggle(key: ValueKey(filterId), filter: filter, onTap: () => searchController.toggleFilter(filter.value));
   }
 }
