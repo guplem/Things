@@ -12,7 +12,21 @@ import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/session_start.dart";
 import "package:things/router/app_router.dart";
 
+/// Algorithm for selecting the best Thing to work on based on importance,
+/// urgency, duration, and other prioritization factors.
 class PrioritizationAlgorithm {
+  /// Returns the best Thing to work on from the available things.
+  ///
+  /// The algorithm prioritizes Things in the following order:
+  /// 1. **Importance**: Things with highest importance (including inherited importance from dependants)
+  /// 2. **Urgency**: Among equally important Things, prefer those with closer deadlines
+  /// 3. **Duration**: Among equally urgent Things, prefer longer-duration tasks
+  /// 4. **Rejection history**: Among equal duration Things, prefer those rejected longest ago
+  ///
+  /// **Performance optimizations:**
+  /// - Pre-computes importance map outside filter loops to avoid O(n²) complexity
+  /// - Caches urgency and duration values to avoid repeated method calls
+  /// - Uses early returns when a single candidate remains after each filtering stage
   static ThingFS? getBest({
     Set<ThingFS>? allThings,
     Set<ThingFS>? avoidSelecting,
@@ -59,28 +73,38 @@ class PrioritizationAlgorithm {
       minimumImportance: minimumImportance,
     ).toList();
 
-    // Further filter the Things keeping only those that have the highest importance.
-    // The "where" method is used to filter the elements of allThings based on whether their importance is equal to the maximum importance of all elements in allThings.
-    // The reduce method is used to find the maximum importance of all elements in allThings, and this value is used as the filter criterion.
+    // Remove things we want to avoid selecting
+    filteredThings = filteredThings.where((thing) => !avoidSelecting!.contains(thing)).toList();
+
+    if (filteredThings.isEmpty) return null;
+
+    // ── Optimization: Pre-compute importance map for filtered things only ──
+    // This computation was previously done inside the filter loop, causing O(n²) complexity.
+    // Now we build a single map lookup O(n) and use it for O(1) access during filtering.
+    final Map<ThingFS, double> importanceMapOfFilteredThings = {
+      for (final ThingFS thing in filteredThings)
+        thing: importanceMap[thing] ?? thing.importanceComputed(avoidedGroups, avoidanceType: groupAvoidanceType),
+    };
+
+    // Compute max importance once, outside the filter loop
+    final double maxImportanceAmongThings = importanceMapOfFilteredThings.values.reduce(max);
+
+    // Keep only Things with the highest importance
     filteredThings = filteredThings.where((thing) {
-      if (avoidSelecting!.contains(thing)) return false;
-
-      Map<ThingFS, double> importanceMapOfFilteredThings = {};
-      for (ThingFS thing in filteredThings) {
-        importanceMapOfFilteredThings[thing] = importanceMap[thing]!;
-      }
-      double maxImportanceAmongThings = importanceMapOfFilteredThings.values.reduce(max);
-
       return importanceMapOfFilteredThings[thing] == maxImportanceAmongThings;
     }).toList();
 
+    // Early return if only one thing remains after importance filtering
+    if (filteredThings.length == 1) return filteredThings.first;
+
     //*************// Key comparisons - properties of the Thing that are essential //*************//
 
-    // DEADLINE
+    // DEADLINE - Pre-compute urgency values to avoid repeated calls
+    final Map<ThingFS, int?> urgencyCache = {for (final thing in filteredThings) thing: thing.urgency(date)};
     Set<ThingFS> urgentThings = {};
     int? maxUrgency;
-    for (ThingFS thing in filteredThings) {
-      int? urgency = thing.urgency(date);
+    for (final ThingFS thing in filteredThings) {
+      final int? urgency = urgencyCache[thing];
       if (urgency == null) continue;
       if (maxUrgency == null || urgency > maxUrgency) {
         maxUrgency = urgency;
@@ -91,12 +115,13 @@ class PrioritizationAlgorithm {
     }
     if (urgentThings.length == 1) return urgentThings.first;
 
-    // DURATION
-    Set<ThingFS> toSortByDuration = urgentThings.isEmpty ? {...filteredThings} : {...urgentThings};
+    // DURATION - Pre-compute duration values
+    final List<ThingFS> toSortByDuration = urgentThings.isEmpty ? filteredThings : urgentThings.toList();
+    final Map<ThingFS, int> durationCache = {for (final thing in toSortByDuration) thing: thing.expectedDuration.inSeconds};
     Set<ThingFS> longThings = {};
     int maxDuration = -1;
-    for (ThingFS thing in toSortByDuration) {
-      int duration = thing.expectedDuration.inSeconds;
+    for (final ThingFS thing in toSortByDuration) {
+      final int duration = durationCache[thing]!;
       if (duration > maxDuration) {
         maxDuration = duration;
         longThings = {thing};
@@ -106,7 +131,7 @@ class PrioritizationAlgorithm {
     }
     if (longThings.length == 1) return longThings.first;
 
-    List<ThingFS> remainingThings = [...longThings];
+    final List<ThingFS> remainingThings = [...longThings];
 
     //*************// Averaged comparisons - properties of the Thing that are not critical but might help with the sort //*************//
     remainingThings.sort((a, b) {
@@ -125,7 +150,7 @@ class PrioritizationAlgorithm {
       return (sortingValue / sortingElements).round();
     });
 
-    return filteredThings.firstOrNull;
+    return remainingThings.firstOrNull;
   }
 
   /// Returns a list of the things, in order, predicted to be done by the user during the session

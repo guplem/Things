@@ -20,7 +20,7 @@ class ThingsSearchController {
     _setupThingListeners();
 
     // Trigger the first search
-    _updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
+    _updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings(skipFilterUpdate: true));
   }
 
   String? _searchText;
@@ -85,7 +85,7 @@ class ThingsSearchController {
       // Replace only the group filters, keep other section filters
       filters.value = {...groupsFilters, ...filters.value.where((element) => element.value.filterSection != FilterSection.group)};
 
-      _updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
+      _updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings(skipFilterUpdate: true));
     };
 
     _groups.addListener(_groupsListener!);
@@ -94,7 +94,7 @@ class ThingsSearchController {
   void _setupThingListeners() {
     // Subscribe to ThingsRepository updates notifier
     _thingsUnsubscribeFunction = ThingRepository().addUpdateListener((_, _, _, _) {
-      _updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings());
+      _updateFiltersMatches(forceCacheInvalidation: true).then((value) => _updateDisplayedThings(skipFilterUpdate: true));
     });
   }
 
@@ -146,34 +146,54 @@ class ThingsSearchController {
     }
   }
 
-  /// With the filters registered in the service, it recalculates the displayed things
-  Future<void> _updateDisplayedThings() async {
-    await _updateFiltersMatches();
+  /// With the filters registered in the service, it recalculates the displayed things.
+  ///
+  /// **Performance optimizations:**
+  /// - [skipFilterUpdate]: When `true`, skips the filter update step. Use this when
+  ///   `_updateFiltersMatches` was just called to avoid redundant computation.
+  /// - Groups enabled filters by section first, then processes them (avoids multiple passes)
+  /// - Sorts section results by size before intersection to minimize work
+  /// - Early exits intersection loop when result becomes empty
+  Future<void> _updateDisplayedThings({bool skipFilterUpdate = false}) async {
+    if (!skipFilterUpdate) {
+      await _updateFiltersMatches();
+    }
 
-    // Distinct filters with different "filterSection" use an AND operator
-    // Distinct filters with the same "filterSection" use an OR operator
-    Set<Set<ThingFS>> filteredPerSection = {};
-    for (FilterSection section in FilterSection.values) {
-      // Fore each section, get the filters that are enabled and belong to that section
-      Set<SearchFilter> relatedSections = filters.value
-          .map((filter) => filter.value)
-          .where((element) => element.filterSection == section && element.enabled == true)
-          .toSet();
-      if (relatedSections.isNotEmpty) {
-        Set<ThingFS> thingsWithSameSectionOf = {};
-        for (SearchFilter section in relatedSections) {
-          thingsWithSameSectionOf.addAll(section.matchingThings ?? {});
-        }
-        filteredPerSection.add(thingsWithSameSectionOf);
+    // ── Optimization: Group filters by section in a single pass ──
+    final Map<FilterSection, List<Set<ThingFS>?>> enabledFiltersBySection = {};
+    for (final ValueNotifier<SearchFilter> filterNotifier in filters.value) {
+      final SearchFilter filter = filterNotifier.value;
+      if (filter.enabled) {
+        enabledFiltersBySection.putIfAbsent(filter.filterSection, () => []).add(filter.matchingThings);
       }
     }
 
-    // save only those ThingFS that are in all the sets within filteredPerSection
-    Set<ThingFS> filtered = {};
-    if (filteredPerSection.isNotEmpty) {
-      filtered = filteredPerSection.first;
-      for (Set<ThingFS> set in filteredPerSection) {
-        filtered = filtered.intersection(set);
+    // Distinct filters with different "filterSection" use an AND operator
+    // Distinct filters with the same "filterSection" use an OR operator
+    final List<Set<ThingFS>> filteredPerSection = [];
+    for (final MapEntry<FilterSection, List<Set<ThingFS>?>> entry in enabledFiltersBySection.entries) {
+      final Set<ThingFS> thingsInSection = {};
+      for (final Set<ThingFS>? matchingThings in entry.value) {
+        if (matchingThings != null) {
+          thingsInSection.addAll(matchingThings);
+        }
+      }
+      if (thingsInSection.isNotEmpty) {
+        filteredPerSection.add(thingsInSection);
+      }
+    }
+
+    // ── Optimization: Compute intersection starting with smallest set ──
+    Set<ThingFS> filtered;
+    if (filteredPerSection.isEmpty) {
+      filtered = {};
+    } else {
+      // Start with the smallest set for faster intersection
+      filteredPerSection.sort((a, b) => a.length.compareTo(b.length));
+      filtered = Set<ThingFS>.from(filteredPerSection.first);
+      for (int i = 1; i < filteredPerSection.length; i++) {
+        filtered = filtered.intersection(filteredPerSection[i]);
+        if (filtered.isEmpty) break; // Early exit if no matches
       }
     }
 
@@ -182,7 +202,7 @@ class ThingsSearchController {
     if (_searchText.isNullOrEmpty) {
       // Sort by the selected sorting method
       List<ThingFS> sortedFiltered = filtered.toList();
-      
+
       if (sortingMethod.value == SortingMethod.updateDate) {
         // Sort by updateDate descending (newest first)
         sortedFiltered.sort((a, b) {
@@ -194,7 +214,7 @@ class ThingsSearchController {
         // Sort by prioritization algorithm
         sortedFiltered.sort((a, b) => a.compareForSorting(b));
       }
-      
+
       results = sortedFiltered.map((e) => e.id!).toList();
     } else {
       // Perform a fuzzy search on the filtered things, getting the things sorted by similarity

@@ -118,13 +118,30 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
-  /// The Things that this Thing depends on, obtained using the [dependencies] IDs
+  /// The Things that this Thing depends on, obtained using the [dependencies] IDs.
+  ///
+  /// **Performance optimization:**
+  /// Uses a Map lookup for O(1) access per dependency instead of O(n) iteration.
+  /// Previous implementation used `allThings.any()` + `allThings.firstWhere()` which was O(n×m)
+  /// where n = number of things and m = number of dependencies.
+  /// Current implementation is O(n + m) - single pass to build lookup map, then O(1) per dependency.
   Map<Dependency, ThingFS> dependenciesThings({Set<ThingFS>? allThings}) {
     allThings ??= ThingRepository().rawData;
-    final found = {
-      for (var dependency in dependencies)
-        if (allThings.any((thing) => thing.id == dependency.thingId)) dependency: allThings.firstWhere((thing) => thing.id == dependency.thingId),
+
+    // Create a lookup map for O(1) access instead of O(n) iteration per dependency
+    final Map<String, ThingFS> thingLookup = {
+      for (final thing in allThings)
+        if (thing.id != null) thing.id!: thing,
     };
+
+    final Map<Dependency, ThingFS> found = {};
+    for (final Dependency dependency in dependencies) {
+      final ThingFS? thing = thingLookup[dependency.thingId];
+      if (thing != null) {
+        found[dependency] = thing;
+      }
+    }
+
     Debug.logWarningIf(
       found.length != dependencies.length,
       "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.\nMissing dependencies (${dependencies.length - found.length}): ${dependencies.where((dependency) => !found.containsKey(dependency)).map((dependency) => dependency.thingId).toList()}",
@@ -133,16 +150,27 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     return found;
   }
 
-  /// The Things that depend on this Thing, obtained using the [dependencies] IDs
-  /// This method is resource intensive and should be used with caution.
-  /// Returns a Map where each key is a Dependency with dependantThingId set for uniqueness.
+  /// The Things that depend on this Thing, obtained using the [dependencies] IDs.
+  ///
+  /// ⚠️ **Warning:** This method is resource intensive and should be used with caution.
+  /// It iterates through all things and their dependencies.
+  ///
+  /// Returns a Map where each key is a Dependency with `dependantThingId` set for uniqueness.
+  /// Returns `null` if this Thing has no id or if allThings is empty.
+  ///
+  /// **Optimization:** Added early return when `id` is null to avoid unnecessary iteration.
   Map<Dependency, ThingFS>? dependantsOfThing({Set<ThingFS>? allThings}) {
     allThings ??= ThingRepository().rawData;
     if (allThings.isEmpty) return null;
+
+    // Early return optimization: skip iteration if this Thing has no id
+    final String? thisId = id;
+    if (thisId == null) return null;
+
     final Map<Dependency, ThingFS> found = {};
-    for (var thing in allThings) {
-      for (var dependency in thing.dependencies) {
-        if (dependency.thingId == id) {
+    for (final ThingFS thing in allThings) {
+      for (final Dependency dependency in thing.dependencies) {
+        if (dependency.thingId == thisId) {
           // Create a new Dependency with dependantThingId set to ensure uniqueness in the Map
           final Dependency uniqueDependency = dependency.copyWith(dependantThingId: thing.id);
           found[uniqueDependency] = thing;
