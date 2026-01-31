@@ -1005,6 +1005,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filters => 'Filters';
 
   @override
+  String get filterByGroup => 'Filter by group';
+
+  @override
   String get system => 'System';
 
   @override

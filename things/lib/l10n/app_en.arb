@@ -273,6 +273,7 @@
   "archive": "Archive",
   "timeRequired": "Time Required",
   "filters": "Filters",
+  "filterByGroup": "Filter by group",
   "system": "System",
   "light": "Light",
   "dark": "Dark",

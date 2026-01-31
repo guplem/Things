@@ -1718,6 +1718,12 @@ abstract class AppLocalizations {
   /// **'Filters'**
   String get filters;
 
+  /// No description provided for @filterByGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by group'**
+  String get filterByGroup;
+
   /// No description provided for @system.
   ///
   /// In en, this message translates to:

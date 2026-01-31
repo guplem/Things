@@ -274,6 +274,7 @@
   "archive": "Archivo",
   "timeRequired": "Tiempo Requerido",
   "filters": "Filtros",
+  "filterByGroup": "Filtrar por grupo",
   "system": "Sistema",
   "light": "Claro",
   "dark": "Oscuro",

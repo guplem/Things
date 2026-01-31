@@ -1,12 +1,16 @@
 import "dart:async";
+
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/data_widget.dart";
-import "package:things/theme/app_icons.dart";
+import "package:things/l10n/wrapper.dart";
+import "package:things/module/group/data/group_fs.dart";
+import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/l10n/wrapper.dart";
+import "package:things/theme/app_icons.dart";
+import "package:things/theme/theme_custom.dart";
 
 class ThingsSelector extends DataWidget<Set<ThingRef>?, Set<ThingRef>> {
   final Set<String> thingIdsToExcludeFromResults;
@@ -21,6 +25,7 @@ class _ThingsSelectorState extends State<ThingsSelector> {
   final TextEditingController searchTextController = TextEditingController();
   Set<ValueNotifier<ThingFS?>> selected = {};
   Set<ValueNotifier<ThingFS?>> filteredOptions = {};
+  Set<String> selectedGroupIds = {}; // Empty means 'all' groups
   String searchQuery = "";
   Timer? _debounce;
   final ValueNotifier<bool> _isFiltering = ValueNotifier<bool>(false);
@@ -67,7 +72,13 @@ class _ThingsSelectorState extends State<ThingsSelector> {
 
     // Schedule filtering work off the UI thread
     Future.microtask(() async {
-      List<ThingRef> searchResults = ThingRepository().thingsSearch(searchText: searchQuery, things: ThingRepository().thingsNotDeletedRawData);
+      // First filter by group if any groups are selected
+      Set<ThingFS> thingsToSearch = ThingRepository().thingsNotDeletedRawData;
+      if (selectedGroupIds.isNotEmpty) {
+        thingsToSearch = thingsToSearch.where((thing) => selectedGroupIds.contains(thing.groupId)).toSet();
+      }
+
+      List<ThingRef> searchResults = ThingRepository().thingsSearch(searchText: searchQuery, things: thingsToSearch);
       // Exclude already selected things
       searchResults.removeWhere((element) => selected.any((selectedThing) => selectedThing.value?.id == element.thingId));
       // Exclude things to exclude
@@ -84,15 +95,65 @@ class _ThingsSelectorState extends State<ThingsSelector> {
     });
   }
 
+  /// Builds a list of FilterChip widgets for group filtering.
+  List<Widget> _buildGroupFilterChips(Set<ValueNotifier<GroupFS?>> groupNotifiers) {
+    List<ValueNotifier<GroupFS?>> groupNotifiersSorted = groupNotifiers.toList()
+      ..sort((a, b) => a.value?.nameFormatted.compareTo(b.value?.nameFormatted ?? "") ?? 0);
+
+    return groupNotifiersSorted.map((groupNotifier) {
+      return ValueListenableBuilder<GroupFS?>(
+        valueListenable: groupNotifier,
+        builder: (context, group, child) {
+          if (group?.id == null) return const SizedBox.shrink();
+          return FilterChip(
+            selected: selectedGroupIds.contains(group!.id),
+            label: Text(group.nameFormatted),
+            onSelected: (bool state) {
+              setState(() {
+                if (state) {
+                  selectedGroupIds.add(group.id!);
+                } else {
+                  selectedGroupIds.remove(group.id!);
+                }
+                _updateFilteredOptions();
+              });
+            },
+          );
+        },
+      );
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedSize(
       duration: kThemeAnimationDuration,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          // Group filter chips
+          ValueListenableBuilder<Set<ValueNotifier<GroupFS?>>>(
+            valueListenable: GroupRepository().getAllLoaded,
+            builder: (BuildContext context, Set<ValueNotifier<GroupFS?>> groups, Widget? child) {
+              if (groups.isEmpty) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(localizedText(context).filterByGroup, style: ThemeCustom.textTheme(context).titleSmall),
+                  SizedBox(height: ThemeCustom.spaceVertical * 0.5),
+                  Wrap(
+                    spacing: ThemeCustom.spaceHorizontal * 0.5,
+                    runSpacing: ThemeCustom.spaceVertical * 0.5,
+                    children: _buildGroupFilterChips(groups),
+                  ),
+                  const Gap.verticalNewSection(),
+                ],
+              );
+            },
+          ),
           ValueListenableBuilder<bool>(
             valueListenable: _isFiltering,
             builder: (context, isFiltering, child) {
