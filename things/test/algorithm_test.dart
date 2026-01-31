@@ -663,4 +663,161 @@ void main() {
       expect(result.length, 2);
     });
   });
+
+  group("Missing dependencies handling", () {
+    test("Thing with missing dependency should not be blocked", () {
+      // Create a Thing that depends on a non-existent Thing
+      String missingThingId = id();
+      String missingGroupId = id();
+
+      ThingFS dependantThing = ThingFS(
+        id: id(),
+        groupId: id(),
+        dependencies: {Dependency(thingId: missingThingId, groupId: missingGroupId, completionCriteria: FinishedStatus.temporallyFinished)},
+      );
+
+      // The dependant Thing should not be blocked even though its dependency is missing
+      expect(dependantThing.hasUnfinishedDependency(date: now, allThings: {dependantThing}), false);
+      expect(dependantThing.blocked(date: now, allThings: {dependantThing}, endAvailableTime: now.add(const Duration(days: 1))), false);
+    });
+
+    test("Missing dependency is treated as completed in isCompleted", () {
+      String missingThingId = id();
+      String missingGroupId = id();
+
+      Dependency missingDependency = Dependency(thingId: missingThingId, groupId: missingGroupId, completionCriteria: FinishedStatus.fullyFinished);
+
+      // Missing dependency should be treated as completed (returns true)
+      expect(missingDependency.isCompleted(requiredThing: null, date: now), true);
+    });
+
+    test("dependenciesThings filters out missing dependencies", () {
+      String existingThingId = id();
+      String missingThingId = id();
+      String groupId = id();
+
+      ThingFS existingRequiredThing = ThingFS(id: existingThingId, groupId: groupId);
+
+      ThingFS dependantThing = ThingFS(
+        id: id(),
+        groupId: groupId,
+        dependencies: {
+          Dependency(thingId: existingThingId, groupId: groupId, completionCriteria: FinishedStatus.temporallyFinished),
+          Dependency(thingId: missingThingId, groupId: groupId, completionCriteria: FinishedStatus.fullyFinished),
+        },
+      );
+
+      Map<Dependency, ThingFS> foundDependencies = dependantThing.dependenciesThings(allThings: {dependantThing, existingRequiredThing});
+
+      // Only the existing dependency should be in the map
+      expect(foundDependencies.length, 1);
+      expect(foundDependencies.values.first.id, existingThingId);
+    });
+
+    test("getBest should handle Things with missing dependencies", () {
+      String missingThingId = id();
+
+      ThingFS thingWithMissingDep = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 1.0,
+        dependencies: {Dependency(thingId: missingThingId, groupId: id(), completionCriteria: FinishedStatus.temporallyFinished)},
+      );
+
+      // Should not throw and should return the thing since missing dep is treated as completed
+      ThingFS? best = PrioritizationAlgorithm.getBest(allThings: {thingWithMissingDep}, date: now, availableTime: const Duration(hours: 1));
+
+      expect(best, thingWithMissingDep);
+    });
+
+    test("getSchedule should handle Things with missing dependencies", () {
+      String missingThingId = id();
+
+      ThingFS thing1 = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 1.0,
+        durationMin: const Duration(minutes: 10),
+        durationMax: const Duration(minutes: 10),
+      );
+
+      ThingFS thing2 = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 0.5,
+        durationMin: const Duration(minutes: 10),
+        durationMax: const Duration(minutes: 10),
+        dependencies: {Dependency(thingId: missingThingId, groupId: id(), completionCriteria: FinishedStatus.fullyFinished)},
+      );
+
+      List<ThingFS> schedule = PrioritizationAlgorithm.getSchedule(
+        thingsToSchedule: {thing1, thing2},
+        start: now,
+        endOfAvailableTime: now.add(const Duration(hours: 1)),
+      );
+
+      // Both Things should be in the schedule since missing dependency doesn't block
+      expect(schedule.length, 2);
+      expect(schedule.contains(thing1), true);
+      expect(schedule.contains(thing2), true);
+    });
+
+    test("Thing with both missing and existing dependencies", () {
+      String existingThingId = id();
+      String missingThingId = id();
+      String groupId = id();
+
+      ThingFS existingRequiredThing = ThingFS(
+        id: existingThingId,
+        groupId: groupId,
+        completionDates: [], // Not completed
+      );
+
+      ThingFS dependantThing = ThingFS(
+        id: id(),
+        groupId: groupId,
+        dependencies: {
+          Dependency(thingId: existingThingId, groupId: groupId, completionCriteria: FinishedStatus.temporallyFinished),
+          Dependency(thingId: missingThingId, groupId: groupId, completionCriteria: FinishedStatus.fullyFinished),
+        },
+      );
+
+      // Should be blocked only by the existing unfinished dependency
+      expect(dependantThing.hasUnfinishedDependency(date: now, allThings: {dependantThing, existingRequiredThing}), true);
+
+      // Complete the existing dependency
+      existingRequiredThing = existingRequiredThing.copyWith(completionDates: [now]);
+
+      // Now should not be blocked (missing dependency treated as completed)
+      expect(dependantThing.hasUnfinishedDependency(date: now, allThings: {dependantThing, existingRequiredThing}), false);
+    });
+
+    test("PrioritizationAlgorithm importance propagation with missing dependencies", () {
+      String missingThingId = id();
+      String groupId = id();
+
+      ThingFS lowImportanceThing = ThingFS(id: id(), groupId: groupId, importance: 0.2);
+
+      ThingFS highImportanceThing = ThingFS(
+        id: id(),
+        groupId: groupId,
+        importance: 1.0,
+        dependencies: {
+          Dependency(thingId: lowImportanceThing.id!, groupId: groupId, completionCriteria: FinishedStatus.temporallyFinished),
+          Dependency(thingId: missingThingId, groupId: groupId, completionCriteria: FinishedStatus.fullyFinished),
+        },
+      );
+
+      // The algorithm should handle importance propagation even with missing dependencies
+      ThingFS? best = PrioritizationAlgorithm.getBest(
+        allThings: {lowImportanceThing, highImportanceThing},
+        date: now,
+        availableTime: const Duration(hours: 1),
+      );
+
+      // Low importance thing should be selected because high importance thing depends on it
+      // (and the missing dependency is treated as completed)
+      expect(best, lowImportanceThing);
+    });
+  });
 }

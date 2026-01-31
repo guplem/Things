@@ -18,6 +18,7 @@
   "addRequirement": "Agregar un requisito para esta Cosa",
   "setAsDependency": "Establecer esta Cosa como dependencia de otra Cosa",
   "thingNotFound": "Cosa {thingId} no encontrada",
+  "missingDependencyExplanation": "Esta dependencia ha sido eliminada o ya no tienes acceso a ella. Considera eliminarla para mantener tus dependencias actualizadas.",
   "duration": "Duración",
   "save": "Guardar",
   "saveTheFem": "Guardar la {name}",

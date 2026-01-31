@@ -18,6 +18,7 @@
   "addRequirement": "Add a requirement for this Thing",
   "setAsDependency": "Set this Things as a dependency for another Thing",
   "thingNotFound": "Thing {thingId} not found",
+  "missingDependencyExplanation": "This dependency has been deleted or you no longer have access to it. Consider removing it to keep your dependencies up to date.",
   "duration": "Duration",
   "save": "Save",
   "saveTheFem": "Save the {name}",

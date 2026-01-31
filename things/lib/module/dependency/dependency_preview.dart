@@ -1,14 +1,14 @@
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/dependency/data/dependency.dart";
+import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
-import "package:things/module/thing/data/thing_fs.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/flutter_essentials/library.dart";
 
 class DependencyPreview extends StatelessWidget {
   const DependencyPreview({
@@ -37,13 +37,24 @@ class DependencyPreview extends StatelessWidget {
             builder: (BuildContext context) {
               //if (!snapshot.hasData && snapshot.connectionState == ConnectionState.waiting) return Text(localizedText(context).loading(localizedText(context).thing(1).toLowerCase()));
               if (savedThing == null) {
-                return Row(
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(AppIcons.statusWarning),
-                    const Gap.horizontal(),
-                    Text(localizedText(context).thingNotFound(thingToDisplay.thingId)),
-                    const Spacer(),
-                    IconButton(onPressed: () => onDelete(), icon: const Icon(AppIcons.remove), tooltip: localizedText(context).remove),
+                    Row(
+                      children: [
+                        Icon(AppIcons.statusWarning, color: ThemeCustom.colorScheme(context).error),
+                        const Gap.horizontal(),
+                        Expanded(
+                          child: Text(
+                            localizedText(context).thingNotFound(thingToDisplay.thingId),
+                            style: ThemeCustom.textTheme(context).titleMedium?.copyWith(color: ThemeCustom.colorScheme(context).error),
+                          ),
+                        ),
+                        IconButton(onPressed: () => onDelete(), icon: const Icon(AppIcons.remove), tooltip: localizedText(context).remove),
+                      ],
+                    ),
+                    const Gap.vertical(),
+                    Text(localizedText(context).missingDependencyExplanation, style: ThemeCustom.textTheme(context).bodySmall),
                   ],
                 );
               }
@@ -75,6 +86,15 @@ class DependencyPreview extends StatelessWidget {
                     },
                     label: Text(localizedText(context).completionCriteria),
                   ),
+                  if (savedThing.deleted()) const Gap.vertical(),
+                  if (savedThing.deleted())
+                    Row(
+                      children: [
+                        Icon(AppIcons.statusWarning, color: ThemeCustom.colorScheme(context).error),
+                        const Gap.horizontal(),
+                        Text(localizedText(context).missingDependencyExplanation, style: ThemeCustom.textTheme(context).bodySmall),
+                      ],
+                    ),
                 ],
               );
             },

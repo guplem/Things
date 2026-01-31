@@ -70,6 +70,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get missingDependencyExplanation =>
+      'Esta dependencia ha sido eliminada o ya no tienes acceso a ella. Considera eliminarla para mantener tus dependencias actualizadas.';
+
+  @override
   String get duration => 'Duración';
 
   @override

@@ -1,6 +1,7 @@
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
 import "package:dart_mappable/dart_mappable.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
@@ -46,8 +47,19 @@ class Dependency with DependencyMappable {
 
   ThingRef get thingReference => ThingRef(thingId: thingId, groupId: groupId);
 
-  bool isCompleted({ThingFS? requiredThing, DateTime? date}) {
-    requiredThing ??= ThingRepository().rawData.firstWhere((element) => element.id == thingId && element.groupId == groupId);
+  bool isCompleted({required ThingFS? requiredThing, required DateTime? date}) {
+    if (requiredThing == null) {
+      try {
+        requiredThing = ThingRepository().rawData.firstWhere((element) => element.id == thingId && element.groupId == groupId);
+      } catch (e) {
+        // Thing not found - treat as completed to avoid blocking dependant Thing
+        Debug.logWarning(
+          "Dependency Thing not found (thingId: $thingId, groupId: $groupId). Treating as completed to avoid blocking dependant Thing.",
+          asAssertionInDevelopment: false,
+        );
+        return true;
+      }
+    }
     date ??= DateTime.now();
 
     switch (completionCriteria) {
