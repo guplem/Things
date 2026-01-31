@@ -2,7 +2,9 @@
 
 <!-- toc -->
 
-- [Main "Things" App](#main-things-app)
+- [The "Things" App](#the-things-app)
+  * [How it works](#how-it-works)
+  * [Development Philosophy](#development-philosophy)
   * [Contributing](#contributing)
     + [Software requirements](#software-requirements)
     + [Setup](#setup)
