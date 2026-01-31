@@ -46,11 +46,17 @@ class _SearchPageState extends State<SearchPage> {
     preselectedFilters: widget.preselectedFilters ?? SearchPage.defaultEnabledFilters,
   );
   Timer? _debounce;
+  String _searchText = "";
 
   @override
   void initState() {
     super.initState();
     textSearchController = TextEditingController();
+    textSearchController.addListener(() {
+      setState(() {
+        _searchText = textSearchController.text;
+      });
+    });
   }
 
   @override
@@ -170,14 +176,20 @@ class _SearchPageState extends State<SearchPage> {
       builder: (context, _, _) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: searchController.getFiltersBySection().entries.map((entry) {
-            final FilterSection section = entry.key;
-            final List<String> sectionFiltersIds = entry.value;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(localizedFilterSection(context, section), style: Theme.of(context).textTheme.headlineMedium),
-                Gap.vertical(),
+          children: [
+            // Sort by section at the top
+            _sortByWidget(),
+            Gap.verticalNewSection(),
+            
+            // Filters by section
+            ...searchController.getFiltersBySection().entries.map((entry) {
+              final FilterSection section = entry.key;
+              final List<String> sectionFiltersIds = entry.value;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(localizedFilterSection(context, section), style: Theme.of(context).textTheme.headlineMedium),
+                  Gap.vertical(),
                 if (isWrap)
                   Wrap(
                     direction: Axis.horizontal,
@@ -201,7 +213,45 @@ class _SearchPageState extends State<SearchPage> {
                 Gap.verticalNewSection(),
               ],
             );
-          }).toList(),
+          }),
+        ],
+        );
+      },
+    );
+  }
+
+  Widget _sortByWidget() {
+    final bool hasSearchText = _searchText.isNotEmpty;
+    
+    return ValueListenableBuilder(
+      valueListenable: searchController.sortingMethod,
+      builder: (context, SortingMethod currentSorting, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(localizedText(context).sortBy, style: Theme.of(context).textTheme.headlineMedium),
+            Gap.vertical(),
+            SegmentedButton<SortingMethod>(
+              segments: <ButtonSegment<SortingMethod>>[
+                ButtonSegment<SortingMethod>(
+                  value: SortingMethod.updateDate,
+                  label: Text(localizedText(context).sortByUpdateDate),
+                  icon: const Icon(Icons.update_rounded),
+                ),
+                ButtonSegment<SortingMethod>(
+                  value: SortingMethod.prioritization,
+                  label: Text(localizedText(context).sortByPrioritization),
+                  icon: const Icon(AppIcons.importance),
+                ),
+              ],
+              selected: <SortingMethod>{currentSorting},
+              onSelectionChanged: hasSearchText
+                  ? null // Disable when searching by text
+                  : (Set<SortingMethod> newSelection) {
+                      searchController.updateSortingMethod(newSelection.first);
+                    },
+            ),
+          ],
         );
       },
     );

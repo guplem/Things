@@ -9,6 +9,8 @@ import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 
+enum SortingMethod { updateDate, prioritization }
+
 class ThingsSearchController {
   /// UpdatesNotifier is a notifier that every time it triggers an event, the search might become obsolete
   ThingsSearchController({required List<String> preselectedFilters}) {
@@ -23,6 +25,7 @@ class ThingsSearchController {
 
   String? _searchText;
   late final List<String> _preselectedFilters;
+  final ValueNotifier<SortingMethod> sortingMethod = ValueNotifier(SortingMethod.updateDate);
   final ValueNotifier<Set<ValueNotifier<GroupFS?>>> _groups = GroupRepository().getAllLoaded;
 
   // Store listeners for disposal
@@ -121,6 +124,13 @@ class ThingsSearchController {
     }
   }
 
+  void updateSortingMethod(SortingMethod method) {
+    if (sortingMethod.value != method) {
+      sortingMethod.value = method;
+      _updateDisplayedThings();
+    }
+  }
+
   Future<void> _updateFiltersMatches({bool forceCacheInvalidation = false}) async {
     Set<SearchFilter> filtersValue = filters.value.map((e) => e.value).toSet();
 
@@ -170,7 +180,22 @@ class ThingsSearchController {
     // Now that the filters processed, we can finally filter by the search text
     late final List<String> results;
     if (_searchText.isNullOrEmpty) {
-      results = filtered.map((e) => e.id!).toList();
+      // Sort by the selected sorting method
+      List<ThingFS> sortedFiltered = filtered.toList();
+      
+      if (sortingMethod.value == SortingMethod.updateDate) {
+        // Sort by updateDate descending (newest first)
+        sortedFiltered.sort((a, b) {
+          final aDate = a.updateDate ?? DateTime.fromMillisecondsSinceEpoch(0);
+          final bDate = b.updateDate ?? DateTime.fromMillisecondsSinceEpoch(0);
+          return bDate.compareTo(aDate);
+        });
+      } else {
+        // Sort by prioritization algorithm
+        sortedFiltered.sort((a, b) => a.compareForSorting(b));
+      }
+      
+      results = sortedFiltered.map((e) => e.id!).toList();
     } else {
       // Perform a fuzzy search on the filtered things, getting the things sorted by similarity
       List<ThingRef> searchResults = ThingRepository().thingsSearch(searchText: _searchText!, things: filtered, limit: 50);

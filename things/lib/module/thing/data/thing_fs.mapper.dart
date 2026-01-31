@@ -155,6 +155,12 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
     _$lastUpdateOfDependants,
     opt: true,
   );
+  static DateTime? _$updateDate(ThingFS v) => v.updateDate;
+  static const Field<ThingFS, DateTime> _f$updateDate = Field(
+    'updateDate',
+    _$updateDate,
+    opt: true,
+  );
 
   @override
   final MappableFields<ThingFS> fields = const {
@@ -179,6 +185,7 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
     #waitUnit: _f$waitUnit,
     #dependencies: _f$dependencies,
     #lastUpdateOfDependants: _f$lastUpdateOfDependants,
+    #updateDate: _f$updateDate,
   };
 
   @override
@@ -212,6 +219,7 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
       waitUnit: data.dec(_f$waitUnit),
       dependencies: data.dec(_f$dependencies),
       lastUpdateOfDependants: data.dec(_f$lastUpdateOfDependants),
+      updateDate: data.dec(_f$updateDate),
     );
   }
 
@@ -299,6 +307,7 @@ abstract class ThingFSCopyWith<$R, $In extends ThingFS, $Out>
     TimePeriod? waitUnit,
     Set<Dependency>? dependencies,
     DateTime? lastUpdateOfDependants,
+    DateTime? updateDate,
   });
   ThingFSCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -345,6 +354,7 @@ class _ThingFSCopyWithImpl<$R, $Out>
     TimePeriod? waitUnit,
     Set<Dependency>? dependencies,
     Object? lastUpdateOfDependants = $none,
+    Object? updateDate = $none,
   }) => $apply(
     FieldCopyWithData({
       if (id != $none) #id: id,
@@ -369,6 +379,7 @@ class _ThingFSCopyWithImpl<$R, $Out>
       if (dependencies != null) #dependencies: dependencies,
       if (lastUpdateOfDependants != $none)
         #lastUpdateOfDependants: lastUpdateOfDependants,
+      if (updateDate != $none) #updateDate: updateDate,
     }),
   );
   @override
@@ -397,6 +408,7 @@ class _ThingFSCopyWithImpl<$R, $Out>
       #lastUpdateOfDependants,
       or: $value.lastUpdateOfDependants,
     ),
+    updateDate: data.get(#updateDate, or: $value.updateDate),
   );
 
   @override
