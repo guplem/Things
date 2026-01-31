@@ -1909,6 +1909,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to end the session?'**
   String get areYouSureEndSession;
+
+  /// No description provided for @startSessionWithShortTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Start session with a short task'**
+  String get startSessionWithShortTask;
+
+  /// No description provided for @startSessionWithShortTaskDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin each session with a quick task to build momentum'**
+  String get startSessionWithShortTaskDescription;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

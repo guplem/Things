@@ -20,8 +20,12 @@ class PrioritizationAlgorithm {
   /// The algorithm prioritizes Things in the following order:
   /// 1. **Importance**: Things with highest importance (including inherited importance from dependants)
   /// 2. **Urgency**: Among equally important Things, prefer those with closer deadlines
-  /// 3. **Duration**: Among equally urgent Things, prefer longer-duration tasks
+  /// 3. **Duration**: Among equally urgent Things, prefer longer-duration tasks (or shorter if [preferShortDuration] is true)
   /// 4. **Rejection history**: Among equal duration Things, prefer those rejected longest ago
+  ///
+  /// When [preferShortDuration] is true, the algorithm prefers shorter tasks to help
+  /// build momentum at the start of a session. This helps overcome inertia by starting
+  /// with a quick win. Default is false (prefer longer tasks).
   ///
   /// **Performance optimizations:**
   /// - Pre-computes importance map outside filter loops to avoid O(n²) complexity
@@ -36,6 +40,7 @@ class PrioritizationAlgorithm {
     GroupAvoidanceType? groupAvoidanceType,
     Set<String>? unmetNeeds,
     double? minimumImportance,
+    bool preferShortDuration = false,
   }) {
     allThings ??= ThingRepository().rawData;
     avoidSelecting ??= {};
@@ -116,22 +121,28 @@ class PrioritizationAlgorithm {
     if (urgentThings.length == 1) return urgentThings.first;
 
     // DURATION - Pre-compute duration values
+    // When preferShortDuration is true (e.g., first thing in session), prefer shorter tasks
+    // to build momentum. Otherwise, prefer longer tasks to tackle them early.
     final List<ThingFS> toSortByDuration = urgentThings.isEmpty ? filteredThings : urgentThings.toList();
     final Map<ThingFS, int> durationCache = {for (final thing in toSortByDuration) thing: thing.expectedDuration.inSeconds};
-    Set<ThingFS> longThings = {};
-    int maxDuration = -1;
+    Set<ThingFS> selectedByDuration = {};
+    int? targetDuration;
     for (final ThingFS thing in toSortByDuration) {
       final int duration = durationCache[thing]!;
-      if (duration > maxDuration) {
-        maxDuration = duration;
-        longThings = {thing};
-      } else if (maxDuration == duration) {
-        longThings.add(thing);
+      if (targetDuration == null) {
+        targetDuration = duration;
+        selectedByDuration = {thing};
+      } else if (preferShortDuration ? duration < targetDuration : duration > targetDuration) {
+        // If preferShortDuration: pick shorter; otherwise pick longer
+        targetDuration = duration;
+        selectedByDuration = {thing};
+      } else if (targetDuration == duration) {
+        selectedByDuration.add(thing);
       }
     }
-    if (longThings.length == 1) return longThings.first;
+    if (selectedByDuration.length == 1) return selectedByDuration.first;
 
-    final List<ThingFS> remainingThings = [...longThings];
+    final List<ThingFS> remainingThings = [...selectedByDuration];
 
     //*************// Averaged comparisons - properties of the Thing that are not critical but might help with the sort //*************//
     remainingThings.sort((a, b) {
@@ -226,14 +237,27 @@ class PrioritizationAlgorithm {
     return scheduledThings.map((e) => unalteredThingsMap[e.id]!).toList();
   }
 
-  /// Sets up a new active Thing for the logged user
+  /// Sets up a new active Thing for the logged user.
+  /// If the user has [UserFS.startSessionWithShortTask] enabled and there is no
+  /// currently active Thing, a short task will be preferred to help build momentum.
   static void updateActiveThing(BuildContext context, {Duration? remainingTime}) {
     remainingTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime();
     int availableTimeInSeconds = remainingTime.inSeconds;
     if (availableTimeInSeconds <= 0) {
       showSessionStartFlow(context);
     } else {
-      ThingFS? selectedThing = PrioritizationAlgorithm.getBest(availableTime: Duration(seconds: availableTimeInSeconds));
+      // Determine if we should prefer a short task for the first thing in the session.
+      // This happens when:
+      // 1. The user has startSessionWithShortTask enabled
+      // 2. There is no currently active thing (this is the first selection)
+      final bool startWithShortTask = LoggedUserService().userNotifier.value?.startSessionWithShortTask ?? true;
+      final bool isFirstThingInSession = LoggedUserService().userNotifier.value?.activeThing == null;
+      final bool preferShortDuration = startWithShortTask && isFirstThingInSession;
+
+      ThingFS? selectedThing = PrioritizationAlgorithm.getBest(
+        availableTime: Duration(seconds: availableTimeInSeconds),
+        preferShortDuration: preferShortDuration,
+      );
       if (selectedThing != null) {
         UserRepository().updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
       } else {

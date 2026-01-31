@@ -70,8 +70,9 @@ The algorithm in `PrioritizationAlgorithm.getBest()` selects the optimal Thing u
 2. **Urgency** (closest deadline first)
    - Things with imminent deadlines take priority among equally important Things
 
-3. **Duration** (longer tasks first)
+3. **Duration** (longer tasks first, with inertia exception)
    - Among equally urgent Things, prefer longer tasks (better to tackle them early)
+   - **Exception**: When starting a session and "Start with short task" is enabled, the first Thing will be a short task to help build momentum and overcome inertia
 
 4. **Rejection history** (oldest rejection first)
    - Among equal duration Things, prefer those the user hasn't rejected recently

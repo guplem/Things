@@ -304,5 +304,7 @@
   "selectMinimumImportance": "What is the minimum importance level for this session?",
   "anyImportance": "Any importance",
   "endSession": "End session",
-  "areYouSureEndSession": "Are you sure you want to end the session?"
+  "areYouSureEndSession": "Are you sure you want to end the session?",
+  "startSessionWithShortTask": "Start session with a short task",
+  "startSessionWithShortTaskDescription": "Begin each session with a quick task to build momentum"
 }

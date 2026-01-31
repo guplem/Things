@@ -169,6 +169,14 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     opt: true,
     def: 0.0,
   );
+  static bool _$startSessionWithShortTask(UserFS v) =>
+      v.startSessionWithShortTask;
+  static const Field<UserFS, bool> _f$startSessionWithShortTask = Field(
+    'startSessionWithShortTask',
+    _$startSessionWithShortTask,
+    opt: true,
+    def: true,
+  );
 
   @override
   final MappableFields<UserFS> fields = const {
@@ -196,6 +204,7 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     #unmetNeeds: _f$unmetNeeds,
     #groupAvoidanceType: _f$groupAvoidanceType,
     #minimumImportanceRequired: _f$minimumImportanceRequired,
+    #startSessionWithShortTask: _f$startSessionWithShortTask,
   };
 
   @override
@@ -234,6 +243,7 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
       unmetNeeds: data.dec(_f$unmetNeeds),
       groupAvoidanceType: data.dec(_f$groupAvoidanceType),
       minimumImportanceRequired: data.dec(_f$minimumImportanceRequired),
+      startSessionWithShortTask: data.dec(_f$startSessionWithShortTask),
     );
   }
 
@@ -309,6 +319,7 @@ abstract class UserFSCopyWith<$R, $In extends UserFS, $Out>
     Set<String>? unmetNeeds,
     GroupAvoidanceType? groupAvoidanceType,
     double? minimumImportanceRequired,
+    bool? startSessionWithShortTask,
   });
   UserFSCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -348,6 +359,7 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
     Set<String>? unmetNeeds,
     GroupAvoidanceType? groupAvoidanceType,
     double? minimumImportanceRequired,
+    bool? startSessionWithShortTask,
   }) => $apply(
     FieldCopyWithData({
       if (id != $none) #id: id,
@@ -378,6 +390,8 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
       if (groupAvoidanceType != null) #groupAvoidanceType: groupAvoidanceType,
       if (minimumImportanceRequired != null)
         #minimumImportanceRequired: minimumImportanceRequired,
+      if (startSessionWithShortTask != null)
+        #startSessionWithShortTask: startSessionWithShortTask,
     }),
   );
   @override
@@ -424,6 +438,10 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
     minimumImportanceRequired: data.get(
       #minimumImportanceRequired,
       or: $value.minimumImportanceRequired,
+    ),
+    startSessionWithShortTask: data.get(
+      #startSessionWithShortTask,
+      or: $value.startSessionWithShortTask,
     ),
   );
 

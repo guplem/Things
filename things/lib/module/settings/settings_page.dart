@@ -34,6 +34,7 @@ class _SettingsPageState extends State<SettingsPage> {
   late int daysUntilAutomaticDeletionOfFinalizedThings;
   late int daysUntilPermanentDeletionOfDeletedThings;
   late bool use24hourFormat;
+  late bool startSessionWithShortTask;
   late final String userId;
 
   // Add these variables to use with SegmentedButton
@@ -53,6 +54,7 @@ class _SettingsPageState extends State<SettingsPage> {
     daysUntilAutomaticDeletionOfFinalizedThings = LoggedUserService().userNotifier.value!.daysUntilAutomaticDeletionOfFinalizedThings;
     daysUntilPermanentDeletionOfDeletedThings = LoggedUserService().userNotifier.value!.daysUntilPermanentDeletionOfDeletedThings;
     use24hourFormat = LoggedUserService().userNotifier.value!.use24hourFormat;
+    startSessionWithShortTask = LoggedUserService().userNotifier.value!.startSessionWithShortTask;
     userId = LoggedUserService().userNotifier.value!.id ?? "No ID available";
   }
 
@@ -151,6 +153,18 @@ class _SettingsPageState extends State<SettingsPage> {
               handleHourFormatChange(newValue);
             },
             title: Text(localizedText(context).use24hourFormat),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+          child: SwitchListTile(
+            value: startSessionWithShortTask,
+            thumbIcon: switchThumbIcon,
+            onChanged: (bool newValue) {
+              handleStartSessionWithShortTaskChange(newValue);
+            },
+            title: Text(localizedText(context).startSessionWithShortTask),
+            subtitle: Text(localizedText(context).startSessionWithShortTaskDescription),
           ),
         ),
         Padding(
@@ -355,6 +369,13 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  void handleStartSessionWithShortTaskChange(bool newValue) {
+    setState(() {
+      startSessionWithShortTask = newValue;
+      saveUserSettingsInFS();
+    });
+  }
+
   void saveUserSettingsInFS() {
     UserRepository().set(
       objects: {
@@ -365,6 +386,7 @@ class _SettingsPageState extends State<SettingsPage> {
           daysUntilAutomaticDeletionOfFinalizedThings: daysUntilAutomaticDeletionOfFinalizedThings,
           daysUntilPermanentDeletionOfDeletedThings: daysUntilPermanentDeletionOfDeletedThings,
           use24hourFormat: use24hourFormat,
+          startSessionWithShortTask: startSessionWithShortTask,
         ),
       },
     );
