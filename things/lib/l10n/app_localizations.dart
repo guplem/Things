@@ -1730,6 +1730,24 @@ abstract class AppLocalizations {
   /// **'Filter by group'**
   String get filterByGroup;
 
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortByUpdateDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get sortByUpdateDate;
+
+  /// No description provided for @sortByPrioritization.
+  ///
+  /// In en, this message translates to:
+  /// **'Prioritization'**
+  String get sortByPrioritization;
+
   /// No description provided for @system.
   ///
   /// In en, this message translates to:

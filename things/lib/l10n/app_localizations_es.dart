@@ -1014,6 +1014,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filterByGroup => 'Filtrar por grupo';
 
   @override
+  String get sortBy => 'Ordenar por';
+
+  @override
+  String get sortByUpdateDate => 'Recientes';
+
+  @override
+  String get sortByPrioritization => 'Priorización';
+
+  @override
   String get system => 'Sistema';
 
   @override
