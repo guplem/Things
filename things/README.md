@@ -120,7 +120,7 @@ flutter devices
 The project uses code generation for routing, serialization, and localization:
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs && flutter gen-l10n
+dart run build_runner build --delete-conflicting-outputs; flutter gen-l10n
 ```
 
 This generates:
