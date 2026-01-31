@@ -90,17 +90,21 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
 
   Set<ThingFS> get thingsNotDeletedRawData => rawData.where((element) => element.deletionDate == null).toSet();
 
+  /// Performs a fuzzy search on the given [searchText] within the provided [things].
+  /// If [things] is not provided, it defaults to searching within all non-deleted things.
+  /// Returns a sorted list of [ThingRef] by text similarity.
   List<ThingRef> thingsSearch({required String searchText, Set<ThingFS>? things, int limit = 20}) {
     // Old: Previsouly the search was done in the databse but firebase does not have proper text search: https://stackoverflow.com/a/68226813/7927429
 
     things ??= ThingRepository().rawData;
 
+    /// [extractTop] returns a sorted list of the most similar choices
     List<ExtractedResult<ThingFS>> results = extractTop<ThingFS>(
       query: searchText,
       limit: limit,
       choices: things.toList(growable: false),
       getter: (thing) => "${thing.name?.toLowerCase()} ${thing.description?.toLowerCase()}",
-      cutoff: 40, // out of 100 (?) - the higher the more accurate but less results
+      cutoff: 35, // out of 100 (?) - the higher the more accurate but less results, since we are using "limit", we could be less strict on this
     );
 
     return results.map((e) => e.choice.asRef()).toList();
