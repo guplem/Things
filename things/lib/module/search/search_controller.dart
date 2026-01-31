@@ -1,13 +1,13 @@
 import "package:flutter/material.dart";
 import "package:things/data/firestore_document.dart";
+import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/search/section/model/search_filter.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
-import "package:things/flutter_essentials/library.dart";
-import "package:things/l10n/wrapper.dart";
 
 class ThingsSearchController {
   /// UpdatesNotifier is a notifier that every time it triggers an event, the search might become obsolete
@@ -172,6 +172,7 @@ class ThingsSearchController {
     if (_searchText.isNullOrEmpty) {
       results = filtered.map((e) => e.id!).toList();
     } else {
+      // Perform a fuzzy search on the filtered things, getting the things sorted by similarity
       List<ThingRef> searchResults = ThingRepository().thingsSearch(searchText: _searchText!, things: filtered, limit: 50);
       results = searchResults.map((e) => e.thingId).toList();
     }
