@@ -254,7 +254,13 @@ class _ThingPageState extends State<ThingPage> {
                                 const Gap.vertical(),
                                 DataWidget.inCard(
                                   title: localizedText(context).importance(1),
-                                  editor: ImportanceEditor(initialValue: savedThing?.importance, onUpdate: (newValue) => importance = newValue),
+                                  editor: ImportanceEditor(
+                                    initialValue: savedThing?.importance,
+                                    onUpdate: (newValue) {
+                                      importance = newValue;
+                                      setForbidingSaveErrorsFor(savedThing);
+                                    },
+                                  ),
                                 ),
                                 const Gap.vertical(),
                                 DataWidget.inCard(
