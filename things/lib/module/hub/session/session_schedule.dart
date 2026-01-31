@@ -1,11 +1,10 @@
 import "package:flutter/material.dart";
+import "package:things/global/widgets/texts/title_section.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/thing_preview.dart";
 import "package:things/module/user/data/user_fs.dart";
-import "package:things/module/user/data/user_repository.dart";
-import "package:things/global/widgets/texts/title_section.dart";
-import "package:things/l10n/wrapper.dart";
 import "package:things/theme/app_icons.dart";
 import "package:uuid/uuid.dart";
 
@@ -54,11 +53,7 @@ class SessionSchedule extends StatelessWidget {
               schedule.map((ThingFS thing) {
                 appearanceCount[thing.id!] = appearanceCount[thing.id!] == null ? 1 : appearanceCount[thing.id]! + 1;
                 String keySuffix = appearanceCount[thing.id] == 1 ? "" : "-${appearanceCount[thing.id]}";
-                return ThingPreview(
-                  key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"),
-                  thingId: thing.id!,
-                  onTap: () => UserRepository().updateActiveThing(newThing: thing, removeActiveThingIfEqualsGivenThing: false),
-                );
+                return ThingPreview(key: ValueKey(thing.id == null ? const Uuid().v4() : "${thing.id}$keySuffix"), thingId: thing.id!);
               }).toList(),
             );
 
