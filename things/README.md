@@ -44,7 +44,21 @@
 
 <!-- tocstop -->
 
-# Main "Things" App
+# The "Things" App
+
+**Things** is a web application that helps you manage your tasks and projects. It is designed to be simple, intuitive, and efficient, allowing you to focus on what matters most and more importantly, to avoid wasting time choosing what to do next by selecting for you *thing* that you should do at any given time.
+
+## How it works
+
+The app allows you to create and organize *Things* (tasks) into *Groups* (projects). You can set priorities, requirements, ... and the app will suggest what to do next based on your preferences and the context.
+
+Whenever the user wants to know what to do next, they can start a new "Session", configuring it with a few parameters (duration, Groups preference, ...). The app will then suggest a *Thing* to work on, based on the user's preferences and the context.
+
+Whenever the user completes a *Thing*, they can mark it as done, and the app will suggest the next *Thing* to work on.
+
+If the user wants to change the suggested *Thing*, they can reject it and get a new suggestion. By rejecting suggestions, the user can update the Thing's data (priority, requirements...) so that the THing is not suggested again until the situation changes so that new requirements are met.
+
+## Development Philosophy
 
 Users who will be using this app have high expectations regarding its fluidity, simplicity, and availability. They expect the app to provide a straightforward way to achieve their goals.
 
