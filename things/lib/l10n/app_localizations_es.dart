@@ -1104,4 +1104,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get areYouSureEndSession => '¿Estás seguro de que quieres terminar la sesión?';
+
+  @override
+  String get startSessionWithShortTask => 'Comenzar sesión con tarea corta';
+
+  @override
+  String get startSessionWithShortTaskDescription => 'Iniciar cada sesión con una tarea rápida para ganar impulso';
 }

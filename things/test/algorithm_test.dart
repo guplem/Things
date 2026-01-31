@@ -292,6 +292,164 @@ void main() {
       sortTest(thingsInOrder: [longToLong, mediumToLong, shortToMedium /*, nullAndLong, shortAndNull*/]);
     });
 
+    test("First are Things with shorter duration when preferShortDuration is true", () {
+      // This test verifies the "start session with short task" feature.
+      // When preferShortDuration is enabled, the algorithm should prefer shorter tasks
+      // to help build momentum at the start of a session.
+      const int interval = 5;
+      Duration short = const Duration(minutes: interval * 0); // 0
+      Duration medium = const Duration(minutes: interval * 2); // 10
+      Duration long = const Duration(minutes: interval * 4); // 20
+
+      ThingFS shortToMedium = ThingFS(id: id(), groupId: id(), name: "short", durationMin: short, durationMax: medium); // Avg. 5
+      ThingFS mediumToLong = ThingFS(id: id(), groupId: id(), name: "medium", durationMin: medium, durationMax: long); // Avg. 15
+      ThingFS longToLong = ThingFS(id: id(), groupId: id(), name: "long", durationMin: long, durationMax: long); // Avg. 20
+
+      // With preferShortDuration=true, the shortest task should be selected first
+      ThingFS? best = PrioritizationAlgorithm.getBest(
+        allThings: {shortToMedium, mediumToLong, longToLong},
+        date: now,
+        availableTime: const Duration(days: 1),
+        preferShortDuration: true,
+      );
+      expect(best, shortToMedium, reason: "Should prefer shortest task when preferShortDuration is true");
+
+      // Verify the order: short -> medium -> long when preferShortDuration=true
+      Set<ThingFS> remaining = {shortToMedium, mediumToLong, longToLong};
+      ThingFS? first = PrioritizationAlgorithm.getBest(
+        allThings: remaining,
+        date: now,
+        availableTime: const Duration(days: 1),
+        preferShortDuration: true,
+      );
+      expect(first, shortToMedium);
+      remaining.remove(first);
+
+      ThingFS? second = PrioritizationAlgorithm.getBest(
+        allThings: remaining,
+        date: now,
+        availableTime: const Duration(days: 1),
+        preferShortDuration: true,
+      );
+      expect(second, mediumToLong);
+      remaining.remove(second);
+
+      ThingFS? third = PrioritizationAlgorithm.getBest(
+        allThings: remaining,
+        date: now,
+        availableTime: const Duration(days: 1),
+        preferShortDuration: true,
+      );
+      expect(third, longToLong);
+    });
+
+    test("preferShortDuration does not override importance or urgency", () {
+      // Importance and urgency should still take priority over duration preference.
+      // A critical task should still be selected before a short optional task.
+      ThingFS criticalLong = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 1,
+        durationMin: const Duration(hours: 2),
+        durationMax: const Duration(hours: 2),
+      );
+      ThingFS optionalShort = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 0,
+        durationMin: const Duration(minutes: 5),
+        durationMax: const Duration(minutes: 5),
+      );
+
+      ThingFS? best = PrioritizationAlgorithm.getBest(
+        allThings: {criticalLong, optionalShort},
+        date: now,
+        availableTime: const Duration(days: 1),
+        preferShortDuration: true,
+      );
+
+      // Critical task should still be selected even with preferShortDuration
+      expect(best, criticalLong, reason: "Importance should take priority over duration preference");
+    });
+
+    test("preferShortDuration selects shortest within same importance level", () {
+      // Given: 2 critical Things (long and short) + 2 mandatory Things (long and short)
+      // When preferShortDuration is true, it should:
+      // 1. First select the SHORT critical Thing (not the long critical, not any mandatory)
+      // 2. Then select the LONG critical Thing
+      // 3. Then select the SHORT mandatory Thing
+      // 4. Finally select the LONG mandatory Thing
+      ThingFS criticalLong = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 1.0, // Critical
+        durationMin: const Duration(hours: 2),
+        durationMax: const Duration(hours: 2),
+      );
+      ThingFS criticalShort = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 1.0, // Critical
+        durationMin: const Duration(minutes: 10),
+        durationMax: const Duration(minutes: 10),
+      );
+      ThingFS mandatoryLong = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 0.5, // Mandatory
+        durationMin: const Duration(hours: 1),
+        durationMax: const Duration(hours: 1),
+      );
+      ThingFS mandatoryShort = ThingFS(
+        id: id(),
+        groupId: id(),
+        importance: 0.5, // Mandatory
+        durationMin: const Duration(minutes: 5),
+        durationMax: const Duration(minutes: 5),
+      );
+
+      Set<ThingFS> allThings = {criticalLong, criticalShort, mandatoryLong, mandatoryShort};
+
+      // First selection: should be the SHORT critical Thing
+      ThingFS? first = PrioritizationAlgorithm.getBest(
+        allThings: allThings,
+        date: now,
+        availableTime: const Duration(days: 1),
+        preferShortDuration: true,
+      );
+      expect(first, criticalShort, reason: "First should be short critical (highest importance, shortest duration)");
+
+      // Second selection: should be the LONG critical Thing
+      allThings.remove(first);
+      ThingFS? second = PrioritizationAlgorithm.getBest(
+        allThings: allThings,
+        date: now,
+        availableTime: const Duration(days: 1),
+        preferShortDuration: true,
+      );
+      expect(second, criticalLong, reason: "Second should be long critical (still highest importance)");
+
+      // Third selection: should be the SHORT mandatory Thing
+      allThings.remove(second);
+      ThingFS? third = PrioritizationAlgorithm.getBest(
+        allThings: allThings,
+        date: now,
+        availableTime: const Duration(days: 1),
+        preferShortDuration: true,
+      );
+      expect(third, mandatoryShort, reason: "Third should be short mandatory (next importance level, shortest)");
+
+      // Fourth selection: should be the LONG mandatory Thing
+      allThings.remove(third);
+      ThingFS? fourth = PrioritizationAlgorithm.getBest(
+        allThings: allThings,
+        date: now,
+        availableTime: const Duration(days: 1),
+        preferShortDuration: true,
+      );
+      expect(fourth, mandatoryLong, reason: "Fourth should be long mandatory (last remaining)");
+    });
+
     test("First are Things with longer time since last rejection", () {
       ThingFS notRejected = ThingFS(id: id(), groupId: id(), lastRejection: null);
       ThingFS a = ThingFS(id: id(), groupId: id(), lastRejection: now.subtract(const Duration(days: 5)));

@@ -306,5 +306,7 @@
   "anyImportance": "Cualquier importancia",
   "endSession": "Finalizar sesión",
   "endSession": "Terminar sesión",
-  "areYouSureEndSession": "¿Estás seguro de que quieres terminar la sesión?"
+  "areYouSureEndSession": "¿Estás seguro de que quieres terminar la sesión?",
+  "startSessionWithShortTask": "Comenzar sesión con tarea corta",
+  "startSessionWithShortTaskDescription": "Iniciar cada sesión con una tarea rápida para ganar impulso"
 }

@@ -61,6 +61,9 @@ class UserFS extends FirestoreDocument with UserFSMappable {
   final GroupAvoidanceType groupAvoidanceType;
   @MappableField(key: "minimumImportanceRequired")
   final double minimumImportanceRequired; // The minimum importance level required for a Thing to be recommended. Things with importance below this value will be filtered out by the prioritization algorithm.
+  /// When enabled, the first Thing suggested in a new session will be a short task to help overcome inertia and build momentum. Once started, subsequent suggestions follow the normal prioritization (longer tasks first).
+  @MappableField(key: "startSessionWithShortTask")
+  final bool startSessionWithShortTask;
 
   UserFS({
     super.id,
@@ -85,6 +88,7 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     this.unmetNeeds = const {},
     this.groupAvoidanceType = GroupAvoidanceType.deprioritize,
     this.minimumImportanceRequired = 0.0,
+    this.startSessionWithShortTask = true,
   });
 
   ThingRef? get activeThingRef =>
