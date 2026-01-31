@@ -188,6 +188,12 @@ abstract class AppLocalizations {
   /// **'Thing {thingId} not found'**
   String thingNotFound(Object thingId);
 
+  /// No description provided for @missingDependencyExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This dependency has been deleted or you no longer have access to it. Consider removing it to keep your dependencies up to date.'**
+  String get missingDependencyExplanation;
+
   /// No description provided for @duration.
   ///
   /// In en, this message translates to:
