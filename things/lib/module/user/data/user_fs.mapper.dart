@@ -16,7 +16,6 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = UserFSMapper._());
       FirestoreDocumentMapper.ensureInitialized().addSubMapper(_instance!);
-      WeeklyScheduleMapper.ensureInitialized();
       GroupAvoidanceTypeMapper.ensureInitialized();
     }
     return _instance!;
@@ -109,13 +108,6 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     opt: true,
     def: const {},
   );
-  static WeeklySchedule? _$calendarWeeklySchedule(UserFS v) =>
-      v.calendarWeeklySchedule;
-  static const Field<UserFS, WeeklySchedule> _f$calendarWeeklySchedule = Field(
-    'calendarWeeklySchedule',
-    _$calendarWeeklySchedule,
-    opt: true,
-  );
   static DateTime? _$calendarStartDate(UserFS v) => v.calendarStartDate;
   static const Field<UserFS, DateTime> _f$calendarStartDate = Field(
     'calendarStartDate',
@@ -196,7 +188,6 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     #activeThingSetDate: _f$activeThingSetDate,
     #sessionDuration: _f$sessionDuration,
     #avoidedGroups: _f$avoidedGroups,
-    #calendarWeeklySchedule: _f$calendarWeeklySchedule,
     #calendarStartDate: _f$calendarStartDate,
     #daysUntilAutomaticDeletionOfFinalizedThings:
         _f$daysUntilAutomaticDeletionOfFinalizedThings,
@@ -233,7 +224,6 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
       activeThingSetDate: data.dec(_f$activeThingSetDate),
       sessionDuration: data.dec(_f$sessionDuration),
       avoidedGroups: data.dec(_f$avoidedGroups),
-      calendarWeeklySchedule: data.dec(_f$calendarWeeklySchedule),
       calendarStartDate: data.dec(_f$calendarStartDate),
       daysUntilAutomaticDeletionOfFinalizedThings: data.dec(
         _f$daysUntilAutomaticDeletionOfFinalizedThings,
@@ -295,8 +285,6 @@ extension UserFSValueCopy<$R, $Out> on ObjectCopyWith<$R, UserFS, $Out> {
 
 abstract class UserFSCopyWith<$R, $In extends UserFS, $Out>
     implements FirestoreDocumentCopyWith<$R, $In, $Out> {
-  WeeklyScheduleCopyWith<$R, WeeklySchedule, WeeklySchedule>?
-  get calendarWeeklySchedule;
   MapCopyWith<
     $R,
     String,
@@ -320,7 +308,6 @@ abstract class UserFSCopyWith<$R, $In extends UserFS, $Out>
     DateTime? activeThingSetDate,
     Duration? sessionDuration,
     Set<String>? avoidedGroups,
-    WeeklySchedule? calendarWeeklySchedule,
     DateTime? calendarStartDate,
     int? daysUntilAutomaticDeletionOfFinalizedThings,
     int? daysUntilPermanentDeletionOfDeletedThings,
@@ -339,11 +326,6 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
 
   @override
   late final ClassMapperBase<UserFS> $mapper = UserFSMapper.ensureInitialized();
-  @override
-  WeeklyScheduleCopyWith<$R, WeeklySchedule, WeeklySchedule>?
-  get calendarWeeklySchedule => $value.calendarWeeklySchedule?.copyWith.$chain(
-    (v) => call(calendarWeeklySchedule: v),
-  );
   @override
   MapCopyWith<
     $R,
@@ -372,7 +354,6 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
     Object? activeThingSetDate = $none,
     Object? sessionDuration = $none,
     Set<String>? avoidedGroups,
-    Object? calendarWeeklySchedule = $none,
     Object? calendarStartDate = $none,
     int? daysUntilAutomaticDeletionOfFinalizedThings,
     int? daysUntilPermanentDeletionOfDeletedThings,
@@ -397,8 +378,6 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
       if (activeThingSetDate != $none) #activeThingSetDate: activeThingSetDate,
       if (sessionDuration != $none) #sessionDuration: sessionDuration,
       if (avoidedGroups != null) #avoidedGroups: avoidedGroups,
-      if (calendarWeeklySchedule != $none)
-        #calendarWeeklySchedule: calendarWeeklySchedule,
       if (calendarStartDate != $none) #calendarStartDate: calendarStartDate,
       if (daysUntilAutomaticDeletionOfFinalizedThings != null)
         #daysUntilAutomaticDeletionOfFinalizedThings:
@@ -434,10 +413,6 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
     ),
     sessionDuration: data.get(#sessionDuration, or: $value.sessionDuration),
     avoidedGroups: data.get(#avoidedGroups, or: $value.avoidedGroups),
-    calendarWeeklySchedule: data.get(
-      #calendarWeeklySchedule,
-      or: $value.calendarWeeklySchedule,
-    ),
     calendarStartDate: data.get(
       #calendarStartDate,
       or: $value.calendarStartDate,

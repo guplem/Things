@@ -155,7 +155,7 @@ class LoggedUserService {
     start ??= DateTime.now();
     assert(user == null || remainingAvailableTime == null, "Either user or remainingAvailableTime must not be provided");
     assert(user != null || remainingAvailableTime != null, "Either user or remainingAvailableTime must be provided");
-    remainingAvailableTime ??= user!.remainingAvailableTime(date: start);
+    remainingAvailableTime ??= user!.getRemainingSessionTime(date: start);
     assert(user != null || avoidedGroups != null, "Either user or avoidedGroups must be provided");
     avoidedGroups ??= user!.avoidedGroups;
 

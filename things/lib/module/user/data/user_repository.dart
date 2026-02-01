@@ -6,7 +6,6 @@ import "package:flutter/material.dart";
 import "package:things/data/i_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/module/auth/logged_user_service.dart";
-import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_fs.dart";
@@ -190,22 +189,6 @@ class UserRepository extends iRepository<UserFS> {
         .update({"sessionDuration": userJson["sessionDuration"], "sessionStart": userJson["sessionStart"]})
         .then((_) => Debug.logUploaded("Session duration of logged user updated to '$newSessionDuration'"))
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
-  }
-
-  Future<void> updateCalendar({required ScheduleData? newCalendar}) {
-    Map<String, dynamic> thingJson = UserFS(calendarStartDate: newCalendar?.start, calendarWeeklySchedule: newCalendar?.weeklySchedule).toMap();
-    return _documentOfLoggedUser()
-        .update({"calendarStartDate": thingJson["calendarStartDate"], "calendarWeeklySchedule": thingJson["calendarWeeklySchedule"]})
-        .then(
-          (_) => Debug.logUploaded(
-            "Updated thing to have a calendar of 'Start: ${thingJson["calendarStartDate"]},\n Weekly Schedule: ${thingJson["calendarWeeklySchedule"]}'",
-          ),
-        )
-        .catchError(
-          (error) => Debug.logError(
-            "Failed to update thing to have a calendar of '${thingJson["calendarStartDate"]},\n ${thingJson["calendarWeeklySchedule"]}'",
-          ),
-        );
   }
 
   Future<void> updateGroupPreference({required String groupId, required bool isPreferred}) {

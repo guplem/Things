@@ -19,7 +19,7 @@ class SessionSchedule extends StatelessWidget {
       valueListenable: LoggedUserService().userNotifier,
       builder: (BuildContext context, UserFS? user, Widget? child) {
         if (user == null) return const SizedBox.shrink();
-        bool sessionOngoing = user.remainingAvailableTime().inSeconds > 0;
+        bool sessionOngoing = user.getRemainingSessionTime().inSeconds > 0;
 
         if (!sessionOngoing) return Text(localizedText(context).noSessionOngoing);
 
