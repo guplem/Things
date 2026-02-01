@@ -168,6 +168,8 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
                   const Gap.verticalNewSection(),
                   if (_cachedTitle != null) _cachedTitle!,
                   const Gap.vertical(),
+                  // Insert a Divider before the description if not in lightweight mode and description is present
+                  if (!isLightweight && _cachedDescription != null) const Divider(),
                   if (_cachedDescription != null) _cachedDescription!,
                   const Gap.vertical(),
                 ],
@@ -240,22 +242,24 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
   Widget? getDescription(ThingFS newThing, bool newLightweightMode) {
     if (newThing.description == null) return null;
 
-    // In lightweight mode, return a simple Text widget without links
+    final TextStyle baseStyle = ThemeCustom.textTheme(
+      context,
+    ).bodyMedium!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null);
+
+    // In lightweight mode, return a simple Text widget without Markdown rendering for performance
     if (newLightweightMode) {
-      return Text(
-        newThing.description?.capitalizeFirstLetter() ?? "",
+      // return Text(newThing.description?.capitalizeFirstLetter() ?? "", style: baseStyle, maxLines: 2, overflow: TextOverflow.ellipsis);
+      return Linkify(
+        text: newThing.description?.capitalizeFirstLetter() ?? "",
         style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null),
+        linkStyle: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+        onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+        options: const LinkifyOptions(removeWww: true),
         maxLines: 2,
-        overflow: TextOverflow.ellipsis,
       );
     }
 
-    return Linkify(
-      text: newThing.description?.capitalizeFirstLetter() ?? "",
-      style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null),
-      linkStyle: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
-      onOpen: (link) async => launchUrl(Uri.parse(link.url)),
-      options: const LinkifyOptions(removeWww: true),
-    );
+    // In full mode, render the description as Markdown
+    return MarkdownBodyCustom(data: newThing.description?.capitalizeFirstLetter() ?? "", baseTextStyle: baseStyle);
   }
 }

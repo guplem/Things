@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/hub/active_thing/no_active_thing.dart";
 import "package:things/module/hub/active_thing/yes_active_thing.dart";
@@ -6,7 +7,6 @@ import "package:things/module/user/data/user_fs.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/flutter_essentials/library.dart";
 
 class ActiveThing extends StatelessWidget {
   const ActiveThing({super.key});

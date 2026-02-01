@@ -101,14 +101,22 @@ class _YesActiveThingState extends State<YesActiveThing> {
                   onOpen: (link) async => launchUrl(Uri.parse(link.url)),
                   options: const LinkifyOptions(removeWww: true),
                 ),
-                const Gap.verticalNewSection(),
-                Linkify(
-                  text: thing.description?.capitalizeFirstLetter() ?? "",
-                  style: ThemeCustom.textTheme(context).bodyLarge,
-                  linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
-                  onOpen: (link) async => launchUrl(Uri.parse(link.url)),
-                  options: const LinkifyOptions(removeWww: true),
-                ),
+                if (thing.description != null) ...[
+                  const Divider(),
+                  const Gap.verticalNewSection(),
+
+                  // Linkify(
+                  //   text: thing.description?.capitalizeFirstLetter() ?? "",
+                  //   style: ThemeCustom.textTheme(context).bodyLarge,
+                  //   linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+                  //   onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+                  //   options: const LinkifyOptions(removeWww: true),
+                  // ),
+                  MarkdownBodyCustom(
+                    data: thing.description?.capitalizeFirstLetter() ?? "",
+                    baseTextStyle: ThemeCustom.textTheme(context).bodyLarge!,
+                  ),
+                ],
               ],
             ),
             const Gap.verticalNewSection(),
