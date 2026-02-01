@@ -445,13 +445,12 @@ class _RejectionPageState extends State<RejectionPage> {
       // Needs
       if (needs != null && needs != savedThing.needs) {
         allFutures.add(ThingRepository().needsChange(thingReference: savedThing.asRef(), needs: needs!));
-        // If there are new needs that aren't currently in the unmet needs for this Group, add them
-        final Map<String, Set<String>> currentUnmetNeeds = LoggedUserService().userNotifier.value!.unmetNeeds;
-        final Set<String> unmetForGroup = currentUnmetNeeds[savedThing.groupId] ?? <String>{};
-        final Set<String> newNeedsNotUnmet = needs!.difference(unmetForGroup);
-        if (newNeedsNotUnmet.isNotEmpty) {
-          // Add any new needs (from the Thing) that aren't already tracked as unmet or covered
-          final Set<String> updatedUnmetForGroup = unmetForGroup.union(newNeedsNotUnmet);
+        // Mark newly added needs as unmet (not covered) for the user
+        final Set<String> newlyAddedNeeds = needs!.difference(savedThing.needs);
+        if (newlyAddedNeeds.isNotEmpty) {
+          final Map<String, Set<String>> currentUnmetNeeds = LoggedUserService().userNotifier.value!.unmetNeeds;
+          final Set<String> unmetForGroup = currentUnmetNeeds[savedThing.groupId] ?? <String>{};
+          final Set<String> updatedUnmetForGroup = unmetForGroup.union(newlyAddedNeeds);
           allFutures.add(UserRepository().updateUnmetNeedsForGroup(groupId: savedThing.groupId, unmetNeedIds: updatedUnmetForGroup));
         }
       }
