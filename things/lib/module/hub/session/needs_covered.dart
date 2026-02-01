@@ -18,8 +18,8 @@ import "package:things/theme/theme_custom.dart";
 ///
 /// When [onSelectionChanged] is provided, the widget calls this callback with the current selection
 /// instead of updating the database, allowing for batched updates.
-class NeedsPreference extends StatefulWidget {
-  const NeedsPreference({super.key, this.onSelectionChanged, this.showTitle = true});
+class NeedsCovered extends StatefulWidget {
+  const NeedsCovered({super.key, this.onSelectionChanged, this.showTitle = true});
 
   /// Callback triggered when selection changes. If null, updates are persisted immediately.
   /// The set contains the IDs of needs that are selected (covered/met).
@@ -29,10 +29,10 @@ class NeedsPreference extends StatefulWidget {
   final bool showTitle;
 
   @override
-  State<NeedsPreference> createState() => NeedsPreferenceState();
+  State<NeedsCovered> createState() => NeedsCoveredState();
 }
 
-class NeedsPreferenceState extends State<NeedsPreference> {
+class NeedsCoveredState extends State<NeedsCovered> {
   late Set<String> _coveredNeedIds;
   bool _initialized = false;
 

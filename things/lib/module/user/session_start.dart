@@ -112,7 +112,7 @@ class _NeedsPreferenceDialog extends StatefulWidget {
 }
 
 class _NeedsPreferenceDialogState extends State<_NeedsPreferenceDialog> {
-  final GlobalKey<NeedsPreferenceState> _needsPreferenceKey = GlobalKey<NeedsPreferenceState>();
+  final GlobalKey<NeedsCoveredState> _needsPreferenceKey = GlobalKey<NeedsCoveredState>();
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +125,7 @@ class _NeedsPreferenceDialogState extends State<_NeedsPreferenceDialog> {
           children: [
             Text(localizedText(context).selectCoveredNeedsForSession, style: ThemeCustom.textTheme(context).bodyMedium),
             const SizedBox(height: ThemeCustom.spaceVertical),
-            NeedsPreference(
+            NeedsCovered(
               key: _needsPreferenceKey,
               showTitle: false,
               onSelectionChanged: (_) {
