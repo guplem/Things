@@ -1144,4 +1144,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get motivationalMessageStart => '¡Es hora de empezar!';
+
+  @override
+  String get sessionPlan => 'Plan de sesión';
+
+  @override
+  String get sessionPlanDescription => 'Aquí está la planificación de tu sesión actual basada en tus preferencias.';
 }

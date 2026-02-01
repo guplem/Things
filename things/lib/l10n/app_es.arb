@@ -318,5 +318,7 @@
   "startSessionWithShortTask": "Comenzar sesión con tarea corta",
   "startSessionWithShortTaskDescription": "Iniciar cada sesión con una tarea rápida para ganar impulso",
   "motivationalMessageKeepGoing": "¡Sigamos adelante!",
-  "motivationalMessageStart": "¡Es hora de empezar!"
+  "motivationalMessageStart": "¡Es hora de empezar!",
+  "sessionPlan": "Plan de sesión",
+  "sessionPlanDescription": "Aquí está la planificación de tu sesión actual basada en tus preferencias."
 }

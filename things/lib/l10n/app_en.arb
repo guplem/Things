@@ -316,5 +316,7 @@
   "startSessionWithShortTask": "Start session with a short task",
   "startSessionWithShortTaskDescription": "Begin each session with a quick task to build momentum",
   "motivationalMessageKeepGoing": "Let's keep going!",
-  "motivationalMessageStart": "It's time to get started!"
+  "motivationalMessageStart": "It's time to get started!",
+  "sessionPlan": "Session Plan",
+  "sessionPlanDescription": "Here is the planing for your current session based on your preferences."
 }
