@@ -117,6 +117,7 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     return !isNeedUnmet(groupId, needId);
   }
 
+  /// Calculates the remaining available time for the user
   Duration remainingAvailableTime({DateTime? date}) {
     date ??= DateTime.now();
 
@@ -130,11 +131,12 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     }
   }
 
+  /// Returns the remaining session time for the user at the given [date].
   static Duration _getRemainingSessionTime({required UserFS user, required DateTime date}) {
     if (user.sessionDuration == null || user.sessionStart == null) return Duration.zero;
-    Duration elapsedTime = date.difference(user.sessionStart!); // 10:00 - 7:00 = 3:00
+    final Duration elapsedTime = date.difference(user.sessionStart!);
     if (elapsedTime.isNegative) return Duration.zero;
-    Duration remainingSessionTime = user.sessionDuration! - elapsedTime;
+    final Duration remainingSessionTime = user.sessionDuration! - elapsedTime;
     return remainingSessionTime.isNegative ? Duration.zero : remainingSessionTime;
   }
 
