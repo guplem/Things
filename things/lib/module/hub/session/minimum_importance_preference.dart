@@ -1,7 +1,11 @@
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/importance/importance_helper.dart";
+import "package:things/module/prioritization_algorithm.dart";
+import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/theme/theme_custom.dart";
@@ -89,6 +93,28 @@ class MinimumImportancePreferenceState extends State<MinimumImportancePreference
       value: currentValue,
       onChanged: (double value) {
         UserRepository().updateMinimumImportanceRequired(newMinimumImportance: value);
+
+        // Check if the new minimum importance is higher than the active thing's importance
+        final ThingFS? activeThing = ThingRepository().rawData.firstWhereOrNull(
+          (ThingFS thing) => thing.id == LoggedUserService().userNotifier.value!.activeThing,
+        );
+        if (activeThing != null && value > activeThing.importance) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(localizedText(context).doYouWantToGetANewActiveThing),
+              duration: const Duration(seconds: 5),
+              action: SnackBarAction(
+                label: localizedText(context).yes,
+                onPressed: () {
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
+                  PrioritizationAlgorithm.updateActiveThing(context);
+                },
+              ),
+              showCloseIcon: true,
+            ),
+          );
+        }
       },
     );
   }

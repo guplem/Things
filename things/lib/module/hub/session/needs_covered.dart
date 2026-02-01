@@ -216,8 +216,9 @@ class NeedsCoveredState extends State<NeedsCovered> {
                   action: SnackBarAction(
                     label: localizedText(context).yes,
                     onPressed: () {
-                      PrioritizationAlgorithm.updateActiveThing(context);
                       ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                      UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
+                      PrioritizationAlgorithm.updateActiveThing(context);
                     },
                   ),
                   showCloseIcon: true,
