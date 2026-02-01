@@ -1951,6 +1951,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Begin each session with a quick task to build momentum'**
   String get startSessionWithShortTaskDescription;
+
+  /// No description provided for @motivationalMessageKeepGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s keep going!'**
+  String get motivationalMessageKeepGoing;
+
+  /// No description provided for @motivationalMessageStart.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s time to get started!'**
+  String get motivationalMessageStart;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

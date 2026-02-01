@@ -314,5 +314,7 @@
   "endSession": "End session",
   "areYouSureEndSession": "Are you sure you want to end the session?",
   "startSessionWithShortTask": "Start session with a short task",
-  "startSessionWithShortTaskDescription": "Begin each session with a quick task to build momentum"
+  "startSessionWithShortTaskDescription": "Begin each session with a quick task to build momentum",
+  "motivationalMessageKeepGoing": "Let's keep going!",
+  "motivationalMessageStart": "It's time to get started!"
 }

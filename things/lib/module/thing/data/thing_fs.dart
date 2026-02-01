@@ -536,7 +536,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// See [blocked] for more information
   String? blockedReason({required BuildContext? context, DateTime? date, DateTime? endAvailableTime, Set<ThingFS>? allThings}) {
     date ??= DateTime.now();
-    endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
+    endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.getRemainingSessionTime(date: date));
     allThings ??= ThingRepository().rawData;
 
     if ((startDate != null && startDate!.isAfter(date))) {
@@ -577,20 +577,20 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   }
 
   /// Impossible to do because there is an unmet need.
-  /// 
+  ///
   /// This state is for Things that are impossible to be done. They have a need that is not met (covered) by the user right now.
   /// This stat may be used by Things that are not fully completed.
-  /// 
+  ///
   /// [unmetNeeds] is a Map of Group ID to set of unmet Need IDs for that Group.
   /// [validNeedIds] is an optional set of valid Need IDs from the Group definition.
   /// If a Need ID in this Thing is not in [validNeedIds] (ghost need), it is ignored.
   bool impossibleToDo({Map<String, Set<String>>? unmetNeeds, Set<String>? validNeedIds}) {
     if (unmetNeeds == null || needs.isEmpty) return false;
-    
+
     // Get unmet needs for this Thing's group
     final Set<String>? groupUnmetNeeds = unmetNeeds[groupId];
     if (groupUnmetNeeds == null || groupUnmetNeeds.isEmpty) return false;
-    
+
     // Check if any of this Thing's needs are unmet
     for (final String needId in needs) {
       // Ghost need handling: if validNeedIds is provided, only check needs that exist in the Group
@@ -598,20 +598,27 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
         // This is a ghost need (doesn't exist in group), treat it as non-existent (ignore it)
         continue;
       }
-      
+
       if (groupUnmetNeeds.contains(needId)) {
         return true;
       }
     }
-    
+
     return false;
   }
 
   /// Ready to be started (can be done right now)
   /// This state is for Things that are ready to be done
   /// This stat may be used by Things that are not fully completed
-  bool readyToDo({Map<String, Set<String>>? unmetNeeds, Set<String>? validNeedIds, DateTime? endAvailableTime, DateTime? date, Set<ThingFS>? allThings}) {
-    return !blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings) && !impossibleToDo(unmetNeeds: unmetNeeds, validNeedIds: validNeedIds);
+  bool readyToDo({
+    Map<String, Set<String>>? unmetNeeds,
+    Set<String>? validNeedIds,
+    DateTime? endAvailableTime,
+    DateTime? date,
+    Set<ThingFS>? allThings,
+  }) {
+    return !blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings) &&
+        !impossibleToDo(unmetNeeds: unmetNeeds, validNeedIds: validNeedIds);
   }
 
   // --- Completion --- // How much of the Thing has been done?

@@ -200,7 +200,7 @@ class SearchFilter with SearchFilterMappable {
     final DateTime date = DateTime.now();
     final Set<ThingFS> allThings = ThingRepository().rawData;
     final UserFS? user = LoggedUserService().userNotifier.value;
-    final DateTime endAvailableTime = date.add(user?.remainingAvailableTime(date: date) ?? Duration.zero);
+    final DateTime endAvailableTime = date.add(user?.getRemainingSessionTime(date: date) ?? Duration.zero);
 
     // Pre-compute readiness states for all things (expensive operation, do once)
     final Map<ThingFS, bool> readyToDoCache = {};

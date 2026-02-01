@@ -23,8 +23,9 @@ import "package:things/theme/theme_custom.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class YesActiveThing extends StatefulWidget {
-  const YesActiveThing({required this.thingId, super.key});
+  const YesActiveThing({required this.thingId, required this.groupId, super.key});
   final String thingId;
+  final String groupId;
 
   @override
   State<YesActiveThing> createState() => _YesActiveThingState();
@@ -33,130 +34,142 @@ class YesActiveThing extends StatefulWidget {
 class _YesActiveThingState extends State<YesActiveThing> {
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThingFS?>(
-      valueListenable: ThingRepository().get([widget.thingId]).first,
-      builder: (BuildContext context, thing, Widget? child) {
-        if (thing == null) {
-          return Column(
-            children: [
-              Text(localizedText(context).loading(localizedText(context).thing(1))),
-              const SizedBox(height: ThemeCustom.spaceVertical),
-              const LinearProgressIndicator(),
-              const SizedBox(height: ThemeCustom.spaceVertical),
-              OutlinedButton(
-                onPressed: () => UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false),
-                child: Text(localizedText(context).removeSomething(localizedText(context).activeThing)),
-              ),
-            ],
-          );
-        }
+    return Column(
+      children: [
+        SizedBox(height: ThemeCustom.spaceVertical * 0.7),
+        CustomCard(
+          elevation: 0,
+          color: ThemeCustom.colorScheme(context).surface,
+          textColor: ThemeCustom.colorScheme(context).onSurface,
+          onTap: () => AppRouter().navigate(ThingRoute(thingId: widget.thingId, groupId: widget.groupId)),
+          child: ValueListenableBuilder<ThingFS?>(
+            valueListenable: ThingRepository().get([widget.thingId]).first,
+            builder: (BuildContext context, thing, Widget? child) {
+              if (thing == null) {
+                return Column(
+                  children: [
+                    Text(localizedText(context).loading(localizedText(context).thing(1))),
+                    const SizedBox(height: ThemeCustom.spaceVertical),
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: ThemeCustom.spaceVertical),
+                    OutlinedButton(
+                      onPressed: () => UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false),
+                      child: Text(localizedText(context).removeSomething(localizedText(context).activeThing)),
+                    ),
+                  ],
+                );
+              }
 
-        return Column(
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    runAlignment: WrapAlignment.spaceBetween,
-                    spacing: ThemeCustom.spaceHorizontal * 2,
-                    runSpacing: ThemeCustom.spaceVertical,
+              return Column(
+                children: [
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ValueListenableBuilder<GroupFS?>(
-                        valueListenable: GroupRepository().get([thing.groupId]).first,
-                        builder: (BuildContext context, GroupFS? group, Widget? child) {
-                          return ShimmerEffect(
-                            enabled: group == null,
-                            child: ActionChip(
-                              avatar: const Icon(AppIcons.users),
-                              label: Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1))),
-                              onPressed: () {
-                                if (group?.id != null) {
-                                  AppRouter().navigate(SearchRoute(preselectedFilters: SearchPage.defaultEnabledFiltersWith([group!.id!])));
-                                }
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          runAlignment: WrapAlignment.spaceBetween,
+                          spacing: ThemeCustom.spaceHorizontal * 2,
+                          runSpacing: ThemeCustom.spaceVertical,
+                          children: [
+                            ValueListenableBuilder<GroupFS?>(
+                              valueListenable: GroupRepository().get([thing.groupId]).first,
+                              builder: (BuildContext context, GroupFS? group, Widget? child) {
+                                return ShimmerEffect(
+                                  enabled: group == null,
+                                  child: ActionChip(
+                                    avatar: const Icon(AppIcons.users),
+                                    label: Text(group?.nameFormatted ?? localizedText(context).loading(localizedText(context).group(1))),
+                                    onPressed: () {
+                                      if (group?.id != null) {
+                                        AppRouter().navigate(SearchRoute(preselectedFilters: SearchPage.defaultEnabledFiltersWith([group!.id!])));
+                                      }
+                                    },
+                                  ),
+                                );
                               },
                             ),
-                          );
-                        },
+                            Wrap(
+                              spacing: ThemeCustom.spaceHorizontal,
+                              runSpacing: ThemeCustom.spaceVertical,
+                              children: [
+                                ThingPropertyChip.duration(durationMin: thing.durationMin, durationMax: thing.durationMax, context: context),
+                                ThingPropertyChip.importance(importance: thing.importance, context: context),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                      Wrap(
-                        spacing: ThemeCustom.spaceHorizontal,
-                        runSpacing: ThemeCustom.spaceVertical,
-                        children: [
-                          ThingPropertyChip.duration(durationMin: thing.durationMin, durationMax: thing.durationMax, context: context),
-                          ThingPropertyChip.importance(importance: thing.importance, context: context),
-                        ],
+                      const Gap.verticalNewSection(),
+                      Linkify(
+                        text: thing.name?.capitalizeFirstLetter() ?? "",
+                        style: ThemeCustom.textTheme(context).headlineSmall,
+                        linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+                        onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+                        options: const LinkifyOptions(removeWww: true),
+                      ),
+                      if (thing.description != null) ...[
+                        const Divider(),
+                        const Gap.verticalNewSection(),
+
+                        // Linkify(
+                        //   text: thing.description?.capitalizeFirstLetter() ?? "",
+                        //   style: ThemeCustom.textTheme(context).bodyLarge,
+                        //   linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
+                        //   onOpen: (link) async => launchUrl(Uri.parse(link.url)),
+                        //   options: const LinkifyOptions(removeWww: true),
+                        // ),
+                        MarkdownBodyCustom(
+                          data: thing.description?.capitalizeFirstLetter() ?? "",
+                          baseTextStyle: ThemeCustom.textTheme(context).bodyLarge!,
+                        ),
+                      ],
+                    ],
+                  ),
+                  const Gap.verticalNewSection(),
+                  if (thing.deadline != null)
+                    Text("${localizedText(context).deadline}: ${DateFormat.yMMMMd().add_Hm().format(thing.deadline!.toLocal())}"),
+                  if (thing.deadline != null) const Gap.vertical(),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    alignment: WrapAlignment.center,
+                    runAlignment: WrapAlignment.center,
+                    spacing: ThemeCustom.spaceSquared,
+                    runSpacing: ThemeCustom.spaceSquared,
+                    children: [
+                      OutlinedButton.icon(
+                        icon: const Icon(AppIcons.reject),
+                        onPressed: () => rejectIntent(thing, context),
+                        label: Text(localizedText(context).reject),
+                      ),
+                      FilledButton.icon(
+                        icon: const Icon(AppIcons.done),
+                        onPressed: () {
+                          ThingRepository().completed(thing: thing);
+                        },
+                        label: Text(localizedText(context).done),
                       ),
                     ],
                   ),
-                ),
-                const Gap.verticalNewSection(),
-                Linkify(
-                  text: thing.name?.capitalizeFirstLetter() ?? "",
-                  style: ThemeCustom.textTheme(context).headlineSmall,
-                  linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
-                  onOpen: (link) async => launchUrl(Uri.parse(link.url)),
-                  options: const LinkifyOptions(removeWww: true),
-                ),
-                if (thing.description != null) ...[
-                  const Divider(),
-                  const Gap.verticalNewSection(),
+                  ValueListenableBuilder<UserFS?>(
+                    valueListenable: LoggedUserService().userNotifier,
+                    builder: (context, user, _) {
+                      if (user == null || user.getRemainingSessionTime().inSeconds > Duration(minutes: 5).inSeconds) return const SizedBox.shrink();
 
-                  // Linkify(
-                  //   text: thing.description?.capitalizeFirstLetter() ?? "",
-                  //   style: ThemeCustom.textTheme(context).bodyLarge,
-                  //   linkStyle: ThemeCustom.textTheme(context).bodyLarge!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
-                  //   onOpen: (link) async => launchUrl(Uri.parse(link.url)),
-                  //   options: const LinkifyOptions(removeWww: true),
-                  // ),
-                  MarkdownBodyCustom(
-                    data: thing.description?.capitalizeFirstLetter() ?? "",
-                    baseTextStyle: ThemeCustom.textTheme(context).bodyLarge!,
+                      return Padding(
+                        padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+                        child: TextButton(onPressed: () => _handleCouldNotFinish(context, thing), child: Text(localizedText(context).couldNotFinish)),
+                      );
+                    },
                   ),
                 ],
-              ],
-            ),
-            const Gap.verticalNewSection(),
-            if (thing.deadline != null) Text("${localizedText(context).deadline}: ${DateFormat.yMMMMd().add_Hm().format(thing.deadline!.toLocal())}"),
-            if (thing.deadline != null) const Gap.vertical(),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              alignment: WrapAlignment.center,
-              runAlignment: WrapAlignment.center,
-              spacing: ThemeCustom.spaceSquared,
-              runSpacing: ThemeCustom.spaceSquared,
-              children: [
-                OutlinedButton.icon(
-                  icon: const Icon(AppIcons.reject),
-                  onPressed: () => rejectIntent(thing, context),
-                  label: Text(localizedText(context).reject),
-                ),
-                FilledButton.icon(
-                  icon: const Icon(AppIcons.done),
-                  onPressed: () {
-                    ThingRepository().completed(thing: thing);
-                  },
-                  label: Text(localizedText(context).done),
-                ),
-              ],
-            ),
-            ValueListenableBuilder<UserFS?>(
-              valueListenable: LoggedUserService().userNotifier,
-              builder: (context, user, _) {
-                if (user == null || user.remainingAvailableTime().inSeconds > Duration(minutes: 5).inSeconds) return const SizedBox.shrink();
-
-                return Padding(
-                  padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
-                  child: TextButton(onPressed: () => _handleCouldNotFinish(context, thing), child: Text(localizedText(context).couldNotFinish)),
-                );
-              },
-            ),
-          ],
-        );
-      },
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 

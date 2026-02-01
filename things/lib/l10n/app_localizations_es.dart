@@ -1138,4 +1138,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get startSessionWithShortTaskDescription => 'Iniciar cada sesión con una tarea rápida para ganar impulso';
+
+  @override
+  String get motivationalMessageKeepGoing => '¡Sigamos adelante!';
+
+  @override
+  String get motivationalMessageStart => '¡Es hora de empezar!';
 }

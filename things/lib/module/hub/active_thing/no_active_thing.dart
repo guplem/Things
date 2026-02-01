@@ -1,12 +1,16 @@
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/prioritization_algorithm.dart";
+import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things/flutter_essentials/library.dart";
 
 class NoActiveThing extends StatefulWidget {
-  const NoActiveThing({super.key});
+  const NoActiveThing({super.key, required this.ongoingSession});
+
+  final bool ongoingSession;
 
   static const Duration quickThingDuration = Duration(minutes: 5);
 
@@ -15,21 +19,24 @@ class NoActiveThing extends StatefulWidget {
 }
 
 class _NoActiveThingState extends State<NoActiveThing> {
-  late int quickThings;
-
-  @override
-  void initState() {
-    super.initState();
-    quickThings = getQuickThingsToDo();
-  }
-
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       child: Column(
+        mainAxisSize: MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical * 2),
+            child: Text(
+              widget.ongoingSession ? localizedText(context).motivationalMessageKeepGoing : localizedText(context).motivationalMessageStart,
+              style: ThemeCustom.textTheme(
+                context,
+              ).titleMedium?.copyWith(fontWeight: FontWeight.bold, color: ThemeCustom.colorScheme(context).primary),
+            ),
+          ),
+
           Tooltip(
             message: localizedText(context).getNewActiveThingExplanation,
             child: FilledButton(
@@ -40,30 +47,32 @@ class _NoActiveThingState extends State<NoActiveThing> {
               ),
             ),
           ),
-          if (quickThings > 0) const Gap.vertical(),
-          if (quickThings > 0)
-            Tooltip(
-              message: localizedText(context).quickThingExplanation,
-              child: TextButton.icon(
-                label: Text(localizedText(context).quickThing),
-                icon: const Icon(AppIcons.start),
-                onPressed: () async {
-                  PrioritizationAlgorithm.updateActiveThing(context, remainingTime: NoActiveThing.quickThingDuration);
-                  if (mounted) {
-                    setState(() => quickThings = getQuickThingsToDo());
-                  }
-                },
-              ),
-            ),
+
+          ValueListenableBuilder(
+            valueListenable: ThingRepository().getAllLoaded,
+            builder: (context, Set<ValueNotifier<ThingFS?>> groups, child) {
+              final quickThings = PrioritizationAlgorithm.getThingsToDo(
+                includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+                endAvailableTime: DateTime.now().add(NoActiveThing.quickThingDuration),
+              ).length;
+              return Column(
+                children: [
+                  if (quickThings > 0) const Gap.vertical(),
+                  if (quickThings > 0)
+                    Tooltip(
+                      message: localizedText(context).quickThingExplanation,
+                      child: TextButton.icon(
+                        label: Text(localizedText(context).quickThing),
+                        icon: const Icon(AppIcons.start),
+                        onPressed: () => PrioritizationAlgorithm.updateActiveThing(context, remainingTime: NoActiveThing.quickThingDuration),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );
-  }
-
-  int getQuickThingsToDo() {
-    return PrioritizationAlgorithm.getThingsToDo(
-      includeOnlyThoseThatCanBeDoneAtGivenDate: true,
-      endAvailableTime: DateTime.now().add(NoActiveThing.quickThingDuration),
-    ).length;
   }
 }

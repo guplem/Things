@@ -6,7 +6,8 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/group_creation.dart";
 import "package:things/module/group/groups_list.dart";
-import "package:things/module/hub/active_thing/active_thing.dart";
+import "package:things/module/hub/active_thing/no_active_thing.dart";
+import "package:things/module/hub/active_thing/yes_active_thing.dart";
 import "package:things/module/hub/session/groups_preference.dart";
 import "package:things/module/hub/session/minimum_importance_preference.dart";
 import "package:things/module/hub/session/needs_covered.dart";
@@ -73,9 +74,29 @@ class _HubPageState extends State<HubPage> {
           title: localizedText(context).activeThing,
           icon: AppIcons.home,
           bodyBuilder: (context, scrollController) {
-            return Align(
-              alignment: Alignment.topCenter,
-              child: SingleChildScrollView(controller: scrollController, padding: ThemeCustom.paddingStandard, child: const ActiveThing()),
+            return ValueListenableBuilder<UserFS?>(
+              valueListenable: LoggedUserService().userNotifier,
+              builder: (BuildContext context, UserFS? user, Widget? child) {
+                if (user == null) return const LoadingSpinnerIndicator();
+                return Align(
+                  alignment: user.activeThingRef == null ? Alignment.center : Alignment.topCenter,
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    padding: ThemeCustom.paddingStandard,
+                    child: Builder(
+                      builder: (context) {
+                        if (user.activeThingRef == null) {
+                          // The user does not have an active thing right now
+                          final ongoingSession = user.getRemainingSessionTime() > Duration.zero;
+                          return NoActiveThing(ongoingSession: ongoingSession);
+                        }
+
+                        return YesActiveThing(thingId: user.activeThingRef!.thingId, groupId: user.activeThingRef!.groupId);
+                      },
+                    ),
+                  ),
+                );
+              },
             );
           },
           floatingActionButton: FloatingActionButton.extended(
@@ -94,8 +115,8 @@ class _HubPageState extends State<HubPage> {
                 controller: scrollController,
                 padding: ThemeCustom.paddingStandard,
                 child: const Column(
-                  crossAxisAlignment: .stretch,
-                  mainAxisAlignment: .start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Gap.vertical(),
                     AreaCard(child: SessionDuration()),

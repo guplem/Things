@@ -49,7 +49,7 @@ class PrioritizationAlgorithm {
     allThings ??= ThingRepository().rawData;
     avoidSelecting ??= {};
     date ??= DateTime.now();
-    availableTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date);
+    availableTime ??= LoggedUserService().userNotifier.value!.getRemainingSessionTime(date: date);
     avoidedGroups ??= LoggedUserService().userNotifier.value?.avoidedGroups ?? {};
     groupAvoidanceType ??= LoggedUserService().userNotifier.value?.groupAvoidanceType ?? GroupAvoidanceType.deprioritize;
     minimumImportance ??= LoggedUserService().userNotifier.value?.minimumImportanceRequired ?? 0.0;
@@ -269,7 +269,7 @@ class PrioritizationAlgorithm {
   /// If the user has [UserFS.startSessionWithShortTask] enabled and there is no
   /// currently active Thing, a short task will be preferred to help build momentum.
   static void updateActiveThing(BuildContext context, {Duration? remainingTime}) {
-    remainingTime ??= LoggedUserService().userNotifier.value!.remainingAvailableTime();
+    remainingTime ??= LoggedUserService().userNotifier.value!.getRemainingSessionTime();
     int availableTimeInSeconds = remainingTime.inSeconds;
     if (availableTimeInSeconds <= 0) {
       showSessionStartFlow(context);
@@ -319,7 +319,7 @@ class PrioritizationAlgorithm {
     allThings ??= ThingRepository().rawData;
     thingsToFilter ??= ThingRepository().rawData;
     date ??= DateTime.now();
-    endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
+    endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.getRemainingSessionTime(date: date));
     minimumImportance ??= LoggedUserService().userNotifier.value?.minimumImportanceRequired ?? 0.0;
 
     // Build a lookup map for valid need IDs per group (for ghost need handling)
@@ -376,7 +376,7 @@ class PrioritizationAlgorithm {
   }) {
     allThings ??= ThingRepository().rawData;
     date ??= DateTime.now();
-    endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
+    endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.getRemainingSessionTime(date: date));
     List<ThingFS> sorted = [];
 
     while (allThings.isNotEmpty) {

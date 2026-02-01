@@ -3,7 +3,6 @@
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/foundation.dart";
 import "package:things/data/firestore_document.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
 
@@ -45,8 +44,6 @@ class UserFS extends FirestoreDocument with UserFSMappable {
   final Duration? sessionDuration;
   @MappableField(key: "avoidedGroups")
   final Set<String> avoidedGroups;
-  @MappableField(key: "calendarWeeklySchedule")
-  final WeeklySchedule? calendarWeeklySchedule;
   @MappableField(key: "calendarStartDate")
   final DateTime? calendarStartDate;
   @MappableField(key: "daysUntilAutomaticDeletionOfFinalizedThings")
@@ -87,7 +84,6 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     this.activeThingSetDate,
     this.sessionDuration, // THE PROBLEM
     this.avoidedGroups = const {},
-    this.calendarWeeklySchedule,
     this.calendarStartDate,
     this.daysUntilAutomaticDeletionOfFinalizedThings = 7,
     this.daysUntilPermanentDeletionOfDeletedThings = 30,
@@ -118,17 +114,9 @@ class UserFS extends FirestoreDocument with UserFSMappable {
   }
 
   /// Calculates the remaining available time for the user
-  Duration remainingAvailableTime({DateTime? date}) {
+  Duration getRemainingSessionTime({DateTime? date}) {
     date ??= DateTime.now();
-
-    Duration remainingSessionTime = _getRemainingSessionTime(user: this, date: date);
-    Duration remainingCalendarTime = _getRemainingCalendarTime(user: this, date: date);
-
-    if (remainingSessionTime > remainingCalendarTime) {
-      return remainingSessionTime;
-    } else {
-      return remainingCalendarTime;
-    }
+    return _getRemainingSessionTime(user: this, date: date);
   }
 
   /// Returns the remaining session time for the user at the given [date].
@@ -138,13 +126,6 @@ class UserFS extends FirestoreDocument with UserFSMappable {
     if (elapsedTime.isNegative) return Duration.zero;
     final Duration remainingSessionTime = user.sessionDuration! - elapsedTime;
     return remainingSessionTime.isNegative ? Duration.zero : remainingSessionTime;
-  }
-
-  Duration _getRemainingCalendarTime({required UserFS user, required DateTime date}) {
-    if (user.calendarWeeklySchedule?.isDateIncluded(date) ?? false) {
-      return date.difference(calendarWeeklySchedule!.getNextEndOfScheduleAfterDate(date: date));
-    }
-    return Duration.zero;
   }
 
   bool hasAdminAccess() {
