@@ -7,7 +7,6 @@ import "package:things/global/languages_values.dart";
 import "package:things/global/time_period_enum.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
-import "package:things/module/need/data/need_fs.dart";
 import "package:things/module/prioritization_algorithm.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
@@ -25,7 +24,7 @@ void main() {
       required ThingFS thingToBeExcluded,
       Set<ThingFS> otherThings = const {},
       DateTime? date,
-      Set<String>? unmetNeeds,
+      Map<String, Set<String>>? unmetNeeds,
       bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
     }) {
       date ??= now;
@@ -45,7 +44,7 @@ void main() {
       required ThingFS thingToBeIncluded,
       Set<ThingFS> otherThings = const {},
       DateTime? date,
-      Set<String>? unmetNeeds,
+      Map<String, Set<String>>? unmetNeeds,
       bool includeOnlyThoseThatCanBeDoneAtGivenDate = true,
     }) {
       date ??= now;
@@ -86,21 +85,44 @@ void main() {
     });
 
     test("Exclude things with uncovered needs", () {
-      NeedFS need1 = NeedFS(id: id(), name: "");
-      NeedFS need2 = NeedFS(id: id(), name: "");
-      ThingFS thing = ThingFS(id: id(), groupId: id(), needs: {need1.id!, need2.id!});
-      expect(thing.impossibleToDo(unmetNeeds: {need1.id!, need2.id!}), true);
-      expect(thing.impossibleToDo(unmetNeeds: {need1.id!}), true);
-      exclusionTest(thingToBeExcluded: thing, unmetNeeds: {need1.id!, need2.id!});
-      exclusionTest(thingToBeExcluded: thing, unmetNeeds: {need1.id!});
+      String groupId = id();
+      String need1Id = id();
+      String need2Id = id();
+      ThingFS thing = ThingFS(id: id(), groupId: groupId, needs: {need1Id, need2Id});
+
+      // Both needs unmet for the group
+      expect(thing.impossibleToDo(unmetNeeds: {groupId: {need1Id, need2Id}}), true);
+      // Only one need unmet
+      expect(thing.impossibleToDo(unmetNeeds: {groupId: {need1Id}}), true);
+
+      exclusionTest(thingToBeExcluded: thing, unmetNeeds: {groupId: {need1Id, need2Id}});
+      exclusionTest(thingToBeExcluded: thing, unmetNeeds: {groupId: {need1Id}});
     });
 
     test("Include things with covered needs", () {
-      NeedFS need1 = NeedFS(id: id(), name: "");
-      NeedFS need2 = NeedFS(id: id(), name: "");
-      ThingFS thing = ThingFS(id: id(), groupId: id(), needs: {need1.id!, need2.id!});
+      String groupId = id();
+      String need1Id = id();
+      String need2Id = id();
+      ThingFS thing = ThingFS(id: id(), groupId: groupId, needs: {need1Id, need2Id});
+
+      // Empty unmet needs means all needs are covered
       expect(thing.impossibleToDo(unmetNeeds: {}), false);
+      expect(thing.impossibleToDo(unmetNeeds: {groupId: {}}), false);
+
       inclusionTest(thingToBeIncluded: thing, unmetNeeds: {});
+    });
+
+    test("Ghost needs should be ignored", () {
+      // A 'ghost need' is a Need ID on a Thing that doesn't exist in the Group's Need definitions
+      String groupId = id();
+      String validNeedId = id();
+      String ghostNeedId = id(); // This need doesn't exist in the Group
+
+      ThingFS thing = ThingFS(id: id(), groupId: groupId, needs: {validNeedId, ghostNeedId});
+
+      // When validNeedIds only contains validNeedId, the ghostNeedId should be ignored
+      expect(thing.impossibleToDo(unmetNeeds: {groupId: {validNeedId}}, validNeedIds: {validNeedId}), true);
+      expect(thing.impossibleToDo(unmetNeeds: {}, validNeedIds: {validNeedId}), false);
     });
 
     test("Exclude Things below minimum importance required", () {

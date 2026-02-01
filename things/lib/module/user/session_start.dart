@@ -5,8 +5,6 @@ import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/hub/session/groups_preference.dart";
 import "package:things/module/hub/session/minimum_importance_preference.dart";
 import "package:things/module/hub/session/needs_covered.dart";
-import "package:things/module/need/data/need_fs.dart";
-import "package:things/module/need/data/need_repository.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/session_duration.dart";
@@ -15,9 +13,9 @@ import "package:things/theme/theme_custom.dart";
 /// Shows the session start flow: groups preference → covered needs → minimum importance → session duration picker.
 /// This is used when starting a new session to allow the user to configure session preferences.
 void showSessionStartFlow(BuildContext context) {
-  showGroupsPreferenceDialog(context).then((bool? confirmed) {
-    if (confirmed == true) {
-      showNeedsPreferenceDialog(context).then((bool? confirmed) {
+  showGroupsPreferenceDialog(context).then((Set<String>? selectedGroupIds) {
+    if (selectedGroupIds != null) {
+      showNeedsPreferenceDialog(context, filterGroupIds: selectedGroupIds).then((bool? confirmed) {
         if (confirmed == true) {
           showMinimumImportanceDialog(context).then((bool? confirmed) {
             if (confirmed == true) {
@@ -31,9 +29,9 @@ void showSessionStartFlow(BuildContext context) {
 }
 
 /// Shows a dialog for selecting preferred groups for the session.
-/// Returns true if the user confirmed the selection, false otherwise.
-Future<bool?> showGroupsPreferenceDialog(BuildContext context) {
-  return showDialog<bool>(
+/// Returns the set of selected group IDs if the user confirmed, null otherwise.
+Future<Set<String>?> showGroupsPreferenceDialog(BuildContext context) {
+  return showDialog<Set<String>>(
     context: context,
     builder: (BuildContext dialogContext) {
       return _GroupsPreferenceDialog();
@@ -78,7 +76,7 @@ class _GroupsPreferenceDialogState extends State<_GroupsPreferenceDialog> {
   }
 
   void _onContinue() {
-    final Set<String> selectedGroupIds = _groupsPreferenceKey.currentState?.selectedGroupIds ?? {};
+    final Set<String> selectedGroupIds = _groupsPreferenceKey.currentState?.selectedGroupIds ?? <String>{};
     final GroupAvoidanceType avoidanceType = _groupsPreferenceKey.currentState?.selectedAvoidanceType ?? GroupAvoidanceType.deprioritize;
 
     // Calculate avoided groups: all groups that are NOT selected
@@ -91,22 +89,29 @@ class _GroupsPreferenceDialogState extends State<_GroupsPreferenceDialog> {
     UserRepository().updateAvoidedGroups(avoidedGroupsIds: avoidedGroupIds);
     UserRepository().updateGroupAvoidanceType(newAvoidanceType: avoidanceType);
 
-    Navigator.of(context).pop(true);
+    // Return the selected group IDs for filtering needs in the next dialog
+    Navigator.of(context).pop(selectedGroupIds);
   }
 }
 
 /// Shows a dialog for selecting covered needs for the session.
+/// [filterGroupIds] - If provided, only shows needs from these Groups.
 /// Returns true if the user confirmed the selection, false otherwise.
-Future<bool?> showNeedsPreferenceDialog(BuildContext context) {
+Future<bool?> showNeedsPreferenceDialog(BuildContext context, {Set<String>? filterGroupIds}) {
   return showDialog<bool>(
     context: context,
     builder: (BuildContext dialogContext) {
-      return _NeedsPreferenceDialog();
+      return _NeedsPreferenceDialog(filterGroupIds: filterGroupIds);
     },
   );
 }
 
 class _NeedsPreferenceDialog extends StatefulWidget {
+  const _NeedsPreferenceDialog({this.filterGroupIds});
+
+  /// If provided, only show needs from these Groups.
+  final Set<String>? filterGroupIds;
+
   @override
   State<_NeedsPreferenceDialog> createState() => _NeedsPreferenceDialogState();
 }
@@ -122,12 +127,13 @@ class _NeedsPreferenceDialogState extends State<_NeedsPreferenceDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             Text(localizedText(context).selectCoveredNeedsForSession, style: ThemeCustom.textTheme(context).bodyMedium),
             const SizedBox(height: ThemeCustom.spaceVertical),
             NeedsCovered(
               key: _needsPreferenceKey,
               showTitle: false,
+              filterGroupIds: widget.filterGroupIds,
               onSelectionChanged: (_) {
                 // Selection is tracked internally by the widget
               },
@@ -135,7 +141,7 @@ class _NeedsPreferenceDialogState extends State<_NeedsPreferenceDialog> {
           ],
         ),
       ),
-      actions: [
+      actions: <Widget>[
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(localizedText(context).cancel)),
         FilledButton(onPressed: _onContinue, child: Text(localizedText(context).continueText)),
       ],
@@ -143,16 +149,25 @@ class _NeedsPreferenceDialogState extends State<_NeedsPreferenceDialog> {
   }
 
   void _onContinue() {
-    final Set<String> coveredNeedIds = _needsPreferenceKey.currentState?.coveredNeedIds ?? {};
+    final Map<String, Set<String>> coveredNeedsByGroup = _needsPreferenceKey.currentState?.coveredNeedsByGroup ?? <String, Set<String>>{};
 
-    // Calculate unmet needs: all needs that are NOT covered
-    final Set<ValueNotifier<NeedFS?>> allNeedNotifiers = NeedRepository().getAllLoaded.value;
-    final Set<String> allNeedIds = allNeedNotifiers.where((notifier) => notifier.value?.id != null).map((notifier) => notifier.value!.id!).toSet();
+    // Get all groups (or filtered groups)
+    final Set<GroupFS> groups = widget.filterGroupIds != null
+        ? GroupRepository().rawData.where((GroupFS g) => widget.filterGroupIds!.contains(g.id)).toSet()
+        : GroupRepository().rawData;
 
-    final Set<String> unmetNeedIds = allNeedIds.difference(coveredNeedIds);
+    // Calculate unmet needs per group: all needs that are NOT covered
+    final Map<String, Set<String>> unmetNeedsByGroup = <String, Set<String>>{};
+    for (final GroupFS group in groups) {
+      final Set<String> coveredForGroup = coveredNeedsByGroup[group.id] ?? <String>{};
+      final Set<String> unmetForGroup = group.needIds.difference(coveredForGroup);
+      if (unmetForGroup.isNotEmpty) {
+        unmetNeedsByGroup[group.id!] = unmetForGroup;
+      }
+    }
 
     // Update the user's unmet needs in the database
-    UserRepository().updateUnmetNeeds(newUnmetNeeds: unmetNeedIds);
+    UserRepository().updateUnmetNeeds(newUnmetNeeds: unmetNeedsByGroup);
 
     Navigator.of(context).pop(true);
   }

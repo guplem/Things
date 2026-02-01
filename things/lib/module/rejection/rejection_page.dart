@@ -160,6 +160,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                       context,
                                       editor: NeedsEditor(
                                         initialValue: savedThing?.needs,
+                                        groupId: widget.groupId,
                                         onUpdate: (Set<String> newValue) {
                                           needs = newValue;
                                           setForbidingSaveErrorsFor(savedThing);
@@ -444,9 +445,14 @@ class _RejectionPageState extends State<RejectionPage> {
       // Needs
       if (needs != null && needs != savedThing.needs) {
         allFutures.add(ThingRepository().needsChange(thingReference: savedThing.asRef(), needs: needs!));
-        // If LoggedUserService().userNotifier.value!.unmetNeeds doesn't contain one of the needs, it should be added
-        if (LoggedUserService().userNotifier.value!.unmetNeeds.any((element) => !needs!.contains(element))) {
-          allFutures.add(UserRepository().updateUnmetNeeds(newUnmetNeeds: LoggedUserService().userNotifier.value!.unmetNeeds.union(needs!)));
+        // If there are new needs that aren't currently in the unmet needs for this Group, add them
+        final Map<String, Set<String>> currentUnmetNeeds = LoggedUserService().userNotifier.value!.unmetNeeds;
+        final Set<String> unmetForGroup = currentUnmetNeeds[savedThing.groupId] ?? <String>{};
+        final Set<String> newNeedsNotUnmet = needs!.difference(unmetForGroup);
+        if (newNeedsNotUnmet.isNotEmpty) {
+          // Add any new needs (from the Thing) that aren't already tracked as unmet or covered
+          final Set<String> updatedUnmetForGroup = unmetForGroup.union(newNeedsNotUnmet);
+          allFutures.add(UserRepository().updateUnmetNeedsForGroup(groupId: savedThing.groupId, unmetNeedIds: updatedUnmetForGroup));
         }
       }
 

@@ -2,6 +2,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
+// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -146,10 +147,11 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     opt: true,
     def: true,
   );
-  static Set<String> _$unmetNeeds(UserFS v) => v.unmetNeeds;
-  static const Field<UserFS, Set<String>> _f$unmetNeeds = Field(
+  static Map<String, Set<String>> _$unmetNeeds(UserFS v) => v.unmetNeeds;
+  static const Field<UserFS, Map<String, Set<String>>> _f$unmetNeeds = Field(
     'unmetNeeds',
     _$unmetNeeds,
+    key: r'unmetGroupNeeds',
     opt: true,
     def: const {},
   );
@@ -295,6 +297,13 @@ abstract class UserFSCopyWith<$R, $In extends UserFS, $Out>
     implements FirestoreDocumentCopyWith<$R, $In, $Out> {
   WeeklyScheduleCopyWith<$R, WeeklySchedule, WeeklySchedule>?
   get calendarWeeklySchedule;
+  MapCopyWith<
+    $R,
+    String,
+    Set<String>,
+    ObjectCopyWith<$R, Set<String>, Set<String>>
+  >
+  get unmetNeeds;
   @override
   $R call({
     String? id,
@@ -316,7 +325,7 @@ abstract class UserFSCopyWith<$R, $In extends UserFS, $Out>
     int? daysUntilAutomaticDeletionOfFinalizedThings,
     int? daysUntilPermanentDeletionOfDeletedThings,
     bool? use24hourFormat,
-    Set<String>? unmetNeeds,
+    Map<String, Set<String>>? unmetNeeds,
     GroupAvoidanceType? groupAvoidanceType,
     double? minimumImportanceRequired,
     bool? startSessionWithShortTask,
@@ -334,6 +343,18 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
   WeeklyScheduleCopyWith<$R, WeeklySchedule, WeeklySchedule>?
   get calendarWeeklySchedule => $value.calendarWeeklySchedule?.copyWith.$chain(
     (v) => call(calendarWeeklySchedule: v),
+  );
+  @override
+  MapCopyWith<
+    $R,
+    String,
+    Set<String>,
+    ObjectCopyWith<$R, Set<String>, Set<String>>
+  >
+  get unmetNeeds => MapCopyWith(
+    $value.unmetNeeds,
+    (v, t) => ObjectCopyWith(v, $identity, t),
+    (v) => call(unmetNeeds: v),
   );
   @override
   $R call({
@@ -356,7 +377,7 @@ class _UserFSCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, UserFS, $Out>
     int? daysUntilAutomaticDeletionOfFinalizedThings,
     int? daysUntilPermanentDeletionOfDeletedThings,
     bool? use24hourFormat,
-    Set<String>? unmetNeeds,
+    Map<String, Set<String>>? unmetNeeds,
     GroupAvoidanceType? groupAvoidanceType,
     double? minimumImportanceRequired,
     bool? startSessionWithShortTask,

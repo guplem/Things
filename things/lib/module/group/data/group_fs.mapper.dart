@@ -2,6 +2,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 // ignore_for_file: type=lint
+// ignore_for_file: invalid_use_of_protected_member
 // ignore_for_file: unused_element, unnecessary_cast, override_on_non_overriding_member
 // ignore_for_file: strict_raw_type, inference_failure_on_untyped_parameter
 
@@ -15,6 +16,7 @@ class GroupFSMapper extends SubClassMapperBase<GroupFS> {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = GroupFSMapper._());
       FirestoreDocumentMapper.ensureInitialized().addSubMapper(_instance!);
+      NeedDefinitionMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -50,6 +52,13 @@ class GroupFSMapper extends SubClassMapperBase<GroupFS> {
     opt: true,
     def: const {},
   );
+  static Set<NeedDefinition> _$needs(GroupFS v) => v.needs;
+  static const Field<GroupFS, Set<NeedDefinition>> _f$needs = Field(
+    'needs',
+    _$needs,
+    opt: true,
+    def: const {},
+  );
 
   @override
   final MappableFields<GroupFS> fields = const {
@@ -58,6 +67,7 @@ class GroupFSMapper extends SubClassMapperBase<GroupFS> {
     #name: _f$name,
     #description: _f$description,
     #members: _f$members,
+    #needs: _f$needs,
   };
 
   @override
@@ -75,6 +85,7 @@ class GroupFSMapper extends SubClassMapperBase<GroupFS> {
       name: data.dec(_f$name),
       description: data.dec(_f$description),
       members: data.dec(_f$members),
+      needs: data.dec(_f$needs),
     );
   }
 
@@ -142,6 +153,7 @@ abstract class GroupFSCopyWith<$R, $In extends GroupFS, $Out>
     String? name,
     String? description,
     Set<String>? members,
+    Set<NeedDefinition>? needs,
   });
   GroupFSCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -161,6 +173,7 @@ class _GroupFSCopyWithImpl<$R, $Out>
     Object? name = $none,
     Object? description = $none,
     Set<String>? members,
+    Set<NeedDefinition>? needs,
   }) => $apply(
     FieldCopyWithData({
       if (id != $none) #id: id,
@@ -168,6 +181,7 @@ class _GroupFSCopyWithImpl<$R, $Out>
       if (name != $none) #name: name,
       if (description != $none) #description: description,
       if (members != null) #members: members,
+      if (needs != null) #needs: needs,
     }),
   );
   @override
@@ -177,6 +191,7 @@ class _GroupFSCopyWithImpl<$R, $Out>
     name: data.get(#name, or: $value.name),
     description: data.get(#description, or: $value.description),
     members: data.get(#members, or: $value.members),
+    needs: data.get(#needs, or: $value.needs),
   );
 
   @override

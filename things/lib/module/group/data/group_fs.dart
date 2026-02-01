@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/data/firestore_document.dart";
 import "package:things/module/group/data/group_repository.dart";
+import "package:things/module/need/data/need_definition.dart";
 import "package:things/flutter_essentials/library.dart";
 
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
@@ -24,7 +25,12 @@ class GroupFS extends FirestoreDocument with GroupFSMappable {
   @MappableField(key: "members")
   final Set<String> members;
 
-  GroupFS({super.id, super.creationId, this.name, this.description, this.members = const {}});
+  /// The set of Need definitions belonging to this Group.
+  /// Each Need has a unique ID and a name.
+  @MappableField(key: "needs")
+  final Set<NeedDefinition> needs;
+
+  GroupFS({super.id, super.creationId, this.name, this.description, this.members = const {}, this.needs = const {}});
 
   @override
   String? getInvalidErrors(BuildContext context) {
@@ -45,6 +51,20 @@ class GroupFS extends FirestoreDocument with GroupFSMappable {
 
     return retName ?? (id == null ? "CreationID: $creationId" : "ID: $id");
   }
+
+  /// Finds a NeedDefinition by its ID, or returns null if not found.
+  NeedDefinition? getNeedById(String needId) {
+    return needs.firstWhereOrNull((need) => need.id == needId);
+  }
+
+  /// Finds a NeedDefinition by name using normalized matching (ignores case, accents, whitespace).
+  /// Returns null if no match is found.
+  NeedDefinition? getNeedByName(String needName) {
+    return needs.firstWhereOrNull((need) => need.matchesName(needName));
+  }
+
+  /// Returns the set of valid Need IDs defined in this Group.
+  Set<String> get needIds => needs.map((need) => need.id).toSet();
 
   static Future<bool> loggedUserHasAccessTo(String groupId) async {
     bool hasAccess = GroupRepository().rawData.map((group) => group.id).contains(groupId);

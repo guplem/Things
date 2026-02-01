@@ -5,7 +5,6 @@ import "package:firebase_core/firebase_core.dart";
 import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/module/group/data/group_repository.dart";
-import "package:things/module/need/data/need_repository.dart";
 import "package:things/module/prioritization_algorithm.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/user_fs.dart";
@@ -112,12 +111,6 @@ class LoggedUserService {
           // ignore: deprecated_member_use_from_same_package
           newStream: userIsLogged ? GroupRepository().groupsOfUser().stream() : Stream.value({}),
           afterChanges: (_, _, _) => GroupRepository().updateDependantStreams(clearAndIgnoreNewStream: !userIsLogged),
-        );
-
-        NeedRepository().setupStream(
-          clearAndIgnoreNewStream: !userIsLogged,
-          // ignore: deprecated_member_use_from_same_package
-          newStream: NeedRepository().fetchAll().stream(),
         );
 
         if (!userIsLogged) {

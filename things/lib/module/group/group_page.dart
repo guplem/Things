@@ -7,6 +7,8 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
+import "package:things/module/need/data/need_definition.dart";
+import "package:things/module/need/needs_manager_editor.dart";
 import "package:things/module/user/user_members_editor.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
@@ -29,6 +31,7 @@ class _GroupPageState extends State<GroupPage> {
   String? name;
   String? description;
   Set<String>? members;
+  Set<NeedDefinition>? needs;
 
   // PAGE CONFIGURATION VARIABLES
   final ValueNotifier<bool> savingNotifier = ValueNotifier<bool>(false);
@@ -143,7 +146,7 @@ class _GroupPageState extends State<GroupPage> {
                       title: "${localizedText(context).group(1)} Raw Data",
                       data: {
                         "savedGroup": savedGroup?.toMap(),
-                        "localEdits": {"name": name, "description": description, "members": members?.toList()},
+                        "localEdits": {"name": name, "description": description, "members": members?.toList(), "needs": needs?.map((n) => n.toMap()).toList()},
                         "hasModifications": _hasModifications(savedGroup),
                         "forbidingSaveError": forbidingSaveErrorNotifier.value,
                       },
@@ -191,6 +194,19 @@ class _GroupPageState extends State<GroupPage> {
                             ),
                           ),
                           const Gap.vertical(),
+                          DataWidget.inCard(
+                            title: localizedText(context).need(2),
+                            helpMessage: localizedText(context).needsLongDescription,
+                            editor: NeedsManagerEditor(
+                              initialValue: savedGroup?.needs,
+                              groupId: widget.groupId,
+                              onUpdate: (Set<NeedDefinition> newNeeds) {
+                                needs = newNeeds;
+                                setForbidingSaveErrorsFor(savedGroup);
+                              },
+                            ),
+                          ),
+                          const Gap.vertical(),
                           const Gap.vertical(),
                           ValueListenableBuilder(
                             valueListenable: forbidingSaveErrorNotifier,
@@ -231,8 +247,12 @@ class _GroupPageState extends State<GroupPage> {
   // -------------- LOGIC -------------- //
   // ----------------------------------- //
 
-  GroupFS _getUpdated(GroupFS savedGroup) =>
-      savedGroup.copyWith(name: name ?? savedGroup.name, description: description ?? savedGroup.description, members: members ?? savedGroup.members);
+  GroupFS _getUpdated(GroupFS savedGroup) => savedGroup.copyWith(
+        name: name ?? savedGroup.name,
+        description: description ?? savedGroup.description,
+        members: members ?? savedGroup.members,
+        needs: needs ?? savedGroup.needs,
+      );
 
   bool _hasModifications(GroupFS? savedGroup) => savedGroup != null && savedGroup != _getUpdated(savedGroup);
 

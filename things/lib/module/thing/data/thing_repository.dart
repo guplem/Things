@@ -7,6 +7,9 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/frequency/frequency_data.dart";
+import "package:things/module/group/data/group_fs.dart";
+import "package:things/module/group/data/group_repository.dart";
+import "package:things/module/need/data/need_definition.dart";
 import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
@@ -395,9 +398,20 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     final String oldThingId = thing.id!;
     final String oldGroupId = thing.groupId;
 
-    // 1. Create the Thing in the new group (with a new ID)
-    final ThingFS thingForNewGroup = thing.copyWith(id: null, groupId: newGroupId);
-    final Set<ThingFS> createdThings = await (await set(objects: {thingForNewGroup}, parentDocumentIds: [newGroupId])).future();
+    // 0. Reconcile Needs - map old Need IDs to new Need IDs based on name matching
+    final Set<String> reconciledNeeds = _reconcileNeedsForGroupTransfer(
+      thingNeeds: thing.needs,
+      sourceGroupId: oldGroupId,
+      targetGroupId: newGroupId,
+    );
+
+    // 1. Create the Thing in the new group (with a new ID and reconciled needs)
+    final ThingFS thingForNewGroup = thing.copyWith(
+      id: null,
+      groupId: newGroupId,
+      needs: reconciledNeeds,
+    );
+    final Set<ThingFS> createdThings = await (await set(objects: <ThingFS>{thingForNewGroup}, parentDocumentIds: <String>[newGroupId])).future();
 
     if (createdThings.isEmpty || createdThings.first.id == null) {
       Debug.logError("Failed to create Thing in new group");
@@ -407,7 +421,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     final ThingFS newThing = createdThings.first;
     final String newThingId = newThing.id!;
 
-    Debug.log("Thing moved: old($oldGroupId/$oldThingId) -> new($newGroupId/$newThingId)");
+    Debug.log("Thing moved: old($oldGroupId/$oldThingId) -> new($newGroupId/$newThingId), needs: ${thing.needs.length} -> ${reconciledNeeds.length}");
 
     // 1b. Update the moved thing's own dependencies to use the new thing ID as dependantThingId
     if (newThing.dependencies.isNotEmpty) {
@@ -464,11 +478,62 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     }
 
     // 4. Delete the old Thing from the original group
-    await deleteHard(parentDocumentIds: [oldGroupId], documentIds: {oldThingId});
+    await deleteHard(parentDocumentIds: <String>[oldGroupId], documentIds: <String>{oldThingId});
 
     Debug.logUploaded("Successfully moved Thing from $oldGroupId/$oldThingId to $newGroupId/$newThingId");
 
     return newThing;
+  }
+
+  /// Reconciles Need IDs when moving a Thing to a different Group.
+  ///
+  /// For each Need on the Thing:
+  /// 1. Looks up the Need name from the source Group
+  /// 2. Tries to find a Need with a matching name (normalized) in the target Group
+  /// 3. If found, uses the target Group's Need ID; otherwise, drops the Need
+  ///
+  /// This ensures silent data integrity when Groups have similar but not identical Need definitions.
+  Set<String> _reconcileNeedsForGroupTransfer({
+    required Set<String> thingNeeds,
+    required String sourceGroupId,
+    required String targetGroupId,
+  }) {
+    if (thingNeeds.isEmpty) return <String>{};
+
+    // Get source and target Groups
+    final GroupFS? sourceGroup = GroupRepository().rawData.firstWhereOrNull(
+      (GroupFS g) => g.id == sourceGroupId,
+    );
+    final GroupFS? targetGroup = GroupRepository().rawData.firstWhereOrNull(
+      (GroupFS g) => g.id == targetGroupId,
+    );
+
+    if (sourceGroup == null || targetGroup == null) {
+      Debug.logWarning("Cannot reconcile needs: source or target group not found");
+      return <String>{};
+    }
+
+    final Set<String> reconciledNeeds = <String>{};
+
+    for (final String needId in thingNeeds) {
+      // Find the Need definition in the source Group
+      final NeedDefinition? sourceNeed = sourceGroup.getNeedById(needId);
+      if (sourceNeed == null) {
+        Debug.log("Need $needId not found in source group, dropping during transfer");
+        continue;
+      }
+
+      // Try to find a matching Need in the target Group by normalized name
+      final NeedDefinition? targetNeed = targetGroup.getNeedByName(sourceNeed.name);
+      if (targetNeed != null) {
+        reconciledNeeds.add(targetNeed.id);
+        Debug.log("Need '${sourceNeed.name}' mapped: $needId -> ${targetNeed.id}");
+      } else {
+        Debug.log("Need '${sourceNeed.name}' not found in target group, dropping");
+      }
+    }
+
+    return reconciledNeeds;
   }
 
   //#endregion

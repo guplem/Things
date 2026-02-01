@@ -23,10 +23,11 @@ void main() {
     DateTime? date,
     DateTime? endDate,
     Set<ThingFS> otherThings = const {},
-    Set<String> unmetNeeds = const {},
+    Map<String, Set<String>>? unmetNeeds,
   }) {
     date ??= now;
     endDate ??= date.add(const Duration(days: 5000));
+    unmetNeeds ??= {};
 
     Debug.log(" --- Testing thing: $thing", ignoredFirstStackTraceRows: 3, signature: "🧾");
 
@@ -1927,7 +1928,9 @@ void main() {
       ThingFS withoutNeeds = ThingFS(id: id(), groupId: id());
       testStatus(blocked: false, impossibleToDo: false, readyToDo: true, temporallyFinished: false, finished: false, thing: withoutNeeds);
 
-      ThingFS withUnmetNeeds = ThingFS(id: id(), groupId: id(), needs: {id()});
+      String groupId = id();
+      String needId = id();
+      ThingFS withUnmetNeeds = ThingFS(id: id(), groupId: groupId, needs: {needId});
       testStatus(
         blocked: false,
         impossibleToDo: true,
@@ -1935,10 +1938,13 @@ void main() {
         temporallyFinished: false,
         finished: false,
         thing: withUnmetNeeds,
-        unmetNeeds: {withUnmetNeeds.needs.first},
+        unmetNeeds: {groupId: {needId}},
       );
 
-      ThingFS withMetNeeds = ThingFS(id: id(), groupId: id(), needs: {id()});
+      String groupId2 = id();
+      String needId2 = id();
+      ThingFS withMetNeeds = ThingFS(id: id(), groupId: groupId2, needs: {needId2});
+      // Need is in a different group, so it's met for this Thing's group
       testStatus(
         blocked: false,
         impossibleToDo: false,
@@ -1946,7 +1952,7 @@ void main() {
         temporallyFinished: false,
         finished: false,
         thing: withMetNeeds,
-        unmetNeeds: {id()},
+        unmetNeeds: {id(): {id()}},
       );
       testStatus(
         blocked: false,

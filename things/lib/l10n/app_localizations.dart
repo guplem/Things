@@ -1622,6 +1622,36 @@ abstract class AppLocalizations {
   /// **'Add a need'**
   String get addNeed;
 
+  /// No description provided for @noNeedsInGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'No needs defined for this group yet'**
+  String get noNeedsInGroup;
+
+  /// No description provided for @needAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A need with this name already exists'**
+  String get needAlreadyExists;
+
+  /// No description provided for @deleteNeedConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete the need \"{name}\"?'**
+  String deleteNeedConfirmation(String name);
+
+  /// No description provided for @needUsedByThings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This need is used by 1 Thing} other{This need is used by {count} Things}}'**
+  String needUsedByThings(int count);
+
+  /// No description provided for @thingsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Thing} other{{count} Things}}'**
+  String thingsCount(int count);
+
   /// No description provided for @metNeeds.
   ///
   /// In en, this message translates to:
