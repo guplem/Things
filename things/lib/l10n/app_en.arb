@@ -94,6 +94,7 @@
   "markAsCompleted": "Mark as completed",
   "completedOn": "Completed on",
   "setAsActiveThing": "Set as Thing to do",
+  "doYouWantToSetAsActiveThing": "Do you want to set this Thing as the Thing to do now?",
   "requiredDependencies": "{count, plural, =1{Required dependency} other{Required dependencies}}",
   "trash": "Trash",
   "restore": "Restore",

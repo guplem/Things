@@ -4,10 +4,21 @@ import "package:things/theme/theme_custom.dart";
 
 // WaitingForUpdate: Once this issue is completed, delete this class. https://github.com/flutter/flutter/issues/119401
 class FilledCard extends StatelessWidget {
-  const FilledCard({super.key, required this.child, this.onTap, this.padding, this.color, this.textColor, this.outlined = false, this.borderColor});
+  const FilledCard({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.onLongPress,
+    this.padding,
+    this.color,
+    this.textColor,
+    this.outlined = false,
+    this.borderColor,
+  });
 
   final Widget? child;
   final void Function()? onTap;
+  final void Function()? onLongPress;
   final EdgeInsets? padding;
   final Color? color, textColor, borderColor;
   final bool outlined;
@@ -16,6 +27,7 @@ class FilledCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomCard(
       onTap: onTap,
+      onLongPress: onLongPress,
       padding: padding,
       color:
           color ??

@@ -94,6 +94,7 @@
   "markAsCompleted": "Marcar como completado",
   "completedOn": "Completado el",
   "setAsActiveThing": "Establecer como Cosa para hacer",
+  "doYouWantToSetAsActiveThing": "¿Quieres establecer esta Cosa como la Cosa para hacer ahora?",
   "requiredDependencies": "{count, plural, =1{Dependencia requerida} other{Dependencias requeridas}}",
   "trash": "Papelera",
   "restore": "Restaurar",

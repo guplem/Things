@@ -2,10 +2,12 @@ import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/l10n/wrapper.dart";
 import "package:things/module/completion/completion_helper.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/thing/thing_property_chip.dart";
+import "package:things/module/user/data/user_repository.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/app_icons.dart";
@@ -115,6 +117,36 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
         _updateCachedValues(thing, lightweightMode.value, context);
 
         return FilledCard(
+          onLongPress: () {
+            showDialog<Set<String>>(
+              context: context,
+              builder: (BuildContext dialogContext) {
+                return AlertDialog(
+                  title: Text(localizedText(context).setAsActiveThing),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(localizedText(context).doYouWantToSetAsActiveThing, style: ThemeCustom.textTheme(context).bodyMedium),
+                        const SizedBox(height: ThemeCustom.spaceVertical),
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(localizedText(context).cancel)),
+                    FilledButton(
+                      onPressed: () {
+                        UserRepository().updateActiveThing(newThing: _cachedThing!, removeActiveThingIfEqualsGivenThing: false);
+                        Navigator.of(context).pop();
+                      },
+                      child: Text(localizedText(context).yes),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
           onTap: () {
             if (lightweightMode.value) {
               setLightweight(false);

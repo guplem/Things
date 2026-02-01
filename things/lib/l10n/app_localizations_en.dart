@@ -368,6 +368,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setAsActiveThing => 'Set as Thing to do';
 
   @override
+  String get doYouWantToSetAsActiveThing => 'Do you want to set this Thing as the Thing to do now?';
+
+  @override
   String requiredDependencies(num count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Required dependencies', one: 'Required dependency');
     return '$_temp0';
