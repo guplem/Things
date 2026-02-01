@@ -5,7 +5,7 @@ import "package:url_launcher/url_launcher.dart";
 
 /// A customizable Markdown body widget that renders Markdown text with optional styling.
 ///
-/// This widget wraps [MarkdownBody] from flutter_markdown package and applies the app's
+/// This widget wraps [MarkdownBody] from flutter_markdown_plus package and applies the app's
 /// theme styling while providing consistent link handling behavior.
 ///
 /// Use [MarkdownBodyCustom] when you need to render Markdown content inline within
