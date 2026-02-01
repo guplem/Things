@@ -268,6 +268,7 @@ class _ThingPageState extends State<ThingPage> {
                                   helpMessage: localizedText(context).needsLongDescription,
                                   editor: NeedsEditor(
                                     initialValue: savedThing?.needs,
+                                    groupId: widget.groupId,
                                     onUpdate: (newValue) {
                                       needs = newValue;
                                       setForbidingSaveErrorsFor(savedThing);

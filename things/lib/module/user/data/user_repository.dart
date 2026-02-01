@@ -228,20 +228,49 @@ class UserRepository extends iRepository<UserFS> {
         .catchError((error) => Debug.logError("Failed to update avoided groups of logged user updated to '$avoidedGroupsIds': $error"));
   }
 
-  Future<void> updateCoveredNeeds({required String needId, required bool isCovered}) {
-    Set<String> unmetNeedsIds = {...LoggedUserService().userNotifier.value?.unmetNeeds ?? {}};
+  /// Updates whether a specific Need is covered for a specific Group.
+  ///
+  /// If [isCovered] is true, the Need will be removed from the unmet list (covered by default).
+  /// If [isCovered] is false, the Need will be added to the unmet list.
+  Future<void> updateCoveredNeed({required String groupId, required String needId, required bool isCovered}) {
+    Map<String, Set<String>> currentUnmetNeeds = Map<String, Set<String>>.from(LoggedUserService().userNotifier.value?.unmetNeeds ?? {});
+
+    Set<String> groupUnmetNeeds = Set<String>.from(currentUnmetNeeds[groupId] ?? {});
+
     if (isCovered) {
-      unmetNeedsIds.removeWhere((id) => id == needId);
+      groupUnmetNeeds.remove(needId);
     } else {
-      unmetNeedsIds.add(needId);
+      groupUnmetNeeds.add(needId);
     }
-    return updateUnmetNeeds(newUnmetNeeds: unmetNeedsIds);
+
+    // Update the map with the new set, or remove the entry if it's empty
+    if (groupUnmetNeeds.isEmpty) {
+      currentUnmetNeeds.remove(groupId);
+    } else {
+      currentUnmetNeeds[groupId] = groupUnmetNeeds;
+    }
+
+    return updateUnmetNeeds(newUnmetNeeds: currentUnmetNeeds);
   }
 
-  Future<void> updateUnmetNeeds({required Set<String> newUnmetNeeds}) {
+  /// Updates the unmet Needs for a specific Group, replacing all unmet Needs for that Group.
+  Future<void> updateUnmetNeedsForGroup({required String groupId, required Set<String> unmetNeedIds}) {
+    Map<String, Set<String>> currentUnmetNeeds = Map<String, Set<String>>.from(LoggedUserService().userNotifier.value?.unmetNeeds ?? {});
+
+    if (unmetNeedIds.isEmpty) {
+      currentUnmetNeeds.remove(groupId);
+    } else {
+      currentUnmetNeeds[groupId] = unmetNeedIds;
+    }
+
+    return updateUnmetNeeds(newUnmetNeeds: currentUnmetNeeds);
+  }
+
+  /// Updates the complete unmet Needs map for the logged user.
+  Future<void> updateUnmetNeeds({required Map<String, Set<String>> newUnmetNeeds}) {
     Map<String, dynamic> userJson = UserFS(unmetNeeds: newUnmetNeeds).toMap();
     return _documentOfLoggedUser()
-        .update({"unmetNeeds": userJson["unmetNeeds"]})
+        .update({"unmetGroupNeeds": userJson["unmetGroupNeeds"]})
         .then((_) => Debug.logUploaded("Unmet needs of logged user updated to '$newUnmetNeeds'"))
         .catchError((error) => Debug.logError("Failed to update unmet needs of logged user updated to '$newUnmetNeeds': $error"));
   }

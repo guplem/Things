@@ -55,8 +55,15 @@ class UserFS extends FirestoreDocument with UserFSMappable {
   final int daysUntilPermanentDeletionOfDeletedThings;
   @MappableField(key: "use24hourFormat")
   final bool use24hourFormat;
-  @MappableField(key: "unmetNeeds")
-  final Set<String> unmetNeeds;
+
+  /// Map of Group IDs to sets of unmet Need IDs for that Group.
+  /// A Need is "unmet" if the user has explicitly marked it as such.
+  /// Needs are considered "covered" by default (opt-out model).
+  /// If a Group ID is not in this map, or if a Need ID is not in the set,
+  /// that Need is considered covered.
+  @MappableField(key: "unmetGroupNeeds") // Previously named "unmetNeeds", but had to switch to "unmetGroupNeeds" for data migration reasons.
+  final Map<String, Set<String>> unmetNeeds;
+
   @MappableField(key: "groupAvoidanceType")
   final GroupAvoidanceType groupAvoidanceType;
   @MappableField(key: "minimumImportanceRequired")
@@ -93,6 +100,22 @@ class UserFS extends FirestoreDocument with UserFSMappable {
 
   ThingRef? get activeThingRef =>
       activeThing != null && activeThingGroup != null ? ThingRef(thingId: activeThing!, groupId: activeThingGroup!) : null;
+
+  /// Returns the set of unmet Need IDs for a specific Group.
+  /// If the Group is not in the map, returns an empty set (all Needs covered).
+  Set<String> getUnmetNeedsForGroup(String groupId) {
+    return unmetNeeds[groupId] ?? {};
+  }
+
+  /// Checks if a specific Need in a Group is unmet.
+  bool isNeedUnmet(String groupId, String needId) {
+    return unmetNeeds[groupId]?.contains(needId) ?? false;
+  }
+
+  /// Checks if a specific Need in a Group is covered (met).
+  bool isNeedCovered(String groupId, String needId) {
+    return !isNeedUnmet(groupId, needId);
+  }
 
   Duration remainingAvailableTime({DateTime? date}) {
     date ??= DateTime.now();

@@ -946,6 +946,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNeed => 'Add a need';
 
   @override
+  String get noNeedsInGroup => 'No needs defined for this group yet';
+
+  @override
+  String get needAlreadyExists => 'A need with this name already exists';
+
+  @override
+  String deleteNeedConfirmation(String name) {
+    return 'Are you sure you want to delete the need \"$name\"?';
+  }
+
+  @override
+  String needUsedByThings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This need is used by $count Things',
+      one: 'This need is used by 1 Thing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Things', one: '1 Thing');
+    return '$_temp0';
+  }
+
+  @override
   String metNeeds(num count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Covered needs', one: 'Covered need');
     return '$_temp0';

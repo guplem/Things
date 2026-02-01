@@ -129,10 +129,6 @@ class _HubPageState extends State<HubPage> {
           ),
         ),
       ],
-      navigationButtons: [
-        if (LoggedUserService().userNotifier.value?.hasAdminAccess() ?? false)
-          NavigationItem(icon: AppIcons.need, label: localizedText(context).need(2), onPressed: () => AppRouter().navigate(const NeedsRoute())),
-      ],
     );
   }
 }

@@ -5,6 +5,8 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/dependency/data/dependency.dart";
+import "package:things/module/group/data/group_fs.dart";
+import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
@@ -27,6 +29,8 @@ class PrioritizationAlgorithm {
   /// build momentum at the start of a session. This helps overcome inertia by starting
   /// with a quick win. Default is false (prefer longer tasks).
   ///
+  /// [unmetNeeds] is a Map of Group ID to set of unmet Need IDs for that Group.
+  ///
   /// **Performance optimizations:**
   /// - Pre-computes importance map outside filter loops to avoid O(n²) complexity
   /// - Caches urgency and duration values to avoid repeated method calls
@@ -38,7 +42,7 @@ class PrioritizationAlgorithm {
     Duration? availableTime,
     Set<String>? avoidedGroups,
     GroupAvoidanceType? groupAvoidanceType,
-    Set<String>? unmetNeeds,
+    Map<String, Set<String>>? unmetNeeds,
     double? minimumImportance,
     bool preferShortDuration = false,
   }) {
@@ -165,11 +169,13 @@ class PrioritizationAlgorithm {
   }
 
   /// Returns a list of the things, in order, predicted to be done by the user during the session
+  ///
+  /// [unmetNeeds] is a Map of Group ID to set of unmet Need IDs for that Group.
   static List<ThingFS> getSchedule({
     Set<String>? avoidedGroups,
     Set<ThingFS>? thingsToSchedule,
     DateTime? start,
-    Set<String>? unmetNeeds,
+    Map<String, Set<String>>? unmetNeeds,
     double? minimumImportance,
     required DateTime endOfAvailableTime,
   }) {
@@ -177,6 +183,9 @@ class PrioritizationAlgorithm {
     Set<ThingFS> unalteredThingsToSchedule = {...thingsToSchedule};
     Map<String, ThingFS> unalteredThingsMap = {for (ThingFS thing in unalteredThingsToSchedule) thing.id!: thing};
     start ??= DateTime.now();
+
+    // Build a lookup map for valid need IDs per group (for ghost need handling)
+    final Map<String, Set<String>> validNeedIdsByGroup = _buildValidNeedIdsByGroup();
 
     // Ensure that thingsToSchedule does not contain duplicated data
     Debug.logWarningIf(thingsToSchedule.map((e) => e.id).toSet().length != thingsToSchedule.length, "Duplicated elements in thingsToSchedule.");
@@ -198,6 +207,7 @@ class PrioritizationAlgorithm {
         date: thingStart,
         avoidedGroups: avoidedGroups,
         minimumImportance: minimumImportance,
+        unmetNeeds: unmetNeeds,
       );
 
       if (bestThing == null) {
@@ -214,7 +224,14 @@ class PrioritizationAlgorithm {
           break;
         }
       } else {
-        if (!bestThing.readyToDo(date: thingStart, endAvailableTime: endOfAvailableTime, allThings: thingsToSchedule, unmetNeeds: unmetNeeds)) {
+        final Set<String>? validNeedIds = validNeedIdsByGroup[bestThing.groupId];
+        if (!bestThing.readyToDo(
+          date: thingStart,
+          endAvailableTime: endOfAvailableTime,
+          allThings: thingsToSchedule,
+          unmetNeeds: unmetNeeds,
+          validNeedIds: validNeedIds,
+        )) {
           cannotBeDoneNext.add(bestThing);
         } else if (bestThing.isThereEnoughTime(remainingAvailableDuration: remainingTime)) {
           scheduledThings.add(bestThing);
@@ -235,6 +252,17 @@ class PrioritizationAlgorithm {
     );
 
     return scheduledThings.map((e) => unalteredThingsMap[e.id]!).toList();
+  }
+
+  /// Builds a map of Group ID to valid Need IDs for ghost need handling.
+  static Map<String, Set<String>> _buildValidNeedIdsByGroup() {
+    final Map<String, Set<String>> result = {};
+    for (final GroupFS group in GroupRepository().rawData) {
+      if (group.id != null) {
+        result[group.id!] = group.needIds;
+      }
+    }
+    return result;
   }
 
   /// Sets up a new active Thing for the logged user.
@@ -277,12 +305,14 @@ class PrioritizationAlgorithm {
 
   /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will remove all blocked things. If false, all Things that "require work" will be returned, no matter the dependencies, startDate, ...
   /// If [minimumImportance] is provided, Things with importance below this value will be filtered out.
+  ///
+  /// [unmetNeeds] is a Map of Group ID to set of unmet Need IDs for that Group.
   static Set<ThingFS> getThingsToDo({
     Set<ThingFS>? allThings,
     Set<ThingFS>? thingsToFilter,
     DateTime? date,
     DateTime? endAvailableTime,
-    Set<String>? unmetNeeds,
+    Map<String, Set<String>>? unmetNeeds,
     bool includeOnlyThoseThatCanBeDoneAtGivenDate = false,
     double? minimumImportance,
   }) {
@@ -292,14 +322,25 @@ class PrioritizationAlgorithm {
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.remainingAvailableTime(date: date));
     minimumImportance ??= LoggedUserService().userNotifier.value?.minimumImportanceRequired ?? 0.0;
 
+    // Build a lookup map for valid need IDs per group (for ghost need handling)
+    final Map<String, Set<String>> validNeedIdsByGroup = _buildValidNeedIdsByGroup();
+
     Set<ThingFS> notBlockedThings = thingsToFilter.where((ThingFS thing) {
       // Filter out Things below the minimum importance required
       if (thing.importance < minimumImportance!) {
         return false;
       }
-      if (includeOnlyThoseThatCanBeDoneAtGivenDate &&
-          !thing.readyToDo(date: date, endAvailableTime: endAvailableTime, allThings: allThings, unmetNeeds: unmetNeeds)) {
-        return false;
+      if (includeOnlyThoseThatCanBeDoneAtGivenDate) {
+        final Set<String>? validNeedIds = validNeedIdsByGroup[thing.groupId];
+        if (!thing.readyToDo(
+          date: date,
+          endAvailableTime: endAvailableTime,
+          allThings: allThings,
+          unmetNeeds: unmetNeeds,
+          validNeedIds: validNeedIds,
+        )) {
+          return false;
+        }
       }
       return !thing.temporallyOrFullyFinished(date: date);
     }).toSet();
@@ -330,7 +371,7 @@ class PrioritizationAlgorithm {
     Set<ThingFS>? allThings,
     DateTime? date,
     DateTime? endAvailableTime,
-    Set<String>? unmetNeeds,
+    Map<String, Set<String>>? unmetNeeds,
     Set<String>? avoidedGroups,
   }) {
     allThings ??= ThingRepository().rawData;
