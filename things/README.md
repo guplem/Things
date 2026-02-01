@@ -39,16 +39,16 @@
 | Concept | Description |
 |---------|-------------|
 | **Thing** | A task with properties like importance, duration, deadline, dependencies, and completion status |
-| **Group** | A project or category that contains Things. Users can have multiple Groups |
+| **Group** | A project or category that contains Things and its own set of Needs. Each Thing belongs to one Group and users can be members of multiple Groups. |
 | **Dependency** | A Thing can require other Things to be completed first (either temporarily or fully finished) |
 | **Session** | A work period where the app suggests Things based on user preferences and available time |
-| **Need** | External requirements (e.g., "at computer", "has internet") that affect which Things can be done |
+| **Need** | External requirements (e.g., "at computer", "has internet") defined per Group that affect which Things can be done. Each Group has its own set of Needs relevant to its Things. |
 
 ### Session Flow
 
 1. User starts a session by configuring:
    - **Groups preference**: Which Groups to work on (avoid, deprioritize, or include)
-   - **Covered needs**: What resources/conditions the user currently has
+   - **Covered needs**: What resources/conditions the user currently has (organized by Group)
    - **Minimum importance**: Threshold for task importance
    - **Duration**: How long the session will last
 
@@ -226,7 +226,8 @@ lib/
 
 **Key modules:**
 - `thing/` - Task management (core feature)
-- `group/` - Project/category management
+- `group/` - Project/category management (includes Need definitions)
+- `need/` - Need editors and selection UI (Needs are stored within Groups)
 - `hub/` - Main dashboard and session management
 - `search/` - Search and filtering
 - `auth/` - Authentication (Firebase Auth)

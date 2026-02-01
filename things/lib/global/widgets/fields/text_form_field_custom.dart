@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 import "package:things/global/widgets/data_widget.dart";
-import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/theme_custom.dart";
 
 class TextFormFieldCustom extends DataWidget<String?, String?> {
@@ -40,7 +39,10 @@ class _TextFormFieldCustomState extends State<TextFormFieldCustom> {
   }
 
   void _onControllerTextChangedNotifyUpdate() {
-    widget.onUpdate(controller.text.trimAndSetNullIfEmpty);
+    // Pass trimmed text directly (can be empty string) to allow distinction between
+    // "user cleared the field" (empty string) and "field not modified" (null initial state).
+    // Consumers can use trimAndSetNullIfEmpty if they need null-coalescing behavior.
+    widget.onUpdate(controller.text.trim());
     // Mark as user edited if text differs from last auto-set value
     if (controller.text != _lastAutoSetValue) {
       _hasUserEdited = true;

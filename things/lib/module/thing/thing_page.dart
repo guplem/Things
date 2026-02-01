@@ -409,43 +409,48 @@ class _ThingPageState extends State<ThingPage> {
               ),
             ),
             if (savedThing?.id != null)
-              IconButton(
-                tooltip: localizedText(context).switchGroup,
-                icon: const Icon(AppIcons.switchChange),
-                onPressed: _hasModifications(savedThing)
-                    ? null
-                    : () {
-                        // Open popup to select a new group
-                        DataWidget.inPopup(
-                          context,
-                          title: localizedText(context).selectTheMasc(localizedText(context).group(1)),
-                          editor: (BuildContext dialogContext) => GroupSelector(
-                            initialValue: savedThing!.groupId,
-                            excludeFromResults: {savedThing.groupId},
-                            onUpdate: (GroupFS newGroup) async {
-                              AppRouter().maybePop();
-                              if (newGroup.id == null) return;
+              ValueListenableBuilder(
+                valueListenable: forbidingSaveErrorNotifier,
+                builder: (context, forbiddingSaveError, child) {
+                  return IconButton(
+                    tooltip: localizedText(context).switchGroup,
+                    icon: const Icon(AppIcons.switchChange),
+                    onPressed: forbiddingSaveError == null
+                        ? null
+                        : () {
+                            // Open popup to select a new group
+                            DataWidget.inPopup(
+                              context,
+                              title: localizedText(context).selectTheMasc(localizedText(context).group(1)),
+                              editor: (BuildContext dialogContext) => GroupSelector(
+                                initialValue: savedThing!.groupId,
+                                excludeFromResults: {savedThing.groupId},
+                                onUpdate: (GroupFS newGroup) async {
+                                  AppRouter().maybePop();
+                                  if (newGroup.id == null) return;
 
-                              final ThingFS? thingInNewGroup = await ThingRepository().moveToGroup(
-                                thing: savedThing,
-                                newGroupId: newGroup.id!,
-                                currentActiveThingId: LoggedUserService().userNotifier.value?.activeThing,
-                                updateActiveThingCallback: (ThingFS newThing) async {
-                                  await UserRepository().updateActiveThing(newThing: newThing, removeActiveThingIfEqualsGivenThing: false);
+                                  final ThingFS? thingInNewGroup = await ThingRepository().moveToGroup(
+                                    thing: savedThing,
+                                    newGroupId: newGroup.id!,
+                                    currentActiveThingId: LoggedUserService().userNotifier.value?.activeThing,
+                                    updateActiveThingCallback: (ThingFS newThing) async {
+                                      await UserRepository().updateActiveThing(newThing: newThing, removeActiveThingIfEqualsGivenThing: false);
+                                    },
+                                  );
+
+                                  if (thingInNewGroup == null) {
+                                    Debug.logError("Failed to move Thing to new group");
+                                    return;
+                                  }
+
+                                  // Replace Route to the new thing in the new group
+                                  AppRouter().maybePop();
                                 },
-                              );
-
-                              if (thingInNewGroup == null) {
-                                Debug.logError("Failed to move Thing to new group");
-                                return;
-                              }
-
-                              // Replace Route to the new thing in the new group
-                              AppRouter().maybePop();
-                            },
-                          ),
-                        );
-                      },
+                              ),
+                            );
+                          },
+                  );
+                },
               ),
           ],
         ),
