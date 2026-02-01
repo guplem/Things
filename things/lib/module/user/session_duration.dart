@@ -7,7 +7,7 @@ import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/data/user_repository.dart";
 
-void showSessionDurationPicker(BuildContext context) {
+void showSessionDurationPicker(BuildContext context, {bool isSessionStartFlow = false}) {
   showTimePicker(
     initialTime: TimeOfDay.fromDateTime(DateTime.now().add(Duration(hours: 1))),
     helpText: localizedText(context).sessionEndTimeQuestion,
@@ -53,7 +53,10 @@ void showSessionDurationPicker(BuildContext context) {
         );
       } else if (activeThing == null && selected != TimeOfDay.fromDateTime(now)) {
         // Delay it to ensure that the session duration has been properly updated
-        Future.delayed(const Duration(milliseconds: 500), () => PrioritizationAlgorithm.updateActiveThing(context, isFirstThingInSession: true));
+        Future.delayed(
+          const Duration(milliseconds: 500),
+          () => PrioritizationAlgorithm.updateActiveThing(context, isFirstThingInSession: isSessionStartFlow),
+        );
       }
     }
   });

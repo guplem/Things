@@ -19,7 +19,7 @@ void showSessionStartFlow(BuildContext context) {
         if (confirmed == true) {
           showMinimumImportanceDialog(context).then((bool? confirmed) {
             if (confirmed == true) {
-              showSessionDurationPicker(context);
+              showSessionDurationPicker(context, isSessionStartFlow: true);
             }
           });
         }
