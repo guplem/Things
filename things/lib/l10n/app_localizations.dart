@@ -1963,6 +1963,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It\'s time to get started!'**
   String get motivationalMessageStart;
+
+  /// No description provided for @sessionPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Plan'**
+  String get sessionPlan;
+
+  /// No description provided for @sessionPlanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is the planing for your current session based on your preferences.'**
+  String get sessionPlanDescription;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

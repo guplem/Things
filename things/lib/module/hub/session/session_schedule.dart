@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:things/flutter_essentials/widgets/gap.dart";
 import "package:things/global/widgets/texts/title_section.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
@@ -6,6 +7,7 @@ import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/thing_preview.dart";
 import "package:things/module/user/data/user_fs.dart";
 import "package:things/theme/app_icons.dart";
+import "package:things/theme/theme_custom.dart";
 import "package:uuid/uuid.dart";
 
 class SessionSchedule extends StatelessWidget {
@@ -36,7 +38,7 @@ class SessionSchedule extends StatelessWidget {
               items.add(
                 Row(
                   children: [
-                    TitleSection(localizedText(context).schedule),
+                    TitleSection(localizedText(context).sessionPlan, padded: false),
                     if (sessionOngoing)
                       IconButton(
                         onPressed: () => LoggedUserService().updateSchedule(user: user),
@@ -48,6 +50,9 @@ class SessionSchedule extends StatelessWidget {
               );
             }
 
+            items.add(Text(localizedText(context).sessionPlanDescription, style: Theme.of(context).textTheme.bodyMedium));
+            items.add(const Gap.verticalNewSection());
+
             // Add things to the list
             items.addAll(
               schedule.map((ThingFS thing) {
@@ -57,7 +62,7 @@ class SessionSchedule extends StatelessWidget {
               }).toList(),
             );
 
-            return ListView(controller: scrollController, children: items);
+            return ListView(controller: scrollController, padding: ThemeCustom.paddingStandard, children: items);
           },
         );
       },

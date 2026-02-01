@@ -1142,4 +1142,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get motivationalMessageStart => 'It\'s time to get started!';
+
+  @override
+  String get sessionPlan => 'Session Plan';
+
+  @override
+  String get sessionPlanDescription => 'Here is the planing for your current session based on your preferences.';
 }
