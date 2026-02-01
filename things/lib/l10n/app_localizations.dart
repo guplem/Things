@@ -644,6 +644,12 @@ abstract class AppLocalizations {
   /// **'Set as Thing to do'**
   String get setAsActiveThing;
 
+  /// No description provided for @doYouWantToSetAsActiveThing.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to set this Thing as the Thing to do now?'**
+  String get doYouWantToSetAsActiveThing;
+
   /// No description provided for @requiredDependencies.
   ///
   /// In en, this message translates to:

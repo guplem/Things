@@ -2,10 +2,21 @@ import "package:flutter/material.dart";
 import "package:things/theme/theme_custom.dart";
 
 class CustomCard extends StatelessWidget {
-  const CustomCard({super.key, required this.child, this.onTap, this.padding, this.color, this.textColor, this.elevation, this.borderSide});
+  const CustomCard({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.onLongPress,
+    this.padding,
+    this.color,
+    this.textColor,
+    this.elevation,
+    this.borderSide,
+  });
 
   final Widget? child;
   final void Function()? onTap;
+  final void Function()? onLongPress;
   final EdgeInsets? padding;
   final Color? color, textColor;
   final double? elevation;
@@ -22,6 +33,7 @@ class CustomCard extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: ThemeCustom.borderRadiusStandard, side: borderSide ?? BorderSide.none),
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           borderRadius: ThemeCustom.borderRadiusStandard,
           child: DefaultTextStyle.merge(
             style: TextStyle(color: textColor),

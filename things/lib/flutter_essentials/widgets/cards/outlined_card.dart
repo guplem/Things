@@ -4,10 +4,11 @@ import "package:things/theme/theme_custom.dart";
 
 // Using this instead of the Card.outlined because that one does not have simple support for onTap and is not so easily customizable
 class OutlinedCard extends StatelessWidget {
-  const OutlinedCard({super.key, required this.child, this.onTap, this.padding, this.borderColor});
+  const OutlinedCard({super.key, required this.child, this.onTap, this.onLongPress, this.padding, this.borderColor});
 
   final Widget? child;
   final void Function()? onTap;
+  final void Function()? onLongPress;
   final EdgeInsets? padding;
   final Color? borderColor;
 
@@ -15,6 +16,7 @@ class OutlinedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomCard(
       onTap: onTap,
+      onLongPress: onLongPress,
       padding: padding,
       borderSide: BorderSide(color: borderColor ?? ThemeCustom.colorScheme(context).outline),
       elevation: 0,
