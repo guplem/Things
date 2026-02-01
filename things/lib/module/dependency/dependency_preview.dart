@@ -5,6 +5,8 @@ import "package:things/module/dependency/data/dependency.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/thing/data/thing_repository.dart";
+import "package:things/router/app_router.dart";
+import "package:things/router/app_router.gr.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
@@ -61,12 +63,19 @@ class DependencyPreview extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: Text(thing.nameFormatted, style: ThemeCustom.textTheme(context).titleMedium)),
-                      // const Spacer(),
                       IconButton(onPressed: () => onDelete(), icon: const Icon(AppIcons.remove), tooltip: localizedText(context).remove),
+                      IconButton(
+                        onPressed: () {
+                          // One of the few places where we navigate with "push" since we want to keep the current screen in the stack
+                          AppRouter().push(ThingRoute(thingId: thing.id!, groupId: thing.groupId));
+                        },
+                        icon: const Icon(AppIcons.next),
+                        tooltip: localizedText(context).open,
+                      ),
                     ],
                   ),
                   if (!thing.name.isNullOrEmpty) const Gap.vertical(),
