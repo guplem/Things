@@ -102,7 +102,7 @@ class _HubPageState extends State<HubPage> {
                     Gap.vertical(),
                     AreaCard(child: MinimumImportancePreference()),
                     Gap.vertical(),
-                    AreaCard(child: NeedsPreference()),
+                    AreaCard(child: NeedsCovered()),
                     Gap.vertical(),
                     AreaCard(child: GroupsPreference()),
                   ],
