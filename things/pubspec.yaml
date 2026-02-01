@@ -65,6 +65,7 @@ dependencies:
   #     url: https://github.com/Kal-Elx/dart-fuzzywuzzy.git
   #     ref: fc70dd42f1d526ec3634af81598991173e272e09
   flutter_linkify: ^6.0.0 #To make links pretty and clickable in a widget similar to Text
+  flutter_markdown_plus: ^1.0.7 #To render Markdown content in widgets (used for Thing descriptions)
   # weekday_selector: ^1.1.0 #To display the days of the week and be able to select/deselect them. used in schedule of Things
   weekday_selector: # Temporary solution awaiting the release of a new version including the following PR: https://github.com/smaho-engineering/weekday_selector/pull/12
     git:
