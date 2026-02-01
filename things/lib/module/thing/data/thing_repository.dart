@@ -399,7 +399,8 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     final String oldGroupId = thing.groupId;
 
     // 0. Reconcile Needs - map old Need IDs to new Need IDs based on name matching
-    final Set<String> reconciledNeeds = _reconcileNeedsForGroupTransfer(
+    // This may create new Needs in the target Group if they don't exist
+    final Set<String> reconciledNeeds = await _reconcileNeedsForGroupTransfer(
       thingNeeds: thing.needs,
       sourceGroupId: oldGroupId,
       targetGroupId: newGroupId,
@@ -490,14 +491,16 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   /// For each Need on the Thing:
   /// 1. Looks up the Need name from the source Group
   /// 2. Tries to find a Need with a matching name (normalized) in the target Group
-  /// 3. If found, uses the target Group's Need ID; otherwise, drops the Need
+  /// 3. If found, uses the target Group's Need ID
+  /// 4. If not found, creates a new Need with the same name in the target Group
   ///
-  /// This ensures silent data integrity when Groups have similar but not identical Need definitions.
-  Set<String> _reconcileNeedsForGroupTransfer({
+  /// This ensures Needs are preserved when moving Things between Groups.
+  /// Returns a Future with the reconciled Need IDs.
+  Future<Set<String>> _reconcileNeedsForGroupTransfer({
     required Set<String> thingNeeds,
     required String sourceGroupId,
     required String targetGroupId,
-  }) {
+  }) async {
     if (thingNeeds.isEmpty) return <String>{};
 
     // Get source and target Groups
@@ -514,6 +517,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     }
 
     final Set<String> reconciledNeeds = <String>{};
+    final Set<NeedDefinition> needsToAddToTargetGroup = <NeedDefinition>{};
 
     for (final String needId in thingNeeds) {
       // Find the Need definition in the source Group
@@ -529,8 +533,20 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
         reconciledNeeds.add(targetNeed.id);
         Debug.log("Need '${sourceNeed.name}' mapped: $needId -> ${targetNeed.id}");
       } else {
-        Debug.log("Need '${sourceNeed.name}' not found in target group, dropping");
+        // Create a new Need with the same name for the target Group
+        final NeedDefinition newNeed = NeedDefinition(name: sourceNeed.name);
+        needsToAddToTargetGroup.add(newNeed);
+        reconciledNeeds.add(newNeed.id);
+        Debug.log("Need '${sourceNeed.name}' created in target group with new ID: ${newNeed.id}");
       }
+    }
+
+    // If new Needs were created, update the target Group
+    if (needsToAddToTargetGroup.isNotEmpty) {
+      final Set<NeedDefinition> updatedNeeds = <NeedDefinition>{...targetGroup.needs, ...needsToAddToTargetGroup};
+      final GroupFS updatedTargetGroup = targetGroup.copyWith(needs: updatedNeeds);
+      await GroupRepository().set(objects: <GroupFS>{updatedTargetGroup});
+      Debug.logUploaded("Added ${needsToAddToTargetGroup.length} new needs to target group $targetGroupId");
     }
 
     return reconciledNeeds;
