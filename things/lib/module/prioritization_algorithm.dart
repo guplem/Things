@@ -268,7 +268,7 @@ class PrioritizationAlgorithm {
   /// Sets up a new active Thing for the logged user.
   /// If the user has [UserFS.startSessionWithShortTask] enabled and there is no
   /// currently active Thing, a short task will be preferred to help build momentum.
-  static void updateActiveThing(BuildContext context, {Duration? remainingTime}) {
+  static void updateActiveThing(BuildContext context, {Duration? remainingTime, bool isFirstThingInSession = false}) {
     remainingTime ??= LoggedUserService().userNotifier.value!.getRemainingSessionTime();
     int availableTimeInSeconds = remainingTime.inSeconds;
     if (availableTimeInSeconds <= 0) {
@@ -279,7 +279,6 @@ class PrioritizationAlgorithm {
       // 1. The user has startSessionWithShortTask enabled
       // 2. There is no currently active thing (this is the first selection)
       final bool startWithShortTask = LoggedUserService().userNotifier.value?.startSessionWithShortTask ?? true;
-      final bool isFirstThingInSession = LoggedUserService().userNotifier.value?.activeThing == null;
       final bool preferShortDuration = startWithShortTask && isFirstThingInSession;
 
       ThingFS? selectedThing = PrioritizationAlgorithm.getBest(

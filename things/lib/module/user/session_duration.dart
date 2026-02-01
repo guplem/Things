@@ -53,7 +53,7 @@ void showSessionDurationPicker(BuildContext context) {
         );
       } else if (activeThing == null && selected != TimeOfDay.fromDateTime(now)) {
         // Delay it to ensure that the session duration has been properly updated
-        Future.delayed(const Duration(milliseconds: 500), () => PrioritizationAlgorithm.updateActiveThing(context));
+        Future.delayed(const Duration(milliseconds: 500), () => PrioritizationAlgorithm.updateActiveThing(context, isFirstThingInSession: true));
       }
     }
   });
