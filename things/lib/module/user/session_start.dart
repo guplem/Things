@@ -69,7 +69,7 @@ class _GroupsPreferenceDialogState extends State<_GroupsPreferenceDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(localizedText(context).cancel)),
+        TextButton(onPressed: () => Navigator.of(context).pop(null), child: Text(localizedText(context).cancel)),
         FilledButton(onPressed: _onContinue, child: Text(localizedText(context).continueText)),
       ],
     );
@@ -142,7 +142,7 @@ class _NeedsPreferenceDialogState extends State<_NeedsPreferenceDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(localizedText(context).cancel)),
+        TextButton(onPressed: () => Navigator.of(context).pop(null), child: Text(localizedText(context).cancel)),
         FilledButton(onPressed: _onContinue, child: Text(localizedText(context).continueText)),
       ],
     );
@@ -212,7 +212,7 @@ class _MinimumImportanceDialogState extends State<_MinimumImportanceDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(localizedText(context).cancel)),
+        TextButton(onPressed: () => Navigator.of(context).pop(null), child: Text(localizedText(context).cancel)),
         FilledButton(onPressed: _onContinue, child: Text(localizedText(context).continueText)),
       ],
     );
