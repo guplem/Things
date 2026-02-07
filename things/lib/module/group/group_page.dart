@@ -146,7 +146,12 @@ class _GroupPageState extends State<GroupPage> {
                       title: "${localizedText(context).group(1)} Raw Data",
                       data: {
                         "savedGroup": savedGroup?.toMap(),
-                        "localEdits": {"name": name, "description": description, "members": members?.toList(), "needs": needs?.map((n) => n.toMap()).toList()},
+                        "localEdits": {
+                          "name": name,
+                          "description": description,
+                          "members": members?.toList(),
+                          "needs": needs?.map((n) => n.toMap()).toList(),
+                        },
                         "hasModifications": _hasModifications(savedGroup),
                         "forbidingSaveError": forbidingSaveErrorNotifier.value,
                       },
@@ -248,11 +253,11 @@ class _GroupPageState extends State<GroupPage> {
   // ----------------------------------- //
 
   GroupFS _getUpdated(GroupFS savedGroup) => savedGroup.copyWith(
-        name: name ?? savedGroup.name,
-        description: description ?? savedGroup.description,
-        members: members ?? savedGroup.members,
-        needs: needs ?? savedGroup.needs,
-      );
+    name: name ?? savedGroup.name,
+    description: description ?? savedGroup.description,
+    members: members ?? savedGroup.members,
+    needs: needs ?? savedGroup.needs,
+  );
 
   bool _hasModifications(GroupFS? savedGroup) => savedGroup != null && savedGroup != _getUpdated(savedGroup);
 

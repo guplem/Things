@@ -62,10 +62,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     // Firebase UI widget
     return ProfileScreen(
-      appBar: AppBar(
-        title: Text(localizedText(context).settings),
-        leading: const AppBarBackButton(),
-      ),
+      appBar: AppBar(title: Text(localizedText(context).settings), leading: const AppBarBackButton()),
       // no providerConfigs property - global configuration will be used instead
       actions: [
         AuthStateChangeAction((BuildContext context, Object? user) {}),
