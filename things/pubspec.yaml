@@ -57,7 +57,7 @@ dependencies:
   auto_route: ^11.1.0 # To navigate
   uuid: ^4.4.2 # To generate unique IDs (like for Creation IDs)
   rxdart: ^0.28.0 # To be able to merge Streams
-  package_info_plus: ^8.0.2 # To get app version info (like version, name, ...)
+  package_info_plus: ^9.0.0 # To get app version info (like version, name, ...)
   fuzzywuzzy: ^1.1.6 # To do proper text search (like for searching for Things)
   # This was a temporary solution to use a fork PR where non ascii characters were properly handled. https://github.com/SphericalKat/dart-fuzzywuzzy/pull/10
   # fuzzywuzzy:
@@ -82,7 +82,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
   build_runner: ^2.4.12
   json_serializable: ^6.8.0
   auto_route_generator: ^10.4.0

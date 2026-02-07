@@ -32,7 +32,7 @@ abstract class DataWidget<I, U> extends StatefulWidget {
         title: title != null ? Text(title) : null,
         content: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height, maxWidth: MediaQuery.of(context).size.width),
-          child: Column(spacing: ThemeCustom.spaceVertical, mainAxisSize: MainAxisSize.min, children: [editor(context), if (footer != null) footer]),
+          child: Column(spacing: ThemeCustom.spaceVertical, mainAxisSize: MainAxisSize.min, children: [editor(context), ?footer]),
         ),
         actions: [
           if (additionalActions != null) ...additionalActions,

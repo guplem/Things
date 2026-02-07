@@ -198,11 +198,11 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
                       ),
                     ),
                   const Gap.verticalNewSection(),
-                  if (_cachedTitle != null) _cachedTitle!,
+                  ?_cachedTitle,
                   const Gap.vertical(),
                   // Insert a Divider before the description if not in lightweight mode and description is present
                   if (!isLightweight && _cachedDescription != null) const Divider(),
-                  if (_cachedDescription != null) _cachedDescription!,
+                  ?_cachedDescription,
                   const Gap.vertical(),
                 ],
               );
