@@ -1938,7 +1938,9 @@ void main() {
         temporallyFinished: false,
         finished: false,
         thing: withUnmetNeeds,
-        unmetNeeds: {groupId: {needId}},
+        unmetNeeds: {
+          groupId: {needId},
+        },
       );
 
       String groupId2 = id();
@@ -1952,7 +1954,9 @@ void main() {
         temporallyFinished: false,
         finished: false,
         thing: withMetNeeds,
-        unmetNeeds: {id(): {id()}},
+        unmetNeeds: {
+          id(): {id()},
+        },
       );
       testStatus(
         blocked: false,

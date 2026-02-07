@@ -91,12 +91,36 @@ void main() {
       ThingFS thing = ThingFS(id: id(), groupId: groupId, needs: {need1Id, need2Id});
 
       // Both needs unmet for the group
-      expect(thing.impossibleToDo(unmetNeeds: {groupId: {need1Id, need2Id}}), true);
+      expect(
+        thing.impossibleToDo(
+          unmetNeeds: {
+            groupId: {need1Id, need2Id},
+          },
+        ),
+        true,
+      );
       // Only one need unmet
-      expect(thing.impossibleToDo(unmetNeeds: {groupId: {need1Id}}), true);
+      expect(
+        thing.impossibleToDo(
+          unmetNeeds: {
+            groupId: {need1Id},
+          },
+        ),
+        true,
+      );
 
-      exclusionTest(thingToBeExcluded: thing, unmetNeeds: {groupId: {need1Id, need2Id}});
-      exclusionTest(thingToBeExcluded: thing, unmetNeeds: {groupId: {need1Id}});
+      exclusionTest(
+        thingToBeExcluded: thing,
+        unmetNeeds: {
+          groupId: {need1Id, need2Id},
+        },
+      );
+      exclusionTest(
+        thingToBeExcluded: thing,
+        unmetNeeds: {
+          groupId: {need1Id},
+        },
+      );
     });
 
     test("Include things with covered needs", () {
@@ -121,7 +145,15 @@ void main() {
       ThingFS thing = ThingFS(id: id(), groupId: groupId, needs: {validNeedId, ghostNeedId});
 
       // When validNeedIds only contains validNeedId, the ghostNeedId should be ignored
-      expect(thing.impossibleToDo(unmetNeeds: {groupId: {validNeedId}}, validNeedIds: {validNeedId}), true);
+      expect(
+        thing.impossibleToDo(
+          unmetNeeds: {
+            groupId: {validNeedId},
+          },
+          validNeedIds: {validNeedId},
+        ),
+        true,
+      );
       expect(thing.impossibleToDo(unmetNeeds: {}, validNeedIds: {validNeedId}), false);
     });
 

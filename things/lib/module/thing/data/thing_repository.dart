@@ -407,11 +407,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     );
 
     // 1. Create the Thing in the new group (with a new ID and reconciled needs)
-    final ThingFS thingForNewGroup = thing.copyWith(
-      id: null,
-      groupId: newGroupId,
-      needs: reconciledNeeds,
-    );
+    final ThingFS thingForNewGroup = thing.copyWith(id: null, groupId: newGroupId, needs: reconciledNeeds);
     final Set<ThingFS> createdThings = await (await set(objects: <ThingFS>{thingForNewGroup}, parentDocumentIds: <String>[newGroupId])).future();
 
     if (createdThings.isEmpty || createdThings.first.id == null) {
@@ -504,12 +500,8 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     if (thingNeeds.isEmpty) return <String>{};
 
     // Get source and target Groups
-    final GroupFS? sourceGroup = GroupRepository().rawData.firstWhereOrNull(
-      (GroupFS g) => g.id == sourceGroupId,
-    );
-    final GroupFS? targetGroup = GroupRepository().rawData.firstWhereOrNull(
-      (GroupFS g) => g.id == targetGroupId,
-    );
+    final GroupFS? sourceGroup = GroupRepository().rawData.firstWhereOrNull((GroupFS g) => g.id == sourceGroupId);
+    final GroupFS? targetGroup = GroupRepository().rawData.firstWhereOrNull((GroupFS g) => g.id == targetGroupId);
 
     if (sourceGroup == null || targetGroup == null) {
       Debug.logWarning("Cannot reconcile needs: source or target group not found");
