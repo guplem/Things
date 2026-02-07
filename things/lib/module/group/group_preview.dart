@@ -77,12 +77,7 @@ class _GroupPreviewState extends State<GroupPreview> {
           },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_cachedHeader != null) _cachedHeader!,
-              if (_cachedDescription != null) _cachedDescription!,
-              const Gap.vertical(),
-              if (_cachedFooter != null) _cachedFooter!,
-            ],
+            children: [?_cachedHeader, ?_cachedDescription, const Gap.vertical(), ?_cachedFooter],
           ),
         );
       },

@@ -1,9 +1,10 @@
 import "dart:math";
+
 import "package:animate_do/animate_do.dart";
 import "package:flutter/material.dart";
 import "package:shimmer/shimmer.dart";
-import "package:things/theme/theme_custom.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/theme/theme_custom.dart";
 
 // Also known as Known as "Skeleton Loader" https://m3.material.io/styles/motion/transitions/transition-patterns#f7ff608a-087d-4a4e-9e83-f1af69184487
 // But not much information exists about them: https://www.google.com/search?q=%22skeleton%22+site%3Am3.material.io
@@ -107,7 +108,7 @@ class ShimmerEffect extends StatelessWidget {
       duration: kThemeAnimationDuration,
       child: AnimatedSwitcher(
         layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
-          return Stack(alignment: alignment ?? Alignment.center, children: <Widget>[...previousChildren, if (currentChild != null) currentChild]);
+          return Stack(alignment: alignment ?? Alignment.center, children: <Widget>[...previousChildren, ?currentChild]);
         },
         duration: animateTransitionToChild ? kThemeAnimationDuration * 2 : Duration.zero,
         child: !enabled
