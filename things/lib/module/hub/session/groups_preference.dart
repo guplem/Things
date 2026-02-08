@@ -126,12 +126,44 @@ class GroupsPreferenceState extends State<GroupsPreference> {
           return _AvoidanceTypeSelector(
             selectedType: user?.groupAvoidanceType ?? GroupAvoidanceType.deprioritize,
             onChanged: (GroupAvoidanceType type) {
+              final GroupAvoidanceType previousType = user?.groupAvoidanceType ?? GroupAvoidanceType.deprioritize;
+              final String? activeThingGroup = user?.activeThingGroup;
+              final Set<String> avoidedGroups = user?.avoidedGroups ?? {};
+
+              // Update the avoidance type in the database
               UserRepository().updateGroupAvoidanceType(newAvoidanceType: type);
+
+              // Check if switching from deprioritize to avoid AND active thing belongs to an avoided group
+              if (previousType == GroupAvoidanceType.deprioritize &&
+                  type == GroupAvoidanceType.avoid &&
+                  activeThingGroup != null &&
+                  avoidedGroups.contains(activeThingGroup)) {
+                _showUpdateActiveThingSnackBar();
+              }
             },
           );
         },
       );
     }
+  }
+
+  /// Shows a snackbar asking the user if they want to get a new active thing to replace the current one.
+  void _showUpdateActiveThingSnackBar() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(localizedText(context).doYouWantToGetANewActiveThing),
+        duration: const Duration(seconds: 5),
+        action: SnackBarAction(
+          label: localizedText(context).yes,
+          onPressed: () {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
+            PrioritizationAlgorithm.updateActiveThing(context);
+          },
+        ),
+        showCloseIcon: true,
+      ),
+    );
   }
 
   /// Builds group chips for controlled mode (batched updates via callback).
@@ -163,21 +195,7 @@ class GroupsPreferenceState extends State<GroupsPreference> {
 
         // Ask in the user if want to change the active thing if the group of the active thing is being avoided or a new group is being added
         if (state == true || LoggedUserService().userNotifier.value!.activeThingGroup == group.id) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(localizedText(context).doYouWantToGetANewActiveThing),
-              duration: const Duration(seconds: 5),
-              action: SnackBarAction(
-                label: localizedText(context).yes,
-                onPressed: () {
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                  UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
-                  PrioritizationAlgorithm.updateActiveThing(context);
-                },
-              ),
-              showCloseIcon: true,
-            ),
-          );
+          _showUpdateActiveThingSnackBar();
         }
       },
     );
