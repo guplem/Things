@@ -49,11 +49,14 @@ class ThemeCustom {
         break;
     }
 
+    var colorScheme = ColorScheme.fromSeed(seedColor: color, brightness: useLightMode ? Brightness.light : Brightness.dark);
+
     ThemeData themeData = ThemeData(
       typography: Typography.material2021(),
-      colorSchemeSeed: color,
       useMaterial3: materialVersion == 3,
-      brightness: useLightMode ? Brightness.light : Brightness.dark,
+      colorSchemeSeed: color,
+      // brightness: useLightMode ? Brightness.light : Brightness.dark,
+      colorScheme: colorScheme,
       pageTransitionsTheme: PageTransitionsTheme(
         builders: Map<TargetPlatform, PageTransitionsBuilder>.fromIterable(
           TargetPlatform.values,
@@ -67,6 +70,10 @@ class ThemeCustom {
       sliderTheme: const SliderThemeData(
         // ignore: deprecated_member_use
         year2023: false, // Opt-in to the latest M3 design
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colorScheme.surfaceContainer,
+        contentTextStyle: TextStyle(color: colorScheme.onSurface),
       ),
     );
 
