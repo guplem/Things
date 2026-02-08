@@ -15,15 +15,44 @@ import "package:things/theme/theme_custom.dart";
 void showSessionStartFlow(BuildContext context) {
   showGroupsPreferenceDialog(context).then((Set<String>? selectedGroupIds) {
     if (selectedGroupIds != null) {
-      showNeedsPreferenceDialog(context, filterGroupIds: selectedGroupIds).then((bool? confirmed) {
-        if (confirmed == true) {
-          showMinimumImportanceDialog(context).then((bool? confirmed) {
-            if (confirmed == true) {
-              showSessionDurationPicker(context, isSessionStartFlow: true);
-            }
-          });
-        }
-      });
+      // Check if selected groups have any needs
+      if (_selectedGroupsHaveNeeds(selectedGroupIds)) {
+        // Show needs dialog if groups have needs
+        showNeedsPreferenceDialog(context, filterGroupIds: selectedGroupIds).then((bool? confirmed) {
+          if (confirmed == true) {
+            _continueToMinimumImportance(context);
+          }
+        });
+      } else {
+        // Skip needs dialog if no needs, but still clear unmet needs
+        UserRepository().updateUnmetNeeds(newUnmetNeeds: <String, Set<String>>{});
+        _continueToMinimumImportance(context);
+      }
+    }
+  });
+}
+
+/// Checks if any of the selected groups have needs defined.
+bool _selectedGroupsHaveNeeds(Set<String> selectedGroupIds) {
+  final Set<ValueNotifier<GroupFS?>> allGroupNotifiers = GroupRepository().getAllLoaded.value;
+
+  for (final ValueNotifier<GroupFS?> notifier in allGroupNotifiers) {
+    final GroupFS? group = notifier.value;
+    if (group?.id != null && selectedGroupIds.contains(group!.id)) {
+      if (group.needIds.isNotEmpty) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+/// Continues the session start flow with the minimum importance dialog.
+void _continueToMinimumImportance(BuildContext context) {
+  showMinimumImportanceDialog(context).then((bool? confirmed) {
+    if (confirmed == true) {
+      showSessionDurationPicker(context, isSessionStartFlow: true);
     }
   });
 }
