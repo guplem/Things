@@ -74,7 +74,7 @@ class _ThingCreationState extends State<ThingCreation> {
                   ? null
                   : () async {
                       setState(() => creating = true);
-                      ThingFS thing = ThingFS(groupId: selectedGroupId!, name: name?.trimAndSetNullIfEmpty);
+                      ThingFS thing = ThingFS(groupId: selectedGroupId!, name: name?.trimAndSetNullIfEmpty, updateDate: DateTime.now());
 
                       final Query<ThingFS> queryOfCreatedThings = await ThingRepository().set(
                         objects: {thing},
