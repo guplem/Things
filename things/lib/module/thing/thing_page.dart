@@ -518,7 +518,7 @@ class _ThingPageState extends State<ThingPage> {
 
     savingNotifier.value = true;
 
-    ThingFS newThing = _getUpdated(savedThing);
+    ThingFS newThing = _getUpdated(savedThing).copyWith(updateDate: DateTime.now());
     await ThingRepository().set(objects: {newThing}, parentDocumentIds: [newThing.groupId]);
 
     // No need to set the savingNotifier to false, since the page will be popped. Setting it to false makes the "SaveBeforeExitWarning" to be shown
