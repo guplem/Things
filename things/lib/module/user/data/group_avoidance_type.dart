@@ -14,7 +14,11 @@ enum GroupAvoidanceType {
   @MappableValue(0)
   deprioritize,
 
-  /// Groups are almost completely avoided (importance * 0.01), only shown when no other Things are available.
+  /// Groups are strongly de-scored (importance * 0.01), only shown when no other Things are available.
   @MappableValue(1)
   avoid,
+
+  /// Groups are completely excluded — Things from these groups are never selected.
+  @MappableValue(2)
+  completelyAvoid,
 }
