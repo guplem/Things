@@ -1046,6 +1046,18 @@ abstract class AppLocalizations {
   /// **'Refresh'**
   String get refresh;
 
+  /// No description provided for @newActiveThingRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'New active Thing recommended'**
+  String get newActiveThingRecommended;
+
+  /// No description provided for @newActiveThingRecommendedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A different Thing is recommended for this moment. Do you want to switch your active Thing?'**
+  String get newActiveThingRecommendedDescription;
+
   /// No description provided for @copy.
   ///
   /// In en, this message translates to:

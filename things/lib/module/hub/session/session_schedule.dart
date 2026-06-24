@@ -3,9 +3,12 @@ import "package:things/flutter_essentials/widgets/gap.dart";
 import "package:things/global/widgets/texts/title_section.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/prioritization_algorithm.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/thing_preview.dart";
 import "package:things/module/user/data/user_fs.dart";
+import "package:things/module/user/data/user_repository.dart";
+import "package:things/router/app_router.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:uuid/uuid.dart";
@@ -41,7 +44,34 @@ class SessionSchedule extends StatelessWidget {
                     TitleSection(localizedText(context).sessionPlan, padded: false),
                     if (sessionOngoing)
                       IconButton(
-                        onPressed: () => LoggedUserService().updateSchedule(user: user),
+                        onPressed: () async {
+                          LoggedUserService().updateSchedule(user: user);
+                          final ThingFS? recommended = PrioritizationAlgorithm.getBest();
+                          final String? currentActiveId = user.activeThing;
+                          if (recommended != null && currentActiveId != null && recommended.id != currentActiveId) {
+                            if (!context.mounted) return;
+                            final bool? switchThing = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: Text(localizedText(context).newActiveThingRecommended),
+                                content: Text(localizedText(context).newActiveThingRecommendedDescription),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => AppRouter().maybePop(false),
+                                    child: Text(localizedText(context).cancel),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () => AppRouter().maybePop(true),
+                                    child: Text(localizedText(context).switchToSomething(recommended.nameFormatted)),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (switchThing == true) {
+                              UserRepository().updateActiveThing(newThing: recommended, removeActiveThingIfEqualsGivenThing: false);
+                            }
+                          }
+                        },
                         tooltip: localizedText(context).refresh,
                         icon: const Icon(AppIcons.refresh),
                       ),
