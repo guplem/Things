@@ -613,8 +613,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newActiveThingRecommended => 'New active Thing recommended';
 
   @override
-  String get newActiveThingRecommendedDescription =>
-      'A different Thing is recommended for this moment. Do you want to switch your active Thing?';
+  String get newActiveThingRecommendedDescription => 'A different Thing is recommended for this moment. Do you want to switch your active Thing?';
 
   @override
   String get copy => 'Copy';
