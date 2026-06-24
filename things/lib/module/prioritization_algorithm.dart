@@ -80,6 +80,8 @@ class PrioritizationAlgorithm {
       allThings: allThings,
       unmetNeeds: unmetNeeds,
       minimumImportance: minimumImportance,
+      avoidedGroups: avoidedGroups,
+      groupAvoidanceType: groupAvoidanceType,
     ).toList();
 
     // Remove things we want to avoid selecting
@@ -304,6 +306,7 @@ class PrioritizationAlgorithm {
 
   /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will remove all blocked things. If false, all Things that "require work" will be returned, no matter the dependencies, startDate, ...
   /// If [minimumImportance] is provided, Things with importance below this value will be filtered out.
+  /// If [groupAvoidanceType] is [GroupAvoidanceType.completelyAvoid], Things from [avoidedGroups] are fully excluded.
   ///
   /// [unmetNeeds] is a Map of Group ID to set of unmet Need IDs for that Group.
   static Set<ThingFS> getThingsToDo({
@@ -314,12 +317,16 @@ class PrioritizationAlgorithm {
     Map<String, Set<String>>? unmetNeeds,
     bool includeOnlyThoseThatCanBeDoneAtGivenDate = false,
     double? minimumImportance,
+    Set<String>? avoidedGroups,
+    GroupAvoidanceType? groupAvoidanceType,
   }) {
     allThings ??= ThingRepository().rawData;
     thingsToFilter ??= ThingRepository().rawData;
     date ??= DateTime.now();
     endAvailableTime ??= date.add(LoggedUserService().userNotifier.value!.getRemainingSessionTime(date: date));
     minimumImportance ??= LoggedUserService().userNotifier.value?.minimumImportanceRequired ?? 0.0;
+    avoidedGroups ??= LoggedUserService().userNotifier.value?.avoidedGroups ?? {};
+    groupAvoidanceType ??= LoggedUserService().userNotifier.value?.groupAvoidanceType ?? GroupAvoidanceType.deprioritize;
 
     // Build a lookup map for valid need IDs per group (for ghost need handling)
     final Map<String, Set<String>> validNeedIdsByGroup = _buildValidNeedIdsByGroup();
@@ -327,6 +334,10 @@ class PrioritizationAlgorithm {
     Set<ThingFS> notBlockedThings = thingsToFilter.where((ThingFS thing) {
       // Filter out Things below the minimum importance required
       if (thing.importance < minimumImportance!) {
+        return false;
+      }
+      // Completely exclude Things from avoided groups when completelyAvoid mode is active
+      if (groupAvoidanceType == GroupAvoidanceType.completelyAvoid && avoidedGroups!.contains(thing.groupId)) {
         return false;
       }
       if (includeOnlyThoseThatCanBeDoneAtGivenDate) {

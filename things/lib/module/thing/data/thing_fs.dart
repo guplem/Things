@@ -492,6 +492,10 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
         return importance * 0.9;
       case GroupAvoidanceType.avoid:
         return importance * 0.01;
+      case GroupAvoidanceType.completelyAvoid:
+        // Things from completely avoided groups are filtered out before scoring.
+        // This value is a safe fallback in case one reaches this branch.
+        return 0.0;
     }
   }
 
