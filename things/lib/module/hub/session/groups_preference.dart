@@ -133,11 +133,12 @@ class GroupsPreferenceState extends State<GroupsPreference> {
               // Update the avoidance type in the database
               UserRepository().updateGroupAvoidanceType(newAvoidanceType: type);
 
-              // Check if switching from deprioritize to avoid AND active thing belongs to an avoided group
-              if (previousType == GroupAvoidanceType.deprioritize &&
-                  type == GroupAvoidanceType.avoid &&
-                  activeThingGroup != null &&
-                  avoidedGroups.contains(activeThingGroup)) {
+              // Show snackbar when switching to a more restrictive mode and the active Thing is in an avoided group
+              final bool switchingToMoreRestrictive =
+                  (previousType == GroupAvoidanceType.deprioritize &&
+                      (type == GroupAvoidanceType.avoid || type == GroupAvoidanceType.completelyAvoid)) ||
+                  (previousType == GroupAvoidanceType.avoid && type == GroupAvoidanceType.completelyAvoid);
+              if (switchingToMoreRestrictive && activeThingGroup != null && avoidedGroups.contains(activeThingGroup)) {
                 _showUpdateActiveThingSnackBar();
               }
             },
@@ -250,8 +251,13 @@ class _AvoidanceTypeSelector extends StatelessWidget {
             ),
             ButtonSegment<GroupAvoidanceType>(
               value: GroupAvoidanceType.avoid,
-              label: Text(localizedText(context).avoid),
-              tooltip: localizedText(context).avoidGroupsTooltip,
+              label: Text(localizedText(context).highlyAvoid),
+              tooltip: localizedText(context).highlyAvoidGroupsTooltip,
+            ),
+            ButtonSegment<GroupAvoidanceType>(
+              value: GroupAvoidanceType.completelyAvoid,
+              label: Text(localizedText(context).completelyAvoid),
+              tooltip: localizedText(context).completelyAvoidGroupsTooltip,
             ),
           ],
           selected: {selectedType},

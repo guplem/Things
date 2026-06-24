@@ -1898,6 +1898,30 @@ abstract class AppLocalizations {
   /// **'Non-selected groups will only appear when no other Things are available'**
   String get avoidGroupsTooltip;
 
+  /// No description provided for @highlyAvoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Highly Avoid'**
+  String get highlyAvoid;
+
+  /// No description provided for @highlyAvoidGroupsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-selected groups will only appear when no other Things are available'**
+  String get highlyAvoidGroupsTooltip;
+
+  /// No description provided for @completelyAvoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Completely Avoid'**
+  String get completelyAvoid;
+
+  /// No description provided for @completelyAvoidGroupsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-selected groups will never appear'**
+  String get completelyAvoidGroupsTooltip;
+
   /// No description provided for @couldNotFinish.
   ///
   /// In en, this message translates to:
