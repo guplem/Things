@@ -1113,6 +1113,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avoidGroupsTooltip => 'Los grupos no seleccionados solo aparecerán cuando no haya otras Cosas disponibles';
 
   @override
+  String get highlyAvoid => 'Evitar bastante';
+
+  @override
+  String get highlyAvoidGroupsTooltip => 'Los grupos no seleccionados solo aparecerán cuando no haya otras Cosas disponibles';
+
+  @override
+  String get completelyAvoid => 'Evitar completamente';
+
+  @override
+  String get completelyAvoidGroupsTooltip => 'Los grupos no seleccionados nunca aparecerán';
+
+  @override
   String get couldNotFinish => 'No he podido terminar';
 
   @override
