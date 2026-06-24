@@ -161,6 +161,8 @@
   "noThingToActivateFound": "Ninguna Cosa se puede hacer ahora",
   "noThingToActivateFoundExplanation": "No hay ninguna Cosa que se pueda hacer ahora mismo.\nPuedes crear una nueva Cosa o actualizar la configuración de tu sesión.\n\nSi tu sesión está correctamente configurada, puedes tomarte un descanso 😉",
   "refresh": "Actualizar",
+  "newActiveThingRecommended": "Nueva Cosa activa recomendada",
+  "newActiveThingRecommendedDescription": "¿Hay una Cosa diferente recomendada para este momento. ¿Quieres cambiar tu Cosa activa?",
   "copy": "Copiar",
   "copied": "Copiado",
   "copiedToClipboard": "Copiado al portapapeles",

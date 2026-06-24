@@ -161,6 +161,8 @@
   "noThingToActivateFound": "No things can be done now",
   "noThingToActivateFoundExplanation": "There are no Things that can be done right now.\nYou can create a new Thing or update your session configuration\n\nIf your session configuration is correct, you can rest 😉",
   "refresh": "Refresh",
+  "newActiveThingRecommended": "New active Thing recommended",
+  "newActiveThingRecommendedDescription": "A different Thing is recommended for this moment. Do you want to switch your active Thing?",
   "copy": "Copy",
   "copied": "Copied",
   "copiedToClipboard": "Copied to clipboard",
