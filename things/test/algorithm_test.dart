@@ -157,6 +157,91 @@ void main() {
       expect(thing.impossibleToDo(unmetNeeds: {}, validNeedIds: {validNeedId}), false);
     });
 
+    test("Exclude Things from completely avoided groups (completelyAvoid mode)", () {
+      String avoidedGroupId = id();
+      ThingFS thingInAvoidedGroup = ThingFS(id: id(), groupId: avoidedGroupId, importance: 1.0);
+      DateTime end = now.add(const Duration(days: 5000));
+
+      Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(
+        endAvailableTime: end,
+        thingsToFilter: {thingInAvoidedGroup},
+        allThings: {thingInAvoidedGroup},
+        date: now,
+        avoidedGroups: {avoidedGroupId},
+        groupAvoidanceType: GroupAvoidanceType.completelyAvoid,
+        includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+      );
+      expect(includedThings.contains(thingInAvoidedGroup), false);
+    });
+
+    test("Include Things from non-avoided groups when completelyAvoid mode is active", () {
+      String avoidedGroupId = id();
+      String preferredGroupId = id();
+      ThingFS thingInPreferredGroup = ThingFS(id: id(), groupId: preferredGroupId, importance: 1.0);
+      DateTime end = now.add(const Duration(days: 5000));
+
+      Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(
+        endAvailableTime: end,
+        thingsToFilter: {thingInPreferredGroup},
+        allThings: {thingInPreferredGroup},
+        date: now,
+        avoidedGroups: {avoidedGroupId},
+        groupAvoidanceType: GroupAvoidanceType.completelyAvoid,
+        includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+      );
+      expect(includedThings.contains(thingInPreferredGroup), true);
+    });
+
+    test("completelyAvoid does not filter Things when avoidedGroups is empty", () {
+      ThingFS thing = ThingFS(id: id(), groupId: id(), importance: 1.0);
+      DateTime end = now.add(const Duration(days: 5000));
+
+      Set<ThingFS> includedThings = PrioritizationAlgorithm.getThingsToDo(
+        endAvailableTime: end,
+        thingsToFilter: {thing},
+        allThings: {thing},
+        date: now,
+        avoidedGroups: {},
+        groupAvoidanceType: GroupAvoidanceType.completelyAvoid,
+        includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+      );
+      expect(includedThings.contains(thing), true);
+    });
+
+    test("completelyAvoid in getBest returns null when all Things are in avoided groups", () {
+      String avoidedGroupId = id();
+      ThingFS criticalAvoided = ThingFS(id: id(), groupId: avoidedGroupId, importance: 1.0);
+      ThingFS mandatoryAvoided = ThingFS(id: id(), groupId: avoidedGroupId, importance: 0.5);
+
+      ThingFS? best = PrioritizationAlgorithm.getBest(
+        allThings: {criticalAvoided, mandatoryAvoided},
+        date: now,
+        availableTime: const Duration(days: 5000),
+        avoidedGroups: {avoidedGroupId},
+        groupAvoidanceType: GroupAvoidanceType.completelyAvoid,
+      );
+
+      expect(best, null);
+    });
+
+    test("completelyAvoid in getBest selects only from non-avoided groups", () {
+      String avoidedGroupId = id();
+      String preferredGroupId = id();
+      ThingFS criticalAvoided = ThingFS(id: id(), groupId: avoidedGroupId, importance: 1.0);
+      ThingFS optionalPreferred = ThingFS(id: id(), groupId: preferredGroupId, importance: 0.0);
+
+      ThingFS? best = PrioritizationAlgorithm.getBest(
+        allThings: {criticalAvoided, optionalPreferred},
+        date: now,
+        availableTime: const Duration(days: 5000),
+        avoidedGroups: {avoidedGroupId},
+        groupAvoidanceType: GroupAvoidanceType.completelyAvoid,
+      );
+
+      // The optional Thing from a preferred group should win over the critical avoided one
+      expect(best, optionalPreferred);
+    });
+
     test("Exclude Things below minimum importance required", () {
       // A Thing with importance 0 (negligible) should be excluded when minimum importance is 0.33 (desirable)
       ThingFS negligibleThing = ThingFS(id: id(), groupId: id(), importance: 0.0);
@@ -315,6 +400,32 @@ void main() {
         avoidedGroups: {criticalAvoided.groupId, mandatoryAvoided.groupId},
         groupAvoidanceType: GroupAvoidanceType.avoid,
       );
+    });
+
+    test("First are Things with not avoided groups (completelyAvoid mode)", () {
+      // In completelyAvoid mode, avoided groups are fully excluded.
+      // Only Things from non-avoided groups are ever returned.
+      String avoidedGroupId = id();
+      ThingFS criticalAvoided = ThingFS(id: id(), groupId: avoidedGroupId, importance: 1.0);
+      ThingFS almostCritical = ThingFS(id: id(), groupId: id(), importance: 0.9999);
+      ThingFS almostMandatory = ThingFS(id: id(), groupId: id(), importance: 0.4999);
+
+      // Expected: almostCritical then almostMandatory — criticalAvoided is never selected
+      sortTest(
+        thingsInOrder: [almostCritical, almostMandatory],
+        avoidedGroups: {avoidedGroupId},
+        groupAvoidanceType: GroupAvoidanceType.completelyAvoid,
+      );
+
+      // Verify criticalAvoided is never selected even when it is the only alternative
+      ThingFS? best = PrioritizationAlgorithm.getBest(
+        allThings: {criticalAvoided, almostMandatory},
+        date: now,
+        availableTime: const Duration(days: 5000),
+        avoidedGroups: {avoidedGroupId},
+        groupAvoidanceType: GroupAvoidanceType.completelyAvoid,
+      );
+      expect(best, almostMandatory);
     });
 
     test("Multi-group deprioritize mode: full ordering across preferred and avoided groups", () {
