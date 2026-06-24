@@ -317,6 +317,73 @@ void main() {
       );
     });
 
+    test("Multi-group deprioritize mode: full ordering across preferred and avoided groups", () {
+      // Setup: groupA and groupB are preferred; groupC is avoided.
+      // In deprioritize mode, avoided Things have their importance multiplied by 0.9.
+      //
+      // Thing               | Group    | Raw importance | Effective importance
+      // --------------------|----------|----------------|---------------------
+      // almostCriticalA     | groupA   | 0.9999         | 0.9999  (not avoided)
+      // criticalC           | groupC   | 1.0            | 0.9     (1.0 × 0.9)
+      // almostMandatoryB    | groupB   | 0.4999         | 0.4999  (not avoided)
+      // mandatoryC          | groupC   | 0.5            | 0.45    (0.5 × 0.9)
+      // desirableA          | groupA   | ~0.333         | ~0.333  (not avoided)
+      // negligibleB         | groupB   | 0.0            | 0.0     (not avoided)
+      //
+      // Expected order: almostCriticalA > criticalC > almostMandatoryB > mandatoryC > desirableA > negligibleB
+      // Key insight: in deprioritize mode, a critical avoided Thing (0.9) still ranks ABOVE a mandatory non-avoided Thing (0.4999).
+      final String groupA = id();
+      final String groupB = id();
+      final String groupC = id();
+
+      ThingFS almostCriticalA = ThingFS(id: id(), groupId: groupA, importance: 0.9999);
+      ThingFS criticalC = ThingFS(id: id(), groupId: groupC, importance: 1.0);
+      ThingFS almostMandatoryB = ThingFS(id: id(), groupId: groupB, importance: 0.4999);
+      ThingFS mandatoryC = ThingFS(id: id(), groupId: groupC, importance: 0.5);
+      ThingFS desirableA = ThingFS(id: id(), groupId: groupA, importance: 1 / 3);
+      ThingFS negligibleB = ThingFS(id: id(), groupId: groupB, importance: 0.0);
+
+      sortTest(
+        thingsInOrder: [almostCriticalA, criticalC, almostMandatoryB, mandatoryC, desirableA, negligibleB],
+        avoidedGroups: {groupC},
+        groupAvoidanceType: GroupAvoidanceType.deprioritize,
+      );
+    });
+
+    test("Multi-group avoid mode: full ordering across preferred and avoided groups", () {
+      // Setup: groupA and groupB are preferred; groupC is avoided.
+      // In avoid mode, avoided Things have their importance multiplied by 0.01.
+      //
+      // Thing               | Group    | Raw importance | Effective importance
+      // --------------------|----------|----------------|---------------------
+      // almostCriticalA     | groupA   | 0.9999         | 0.9999  (not avoided)
+      // almostMandatoryB    | groupB   | 0.4999         | 0.4999  (not avoided)
+      // desirableA          | groupA   | ~0.333         | ~0.333  (not avoided)
+      // criticalC           | groupC   | 1.0            | 0.01    (1.0 × 0.01)
+      // mandatoryC          | groupC   | 0.5            | 0.005   (0.5 × 0.01)
+      // negligibleB         | groupB   | 0.0            | 0.0     (not avoided)
+      //
+      // Expected order: almostCriticalA > almostMandatoryB > desirableA > criticalC > mandatoryC > negligibleB
+      // Key insight: in avoid mode, even a critical avoided Thing (0.01) ranks above a truly negligible non-avoided Thing (0.0).
+      // Any non-avoided Thing with importance > 0.01 ranks above ALL avoided Things.
+      final String groupA = id();
+      final String groupB = id();
+      final String groupC = id();
+
+      ThingFS almostCriticalA = ThingFS(id: id(), groupId: groupA, importance: 0.9999);
+      ThingFS almostMandatoryB = ThingFS(id: id(), groupId: groupB, importance: 0.4999);
+      ThingFS desirableA = ThingFS(id: id(), groupId: groupA, importance: 1 / 3);
+      ThingFS criticalC = ThingFS(id: id(), groupId: groupC, importance: 1.0);
+      ThingFS mandatoryC = ThingFS(id: id(), groupId: groupC, importance: 0.5);
+      ThingFS negligibleB = ThingFS(id: id(), groupId: groupB, importance: 0.0);
+
+      sortTest(
+        thingsInOrder: [almostCriticalA, almostMandatoryB, desirableA, criticalC, mandatoryC, negligibleB],
+        avoidedGroups: {groupC},
+        groupAvoidanceType: GroupAvoidanceType.avoid,
+      );
+    });
+
     test("First are Things with closer deadline", () {
       ThingFS passedDeadline = ThingFS(id: id(), groupId: id(), finishDate: now.subtract(const Duration(minutes: 10)));
       ThingFS veryClose = ThingFS(id: id(), groupId: id(), finishDate: now.add(const Duration(minutes: 10)));
