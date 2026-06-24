@@ -610,6 +610,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get refresh => 'Actualizar';
 
   @override
+  String get newActiveThingRecommended => 'Nueva Cosa activa recomendada';
+
+  @override
+  String get newActiveThingRecommendedDescription =>
+      '¿Hay una Cosa diferente recomendada para este momento. ¿Quieres cambiar tu Cosa activa?';
+
+  @override
   String get copy => 'Copiar';
 
   @override
