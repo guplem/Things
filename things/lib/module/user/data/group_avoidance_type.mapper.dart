@@ -31,6 +31,8 @@ class GroupAvoidanceTypeMapper extends EnumMapper<GroupAvoidanceType> {
         return GroupAvoidanceType.deprioritize;
       case 1:
         return GroupAvoidanceType.avoid;
+      case 2:
+        return GroupAvoidanceType.completelyAvoid;
       default:
         throw MapperException.unknownEnumValue(value);
     }
@@ -43,6 +45,8 @@ class GroupAvoidanceTypeMapper extends EnumMapper<GroupAvoidanceType> {
         return 0;
       case GroupAvoidanceType.avoid:
         return 1;
+      case GroupAvoidanceType.completelyAvoid:
+        return 2;
     }
   }
 }
