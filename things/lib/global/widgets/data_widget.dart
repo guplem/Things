@@ -35,7 +35,7 @@ abstract class DataWidget<I, U> extends StatefulWidget {
           child: Column(spacing: ThemeCustom.spaceVertical, mainAxisSize: MainAxisSize.min, children: [editor(context), ?footer]),
         ),
         actions: [
-          if (additionalActions != null) ...additionalActions,
+          ...?additionalActions,
           TextButton(onPressed: () => AppRouter().maybePop(), child: Text(closeButtonText ?? localizedText(context).okay)),
         ],
       ),
