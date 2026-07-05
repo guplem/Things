@@ -354,10 +354,21 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   DateTime nextExecutionDateAfterWaitPeriod({DateTime? date}) {
     DateTime lastCompletion = date ?? lastCompletionDate ?? DateTime.now();
-    DateTime? expectedNext;
 
-    int hours = wait * (waitUnit == TimePeriod.hour ? 1 : 0);
-    int minutes = wait * (waitUnit == TimePeriod.minute ? 1 : 0);
+    // Time-based units (hour, minute) mean absolute elapsed time, so a plain
+    // Duration is correct even across a daylight-saving change.
+    if (waitUnit == TimePeriod.hour) {
+      return lastCompletion.add(Duration(hours: wait));
+    } else if (waitUnit == TimePeriod.minute) {
+      return lastCompletion.add(Duration(minutes: wait));
+    }
+
+    // Day-based units (day, week, month, year) mean "the same time of day, N
+    // calendar days later". Adding a Duration of days would drift the wall-clock
+    // time by an hour whenever the span crosses a daylight-saving change, so we
+    // rebuild the DateTime from calendar fields instead: the constructor
+    // normalizes the day overflow into later months and re-resolves the local
+    // offset, keeping the original time of day in every timezone.
     int days = 0;
     if (waitUnit == TimePeriod.day) {
       days += wait;
@@ -372,8 +383,17 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
         days += lastCompletion.add(Duration(days: days)).daysInYear;
       }
     }
-    expectedNext ??= lastCompletion.add(Duration(hours: hours, minutes: minutes, days: days));
-    return expectedNext;
+
+    return DateTime(
+      lastCompletion.year,
+      lastCompletion.month,
+      lastCompletion.day + days,
+      lastCompletion.hour,
+      lastCompletion.minute,
+      lastCompletion.second,
+      lastCompletion.millisecond,
+      lastCompletion.microsecond,
+    );
   }
 
   DateTime? nextExecutionDate({DateTime? date}) {
