@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:things/data/firestore_document.dart";
+import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/need/data/need_definition.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -75,6 +76,7 @@ class GroupFS extends FirestoreDocument with GroupFSMappable {
     // ignore: deprecated_member_use_from_same_package
     GroupFS? group = await GroupRepository().fetchSingle([groupId]).future<GroupFS>();
 
-    return group != null;
+    final String? loggedUserId = LoggedUserService().userNotifier.value?.id;
+    return group != null && loggedUserId != null && group.members.contains(loggedUserId);
   }
 }
