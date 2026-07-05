@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+      "Bash(flutter pub get)",
+      "Bash(flutter analyze*)",
+      "Bash(flutter test*)",
+      "Bash(flutter gen-l10n)",
+      "Bash(flutter devices)",
+      "Bash(dart run build_runner build*)",
+      "Bash(dart format *)",
+      "Bash(dart analyze*)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(find *)",
+      "Bash(wc *)",
+      "Bash(head *)",
+      "Bash(tail *)"
+    ],
+    "ask": [
+      "Bash(firebase deploy*)"
+    ],
+    "deny": [
+      "Read(**/.env.local)",
+      "Read(**/.env.private)",
+      "Read(**/.env.secrets)",
+      "Read(**/secrets/**)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$CLAUDE_FILE\" in *.mapper.dart|*.gr.dart|*l10n/app_localizations*.dart) echo '[hook] WARNING: this is a GENERATED file. Revert the edit and change its source instead (see AGENTS.md).' ;; *_fs.dart|*router/app_router.dart) echo '[hook] Model or route source changed. Run from things/: dart run build_runner build --delete-conflicting-outputs' ;; *.arb) echo '[hook] Translations changed. Update BOTH app_en.arb and app_es.arb, then run from things/: flutter gen-l10n' ;; esac"
+          }
+        ]
+      }
+    ]
+  }
+}
