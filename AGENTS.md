@@ -98,6 +98,7 @@ ADRs live in `adr/`. Each records one architectural decision or cross-cutting st
 | ADR | Topic |
 |-----|-------|
 | `0001-agent-docs-structure.md` | `AGENTS.md` map + Claude-Code-only skills/subagents/settings; replaces `.github/copilot-instructions.md` |
+| `0002-firestore-security-rules-authorization.md` | `things/firestore.rules` is the enforced authz layer, deploy-by-CI, deny-by-default for new collections |
 
 ## Coding Standards
 
