@@ -174,7 +174,7 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
                   if (!isLightweight && _cachedPropertyChips != null && _cachedPropertyChips!.isNotEmpty)
                     SizeTransition(
                       sizeFactor: _scaleAnimation,
-                      axisAlignment: 0.0, // Top alignment for growing downward
+                      alignment: Alignment.center, // Center along the vertical axis (matches the previous axisAlignment: 0.0 behavior)
                       child: AnimatedBuilder(
                         animation: _scaleAnimation,
                         builder: (context, child) => Opacity(opacity: _scaleAnimation.value, child: child),

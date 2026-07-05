@@ -1119,10 +1119,11 @@ void main() {
       );
     });
 
-    test("Waiting a full 2 Months, but the month is too short, with time change (daylight saving time)", () {
+    test("Waiting a full 2 Months, but the month is too short, spanning a daylight saving time change", () {
       // If the next month is not long enough, (there are not enough days to complete the wait period within the next calendar month), the wait period is set to exactly the number of days in the month in which the thing has been completed for the last time (28/29 in feb, 31 in january, 30 march...)
+      // This span crosses a daylight saving time change (winter -> summer). The wait period must keep the same time of day (12:00), independent of the machine's timezone: adding calendar days, not an absolute Duration.
       DateTime jan = DateTime(2001, 1, 31, 12, 0, 0); // Year, Month, day, hour, min, sec
-      DateTime apr = DateTime(2001, 4, 3, 13, 0, 0); // Year, Month, day, hour, min, sec
+      DateTime apr = DateTime(2001, 4, 3, 12, 0, 0); // Year, Month, day, hour, min, sec
       ThingFS thing = ThingFS(
         id: id(),
         groupId: id(),
