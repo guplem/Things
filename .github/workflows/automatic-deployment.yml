@@ -122,7 +122,7 @@ jobs:
       - name: Deploy to Firebase
         uses: w9jds/firebase-action@v15.11.0
         with:
-          args: deploy --only hosting
+          args: deploy --only hosting,firestore:rules
         env:
           PROJECT_PATH: ./things
           GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_THINGS_7529C }}
