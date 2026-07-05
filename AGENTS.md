@@ -1,0 +1,122 @@
+# Things
+
+Flutter web app that manages tasks ("Things") and automatically picks the next one to work on. Backed by Firebase (Firestore + Auth + Hosting). All app code lives in `things/`. Architecture, patterns, and setup: `things/README.md`; read its "Project Guidelines" section before writing code.
+
+Delegate to these agents at the right moments (each agent's own description covers what it does):
+
+- **pattern-scout**: before implementing any non-trivial feature, widget, model, or repository, and any time you ask "how do we do X here?". Returns real code examples with distilled rules.
+- **adr-checker**: **consult mode** before implementing in any ADR-relevant area (the "Architecture Decision Records (ADRs)" section lists them); **maintain mode** after such changes to create or update ADRs.
+
+Beyond them, spawn subagents liberally: offload research, code exploration, and parallel analysis so the files they read stay out of your main context. Give each subagent one task.
+
+## Communicating with Users
+
+The people reading your output may read English as a second language and may be new to a given area. Write **every** message a person will read this way: chat replies, PR and issue text, review comments, and commit messages.
+
+- **Short sentences, one idea each.** Use common words. Avoid idioms, slang, and cultural references.
+- **Lead with the answer**, then only the detail that changes what the reader does. Cut filler and hedging. Do not use em dashes.
+- **Define each jargon term, acronym, or tool/library name on first use** in one short clause, or pick a simpler word.
+- **Explain a concept briefly before going deeper.** Do not assume a flow, tool, or pattern is already known.
+
+## Commands (run from `things/`)
+
+| Purpose | Command |
+|---|---|
+| Install deps | `flutter pub get` |
+| Codegen (after model or route changes) | `dart run build_runner build --delete-conflicting-outputs` |
+| Localizations (after `.arb` changes) | `flutter gen-l10n` |
+| Analyze | `flutter analyze` |
+| Tests | `flutter test` |
+| Run locally | `flutter run -d chrome` |
+
+Whenever you verify a change (codegen, analyze, tests), use the `verify-project` skill.
+
+## Rules
+
+- **Never hand-edit generated files**: `*.mapper.dart` (dart_mappable serialization), `*.gr.dart` (auto_route navigation), `lib/l10n/app_localizations*.dart`. Change the source (`*_fs.dart` models, `lib/router/app_router.dart`, `lib/l10n/app_*.arb`) and re-run codegen.
+- **Pushing to `main` deploys to production** (GitHub Actions -> Firebase Hosting, all sites). Never push to `main`.
+- Lints beyond the Flutter defaults (`things/analysis_options.yaml`): double quotes, package imports only, explicit return types and public-API types. Formatter line width is 150.
+- New feature code follows the module layout in `things/README.md` ("Directory Structure"): `lib/module/<feature>/` with `data/` for model + repository, and `*_page` / `*_editor` / `*_selector` / `*_preview` widgets. Whenever you add a feature or module, use the `add-feature-module` skill.
+- Repositories are singletons with an in-memory cache synced from Firestore streams (`lib/data/i_repository.dart`, `lib/data/i_streamed_repository.dart`). Use `Repository().get([id])` notifiers for UI; `rawData` only for instant calculations.
+- Navigation uses auto_route with guards (`AuthGuard`, `AccessGuard`, `AdminGuard`, `DebugGuard`). Always `AppRouter().navigate(...)`, never `push()`: navigate keeps web URLs correct.
+- UI conventions: `ThemeCustom.colorScheme(context)` / `ThemeCustom.textTheme(context)` instead of `Theme.of(context)`; every user-visible string through `localizedText(context).<key>`, never hardcoded; prefer `ValueNotifier` + `ValueListenableBuilder` over `setState`.
+- Translations: add keys to BOTH `lib/l10n/app_en.arb` and `app_es.arb`, then run `flutter gen-l10n`.
+- Tests live in `things/test/`; they are pure Dart (no Firestore emulator). Model new tests after `algorithm_test.dart` / `categorization_test.dart`, and call `LoggedUserService();` at the start of `main()` so singletons resolve.
+
+## Gotchas
+
+- A fresh clone will not compile until codegen and `flutter gen-l10n` run.
+- `things/pubspec.yaml` `version:` is bumped and committed by CI on every deploy; never bump it manually.
+- The `use_build_context_synchronously` lint is disabled: you must still check `context.mounted` after every `await` before using a `BuildContext`.
+- `lib/sandbox/` is a debug-only playground (blocked in release by `DebugGuard`).
+- `Dependency.dependantThingId` exists only to keep dependencies unique as Map keys (several Things can depend on the same Thing); do not remove it as "unused".
+
+## Git Workflow
+
+- Branch from `main`, PR back to `main` (merging deploys to production). Whenever you create a branch, use the `create-branch` skill.
+- Conventional commits: `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`.
+
+### Staging, Committing & Pushing
+
+> **HARD RULE - NO EXCEPTIONS**
+
+You are **NEVER** allowed to stage, commit, or push changes unless the user **explicitly and directly instructs you to do so** in their message.
+
+- Do **not** commit after completing a task "for convenience".
+- Do **not** push after committing unless separately instructed.
+- Do **not** interpret phrases like "make it work", "fix it", or "apply the changes" as permission to commit or push.
+- A prior instruction to commit does **not** grant permission to commit again later; each commit/push requires its own explicit instruction.
+
+If in doubt: make the code changes, stop, and wait. Whenever the user authorizes a commit, use the `write-commit` skill.
+
+## Documentation Organization
+
+Each kind of knowledge has one home. Write a change in the home that matches it; never duplicate the same content across homes. What decides the home is **when the file loads** and **how deep it goes**, not its subject.
+
+| Home | Loaded | Holds |
+|------|--------|-------|
+| `AGENTS.md` | Every session | The map: architecture facts, conventions, gotchas, and the ADR index. Points to the homes below; does not repeat their depth. (`CLAUDE.md` is a one-line `@AGENTS.md` shim.) |
+| `.claude/skills/<name>/SKILL.md` | On demand, when the task matches | One procedure: how to do X. |
+| `adr/NNNN-*.md` | On demand, via adr-checker | One architectural decision and its why. |
+| `things/README.md` | Read by humans, but also useful to agents | What the app is, setup, run, test, deploy, and the "Project Guidelines". |
+
+**Rules:**
+
+- ADRs are agent-only: never reference or list them in a `README.md`.
+- Number ADRs sequentially (`NNNN-kebab-title.md`) and never renumber an existing file. Index each one as a one-line row in the table below, never a summary.
+- Do not duplicate content between `things/README.md` and `AGENTS.md`; reference it instead.
+- `CLAUDE.md` is a one-line `@AGENTS.md` shim; edit `AGENTS.md` instead.
+
+## Architecture Decision Records (ADRs)
+
+ADRs live in `adr/`. Each records one architectural decision or cross-cutting standard and why. **One ADR per pattern, kept alive**: when a pattern changes, update its ADR in place; create a new ADR only for a genuinely new pattern. Most changes need no ADR.
+
+**Before implementing** in an area that may carry a decision, delegate to the **adr-checker** agent in consult mode. These areas usually carry decisions: the Firestore data model and repository/caching strategy, auth and route guards, navigation, state management, the prioritization algorithm's behavior contract, localization, theming, and deployment/CI.
+
+**After implementing**, delegate to the **adr-checker** agent in maintain mode only if you introduced a new architectural pattern or changed one an ADR already records.
+
+| ADR | Topic |
+|-----|-------|
+| `0001-agent-docs-structure.md` | `AGENTS.md` map + Claude-Code-only skills/subagents/settings; replaces `.github/copilot-instructions.md` |
+
+## Coding Standards
+
+- **Match existing patterns.** Before writing code, find similar implementations and follow their style, structure, and conventions (the **pattern-scout** agent does this).
+- **Explicit type annotations** are mandatory for all parameters, return types, and non-trivial variables.
+- **Comment the _why_, never the _what_.** A comment must carry information the code cannot: a non-obvious constraint, an intentional divergence, a gotcha a future reader would reintroduce. Do not document self-explanatory names or signatures, and match the comment density of the surrounding file.
+
+## Refactoring Safety
+
+Whenever you rename or refactor a symbol, use the `rename-symbol` skill.
+
+## Debugging
+
+Whenever a fix attempt fails or a bug needs root-causing, use the `debug-issue` skill.
+
+## Writing Prompts for Agents and Rules
+
+Whenever you author or edit an AI-facing file (`AGENTS.md`, skills under `.claude/skills/`, subagents under `.claude/agents/`, spawned-agent prompts), use the `write-ai-instructions` skill.
+
+## Self-Updating Rules
+
+Whenever you discover something **extremely hard to find, deeply non-obvious, and time-saving for future sessions**, hit a pattern that **diverges from what an AI would write by default**, or the user says **"every time" / "always" / "never"**, persist it immediately (narrowest scope that fits) instead of applying it only this session. For where to write it, use the `write-ai-instructions` skill.
