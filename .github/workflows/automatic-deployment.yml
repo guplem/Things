@@ -61,6 +61,14 @@ jobs:
         run: flutter gen-l10n
         working-directory: ./things
 
+      - name: Analyze code
+        run: flutter analyze
+        working-directory: ./things
+
+      - name: Run tests
+        run: flutter test
+        working-directory: ./things
+
       # Keystore signing done following tutorial: https://damienaicheh.github.io/flutter/github/actions/2021/04/29/build-sign-flutter-android-github-actions-en.html
       # Generation of keystore done with command: keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
       #
