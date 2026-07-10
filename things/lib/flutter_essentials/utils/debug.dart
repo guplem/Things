@@ -75,7 +75,7 @@ class Debug {
     String? signature,
     int? maxStackTraceRows,
     int? ignoredFirstStackTraceRows,
-    bool? printInRelease = true,
+    bool? printInRelease = false,
     ColorsConsole? messageColor,
     bool? useDebugPrint,
     StackTrace? stack,
@@ -100,7 +100,7 @@ class Debug {
     String? signature,
     int? maxStackTraceRows,
     int? ignoredFirstStackTraceRows,
-    bool? printInRelease = true,
+    bool? printInRelease = false,
     ColorsConsole? messageColor,
     bool? useDebugPrint,
     StackTrace? stack,
@@ -125,7 +125,7 @@ class Debug {
     String? signature,
     int? maxStackTraceRows,
     int? ignoredFirstStackTraceRows,
-    bool? printInRelease = true,
+    bool? printInRelease = false,
     ColorsConsole? messageColor,
     bool? useDebugPrint,
     StackTrace? stack,
@@ -150,7 +150,7 @@ class Debug {
     String? signature,
     int? maxStackTraceRows,
     int? ignoredFirstStackTraceRows,
-    bool? printInRelease = true,
+    bool? printInRelease = false,
     ColorsConsole? messageColor,
     bool? useDebugPrint,
     StackTrace? stack,
@@ -175,7 +175,7 @@ class Debug {
     String? signature,
     int? maxStackTraceRows,
     int? ignoredFirstStackTraceRows,
-    bool? printInRelease = true,
+    bool? printInRelease = false,
     ColorsConsole? messageColor,
     bool? useDebugPrint,
     StackTrace? stack,
@@ -472,7 +472,7 @@ class Debug {
   }
 
   static bool _shouldPrint(bool? printInRelease) {
-    if (kDebugMode || (printInRelease ?? true)) {
+    if (kDebugMode || (printInRelease ?? false)) {
       return true;
     }
     return false;
