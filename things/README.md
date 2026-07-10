@@ -150,9 +150,7 @@ flutter test --name "getBest returns"
 - `schedule_classes_test.dart`: Weekly schedule functionality
 - `widget_test.dart`: UI component tests
 
-**Test credentials:**
-- Email: `test@test.com`
-- Password: `123456`
+**Test account:** create your own test account with any email/password via the app's sign-up form.
 
 ### Deployment
 
