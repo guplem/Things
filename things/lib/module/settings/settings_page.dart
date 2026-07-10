@@ -64,8 +64,10 @@ class _SettingsPageState extends State<SettingsPage> {
     return ProfileScreen(
       appBar: AppBar(title: Text(localizedText(context).settings), leading: const AppBarBackButton()),
       // no providerConfigs property - global configuration will be used instead
-      // ProfileScreen's delete button deletes the account with a single tap by default
-      // (showDeleteConfirmationDialog defaults to false). Force a heavy warning first.
+      // ProfileScreen's delete button deletes the account with a single tap by default.
+      // deleteConfirmation only runs when showDeleteConfirmationDialog is true, so both
+      // are required to force our heavy warning before the account is deleted.
+      showDeleteConfirmationDialog: true,
       deleteConfirmation: _confirmDeleteAccount,
       actions: [
         AuthStateChangeAction((BuildContext context, Object? user) {}),
