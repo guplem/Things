@@ -434,6 +434,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletePermanently => 'Delete permanently';
 
   @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'This permanently deletes your account and signs you out. You will lose access to all your Things. This cannot be undone.';
+
+  @override
+  String get deleteAccountConfirmButton => 'Delete my account';
+
+  @override
   String get noThingsInTrash => 'There are no Things in the trash';
 
   @override
