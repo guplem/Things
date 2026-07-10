@@ -54,7 +54,9 @@ class ThemeCustom {
     ThemeData themeData = ThemeData(
       typography: Typography.material2021(),
       useMaterial3: materialVersion == 3,
-      colorSchemeSeed: color,
+      // Do not also pass colorSchemeSeed here: ThemeData asserts that only one of
+      // colorSchemeSeed or colorScheme is set. colorScheme below is already built
+      // from this seed via ColorScheme.fromSeed, so passing both crashes debug builds.
       // brightness: useLightMode ? Brightness.light : Brightness.dark,
       colorScheme: colorScheme,
       pageTransitionsTheme: PageTransitionsTheme(
