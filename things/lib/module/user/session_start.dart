@@ -14,11 +14,13 @@ import "package:things/theme/theme_custom.dart";
 /// This is used when starting a new session to allow the user to configure session preferences.
 void showSessionStartFlow(BuildContext context) {
   showGroupsPreferenceDialog(context).then((Set<String>? selectedGroupIds) {
+    if (!context.mounted) return;
     if (selectedGroupIds != null) {
       // Check if selected groups have any needs
       if (_selectedGroupsHaveNeeds(selectedGroupIds)) {
         // Show needs dialog if groups have needs
         showNeedsPreferenceDialog(context, filterGroupIds: selectedGroupIds).then((bool? confirmed) {
+          if (!context.mounted) return;
           if (confirmed == true) {
             _continueToMinimumImportance(context);
           }
@@ -51,6 +53,7 @@ bool _selectedGroupsHaveNeeds(Set<String> selectedGroupIds) {
 /// Continues the session start flow with the minimum importance dialog.
 void _continueToMinimumImportance(BuildContext context) {
   showMinimumImportanceDialog(context).then((bool? confirmed) {
+    if (!context.mounted) return;
     if (confirmed == true) {
       showSessionDurationPicker(context, isSessionStartFlow: true);
     }
