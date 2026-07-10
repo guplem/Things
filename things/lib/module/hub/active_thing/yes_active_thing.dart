@@ -211,6 +211,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
     if (continueRejection) {
       AppRouter().navigate(RejectionRoute(thingId: thing.id!, groupId: thing.groupId));
     } else {
+      if (!context.mounted) return;
       PrioritizationAlgorithm.updateActiveThing(context);
     }
   }
@@ -221,6 +222,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
       await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
     }
 
+    if (!context.mounted) return;
     DataWidget.inPopup(
       context,
       title: localizedText(context).updateRemainingTime,
