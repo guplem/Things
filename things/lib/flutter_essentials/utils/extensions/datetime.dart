@@ -8,7 +8,7 @@ extension DateTimeExtensions on DateTime {
     other ??= DateTime.now();
     DateTime startWeek = firstMomentOfWeek();
     DateTime endWeek = lastMomentOfWeek();
-    return startWeek.isBefore(other) && endWeek.isAfter(other);
+    return !startWeek.isAfter(other) && !endWeek.isBefore(other);
   }
 
   bool isSameMonth([DateTime? other]) {
