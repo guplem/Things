@@ -434,6 +434,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deletePermanently => 'Eliminar permanentemente';
 
   @override
+  String get deleteAccountConfirmTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Esto elimina tu cuenta de forma permanente y cierra tu sesión. Perderás el acceso a todas tus Cosas. Esta acción no se puede deshacer.';
+
+  @override
+  String get deleteAccountConfirmButton => 'Eliminar mi cuenta';
+
+  @override
   String get noThingsInTrash => 'No hay Cosas en la papelera';
 
   @override
