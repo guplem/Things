@@ -758,6 +758,24 @@ abstract class AppLocalizations {
   /// **'Delete permanently'**
   String get deletePermanently;
 
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account and signs you out. You will lose access to all your Things. This cannot be undone.'**
+  String get deleteAccountConfirmMessage;
+
+  /// No description provided for @deleteAccountConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteAccountConfirmButton;
+
   /// No description provided for @noThingsInTrash.
   ///
   /// In en, this message translates to:

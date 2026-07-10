@@ -64,6 +64,9 @@ class _SettingsPageState extends State<SettingsPage> {
     return ProfileScreen(
       appBar: AppBar(title: Text(localizedText(context).settings), leading: const AppBarBackButton()),
       // no providerConfigs property - global configuration will be used instead
+      // ProfileScreen's delete button deletes the account with a single tap by default
+      // (showDeleteConfirmationDialog defaults to false). Force a heavy warning first.
+      deleteConfirmation: _confirmDeleteAccount,
       actions: [
         AuthStateChangeAction((BuildContext context, Object? user) {}),
         SignedOutAction((BuildContext context) {
@@ -387,6 +390,32 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       },
     );
+  }
+
+  // Passed to ProfileScreen.deleteConfirmation. Returns true only if the user
+  // confirms in the warning dialog; the account is deleted only on true.
+  Future<bool> _confirmDeleteAccount(BuildContext context) async {
+    final ColorScheme colorScheme = ThemeCustom.colorScheme(context);
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          icon: Icon(AppIcons.statusWarning, color: colorScheme.error),
+          title: Text(localizedText(context).deleteAccountConfirmTitle),
+          content: Text(localizedText(context).deleteAccountConfirmMessage),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(localizedText(context).cancel)),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(context).pop(true),
+              icon: const Icon(AppIcons.delete),
+              label: Text(localizedText(context).deleteAccountConfirmButton),
+              style: FilledButton.styleFrom(backgroundColor: colorScheme.error, foregroundColor: colorScheme.onError),
+            ),
+          ],
+        );
+      },
+    );
+    return confirmed ?? false;
   }
 
   void _showColorPickerDialog(BuildContext context) {
