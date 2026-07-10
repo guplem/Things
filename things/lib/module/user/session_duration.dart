@@ -13,6 +13,7 @@ void showSessionDurationPicker(BuildContext context, {bool isSessionStartFlow = 
     helpText: localizedText(context).sessionEndTimeQuestion,
     context: context,
   ).then((TimeOfDay? selected) {
+    if (!context.mounted) return;
     if (selected != null) {
       TimeOfDay t = selected; // The given TimeOfDay object
       final now = DateTime.now();
@@ -53,10 +54,10 @@ void showSessionDurationPicker(BuildContext context, {bool isSessionStartFlow = 
         );
       } else if (activeThing == null && selected != TimeOfDay.fromDateTime(now)) {
         // Delay it to ensure that the session duration has been properly updated
-        Future.delayed(
-          const Duration(milliseconds: 500),
-          () => PrioritizationAlgorithm.updateActiveThing(context, isFirstThingInSession: isSessionStartFlow),
-        );
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (!context.mounted) return;
+          PrioritizationAlgorithm.updateActiveThing(context, isFirstThingInSession: isSessionStartFlow);
+        });
       }
     }
   });
