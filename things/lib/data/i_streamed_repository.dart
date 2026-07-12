@@ -92,17 +92,25 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
       // Check if anything has changed
 
       for (T item in items) {
-        bool isNew = dataNotifiersMap[item.id] == null;
-        if (!isNew) {
+        final ValueNotifier<T?>? existing = dataNotifiersMap[item.id];
+        if (existing != null && existing.value != null) {
           // We add it from the list of items to maintain, since it is still in use
           kept.add(item.id!); // Everything coming from the database must have an ID
           removed.remove(item.id); // It is still in use
-          final ValueNotifier<T?> existing = dataNotifiersMap[item.id]!;
           if (existing.value != item) {
             // The item has changed, so we update it
             updated.add(item.id!);
             existing.value = item;
           }
+        } else if (existing != null) {
+          // A null-valued notifier in the map is a placeholder created by get() before the document
+          // arrived. Reuse it (widgets already hold it) but report the document as ADDED, not kept:
+          // filing it as kept leaves `added`/`removed` empty, so the guard below would skip rebuilding
+          // getAllLoaded and calling afterChanges, and the document would stay out of rawData forever
+          // (for a single-group user this even skipped setting up the dependant Things stream).
+          added.add(item.id!);
+          removed.remove(item.id); // It is in use; don't let the removal loop below purge it
+          existing.value = item;
         } else {
           // The item is new
           added.add(item.id!); // Everything coming from the database must have an ID
