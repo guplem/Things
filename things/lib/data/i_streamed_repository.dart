@@ -69,7 +69,10 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
       Debug.log("Clearing data of $repositoryName", signature: "🧹 ");
       afterChanges?.call({}, {}, dataNotifiersMap.keys.toSet());
       getAllLoaded.value = {};
-      // It seems not possible to clear the values to null, so we have to create a new map and hope no traces of the old data remain
+      // Historically, nulling the values here threw a TypeError because stream-created notifiers were
+      // ValueNotifier<T> (non-nullable); that is fixed (they are now ValueNotifier<T?>), but this path
+      // still intentionally does not null them: it runs during logout, and mass-firing every listener
+      // in the middle of auth teardown is unverified. Widgets get fresh placeholders via get() instead.
       // dataNotifiersMap.forEach((String id, ValueNotifier<T?> notifier) => notifier.value = null);
       dataNotifiersMap.clear();
       stream = Stream.value({});
@@ -103,7 +106,10 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
         } else {
           // The item is new
           added.add(item.id!); // Everything coming from the database must have an ID
-          dataNotifiersMap[item.id!] = ValueNotifier<T>(item);
+          // Must be ValueNotifier<T?> (not <T>): assigning null to a ValueNotifier<T> through a
+          // ValueNotifier<T?> reference throws a runtime TypeError, which is what made clearing
+          // values "not possible" historically (see the comment in the clear path above).
+          dataNotifiersMap[item.id!] = ValueNotifier<T?>(item);
         }
       }
 
@@ -116,7 +122,12 @@ abstract class iStreamedRepository<T extends FirestoreDocument> extends iReposit
             "This is only expected if the item has been deleted or if the user has tried to access an unnaccessible item.",
             asAssertionInDevelopment: false,
           );
-          dataNotifiersMap.remove(id);
+          final ValueNotifier<T?>? removedNotifier = dataNotifiersMap.remove(id);
+          // Reset the value so widgets still holding this notifier stop displaying the deleted object.
+          // Unlike the clear path above (which nulls nothing because mass-firing every listener during
+          // logout proved unsafe), this runs per-document from a stream event, the same context in which
+          // the update branch already fires these listeners.
+          removedNotifier?.value = null;
         }
 
         // OLD: Wrong since it is filtering "value is not null" and never will be since the value is a ValueNotifier. It should be checked agains the value of the ValueNotifier.
