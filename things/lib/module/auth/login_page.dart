@@ -4,6 +4,7 @@ import "package:firebase_ui_auth/firebase_ui_auth.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
 import "package:flutter/material.dart";
+import "package:things/global/app_config.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/user/data/user_fs.dart";
 import "package:things/flutter_essentials/library.dart";
@@ -33,7 +34,8 @@ class _LoginPageState extends State<LoginPage> {
     super.initState();
     _tapTaCRecognizer = TapGestureRecognizer()
       ..onTap = () {
-        launchUrl(Uri.parse("https://triunitystudios.com/WhatIsNextTerms.html"));
+        final String? url = AppConfig.termsAndConditionsUrl;
+        if (url != null) launchUrl(Uri.parse(url));
       };
   }
 
@@ -77,19 +79,20 @@ class _LoginPageState extends State<LoginPage> {
                 padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 2),
                 child: Column(
                   children: <Widget>[
-                    RichText(
-                      text: TextSpan(
-                        text: "${localizedText(context).bySigningInYouAgreeToOur} ",
-                        style: ThemeCustom.textTheme(context).bodyMedium,
-                        children: [
-                          TextSpan(
-                            text: localizedText(context).termsAndConditions.toLowerCase(),
-                            style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
-                            recognizer: _tapTaCRecognizer,
-                          ),
-                        ],
+                    if (AppConfig.termsAndConditionsUrl != null)
+                      RichText(
+                        text: TextSpan(
+                          text: "${localizedText(context).bySigningInYouAgreeToOur} ",
+                          style: ThemeCustom.textTheme(context).bodyMedium,
+                          children: [
+                            TextSpan(
+                              text: localizedText(context).termsAndConditions.toLowerCase(),
+                              style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary),
+                              recognizer: _tapTaCRecognizer,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
                     if (kDebugMode)
                       Padding(
                         padding: ThemeCustom.paddingVertical * 2,

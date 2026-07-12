@@ -9,6 +9,7 @@ import "package:flutter_localizations/flutter_localizations.dart";
 import "package:provider/provider.dart";
 import "package:statsfl/statsfl.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/global/app_config.dart";
 import "package:things/global/firebase_options.dart";
 import "package:things/global/languages_values.dart";
 import "package:things/l10n/app_localizations.dart";
@@ -36,11 +37,12 @@ Future<void> main() async {
     // As suggested here https://github.com/firebase/flutterfire/issues/13290#issuecomment-2616612968 we should enable persistence like this even on web, (ignoring the documentation that usggests using `FirebaseFirestore.instance.enablePersistence()`):
     persistenceEnabled: true,
   );
-  FirebaseUIAuth.configureProviders([
+  final List<AuthProvider> authProviders = <AuthProvider>[
     EmailAuthProvider(),
     // UniversalEmailSignInProvider(), // Used to allow sign in to the same account even if the user has never signed in with that provider before. Like if they don't remember it. However, it is causing issue sin the profile screen (settings)
-    GoogleProvider(clientId: "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com"),
-  ]);
+    if (AppConfig.googleOAuthClientId != null) GoogleProvider(clientId: AppConfig.googleOAuthClientId!),
+  ];
+  FirebaseUIAuth.configureProviders(authProviders);
 
   runApp(StatsFl(isEnabled: kDebugMode || kProfileMode, align: Alignment.bottomLeft, child: const MyApp()));
 }
