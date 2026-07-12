@@ -108,11 +108,13 @@ void main() {
       expect(addedSets.single, isEmpty);
     });
 
-    test("Remove: an absent document leaves rawData/getAllLoaded but keeps the old notifier's value", () async {
+    test("Remove: an absent document leaves rawData/getAllLoaded and its notifier is reset to null", () async {
       final FakeDoc docA = FakeDoc(id: "a", value: "v1");
       controller.add(<FakeDoc>{docA});
       await pumpEventQueue();
       final ValueNotifier<FakeDoc?> notifierBefore = repo.get(["a"]).first;
+      int notifierFiredCount = 0;
+      notifierBefore.addListener(() => notifierFiredCount++);
 
       final List<Set<String>> removedSets = [];
       repo.addUpdateListener((Set<String> added, Set<String> kept, Set<String> removed, Set<String> updated) {
@@ -125,10 +127,11 @@ void main() {
       expect(repo.rawData, isEmpty);
       expect(repo.getAllLoaded.value, isEmpty);
       expect(removedSets.single, {"a"});
-      // NOTE (characterization): the removed document is dropped from the map,
-      // but the ValueNotifier obtained earlier is NOT reset to null. A fresh
-      // get() returns a new, null-valued notifier instead.
-      expect(notifierBefore.value, docA);
+      // The notifier obtained earlier is reset to null and fires, so widgets
+      // still holding it stop displaying the deleted object. A fresh get()
+      // returns a new placeholder notifier (the old one left the map).
+      expect(notifierBefore.value, isNull);
+      expect(notifierFiredCount, 1);
       expect(repo.get(["a"]).first.value, isNull);
       expect(identical(repo.get(["a"]).first, notifierBefore), false);
     });
