@@ -79,12 +79,23 @@ The script:
 3. Moves build to versioned subdirectory
 4. Updates `<base href>` in `index.html`
 
+### `generate-hosting-config.sh`
+
+Located in `deploy/generate-hosting-config.sh`. Rewrites the `hosting` section of `firebase.json` so the same repo can deploy to any number of Firebase Hosting sites without hardcoding them in git. Requires `jq` (preinstalled on GitHub's `ubuntu-latest` runners).
+
+```bash
+./deploy/generate-hosting-config.sh                 # no argument: keep the config as-is (project's default site)
+./deploy/generate-hosting-config.sh "site-a,site-b" # one hosting entry per site id
+```
+
 ## GitHub Actions Integration
 
 The workflow in `.github/workflows/automatic-deployment.yml` automatically:
-1. Builds the Flutter web app with `--pwa-strategy none`
-2. Runs the post-process script
-3. Deploys the `dist/` directory to Firebase Hosting
+1. Checks the deploy configuration exists (repository secret `FIREBASE_SERVICE_ACCOUNT` and variable `FIREBASE_PROJECT_ID`)
+2. Builds the Flutter web app with `--pwa-strategy none`
+3. Runs the post-process script
+4. Expands `firebase.json` to the hosting sites listed in the `FIREBASE_HOSTING_SITES` repository variable (`generate-hosting-config.sh`); with no variable set, the project's default site is used
+5. Deploys the `dist/` directory to Firebase Hosting
 
 ## Manual Deployment
 
