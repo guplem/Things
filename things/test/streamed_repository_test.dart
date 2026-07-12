@@ -143,6 +143,13 @@ void main() {
       expect(repo.rawData, isEmpty);
       expect(repo.getAllLoaded.value, isEmpty);
 
+      final List<Set<String>> addedSets = [];
+      final List<Set<String>> keptSets = [];
+      repo.addUpdateListener((Set<String> added, Set<String> kept, Set<String> removed, Set<String> updated) {
+        addedSets.add(added);
+        keptSets.add(kept);
+      });
+
       final FakeDoc docX = FakeDoc(id: "x", value: "v1");
       controller.add(<FakeDoc>{docX});
       await pumpEventQueue();
@@ -151,12 +158,14 @@ void main() {
       expect(identical(repo.get(["x"]).first, placeholder), true);
       expect(placeholder.value, docX);
 
-      // NOTE (possible bug — see report): because a placeholder already occupies
-      // the map, the arriving document is treated as "kept"/"updated" rather than
-      // "added". `getAllLoaded` is only rebuilt when `added` or `removed` change,
-      // so it is never updated here and the document stays out of `rawData`.
-      expect(repo.rawData, isEmpty);
-      expect(repo.getAllLoaded.value, isEmpty);
+      // Filling a placeholder counts as ADDED (not kept/updated), so getAllLoaded
+      // is rebuilt and the document becomes visible in rawData. Before this was
+      // fixed, the document stayed invisible to all bulk consumers (schedule,
+      // search, dependant-stream setup) whenever nothing else changed alongside it.
+      expect(addedSets.single, {"x"});
+      expect(keptSets.single, isEmpty);
+      expect(repo.rawData, {docX});
+      expect(repo.getAllLoaded.value.length, 1);
     });
 
     test("Unregister: the returned function stops further callbacks", () async {
@@ -173,6 +182,32 @@ void main() {
       controller.add(<FakeDoc>{FakeDoc(id: "b", value: "v1")});
       await pumpEventQueue();
       expect(callCount, 1);
+    });
+  });
+
+  group("Placeholder visibility", () {
+    test("afterChanges fires when a placeholder-fill is the only change in an emission", () async {
+      // Regression for the single-group-user scenario: a page opened via direct URL
+      // creates a placeholder before the first emission; if that document is the
+      // ONLY one in the emission, afterChanges must still fire (in the app it is
+      // what sets up the dependant Things stream for the groups repository).
+      final FakeRepository repo = FakeRepository();
+      final StreamController<Set<FakeDoc>> controller = StreamController<Set<FakeDoc>>();
+      addTearDown(() async => controller.close());
+
+      final List<Set<String>> afterChangesAdded = [];
+      repo.setupStream(
+        clearAndIgnoreNewStream: false,
+        newStream: controller.stream,
+        afterChanges: (Set<String> added, Set<String> kept, Set<String> removed) => afterChangesAdded.add(added),
+      );
+
+      repo.get(["only"]); // Placeholder created before the first emission
+      controller.add(<FakeDoc>{FakeDoc(id: "only", value: "v1")});
+      await pumpEventQueue();
+
+      expect(afterChangesAdded.single, {"only"});
+      expect(repo.rawData.length, 1);
     });
   });
 
