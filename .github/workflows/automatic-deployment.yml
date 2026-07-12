@@ -10,6 +10,9 @@ on:
     branches:
       - main # Only run on pushes to main branch
 
+permissions:
+  contents: write # The workflow pushes the version bump in pubspec.yaml back to main; the default GITHUB_TOKEN is read-only on many repos (e.g. forks)
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,6 +20,17 @@ jobs:
     steps:
       - name: Clone repository to the runner machine
         uses: actions/checkout@v3
+
+      - name: Check deployment configuration
+        run: |
+          if [ -z "${{ vars.FIREBASE_PROJECT_ID }}" ]; then
+            echo "::error::Missing repository VARIABLE 'FIREBASE_PROJECT_ID'. See 'Deploy your own instance' in the root README."
+            exit 1
+          fi
+          if [ -z "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" ]; then
+            echo "::error::Missing repository SECRET 'FIREBASE_SERVICE_ACCOUNT'. See 'Deploy your own instance' in the root README."
+            exit 1
+          fi
 
       - name: Update the version/build version
         run: |
@@ -119,13 +133,19 @@ jobs:
           ./deploy/post-process.sh
         working-directory: ./things
 
+      - name: Generate hosting config for the target sites
+        run: |
+          chmod +x deploy/generate-hosting-config.sh
+          ./deploy/generate-hosting-config.sh "${{ vars.FIREBASE_HOSTING_SITES }}"
+        working-directory: ./things
+
       - name: Deploy to Firebase
         uses: w9jds/firebase-action@v15.11.0
         with:
-          args: deploy --only hosting,firestore:rules
+          args: deploy --only hosting,firestore --project ${{ vars.FIREBASE_PROJECT_ID }}
         env:
           PROJECT_PATH: ./things
-          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_THINGS_7529C }}
+          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
       - name: Commit changes of update of build version after finishing
         run: |
