@@ -105,6 +105,8 @@ git clone <repository>  # Clone the repository
 flutter pub get         # Install dependencies
 ```
 
+First time here? Create and connect your own Firebase project first: see "Deploy your own instance" in the [root README](/README.md).
+
 ### Running the Project
 
 ```bash
@@ -154,7 +156,7 @@ flutter test --name "getBest returns"
 
 ### Deployment
 
-Deployment is automated via GitHub Actions on the `Main` branch.
+Deployment is automated via GitHub Actions: every push to `main` builds, tests, and deploys. The workflow needs the GitHub repository secret `FIREBASE_SERVICE_ACCOUNT` and the variable `FIREBASE_PROJECT_ID` (plus the optional variable `FIREBASE_HOSTING_SITES` for multi-site setups); see "Deploy your own instance" in the [root README](/README.md). CI also bumps `version:` in `pubspec.yaml` and commits it back, so never bump it manually.
 
 **Manual deployment:**
 ```bash
@@ -164,8 +166,11 @@ flutter build web --release --verbose --pwa-strategy none
 # Post-process (versioned caching)
 chmod +x deploy/post-process.sh && ./deploy/post-process.sh
 
+# Optional: expand firebase.json to several hosting sites (skip this line for the project's default site)
+./deploy/generate-hosting-config.sh "<comma-separated site ids>"
+
 # Deploy
-firebase deploy --only hosting
+firebase deploy --only hosting --project <your-project-id>
 ```
 
 See [deploy/README.md](deploy/README.md) for caching strategy details.
