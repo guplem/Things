@@ -3,6 +3,7 @@
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/foundation.dart";
 import "package:things/data/firestore_document.dart";
+import "package:things/global/app_config.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
 
@@ -129,10 +130,6 @@ class UserFS extends FirestoreDocument with UserFSMappable {
   }
 
   bool hasAdminAccess() {
-    const adminIds = [
-      "NHrLfqeYNEa4Yv33edH1splszo32", // guplem@gmail.com
-    ];
-
-    return kDebugMode || adminIds.contains(id);
+    return kDebugMode || AppConfig.adminUserIds.contains(id);
   }
 }

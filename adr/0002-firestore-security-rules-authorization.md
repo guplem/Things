@@ -10,8 +10,8 @@ The only access control that existed was client-side: `AccessGuard` (`things/lib
 
 `things/firestore.rules` is the authoritative, versioned authorization layer for Firestore, enforced server-side. It is deployed by CI alongside hosting, so it always matches what is in the repo:
 
-- `.github/workflows/automatic-deployment.yml` deploys with `deploy --only hosting,firestore:rules` on every push to `main`.
-- `things/firebase.json` points at it via a `firestore.rules` config key.
+- `.github/workflows/automatic-deployment.yml` deploys with `deploy --only hosting,firestore --project ${{ vars.FIREBASE_PROJECT_ID }}` on every push to `main`. The `firestore` target deploys both rules and indexes together; see `adr/0004-fork-portable-deployment-pipeline.md` for why the project comes from a repo variable instead of a hardcoded default.
+- `things/firebase.json` points at the rules via its `firestore.rules` key; a `firestore.indexes` key points at `things/firestore.indexes.json`, today an empty skeleton (no composite indexes defined) that holds no authorization logic.
 
 The rules encode:
 

@@ -2,8 +2,11 @@ name: Generate Readme Index
 
 on:
   push:
-    branches:    
-      - main 
+    branches:
+      - main
+
+permissions:
+  contents: write # The workflow pushes the regenerated README index back to main; the default GITHUB_TOKEN is read-only on many repos (e.g. forks)
 
 jobs:
   generate-readme-index:
