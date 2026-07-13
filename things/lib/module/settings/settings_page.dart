@@ -5,6 +5,7 @@ import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:package_info_plus/package_info_plus.dart";
 import "package:things/flutter_essentials/library.dart";
+import "package:things/global/app_config.dart";
 import "package:things/global/build_info.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
@@ -320,7 +321,10 @@ class _SettingsPageState extends State<SettingsPage> {
           padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.4),
           child: GestureDetector(
             child: Text(localizedText(context).credits, textAlign: TextAlign.center),
-            onTap: () => launchUrl(Uri.parse("https://triunitystudios.com")),
+            onTap: () {
+              final String? url = AppConfig.creditsUrl;
+              if (url != null) launchUrl(Uri.parse(url));
+            },
           ),
         ),
         const SizedBox(height: 20),
