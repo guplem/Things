@@ -46,7 +46,7 @@ Whenever you verify a change (codegen, analyze, tests), use the `verify-project`
 ## Gotchas
 
 - A fresh clone will not compile until codegen and `flutter gen-l10n` run.
-- `things/pubspec.yaml` `version:` is bumped and committed by CI on every deploy; never bump it manually.
+- `things/pubspec.yaml` `version:` is overwritten at build time by CI from the GitHub Actions run number and is not committed back, so the value in git is only a placeholder; do not rely on it or bump it by hand.
 - The `use_build_context_synchronously` lint is disabled: you must still check `context.mounted` after every `await` before using a `BuildContext`.
 - `lib/sandbox/` is a debug-only playground (blocked in release by `DebugGuard`).
 - `Dependency.dependantThingId` exists only to keep dependencies unique as Map keys (several Things can depend on the same Thing); do not remove it as "unused".
@@ -102,6 +102,7 @@ ADRs live in `adr/`. Each records one architectural decision or cross-cutting st
 | `0002-firestore-security-rules-authorization.md` | `things/firestore.rules` is the enforced authz layer, deploy-by-CI, deny-by-default for new collections |
 | `0003-instance-specific-values-in-appconfig.md` | Fork/instance non-secret values (admin UIDs, OAuth id, links) live in `AppConfig`; null disables the feature |
 | `0004-fork-portable-deployment-pipeline.md` | Fork-portable deploy: project/sites/service-account come from repo vars (`FIREBASE_PROJECT_ID`) & secrets, not files |
+| `0005-ci-never-commits-back-to-main.md` | CI never commits/pushes to `main`; version derived from `github.run_number`, README TOC generator removed |
 
 ## Coding Standards
 
