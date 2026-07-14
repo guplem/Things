@@ -103,6 +103,7 @@ ADRs live in `adr/`. Each records one architectural decision or cross-cutting st
 | `0003-instance-specific-values-in-appconfig.md` | Fork/instance non-secret values (admin UIDs, OAuth id, links) live in `AppConfig`; null disables the feature |
 | `0004-fork-portable-deployment-pipeline.md` | Fork-portable deploy: project/sites/service-account come from repo vars (`FIREBASE_PROJECT_ID`) & secrets, not files |
 | `0005-ci-never-commits-back-to-main.md` | CI never commits/pushes to `main`; version derived from `github.run_number`, README TOC generator removed |
+| `0006-billing-abuse-defenses-deferred-until-blaze.md` | Billing-abuse defenses (kill switch, App Check, key restriction) deferred until Blaze; Spark plan caps cost at $0 |
 
 ## Coding Standards
 
