@@ -62,6 +62,10 @@ The `firebase.json` configures optimal caching:
 | `/**/*.js`, `/**/*.wasm` | `max-age=31536000, immutable` | Aggressive caching - URLs are unique per version |
 | `/**/*.{jpg,png,woff2,...}` | `max-age=31536000, immutable` | Aggressive caching for static assets |
 
+## Hosting Storage on the Free Plan
+
+Every deploy uploads a full copy of the app into a new versioned directory, so a project's Hosting storage grows with each release. Firebase's free "Spark" plan caps this at 1 GB, and once it is full a deploy fails with a `429 "exceeded the Hosting storage quota"` error. To keep releases bounded, set a per-site release keep-limit as described in "Deploy your own instance" in the [root README](/README.md).
+
 ## Scripts
 
 ### `post-process.sh`
