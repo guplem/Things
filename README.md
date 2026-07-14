@@ -40,6 +40,11 @@ You can run your own copy of Things on your own Firebase project. Firebase is Go
 > 3. Under **Previous releases**, click **Release storage settings**.
 > 4. Set **Number of previous releases to keep** to a small value such as `5`, then click **Save**. The dialog shows a storage estimate as you type; for this app, 5 releases is about 83 MB, well under the 1 GB limit.
 
+> **Billing cap warning (paid "Blaze" plan):** By default this app runs on the free "Spark" plan, where you can never be charged. If you upgrade to the paid **Blaze** (pay-as-you-go) plan, note that **Firebase has no hard spending limit**. A Google Cloud budget only sends an email alert; it does not stop usage or charges. Because the deployed app is public, a bot could run up cost through your public endpoints (for example, creating an account and looping database reads, or hammering your Hosting bandwidth). Your Firestore security rules limit what any single account can access, but they do not cap money. Before relying on Blaze:
+> 1. Set a **budget** in the [Google Cloud billing console](https://console.cloud.google.com/billing) so you get alerted early.
+> 2. Add a billing **kill-switch**: a small Cloud Function (a snippet of backend code Firebase runs for you) that disables billing when the budget is reached (see [Google's guide](https://cloud.google.com/billing/docs/how-to/disable-billing-with-notifications)). This is the only real spending cap.
+> 3. Optionally enable **App Check** (in the Firebase console) to block automated abuse of your Firebase endpoints.
+
 To run locally instead: see [things/README.md](/things/README.md). Note that local runs talk to whatever Firebase project `firebase_options.dart` points to.
 
 ## License
