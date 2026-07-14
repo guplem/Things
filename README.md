@@ -2,9 +2,11 @@
 
 Let's manage your things so you don't have to.
 
+*Formerly known as Time Manager.*
+
 ## Overview
 
-**Things** (formerly Time Manager) is a Flutter web app, backed by Firebase, that helps you manage your tasks and projects. It is simple, intuitive, and efficient: instead of making you decide what to do next, it picks the one *thing* to work on at any given moment.
+**Things** is a Flutter web app, backed by Firebase, that helps you manage your tasks and projects. It is simple, intuitive, and efficient: instead of making you decide what to do next, it picks the one *thing* to work on at any given moment.
 
 **Try it live:** <https://thingsapp.web.app>
 
