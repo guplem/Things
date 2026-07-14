@@ -70,10 +70,15 @@ The algorithm in `PrioritizationAlgorithm.getBest()` selects the optimal Thing u
 
 ### Setup
 ```bash
-flutter doctor          # Verify Flutter installation
-git clone <repository>  # Clone the repository
+flutter doctor          # Verify your Flutter install
+git clone <repository>  # Clone the repo (or your fork)
+cd things
 flutter pub get         # Install dependencies
+dart run build_runner build --delete-conflicting-outputs  # Generate code (required)
+flutter gen-l10n        # Generate translations (required)
 ```
+
+A fresh clone does not compile until the two generation steps above have run.
 
 First time here? Create and connect your own Firebase project first: see "Deploy your own instance" in the [root README](/README.md).
 
@@ -90,15 +95,17 @@ flutter run --release -d chrome
 flutter devices
 ```
 
+Local runs talk to whatever Firebase project `lib/global/firebase_options.dart` points to.
+
 ### Code Generation
 
-The project uses code generation for routing, serialization, and localization:
+Re-run code generation whenever you change a model, a route, or a translation:
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs; flutter gen-l10n
 ```
 
-This generates:
+This regenerates:
 - `*.mapper.dart` files for dart_mappable (Firestore serialization)
 - `*.gr.dart` files for auto_route (navigation)
 - Localization files in `lib/l10n/`
