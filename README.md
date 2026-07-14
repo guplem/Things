@@ -1,12 +1,3 @@
-
-
-<!-- toc -->
-
-- [Things (old Time Manager)](#things-old-time-manager)
-  * [Overview](#overview)
-
-<!-- tocstop -->
-
 # Things (old Time Manager)
 Let's manage your things so you don't have to.
 
