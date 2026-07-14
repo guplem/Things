@@ -1,11 +1,18 @@
-# Things (old Time Manager)
-Let's manage your things so you don't have to.
+# Things
 
-> The README related to the project code is available [here](/things/README.md).
+Let's manage your things so you don't have to.
 
 ## Overview
 
-**Things** is a software that helps you manage your tasks and projects. It is designed to be simple, intuitive, and efficient, allowing you to focus on what matters most and more importantly, to avoid wasting time choosing what to do next by selecting for you *thing* that you should do at any given time.
+**Things** (formerly Time Manager) is a Flutter web app, backed by Firebase, that helps you manage your tasks and projects. It is simple, intuitive, and efficient: instead of making you decide what to do next, it picks the one *thing* to work on at any given moment.
+
+**Try it live:** <https://thingsapp.web.app>
+
+Three ways in:
+
+- **Use it**: open the live app above.
+- **Run it locally** (to develop): see [things/README.md](/things/README.md).
+- **Host your own copy** (your Firebase project + CI): see [Deploy your own instance](#deploy-your-own-instance) below.
 
 ## Deploy your own instance
 
@@ -34,6 +41,8 @@ You can run your own copy of Things on your own Firebase project. Firebase is Go
    - *(Optional)* Variable `FIREBASE_HOSTING_SITES`: comma-separated Firebase Hosting site ids, only if you use more than the default site.
 7. **Enable GitHub Actions** in your fork (Actions tab) and push to `main`. CI builds, tests, and deploys. Your app appears at `https://<your-project-id>.web.app`.
 
+### Free vs paid plans: costs and limits
+
 > **Free plan storage note:** Firebase's free "Spark" plan gives each project only 1 GB of Hosting storage, and every deploy keeps a full copy of the app (see the versioned-directory strategy in [things/deploy/README.md](/things/deploy/README.md)). That space fills over time, and a deploy eventually fails with a `429 "exceeded the Hosting storage quota"` error. To prevent this:
 > 1. In the Firebase console, open **Hosting** (left menu). The **Dashboard** tab lists your sites under "All sites".
 > 2. On your site's card, click **View** to open the **Manage site** page. If you have more than one site, use the **site:** dropdown at the top to switch, and repeat these steps for each.
@@ -44,8 +53,6 @@ You can run your own copy of Things on your own Firebase project. Firebase is Go
 > 1. Set a **budget** in the [Google Cloud billing console](https://console.cloud.google.com/billing) so you get alerted early.
 > 2. Add a billing **kill-switch**: a small Cloud Function (a snippet of backend code Firebase runs for you) that disables billing when the budget is reached (see [Google's guide](https://cloud.google.com/billing/docs/how-to/disable-billing-with-notifications)). This is the only real spending cap.
 > 3. Optionally enable **App Check** (in the Firebase console) to block automated abuse of your Firebase endpoints.
-
-To run locally instead: see [things/README.md](/things/README.md). Note that local runs talk to whatever Firebase project `firebase_options.dart` points to.
 
 ## License
 
