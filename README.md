@@ -43,6 +43,12 @@ You can run your own copy of Things on your own Firebase project. Firebase is Go
    - *(Optional)* Variable `FIREBASE_HOSTING_SITES`: comma-separated Firebase Hosting site ids, only if you use more than the default site.
 7. **Enable GitHub Actions** in your fork (Actions tab) and push to `main`. CI builds, tests, and deploys. Your app appears at `https://<your-project-id>.web.app`.
 
+> **Free plan storage note:** Firebase's free "Spark" plan gives each project only 1 GB of Hosting storage, and every deploy keeps a full copy of the app (see the versioned-directory strategy in [things/deploy/README.md](/things/deploy/README.md)). That space fills over time, and a deploy eventually fails with a `429 "exceeded the Hosting storage quota"` error. To prevent this:
+> 1. In the Firebase console, open **Hosting** (left menu). The **Dashboard** tab lists your sites under "All sites".
+> 2. On your site's card, click **View** to open the **Manage site** page. If you have more than one site, use the **site:** dropdown at the top to switch, and repeat these steps for each.
+> 3. Under **Previous releases**, click **Release storage settings**.
+> 4. Set **Number of previous releases to keep** to a small value such as `5`, then click **Save**. The dialog shows a storage estimate as you type; for this app, 5 releases is about 83 MB, well under the 1 GB limit.
+
 To run locally instead: see [things/README.md](/things/README.md). Note that local runs talk to whatever Firebase project `firebase_options.dart` points to.
 
 ## License
