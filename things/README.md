@@ -1,33 +1,3 @@
-
-
-<!-- toc -->
-
-- [The "Things" App](#the-things-app)
-  * [How It Works](#how-it-works)
-    + [Core Concepts](#core-concepts)
-    + [Session Flow](#session-flow)
-    + [Prioritization Algorithm](#prioritization-algorithm)
-  * [Development Philosophy](#development-philosophy)
-  * [Contributing](#contributing)
-    + [Software Requirements](#software-requirements)
-    + [Setup](#setup)
-    + [Running the Project](#running-the-project)
-    + [Code Generation](#code-generation)
-    + [Testing](#testing)
-    + [Deployment](#deployment)
-  * [Project Guidelines](#project-guidelines)
-    + [Architecture Overview](#architecture-overview)
-    + [Directory Structure](#directory-structure)
-    + [State Management](#state-management)
-    + [Navigation](#navigation)
-    + [Forms](#forms)
-    + [Database Communication](#database-communication)
-    + [Localization](#localization)
-    + [Theme](#theme)
-    + [Code Standards](#code-standards)
-
-<!-- tocstop -->
-
 # The "Things" App
 
 **Things** is a Flutter web application that helps users manage tasks by automatically selecting the optimal task to work on at any given moment, eliminating decision fatigue.
@@ -156,7 +126,7 @@ flutter test --name "getBest returns"
 
 ### Deployment
 
-Deployment is automated via GitHub Actions: every push to `main` builds, tests, and deploys. The workflow needs the GitHub repository secret `FIREBASE_SERVICE_ACCOUNT` and the variable `FIREBASE_PROJECT_ID` (plus the optional variable `FIREBASE_HOSTING_SITES` for multi-site setups); see "Deploy your own instance" in the [root README](/README.md). CI also bumps `version:` in `pubspec.yaml` and commits it back, so never bump it manually.
+Deployment is automated via GitHub Actions: every push to `main` builds, tests, and deploys. The workflow needs the GitHub repository secret `FIREBASE_SERVICE_ACCOUNT` and the variable `FIREBASE_PROJECT_ID` (plus the optional variable `FIREBASE_HOSTING_SITES` for multi-site setups); see "Deploy your own instance" in the [root README](/README.md). CI sets `version:` in `pubspec.yaml` at build time from the workflow run number and does not commit it back, so you never need to bump it by hand.
 
 **Manual deployment:**
 ```bash

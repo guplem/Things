@@ -15,7 +15,8 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 2026.0705.0+209
+# Placeholder only. CI overwrites this at build time from the workflow run number and does not commit it back (see ADR 0005), so the committed value is never used for a real deploy.
+version: 0.0.0+0
 
 environment:
   sdk: ">=3.10.0 <4.0.0"

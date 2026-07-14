@@ -11,7 +11,7 @@ on:
       - main # Only run on pushes to main branch
 
 permissions:
-  contents: write # The workflow pushes the version bump in pubspec.yaml back to main; the default GITHUB_TOKEN is read-only on many repos (e.g. forks)
+  contents: read # CI only reads the repo; it never pushes back to main. The build version is derived from the run number (see below), so no write access is needed.
 
 jobs:
   build:
@@ -32,23 +32,17 @@ jobs:
             exit 1
           fi
 
-      - name: Update the version/build version
+      - name: Set the build version from the run number
         run: |
           cd things
-          version=$(grep 'version: ' pubspec.yaml | awk '{print $2}')
           year=$(date +'%Y')
           month_day=$(date +'%m%d')
-          version_month_day=$(echo $version | awk -F. '{print $2}')
-          a=$(echo $version | awk -F. '{print $3}' | awk -F+ '{print $1}')
-          if [ "${version%%.*}" != "$year" ] || [ "$version_month_day" != "$month_day" ]; then
-            a=0
-          else
-            a=$((a+1))
-          fi
-          b=$(echo $version | awk -F+ '{print $2}')
-          b=$((b+1))
-          new_version="$year.$month_day.$a+$b"
-          sed -i "s/version: .*/version: $new_version/" pubspec.yaml
+          # github.run_number is unique and monotonic per workflow, so every deploy gets a
+          # distinct version without persisting a counter back to the repo. That distinct
+          # version is what the versioned-directory cache busting in deploy/ depends on.
+          new_version="${year}.${month_day}.${{ github.run_number }}+${{ github.run_number }}"
+          sed -i "s/version: .*/version: ${new_version}/" pubspec.yaml
+          echo "Building version ${new_version}"
 
       #    - name: Set up JDK 11
       #      uses: actions/setup-java@v2
@@ -146,12 +140,3 @@ jobs:
         env:
           PROJECT_PATH: ./things
           GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-
-      - name: Commit changes of update of build version after finishing
-        run: |
-          git config --global user.name "GitHub Actions"
-          git config user.email github-actions@github.com
-          git add things/pubspec.yaml
-          git commit -m "Update build version"
-          git push
-        continue-on-error: true # So if nothing changed, no error is thrown because "there is nothing to commit"
