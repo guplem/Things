@@ -133,7 +133,7 @@ flutter test --name "getBest returns"
 
 ### Deployment
 
-Deployment is automated via GitHub Actions: every push to `main` builds, tests, and deploys. The workflow needs the GitHub repository secret `FIREBASE_SERVICE_ACCOUNT` and the variable `FIREBASE_PROJECT_ID` (plus the optional variable `FIREBASE_HOSTING_SITES` for multi-site setups); see "Deploy your own instance" in the [root README](/README.md). CI sets `version:` in `pubspec.yaml` at build time from the workflow run number and does not commit it back, so you never need to bump it by hand.
+Deployment is automated via GitHub Actions: every push to `main` builds, tests, and deploys. It needs the GitHub secret and variables described in "Deploy your own instance" in the [root README](/README.md). CI sets `version:` in `pubspec.yaml` at build time from the workflow run number and does not commit it back, so you never need to bump it by hand.
 
 **Manual deployment:**
 ```bash
