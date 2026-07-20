@@ -22,6 +22,6 @@ All paths are under `things/lib/` and all commands run from `things/`.
    - Compact displays as `<feature>_preview.dart`; selection UIs as `<feature>_selector.dart`.
 4. **Route**: add the page to `lib/router/app_router.dart` with the right guards (`AuthGuard`, `AccessGuard`, `AdminGuard`, `DebugGuard`), run codegen, then navigate with `AppRouter().navigate(<Feature>PageRoute(...))`. Never `push()`.
 5. **Translations**: add every user-visible string to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_es.arb`, run `flutter gen-l10n`, and read them via `localizedText(context).<key>`.
-6. **Tests** in `things/test/`, modeled after `algorithm_test.dart` / `categorization_test.dart` (pure Dart, no Firestore emulator). Call `LoggedUserService();` at the start of `main()` so singletons resolve.
+6. **Tests** in `things/test/`, modeled after `algorithm_test.dart` / `categorization_test.dart` (pure Dart, no Firestore emulator). Call `LoggedUserService();` at the start of `main()` so singletons resolve. Per the TDD rule in `AGENTS.md`, write each behaviour's failing test before the code that makes it pass: in practice, write the model test alongside step 1, red first.
 
 Finish with the `verify-project` skill.
