@@ -49,10 +49,7 @@ void main() {
   group("Construction", () {
     test("Step 1: constructible and accepts a stream without touching Firebase", () async {
       final FakeRepository repo = FakeRepository();
-      expect(
-        () => repo.setupStream(clearAndIgnoreNewStream: false, newStream: Stream<Set<FakeDoc>>.value(<FakeDoc>{})),
-        returnsNormally,
-      );
+      expect(() => repo.setupStream(clearAndIgnoreNewStream: false, newStream: Stream<Set<FakeDoc>>.value(<FakeDoc>{})), returnsNormally);
       await pumpEventQueue();
       expect(repo.rawData, isEmpty);
     });
