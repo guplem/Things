@@ -80,6 +80,20 @@ You are **NEVER** allowed to stage, commit, or push changes unless the user **ex
 
 If in doubt: make the code changes, stop, and wait. Whenever the user authorizes a commit, use the `write-commit` skill.
 
+## GitHub Issues, PRs, and Other Artifacts
+
+- **Always self-assign PRs** when creating them.
+- **Always link PRs to issues** using `Closes #N` in the PR body so issues auto-close on merge.
+- **Always add the `waiting-for-human-check` label** when creating GitHub issues, pull requests, or any other reviewable artifact. This signals that no human has verified the content yet. Once a human reviews it, the label is removed. The label communicates state (unreviewed), not origin.
+
+If the repository does not have a `waiting-for-human-check` label, create it first:
+
+```bash
+gh label create "waiting-for-human-check" --description "No human has verified this yet -- direct AI output" --color "D93F0B"
+```
+
+Whenever you create a GitHub issue, use the `create-issue` skill. Whenever you implement one, use the `implement-issue` skill. Whenever you review a pull request, use the `review-pr` skill.
+
 ## Documentation Organization
 
 Each kind of knowledge has one home. Write a change in the home that matches it; never duplicate the same content across homes. What decides the home is **when the file loads** and **how deep it goes**, not its subject.
