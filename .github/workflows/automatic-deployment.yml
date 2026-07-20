@@ -69,6 +69,11 @@ jobs:
         run: flutter gen-l10n
         working-directory: ./things
 
+      - name: Check formatting (excludes generated files)
+        run: |
+          find lib test -name "*.dart" ! -name "*.mapper.dart" ! -name "*.gr.dart" ! -path "*l10n/app_localizations*" -print0 | xargs -0 dart format --set-exit-if-changed
+        working-directory: ./things
+
       - name: Analyze code
         run: flutter analyze
         working-directory: ./things
