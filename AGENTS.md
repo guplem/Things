@@ -6,6 +6,7 @@ Delegate to these agents at the right moments (each agent's own description cove
 
 - **pattern-scout**: before implementing any non-trivial feature, widget, model, or repository, and any time you ask "how do we do X here?". Returns real code examples with distilled rules.
 - **adr-checker**: **consult mode** before implementing in any ADR-relevant area (the "Architecture Decision Records (ADRs)" section lists them); **maintain mode** after such changes to create or update ADRs.
+- **validate**: before creating a PR or pushing, and any time you need to confirm the code still passes. Runs the repo's checks in CI's order (codegen, localizations, format, analyze, tests) and reports pass or fail.
 
 Beyond them, spawn subagents liberally: offload research, code exploration, and parallel analysis so the files they read stay out of your main context. Give each subagent one task.
 
@@ -29,7 +30,7 @@ The people reading your output may read English as a second language and may be 
 | Tests | `flutter test` |
 | Run locally | `flutter run -d chrome` |
 
-Whenever you verify a change (codegen, analyze, tests), use the `verify-project` skill.
+Whenever you verify a change, delegate to the **validate** agent: it runs codegen, localizations, the format check, analyze, and tests in CI's order and reports pass or fail.
 
 ## Rules
 
