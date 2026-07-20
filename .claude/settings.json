@@ -12,6 +12,11 @@
       "Bash(dart run build_runner build*)",
       "Bash(dart format *)",
       "Bash(dart analyze*)",
+      "Bash(gh issue *)",
+      "Bash(gh pr *)",
+      "Bash(gh label *)",
+      "Bash(gh api *)",
+      "Bash(gh repo view*)",
       "Bash(ls *)",
       "Bash(cat *)",
       "Bash(find *)",
@@ -37,6 +42,10 @@
           {
             "type": "command",
             "command": "case \"$CLAUDE_FILE\" in *.mapper.dart|*.gr.dart|*l10n/app_localizations*.dart) echo '[hook] WARNING: this is a GENERATED file. Revert the edit and change its source instead (see AGENTS.md).' ;; *_fs.dart|*router/app_router.dart) echo '[hook] Model or route source changed. Run from things/: dart run build_runner build --delete-conflicting-outputs' ;; *.arb) echo '[hook] Translations changed. Update BOTH app_en.arb and app_es.arb, then run from things/: flutter gen-l10n' ;; esac"
+          },
+          {
+            "type": "command",
+            "command": "case \"$CLAUDE_FILE\" in *.mapper.dart|*.gr.dart|*l10n/app_localizations*.dart) : ;; *.dart) dart format \"$CLAUDE_FILE\" >/dev/null 2>&1 || true ;; esac"
           }
         ]
       }
