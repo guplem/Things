@@ -26,6 +26,7 @@ The people reading your output may read English as a second language and may be 
 | Install deps | `flutter pub get` |
 | Codegen (after model or route changes) | `dart run build_runner build --delete-conflicting-outputs` |
 | Localizations (after `.arb` changes) | `flutter gen-l10n` |
+| Format check (excludes generated files) | see the **validate** agent |
 | Analyze | `flutter analyze` |
 | Tests | `flutter test` |
 | Run locally | `flutter run -d chrome` |
