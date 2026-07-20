@@ -56,10 +56,7 @@ class SessionSchedule extends StatelessWidget {
                                 title: Text(localizedText(context).newActiveThingRecommended),
                                 content: Text(localizedText(context).newActiveThingRecommendedDescription),
                                 actions: [
-                                  TextButton(
-                                    onPressed: () => AppRouter().maybePop(false),
-                                    child: Text(localizedText(context).cancel),
-                                  ),
+                                  TextButton(onPressed: () => AppRouter().maybePop(false), child: Text(localizedText(context).cancel)),
                                   FilledButton(
                                     onPressed: () => AppRouter().maybePop(true),
                                     child: Text(localizedText(context).switchToSomething(recommended.nameFormatted)),

@@ -123,13 +123,7 @@ void main() {
       // fits, so the loop keeps going until the internal `maxIterations` cap.
       final Set<ThingFS> manyThings = {
         for (int i = 0; i < 40; i++)
-          ThingFS(
-            id: id(),
-            groupId: id(),
-            importance: 1.0,
-            durationMin: const Duration(minutes: 1),
-            durationMax: const Duration(minutes: 1),
-          ),
+          ThingFS(id: id(), groupId: id(), importance: 1.0, durationMin: const Duration(minutes: 1), durationMax: const Duration(minutes: 1)),
       };
 
       // NOTE (characterization): the cap prevents an unbounded loop, but on the
@@ -139,11 +133,7 @@ void main() {
       // capped schedule (never more than `maxIterations` + 1 Things) and does
       // NOT hang. This test pins the debug-build behavior.
       expect(
-        () => PrioritizationAlgorithm.getSchedule(
-          thingsToSchedule: manyThings,
-          start: now,
-          endOfAvailableTime: now.add(const Duration(days: 10)),
-        ),
+        () => PrioritizationAlgorithm.getSchedule(thingsToSchedule: manyThings, start: now, endOfAvailableTime: now.add(const Duration(days: 10))),
         throwsA(isA<AssertionError>()),
       );
     });
