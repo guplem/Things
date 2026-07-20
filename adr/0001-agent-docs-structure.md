@@ -11,7 +11,7 @@ The Galtea monorepo established a structure worth copying: a root `AGENTS.md` as
 - `AGENTS.md` at the repo root is the canonical, always-loaded map. `CLAUDE.md` is a one-line `@AGENTS.md` shim so Claude Code loads it. GitHub Copilot, Cursor, and similar tools read `AGENTS.md` natively, so `.github/copilot-instructions.md` is deleted; its unique content moved into `AGENTS.md` and the `add-feature-module` skill.
 - Skills live committed directly at `.claude/skills/<name>/SKILL.md`. No `.agents/skills/` canonical tree, no gitignored mirror, no sync scripts.
 - All skills are model-invocable (no `disable-model-invocation` frontmatter). The set is small, so the startup-context cost of their descriptions is low, and no `/invoke` chaining skill is needed.
-- Subagents live at `.claude/agents/<name>.md` (`pattern-scout`, `adr-checker`).
+- Subagents live at `.claude/agents/<name>.md` (`pattern-scout`, `adr-checker`, `validate` (runs the repo's check sequence in CI's order), `docs-checker` (catches documentation drift after a change)).
 - ADRs live in this single `adr/` directory, indexed as one-line rows in `AGENTS.md`.
 - `.claude/settings.json` holds the permission allow/deny lists and PostToolUse hooks (codegen reminders, generated-file warnings).
 
