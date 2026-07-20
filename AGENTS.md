@@ -67,6 +67,7 @@ New behaviour is developed **test-first, red-green-refactor**. Before changing l
 
 - Branch from `main`, PR back to `main` (merging deploys to production). Whenever you create a branch, use the `create-branch` skill.
 - Conventional commits: `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`.
+- Local git hooks run the format check and `flutter analyze` before each commit (`lefthook.yml`; setup in `things/README.md`). CI is the real gate; if an older local Flutter fails analyze spuriously, `git commit --no-verify` bypasses the hook once.
 
 ### Staging, Committing & Pushing
 
