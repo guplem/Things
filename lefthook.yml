@@ -1,0 +1,21 @@
+# Local git hooks, run by lefthook when you commit.
+# Install once per clone: see the "Git hooks" section in things/README.md.
+#
+# These mirror the CI checks, so unformatted or failing code is caught before
+# it is committed instead of only at the merge gate. There is no post-merge
+# codegen hook: the generated files (*.mapper.dart, *.gr.dart, l10n) are
+# committed (see adr/0010), so a pull already has them up to date.
+#
+# NOTE: a local Flutter SDK older than CI's can make `flutter analyze` report
+# an error the change did not cause. When that happens, bypass the hook with
+# `git commit --no-verify` and let CI (stable channel) be the source of truth.
+
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      root: "things/"
+      run: find lib test -name "*.dart" ! -name "*.mapper.dart" ! -name "*.gr.dart" ! -path "*l10n/app_localizations*" -print0 | xargs -0 dart format --set-exit-if-changed
+    analyze:
+      root: "things/"
+      run: flutter analyze

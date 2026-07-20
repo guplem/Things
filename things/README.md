@@ -77,6 +77,19 @@ flutter pub get         # Install dependencies
 
 First time here? Create and connect your own Firebase project first: see "Deploy your own instance" in the [root README](/README.md).
 
+### Git hooks (recommended)
+
+This repo ships local git hooks through [lefthook](https://github.com/evilmartians/lefthook) (a small tool that runs scripts on git events). On every commit they run the same format check and `flutter analyze` that CI runs, so a problem is caught before you push instead of only at the merge gate. Install once per clone:
+
+```bash
+npm install -g lefthook   # you already have Node for the Firebase CLI; other options: https://github.com/evilmartians/lefthook/blob/master/docs/install.md
+lefthook install          # run from the repo root; this wires the hooks into .git/hooks
+```
+
+After that, `git commit` runs the checks automatically. The hook config is [`lefthook.yml`](/lefthook.yml) at the repo root.
+
+If your local Flutter SDK is older than the one CI uses, `flutter analyze` can report an error your change did not cause. When that happens, commit with `git commit --no-verify` to skip the hook once, and let CI (which uses the stable channel) be the source of truth.
+
 ### Running the Project
 
 ```bash
