@@ -24,4 +24,4 @@ All paths are under `things/lib/` and all commands run from `things/`.
 5. **Translations**: add every user-visible string to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_es.arb`, run `flutter gen-l10n`, and read them via `localizedText(context).<key>`.
 6. **Tests** in `things/test/`, modeled after `algorithm_test.dart` / `categorization_test.dart` (pure Dart, no Firestore emulator). Call `LoggedUserService();` at the start of `main()` so singletons resolve. Per the TDD rule in `AGENTS.md`, write each behaviour's failing test before the code that makes it pass: in practice, write the model test alongside step 1, red first.
 
-Finish with the `verify-project` skill.
+Finish by delegating to the **validate** agent.
