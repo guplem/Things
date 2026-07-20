@@ -47,7 +47,7 @@ Whenever you verify a change, delegate to the **validate** agent: it runs codege
 
 ## Gotchas
 
-- A fresh clone will not compile until codegen and `flutter gen-l10n` run.
+- Generated files are committed (`*.mapper.dart`, `*.gr.dart`, `lib/l10n/app_localizations*.dart`, `firebase_options.dart`), so a fresh clone compiles as-is. Re-run codegen and `flutter gen-l10n` only after you change their sources (`*_fs.dart`, `app_router.dart`, `app_*.arb`); the committed output is then updated in the same commit.
 - `things/pubspec.yaml` `version:` is overwritten at build time by CI from the GitHub Actions run number and is not committed back, so the value in git is only a placeholder; do not rely on it or bump it by hand.
 - The `use_build_context_synchronously` lint is disabled: you must still check `context.mounted` after every `await` before using a `BuildContext`.
 - `lib/sandbox/` is a debug-only playground (blocked in release by `DebugGuard`).
@@ -129,6 +129,9 @@ ADRs live in `adr/`. Each records one architectural decision or cross-cutting st
 | `0005-ci-never-commits-back-to-main.md` | CI never commits/pushes to `main`; version derived from `github.run_number`, README TOC generator removed |
 | `0006-billing-abuse-defenses-deferred-until-blaze.md` | Billing-abuse defenses (kill switch, App Check, key restriction) deferred until Blaze; Spark plan caps cost at $0 |
 | `0007-red-green-tdd.md` | Mandatory red-green TDD for pure-Dart logic; the required `analyze-and-test` check is the gate |
+| `0008-streamed-repository-cache.md` | Singleton repositories with an in-memory cache synced from Firestore streams; `get()` notifiers for UI |
+| `0009-auto-route-navigation-with-guards.md` | auto_route navigation via `AppRouter().navigate`; per-route guards are UX, Firestore rules are the boundary |
+| `0010-dart-mappable-firestore-models.md` | `*_fs.dart` dart_mappable models; `@MappableField(key:)` is the stored schema; mappers committed |
 
 ## Coding Standards
 
