@@ -147,7 +147,7 @@ Whenever you rename or refactor a symbol, use the `rename-symbol` skill.
 
 ## Debugging
 
-Whenever a fix attempt fails or a bug needs root-causing, use the `debug-issue` skill.
+Whenever a fix attempt fails or a bug needs root-causing, use the `debug` skill.
 
 ## Writing Prompts for Agents and Rules
 

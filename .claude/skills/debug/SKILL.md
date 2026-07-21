@@ -1,5 +1,5 @@
 ---
-name: debug-issue
+name: debug
 description: Diagnose a bug or a failed fix by brainstorming root causes, narrowing to the most likely, and validating with targeted logs before changing code. Use when a fix attempt failed or a reported behavior needs root-causing.
 ---
 
