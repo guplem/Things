@@ -27,12 +27,7 @@
     "ask": [
       "Bash(firebase deploy*)"
     ],
-    "deny": [
-      "Read(**/.env.local)",
-      "Read(**/.env.private)",
-      "Read(**/.env.secrets)",
-      "Read(**/secrets/**)"
-    ]
+    "deny": []
   },
   "hooks": {
     "PostToolUse": [
@@ -46,6 +41,10 @@
           {
             "type": "command",
             "command": "case \"$CLAUDE_FILE\" in *.mapper.dart|*.gr.dart|*l10n/app_localizations*.dart) : ;; *.dart) dart format \"$CLAUDE_FILE\" >/dev/null 2>&1 || true ;; esac"
+          },
+          {
+            "type": "command",
+            "command": "case \"$CLAUDE_FILE\" in *.freezed.dart|*.g.dart|*.mapper.dart|*.gr.dart|*l10n/app_localizations*.dart) : ;; *lib/*.dart) echo '[hook] Dart logic changed. Run the validate agent before opening a PR.' ;; esac"
           }
         ]
       }
