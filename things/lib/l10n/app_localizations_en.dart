@@ -1163,6 +1163,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get areYouSureEndSession => 'Are you sure you want to end the session?';
 
   @override
+  String removeActiveThingOnEndSessionQuestion(Object thingName) {
+    return 'Do you also want to remove \"$thingName\" as your active Thing?';
+  }
+
+  @override
   String get startSessionWithShortTask => 'Start session with a short task';
 
   @override
