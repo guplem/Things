@@ -2000,6 +2000,12 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to end the session?'**
   String get areYouSureEndSession;
 
+  /// No description provided for @removeActiveThingOnEndSessionQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you also want to remove \"{thingName}\" as your active Thing?'**
+  String removeActiveThingOnEndSessionQuestion(Object thingName);
+
   /// No description provided for @startSessionWithShortTask.
   ///
   /// In en, this message translates to:

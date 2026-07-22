@@ -141,6 +141,7 @@ ADRs live in `adr/`. Each records one architectural decision or cross-cutting st
 - **Match existing patterns.** Before writing code, find similar implementations and follow their style, structure, and conventions (the **pattern-scout** agent does this).
 - **Explicit type annotations** are mandatory for all parameters, return types, and non-trivial variables.
 - **Comment the _why_, never the _what_.** A comment must carry information the code cannot: a non-obvious constraint, an intentional divergence, a gotcha a future reader would reintroduce. Do not document self-explanatory names or signatures, and match the comment density of the surrounding file.
+- **Dialog `builder` uses its own `context`.** In a `showDialog` / `showModalBottomSheet` `builder`, name the parameter `context` and build the dialog from it (matches `session_schedule.dart`, `save_before_exit_warning.dart`); never read the enclosing method's context inside the builder. Name a callback argument you never use `_` (then `__`, `___`), like the trailing `child` of a `ValueListenableBuilder`.
 
 ## Refactoring Safety
 

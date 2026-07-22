@@ -323,6 +323,7 @@
   "anyImportance": "Any importance",
   "endSession": "End session",
   "areYouSureEndSession": "Are you sure you want to end the session?",
+  "removeActiveThingOnEndSessionQuestion": "Do you also want to remove \"{thingName}\" as your active Thing?",
   "startSessionWithShortTask": "Start session with a short task",
   "startSessionWithShortTaskDescription": "Begin each session with a quick task to build momentum",
   "motivationalMessageKeepGoing": "Let's keep going!",

@@ -325,6 +325,7 @@
   "endSession": "Finalizar sesión",
   "endSession": "Terminar sesión",
   "areYouSureEndSession": "¿Estás seguro de que quieres terminar la sesión?",
+  "removeActiveThingOnEndSessionQuestion": "¿Quieres quitar también \"{thingName}\" como tu Cosa activa?",
   "startSessionWithShortTask": "Comenzar sesión con tarea corta",
   "startSessionWithShortTaskDescription": "Iniciar cada sesión con una tarea rápida para ganar impulso",
   "motivationalMessageKeepGoing": "¡Sigamos adelante!",

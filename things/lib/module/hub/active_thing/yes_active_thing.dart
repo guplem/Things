@@ -2,13 +2,11 @@ import "package:flutter/material.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:intl/intl.dart";
 import "package:things/flutter_essentials/library.dart";
-import "package:things/global/widgets/data_widget.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
-import "package:things/module/duration/duration_editor.dart";
-import "package:things/module/duration/min_max_duration.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
+import "package:things/module/hub/active_thing/active_thing_helper.dart";
 import "package:things/module/prioritization_algorithm.dart";
 import "package:things/module/search/search_page.dart";
 import "package:things/module/thing/data/thing_fs.dart";
@@ -160,7 +158,7 @@ class _YesActiveThingState extends State<YesActiveThing> {
 
                       return Padding(
                         padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
-                        child: TextButton(onPressed: () => _handleCouldNotFinish(context, thing), child: Text(localizedText(context).couldNotFinish)),
+                        child: TextButton(onPressed: () => handleCouldNotFinish(context, thing), child: Text(localizedText(context).couldNotFinish)),
                       );
                     },
                   ),
@@ -214,45 +212,6 @@ class _YesActiveThingState extends State<YesActiveThing> {
       if (!context.mounted) return;
       PrioritizationAlgorithm.updateActiveThing(context);
     }
-  }
-
-  void _handleCouldNotFinish(BuildContext context, ThingFS thing) async {
-    if (thing.isRecurrent) {
-      // Simply remove the active thing without updating duration
-      await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
-    }
-
-    if (!context.mounted) return;
-    DataWidget.inPopup(
-      context,
-      title: localizedText(context).updateRemainingTime,
-      closeButtonText: localizedText(context).cancel,
-      additionalActions: [
-        TextButton(
-          onPressed: () async {
-            // Clear the active thing without updating duration
-            await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
-            // Close the popup
-            AppRouter().maybePop();
-          },
-          child: Text(localizedText(context).dontChange),
-        ),
-      ],
-      editor: (BuildContext dialogContext) => DurationEditor(
-        emptySelectionAllowed: false,
-        initialValue: thing.expectedDuration,
-        onUpdate: (MinMaxDuration? newValue) async {
-          if (newValue != null && newValue.min != null && newValue.max != null) {
-            // Update the thing with the new estimated duration
-            await ThingRepository().durationChange(thingReference: thing.asRef(), durationMin: newValue.min!, durationMax: newValue.max!);
-            // Clear the active thing
-            await UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: false);
-            // Close the popup
-            if (dialogContext.mounted) AppRouter().maybePop();
-          }
-        },
-      ),
-    );
   }
 
   bool isActiveThingOld(ThingFS thing) {
