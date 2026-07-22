@@ -78,7 +78,7 @@ class _SessionDurationState extends State<SessionDuration> {
   Future<void> _handleEndSession(BuildContext context) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
-      builder: (BuildContext _) {
+      builder: (BuildContext context) {
         return AlertDialog(
           title: Text(localizedText(context).endSession),
           content: Text(localizedText(context).areYouSureEndSession),
@@ -106,7 +106,7 @@ class _SessionDurationState extends State<SessionDuration> {
     if (!context.mounted) return;
     final bool? removeActiveThing = await showDialog<bool>(
       context: context,
-      builder: (BuildContext _) {
+      builder: (BuildContext context) {
         return AlertDialog(
           title: Text(localizedText(context).removeSomething(localizedText(context).activeThing)),
           content: Text(localizedText(context).removeActiveThingOnEndSessionQuestion(activeThing.nameFormatted)),
