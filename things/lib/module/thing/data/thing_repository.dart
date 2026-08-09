@@ -93,8 +93,14 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
 
   Set<ThingFS> get thingsNotDeletedRawData => rawData.where((element) => element.deletionDate == null).toSet();
 
+  /// The text of a Thing that the fuzzy search compares the search text against.
+  /// A missing name or description contributes nothing: interpolating it would put the word "null" in the text, which both
+  /// matches the query "null" and lifts the score of every unrelated query above the cutoff.
+  /// The text is not lowercased here because the fuzzy matcher already lowercases both sides before comparing.
+  static String _searchableText(ThingFS thing) => <String?>[thing.name, thing.description].whereNotNull().join(" ");
+
   /// Performs a fuzzy search on the given [searchText] within the provided [things].
-  /// If [things] is not provided, it defaults to searching within all non-deleted things.
+  /// If [things] is not provided, it defaults to searching within every Thing in the cache, deleted ones included.
   /// Returns a sorted list of [ThingRef] by text similarity.
   List<ThingRef> thingsSearch({required String searchText, Set<ThingFS>? things, int limit = 20}) {
     // Old: Previsouly the search was done in the databse but firebase does not have proper text search: https://stackoverflow.com/a/68226813/7927429
@@ -106,7 +112,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
       query: searchText,
       limit: limit,
       choices: things.toList(growable: false),
-      getter: (thing) => "${thing.name?.toLowerCase()} ${thing.description?.toLowerCase()}",
+      getter: _searchableText,
       cutoff: 35, // out of 100 (?) - the higher the more accurate but less results, since we are using "limit", we could be less strict on this
     );
 
