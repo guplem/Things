@@ -46,6 +46,7 @@ Whenever you verify a change, delegate to the **validate** agent: it runs codege
 - UI conventions: `ThemeCustom.colorScheme(context)` / `ThemeCustom.textTheme(context)` instead of `Theme.of(context)`; every user-visible string through `localizedText(context).<key>`, never hardcoded; prefer `ValueNotifier` + `ValueListenableBuilder` over `setState`.
 - Translations: add keys to BOTH `lib/l10n/app_en.arb` and `app_es.arb`, then run `flutter gen-l10n`.
 - Tests live in `things/test/`; they are pure Dart (no Firestore emulator). Model new tests after `algorithm_test.dart` / `categorization_test.dart`, and call `LoggedUserService();` at the start of `main()` so singletons resolve.
+- Tests assert **behavior, never object identity**: `identical(...)` on a cache passes for a wrong implementation that reuses the same instance. When behavior alone cannot show the difference, expose a counter marked `@visibleForTesting` and assert it **together with** the visible result.
 
 ## Gotchas
 
