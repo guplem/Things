@@ -18,6 +18,16 @@ These rules apply when authoring or editing any AI-facing content in this repo: 
 - **Trust effort, not scaffolding, for depth.** Do not write "think step by step" or "reason carefully" as a generic kick. Prompt for depth only when the task has a specific reason to need it, and pair it with concrete structure.
 - **Follow the repo's writing style.** Every file here counts as a technical document, so both layers of the `AGENTS.md` "Writing style" section apply: Zinsser's four principles for all prose, and ASD-STE100 on top. That section is the one home for the rules; never restate them here.
 
+## Instruction files are living
+
+Every AI-facing file here is meant to be updated: `AGENTS.md`, `adr/AGENTS.md`, skills, subagents, ADRs, and the code comments in the repo. When you learn something during a task that would help future agents, update the right file in the same session. When a file holds wrong or outdated information, fix it or remove it; do not leave it to mislead the next reader. Keeping these files true is part of the work, not a separate chore.
+
+## Do not restate the user's global rules
+
+Some rules live in the user's global configuration (`~/.claude/CLAUDE.md`) and already apply to every project. Do not copy those into a project file. A repeated global rule bloats the always-loaded context and drifts out of sync with the source. Reference it if you must; do not duplicate it.
+
+This repo makes two deliberate exceptions, and `AGENTS.md` states both in full. The first is the **writing style**, because a teammate who clones this repo may have no global configuration at all. The second is the **commit and push permission** rule, because merging here deploys to production, so the rule must hold even for an agent that runs with a different configuration. Leave both where they are.
+
 ## Writing and restructuring AGENTS.md (the map-not-manual standard)
 
 `AGENTS.md` loads into context on every session, so every line costs attention the agent could spend on the task. The agent already knows how to code; long files make it follow each individual rule less reliably. So `AGENTS.md` must contain only what the agent cannot infer and needs at every code touch: product and architecture facts, conventions that diverge from the obvious default, and load-bearing gotchas. Everything else moves to a skill or is cut.
@@ -26,7 +36,7 @@ These rules apply when authoring or editing any AI-facing content in this repo: 
 
 - **Keep inline** (stays always-on in `AGENTS.md`): non-negotiables, the architecture map, conventions an agent would otherwise get wrong, and each load-bearing gotcha (a rule that prevents a recurring bug). Write each as one direct rule. A short code snippet or a one-line why can stay inline; on its own it does not justify a skill.
 - **Move to a skill** (loads only when relevant): a procedure or way-of-working, meaning a "how to do X" the agent invokes when performing X. Code examples and why-explanations move with it only when they serve that procedure. Link the skill from `AGENTS.md` with an imperative "Whenever you <do X>, use the `<skill>` skill".
-- **Cut**: anything already written elsewhere (an ADR, `things/README.md`, another instruction file), anything a competent agent already knows, and ADR-table rows written as summaries. An ADR table is a one-line index, never a summary.
+- **Cut**: anything already written elsewhere (an ADR, `things/README.md`, another instruction file, or the global config), anything a competent agent already knows, and ADR-table rows written as summaries. An ADR table is a one-line index, never a summary.
 
 ### The safety rule: never drop performance-relevant knowledge
 
