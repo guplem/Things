@@ -16,6 +16,7 @@ These rules apply when authoring or editing any AI-facing content in this repo: 
 - **Write the rule, not the reminder.** A prompt is read fresh each time; it cannot nudge the model mid-task. Put everything required for correctness up front, not buried in closing instructions or tips.
 - **Avoid round-number counts unless the count itself matters.** "Brainstorm 5-7 causes" is interpreted as a hard range. Use "a handful", "several", or a range scaled to the task when breadth is the goal but the exact number is not.
 - **Trust effort, not scaffolding, for depth.** Do not write "think step by step" or "reason carefully" as a generic kick. Prompt for depth only when the task has a specific reason to need it, and pair it with concrete structure.
+- **Follow the repo's writing style.** Every file here counts as a technical document, so both layers of the `AGENTS.md` "Writing style" section apply: Zinsser's four principles for all prose, and ASD-STE100 on top. That section is the one home for the rules; never restate them here.
 
 ## Writing and restructuring AGENTS.md (the map-not-manual standard)
 
