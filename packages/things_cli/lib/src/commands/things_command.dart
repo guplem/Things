@@ -9,6 +9,7 @@ import "package:things_cli/src/config/config_dir.dart";
 import "package:things_cli/src/config/credentials.dart";
 import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/system/terminal.dart";
+import "package:things_cli/src/things/library.dart";
 
 /// What a command prints: [json] with `--json`, [text] otherwise.
 class CommandOutput {
@@ -61,6 +62,16 @@ abstract class ThingsCommand extends Command<int> {
   FirestoreClient firestore() {
     final AuthSession authSession = session;
     return FirestoreClient(httpClient: context.httpClient, projectId: authSession.credentials.projectId, idToken: authSession.idToken);
+  }
+
+  /// Loads the person's user document, groups, and Things. Fails with `not_logged_in` before any network call.
+  Future<ThingsLibrary> loadLibrary() => LibraryLoader(firestore: firestore(), uid: session.credentials.uid).load();
+
+  /// The one positional argument of a command that acts on a single item.
+  String singleArgument(String name) {
+    final List<String> rest = argResults!.rest;
+    if (rest.length != 1) usageException("Pass exactly one $name.");
+    return rest.single;
   }
 
   @override
