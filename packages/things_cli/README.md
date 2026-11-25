@@ -82,6 +82,8 @@ things next --minutes 20 --groups Home   # the same, with other inputs for this 
 things active                            # your active Thing in the app
 things next --set-active                 # pick the best Thing and make it your active Thing
 things add --group Home --name "Buy milk" --importance critical --duration-max 15
+things edit g1/t1 --description "Step 2" --start 2026-03-01   # change only the given fields
+things edit g1/t1 --clear finish,description                # remove values
 things complete g1/t1                    # done, like the Done button of the app
 things reject g1/t1                      # not now, like the Reject button of the app
 things reject g1/t1 --delete             # delete it instead (the app can restore it)
@@ -102,6 +104,7 @@ things snapshot --out ~/www/things.json  # one JSON file for a dashboard (see "S
   - `complete` adds now to the completion dates. `reject` records now as the last rejection, so the Thing is not picked again for 15 minutes. `reject --delete` deletes the Thing instead, like the delete choice of the app's rejection page.
   - When the Thing is your active Thing, `complete`, `reject` and `reject --delete` also clear your active Thing, as the app does. `next --set-active` stores the picked Thing as your active Thing.
   - `add` starts from the app's defaults (importance `mandatory`, 0 to 5 minutes, done once) and checks the app's rules: a name or a description, and no impossible or circular dependencies (code `invalid_thing`). `--importance` takes one of the app's four levels: `negligible`, `desirable`, `mandatory` or `critical`. The app's slider stores exactly 0, 1/3, 2/3 or 1, so the CLI stores the exact value of the level and refuses a number. `--start` and `--finish` take a date or a date and time; without a time zone, they are local time. The CLI stores every date as UTC text with `Z`, the same text as the app for the same moment. The app's rejection page can also change a Thing's duration, schedule, frequency or importance before the rejection; the CLI does not offer those changes.
+- **`edit`** changes only the fields that you pass: `--name`, `--description`, `--importance`, `--duration-min`, `--duration-max`, `--start`, `--finish`. `--clear` removes the description, or the start or finish date, as the app's editor can. Like the editor, `edit` stores the trimmed text, and an emptied name or description as `""`. It writes exactly the changed fields plus `updateDate`, like the app's single-field changes, and a new importance also clears the old `priority` field, as the app does. It checks the same rules as the app's Thing editor (`invalid_thing`). An `edit` with nothing to change is a usage error; an `edit` whose values equal the stored ones writes nothing and reports `"changedFields": []`.
 - **No automatic clean-up.** The read commands never write. The app also deletes old finished Things automatically when it loads them; the CLI does not.
 
 ### The Thing object
