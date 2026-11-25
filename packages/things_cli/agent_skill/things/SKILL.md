@@ -29,6 +29,7 @@ description: Use the person's Things through the `things` command-line program. 
 | see their groups | `things groups --json` |
 | add a Thing | `things add --group <id or name> --name <text> --json` |
 | change a Thing | `things edit <groupId/thingId> --description <text> --json` (any field of `add`) |
+| move a Thing to another group | `things move <groupId/thingId> --to <id or name> --json` |
 | mark a Thing as done | `things complete <groupId/thingId> --json` |
 | say "not now" to a Thing | `things reject <groupId/thingId> --json` |
 | delete a Thing | `things reject <groupId/thingId> --delete --json` |
@@ -50,6 +51,7 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 
 - **Add:** choose the group from the person's own rules about what goes where. When no rule fits, ask. Set `--importance` with a level name: `negligible`, `desirable`, `mandatory` (the default) or `critical`. Optional: `--description`, `--duration-min` and `--duration-max` in minutes, `--start` and `--finish` dates.
 - **Edit:** pass only the fields that change; the others stay. To remove a value, pass `--clear` with one or more of: `description`, `start`, `finish`. Keep a long-running Thing up to date this way: write the current step in `--description`, and move `--start` while the matter waits for someone.
+- **Move:** confirm with the person first. The Thing gets a new id: use the `thing` of the result from then on. Its Needs, the Things that depend on it, and the active Thing follow it.
 - **Complete** and **reject** need no confirmation when the person asked for them. Reject means "not now": Things does not pick the Thing again for 15 minutes.
 - **Delete** (`reject --delete`): confirm with the person first. The app can restore a deleted Thing.
 - **Dashboard:** if the person's setup names a snapshot file, run `things snapshot --out <that file> --json` after each write.
@@ -73,6 +75,9 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 | `thing_ambiguous`, `group_ambiguous` | Use `groupId/thingId`, or the group id, from the message. |
 | `invalid_thing` | Tell the person what is missing (a name, or a valid dependency). |
 | `user_not_found` | Ask the person to open the app and log in once. |
+| `concurrent_change` | Someone changed the same data at the same time, and nothing was written. Run the same command again once. If it fails again, tell the person. |
+| `not_found`, `already_exists` | Nothing was written. Run `things list --json` to get the current ids, then try once more. |
+| `too_many_writes` | The change is too large for the program. Ask the person to do it in the app. |
 | `permission_denied` | The person cannot change that group. Tell them. |
 | `network` | Tell the person that Things cannot be reached now. |
 | `usage` | Fix the command. Read `things <command> --help`. |

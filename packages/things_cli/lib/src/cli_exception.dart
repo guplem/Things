@@ -27,6 +27,9 @@ abstract final class ErrorCode {
   static const String invalidThing = "invalid_thing";
   static const String userNotFound = "user_not_found";
   static const String fileWriteFailed = "file_write_failed";
+  static const String concurrentChange = "concurrent_change";
+  static const String alreadyExists = "already_exists";
+  static const String tooManyWrites = "too_many_writes";
   static const String internal = "internal_error";
 
   /// Every code above. The agent skill test checks that the skill names only these codes.
@@ -56,6 +59,9 @@ abstract final class ErrorCode {
     invalidThing,
     userNotFound,
     fileWriteFailed,
+    concurrentChange,
+    alreadyExists,
+    tooManyWrites,
     internal,
   ];
 }
