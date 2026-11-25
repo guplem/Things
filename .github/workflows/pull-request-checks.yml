@@ -1,6 +1,6 @@
 name: Pull request checks
 
-# Runs static analysis and the test suite on every pull request targeting main.
+# Runs static analysis and the test suite (app and core package) on every pull request targeting main.
 # Deploy (production Firebase Hosting) lives in automatic-deployment.yml and runs
 # only on push to main; this workflow intentionally has NO deploy steps.
 # Make this a required check in the repo branch protection rules so a PR cannot
@@ -33,6 +33,30 @@ jobs:
           flutter-version-file: things/.fvmrc
           architecture: x64
           cache: true
+
+      # The pure-Dart core package (models and decision logic, see adr/0012).
+      # Its checks run in this same job so the required `analyze-and-test`
+      # check covers them too.
+      - name: Install core package dependencies
+        run: dart pub get
+        working-directory: ./packages/things_core
+
+      - name: Generate core package models
+        run: dart run build_runner build
+        working-directory: ./packages/things_core
+
+      - name: Check core package formatting (excludes generated files)
+        run: |
+          find lib test -name "*.dart" ! -name "*.mapper.dart" -print0 | xargs -0 dart format --set-exit-if-changed
+        working-directory: ./packages/things_core
+
+      - name: Analyze core package
+        run: dart analyze --fatal-infos
+        working-directory: ./packages/things_core
+
+      - name: Test core package
+        run: dart test
+        working-directory: ./packages/things_core
 
       - name: Install dependencies
         run: flutter pub get

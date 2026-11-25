@@ -9,6 +9,7 @@ import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_fs.dart";
+import "package:things_core/things_core.dart" show UserMutations;
 
 class UserRepository extends iRepository<UserFS> {
   // Static private reference to the instance
@@ -158,25 +159,16 @@ class UserRepository extends iRepository<UserFS> {
 
   /// Partially updates the user with the new thing and group, and removes the active thing if it is the same as the new thing (if specified in the method parameter)
   Future<void> updateActiveThing({required ThingFS? newThing, required bool removeActiveThingIfEqualsGivenThing}) {
-    UserFS newUser = LoggedUserService().userNotifier.value!;
-
-    String? finalNewThing;
-    String? finalNewGroup;
-
-    if (newThing != null) {
-      if (newUser.activeThing != newThing.id || !removeActiveThingIfEqualsGivenThing) {
-        finalNewThing = newThing.id;
-        finalNewGroup = newThing.groupId;
-      }
-    }
-
-    Map<String, dynamic> userJson = UserFS(activeThing: finalNewThing, activeThingGroup: finalNewGroup, activeThingSetDate: DateTime.now()).toMap();
+    Map<String, dynamic> fields = UserMutations.setActiveThing(
+      user: LoggedUserService().userNotifier.value!,
+      newThing: newThing,
+      removeActiveThingIfEqualsGivenThing: removeActiveThingIfEqualsGivenThing,
+      now: DateTime.now(),
+    );
+    Object? finalNewThing = fields["activeThing"];
+    Object? finalNewGroup = fields["activeThingGroup"];
     return _documentOfLoggedUser()
-        .update({
-          "activeThing": userJson["activeThing"],
-          "activeThingGroup": userJson["activeThingGroup"],
-          "activeThingSetDate": userJson["activeThingSetDate"],
-        })
+        .update(fields)
         .then((_) => Debug.logUploaded("Active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup'"))
         .catchError(
           (error) => Debug.logError("Failed to update active thing of logged user updated to '$finalNewThing' of group '$finalNewGroup': $error"),

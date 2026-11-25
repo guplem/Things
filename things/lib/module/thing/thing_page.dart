@@ -109,7 +109,7 @@ class _ThingPageState extends State<ThingPage> {
                             builder: (context) => AlertDialog(
                               title: Text(localizedText(context).warning),
                               content: Text(
-                                savedThing.deleted()
+                                savedThing.deleted(date: DateTime.now())
                                     ? localizedText(context).deletePermanently
                                     : localizedText(context).deleteWarning(savedThing.nameFormatted),
                               ),
@@ -117,7 +117,7 @@ class _ThingPageState extends State<ThingPage> {
                                 TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).cancel)),
                                 FilledButton(
                                   onPressed: () {
-                                    if (savedThing.deleted()) {
+                                    if (savedThing.deleted(date: DateTime.now())) {
                                       ThingRepository().deleteHard(parentDocumentIds: [savedThing.groupId], documentIds: {savedThing.id!});
                                       AppRouter().popUntilPoppedRouteWithName(ThingRoute.name);
                                     } else {
@@ -324,7 +324,7 @@ class _ThingPageState extends State<ThingPage> {
                                   editor: DependenciesDependantEditor(
                                     thingId: savedThing?.id,
                                     groupId: savedThing?.groupId,
-                                    initialValue: savedThing?.dependantsOfThing(),
+                                    initialValue: savedThing?.dependantsOfThing(allThings: ThingRepository().rawData),
                                     onUpdate: (newValue) {
                                       dependants = newValue;
                                       if (savedThing != null) {

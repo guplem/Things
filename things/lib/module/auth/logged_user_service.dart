@@ -10,6 +10,7 @@ import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/theme/theme_dynamic.dart";
+import "package:things_core/things_core.dart" show CoreLog;
 import "package:universal_io/io.dart";
 
 class LoggedUserService {
@@ -21,7 +22,15 @@ class LoggedUserService {
 
   // Private constructor
   LoggedUserService._initialize() {
+    _routeCoreWarningsToDebug();
     _initializeAuthenticationStream();
+  }
+
+  /// Sends the core package's warnings to [Debug.logWarning], so they assert in development like the app's own warnings.
+  /// This singleton is the app's first one, in the app and in the tests, so this covers every later core call.
+  static void _routeCoreWarningsToDebug() {
+    CoreLog.onWarning = (String message, {required bool assertInDevelopment}) =>
+        Debug.logWarning(message, asAssertionInDevelopment: assertInDevelopment);
   }
 
   /// Stream of the authentication state and user data provided by Firebase Auth

@@ -1,5 +1,4 @@
-import "package:flutter/material.dart";
-import "package:things/flutter_essentials/library.dart";
+import "package:things_core/src/schedule/day_time.dart";
 
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
@@ -8,43 +7,43 @@ import "package:dart_mappable/dart_mappable.dart";
 // MANDATORY PART
 part "day_time_frame.mapper.dart";
 
-@MappableClass()
+@MappableClass(includeCustomMappers: [DayTimeMapper()])
 class DayTimeFrame with DayTimeFrameMappable {
   @MappableField(key: "start")
-  final TimeOfDay start;
+  final DayTime start;
   @MappableField(key: "end")
-  final TimeOfDay end;
+  final DayTime end;
 
   // final String d = "DAYTIME";
 
   const DayTimeFrame({required this.start, required this.end});
 
   bool isInRange(DateTime date) {
-    TimeOfDay dateTime = TimeOfDay.fromDateTime(date);
+    DayTime dateTime = DayTime.fromDateTime(date);
     return dateTime.isAfter(start) && dateTime.isBefore(end);
   }
 
   bool isBeforeStart(DateTime date) {
-    TimeOfDay dateTime = TimeOfDay.fromDateTime(date);
+    DayTime dateTime = DayTime.fromDateTime(date);
     return dateTime.isBefore(start);
   }
 
   bool isAfterStart(DateTime date) {
-    TimeOfDay dateTime = TimeOfDay.fromDateTime(date);
+    DayTime dateTime = DayTime.fromDateTime(date);
     return dateTime.isAfter(start);
   }
 
   bool isBeforeEnd(DateTime date) {
-    TimeOfDay dateTime = TimeOfDay.fromDateTime(date);
+    DayTime dateTime = DayTime.fromDateTime(date);
     return dateTime.isBefore(end);
   }
 
   bool isAfterEnd(DateTime date) {
-    TimeOfDay dateTime = TimeOfDay.fromDateTime(date);
+    DayTime dateTime = DayTime.fromDateTime(date);
     return dateTime.isAfter(end);
   }
 
-  // DayTimeFrame copyWith({TimeOfDay? start, TimeOfDay? end}) {
+  // DayTimeFrame copyWith({DayTime? start, DayTime? end}) {
   //   return DayTimeFrame(
   //     start: start ?? this.start,
   //     end: end ?? this.end,

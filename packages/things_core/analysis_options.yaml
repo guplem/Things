@@ -1,0 +1,20 @@
+# Same rules as things/analysis_options.yaml, on the pure-Dart lint set
+# (flutter_lints would pull in the Flutter SDK).
+include: package:lints/recommended.yaml
+
+linter:
+  rules:
+    prefer_double_quotes: true
+    always_use_package_imports: true
+    avoid_relative_lib_imports: true
+    type_init_formals: true
+    type_annotate_public_apis: true
+    always_declare_return_types: true
+    avoid_types_as_parameter_names: true
+    test_types_in_equals: true
+    annotate_overrides: true
+    sort_unnamed_constructors_first: true
+    recursive_getters: true
+
+formatter:
+  page_width: 150

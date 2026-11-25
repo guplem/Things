@@ -8,6 +8,7 @@ import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
+import "package:things_core/things_core.dart" show ThingMutations;
 
 class ThingCreation extends StatefulWidget {
   const ThingCreation({super.key, required this.onCreation, required this.onCancel, required this.groupOfThing});
@@ -74,7 +75,7 @@ class _ThingCreationState extends State<ThingCreation> {
                   ? null
                   : () async {
                       setState(() => creating = true);
-                      ThingFS thing = ThingFS(groupId: selectedGroupId!, name: name?.trimAndSetNullIfEmpty, updateDate: DateTime.now());
+                      ThingFS thing = ThingMutations.create(groupId: selectedGroupId!, name: name, now: DateTime.now());
 
                       final Query<ThingFS> queryOfCreatedThings = await ThingRepository().set(
                         objects: {thing},
