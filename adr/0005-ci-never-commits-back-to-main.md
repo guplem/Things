@@ -15,6 +15,8 @@ No CI workflow commits or pushes to `main`. Where a workflow used to persist a v
 
 `automatic-deployment.yml`'s top-level `permissions` block is `contents: read`: the workflow only checks out and reads the repository, and no longer needs `contents: write`.
 
+A workflow may get `contents: write` only to create tags and GitHub Releases, never to commit or push a branch. Give it to the one job that needs it, and keep `contents: read` as the workflow default. A tag and a release are not a commit to `main`, so the "Requirements for merge" ruleset does not apply to them. The CLI release workflow (`cli-release.yml`, ADR 0014) is the only such workflow today. It derives its version from its own `github.run_number`, like the deploy.
+
 **Rejected alternative:** give the deploy workflow a ruleset bypass (a GitHub App or a personal access token with elevated rights) so it could keep committing the version bump. Rejected because a bypass credential (a guarded secret, or an app installed into that fork's own GitHub account) has to be created and stored per fork, which reintroduces exactly the per-instance setup that `adr/0003-instance-specific-values-in-appconfig.md` and `adr/0004-fork-portable-deployment-pipeline.md` removed from the rest of the deploy pipeline.
 
 ## Consequences

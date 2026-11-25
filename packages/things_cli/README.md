@@ -6,7 +6,46 @@ It logs in as you, reads your groups and Things, and picks the next Thing with t
 
 The program is pure Dart (no Flutter). It works with any Things instance: no Firebase project is built in.
 
-## Build
+## Install
+
+Install or update `things` with one command. You do not need Dart. The script downloads the newest release for your system, checks its SHA-256 checksum, and installs it for your user only, with no admin rights. Run the same command again to update.
+
+**Linux and macOS** (installs to `~/.local/bin`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/guplem/Things/main/packages/things_cli/install.sh | sh
+```
+
+**Windows** (PowerShell; installs to `%LOCALAPPDATA%\Programs\things` and adds that folder to your user PATH):
+
+```powershell
+irm https://raw.githubusercontent.com/guplem/Things/main/packages/things_cli/install.ps1 | iex
+```
+
+Then open a new terminal and run `things --version`.
+
+- **Systems.** Linux x64 and arm64, macOS on Apple silicon (arm64), and Windows x64. Windows on ARM runs the x64 binary through emulation. There is no binary for macOS on Intel: build it from source (see "Build from source").
+- **PATH.** On Linux and macOS, if `~/.local/bin` is not on your PATH, the script prints the line to add to your shell profile.
+- **Options.** Pass a version, a fork, or another folder:
+
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/guplem/Things/main/packages/things_cli/install.sh | sh -s -- --version 2026.1125.12 --repo you/Things --dir ~/bin
+  ```
+
+  ```powershell
+  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/guplem/Things/main/packages/things_cli/install.ps1))) -Version 2026.1125.12 -Repo you/Things -InstallDir C:\Tools\things
+  ```
+
+  The environment variables `THINGS_VERSION`, `THINGS_REPO` and `THINGS_INSTALL_DIR` do the same.
+- **Private repository.** GitHub refuses an anonymous download from a private repository. Then the script uses the [GitHub CLI](https://cli.github.com) (`gh release download`) with your own login, if `gh` is installed and you ran `gh auth login`. To get the script itself from a private repository, use `gh` too:
+
+  ```bash
+  gh api -H "Accept: application/vnd.github.raw" repos/guplem/Things/contents/packages/things_cli/install.sh | sh
+  ```
+
+- **Releases.** The workflow `.github/workflows/cli-release.yml` publishes a release (tag `cli-v<version>`) after every change to `packages/` on `main`. Each release has one binary per system and `checksums.txt`. `things --version` prints the version. A build without a version (`dart run`, a local `dart compile exe`) prints `dev`.
+
+## Build from source
 
 Run these commands from `packages/things_cli/`:
 
@@ -25,6 +64,7 @@ things whoami
 things groups
 things logout
 things --help                                               # every command also accepts --help
+things --version                                            # print the version of this build
 ```
 
 - `--instance` is the web address of a Things site on Firebase Hosting. The CLI reads the Firebase project id and web API key from `<instance>/__/firebase/init.json`. Firebase Hosting serves that address on every site ([reserved URLs](https://firebase.google.com/docs/hosting/reserved-urls)). If your site does not serve it, pass `--project-id` and `--api-key` instead. They are the values of `things/lib/global/firebase_options.dart` for the web. The address must use `https`, because the config that it serves decides which Firebase project receives your password. Plain `http` works only for `localhost` and `127.0.0.1` (for a local emulator).

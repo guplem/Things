@@ -26,6 +26,8 @@ The CLI is a second client of the Firestore schema. It acts as the person, never
 - Refresh token only, with no cached ID token: rejected because every command would need one extra network call.
 - A separate CI job: rejected because the required-check ruleset would need a change.
 
+The release binaries, the install scripts, and their non-required checks are in `0014-cli-release-pipeline.md`.
+
 ## Consequences
 
 **Positive:** the CLI cannot do more than the person can do in the app. It works on every fork with no build-time setting. Tests are fast and need no emulator.
