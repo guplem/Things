@@ -4,10 +4,13 @@ import "package:things_core/things_core.dart";
 
 /// Everything that the Thing commands read: the person's user document, their groups, and the Things of those groups.
 class ThingsLibrary {
-  ThingsLibrary({required this.user, required List<GroupFS> groups, required this.things})
+  ThingsLibrary({required this.user, required this.userExists, required List<GroupFS> groups, required this.things})
     : groups = List<GroupFS>.unmodifiable(groups.toList()..sort((GroupFS a, GroupFS b) => _byName(a.name, a.id!, b.name, b.id!)));
 
   final UserFS user;
+
+  /// Whether the user document exists. The app creates it at the first login; until then [user] holds the defaults.
+  final bool userExists;
 
   /// The person's groups, sorted by name.
   final List<GroupFS> groups;
@@ -56,9 +59,9 @@ class LibraryLoader {
     final Set<ThingFS> things = <ThingFS>{};
     for (int i = 0; i < groups.length; i++) {
       for (final RemoteDocument document in thingLists[i]) {
-        // Firestore keeps the id and the group id in the document path, not in the stored fields.
         things.add(
-          _decode(document, (Map<String, Object?> map) => ThingFSMapper.fromMap(map), <String, Object?>{"id": document.id, "groupId": groups[i].id}),
+          // The core reads the legacy fields of old documents exactly as the app does.
+          _decode(document, (Map<String, Object?> map) => thingFromStored(map, id: document.id, groupId: groups[i].id!), <String, Object?>{}),
         );
       }
     }
@@ -66,7 +69,7 @@ class LibraryLoader {
     final UserFS user = userDocument == null
         ? UserFS(id: uid)
         : _decode(userDocument, (Map<String, Object?> map) => UserFSMapper.fromMap(map), <String, Object?>{"id": uid});
-    return ThingsLibrary(user: user, groups: groups, things: things);
+    return ThingsLibrary(user: user, userExists: userDocument != null, groups: groups, things: things);
   }
 
   T _decode<T>(RemoteDocument document, T Function(Map<String, Object?> map) fromMap, Map<String, Object?> pathFields) {

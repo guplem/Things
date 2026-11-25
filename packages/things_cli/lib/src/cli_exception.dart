@@ -25,6 +25,7 @@ abstract final class ErrorCode {
   static const String groupAmbiguous = "group_ambiguous";
   static const String dataInvalid = "data_invalid";
   static const String invalidThing = "invalid_thing";
+  static const String userNotFound = "user_not_found";
   static const String fileWriteFailed = "file_write_failed";
   static const String internal = "internal_error";
 }

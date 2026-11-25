@@ -1,4 +1,5 @@
 import "package:things_cli/src/commands/things_command.dart";
+import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/things/library.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_view.dart";
@@ -23,13 +24,15 @@ class CompleteCommand extends ThingsCommand {
     final ThingFS thing = resolveThing(reference, library);
     final DateTime now = context.now();
 
-    // Same order and condition as ThingRepository.completed in the app: clear the active Thing first, then record the completion.
+    // Same order and condition as ThingRepository.completed in the app (clear the active Thing, then record the completion),
+    // in one atomic commit so that both writes happen or neither does.
     final bool clearActive = library.user.activeThing == thing.id;
-    if (clearActive) {
-      await updateUser(UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: true, now: now));
-    }
     final Map<String, dynamic> fields = ThingMutations.complete(thing: thing, completionDate: now, now: now);
-    await updateThing(thing, fields);
+    await commitUpdates(<DocumentUpdate>[
+      if (clearActive)
+        userUpdate(library, UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: true, now: now)),
+      thingUpdate(thing, fields),
+    ]);
 
     final ThingState state = ThingState(
       withFields(thing, fields),

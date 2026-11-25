@@ -1,5 +1,6 @@
 import "package:things_cli/src/cli_exception.dart";
 import "package:things_cli/src/commands/things_command.dart";
+import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/things/library.dart";
 import "package:things_cli/src/things/next_pick.dart";
 import "package:things_cli/src/things/resolve.dart";
@@ -44,7 +45,9 @@ class NextCommand extends ThingsCommand {
 
     final bool setActive = best != null && argResults!.flag("set-active");
     if (setActive) {
-      await updateUser(UserMutations.setActiveThing(user: user, newThing: best, removeActiveThingIfEqualsGivenThing: false, now: now));
+      await commitUpdates(<DocumentUpdate>[
+        userUpdate(library, UserMutations.setActiveThing(user: user, newThing: best, removeActiveThingIfEqualsGivenThing: false, now: now)),
+      ], notFound: const CliException(ErrorCode.userNotFound, "Your settings no longer exist. Open the app and log in once."));
     }
 
     final ThingState? state = best == null ? null : ThingState(best, library: library, now: now, endAvailableTime: now.add(availableTime));

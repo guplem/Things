@@ -1,40 +1,47 @@
 import "package:flutter/material.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/theme/app_icons.dart";
+import "package:things_core/things_core.dart" show ImportanceLevel;
+
+// The core's ImportanceLevel holds the four levels and their limits, so the app and the CLI name importance the same way.
 
 String getImportanceLabel(BuildContext context, double importance, {bool feminine = true, bool singular = true}) {
-  if (importance < 0.25) {
-    return feminine ? localizedText(context).importanceNoneFem(singular ? 1 : 2) : localizedText(context).importanceNoneMasc(singular ? 1 : 2);
-  } else if (importance < 0.5) {
-    return feminine ? localizedText(context).importanceMinFem(singular ? 1 : 2) : localizedText(context).importanceMinMasc(singular ? 1 : 2);
-  } else if (importance < 0.75) {
-    return feminine ? localizedText(context).importanceMidFem(singular ? 1 : 2) : localizedText(context).importanceMidMasc(singular ? 1 : 2);
-  } else {
-    return feminine ? localizedText(context).importanceMaxFem(singular ? 1 : 2) : localizedText(context).importanceMaxMasc(singular ? 1 : 2);
+  final int count = singular ? 1 : 2;
+  switch (ImportanceLevel.of(importance)) {
+    case ImportanceLevel.negligible:
+      return feminine ? localizedText(context).importanceNoneFem(count) : localizedText(context).importanceNoneMasc(count);
+    case ImportanceLevel.desirable:
+      return feminine ? localizedText(context).importanceMinFem(count) : localizedText(context).importanceMinMasc(count);
+    case ImportanceLevel.mandatory:
+      return feminine ? localizedText(context).importanceMidFem(count) : localizedText(context).importanceMidMasc(count);
+    case ImportanceLevel.critical:
+      return feminine ? localizedText(context).importanceMaxFem(count) : localizedText(context).importanceMaxMasc(count);
   }
 }
 
 String getImportanceExplanation(BuildContext context, double importance) {
-  if (importance < 0.25) {
-    return localizedText(context).importanceNoneExplanation;
-  } else if (importance < 0.5) {
-    return localizedText(context).importanceMinExplanation;
-  } else if (importance < 0.75) {
-    return localizedText(context).importanceMidExplanation;
-  } else {
-    return localizedText(context).importanceMaxExplanation;
+  switch (ImportanceLevel.of(importance)) {
+    case ImportanceLevel.negligible:
+      return localizedText(context).importanceNoneExplanation;
+    case ImportanceLevel.desirable:
+      return localizedText(context).importanceMinExplanation;
+    case ImportanceLevel.mandatory:
+      return localizedText(context).importanceMidExplanation;
+    case ImportanceLevel.critical:
+      return localizedText(context).importanceMaxExplanation;
   }
 }
 
 IconData getImportanceIcon(double importance) {
-  if (importance < 0.25) {
-    return AppIcons.importanceLow;
-  } else if (importance < 0.5) {
-    return AppIcons.importanceMedium;
-  } else if (importance < 0.75) {
-    return AppIcons.importanceHigh;
-  } else {
-    return AppIcons.importanceCritical;
+  switch (ImportanceLevel.of(importance)) {
+    case ImportanceLevel.negligible:
+      return AppIcons.importanceLow;
+    case ImportanceLevel.desirable:
+      return AppIcons.importanceMedium;
+    case ImportanceLevel.mandatory:
+      return AppIcons.importanceHigh;
+    case ImportanceLevel.critical:
+      return AppIcons.importanceCritical;
   }
 }
 

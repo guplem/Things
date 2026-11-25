@@ -1,4 +1,5 @@
 import "package:things_cli/src/commands/things_command.dart";
+import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/things/library.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_view.dart";
@@ -33,22 +34,27 @@ class RejectCommand extends ThingsCommand {
     final bool delete = argResults!.flag("delete");
     final bool clearActive = library.user.activeThing == thing.id;
 
+    // Each choice writes in the app's order, in one atomic commit so that both writes happen or neither does.
     final Map<String, dynamic> fields;
+    final List<DocumentUpdate> updates;
     if (delete) {
       // Same as ThingRepository.deleteSoftSwitch(forceDeleted: true): clear the active Thing first, then delete.
-      if (clearActive) {
-        await updateUser(UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: true, now: now));
-      }
       fields = ThingMutations.softDeleteSwitch(thing: thing, forceDeleted: true, now: now);
-      await updateThing(thing, fields);
+      updates = <DocumentUpdate>[
+        if (clearActive)
+          userUpdate(library, UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: true, now: now)),
+        thingUpdate(thing, fields),
+      ];
     } else {
       // Same as the rejection page's _rejectThing: record the rejection first, then clear the active Thing.
       fields = ThingMutations.reject(now: now);
-      await updateThing(thing, fields);
-      if (clearActive) {
-        await updateUser(UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: false, now: now));
-      }
+      updates = <DocumentUpdate>[
+        thingUpdate(thing, fields),
+        if (clearActive)
+          userUpdate(library, UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: false, now: now)),
+      ];
     }
+    await commitUpdates(updates);
 
     final ThingState state = ThingState(
       withFields(thing, fields),
