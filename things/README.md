@@ -143,7 +143,7 @@ Tests of the models, the schedule classes, and the date extensions live in the c
 
 ### Command-line program (CLI)
 
-`things` is a command-line program for the same data. It lets a person or an AI assistant use their Things from a terminal. It is a pure-Dart package (no Flutter) in [`packages/things_cli/`](/packages/things_cli/README.md), next to this app. It logs in with the email and password of your account and works with any deployed instance. The Firestore security rules apply to it exactly as to the app. Its README explains how to build and use it, where it stores the login, and how to revoke access.
+`things` is a command-line program for the same data. It lets a person or an AI assistant use their Things from a terminal. It is a pure-Dart package (no Flutter) in [`packages/things_cli/`](/packages/things_cli/README.md), next to this app. It logs in with the email and password of your account and works with any deployed instance. The Firestore security rules apply to it exactly as to the app. To install it with one command, without Dart, see [Install](/packages/things_cli/README.md#install). Its README also explains how to build and use it, where it stores the login, and how to revoke access.
 
 CI checks every package under `packages/` with [`packages/check.sh`](/packages/check.sh): codegen (when the package has generated models), format check, `dart analyze`, and `dart test`.
 
