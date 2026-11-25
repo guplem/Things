@@ -1,6 +1,5 @@
-import "package:flutter/material.dart";
-import "package:flutter_test/flutter_test.dart";
-import "package:things/flutter_essentials/library.dart";
+import "package:test/test.dart";
+import "package:things_core/things_core.dart";
 
 void main() {
   group("Single (Week) Schedule", () {
@@ -8,7 +7,7 @@ void main() {
       // Before - If the schedule with time 10-12 has Monday and Tuesday, and the date is Monday 09:30, it will return Monday 10:00
       test("Getting next start date from before day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -19,7 +18,7 @@ void main() {
       // During - If the schedule with time 10-12 has Monday and Tuesday, and the date is Monday 11:30, it will return Tuesday 10:00
       test("Getting next start date from during day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -30,7 +29,7 @@ void main() {
       // After  - If the schedule with time 10-12 has Monday and Tuesday, and the date is Monday 12:30, it will return Tuesday 10:00
       test("Getting next start date from after day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -41,7 +40,7 @@ void main() {
       // After at end - If the schedule with time 10-12 has Monday and Tuesday, and the date is Tuesday 12:30, it will return Monday 10:00
       test("Getting next start date from after day schedule (at end of week)", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -54,7 +53,7 @@ void main() {
     group("Next included", () {
       test("Getting next included date from before day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
@@ -65,7 +64,7 @@ void main() {
 
       test("Getting next included date from before but same day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
@@ -76,7 +75,7 @@ void main() {
 
       test("Getting next included date from after but same day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
@@ -87,7 +86,7 @@ void main() {
 
       test("Getting next included date from during day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
@@ -101,7 +100,7 @@ void main() {
       // Before - If the schedule with time 10-12 has Monday and Tuesday, and the date is Monday 09:30, it will return Monday 12:00
       test("Getting next end date from before day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -112,7 +111,7 @@ void main() {
       // During - If the schedule with time 10-12 has Monday and Tuesday, and the date is Monday 11:30, it will return Monday 12:00
       test("Getting next end date from during day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -123,7 +122,7 @@ void main() {
       // After  - If the schedule with time 10-12 has Monday and Tuesday, and the date is Monday 12:30, it will return Tuesday 12:00
       test("Getting next end date from after day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -134,7 +133,7 @@ void main() {
       // After at end - If the schedule with time 10-12 has Monday and Tuesday, and the date is Tuesday 12:30, it will return Monday 12:00
       test("Getting next end date from after day schedule (at end of week)", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -150,7 +149,7 @@ void main() {
       // Before - If the schedule has Monday and Wednesday 10-15 and the date is Monday 09:00, it will return Monday 10:00
       test("Getting next start date from before day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
@@ -162,12 +161,12 @@ void main() {
       // During - If the schedule has Monday and Wednesday 10-12 and Tuesday 11-13, and the date is Monday 11:30, it will return Tuesday 11:00
       test("Getting next start date from during day schedule", () {
         WeekSchedule weekSchedule1 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           wednesday: true,
         );
         WeekSchedule weekSchedule2 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 11, minute: 00), end: TimeOfDay(hour: 13, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 11, minute: 00), end: DayTime(hour: 13, minute: 00)),
           tuesday: true,
         );
         WeeklySchedule weeklySchedule = WeeklySchedule([weekSchedule1, weekSchedule2]);
@@ -178,12 +177,12 @@ void main() {
       // During, same day again - If the schedule has Monday and Wednesday 10-12 and Monday and Tuesday 15-17, and the date is Monday 11:00, it will return Monday 15:00
       test("Getting next start date from during day schedule (same day again)", () {
         WeekSchedule weekSchedule1 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           wednesday: true,
         );
         WeekSchedule weekSchedule2 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 15, minute: 00), end: TimeOfDay(hour: 17, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 15, minute: 00), end: DayTime(hour: 17, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -195,12 +194,12 @@ void main() {
       // During, next day again - If the schedule has Monday and Wednesday 10-15 and Monday and Tuesday 11-17, and the date is Monday 11:30, it will return Tuesday 11:00
       test("Getting next start date from during day schedule (next day again)", () {
         WeekSchedule weekSchedule1 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
         WeekSchedule weekSchedule2 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 11, minute: 00), end: TimeOfDay(hour: 17, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 11, minute: 00), end: DayTime(hour: 17, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -212,12 +211,12 @@ void main() {
       // After same week - If the schedule has Thursday and Friday 10-15 and Saturday and Sunday 11-12, and the date is Friday 16:00, it will return Saturday 11:00
       test("Getting next start date from after day schedule (same week)", () {
         WeekSchedule weekSchedule1 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           thursday: true,
           friday: true,
         );
         WeekSchedule weekSchedule2 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 11, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 11, minute: 00), end: DayTime(hour: 12, minute: 00)),
           saturday: true,
           sunday: true,
         );
@@ -229,12 +228,12 @@ void main() {
       // After next week - If the schedule has Saturday and Sunday 10-15 and Monday and Tuesday 11-12, and the date is Sunday 16:00, it will return Monday 11:00
       test("Getting next start date from after day schedule (next week)", () {
         WeekSchedule weekSchedule1 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           saturday: true,
           sunday: true,
         );
         WeekSchedule weekSchedule2 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 11, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 11, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -248,7 +247,7 @@ void main() {
     group("Next included", () {
       test("Getting next included date from before day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
@@ -260,7 +259,7 @@ void main() {
 
       test("Getting next included date from before but same day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
@@ -272,7 +271,7 @@ void main() {
 
       test("Getting next included date from after but same day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
@@ -284,7 +283,7 @@ void main() {
 
       test("Getting next included date from during day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
@@ -299,7 +298,7 @@ void main() {
       // Before - If the schedule has Monday and Wednesday 10-15 and the date is Monday 09:00, it will return Monday 15:00
       test("Getting next end date from before day schedule", () {
         WeekSchedule weekSchedule = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
@@ -311,12 +310,12 @@ void main() {
       // During - If the schedule has Monday and Wednesday 10-12 and Tuesday 11-13, and the date is Monday 11:30, it will return Monday 12:00
       test("Getting next end date from during day schedule", () {
         WeekSchedule weekSchedule1 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           wednesday: true,
         );
         WeekSchedule weekSchedule2 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 11, minute: 00), end: TimeOfDay(hour: 13, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 11, minute: 00), end: DayTime(hour: 13, minute: 00)),
           tuesday: true,
         );
         WeeklySchedule weeklySchedule = WeeklySchedule([weekSchedule1, weekSchedule2]);
@@ -327,12 +326,12 @@ void main() {
       // During, same day again - If the schedule has Monday and Wednesday 10-12 and Monday and Tuesday 15-17, and the date is Monday 11:00, it will return Monday 12:00
       test("Getting next end date from during day schedule (same day again)", () {
         WeekSchedule weekSchedule1 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           wednesday: true,
         );
         WeekSchedule weekSchedule2 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 15, minute: 00), end: TimeOfDay(hour: 17, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 15, minute: 00), end: DayTime(hour: 17, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -344,12 +343,12 @@ void main() {
       // During, next day again - If the schedule has Monday and Wednesday 10-15 and Monday and Tuesday 11-17, and the date is Monday 11:30, it will return Monday 15:00
       test("Getting next end date from during day schedule (next day again)", () {
         WeekSchedule weekSchedule1 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           monday: true,
           wednesday: true,
         );
         WeekSchedule weekSchedule2 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 11, minute: 00), end: TimeOfDay(hour: 17, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 11, minute: 00), end: DayTime(hour: 17, minute: 00)),
           monday: true,
           tuesday: true,
         );
@@ -361,12 +360,12 @@ void main() {
       // After same week - If the schedule has Thursday and Friday 10-15 and Saturday and Sunday 11-12, and the date is Friday 16:00, it will return Saturday 12:00
       test("Getting next end date from after day schedule (same week)", () {
         WeekSchedule weekSchedule1 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           thursday: true,
           friday: true,
         );
         WeekSchedule weekSchedule2 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 11, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 11, minute: 00), end: DayTime(hour: 12, minute: 00)),
           saturday: true,
           sunday: true,
         );
@@ -378,12 +377,12 @@ void main() {
       // After next week - If the schedule has Saturday and Sunday 10-15 and Monday and Tuesday 11-12, and the date is Sunday 16:00, it will return Monday 12:00
       test("Getting next end date from after day schedule (next week)", () {
         WeekSchedule weekSchedule1 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 10, minute: 00), end: TimeOfDay(hour: 15, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 10, minute: 00), end: DayTime(hour: 15, minute: 00)),
           saturday: true,
           sunday: true,
         );
         WeekSchedule weekSchedule2 = WeekSchedule(
-          const DayTimeFrame(start: TimeOfDay(hour: 11, minute: 00), end: TimeOfDay(hour: 12, minute: 00)),
+          const DayTimeFrame(start: DayTime(hour: 11, minute: 00), end: DayTime(hour: 12, minute: 00)),
           monday: true,
           tuesday: true,
         );

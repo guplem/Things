@@ -1,0 +1,9 @@
+# Same dart_mappable options as things/build.yaml, so the generated mappers
+# write the same stored keys and values.
+global_options:
+  dart_mappable_builder:
+    options:
+      caseStyle: camelCase
+      enumCaseStyle: camelCase
+      ignoreNull: false
+      discriminatorKey: type

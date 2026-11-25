@@ -52,7 +52,7 @@ class _SessionDurationState extends State<SessionDuration> {
         ValueListenableBuilder<UserFS?>(
           valueListenable: LoggedUserService().userNotifier,
           builder: (BuildContext context, UserFS? user, Widget? child) {
-            Duration remainingTime = user!.getRemainingSessionTime();
+            Duration remainingTime = user!.getRemainingSessionTime(date: DateTime.now());
             return Row(
               children: [
                 FilledButton.tonalIcon(

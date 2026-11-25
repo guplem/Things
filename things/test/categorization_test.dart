@@ -1,4 +1,3 @@
-import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/global/time_period_enum.dart";
@@ -139,8 +138,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.only(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))),
-              end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))),
+              start: DayTime.fromDateTime(now.subtract(const Duration(minutes: 10))),
+              end: DayTime.fromDateTime(now.add(const Duration(minutes: 10))),
             ),
             now.weekday,
           ),
@@ -159,8 +158,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.only(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))),
-              end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))),
+              start: DayTime.fromDateTime(now.subtract(const Duration(minutes: 10))),
+              end: DayTime.fromDateTime(now.add(const Duration(minutes: 10))),
             ),
             now.weekday,
           ),
@@ -178,8 +177,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.only(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))),
-              end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))),
+              start: DayTime.fromDateTime(now.subtract(const Duration(minutes: 10))),
+              end: DayTime.fromDateTime(now.add(const Duration(minutes: 10))),
             ),
             now.add(const Duration(days: 1)).weekday,
           ),
@@ -198,8 +197,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.only(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))),
-              end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))),
+              start: DayTime.fromDateTime(now.subtract(const Duration(minutes: 10))),
+              end: DayTime.fromDateTime(now.add(const Duration(minutes: 10))),
             ),
             now.add(const Duration(days: 1)).weekday,
           ),
@@ -218,8 +217,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.only(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))),
-              end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))),
+              start: DayTime.fromDateTime(now.subtract(const Duration(minutes: 10))),
+              end: DayTime.fromDateTime(now.add(const Duration(minutes: 10))),
             ),
             now.add(const Duration(days: 1)).weekday,
           ),
@@ -237,8 +236,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.only(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))),
-              end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))),
+              start: DayTime.fromDateTime(now.subtract(const Duration(minutes: 10))),
+              end: DayTime.fromDateTime(now.add(const Duration(minutes: 10))),
             ),
             now.subtract(const Duration(days: 1)).weekday,
           ),
@@ -257,8 +256,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.only(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))),
-              end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))),
+              start: DayTime.fromDateTime(now.subtract(const Duration(minutes: 10))),
+              end: DayTime.fromDateTime(now.add(const Duration(minutes: 10))),
             ),
             now.subtract(const Duration(days: 1)).weekday,
           ),
@@ -277,8 +276,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.only(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))),
-              end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))),
+              start: DayTime.fromDateTime(now.subtract(const Duration(minutes: 10))),
+              end: DayTime.fromDateTime(now.add(const Duration(minutes: 10))),
             ),
             now.subtract(const Duration(days: 1)).weekday,
           ),
@@ -294,8 +293,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.only(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))),
-              end: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 20))),
+              start: DayTime.fromDateTime(now.add(const Duration(minutes: 10))),
+              end: DayTime.fromDateTime(now.add(const Duration(minutes: 20))),
             ),
             now.weekday,
           ),
@@ -311,8 +310,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.only(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 20))),
-              end: TimeOfDay.fromDateTime(now.subtract(const Duration(minutes: 10))),
+              start: DayTime.fromDateTime(now.subtract(const Duration(minutes: 20))),
+              end: DayTime.fromDateTime(now.subtract(const Duration(minutes: 10))),
             ),
             now.weekday,
           ),
