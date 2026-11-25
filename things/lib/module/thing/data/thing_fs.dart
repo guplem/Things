@@ -13,13 +13,16 @@ export "package:things_core/things_core.dart" show ThingFS, ThingFSMapper, Thing
 extension ThingFSApp on ThingFS {
   /// Returns an error message if the document is not valid
   String? getInvalidErrors(BuildContext context) {
-    final Set<ThingFS> allThings = ThingRepository().rawData;
-    if (name.trimAndSetNullIfEmpty == null && description.trimAndSetNullIfEmpty == null) return localizedText(context).nameOrDescriptionRequired;
-    if (hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished(allThings: allThings)) {
-      return localizedText(context).incompatibleDependenciesError;
+    switch (invalidReason(allThings: ThingRepository().rawData)) {
+      case null:
+        return null;
+      case ThingInvalidReason.nameOrDescriptionRequired:
+        return localizedText(context).nameOrDescriptionRequired;
+      case ThingInvalidReason.incompatibleDependencies:
+        return localizedText(context).incompatibleDependenciesError;
+      case ThingInvalidReason.circularDependencies:
+        return localizedText(context).circularDependenciesError;
     }
-    if (hasCircularDependencies(allThings: allThings)) return localizedText(context).circularDependenciesError;
-    return null;
   }
 
   /// Reason why it is waiting for something (can NOT be done right now)
