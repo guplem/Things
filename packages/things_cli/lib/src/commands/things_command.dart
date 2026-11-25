@@ -10,6 +10,7 @@ import "package:things_cli/src/config/credentials.dart";
 import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/system/terminal.dart";
 import "package:things_cli/src/things/library.dart";
+import "package:things_core/things_core.dart";
 
 /// What a command prints: [json] with `--json`, [text] otherwise.
 class CommandOutput {
@@ -66,6 +67,18 @@ abstract class ThingsCommand extends Command<int> {
 
   /// Loads the person's user document, groups, and Things. Fails with `not_logged_in` before any network call.
   Future<ThingsLibrary> loadLibrary() => LibraryLoader(firestore: firestore(), uid: session.credentials.uid).load();
+
+  /// Sends [fields] (stored form, from a core mutation) as a partial update of [thing].
+  /// The update mask names exactly those fields, so every other stored field stays as it is, like the app's `update()`.
+  Future<void> updateThing(ThingFS thing, Map<String, dynamic> fields) =>
+      firestore().patchDocument("groups/${thing.groupId}/things/${thing.id}", fields, updateMask: fields.keys.toList());
+
+  /// Sends [fields] (stored form, from a core mutation) as a partial update of the person's user document.
+  Future<void> updateUser(Map<String, dynamic> fields) =>
+      firestore().patchDocument("users/${session.credentials.uid}", fields, updateMask: fields.keys.toList());
+
+  /// [thing] after a partial update with [fields], to print its new state without reading it again.
+  ThingFS withFields(ThingFS thing, Map<String, dynamic> fields) => ThingFSMapper.fromMap(<String, dynamic>{...thing.toMap(), ...fields});
 
   /// The one positional argument of a command that acts on a single item.
   String singleArgument(String name) {

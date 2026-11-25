@@ -10,7 +10,8 @@ class NextCommand extends ThingsCommand {
     argParser
       ..addOption("minutes", help: "The time that you have from now, in minutes. Default: what is left of your session in the app.")
       ..addOption("groups", valueHelp: "a,b", help: "Consider only these groups (ids or names).")
-      ..addOption("exclude-groups", valueHelp: "a,b", help: "Do not consider these groups (ids or names).");
+      ..addOption("exclude-groups", valueHelp: "a,b", help: "Do not consider these groups (ids or names).")
+      ..addFlag("set-active", negatable: false, help: "Also store the picked Thing as your active Thing, like the app does.");
   }
 
   @override
@@ -63,6 +64,11 @@ class NextCommand extends ThingsCommand {
       }
     }
 
+    final bool setActive = best != null && argResults!.flag("set-active");
+    if (setActive) {
+      await updateUser(UserMutations.setActiveThing(user: user, newThing: best, removeActiveThingIfEqualsGivenThing: false, now: now));
+    }
+
     final ThingState? state = best == null ? null : ThingState(best, library: library, now: now, endAvailableTime: now.add(availableTime));
     return CommandOutput(
       json: <String, Object?>{
@@ -70,6 +76,7 @@ class NextCommand extends ThingsCommand {
         "reason": reason,
         "availableMinutes": minutesOf(availableTime < Duration.zero ? Duration.zero : availableTime),
         "nextAvailableAt": nextAvailableAt?.toUtc().toIso8601String(),
+        "activeThingSet": setActive,
       },
       text: switch (reason) {
         "noAvailableTime" => "Your session has no time left. Start a session in the app, or pass --minutes.",
@@ -77,7 +84,7 @@ class NextCommand extends ThingsCommand {
           nextAvailableAt == null
               ? "Nothing to do now."
               : "Nothing to do now. The next Thing becomes available at ${nextAvailableAt.toLocal().toIso8601String()}.",
-        _ => state!.toLine(),
+        _ => setActive ? "${state!.toLine()}\nIt is now your active Thing." : state!.toLine(),
       },
     );
   }

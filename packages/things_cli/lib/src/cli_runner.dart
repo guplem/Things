@@ -4,11 +4,14 @@ import "package:args/command_runner.dart";
 import "package:things_cli/src/cli_context.dart";
 import "package:things_cli/src/cli_exception.dart";
 import "package:things_cli/src/commands/active_command.dart";
+import "package:things_cli/src/commands/add_command.dart";
+import "package:things_cli/src/commands/complete_command.dart";
 import "package:things_cli/src/commands/groups_command.dart";
 import "package:things_cli/src/commands/list_command.dart";
 import "package:things_cli/src/commands/login_command.dart";
 import "package:things_cli/src/commands/logout_command.dart";
 import "package:things_cli/src/commands/next_command.dart";
+import "package:things_cli/src/commands/reject_command.dart";
 import "package:things_cli/src/commands/show_command.dart";
 import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/commands/whoami_command.dart";
@@ -76,6 +79,9 @@ class _ThingsRunner extends CommandRunner<int> {
     addCommand(ShowCommand(context, jsonMode: json));
     addCommand(NextCommand(context, jsonMode: json));
     addCommand(ActiveCommand(context, jsonMode: json));
+    addCommand(AddCommand(context, jsonMode: json));
+    addCommand(CompleteCommand(context, jsonMode: json));
+    addCommand(RejectCommand(context, jsonMode: json));
   }
 
   final CliContext context;
