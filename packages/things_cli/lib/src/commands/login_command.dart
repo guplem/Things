@@ -83,6 +83,15 @@ class LoginCommand extends ThingsCommand {
     if (uri == null || (uri.scheme != "https" && uri.scheme != "http") || uri.host.isEmpty) {
       throw const CliException(ErrorCode.usage, "--instance must be a web address, for example https://things.example.com.", exitCode: 64);
     }
+    // The fetched config decides which Firebase project receives the password, so a network attacker must not be able to change it.
+    // Plain http stays allowed for a local emulator only.
+    if (uri.scheme == "http" && uri.host != "localhost" && uri.host != "127.0.0.1") {
+      throw const CliException(
+        ErrorCode.usage,
+        "--instance must use https: the config that it serves decides where your password goes. Plain http works only for localhost.",
+        exitCode: 64,
+      );
+    }
     return uri;
   }
 

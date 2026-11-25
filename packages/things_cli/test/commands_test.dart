@@ -197,6 +197,33 @@ void main() {
       expect(jsonError(run)["code"], "usage");
     });
 
+    test("refuses an http instance URL, because that config decides which Firebase project gets the password", () async {
+      final RecordingHttp server = RecordingHttp((http.Request request) async => fakeBackend(request));
+      final CliRun run = await runThings(<String>["login", "--instance", "http://things.example.com", "--json"], server: server);
+      expect(run.exitCode, 64);
+      expect(jsonError(run)["code"], "usage");
+      expect(jsonError(run)["message"], contains("https"));
+      expect(server.requests, isEmpty);
+    });
+
+    for (final String host in <String>["localhost", "127.0.0.1"]) {
+      test("accepts http for $host, for a local emulator", () async {
+        final RecordingHttp server = RecordingHttp((http.Request request) async {
+          if (request.url.toString() == "http://$host:5000/__/firebase/init.json") {
+            return jsonResponse(<String, Object?>{"projectId": "demo-project", "apiKey": "web-api-key"});
+          }
+          return fakeBackend(request);
+        });
+        final CliRun run = await runThings(
+          <String>["login", "--instance", "http://$host:5000", "--email", "me@example.com", "--password-stdin", "--json"],
+          server: server,
+          terminal: FakeTerminal(hasTerminal: false, stdinContents: "correct horse"),
+        );
+        expect(run.exitCode, 0, reason: run.err);
+        expect(jsonOut(run)["instance"], "http://$host:5000");
+      });
+    }
+
     test("fails with usage for an instance URL that is not http or https", () async {
       final CliRun run = await runThings(<String>["login", "--instance", "ftp://things.example.com", "--json"]);
       expect(jsonError(run)["code"], "usage");
