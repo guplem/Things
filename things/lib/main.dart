@@ -19,7 +19,6 @@ import "package:things/module/user/data/user_fs.dart";
 import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
 import "package:things/theme/theme_dynamic.dart";
-import "package:things_core/things_core.dart" show CoreLog;
 import "package:universal_io/io.dart";
 
 Future<void> main() async {
@@ -28,10 +27,6 @@ Future<void> main() async {
   // Configure custom mappers:
   MapperContainer.globals.use(const TimeOfDayMapper());
   MapperContainer.globals.use(const DurationMapper());
-
-  // Route the core package's warnings to the app logger
-  CoreLog.onWarning = (String message, {required bool assertInDevelopment}) =>
-      Debug.logWarning(message, asAssertionInDevelopment: assertInDevelopment);
 
   // Configure firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
