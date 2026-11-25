@@ -8,6 +8,7 @@ import "package:things_cli/src/commands/active_command.dart";
 import "package:things_cli/src/commands/agent_skill_command.dart";
 import "package:things_cli/src/commands/add_command.dart";
 import "package:things_cli/src/commands/complete_command.dart";
+import "package:things_cli/src/commands/edit_command.dart";
 import "package:things_cli/src/commands/groups_command.dart";
 import "package:things_cli/src/commands/list_command.dart";
 import "package:things_cli/src/commands/login_command.dart";
@@ -87,6 +88,7 @@ class ThingsRunner extends CommandRunner<int> {
     addCommand(ActiveCommand(context, jsonMode: json));
     addCommand(AddCommand(context, jsonMode: json));
     addCommand(CompleteCommand(context, jsonMode: json));
+    addCommand(EditCommand(context, jsonMode: json));
     addCommand(RejectCommand(context, jsonMode: json));
     addCommand(SnapshotCommand(context, jsonMode: json));
     addCommand(AgentSkillCommand(context, jsonMode: json));
