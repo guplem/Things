@@ -3,9 +3,13 @@ import "dart:convert";
 import "package:args/command_runner.dart";
 import "package:things_cli/src/cli_context.dart";
 import "package:things_cli/src/cli_exception.dart";
+import "package:things_cli/src/commands/active_command.dart";
 import "package:things_cli/src/commands/groups_command.dart";
+import "package:things_cli/src/commands/list_command.dart";
 import "package:things_cli/src/commands/login_command.dart";
 import "package:things_cli/src/commands/logout_command.dart";
+import "package:things_cli/src/commands/next_command.dart";
+import "package:things_cli/src/commands/show_command.dart";
 import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/commands/whoami_command.dart";
 
@@ -68,6 +72,10 @@ class _ThingsRunner extends CommandRunner<int> {
     addCommand(LogoutCommand(context, jsonMode: json));
     addCommand(WhoamiCommand(context, jsonMode: json));
     addCommand(GroupsCommand(context, jsonMode: json));
+    addCommand(ListCommand(context, jsonMode: json));
+    addCommand(ShowCommand(context, jsonMode: json));
+    addCommand(NextCommand(context, jsonMode: json));
+    addCommand(ActiveCommand(context, jsonMode: json));
   }
 
   final CliContext context;
