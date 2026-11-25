@@ -6,6 +6,7 @@ import "package:test/test.dart";
 import "package:things_cli/src/agent_skill/agent_skill_files.dart";
 import "package:things_cli/src/cli_exception.dart";
 import "package:things_cli/src/cli_runner.dart";
+import "package:things_cli/src/commands/edit_command.dart";
 import "package:things_cli/src/things/thing_view.dart";
 import "package:things_core/things_core.dart";
 
@@ -82,6 +83,11 @@ void main() {
         _backticked(line).where((String word) => !word.startsWith("--")).toSet(),
         ImportanceLevel.values.map((ImportanceLevel l) => l.name).toSet(),
       );
+    });
+
+    test("values of --clear, listed in full", () {
+      final String line = skill.split("\n").firstWhere((String l) => l.contains("pass `--clear` with one or more of:"));
+      expect(_backticked(line).where((String word) => !word.startsWith("--")).toSet(), clearableFields.toSet());
     });
 
     test("error codes", () {
