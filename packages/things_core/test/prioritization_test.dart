@@ -179,6 +179,26 @@ void main() {
     });
   });
 
+  group("nextAvailabilityDate", () {
+    test("returns the earliest future execution among the given Things", () {
+      final ThingFS daily = ThingFS(id: id(), groupId: "g", repetitionsUnit: TimePeriod.day, completionDates: [now.subtract(hour)]);
+      final ThingFS waits = ThingFS(
+        id: id(),
+        groupId: "g",
+        repetitionsUnit: TimePeriod.anyTime,
+        wait: 2,
+        waitUnit: TimePeriod.hour,
+        completionDates: [now.subtract(hour)],
+      );
+      expect(Prioritization.nextAvailabilityDate(things: {daily, waits}, after: now), now.add(hour));
+    });
+
+    test("returns null when no Thing has a future execution", () {
+      final ThingFS once = ThingFS(id: id(), groupId: "g");
+      expect(Prioritization.nextAvailabilityDate(things: {once}, after: now), isNull);
+    });
+  });
+
   group("validNeedIdsByGroup", () {
     test("maps each saved Group to the ids of its Needs", () {
       final GroupFS saved = GroupFS(
