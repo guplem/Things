@@ -15,7 +15,7 @@ Flutter 3.50.1 became stable and deprecated `package:flutter/material.dart` in f
 ## Decision
 
 - `things/.fvmrc` holds the one pinned Flutter version, for example `{"flutter": "3.47.9"}`. The file uses the FVM (Flutter Version Management) format, so a developer who uses FVM gets the same version locally.
-- Both workflows read it with `flutter-version-file: things/.fvmrc`. No workflow names a Flutter version or channel directly.
+- Every workflow that installs Flutter reads it with `flutter-version-file: things/.fvmrc`: the two named above, and the CLI workflows `cli-release.yml` and `cli-install-checks.yml` (`0014-cli-release-pipeline.md`). They use its bundled Dart SDK. No workflow names a Flutter version or channel directly.
 - The pinned version is the newest stable release on which `flutter pub get`, the format check, `flutter analyze`, `flutter test`, and `flutter build web` all pass.
 - A human bumps the pin through a pull request. The `analyze-and-test` check on that pull request proves the new version. No automation bumps the pin or pushes to `main` (see `0005-ci-never-commits-back-to-main.md`).
 

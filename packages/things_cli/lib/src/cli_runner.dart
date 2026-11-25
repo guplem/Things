@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:args/args.dart";
 import "package:args/command_runner.dart";
 import "package:things_cli/src/cli_context.dart";
 import "package:things_cli/src/cli_exception.dart";
@@ -17,6 +18,7 @@ import "package:things_cli/src/commands/show_command.dart";
 import "package:things_cli/src/commands/snapshot_command.dart";
 import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/commands/whoami_command.dart";
+import "package:things_cli/src/version.dart";
 
 /// The exit code for a wrong command line, from the BSD `sysexits.h` convention.
 const int usageExitCode = 64;
@@ -74,6 +76,7 @@ class ThingsRunner extends CommandRunner<int> {
   ThingsRunner(this.context, {required this.json})
     : super("things", "Use your Things from a terminal: things to do, habits, reminders, ideas, and things to enjoy some day.") {
     addCommonOptions(argParser);
+    argParser.addFlag("version", negatable: false, help: "Print the version of things.");
     addCommand(LoginCommand(context, jsonMode: json));
     addCommand(LogoutCommand(context, jsonMode: json));
     addCommand(WhoamiCommand(context, jsonMode: json));
@@ -94,4 +97,13 @@ class ThingsRunner extends CommandRunner<int> {
 
   @override
   void printUsage() => printHelp(context.terminal, usage, json: json);
+
+  @override
+  Future<int?> runCommand(ArgResults topLevelResults) async {
+    if (topLevelResults.flag("version")) {
+      context.terminal.writeOut(json ? jsonEncode(<String, Object?>{"version": cliVersion}) : "things $cliVersion");
+      return 0;
+    }
+    return super.runCommand(topLevelResults);
+  }
 }
