@@ -51,6 +51,7 @@ void main() {
         "name": "Water the plants",
         "description": "Both balconies",
         "importance": 0.6666666666666666,
+        "importanceLevel": "mandatory",
         "durationMinimumMinutes": 5,
         "durationMaximumMinutes": 10,
         "state": "ready",
@@ -106,6 +107,20 @@ void main() {
     test("an unknown --state is a usage error", () async {
       final CliRun result = await run(<String>["list", "--state", "sleeping", "--json"]);
       expect(result.exitCode, 64);
+    });
+
+    test("reads an old document with the legacy priority and completionDate fields like the app", () async {
+      firestore.documents["groups/g2/things/old"] = <String, Object?>{
+        "name": "Legacy",
+        "priority": 0.9,
+        "importance": 0.1,
+        "completionDate": "2025-12-31T09:00:00.000Z",
+        "documentType": "Thing",
+      };
+      final List<Object?> things = jsonOut(await run(<String>["list", "--state", "all", "--json"]))["things"]! as List<Object?>;
+      final Map<String, Object?> old = things.cast<Map<String, Object?>>().firstWhere((Map<String, Object?> t) => t["id"] == "old");
+      expect(old["importance"], 0.9);
+      expect(old["completion"], "fullyFinished");
     });
 
     test("leaves out url when no instance URL is stored", () async {

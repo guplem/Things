@@ -1,8 +1,6 @@
 import "dart:convert";
 
-import "package:http/http.dart" as http;
 import "package:test/test.dart";
-import "package:things_cli/src/firestore/firestore_values.dart";
 
 import "support/fake_firestore.dart";
 import "support/fakes.dart";
@@ -11,20 +9,6 @@ import "support/library_fixture.dart";
 Map<String, Object?> jsonOut(CliRun run) => jsonDecode(run.out) as Map<String, Object?>;
 
 Map<String, Object?> jsonError(CliRun run) => (jsonDecode(run.err) as Map<String, Object?>)["error"]! as Map<String, Object?>;
-
-/// One write as the server received it: method, document path, update mask, and the plain fields of the body.
-class Write {
-  Write(http.Request request)
-    : method = request.method,
-      path = Uri.decodeComponent(request.url.path).split("/documents/").last,
-      mask = request.url.queryParametersAll["updateMask.fieldPaths"],
-      fields = fromFirestoreFields(((jsonDecode(request.body) as Map<String, Object?>)["fields"] as Map<String, Object?>?) ?? <String, Object?>{});
-
-  final String method;
-  final String path;
-  final List<String>? mask;
-  final Map<String, Object?> fields;
-}
 
 const String nowStored = "2026-01-01T12:00:00.000Z";
 
@@ -38,7 +22,7 @@ void main() {
 
   Future<CliRun> run(List<String> args) => runThings(args, server: firestore.server, fileSystem: loggedInFileSystem(), clock: FakeClock(libraryNow));
 
-  List<Write> writes() => firestore.writes.map(Write.new).toList();
+  List<FakeWrite> writes() => firestore.appliedWrites;
 
   final Map<String, Object?> clearedActiveThing = <String, Object?>{"activeThing": null, "activeThingGroup": null, "activeThingSetDate": nowStored};
   const List<String> activeThingMask = <String>["activeThing", "activeThingGroup", "activeThingSetDate"];
@@ -49,9 +33,9 @@ void main() {
 
       expect(result.exitCode, 0, reason: result.err);
       expect(jsonOut(result)["activeThingSet"], isTrue);
-      final Write write = writes().single;
-      expect(write.method, "PATCH");
+      final FakeWrite write = writes().single;
       expect(write.path, "users/$fakeUid");
+      expect(write.mustExist, isTrue);
       expect(write.mask, activeThingMask);
       expect(write.fields, <String, Object?>{"activeThing": "t1", "activeThingGroup": "g1", "activeThingSetDate": nowStored});
       // The other fields of the user document stay as they were.
@@ -76,7 +60,7 @@ void main() {
       final CliRun result = await run(<String>["complete", "g1/t3", "--json"]);
 
       expect(result.exitCode, 0, reason: result.err);
-      final Write write = writes().single;
+      final FakeWrite write = writes().single;
       expect(write.path, "groups/g1/things/t3");
       expect(write.mask, <String>["completionDates", "updateDate"]);
       expect(write.fields, <String, Object?>{
@@ -95,7 +79,9 @@ void main() {
     test("first clears the active Thing when it completes it, like the app", () async {
       final CliRun result = await run(<String>["complete", "t5", "--json"]);
 
-      expect(writes().map((Write w) => w.path), <String>["users/$fakeUid", "groups/g2/things/t5"]);
+      expect(firestore.commits, hasLength(1), reason: "both writes go in one atomic commit");
+      expect(writes().map((FakeWrite w) => w.path), <String>["users/$fakeUid", "groups/g2/things/t5"]);
+      expect(writes().every((FakeWrite w) => w.mustExist), isTrue);
       expect(writes().first.mask, activeThingMask);
       expect(writes().first.fields, clearedActiveThing);
       expect(jsonOut(result)["clearedActiveThing"], isTrue);
@@ -107,7 +93,7 @@ void main() {
       final CliRun result = await run(<String>["reject", "g1/t1", "--json"]);
 
       expect(result.exitCode, 0, reason: result.err);
-      final Write write = writes().single;
+      final FakeWrite write = writes().single;
       expect(write.path, "groups/g1/things/t1");
       expect(write.mask, <String>["lastRejection", "updateDate"]);
       expect(write.fields, <String, Object?>{"lastRejection": nowStored, "updateDate": nowStored});
@@ -116,7 +102,8 @@ void main() {
 
     test("then clears the active Thing when it rejects it, like the app", () async {
       final CliRun result = await run(<String>["reject", "t5", "--json"]);
-      expect(writes().map((Write w) => w.path), <String>["groups/g2/things/t5", "users/$fakeUid"]);
+      expect(firestore.commits, hasLength(1), reason: "both writes go in one atomic commit");
+      expect(writes().map((FakeWrite w) => w.path), <String>["groups/g2/things/t5", "users/$fakeUid"]);
       expect(writes().last.fields, clearedActiveThing);
       expect(jsonOut(result)["clearedActiveThing"], isTrue);
     });
@@ -124,7 +111,8 @@ void main() {
     test("--delete deletes the Thing instead, like the delete choice of the app's rejection page", () async {
       final CliRun result = await run(<String>["reject", "t5", "--delete", "--json"]);
 
-      expect(writes().map((Write w) => w.path), <String>["users/$fakeUid", "groups/g2/things/t5"]);
+      expect(firestore.commits, hasLength(1), reason: "both writes go in one atomic commit");
+      expect(writes().map((FakeWrite w) => w.path), <String>["users/$fakeUid", "groups/g2/things/t5"]);
       expect(writes().last.mask, <String>["deletionDate", "updateDate"]);
       expect(writes().last.fields, <String, Object?>{"deletionDate": nowStored, "updateDate": nowStored});
       expect(jsonOut(result)["deleted"], isTrue);
@@ -142,7 +130,7 @@ void main() {
         "--description",
         "Oat milk",
         "--importance",
-        "1",
+        "critical",
         "--duration-min",
         "10",
         "--duration-max",
@@ -155,8 +143,8 @@ void main() {
       ]);
 
       expect(result.exitCode, 0, reason: result.err);
-      final Write write = writes().single;
-      expect(write.method, "POST");
+      final FakeWrite write = writes().single;
+      expect(firestore.creates, hasLength(1));
       expect(write.path, "groups/g1/things");
       expect(write.mask, isNull);
       expect(write.fields, <String, Object?>{
@@ -190,7 +178,7 @@ void main() {
     test("uses the app's defaults for the options that are not given", () async {
       await run(<String>["add", "--group", "g2", "--name", "Call Ana", "--json"]);
       final Map<String, Object?> fields = writes().single.fields;
-      expect(fields["importance"], 0.6666666666666666);
+      expect(fields["importance"], 2 / 3);
       expect(fields["durationMin"], 0);
       expect(fields["durationMax"], 5 * minuteMicroseconds);
       expect(fields["description"], isNull);
@@ -206,7 +194,7 @@ void main() {
     final Map<String, List<String>> usageErrors = <String, List<String>>{
       "no --name": <String>["--group", "Home"],
       "no --group": <String>["--name", "A"],
-      "importance above 1": <String>["--group", "Home", "--name", "A", "--importance", "1.5"],
+      "a number as importance": <String>["--group", "Home", "--name", "A", "--importance", "0.33"],
       "minimum above maximum": <String>["--group", "Home", "--name", "A", "--duration-min", "30", "--duration-max", "10"],
       "a date that is not a date": <String>["--group", "Home", "--name", "A", "--start", "tomorrow"],
       "finish before start": <String>["--group", "Home", "--name", "A", "--start", "2026-02-01", "--finish", "2026-01-01"],
@@ -224,6 +212,67 @@ void main() {
       final CliRun result = await run(<String>["add", "--group", "g3", "--name", "A", "--json"]);
       expect(jsonError(result)["code"], "group_not_found");
       expect(writes(), isEmpty);
+    });
+  });
+
+  group("preconditions", () {
+    test("every partial update requires the document to exist, so a write never creates a document", () async {
+      await run(<String>["complete", "g1/t1", "--json"]);
+      await run(<String>["reject", "t5", "--json"]);
+      await run(<String>["next", "--set-active", "--json"]);
+      expect(writes(), isNotEmpty);
+      expect(writes().every((FakeWrite w) => w.mustExist), isTrue);
+    });
+
+    test("a Thing deleted between the load and the write fails with thing_not_found and writes nothing", () async {
+      firestore.beforeCommit = () => firestore.documents.remove("groups/g2/things/t5");
+      final CliRun result = await run(<String>["complete", "t5", "--json"]);
+
+      expect(result.exitCode, 1);
+      expect(jsonError(result)["code"], "thing_not_found");
+      expect(firestore.commits, isEmpty);
+      expect(firestore.documents["users/$fakeUid"]!["activeThing"], "t5", reason: "the user write is in the same failed commit");
+      expect(firestore.documents.containsKey("groups/g2/things/t5"), isFalse, reason: "no stub document");
+    });
+
+    test("next --set-active refuses to write when the user document does not exist, and never creates it", () async {
+      firestore.documents.remove("users/$fakeUid");
+      final CliRun result = await run(<String>["next", "--minutes", "30", "--set-active", "--json"]);
+
+      expect(result.exitCode, 1);
+      expect(jsonError(result)["code"], "user_not_found");
+      expect(writes(), isEmpty);
+      expect(firestore.documents.containsKey("users/$fakeUid"), isFalse);
+    });
+  });
+
+  group("stored dates", () {
+    test("a clock in local time stores the same UTC text as the app, with Z", () async {
+      final CliRun result = await runThings(
+        <String>["reject", "g1/t1", "--json"],
+        server: firestore.server,
+        fileSystem: loggedInFileSystem(),
+        clock: FakeClock(libraryNow.toLocal()),
+      );
+      expect(result.exitCode, 0, reason: result.err);
+      expect(writes().single.fields, <String, Object?>{"lastRejection": nowStored, "updateDate": nowStored});
+    });
+
+    test("add stores --start and --finish with an offset as UTC text", () async {
+      await run(<String>[
+        "add",
+        "--group",
+        "Home",
+        "--name",
+        "A",
+        "--start",
+        "2026-01-05T09:00:00+01:00",
+        "--finish",
+        "2026-01-06T10:00:00-05:00",
+        "--json",
+      ]);
+      expect(writes().single.fields["startDate"], "2026-01-05T08:00:00.000Z");
+      expect(writes().single.fields["finishDate"], "2026-01-06T15:00:00.000Z");
     });
   });
 }
