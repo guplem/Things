@@ -15,6 +15,7 @@ export "package:things_core/src/schedule/day_time.dart";
 export "package:things_core/src/schedule/day_time_frame.dart";
 export "package:things_core/src/schedule/week_schedule.dart";
 export "package:things_core/src/schedule/weekly_schedule.dart";
+export "package:things_core/src/prioritization/prioritization.dart";
 export "package:things_core/src/thing/thing_block_reason.dart";
 export "package:things_core/src/thing/thing_fs.dart";
 export "package:things_core/src/thing/thing_reference.dart";
