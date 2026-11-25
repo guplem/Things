@@ -35,7 +35,14 @@ param(
 
 # The body runs in a function: with `irm | iex`, the script runs in the person's own session, and the
 # settings below (strict mode, error and progress preferences) must not stay in that session afterwards.
-function Install-Things {
+function Install-Thing {
+    param(
+        [string]$Version,
+        [string]$Repo,
+        [string]$InstallDir,
+        [string]$BaseUrl
+    )
+
     Set-StrictMode -Version 2.0
     $ErrorActionPreference = 'Stop'
     # The progress bar of Invoke-WebRequest makes downloads many times slower on Windows PowerShell 5.1.
@@ -162,4 +169,4 @@ function Install-Things {
     }
 }
 
-Install-Things
+Install-Thing -Version $Version -Repo $Repo -InstallDir $InstallDir -BaseUrl $BaseUrl
