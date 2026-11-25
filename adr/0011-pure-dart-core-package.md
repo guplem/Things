@@ -11,7 +11,7 @@ The models and the decision logic (blocked, ready to do, next execution date) li
 - **Explicit inputs.** A core function takes the time (`date`) and the other Things (`allThings`) as required arguments. It never calls `DateTime.now()` and never reads a singleton. `ThingFS.blockReason` returns the `ThingBlockReason` enum, not a localized string.
 - **App side.** The app keeps its old import paths. Files such as `things/lib/module/thing/data/thing_fs.dart` re-export the core model and add app-only extensions (`ThingFSApp`, `GroupFSApp`, `UserFSApp`, `FrequencyDataApp`) for `BuildContext`, localized text, and IO. App callers pass `DateTime.now()` and `ThingRepository().rawData` themselves.
 - **Stored schema is unchanged.** The golden test `packages/things_core/test/stored_schema_test.dart` compares the models with `test/fixtures/stored_documents.json`. Update the fixture only with an explicit data migration.
-- **Warnings.** Core code reports warnings through `CoreLog.onWarning`. `things/lib/main.dart` routes it to `Debug.logWarning`.
+- **Warnings.** Core code reports warnings through `CoreLog.onWarning`. The `LoggedUserService` constructor routes it to `Debug.logWarning`, because that singleton is created first in the app and in the tests.
 - **CI.** The package checks (pub get, codegen, format, `dart analyze --fatal-infos`, `dart test`) run inside the existing `analyze-and-test` job. The required check stays one check.
 - **Planned (issue #44).** The prioritization algorithm and the functions that compute the Firestore fields for each mutation join the package in later steps.
 
