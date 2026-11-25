@@ -33,6 +33,12 @@ jobs:
           architecture: x64
           cache: true
 
+      # The pure-Dart packages (packages/*, for example the things CLI) need no Flutter,
+      # but the Flutter SDK installed above includes `dart`. The script loops over every package.
+      # It runs before the app checks, so a failure in the app does not hide the package results.
+      - name: Check, analyze and test the pure-Dart packages
+        run: ./packages/check.sh
+
       - name: Install dependencies
         run: flutter pub get
         working-directory: ./things
@@ -57,8 +63,3 @@ jobs:
       - name: Run tests
         run: flutter test
         working-directory: ./things
-
-      # The pure-Dart packages (packages/*, for example the things CLI) need no Flutter,
-      # but the Flutter SDK installed above includes `dart`. The script loops over every package.
-      - name: Check, analyze and test the pure-Dart packages
-        run: ./packages/check.sh
