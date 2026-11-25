@@ -52,19 +52,20 @@ void main() {
     expect((jsonOut(result)["thing"]! as Map<String, Object?>)["blockReason"], "startDate");
   });
 
-  test("--clear removes an optional value; cleared durations go back to the app's defaults", () async {
+  test("--clear removes an optional value", () async {
     final CliRun result = await run(<String>["edit", "g1/t2", "--clear", "start", "--json"]);
     expect(onlyWrite().fields, <String, Object?>{"startDate": null, "updateDate": nowStored});
     expect((jsonOut(result)["thing"]! as Map<String, Object?>)["state"], "ready");
 
     firestore.commits.clear();
-    await run(<String>["edit", "g1/t1", "--clear", "duration-min,duration-max,description", "--json"]);
-    expect(onlyWrite().fields, <String, Object?>{
-      "description": null,
-      "durationMin": 0,
-      "durationMax": 5 * minuteMicroseconds,
-      "updateDate": nowStored,
-    });
+    await run(<String>["edit", "g1/t1", "--clear", "description,finish", "--json"]);
+    // The app's editor stores an emptied description as "", not null.
+    expect(onlyWrite().fields, <String, Object?>{"description": "", "updateDate": nowStored});
+  });
+
+  test("stores an emptied name or description as the app's editor does: trimmed, and \"\" when empty", () async {
+    await run(<String>["edit", "g1/t1", "--description", "   ", "--name", " Water ", "--json"]);
+    expect(onlyWrite().fields, <String, Object?>{"name": "Water", "description": "", "updateDate": nowStored});
   });
 
   test("changes several fields in one write", () async {
@@ -109,6 +110,7 @@ void main() {
     "no field to change": <String>["g1/t1"],
     "a field that is set and cleared": <String>["g1/t1", "--description", "x", "--clear", "description"],
     "a field that cannot be cleared": <String>["g1/t1", "--clear", "name"],
+    "a duration, which the app cannot clear": <String>["g1/t1", "--clear", "duration-min"],
     "a minimum above the stored maximum": <String>["g1/t1", "--duration-min", "15"],
     "a finish before the stored start": <String>["g1/t2", "--finish", "2026-01-15T00:00:00Z"],
     "a number as importance": <String>["g1/t1", "--importance", "1"],
