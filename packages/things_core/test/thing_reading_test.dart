@@ -59,4 +59,14 @@ void main() {
       expect(user.minimumImportanceRequired, 0.0);
     });
   });
+
+  group("stored dates", () {
+    // The app and the CLI pass local and UTC times; both must store the same text for the same instant.
+    test("a local and a UTC DateTime of the same instant store the same UTC text with Z, in any time zone", () {
+      final DateTime utc = DateTime.utc(2026, 1, 1, 12, 0, 0, 5);
+      expect(ThingFS(groupId: "g", updateDate: utc.toLocal()).toMap()["updateDate"], "2026-01-01T12:00:00.005Z");
+      expect(ThingFS(groupId: "g", updateDate: utc).toMap()["updateDate"], "2026-01-01T12:00:00.005Z");
+      expect(ThingMutations.reject(now: utc.toLocal())["lastRejection"], "2026-01-01T12:00:00.005Z");
+    });
+  });
 }
