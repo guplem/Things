@@ -16,7 +16,7 @@ You run the same checks that CI runs (`.github/workflows/pull-request-checks.yml
 ## Procedure
 
 1. **Find what changed.** Run `git diff --name-only HEAD` and `git diff --name-only --cached`, or use the scope the caller gave you.
-2. **Run every check in order**, all from `things/`. Steps 1-3 must run before analyze and tests make sense, because a fresh clone's generated files may be stale after a source change.
+2. **Run every check in order.** Run steps 1-6 from `things/` and step 7 from the repository root. Steps 1-3 must run before analyze and tests make sense, because a fresh clone's generated files may be stale after a source change.
 
    | Step | Command | Run when |
    |---|---|---|
@@ -26,6 +26,7 @@ You run the same checks that CI runs (`.github/workflows/pull-request-checks.yml
    | 4 | `find lib test -name "*.dart" ! -name "*.mapper.dart" ! -name "*.gr.dart" ! -path "*l10n/app_localizations*" -print0 \| xargs -0 dart format --set-exit-if-changed` | Always (Bash). Fix drift by re-running without `--set-exit-if-changed` |
    | 5 | `flutter analyze` | Always. Expect `No issues found!` |
    | 6 | `flutter test` | Always. Expect `All tests passed!` |
+   | 7 | `./packages/check.sh` | Always. It runs the format check, `dart analyze --fatal-infos`, and `dart test` for each package under `packages/`. Expect `All tests passed!` for each package |
 
 3. **Do not stop at the first failure.** Run every check, then report all results together.
 
