@@ -30,7 +30,7 @@
 
 ### Prioritization Algorithm
 
-The algorithm in `PrioritizationAlgorithm.getBest()` selects the optimal Thing using this priority order:
+The algorithm in `PrioritizationAlgorithm.getBest()` (which calls `Prioritization.getBest()` in `packages/things_core`) selects the optimal Thing using this priority order:
 
 1. **Importance** (highest first)
    - Base importance: 0.0 (none) to 1.0 (critical), default is ~0.67
@@ -64,7 +64,7 @@ The algorithm in `PrioritizationAlgorithm.getBest()` selects the optimal Thing u
 ## Contributing
 
 ### Software Requirements
-- Flutter ^3.29.2
+- Flutter 3.47.9, the exact version in [`.fvmrc`](.fvmrc). CI uses the same version. Install it with [FVM](https://fvm.app) or by hand.
 - Dart SDK >=3.10.0
 - Firebase CLI (for manual deployments)
 
@@ -72,7 +72,8 @@ The algorithm in `PrioritizationAlgorithm.getBest()` selects the optimal Thing u
 ```bash
 flutter doctor          # Verify Flutter installation
 git clone <repository>  # Clone the repository
-flutter pub get         # Install dependencies
+cd things
+flutter pub get         # Install dependencies (also resolves the local things_core package)
 ```
 
 First time here? Create and connect your own Firebase project first: see "Deploy your own instance" in the [root README](/README.md).
@@ -88,7 +89,7 @@ lefthook install          # run from the repo root; this wires the hooks into .g
 
 After that, `git commit` runs the checks automatically. The hook config is [`lefthook.yml`](/lefthook.yml) at the repo root.
 
-If your local Flutter SDK is older than the one CI uses, `flutter analyze` can report an error your change did not cause. When that happens, commit with `git commit --no-verify` to skip the hook once, and let CI (which uses the stable channel) be the source of truth.
+If your local Flutter SDK is older than the one CI uses, `flutter analyze` can report an error your change did not cause. When that happens, commit with `git commit --no-verify` to skip the hook once, and let CI (which uses the Flutter version in `.fvmrc`) be the source of truth.
 
 ### Running the Project
 
@@ -111,8 +112,10 @@ The project uses code generation for routing, serialization, and localization:
 dart run build_runner build --delete-conflicting-outputs; flutter gen-l10n
 ```
 
+The models and their mappers are generated in the core package: see [packages/things_core/README.md](/packages/things_core/README.md).
+
 This generates:
-- `*.mapper.dart` files for dart_mappable (Firestore serialization)
+- `*.mapper.dart` files for dart_mappable (serialization of the app's search filter)
 - `*.gr.dart` files for auto_route (navigation)
 - Localization files in `lib/l10n/`
 
@@ -132,8 +135,9 @@ flutter test --name "getBest returns"
 **Test files:**
 - `algorithm_test.dart`: Prioritization algorithm and scheduling logic
 - `categorization_test.dart`: Thing states (blocked, ready, finished, etc.)
-- `schedule_classes_test.dart`: Weekly schedule functionality
 - `widget_test.dart`: UI component tests
+
+Tests of the models, the schedule classes, and the date extensions live in the core package: run `dart test` from `packages/things_core/`.
 
 **Test account:** create your own test account with any email/password via the app's sign-up form.
 
@@ -141,7 +145,7 @@ flutter test --name "getBest returns"
 
 `things` is a command-line program for the same data. It lets a person or an AI assistant use their Things from a terminal. It is a pure-Dart package (no Flutter) in [`packages/things_cli/`](/packages/things_cli/README.md), next to this app. It logs in with the email and password of your account and works with any deployed instance. The Firestore security rules apply to it exactly as to the app. Its README explains how to build and use it, where it stores the login, and how to revoke access.
 
-CI checks every package under `packages/` with [`packages/check.sh`](/packages/check.sh): format check, `dart analyze`, and `dart test`.
+CI checks every package under `packages/` with [`packages/check.sh`](/packages/check.sh): codegen (when the package has generated models), format check, `dart analyze`, and `dart test`.
 
 ### Deployment
 
@@ -182,7 +186,7 @@ The app follows a **Model-Repository-View** pattern:
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │  Data Layer                                                 │
-│  ├── Models (*_fs.dart) - Data + business logic methods     │
+│  ├── Models (*_fs.dart) - Data + logic (in things_core)     │
 │  └── Repositories (*_repository.dart) - Firestore CRUD      │
 │      ├── iRepository - Basic CRUD operations                │
 │      └── iStreamedRepository - Real-time cached data        │
@@ -205,8 +209,7 @@ lib/
 ├── module/                   # Feature modules
 │   └── <feature>/
 │       ├── data/
-│       │   ├── <feature>_fs.dart         # Model (Firestore document)
-│       │   ├── <feature>_fs.mapper.dart  # Generated serialization
+│       │   ├── <feature>_fs.dart         # Re-exports the core model + app-only extension
 │       │   └── <feature>_repository.dart # CRUD operations
 │       ├── <feature>_page.dart           # Main page
 │       ├── <feature>_editor.dart         # Edit form (DataWidget)
@@ -215,6 +218,8 @@ lib/
 ├── router/                   # Navigation (auto_route)
 └── theme/                    # Theme configuration
 ```
+
+The models (`ThingFS`, `GroupFS`, `UserFS`, and their parts), the weekly schedule classes, and the pure decision methods live in the separate Dart package `packages/things_core/`. Its `lib/src/` folder holds the model files and their generated `*.mapper.dart` files. The app files `*_fs.dart` re-export them and add the code that needs Flutter, Firebase, or the repositories.
 
 **Key modules:**
 - `thing/` - Task management (core feature)

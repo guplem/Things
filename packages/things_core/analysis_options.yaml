@@ -1,0 +1,5 @@
+# lints/recommended holds the recommended lints for pure-Dart packages (flutter_lints would pull in the Flutter SDK).
+# ../../analysis_options.shared.yaml holds this repository's extra rules and the formatter width (shared with the app).
+include:
+  - package:lints/recommended.yaml
+  - ../../analysis_options.shared.yaml

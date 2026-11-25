@@ -23,8 +23,8 @@ Your output must be specific enough that the caller can follow the convention wi
 
 Adapt your analysis to the query. Common dimensions in this codebase include:
 
-- **Module & file organization**: `lib/module/<feature>/` layout (`data/` for model + repository; `*_page` / `*_editor` / `*_selector` / `*_preview` widgets), naming conventions
-- **Models & serialization**: `*_fs.dart` classes extending `FirestoreDocument`, `@MappableClass` / `@MappableField` usage, `getInvalidErrors(context)` validation
+- **Module & file organization**: `lib/module/<feature>/` layout (`data/` for repository + model re-export; `*_page` / `*_editor` / `*_selector` / `*_preview` widgets), naming conventions
+- **Models & serialization**: `*_fs.dart` classes extending `FirestoreDocument` (defined in `packages/things_core/lib/src/`, re-exported by the app files `lib/module/<feature>/data/<feature>_fs.dart`), `@MappableClass` / `@MappableField` usage, `getInvalidErrors(context)` validation
 - **Repositories**: singleton pattern, `iRepository` vs `iStreamedRepository`, `get([ids])` notifiers vs `rawData`, CRUD method signatures
 - **Forms & editors**: `DataWidget` pattern (`initialValue` + `onUpdate`), `DataWidget.inCard`, save-state notifiers
 - **Navigation**: auto_route usage, guards (`AuthGuard`, `AccessGuard`, `AdminGuard`, `DebugGuard`), `AppRouter().navigate(...)`

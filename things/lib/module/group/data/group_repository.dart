@@ -35,6 +35,27 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
     return cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)]!;
   }
 
+  /// Whether the logged user is a member of the Group [groupId].
+  Future<bool> loggedUserHasAccessTo(String groupId) async {
+    bool hasAccess = rawData.map((group) => group.id).contains(groupId);
+    if (hasAccess) return true;
+
+    // But maybe it was not downloaded yet...
+
+    GroupFS? group;
+    try {
+      // ignore: deprecated_member_use_from_same_package
+      group = await fetchSingle([groupId]).future<GroupFS>();
+    } catch (_) {
+      // The security rules deny reads of groups the user is not a member of (and of
+      // nonexistent ones), so the fetch throwing means "no access", not a failure.
+      return false;
+    }
+
+    final String? loggedUserId = LoggedUserService().userNotifier.value?.id;
+    return group != null && loggedUserId != null && group.members.contains(loggedUserId);
+  }
+
   //#region data STREAM
 
   void updateDependantStreams({required bool clearAndIgnoreNewStream}) {

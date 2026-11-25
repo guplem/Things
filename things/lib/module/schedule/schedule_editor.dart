@@ -148,8 +148,8 @@ class _DateEditorState extends State<ScheduleEditor> {
                     late DayTimeFrame timeFrame;
                     // do {
                     timeFrame = DayTimeFrame(
-                      start: TimeOfDay(hour: 0, minute: startMin),
-                      end: const TimeOfDay(hour: 23, minute: 59),
+                      start: DayTime(hour: 0, minute: startMin),
+                      end: const DayTime(hour: 23, minute: 59),
                     );
                     // startMin ++;
                     // } while (weeklySchedule!.containsScheduleWithSameTimeFrame(timeFrame) && startMin < 10);

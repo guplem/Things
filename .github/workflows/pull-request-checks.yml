@@ -29,13 +29,17 @@ jobs:
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: "stable"
+          # things/.fvmrc holds the one pinned Flutter version for every workflow. Stable 3.50
+          # deprecates package:flutter/material.dart, so keep the pin until issue #50 migrates to material_ui.
+          flutter-version-file: things/.fvmrc
           architecture: x64
           cache: true
 
-      # The pure-Dart packages (packages/*, for example the things CLI) need no Flutter,
-      # but the Flutter SDK installed above includes `dart`. The script loops over every package.
-      # It runs before the app checks, so a failure in the app does not hide the package results.
+      # The pure-Dart packages (packages/*: the core package of adr/0012 and the things CLI of adr/0013)
+      # need no Flutter, but the Flutter SDK installed above includes `dart`. The script loops over
+      # every package (codegen, format check, analyze, tests), in this job so the required
+      # `analyze-and-test` check covers them. It runs before the app checks, so a failure in the app
+      # does not hide the package results.
       - name: Check, analyze and test the pure-Dart packages
         run: ./packages/check.sh
 

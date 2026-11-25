@@ -895,8 +895,8 @@ void main() {
         weeklySchedule: WeeklySchedule([
           WeekSchedule.allDays(
             DayTimeFrame(
-              start: TimeOfDay.fromDateTime(now.add(const Duration(hours: 2))),
-              end: TimeOfDay.fromDateTime(now.add(const Duration(hours: 3))),
+              start: DayTime.fromDateTime(now.add(const Duration(hours: 2))),
+              end: DayTime.fromDateTime(now.add(const Duration(hours: 3))),
             ),
           ),
         ]),
