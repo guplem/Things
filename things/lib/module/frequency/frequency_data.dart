@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things_core/things_core.dart";
 
-// The model lives in the pure-Dart core package (see adr/0011). This file adds the app-only parts.
+// The model lives in the pure-Dart core package (see adr/0012). This file adds the app-only parts.
 export "package:things_core/things_core.dart" show FrequencyData;
 
 extension FrequencyDataApp on FrequencyData {
