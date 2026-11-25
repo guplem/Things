@@ -8,7 +8,7 @@
 #
 # NOTE: a local Flutter SDK older than CI's can make `flutter analyze` report
 # an error the change did not cause. When that happens, bypass the hook with
-# `git commit --no-verify` and let CI (stable channel) be the source of truth.
+# `git commit --no-verify` and let CI (the Flutter version in things/.fvmrc) be the source of truth.
 
 pre-commit:
   parallel: true
