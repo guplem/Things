@@ -19,6 +19,11 @@ abstract final class ErrorCode {
   static const String permissionDenied = "permission_denied";
   static const String notFound = "not_found";
   static const String firestoreError = "firestore_error";
+  static const String thingNotFound = "thing_not_found";
+  static const String thingAmbiguous = "thing_ambiguous";
+  static const String groupNotFound = "group_not_found";
+  static const String groupAmbiguous = "group_ambiguous";
+  static const String dataInvalid = "data_invalid";
   static const String internal = "internal_error";
 }
 

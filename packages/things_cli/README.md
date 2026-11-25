@@ -2,7 +2,7 @@
 
 `things` lets a person or an AI assistant use their Things from a terminal. A Thing is something to do: a task, a habit, a reminder, an idea, or something to enjoy some day.
 
-This package is the transport layer: login, configuration, and a small Firestore client. The commands today are `login`, `logout`, `whoami`, and `groups`. Commands that list, pick, add, complete, and reject Things come later.
+It logs in as you, reads your groups and Things, and picks the next Thing with the same rules as the web app. Every decision comes from the shared package `packages/things_core/`, so the CLI and the app always agree.
 
 The program is pure Dart (no Flutter). It works with any Things instance: no Firebase project is built in.
 
@@ -27,9 +27,30 @@ things logout
 things --help                                               # every command also accepts --help
 ```
 
-- `--instance` is the web address of a Things site on Firebase Hosting. The CLI reads the Firebase project id and web API key from `<instance>/__/firebase/init.json`. Firebase Hosting serves that address on every site ([reserved URLs](https://firebase.google.com/docs/hosting/reserved-urls)). If your site does not serve it, pass `--project-id` and `--api-key` instead. The address must use `https`, because the config that it serves decides which Firebase project receives your password. Plain `http` works only for `localhost` and `127.0.0.1` (for a local emulator). They are the values of `things/lib/global/firebase_options.dart` for the web.
+- `--instance` is the web address of a Things site on Firebase Hosting. The CLI reads the Firebase project id and web API key from `<instance>/__/firebase/init.json`. Firebase Hosting serves that address on every site ([reserved URLs](https://firebase.google.com/docs/hosting/reserved-urls)). If your site does not serve it, pass `--project-id` and `--api-key` instead. They are the values of `things/lib/global/firebase_options.dart` for the web. The address must use `https`, because the config that it serves decides which Firebase project receives your password. Plain `http` works only for `localhost` and `127.0.0.1` (for a local emulator).
 - After the first login, `things login` with no instance option logs in to the same instance again.
 - The account must have an email and a password. An account that uses only Google sign-in cannot log in with the CLI yet.
+
+## Things
+
+```bash
+things list                              # your Things in all your groups, without deleted ones
+things list --group Home --state ready   # filter by group (id or exact name) and state
+things show g1/t1                        # one Thing: its state and every stored field
+things next                              # the best Thing to do now
+things next --minutes 20 --groups Home   # the same, with other inputs for this call only
+things active                            # your active Thing in the app
+```
+
+- **Thing argument.** `<thing>` is `groupId/thingId`, or a `thingId` that is unique among your groups. An unknown id fails with the code `thing_not_found`, and an id that exists in more than one group fails with `thing_ambiguous`. A group option takes a group id or its exact name (`group_not_found`, `group_ambiguous`).
+- **States** (`--state`), with the names of the app:
+  - `ready`: the Thing can be done now. `blocked`: it cannot, and `blockReason` says why (`startDate`, `deletion`, `schedule`, `time`, `nextExecution`, `completion`, `recentRejection`, `dependency`).
+  - `not-started`, `ongoing`, `temporarily-finished`, `fully-finished`: how much of it is done.
+  - `deleted`: in the app's bin. `all`: every Thing. Without `--state`, `list` shows every Thing that is not deleted.
+- **Time.** "Ready" depends on the time that you have. Like the app, the CLI uses what is left of the session that you started in the app.
+- **`next`** uses your settings from the app: session time, avoided groups and how to avoid them, and minimum importance. Like the app, it does not use the Needs that you marked as unmet. `--minutes`, `--groups` and `--exclude-groups` change the inputs for this call only and are never stored. When no Thing fits, `reason` is `noAvailableTime` (no session time left and no `--minutes`) or `nothingAvailable`, and `nextAvailableAt` tells when a repeating Thing becomes available again, if one does.
+- **Links.** Each Thing has a `url` to open it in the web app (`<instance>/#/thing/<groupId>/<thingId>`). There is no `url` when you logged in with `--project-id` and `--api-key` only.
+- **Read only.** These commands never write. The app also deletes old finished Things automatically when it loads them; the CLI does not.
 
 ### Scripts and AI assistants
 

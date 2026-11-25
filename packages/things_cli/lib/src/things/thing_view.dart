@@ -1,0 +1,105 @@
+import "package:things_cli/src/things/library.dart";
+import "package:things_core/things_core.dart";
+
+/// The `--state` values of `things list`. They follow the app's own vocabulary (readiness, completion, deletion).
+enum ThingStateFilter {
+  ready("ready"),
+  blocked("blocked"),
+  notStarted("not-started"),
+  ongoing("ongoing"),
+  temporarilyFinished("temporarily-finished"),
+  fullyFinished("fully-finished"),
+  deleted("deleted"),
+  all("all");
+
+  const ThingStateFilter(this.option);
+
+  final String option;
+
+  static ThingStateFilter fromOption(String option) => values.firstWhere((ThingStateFilter filter) => filter.option == option);
+}
+
+/// The web-app link of a Thing. The app uses Flutter's default hash routing, so the route follows `/#`.
+/// See the routes in `things/lib/router/app_router.dart`.
+String? thingUrl(String? instanceUrl, String groupId, String thingId) => instanceUrl == null ? null : "$instanceUrl/#/thing/$groupId/$thingId";
+
+/// The web-app link of a Group.
+String? groupUrl(String? instanceUrl, String groupId) => instanceUrl == null ? null : "$instanceUrl/#/group/$groupId";
+
+/// A duration in minutes: a whole number when it is exact, otherwise a fraction.
+num minutesOf(Duration duration) =>
+    duration.inMicroseconds % Duration.microsecondsPerMinute == 0 ? duration.inMinutes : duration.inMicroseconds / Duration.microsecondsPerMinute;
+
+/// The state of one Thing at one moment, computed with the same core methods as the app.
+class ThingState {
+  ThingState(this.thing, {required this.library, required this.now, required this.endAvailableTime});
+
+  final ThingFS thing;
+  final ThingsLibrary library;
+  final DateTime now;
+
+  /// The end of the time that the person has. The app uses now + the remaining session time.
+  final DateTime endAvailableTime;
+
+  // The app's library and search screens pass no unmet Needs, so a Thing is ready exactly when it is not blocked.
+  late final ThingBlockReason? blockReason = thing.blockReason(date: now, endAvailableTime: endAvailableTime, allThings: library.things);
+
+  bool get ready => blockReason == null;
+
+  bool get deleted => thing.deleted(date: now);
+
+  /// The completion state, with the names of `completion_helper.dart` in the app.
+  String get completion {
+    if (thing.fullyFinished(date: now)) return "fullyFinished";
+    if (thing.temporallyFinished(date: now)) return "temporarilyFinished";
+    if (thing.ongoing(date: now)) return "ongoing";
+    return "notStarted";
+  }
+
+  bool matches(ThingStateFilter? filter) {
+    switch (filter) {
+      case null:
+        return !deleted;
+      case ThingStateFilter.all:
+        return true;
+      case ThingStateFilter.deleted:
+        return deleted;
+      case ThingStateFilter.ready:
+        return !deleted && ready;
+      case ThingStateFilter.blocked:
+        return !deleted && !ready;
+      case ThingStateFilter.notStarted:
+        return !deleted && completion == "notStarted";
+      case ThingStateFilter.ongoing:
+        return !deleted && completion == "ongoing";
+      case ThingStateFilter.temporarilyFinished:
+        return !deleted && completion == "temporarilyFinished";
+      case ThingStateFilter.fullyFinished:
+        return !deleted && completion == "fullyFinished";
+    }
+  }
+
+  Map<String, Object?> toJson({required String? instanceUrl}) {
+    final DateTime? nextExecution = thing.nextExecutionDate(date: now);
+    return <String, Object?>{
+      "id": thing.id,
+      "groupId": thing.groupId,
+      "groupName": library.groupName(thing.groupId),
+      "name": thing.name,
+      "description": thing.description,
+      "importance": thing.importance,
+      "durationMinimumMinutes": minutesOf(thing.durationMin),
+      "durationMaximumMinutes": minutesOf(thing.durationMax),
+      "state": ready ? "ready" : "blocked",
+      "blockReason": blockReason?.name,
+      "completion": completion,
+      "deleted": deleted,
+      "nextExecutionDate": nextExecution != null && nextExecution.isAfter(now) ? nextExecution.toUtc().toIso8601String() : null,
+      "url": ?thingUrl(instanceUrl, thing.groupId, thing.id!),
+    };
+  }
+
+  /// One short line for the human output.
+  String toLine() =>
+      "${ready ? "ready" : "blocked"}  ${thing.nameFormatted}  (${library.groupName(thing.groupId) ?? thing.groupId})  ${thing.groupId}/${thing.id}";
+}
