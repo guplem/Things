@@ -18,6 +18,7 @@ export "package:things_core/src/schedule/weekly_schedule.dart";
 export "package:things_core/src/mutation/thing_mutations.dart";
 export "package:things_core/src/mutation/user_mutations.dart";
 export "package:things_core/src/prioritization/prioritization.dart";
+export "package:things_core/src/thing/importance_level.dart";
 export "package:things_core/src/thing/thing_block_reason.dart";
 export "package:things_core/src/thing/thing_fs.dart";
 export "package:things_core/src/thing/thing_invalid_reason.dart";
