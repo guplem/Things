@@ -154,7 +154,9 @@ class _YesActiveThingState extends State<YesActiveThing> {
                   ValueListenableBuilder<UserFS?>(
                     valueListenable: LoggedUserService().userNotifier,
                     builder: (context, user, _) {
-                      if (user == null || user.getRemainingSessionTime().inSeconds > Duration(minutes: 5).inSeconds) return const SizedBox.shrink();
+                      if (user == null || user.getRemainingSessionTime(date: DateTime.now()).inSeconds > Duration(minutes: 5).inSeconds) {
+                        return const SizedBox.shrink();
+                      }
 
                       return Padding(
                         padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),

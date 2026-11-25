@@ -290,11 +290,11 @@ class _RejectionPageState extends State<RejectionPage> {
                                       editor: StatusEditor(
                                         initialValue: savedThing?.deletionDate != null
                                             ? Status.delete
-                                            : savedThing?.temporallyOrFullyFinished() ?? false
+                                            : savedThing?.temporallyOrFullyFinished(date: DateTime.now()) ?? false
                                             ? Status.complete
                                             : null,
-                                        disableCompleteOption: savedThing?.temporallyOrFullyFinished() ?? true,
-                                        allowDeselectComplete: !(savedThing?.temporallyOrFullyFinished() ?? true),
+                                        disableCompleteOption: savedThing?.temporallyOrFullyFinished(date: DateTime.now()) ?? true,
+                                        allowDeselectComplete: !(savedThing?.temporallyOrFullyFinished(date: DateTime.now()) ?? true),
                                         disableDeleteOption: savedThing == null ? true : savedThing.deletionDate != null,
                                         allowDeselectDelete: savedThing == null ? false : savedThing.deletionDate == null,
                                         onUpdate: (newValue) {
@@ -399,8 +399,8 @@ class _RejectionPageState extends State<RejectionPage> {
     );
 
     // Completion and deletion should never be removed in the rejection page. Feature not supported. It can only be added a completion or deletion date.
-    if ((isDeleted ?? false) && !newThing.temporallyOrFullyFinished()) newThing = newThing.copyWith(deletionDate: DateTime.now());
-    if ((isFinished ?? false) && !newThing.temporallyOrFullyFinished()) {
+    if ((isDeleted ?? false) && !newThing.temporallyOrFullyFinished(date: DateTime.now())) newThing = newThing.copyWith(deletionDate: DateTime.now());
+    if ((isFinished ?? false) && !newThing.temporallyOrFullyFinished(date: DateTime.now())) {
       newThing = newThing.copyWith(completionDates: [...newThing.completionDates, DateTime.now()]);
     }
 
@@ -465,7 +465,7 @@ class _RejectionPageState extends State<RejectionPage> {
       }
 
       // Completed
-      if ((isFinished ?? false) && !savedThing.temporallyOrFullyFinished()) {
+      if ((isFinished ?? false) && !savedThing.temporallyOrFullyFinished(date: DateTime.now())) {
         allFutures.add(ThingRepository().completed(thing: savedThing));
       }
 
@@ -512,7 +512,7 @@ class _RejectionPageState extends State<RejectionPage> {
     // savingNotifier.value = false;
   }
 
-  bool _willBeDeleted(ThingFS savedThing) => (isDeleted ?? false) && !savedThing.temporallyOrFullyFinished();
+  bool _willBeDeleted(ThingFS savedThing) => (isDeleted ?? false) && !savedThing.temporallyOrFullyFinished(date: DateTime.now());
 
   void _deleteWarning(ThingFS savedThing) {
     showDialog(

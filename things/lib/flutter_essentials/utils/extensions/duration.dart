@@ -1,4 +1,5 @@
-import "package:dart_mappable/dart_mappable.dart";
+// The stored form of a Duration is defined in the pure-Dart core package (see adr/0012).
+export "package:things_core/things_core.dart" show DurationMapper;
 
 extension DurationExtensions on Duration {
   String get asStringFormatted {
@@ -6,20 +7,5 @@ extension DurationExtensions on Duration {
     String twoDigitMinutes = twoDigits(inMinutes.remainder(60));
     String twoDigitSeconds = twoDigits(inSeconds.remainder(60));
     return "${twoDigits(inHours)}:$twoDigitMinutes:$twoDigitSeconds";
-  }
-}
-
-class DurationMapper extends SimpleMapper<Duration> {
-  const DurationMapper();
-
-  @override
-  Duration decode(dynamic value) {
-    if (value == null) return Duration.zero;
-    return Duration(microseconds: (value as num).toInt());
-  }
-
-  @override
-  dynamic encode(Duration self) {
-    return self.inMicroseconds;
   }
 }

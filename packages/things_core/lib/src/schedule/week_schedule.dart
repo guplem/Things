@@ -1,10 +1,7 @@
-// ignore_for_file: unused_import
-
-import "package:flutter/foundation.dart";
-import "package:flutter/material.dart";
-import "package:things/flutter_essentials/library.dart";
+import "package:things_core/src/schedule/day_time.dart";
+import "package:things_core/src/schedule/day_time_frame.dart";
+import "package:things_core/src/util/core_log.dart";
 import "package:uuid/uuid.dart";
-import "package:weekday_selector/weekday_selector.dart";
 
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
@@ -84,7 +81,7 @@ class WeekSchedule with WeekScheduleMappable {
       case 7:
         return sunday;
       default:
-        Debug.logWarning("Unnexpected weekday number: $day");
+        CoreLog.warning("Unnexpected weekday number: $day");
         return false;
     }
   }
@@ -123,16 +120,14 @@ class WeekSchedule with WeekScheduleMappable {
   }
 
   /// Returns the next instant in the schedule after the given date.
-  DateTime getNextDateIncluded({required DateTime? date}) {
-    date ??= DateTime.now();
-
+  DateTime getNextDateIncluded({required DateTime date}) {
     DateTime? foundDateTime;
 
     for (int i = 0; i < 7; i++) {
       final DateTime nextDate = date.add(Duration(days: i));
       if (isDayOfDateIncluded(nextDate)) {
-        if (i == 0 && timeFrame.start.isBefore(TimeOfDay.fromDateTime(date))) {
-          if (timeFrame.end.isAfter(TimeOfDay.fromDateTime(date))) {
+        if (i == 0 && timeFrame.start.isBefore(DayTime.fromDateTime(date))) {
+          if (timeFrame.end.isAfter(DayTime.fromDateTime(date))) {
             foundDateTime = date;
             break;
           } else {
@@ -149,9 +144,7 @@ class WeekSchedule with WeekScheduleMappable {
   }
 
   /// Returns the next start date in the schedule after the given date.
-  DateTime getNextStartDate({required DateTime? date}) {
-    date ??= DateTime.now();
-
+  DateTime getNextStartDate({required DateTime date}) {
     DateTime startTimeInTheDate = DateTime(date.year, date.month, date.day, timeFrame.start.hour, timeFrame.start.minute);
     for (int i = date.weekday; i <= date.weekday + 7; i++) {
       int scheduleWeekday = (i % 7 == 0) ? 7 : i % 7;
@@ -164,14 +157,12 @@ class WeekSchedule with WeekScheduleMappable {
       }
     }
 
-    Debug.logWarning("No next start date found for schedule with date $date (weekday ${date.weekday}).\n${toJson()}");
+    CoreLog.warning("No next start date found for schedule with date $date (weekday ${date.weekday}).\n${toJson()}");
     return date;
   }
 
   /// Returns the next end date in the schedule after the given date.
-  DateTime getNextEndDate({required DateTime? date}) {
-    date ??= DateTime.now();
-
+  DateTime getNextEndDate({required DateTime date}) {
     DateTime endTimeInTheDate = DateTime(date.year, date.month, date.day, timeFrame.end.hour, timeFrame.end.minute);
 
     for (int i = date.weekday; i <= date.weekday + 7; i++) {
@@ -185,7 +176,7 @@ class WeekSchedule with WeekScheduleMappable {
       }
     }
 
-    Debug.logWarning("No next end date found for schedule with date $date (weekday ${date.weekday}).\n${toJson()}");
+    CoreLog.warning("No next end date found for schedule with date $date (weekday ${date.weekday}).\n${toJson()}");
     return date;
   }
 }

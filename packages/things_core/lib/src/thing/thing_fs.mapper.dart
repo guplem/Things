@@ -16,6 +16,7 @@ class ThingFSMapper extends SubClassMapperBase<ThingFS> {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = ThingFSMapper._());
       FirestoreDocumentMapper.ensureInitialized().addSubMapper(_instance!);
+      MapperContainer.globals.useAll([DurationMapper()]);
       WeeklyScheduleMapper.ensureInitialized();
       TimePeriodMapper.ensureInitialized();
       DependencyMapper.ensureInitialized();

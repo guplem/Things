@@ -16,6 +16,7 @@ class UserFSMapper extends SubClassMapperBase<UserFS> {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = UserFSMapper._());
       FirestoreDocumentMapper.ensureInitialized().addSubMapper(_instance!);
+      MapperContainer.globals.useAll([DurationMapper()]);
       GroupAvoidanceTypeMapper.ensureInitialized();
     }
     return _instance!;

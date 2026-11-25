@@ -15,6 +15,7 @@ class DayTimeFrameMapper extends ClassMapperBase<DayTimeFrame> {
   static DayTimeFrameMapper ensureInitialized() {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = DayTimeFrameMapper._());
+      MapperContainer.globals.useAll([DayTimeMapper()]);
     }
     return _instance!;
   }
@@ -22,13 +23,10 @@ class DayTimeFrameMapper extends ClassMapperBase<DayTimeFrame> {
   @override
   final String id = 'DayTimeFrame';
 
-  static TimeOfDay _$start(DayTimeFrame v) => v.start;
-  static const Field<DayTimeFrame, TimeOfDay> _f$start = Field(
-    'start',
-    _$start,
-  );
-  static TimeOfDay _$end(DayTimeFrame v) => v.end;
-  static const Field<DayTimeFrame, TimeOfDay> _f$end = Field('end', _$end);
+  static DayTime _$start(DayTimeFrame v) => v.start;
+  static const Field<DayTimeFrame, DayTime> _f$start = Field('start', _$start);
+  static DayTime _$end(DayTimeFrame v) => v.end;
+  static const Field<DayTimeFrame, DayTime> _f$end = Field('end', _$end);
 
   @override
   final MappableFields<DayTimeFrame> fields = const {
@@ -102,7 +100,7 @@ extension DayTimeFrameValueCopy<$R, $Out>
 
 abstract class DayTimeFrameCopyWith<$R, $In extends DayTimeFrame, $Out>
     implements ClassCopyWith<$R, $In, $Out> {
-  $R call({TimeOfDay? start, TimeOfDay? end});
+  $R call({DayTime? start, DayTime? end});
   DayTimeFrameCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
 
@@ -115,7 +113,7 @@ class _DayTimeFrameCopyWithImpl<$R, $Out>
   late final ClassMapperBase<DayTimeFrame> $mapper =
       DayTimeFrameMapper.ensureInitialized();
   @override
-  $R call({TimeOfDay? start, TimeOfDay? end}) => $apply(
+  $R call({DayTime? start, DayTime? end}) => $apply(
     FieldCopyWithData({
       if (start != null) #start: start,
       if (end != null) #end: end,

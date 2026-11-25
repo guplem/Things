@@ -1,6 +1,6 @@
 # Things
 
-Flutter web app that manages tasks ("Things") and automatically picks the next one to work on. Backed by Firebase (Firestore + Auth + Hosting). All app code lives in `things/`. Architecture, patterns, and setup: `things/README.md`; read its "Project Guidelines" section before writing code.
+Flutter web app that manages tasks ("Things") and automatically picks the next one to work on. Backed by Firebase (Firestore + Auth + Hosting). The app code lives in `things/`. The models and the pure decision logic live in the Dart package `packages/things_core/` (docs: `packages/things_core/README.md`). Architecture, patterns, and setup: `things/README.md`; read its "Project Guidelines" section before writing code.
 
 Delegate to these agents at the right moments (each agent's own description covers what it does):
 
@@ -35,7 +35,7 @@ The people who read your output may read English as a second language and may be
 
 Both layers cover prose only. Neither covers code identifiers or text you quote word for word.
 
-## Commands (run from `things/`)
+## Commands (run from `things/`; the core package has its own, see `packages/things_core/README.md`)
 
 | Purpose | Command |
 |---|---|
@@ -51,20 +51,20 @@ Whenever you verify a change, delegate to the **validate** agent: it runs codege
 
 ## Rules
 
-- **Never hand-edit generated files**: `*.mapper.dart` (dart_mappable serialization), `*.gr.dart` (auto_route navigation), `lib/l10n/app_localizations*.dart`. Change the source (`*_fs.dart` models, `lib/router/app_router.dart`, `lib/l10n/app_*.arb`) and re-run codegen.
+- **Never hand-edit generated files**: `*.mapper.dart` (dart_mappable serialization), `*.gr.dart` (auto_route navigation), `lib/l10n/app_localizations*.dart`. Change the source and re-run codegen. Sources: the models in `packages/things_core/lib/src/` (codegen runs from `packages/things_core/`), `lib/router/app_router.dart`, and `lib/l10n/app_*.arb`. The core package also commits its own `*.mapper.dart` files.
 - **Pushing to `main` deploys to production** (GitHub Actions -> Firebase Hosting, all sites). Never push to `main`.
 - Lints beyond the Flutter defaults (`things/analysis_options.yaml`): double quotes, package imports only, explicit return types and public-API types. Formatter line width is 150.
-- New feature code follows the module layout in `things/README.md` ("Directory Structure"): `lib/module/<feature>/` with `data/` for model + repository, and `*_page` / `*_editor` / `*_selector` / `*_preview` widgets. Whenever you add a feature or module, use the `add-feature-module` skill.
+- New feature code follows the module layout in `things/README.md` ("Directory Structure"): `lib/module/<feature>/` with `data/` for the repository and the app-side model file, and `*_page` / `*_editor` / `*_selector` / `*_preview` widgets. The model itself and its pure logic live in `packages/things_core/lib/src/`; the app file re-exports it and adds the Flutter-only extension. Whenever you add a feature or module, use the `add-feature-module` skill.
 - Repositories are singletons with an in-memory cache synced from Firestore streams (`lib/data/i_repository.dart`, `lib/data/i_streamed_repository.dart`). Use `Repository().get([id])` notifiers for UI; `rawData` only for instant calculations.
 - Navigation uses auto_route with guards (`AuthGuard`, `AccessGuard`, `AdminGuard`, `DebugGuard`). Always `AppRouter().navigate(...)`, never `push()`: navigate keeps web URLs correct.
 - UI conventions: `ThemeCustom.colorScheme(context)` / `ThemeCustom.textTheme(context)` instead of `Theme.of(context)`; every user-visible string through `localizedText(context).<key>`, never hardcoded; prefer `ValueNotifier` + `ValueListenableBuilder` over `setState`.
 - Translations: add keys to BOTH `lib/l10n/app_en.arb` and `app_es.arb`, then run `flutter gen-l10n`.
-- Tests live in `things/test/`; they are pure Dart (no Firestore emulator). Model new tests after `algorithm_test.dart` / `categorization_test.dart`, and call `LoggedUserService();` at the start of `main()` so singletons resolve.
+- Tests of the app live in `things/test/`; tests of the models and pure logic live in `packages/things_core/test/`. Both are pure Dart (no Firestore emulator). Model new app tests after `algorithm_test.dart` / `categorization_test.dart`, and call `LoggedUserService();` at the start of `main()` so singletons resolve. Core tests use `package:test` (not `flutter_test`) and pass every input, so they need no singleton setup.
 - `identical(...)` proves something only when identity **is** the contract (`streamed_repository_test.dart` pins that the cache hands out the same notifier, and a different one after a replacement). Never assert it as a proxy for "the expensive work was skipped": an implementation that redoes the work into the same object passes too. Assert the visible result, plus a counter marked `@visibleForTesting` when the result alone cannot tell the two apart.
 
 ## Gotchas
 
-- Generated files are committed (`*.mapper.dart`, `*.gr.dart`, `lib/l10n/app_localizations*.dart`, `firebase_options.dart`), so a fresh clone compiles as-is. Re-run codegen and `flutter gen-l10n` only after you change their sources (`*_fs.dart`, `app_router.dart`, `app_*.arb`); the committed output is then updated in the same commit.
+- Generated files are committed (`*.mapper.dart` in both the app and the core package, `*.gr.dart`, `lib/l10n/app_localizations*.dart`, `firebase_options.dart`), so a fresh clone compiles as-is. Re-run codegen and `flutter gen-l10n` only after you change their sources (the models in `packages/things_core/lib/src/`, `app_router.dart`, `app_*.arb`); the committed output is then updated in the same commit.
 - CI pins the Flutter version in `things/.fvmrc`; change the pin only in a pull request (see `adr/0011-pinned-flutter-version-in-ci.md`).
 - `things/pubspec.yaml` `version:` is overwritten at build time by CI from the GitHub Actions run number and is not committed back, so the value in git is only a placeholder; do not rely on it or bump it by hand.
 - The `use_build_context_synchronously` lint is disabled: you must still check `context.mounted` after every `await` before using a `BuildContext`.
@@ -152,6 +152,7 @@ ADRs live in `adr/`. Each records one architectural decision or cross-cutting st
 | `0009-auto-route-navigation-with-guards.md` | auto_route navigation via `AppRouter().navigate`; per-route guards are UX, Firestore rules are the boundary |
 | `0010-dart-mappable-firestore-models.md` | `*_fs.dart` dart_mappable models; `@MappableField(key:)` is the stored schema; mappers committed |
 | `0011-pinned-flutter-version-in-ci.md` | CI installs the Flutter version pinned in `things/.fvmrc`, never the floating `stable` channel; bump by PR |
+| `0012-pure-dart-core-package.md` | `packages/things_core` holds models + pure logic with explicit inputs; the app re-exports and extends |
 
 ## Coding Standards
 
