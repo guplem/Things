@@ -24,6 +24,7 @@ abstract final class ErrorCode {
   static const String groupNotFound = "group_not_found";
   static const String groupAmbiguous = "group_ambiguous";
   static const String dataInvalid = "data_invalid";
+  static const String invalidThing = "invalid_thing";
   static const String internal = "internal_error";
 }
 
