@@ -65,24 +65,21 @@ extension ThingFSApp on ThingFS {
   }) async {
     date ??= DateTime.now();
 
-    // Automatic deletion of finalized things
-    if (deletionDate == null && fullyFinished(date: date)) {
-      DateTime? timeToSoftDelete = lastCompletionDate?.add(Duration(days: daysFromFinalizedUntilSoftDeleted));
-      if (timeToSoftDelete != null && timeToSoftDelete.isBefore(date)) {
+    final ThingDeletionStage stage = ThingMutations.deletionStage(
+      thing: this,
+      daysFromFinalizedUntilSoftDeleted: daysFromFinalizedUntilSoftDeleted,
+      daysFromSoftDeletedToPermanentlyDeleted: daysFromSoftDeletedToPermanentlyDeleted,
+      now: date,
+    );
+    switch (stage) {
+      case ThingDeletionStage.none:
+        return;
+      case ThingDeletionStage.softDelete:
         Debug.log("Soft deleting (automatically) finalized thing $this. time since finalized: ${date.difference(lastCompletionDate!).inDays} days.");
         await ThingRepository().deleteSoftSwitch(thing: this, forceDeleted: true);
-        return;
-      }
-    }
-
-    // Automatic permanent deleting of soft deleted things
-    if (deletionDate != null) {
-      DateTime? timeToPermanentlyDelete = deletionDate!.add(Duration(days: daysFromSoftDeletedToPermanentlyDeleted));
-      if (timeToPermanentlyDelete.isBefore(date)) {
+      case ThingDeletionStage.hardDelete:
         Debug.log("Permanently deleting (automatically) thing $this. time since soft deleted: ${date.difference(deletionDate!).inDays} days.");
         await ThingRepository().deleteHard(parentDocumentIds: [groupId], documentIds: {id!});
-        return;
-      }
     }
   }
 }
