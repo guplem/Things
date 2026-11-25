@@ -1,0 +1,96 @@
+import "dart:convert";
+import "dart:io";
+
+import "package:args/command_runner.dart";
+import "package:test/test.dart";
+import "package:things_cli/src/agent_skill/agent_skill_files.dart";
+import "package:things_cli/src/cli_exception.dart";
+import "package:things_cli/src/cli_runner.dart";
+import "package:things_cli/src/things/thing_view.dart";
+import "package:things_core/things_core.dart";
+
+import "support/fakes.dart";
+
+/// The skill in the repository: the one source of truth of the skill text.
+const String skillPath = "agent_skill/things/SKILL.md";
+
+void main() {
+  final String skill = File(skillPath).readAsStringSync();
+
+  test("the program's copy of the skill equals the file in the repository", () {
+    expect(agentSkillFiles, <String, String>{
+      "SKILL.md": skill,
+    }, reason: "Run `dart run tool/embed_agent_skill.dart` from packages/things_cli after you change $skillPath.");
+  });
+
+  test("the skill has the name and description front matter that skill loaders read", () {
+    expect(skill, startsWith("---\nname: things\ndescription: "));
+  });
+
+  group("agent-skill", () {
+    test("writes the skill files into --out, readable by other programs", () async {
+      final MemoryFileSystem fileSystem = MemoryFileSystem();
+      final CliRun result = await runThings(<String>["agent-skill", "--out", "/vault/.eva/skills/things", "--json"], fileSystem: fileSystem);
+
+      expect(result.exitCode, 0, reason: result.err);
+      expect(fileSystem.files["/vault/.eva/skills/things/SKILL.md"], skill);
+      expect(fileSystem.publicPaths, <String>{"/vault/.eva/skills/things/SKILL.md"});
+      expect(jsonDecode(result.out), <String, Object?>{
+        "path": "/vault/.eva/skills/things",
+        "files": <Object?>["SKILL.md"],
+      });
+    });
+
+    test("needs no login", () async {
+      final CliRun result = await runThings(<String>["agent-skill", "--out", "/tmp/skill", "--json"]);
+      expect(result.exitCode, 0, reason: result.err);
+    });
+
+    test("needs --out", () async {
+      final CliRun result = await runThings(<String>["agent-skill", "--json"]);
+      expect(result.exitCode, 64);
+    });
+  });
+
+  group("every name in the skill exists in the program", () {
+    final CommandRunner<int> runner = ThingsRunner(testContext(), json: false);
+
+    test("commands", () {
+      final Set<String> mentioned = RegExp(r"`things ([a-z][a-z-]*)").allMatches(skill).map((RegExpMatch m) => m[1]!).toSet();
+      expect(mentioned, isNotEmpty);
+      expect(runner.commands.keys.toSet(), containsAll(mentioned));
+    });
+
+    test("options", () {
+      final Set<String> known = <String>{
+        ...runner.argParser.options.keys,
+        for (final Command<int> command in runner.commands.values) ...command.argParser.options.keys,
+      };
+      final Set<String> mentioned = RegExp(r"--([a-z][a-z-]*)").allMatches(skill).map((RegExpMatch m) => m[1]!).toSet();
+      expect(mentioned, isNotEmpty);
+      expect(known, containsAll(mentioned));
+    });
+
+    test("states, listed in full", () {
+      final String line = skill.split("\n").firstWhere((String l) => l.startsWith("- States for `--state`:")).split(". ").first;
+      expect(_backticked(line).skip(1).toSet(), ThingStateFilter.values.map((ThingStateFilter f) => f.option).toSet());
+    });
+
+    test("importance levels, listed in full", () {
+      final String line = skill.split("\n").firstWhere((String l) => l.contains("`--importance` with a level name"));
+      expect(
+        _backticked(line).where((String word) => !word.startsWith("--")).toSet(),
+        ImportanceLevel.values.map((ImportanceLevel l) => l.name).toSet(),
+      );
+    });
+
+    test("error codes", () {
+      final String errors = skill.substring(skill.indexOf("## Errors"));
+      final Set<String> mentioned = _backticked(errors).where((String word) => RegExp(r"^[a-z]+(_[a-z]+)+$|^[a-z]+$").hasMatch(word)).toSet();
+      expect(mentioned, isNotEmpty);
+      expect(ErrorCode.all, containsAll(mentioned));
+    });
+  });
+}
+
+List<String> _backticked(String text) => RegExp(r"`([^`]+)`").allMatches(text).map((RegExpMatch m) => m[1]!).toList();

@@ -288,8 +288,8 @@ void main() {
       expect(run.exitCode, 0, reason: run.err);
       expect(jsonOut(run), <String, Object?>{
         "groups": <Object?>[
-          <String, Object?>{"id": "g1", "name": "home"},
-          <String, Object?>{"id": "g2", "name": "Work"},
+          <String, Object?>{"id": "g1", "name": "home", "url": "https://things.example.com/#/group/g1"},
+          <String, Object?>{"id": "g2", "name": "Work", "url": "https://things.example.com/#/group/g2"},
         ],
       });
       final http.Request request = server.requests.single;

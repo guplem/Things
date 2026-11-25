@@ -122,3 +122,14 @@ Future<CliRun> runThings(
   final int exitCode = await runCli(args, context);
   return CliRun(exitCode, usedTerminal);
 }
+
+/// A context with fakes for every outside dependency, for tests that only build the command tree.
+CliContext testContext() => CliContext(
+  environment: <String, String>{"HOME": "/home/test"},
+  isWindows: false,
+  fileSystem: MemoryFileSystem(),
+  terminal: FakeTerminal(),
+  httpClient: RecordingHttp((http.Request request) async => throw StateError("Unexpected request: ${request.url}")).client,
+  now: FakeClock(DateTime.utc(2026, 1, 1, 12)).now,
+  newId: () => "creation-id",
+);
