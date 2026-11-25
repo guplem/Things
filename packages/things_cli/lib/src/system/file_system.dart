@@ -10,6 +10,9 @@ abstract interface class FileSystem {
   /// Replaces the file at [path] atomically. Only the owner can read the file where the platform supports it.
   void writePrivateString(String path, String contents);
 
+  /// Replaces the file at [path] atomically, with the default permissions, so other programs (a web server) can read it.
+  void writePublicString(String path, String contents);
+
   /// Deletes the file at [path] and returns whether it existed.
   bool delete(String path);
 }
@@ -45,6 +48,20 @@ class LocalFileSystem implements FileSystem {
       temporary.renameSync(path);
     } on FileSystemException catch (e) {
       throw CliException(ErrorCode.configWriteFailed, "Cannot write the file $path: ${e.osError?.message ?? e.message}");
+    }
+  }
+
+  @override
+  void writePublicString(String path, String contents) {
+    final File target = File(path);
+    try {
+      target.parent.createSync(recursive: true);
+      // Write next to the target and rename, so a reader never sees a half-written file.
+      final File temporary = File("$path.tmp-$pid");
+      temporary.writeAsStringSync(contents, flush: true);
+      temporary.renameSync(path);
+    } on FileSystemException catch (e) {
+      throw CliException(ErrorCode.fileWriteFailed, "Cannot write the file $path: ${e.osError?.message ?? e.message}");
     }
   }
 
