@@ -111,10 +111,15 @@ void main() {
       );
     });
 
-    test("preferShortDuration picks the shorter of two equal Things", () {
+    test("by default, picks the longer of two otherwise equal Things", () {
       final ThingFS short = ThingFS(id: id(), groupId: "g", durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
       final ThingFS long = ThingFS(id: id(), groupId: "g", durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 30));
       expect(best({short, long}), long);
+    });
+
+    test("preferShortDuration picks the shorter of two otherwise equal Things", () {
+      final ThingFS short = ThingFS(id: id(), groupId: "g", durationMin: const Duration(minutes: 5), durationMax: const Duration(minutes: 5));
+      final ThingFS long = ThingFS(id: id(), groupId: "g", durationMin: const Duration(minutes: 30), durationMax: const Duration(minutes: 30));
       expect(best({short, long}, preferShortDuration: true), short);
     });
   });
