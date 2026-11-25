@@ -12,7 +12,11 @@ class AddCommand extends ThingsCommand {
       ..addOption("group", valueHelp: "id or name", help: "The group of the new Thing. Required.")
       ..addOption("name", help: "The name of the new Thing. Required, like in the app.")
       ..addOption("description", help: "A longer description.")
-      ..addOption("importance", help: "From 0 (none) to 1 (high). The app's slider uses 0, 0.33, 0.67 and 1. Default: 0.67.")
+      ..addOption(
+        "importance",
+        allowed: ImportanceLevel.values.map((ImportanceLevel level) => level.name),
+        help: "One of the app's importance levels. Default: mandatory, like the app.",
+      )
       ..addOption("duration-min", valueHelp: "minutes", help: "The shortest time that it takes. Default: 0.")
       ..addOption("duration-max", valueHelp: "minutes", help: "The longest time that it takes. Default: 5.")
       ..addOption("start", valueHelp: "date", help: "Do not do it before this date, for example 2026-03-01 or 2026-03-01T09:00.")
@@ -90,12 +94,10 @@ class AddCommand extends ThingsCommand {
     return Duration(minutes: minutes);
   }
 
+  // The app's slider stores only the exact value of a level, so the CLI takes a level name, never a number.
   double? _importance() {
     final String? raw = argResults!.option("importance");
-    if (raw == null) return null;
-    final double? value = double.tryParse(raw);
-    if (value == null || value < 0 || value > 1) throw _usage("--importance must be a number from 0 to 1.");
-    return value;
+    return raw == null ? null : ImportanceLevel.values.byName(raw).value;
   }
 
   DateTime? _date(String option) {

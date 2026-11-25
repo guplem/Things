@@ -41,7 +41,7 @@ things next                              # the best Thing to do now
 things next --minutes 20 --groups Home   # the same, with other inputs for this call only
 things active                            # your active Thing in the app
 things next --set-active                 # pick the best Thing and make it your active Thing
-things add --group Home --name "Buy milk" --importance 0.67 --duration-max 15
+things add --group Home --name "Buy milk" --importance critical --duration-max 15
 things complete g1/t1                    # done, like the Done button of the app
 things reject g1/t1                      # not now, like the Reject button of the app
 things reject g1/t1 --delete             # delete it instead (the app can restore it)
@@ -56,9 +56,11 @@ things reject g1/t1 --delete             # delete it instead (the app can restor
 - **`next`** uses your settings from the app: session time, avoided groups and how to avoid them, and minimum importance. Like the app, it does not use the Needs that you marked as unmet. `--minutes`, `--groups` and `--exclude-groups` change the inputs for this call only and are never stored. When no Thing fits, `reason` is `noAvailableTime` (no session time left and no `--minutes`) or `nothingAvailable`, and `nextAvailableAt` tells when a repeating Thing becomes available again, if one does.
 - **Links.** Each Thing has a `url` to open it in the web app (`<instance>/#/thing/<groupId>/<thingId>`). There is no `url` when you logged in with `--project-id` and `--api-key` only.
 - **Writes like the app.** Each change comes from the same core function as in the app (`ThingMutations`, `UserMutations`) and goes out as a partial update with a Firestore update mask, so the CLI never overwrites a field that it did not mean to change.
+  - A command that writes two documents (the Thing and your active Thing) sends both in one atomic commit: both happen or neither does.
+  - Each update requires its document to exist, like the app's updates. A Thing that was deleted after the command read it fails with `thing_not_found`, and nothing is written. The CLI never creates your user document: the app creates it with all your default settings when you first log in. Until then, `next --set-active` fails with `user_not_found`.
   - `complete` adds now to the completion dates. `reject` records now as the last rejection, so the Thing is not picked again for 15 minutes. `reject --delete` deletes the Thing instead, like the delete choice of the app's rejection page.
   - When the Thing is your active Thing, `complete`, `reject` and `reject --delete` also clear your active Thing, as the app does. `next --set-active` stores the picked Thing as your active Thing.
-  - `add` starts from the app's defaults (importance 0.67, 0 to 5 minutes, done once) and checks the app's rules: a name or a description, and no impossible or circular dependencies (code `invalid_thing`). `--start` and `--finish` take a date or a date and time; without a time zone, they are local time. The app's rejection page can also change a Thing's duration, schedule, frequency or importance before the rejection; the CLI does not offer those changes.
+  - `add` starts from the app's defaults (importance `mandatory`, 0 to 5 minutes, done once) and checks the app's rules: a name or a description, and no impossible or circular dependencies (code `invalid_thing`). `--importance` takes one of the app's four levels: `negligible`, `desirable`, `mandatory` or `critical`. The app's slider stores exactly 0, 1/3, 2/3 or 1, so the CLI stores the exact value of the level and refuses a number. `--start` and `--finish` take a date or a date and time; without a time zone, they are local time. The CLI stores every date as UTC text with `Z`, the same text as the app for the same moment. The app's rejection page can also change a Thing's duration, schedule, frequency or importance before the rejection; the CLI does not offer those changes.
 - **No automatic clean-up.** The read commands never write. The app also deletes old finished Things automatically when it loads them; the CLI does not.
 
 ### Scripts and AI assistants

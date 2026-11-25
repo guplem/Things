@@ -51,6 +51,7 @@ void main() {
         "name": "Water the plants",
         "description": "Both balconies",
         "importance": 0.6666666666666666,
+        "importanceLevel": "mandatory",
         "durationMinimumMinutes": 5,
         "durationMaximumMinutes": 10,
         "state": "ready",
