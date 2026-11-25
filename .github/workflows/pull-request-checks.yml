@@ -28,11 +28,13 @@ jobs:
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: "stable"
+          # things/.fvmrc holds the one pinned Flutter version for every workflow. Stable 3.50
+          # deprecates package:flutter/material.dart, so keep the pin until issue #50 migrates to material_ui.
+          flutter-version-file: things/.fvmrc
           architecture: x64
           cache: true
 
-      # The pure-Dart core package (models and decision logic, see adr/0011).
+      # The pure-Dart core package (models and decision logic, see adr/0012).
       # Its checks run in this same job so the required `analyze-and-test`
       # check covers them too.
       - name: Install core package dependencies
