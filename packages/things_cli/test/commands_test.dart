@@ -368,6 +368,19 @@ void main() {
       expect(jsonOut(json)["help"], contains("--password-stdin"));
     });
 
+    test("--version prints the version without a login or a network call", () async {
+      final CliRun run = await runThings(<String>["--version"]);
+      expect(run.exitCode, 0, reason: run.err);
+      // A build without `-D THINGS_VERSION=...` (dart run, dart test, a local compile) is "dev".
+      expect(run.out.trim(), "things dev");
+    });
+
+    test("--version --json prints the version as one JSON document", () async {
+      final CliRun run = await runThings(<String>["--version", "--json"]);
+      expect(run.exitCode, 0, reason: run.err);
+      expect(jsonOut(run), <String, Object?>{"version": "dev"});
+    });
+
     test("an unknown command fails with usage and exit code 64", () async {
       final CliRun run = await runThings(<String>["fly", "--json"]);
       expect(run.exitCode, 64);
