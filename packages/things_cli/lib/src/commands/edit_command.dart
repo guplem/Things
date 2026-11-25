@@ -7,17 +7,13 @@ import "package:things_cli/src/things/thing_options.dart";
 import "package:things_cli/src/things/thing_view.dart";
 import "package:things_core/things_core.dart";
 
-/// The fields that `--clear` can remove. A cleared duration goes back to the default of a new Thing.
-const List<String> clearableFields = <String>["description", "start", "finish", "duration-min", "duration-max"];
+/// The fields that `--clear` can remove, as the app's editor can. The app cannot clear a duration.
+const List<String> clearableFields = <String>["description", "start", "finish"];
 
 class EditCommand extends ThingsCommand {
   EditCommand(super.context, {required super.jsonMode}) {
     addThingFieldOptions(argParser, forEdit: true);
-    argParser.addMultiOption(
-      "clear",
-      allowed: clearableFields,
-      help: "Remove these values (comma-separated). A cleared duration goes back to the default of a new Thing (0 and 5 minutes).",
-    );
+    argParser.addMultiOption("clear", allowed: clearableFields, help: "Remove these values (comma-separated), as the app's editor does.");
   }
 
   @override
@@ -49,22 +45,19 @@ class EditCommand extends ThingsCommand {
     final ThingFS thing = resolveThing(reference, library);
     final DateTime now = context.now();
 
-    // The defaults of a new Thing, from the core, so a cleared duration matches what the app gives a new Thing.
-    final ThingFS defaults = ThingFS(groupId: thing.groupId);
     ThingFS edited = thing.copyWith(
-      name: given.contains("name") ? trimmedOrNull(argResults!.option("name")) : thing.name,
-      description: given.contains("description") ? trimmedOrNull(argResults!.option("description")) : thing.description,
+      // The app's editor stores the trimmed text, and "" for an emptied field (not null).
+      name: given.contains("name") ? argResults!.option("name")!.trim() : thing.name,
+      description: given.contains("description") ? argResults!.option("description")!.trim() : thing.description,
       importance: importance,
       durationMin: durationMin,
       durationMax: durationMax,
       startDate: start ?? thing.startDate,
       finishDate: finish ?? thing.finishDate,
     );
-    if (clear.contains("description")) edited = edited.copyWith(description: null);
+    if (clear.contains("description")) edited = edited.copyWith(description: "");
     if (clear.contains("start")) edited = edited.copyWith(startDate: null);
     if (clear.contains("finish")) edited = edited.copyWith(finishDate: null);
-    if (clear.contains("duration-min")) edited = edited.copyWith(durationMin: defaults.durationMin);
-    if (clear.contains("duration-max")) edited = edited.copyWith(durationMax: defaults.durationMax);
 
     // The same checks as the app's Thing editor before a save.
     checkThingFields(edited);

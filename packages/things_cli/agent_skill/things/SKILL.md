@@ -50,7 +50,7 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 ## Writing
 
 - **Add:** choose the group from the person's own rules about what goes where. When no rule fits, ask. Set `--importance` with a level name: `negligible`, `desirable`, `mandatory` (the default) or `critical`. Optional: `--description`, `--duration-min` and `--duration-max` in minutes, `--start` and `--finish` dates.
-- **Edit:** pass only the fields that change; the others stay. To remove a value, pass `--clear` with one or more of: `description`, `start`, `finish`, `duration-min`, `duration-max`. Keep a long-running Thing up to date this way: write the current step in `--description`, and move `--start` while the matter waits for someone.
+- **Edit:** pass only the fields that change; the others stay. To remove a value, pass `--clear` with one or more of: `description`, `start`, `finish`. Keep a long-running Thing up to date this way: write the current step in `--description`, and move `--start` while the matter waits for someone.
 - **Move:** confirm with the person first. The Thing gets a new id: use the `thing` of the result from then on. Its Needs, the Things that depend on it, and the active Thing follow it.
 - **Complete** and **reject** need no confirmation when the person asked for them. Reject means "not now": Things does not pick the Thing again for 15 minutes.
 - **Delete** (`reject --delete`): confirm with the person first. The app can restore a deleted Thing.
