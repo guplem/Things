@@ -1,0 +1,150 @@
+name: Release the things CLI
+
+# Builds the `things` command-line program (packages/things_cli/) for every supported platform and publishes
+# a GitHub Release with the binaries and checksums.txt. The install scripts (packages/things_cli/install.sh and
+# install.ps1) download from these releases. Decision record: adr/0014-cli-release-pipeline.md.
+#
+# This workflow creates a tag and a release. It never commits or pushes a branch (adr/0005).
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/**"
+      - ".github/workflows/cli-release.yml"
+  workflow_dispatch:
+
+# Every job reads only. The release job alone gets contents: write, to create the tag and the release.
+permissions:
+  contents: read
+
+# Two releases at the same time could both claim "latest"; run them one after the other.
+concurrency:
+  group: cli-release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    # A manual run from another branch must not publish a release.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - name: Clone repository to the runner machine
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # things/.fvmrc holds the one pinned Flutter version for every workflow (adr/0011). Its Dart SDK builds the CLI.
+          flutter-version-file: things/.fvmrc
+          architecture: x64
+          cache: true
+
+      - name: Check, analyze and test the pure-Dart packages
+        run: ./packages/check.sh
+
+      - name: Set the version from the run number
+        id: version
+        # github.run_number is unique and increasing for this workflow, so every release gets a new version
+        # without a commit to main (adr/0005). Same scheme as the web app, without the build-metadata part.
+        run: echo "version=$(date -u +'%Y.%m%d').${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            asset: things-linux-x64
+            flutter-arch: x64
+            native: true
+          # Dart cross-compiles to Linux from an x64 runner (dart compile exe --target-os/--target-arch),
+          # so the arm64 binary needs no arm64 runner. It cannot run here, so the job skips its --version check.
+          - runner: ubuntu-latest
+            asset: things-linux-arm64
+            flutter-arch: x64
+            target: --target-os linux --target-arch arm64
+            native: false
+          - runner: windows-latest
+            asset: things-windows-x64.exe
+            flutter-arch: x64
+            native: true
+          # macos-latest runs on Apple silicon (arm64).
+          - runner: macos-latest
+            asset: things-macos-arm64
+            flutter-arch: arm64
+            native: true
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Clone repository to the runner machine
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: things/.fvmrc
+          architecture: ${{ matrix.flutter-arch }}
+          cache: true
+
+      - name: Build the executable
+        shell: bash
+        working-directory: packages/things_cli
+        run: |
+          dart pub get
+          mkdir -p ../../dist
+          dart compile exe ${{ matrix.target }} -DTHINGS_VERSION=${{ needs.test.outputs.version }} bin/things.dart -o ../../dist/${{ matrix.asset }}
+
+      - name: Check that the executable starts and reports its version
+        if: matrix.native
+        shell: bash
+        run: |
+          actual="$(./dist/${{ matrix.asset }} --version)"
+          echo "$actual"
+          [ "$actual" = "things ${{ needs.test.outputs.version }}" ]
+
+      - name: Keep the executable for the release job
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      # Creates the cli-v<version> tag and the release. A tag and a release are not a commit to main (adr/0005).
+      contents: write
+
+    steps:
+      - name: Collect the executables
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Write the checksums file
+        working-directory: dist
+        run: |
+          sha256sum things-* > checksums.txt
+          cat checksums.txt
+
+      - name: Publish the release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.test.outputs.version }}
+        # --repo and --target come from the run, so a fork publishes to its own repository with no change.
+        run: |
+          gh release create "cli-v${VERSION}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "things CLI ${VERSION}" \
+            --notes "Install or update: see the Install section of packages/things_cli/README.md. Built from ${GITHUB_SHA}." \
+            --latest \
+            things-* checksums.txt
