@@ -64,7 +64,7 @@ The algorithm in `PrioritizationAlgorithm.getBest()` (which calls `Prioritizatio
 ## Contributing
 
 ### Software Requirements
-- Flutter ^3.29.2
+- Flutter 3.47.9, the exact version in [`.fvmrc`](.fvmrc). CI uses the same version. Install it with [FVM](https://fvm.app) or by hand.
 - Dart SDK >=3.10.0
 - Firebase CLI (for manual deployments)
 
@@ -89,7 +89,7 @@ lefthook install          # run from the repo root; this wires the hooks into .g
 
 After that, `git commit` runs the checks automatically. The hook config is [`lefthook.yml`](/lefthook.yml) at the repo root.
 
-If your local Flutter SDK is older than the one CI uses, `flutter analyze` can report an error your change did not cause. When that happens, commit with `git commit --no-verify` to skip the hook once, and let CI (which uses the stable channel) be the source of truth.
+If your local Flutter SDK is older than the one CI uses, `flutter analyze` can report an error your change did not cause. When that happens, commit with `git commit --no-verify` to skip the hook once, and let CI (which uses the Flutter version in `.fvmrc`) be the source of truth.
 
 ### Running the Project
 

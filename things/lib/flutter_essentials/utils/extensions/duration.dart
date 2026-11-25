@@ -1,4 +1,4 @@
-// The stored form of a Duration is defined in the pure-Dart core package (see adr/0011).
+// The stored form of a Duration is defined in the pure-Dart core package (see adr/0012).
 export "package:things_core/things_core.dart" show DurationMapper;
 
 extension DurationExtensions on Duration {
