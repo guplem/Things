@@ -73,7 +73,8 @@ things snapshot --out ~/www/things.json  # one JSON file for a dashboard (see "S
 | `id`, `groupId` | string | The ids of the Thing and of its group. |
 | `groupName` | string or null | The name of the group. |
 | `name`, `description` | string or null | As in the app. |
-| `importance` | number | From 0 (none) to 1 (high). |
+| `importance` | number | The stored value: 0, 1/3, 2/3 or 1 for a Thing set in the app. |
+| `importanceLevel` | string | The app's label for it: `negligible`, `desirable`, `mandatory` or `critical`. |
 | `durationMinimumMinutes`, `durationMaximumMinutes` | number | How long it takes, in minutes. |
 | `state` | `"ready"` or `"blocked"` | Whether it can be done now, with the time that you have. |
 | `blockReason` | string or null | Why it is blocked: `startDate`, `deletion`, `schedule`, `time`, `nextExecution`, `completion`, `recentRejection`, `dependency`. |
@@ -84,7 +85,7 @@ things snapshot --out ~/www/things.json  # one JSON file for a dashboard (see "S
 
 ## Snapshot format
 
-`things snapshot --out <file> [--limit <n>]` writes one JSON file for a read-only dashboard. It reads your data and writes nothing to Firestore. The CLI writes the file atomically (to a temporary file, then a rename), so a reader never sees half a file. The file has the default permissions, so a web server can read it. It holds no token, no API key and no email.
+`things snapshot --out <file> [--limit <n>]` writes one JSON file for a read-only dashboard. It reads your data and writes nothing to Firestore. The CLI writes the file atomically (to a temporary file, then a rename), so a reader never sees half a file. If the write fails, the CLI deletes the temporary file. The file has the default permissions, so a web server can read it. It holds no token, no API key and no email.
 
 Run it on a schedule (for example with `cron`) to keep a dashboard up to date. Version 1 has these fields, in this order:
 
