@@ -27,7 +27,7 @@ things logout
 things --help                                               # every command also accepts --help
 ```
 
-- `--instance` is the web address of a Things site on Firebase Hosting. The CLI reads the Firebase project id and web API key from `<instance>/__/firebase/init.json`. Firebase Hosting serves that address on every site ([reserved URLs](https://firebase.google.com/docs/hosting/reserved-urls)). If your site does not serve it, pass `--project-id` and `--api-key` instead. They are the values of `things/lib/global/firebase_options.dart` for the web.
+- `--instance` is the web address of a Things site on Firebase Hosting. The CLI reads the Firebase project id and web API key from `<instance>/__/firebase/init.json`. Firebase Hosting serves that address on every site ([reserved URLs](https://firebase.google.com/docs/hosting/reserved-urls)). If your site does not serve it, pass `--project-id` and `--api-key` instead. The address must use `https`, because the config that it serves decides which Firebase project receives your password. Plain `http` works only for `localhost` and `127.0.0.1` (for a local emulator). They are the values of `things/lib/global/firebase_options.dart` for the web.
 - After the first login, `things login` with no instance option logs in to the same instance again.
 - The account must have an email and a password. An account that uses only Google sign-in cannot log in with the CLI yet.
 
