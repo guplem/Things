@@ -83,9 +83,9 @@ abstract class ThingsCommand extends Command<int> {
     return DocumentUpdate(path: "users/${session.credentials.uid}", data: fields, updateMask: fields.keys.toList());
   }
 
-  /// Sends [updates] in one atomic commit. When a document no longer exists, nothing is written and the command fails
+  /// Sends [updates] (updates, creates and deletes) in one atomic commit. When a document no longer exists, nothing is written and the command fails
   /// with [notFound] (by default `thing_not_found`: the Thing was deleted after the command read it).
-  Future<void> commitUpdates(List<DocumentUpdate> updates, {CliException? notFound}) async {
+  Future<void> commitUpdates(List<DocumentWrite> updates, {CliException? notFound}) async {
     try {
       await firestore().commit(updates);
     } on CliException catch (e) {

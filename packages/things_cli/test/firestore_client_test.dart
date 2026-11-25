@@ -168,7 +168,7 @@ void main() {
       (http.Request request) async => jsonResponse(<String, Object?>{"writeResults": <Object?>[], "commitTime": "2026-01-01T00:00:00Z"}),
     );
 
-    await clientFor(server).commit(<DocumentUpdate>[
+    await clientFor(server).commit(<DocumentWrite>[
       const DocumentUpdate(path: "users/u1", data: <String, Object?>{"activeThing": null}, updateMask: <String>["activeThing"]),
       const DocumentUpdate(path: "groups/g1/things/t1", data: <String, Object?>{"lastRejection": "x"}, updateMask: <String>["lastRejection"]),
     ]);
@@ -200,6 +200,33 @@ void main() {
           "updateMask": <String, Object?>{
             "fieldPaths": <Object?>["lastRejection"],
           },
+          "currentDocument": <String, Object?>{"exists": true},
+        },
+      ],
+    });
+  });
+
+  test("commit also creates a document that must not exist yet, and deletes one that must exist", () async {
+    final RecordingHttp server = RecordingHttp((http.Request request) async => jsonResponse(<String, Object?>{"writeResults": <Object?>[]}));
+
+    await clientFor(server).commit(<DocumentWrite>[
+      const DocumentCreate(path: "groups/g2/things/new", data: <String, Object?>{"name": "A"}),
+      const DocumentDelete(path: "groups/g1/things/old"),
+    ]);
+
+    expect(jsonDecode(server.requests.single.body), <String, Object?>{
+      "writes": <Object?>[
+        <String, Object?>{
+          "update": <String, Object?>{
+            "name": "$documentsName/groups/g2/things/new",
+            "fields": <String, Object?>{
+              "name": <String, Object?>{"stringValue": "A"},
+            },
+          },
+          "currentDocument": <String, Object?>{"exists": false},
+        },
+        <String, Object?>{
+          "delete": "$documentsName/groups/g1/things/old",
           "currentDocument": <String, Object?>{"exists": true},
         },
       ],
