@@ -14,7 +14,7 @@ import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/user/data/user_repository.dart";
-import "package:things_core/things_core.dart" show ThingMutations;
+import "package:things_core/things_core.dart" show ThingMutations, thingFromStored;
 
 class ThingRepository extends iStreamedRepository<ThingFS> {
   // Static private reference to the instance
@@ -30,28 +30,9 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   @protected
   CollectionReference<ThingFS> collectionReference([List<String>? parentDocumentIds]) {
     cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)] ??= collectionPath(parentDocumentIds).withConverter<ThingFS>(
-      fromFirestore: (DocumentSnapshot<Map<String, dynamic>> snapshot, _) {
-        Map<String, dynamic> json = snapshot.data()!;
-
-        ThingFS ret = ThingFSMapper.fromMap({...json, "id": snapshot.id, "groupId": parentDocumentIds![0]});
-
-        // This could be deleted after a (long) while (like 2026), after no Things with "Priority" field in the database are left (now it's "importance")
-        if (json["priority"] != null) {
-          ret = ret.copyWith(importance: json["priority"] as double);
-        }
-        // delete until here
-
-        // This could be deleted after a (long) while (like 2026), meant only for compatibility during the transition from single completion to array of completion dates
-        if (json["completionDate"] != null) {
-          DateTime oldDate = DateTime.parse(json["completionDate"] as String);
-          if (!ret.completionDates.contains(oldDate)) {
-            ret = ret.copyWith(completionDates: [...ret.completionDates, oldDate]);
-          }
-        }
-        // delete until here
-
-        return ret;
-      },
+      // The core reads the legacy fields (priority, completionDate) too, so the app and the CLI read old documents the same way.
+      fromFirestore: (DocumentSnapshot<Map<String, dynamic>> snapshot, _) =>
+          thingFromStored(snapshot.data()!, id: snapshot.id, groupId: parentDocumentIds![0]),
       // Because they are not stored as a property in the database, it is the document "name" and collection "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toMap();
