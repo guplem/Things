@@ -207,7 +207,7 @@ abstract final class Prioritization {
       );
 
       if (bestThing == null) {
-        DateTime? newNewlyAvailableThingAt = _momentAtWhichTheNextThingBecomesAvailable(things: thingsToSchedule, after: thingStart);
+        DateTime? newNewlyAvailableThingAt = nextAvailabilityDate(things: thingsToSchedule, after: thingStart);
         DateTime? newlyAvailableThingAt;
         newlyAvailableThingAt = newNewlyAvailableThingAt;
         if (newlyAvailableThingAt != null) {
@@ -303,7 +303,10 @@ abstract final class Prioritization {
     return notBlockedThings;
   }
 
-  static DateTime? _momentAtWhichTheNextThingBecomesAvailable({required Set<ThingFS> things, required DateTime after}) {
+  /// The earliest next execution after [after] among [things], or null when none of them has one.
+  ///
+  /// It looks only at each Thing's next execution (repetitions and wait periods), not at other blocks such as a start date.
+  static DateTime? nextAvailabilityDate({required Set<ThingFS> things, required DateTime after}) {
     DateTime? earliest;
 
     for (ThingFS thing in things) {
