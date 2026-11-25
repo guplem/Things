@@ -233,6 +233,46 @@ void main() {
     });
   });
 
+  test("commit sends the updateTime precondition instead of exists when a write has one", () async {
+    final RecordingHttp server = RecordingHttp((http.Request request) async => jsonResponse(<String, Object?>{"writeResults": <Object?>[]}));
+    await clientFor(server).commit(<DocumentWrite>[
+      const DocumentUpdate(path: "groups/g1", data: <String, Object?>{}, updateMask: <String>["needs"], updateTime: "2026-01-01T00:00:00.123456Z"),
+      const DocumentDelete(path: "groups/g1/things/t1", updateTime: "2026-01-01T00:00:00.654321Z"),
+    ]);
+    final List<Object?> writes = (jsonDecode(server.requests.single.body) as Map<String, Object?>)["writes"]! as List<Object?>;
+    expect((writes[0]! as Map<String, Object?>)["currentDocument"], <String, Object?>{"updateTime": "2026-01-01T00:00:00.123456Z"});
+    expect((writes[1]! as Map<String, Object?>)["currentDocument"], <String, Object?>{"updateTime": "2026-01-01T00:00:00.654321Z"});
+  });
+
+  test("getDocument keeps the exact updateTime text, for a later precondition", () async {
+    final RecordingHttp server = RecordingHttp(
+      (http.Request request) async => jsonResponse(<String, Object?>{
+        "name": "$documentsName/groups/g1",
+        "fields": <String, Object?>{},
+        "updateTime": "2026-01-02T03:04:05.123456789Z",
+      }),
+    );
+    expect((await clientFor(server).getDocument("groups/g1"))!.updateTimeText, "2026-01-02T03:04:05.123456789Z");
+  });
+
+  final Map<String, (int, String, String)> preconditionFailures = <String, (int, String, String)>{
+    "a changed document": (400, "FAILED_PRECONDITION", ErrorCode.concurrentChange),
+    "a document that already exists": (409, "ALREADY_EXISTS", ErrorCode.alreadyExists),
+  };
+  for (final MapEntry<String, (int, String, String)> entry in preconditionFailures.entries) {
+    test("commit maps ${entry.key} to ${entry.value.$3}", () async {
+      final RecordingHttp server = RecordingHttp(
+        (http.Request request) async => jsonResponse(<String, Object?>{
+          "error": <String, Object?>{"code": entry.value.$1, "status": entry.value.$2},
+        }, entry.value.$1),
+      );
+      await expectLater(
+        clientFor(server).commit(<DocumentWrite>[const DocumentDelete(path: "groups/g1/things/t1")]),
+        throwsA(isA<CliException>().having((CliException e) => e.code, "code", entry.value.$3)),
+      );
+    });
+  }
+
   test("commit maps a missing document to not_found", () async {
     final RecordingHttp server = RecordingHttp(
       (http.Request request) async => jsonResponse(<String, Object?>{

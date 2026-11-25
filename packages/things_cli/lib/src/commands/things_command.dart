@@ -71,8 +71,11 @@ abstract class ThingsCommand extends Command<int> {
 
   /// A partial update of [thing] with [fields] (stored form, from a core mutation). The update mask names exactly
   /// those fields, so every other stored field stays as it is, like the app's `update()`.
-  DocumentUpdate thingUpdate(ThingFS thing, Map<String, dynamic> fields) =>
-      DocumentUpdate(path: "groups/${thing.groupId}/things/${thing.id}", data: fields, updateMask: fields.keys.toList());
+  ///
+  /// Pass [updateTime] when [fields] rewrite a list or a map from the loaded copy (for example `completionDates`):
+  /// then a change by someone else since the load fails the commit with `concurrent_change` instead of being lost.
+  DocumentUpdate thingUpdate(ThingFS thing, Map<String, dynamic> fields, {String? updateTime}) =>
+      DocumentUpdate(path: "groups/${thing.groupId}/things/${thing.id}", data: fields, updateMask: fields.keys.toList(), updateTime: updateTime);
 
   /// A partial update of the person's user document with [fields] (stored form, from a core mutation).
   DocumentUpdate userUpdate(ThingsLibrary library, Map<String, dynamic> fields) {
@@ -89,9 +92,20 @@ abstract class ThingsCommand extends Command<int> {
     try {
       await firestore().commit(updates);
     } on CliException catch (e) {
-      if (e.code != ErrorCode.notFound) rethrow;
-      throw notFound ??
-          const CliException(ErrorCode.thingNotFound, "The Thing no longer exists: it was deleted after this command read it. Nothing was written.");
+      switch (e.code) {
+        case ErrorCode.notFound:
+          throw notFound ??
+              const CliException(
+                ErrorCode.thingNotFound,
+                "The Thing no longer exists: it was deleted after this command read it. Nothing was written.",
+              );
+        case ErrorCode.concurrentChange:
+          throw const CliException(
+            ErrorCode.concurrentChange,
+            "Someone changed this data while the command ran, so nothing was written. Run the command again.",
+          );
+      }
+      rethrow;
     }
   }
 
