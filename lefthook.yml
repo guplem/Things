@@ -25,3 +25,9 @@ pre-commit:
     core-analyze:
       root: "packages/things_core/"
       run: dart analyze --fatal-infos
+    cli-format:
+      root: "packages/things_cli/"
+      run: find lib test bin -name "*.dart" -print0 | xargs -0 dart format --set-exit-if-changed
+    cli-analyze:
+      root: "packages/things_cli/"
+      run: dart analyze --fatal-infos

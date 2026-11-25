@@ -1,0 +1,204 @@
+import "dart:convert";
+
+import "package:http/http.dart" as http;
+import "package:test/test.dart";
+import "package:things_cli/src/cli_exception.dart";
+import "package:things_cli/src/firestore/firestore_client.dart";
+
+import "support/fakes.dart";
+
+const String documentsUrl = "https://firestore.googleapis.com/v1/projects/demo-project/databases/(default)/documents";
+const String documentsName = "projects/demo-project/databases/(default)/documents";
+
+http.Response jsonResponse(Object body, [int status = 200]) => http.Response(jsonEncode(body), status);
+
+Map<String, Object?> restDocument(String path, Map<String, Object?> fields) => <String, Object?>{
+  "name": "$documentsName/$path",
+  "fields": fields,
+  "createTime": "2026-01-01T00:00:00.000000Z",
+  "updateTime": "2026-01-02T00:00:00.000000Z",
+};
+
+void main() {
+  FirestoreClient clientFor(RecordingHttp server) =>
+      FirestoreClient(httpClient: server.client, projectId: "demo-project", idToken: () async => "id-token-1");
+
+  test("getDocument sends the ID token as a Bearer token and decodes the fields", () async {
+    final RecordingHttp server = RecordingHttp(
+      (http.Request request) async => jsonResponse(
+        restDocument("groups/g1", <String, Object?>{
+          "name": <String, Object?>{"stringValue": "Home"},
+        }),
+      ),
+    );
+
+    final RemoteDocument? document = await clientFor(server).getDocument("groups/g1");
+
+    final http.Request request = server.requests.single;
+    expect(request.method, "GET");
+    expect(request.url.toString(), "$documentsUrl/groups/g1");
+    expect(request.headers["authorization"], "Bearer id-token-1");
+    expect(document!.path, "groups/g1");
+    expect(document.id, "g1");
+    expect(document.data, <String, Object?>{"name": "Home"});
+    expect(document.updateTime, DateTime.utc(2026, 1, 2));
+  });
+
+  test("getDocument returns null for a missing document", () async {
+    final RecordingHttp server = RecordingHttp(
+      (http.Request request) async => jsonResponse(<String, Object?>{
+        "error": <String, Object?>{"code": 404, "status": "NOT_FOUND"},
+      }, 404),
+    );
+    expect(await clientFor(server).getDocument("users/nobody"), isNull);
+  });
+
+  test("getDocument encodes each path segment", () async {
+    final RecordingHttp server = RecordingHttp((http.Request request) async => jsonResponse(restDocument("users/a b", <String, Object?>{})));
+    await clientFor(server).getDocument("users/a b");
+    expect(server.requests.single.url.toString(), "$documentsUrl/users/a%20b");
+  });
+
+  test("listDocuments follows nextPageToken until the last page", () async {
+    final RecordingHttp server = RecordingHttp((http.Request request) async {
+      if (request.url.queryParameters["pageToken"] == null) {
+        return jsonResponse(<String, Object?>{
+          "documents": <Object?>[restDocument("groups/g1/things/t1", <String, Object?>{})],
+          "nextPageToken": "page-2",
+        });
+      }
+      return jsonResponse(<String, Object?>{
+        "documents": <Object?>[restDocument("groups/g1/things/t2", <String, Object?>{})],
+      });
+    });
+
+    final List<RemoteDocument> documents = await clientFor(server).listDocuments("groups/g1/things", pageSize: 1);
+
+    expect(documents.map((RemoteDocument d) => d.id), <String>["t1", "t2"]);
+    expect(server.requests[0].url.toString(), "$documentsUrl/groups/g1/things?pageSize=1");
+    expect(server.requests[1].url.toString(), "$documentsUrl/groups/g1/things?pageSize=1&pageToken=page-2");
+  });
+
+  test("listDocuments returns an empty list for an empty collection", () async {
+    final RecordingHttp server = RecordingHttp((http.Request request) async => jsonResponse(<String, Object?>{}));
+    expect(await clientFor(server).listDocuments("groups/g1/things"), isEmpty);
+  });
+
+  test("runQuery posts the structured query and skips results that hold no document", () async {
+    final RecordingHttp server = RecordingHttp(
+      (http.Request request) async => jsonResponse(<Object?>[
+        <String, Object?>{"document": restDocument("groups/g1", <String, Object?>{}), "readTime": "2026-01-01T00:00:00Z"},
+        <String, Object?>{"readTime": "2026-01-01T00:00:00Z"},
+      ]),
+    );
+
+    final List<RemoteDocument> documents = await clientFor(
+      server,
+    ).runQuery(FirestoreClient.arrayContainsQuery(collectionId: "groups", field: "members", value: "uid-1"));
+
+    final http.Request request = server.requests.single;
+    expect(request.method, "POST");
+    expect(request.url.toString(), "$documentsUrl:runQuery");
+    expect(jsonDecode(request.body), <String, Object?>{
+      "structuredQuery": <String, Object?>{
+        "from": <Object?>[
+          <String, Object?>{"collectionId": "groups"},
+        ],
+        "where": <String, Object?>{
+          "fieldFilter": <String, Object?>{
+            "field": <String, Object?>{"fieldPath": "members"},
+            "op": "ARRAY_CONTAINS",
+            "value": <String, Object?>{"stringValue": "uid-1"},
+          },
+        },
+      },
+    });
+    expect(documents.single.id, "g1");
+  });
+
+  test("runQuery under a parent document posts to that document", () async {
+    final RecordingHttp server = RecordingHttp((http.Request request) async => jsonResponse(<Object?>[]));
+    await clientFor(server).runQuery(<String, Object?>{}, parentPath: "groups/g1");
+    expect(server.requests.single.url.toString(), "$documentsUrl/groups/g1:runQuery");
+  });
+
+  test("createDocument posts typed fields with the chosen document id", () async {
+    final RecordingHttp server = RecordingHttp(
+      (http.Request request) async => jsonResponse(
+        restDocument("groups/g1/things/t9", <String, Object?>{
+          "name": <String, Object?>{"stringValue": "Read"},
+        }),
+      ),
+    );
+
+    final RemoteDocument created = await clientFor(server).createDocument("groups/g1/things", <String, Object?>{"name": "Read"}, documentId: "t9");
+
+    final http.Request request = server.requests.single;
+    expect(request.method, "POST");
+    expect(request.url.toString(), "$documentsUrl/groups/g1/things?documentId=t9");
+    expect(jsonDecode(request.body), <String, Object?>{
+      "fields": <String, Object?>{
+        "name": <String, Object?>{"stringValue": "Read"},
+      },
+    });
+    expect(created.id, "t9");
+  });
+
+  test("patchDocument sends one updateMask.fieldPaths parameter per field", () async {
+    final RecordingHttp server = RecordingHttp(
+      (http.Request request) async => jsonResponse(restDocument("groups/g1/things/t1", <String, Object?>{})),
+    );
+
+    await clientFor(
+      server,
+    ).patchDocument("groups/g1/things/t1", <String, Object?>{"lastRejection": null}, updateMask: <String>["lastRejection", "name"]);
+
+    final http.Request request = server.requests.single;
+    expect(request.method, "PATCH");
+    expect(request.url.queryParametersAll["updateMask.fieldPaths"], <String>["lastRejection", "name"]);
+    expect(jsonDecode(request.body), <String, Object?>{
+      "fields": <String, Object?>{
+        "lastRejection": <String, Object?>{"nullValue": null},
+      },
+    });
+  });
+
+  test("deleteDocument sends DELETE", () async {
+    final RecordingHttp server = RecordingHttp((http.Request request) async => jsonResponse(<String, Object?>{}));
+    await clientFor(server).deleteDocument("groups/g1/things/t1");
+    expect(server.requests.single.method, "DELETE");
+    expect(server.requests.single.url.toString(), "$documentsUrl/groups/g1/things/t1");
+  });
+
+  final Map<int, String> statusCodes = <int, String>{
+    401: ErrorCode.sessionExpired,
+    403: ErrorCode.permissionDenied,
+    404: ErrorCode.notFound,
+    500: ErrorCode.firestoreError,
+  };
+  for (final MapEntry<int, String> entry in statusCodes.entries) {
+    test("maps HTTP ${entry.key} to ${entry.value}, without the token in the message", () async {
+      final RecordingHttp server = RecordingHttp(
+        (http.Request request) async => jsonResponse(<String, Object?>{
+          "error": <String, Object?>{"code": entry.key, "status": "SOME_STATUS", "message": "details"},
+        }, entry.key),
+      );
+      await expectLater(
+        clientFor(server).deleteDocument("groups/g1"),
+        throwsA(
+          isA<CliException>()
+              .having((CliException e) => e.code, "code", entry.value)
+              .having((CliException e) => e.message, "message", isNot(contains("id-token-1"))),
+        ),
+      );
+    });
+  }
+
+  test("maps a connection failure to network", () async {
+    final RecordingHttp server = RecordingHttp((http.Request request) async => throw http.ClientException("Failed host lookup", request.url));
+    await expectLater(
+      clientFor(server).getDocument("groups/g1"),
+      throwsA(isA<CliException>().having((CliException e) => e.code, "code", ErrorCode.network)),
+    );
+  });
+}
