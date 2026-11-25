@@ -14,6 +14,7 @@ import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/user/data/user_repository.dart";
+import "package:things_core/things_core.dart" show ThingMutations;
 
 class ThingRepository extends iStreamedRepository<ThingFS> {
   // Static private reference to the instance
@@ -188,16 +189,8 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     final List<Future<void>> dependenciesFutures = [];
     for (String id in documentIds) {
       // Delete the dependencies on this thing of other things
-      Set<ThingFS> dependants = rawData.where((element) => element.dependencies.any((element) => element.thingId == id)).toSet();
-      for (ThingFS dependant in dependants) {
-        Set<Dependency> updatedDependencies = {...dependant.dependencies};
-        updatedDependencies.removeWhere((element) => element.thingId == id);
-        dependenciesFutures.add(
-          set(
-            objects: {dependant.copyWith(dependencies: updatedDependencies)},
-            parentDocumentIds: [dependant.groupId],
-          ),
-        );
+      for (ThingFS updatedDependant in ThingMutations.dependantsWithoutDependencyOn(thingId: id, allThings: rawData)) {
+        dependenciesFutures.add(set(objects: {updatedDependant}, parentDocumentIds: [updatedDependant.groupId]));
       }
     }
     await Future.wait(dependenciesFutures);
@@ -212,12 +205,11 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     if (isBeingDeleted && LoggedUserService().userNotifier.value!.activeThing == thing.id) {
       UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
-    DateTime? resultDeletionDate = isBeingDeleted ? DateTime.now() : null;
-    DateTime updateDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, deletionDate: resultDeletionDate, updateDate: updateDate).toMap();
+    Map<String, dynamic> fields = ThingMutations.softDeleteSwitch(thing: thing, forceDeleted: forceDeleted, now: DateTime.now());
+    Object? resultDeletionDate = fields["deletionDate"];
 
     return documentReference([thing.asRef().groupId, thing.asRef().thingId])
-        .update({"deletionDate": thingJson["deletionDate"], "updateDate": thingJson["updateDate"]})
+        .update(fields)
         .then((_) => Debug.logUploaded("Updated thing ${thing.id} to be soft deleted with date '$resultDeletionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be soft deleted with date '$resultDeletionDate': $error"));
   }
@@ -226,39 +218,28 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     if (LoggedUserService().userNotifier.value!.activeThing == thing.id) {
       UserRepository().updateActiveThing(newThing: null, removeActiveThingIfEqualsGivenThing: true);
     }
-    List<DateTime> completionDates = [...thing.completionDates];
-    completionDates.add(date ?? DateTime.now());
-    completionDates.sort();
-    DateTime updateDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates, updateDate: updateDate).toMap();
+    DateTime now = DateTime.now();
+    Map<String, dynamic> fields = ThingMutations.complete(thing: thing, completionDate: date ?? now, now: now);
+    Object? completionDates = fields["completionDates"];
     return documentReference([thing.asRef().groupId, thing.asRef().thingId])
-        .update({"completionDates": thingJson["completionDates"], "updateDate": thingJson["updateDate"]})
+        .update(fields)
         .then((_) => Debug.logUploaded("Updated thing to be completed with dates '$completionDates'"))
         .catchError((error) => Debug.logError("Failed to update thing to be completed with dates '$completionDates': $error"));
   }
 
   Future<void> removeCompleted({required ThingFS thing, required DateTime date}) {
-    List<DateTime> completionDates = [...thing.completionDates];
-    completionDates.remove(date);
-    DateTime updateDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(groupId: thing.groupId, id: thing.id, completionDates: completionDates, updateDate: updateDate).toMap();
+    Map<String, dynamic> fields = ThingMutations.removeCompletion(thing: thing, completionDate: date, now: DateTime.now());
     return documentReference([thing.asRef().groupId, thing.asRef().thingId])
-        .update({"completionDates": thingJson["completionDates"], "updateDate": thingJson["updateDate"]})
+        .update(fields)
         .then((_) => Debug.logUploaded("Updated thing to be completed with completed date removed '$date'"))
         .catchError((error) => Debug.logError("Failed to update thing to be completed with completed date removed '$date': $error"));
   }
 
   Future<void> reject({required ThingRef thingReference}) {
     DateTime rejectionDate = DateTime.now();
-    DateTime updateDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(
-      groupId: thingReference.groupId,
-      id: thingReference.thingId,
-      lastRejection: rejectionDate,
-      updateDate: updateDate,
-    ).toMap();
+    Map<String, dynamic> fields = ThingMutations.reject(now: rejectionDate);
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({"lastRejection": thingJson["lastRejection"], "updateDate": thingJson["updateDate"]})
+        .update(fields)
         .then((_) => Debug.logUploaded("Updated thing to be rejected for last time with date '$rejectionDate'"))
         .catchError((error) => Debug.logError("Failed to update thing to be rejected for last time with date '$rejectionDate': $error"));
   }

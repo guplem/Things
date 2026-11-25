@@ -10,6 +10,8 @@ Pure-Dart models and decision logic of Things. The Flutter app (`things/`) and c
 - **Decision logic**: the methods on `ThingFS` that tell whether a Thing is blocked, ready, or finished, when it runs next, and how important and urgent it is.
 - **Prioritization** (`Prioritization`): `getBest` picks the next Thing, `getThingsToDo` filters the Things that need work, `getSchedule` plans a session, and `getSorted` ranks every Thing. `validNeedIdsByGroup` builds the Need-id map that they take.
 
+- **Mutations** (`ThingMutations`, `UserMutations`): what each change writes. `create` returns the new `ThingFS`. `complete`, `removeCompletion`, `reject`, `softDeleteSwitch` and `UserMutations.setActiveThing` return the stored fields of a partial update, ready to send as one document update. `deletionStage` tells the automatic clean-up what to do, and `dependantsWithoutDependencyOn` returns the dependants to rewrite when a Thing is erased. Completing a Thing writes nothing to its dependants. When the completed, rejected or deleted Thing is the user's active Thing, the app also writes `setActiveThing(newThing: null, ...)`.
+
 Every method takes its inputs as arguments, including the current time (`date`) and the full set of Things (`allThings`). No method reads a singleton or calls `DateTime.now()` for you.
 
 ## Use
