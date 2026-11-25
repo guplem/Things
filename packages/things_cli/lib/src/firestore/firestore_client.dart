@@ -18,13 +18,31 @@ class RemoteDocument {
   String get id => path.split("/").last;
 }
 
-/// A partial update of one existing document: [data] holds the fields to write, [updateMask] names them.
-class DocumentUpdate {
-  const DocumentUpdate({required this.path, required this.data, required this.updateMask});
+/// One write of a [FirestoreClient.commit]. Each kind carries the precondition that keeps it safe.
+sealed class DocumentWrite {
+  const DocumentWrite({required this.path});
 
   final String path;
+}
+
+/// A partial update of one existing document: [data] holds the fields to write, [updateMask] names them.
+class DocumentUpdate extends DocumentWrite {
+  const DocumentUpdate({required super.path, required this.data, required this.updateMask});
+
   final Map<String, Object?> data;
   final List<String> updateMask;
+}
+
+/// The creation of a document that must not exist yet, with all its fields.
+class DocumentCreate extends DocumentWrite {
+  const DocumentCreate({required super.path, required this.data});
+
+  final Map<String, Object?> data;
+}
+
+/// The deletion of a document that must exist.
+class DocumentDelete extends DocumentWrite {
+  const DocumentDelete({required super.path});
 }
 
 /// Returns a valid ID token of the person.
@@ -114,23 +132,29 @@ class FirestoreClient {
     return _parseDocument(jsonDecode(response.body) as Map<String, Object?>);
   }
 
-  /// Applies [updates] in one atomic commit: Firestore applies all of them or none.
+  /// Applies [writes] in one atomic commit: Firestore applies all of them or none.
   ///
-  /// Each update requires its document to exist, like the app's `DocumentReference.update()`, so a commit never
-  /// creates a document. A missing document fails the whole commit with the code `not_found`.
+  /// An update and a delete require their document to exist, like the app's `DocumentReference.update()`, so a
+  /// commit never creates a document by accident. A create requires that its document does not exist yet.
+  /// A failed precondition fails the whole commit (a missing document with the code `not_found`).
   /// Reference: https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/commit
-  Future<void> commit(List<DocumentUpdate> updates) async {
-    final Map<String, Object?> body = <String, Object?>{
-      "writes": <Object?>[
-        for (final DocumentUpdate update in updates)
-          <String, Object?>{
-            "update": <String, Object?>{"name": "$_documentsName/${update.path}", "fields": toFirestoreFields(update.data)},
-            "updateMask": <String, Object?>{"fieldPaths": update.updateMask},
-            "currentDocument": <String, Object?>{"exists": true},
-          },
-      ],
+  Future<void> commit(List<DocumentWrite> writes) async {
+    Map<String, Object?> encode(DocumentWrite write) => switch (write) {
+      DocumentUpdate() => <String, Object?>{
+        "update": <String, Object?>{"name": "$_documentsName/${write.path}", "fields": toFirestoreFields(write.data)},
+        "updateMask": <String, Object?>{"fieldPaths": write.updateMask},
+        "currentDocument": <String, Object?>{"exists": true},
+      },
+      DocumentCreate() => <String, Object?>{
+        "update": <String, Object?>{"name": "$_documentsName/${write.path}", "fields": toFirestoreFields(write.data)},
+        "currentDocument": <String, Object?>{"exists": false},
+      },
+      DocumentDelete() => <String, Object?>{
+        "delete": "$_documentsName/${write.path}",
+        "currentDocument": <String, Object?>{"exists": true},
+      },
     };
-    _check(await _send("POST", _url("", null, ":commit"), body));
+    _check(await _send("POST", _url("", null, ":commit"), <String, Object?>{"writes": writes.map(encode).toList()}));
   }
 
   Future<void> deleteDocument(String path) async {

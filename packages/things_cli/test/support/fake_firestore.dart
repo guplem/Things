@@ -13,7 +13,10 @@ const String fakeUid = "uid-1";
 
 /// One document write as the fake server received it.
 class FakeWrite {
-  FakeWrite({required this.path, required this.mask, required this.fields, required this.mustExist});
+  FakeWrite({required this.path, required this.mask, required this.fields, required this.mustExist, this.kind = "update"});
+
+  /// "update", "create" (a document that must not exist) or "delete".
+  final String kind;
 
   /// The document path for an update, or the collection path for a create.
   final String path;
@@ -130,8 +133,20 @@ class FakeFirestore {
         "error": <String, Object?>{"code": 404, "status": "NOT_FOUND", "message": "No document to update"},
       }, 404);
     }
+    if (writes.any((FakeWrite w) => w.kind == "create" && documents.containsKey(w.path))) {
+      return _json(<String, Object?>{
+        "error": <String, Object?>{"code": 409, "status": "ALREADY_EXISTS"},
+      }, 409);
+    }
     for (final FakeWrite write in writes) {
-      _apply(documents.putIfAbsent(write.path, () => <String, Object?>{}), write.mask!, write.fields);
+      switch (write.kind) {
+        case "create":
+          documents[write.path] = Map<String, Object?>.of(write.fields);
+        case "delete":
+          documents.remove(write.path);
+        default:
+          _apply(documents.putIfAbsent(write.path, () => <String, Object?>{}), write.mask!, write.fields);
+      }
     }
     commits.add(writes);
     return _json(<String, Object?>{
@@ -141,12 +156,24 @@ class FakeFirestore {
   }
 
   FakeWrite _parseWrite(Map<String, Object?> raw) {
+    final Object? exists = (raw["currentDocument"] as Map<String, Object?>?)?["exists"];
+    if (raw["delete"] != null) {
+      return FakeWrite(
+        path: (raw["delete"]! as String).substring("$fakeDocumentsName/".length),
+        mask: null,
+        fields: <String, Object?>{},
+        mustExist: exists == true,
+        kind: "delete",
+      );
+    }
     final Map<String, Object?> update = raw["update"]! as Map<String, Object?>;
+    final Map<String, Object?>? updateMask = raw["updateMask"] as Map<String, Object?>?;
     return FakeWrite(
       path: (update["name"]! as String).substring("$fakeDocumentsName/".length),
-      mask: ((raw["updateMask"]! as Map<String, Object?>)["fieldPaths"]! as List<Object?>).cast<String>(),
+      mask: updateMask == null ? null : (updateMask["fieldPaths"]! as List<Object?>).cast<String>(),
       fields: fromFirestoreFields((update["fields"] as Map<String, Object?>?) ?? <String, Object?>{}),
-      mustExist: (raw["currentDocument"] as Map<String, Object?>?)?["exists"] == true,
+      mustExist: exists == true,
+      kind: exists == false ? "create" : "update",
     );
   }
 

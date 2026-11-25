@@ -109,6 +109,7 @@ Future<CliRun> runThings(
 }) async {
   final FakeTerminal usedTerminal = terminal ?? FakeTerminal();
   int idCounter = 0;
+  int documentCounter = 0;
   final RecordingHttp usedHttp = server ?? RecordingHttp((http.Request request) async => throw StateError("Unexpected request: ${request.url}"));
   final CliContext context = CliContext(
     environment: environment ?? <String, String>{"HOME": "/home/test"},
@@ -118,6 +119,7 @@ Future<CliRun> runThings(
     httpClient: usedHttp.client,
     now: (clock ?? FakeClock(DateTime.utc(2026, 1, 1, 12))).now,
     newId: () => "creation-id-${++idCounter}",
+    newDocumentId: () => "new-doc-${++documentCounter}",
   );
   final int exitCode = await runCli(args, context);
   return CliRun(exitCode, usedTerminal);
@@ -132,4 +134,5 @@ CliContext testContext() => CliContext(
   httpClient: RecordingHttp((http.Request request) async => throw StateError("Unexpected request: ${request.url}")).client,
   now: FakeClock(DateTime.utc(2026, 1, 1, 12)).now,
   newId: () => "creation-id",
+  newDocumentId: () => "new-doc",
 );
