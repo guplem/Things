@@ -11,6 +11,7 @@ import "package:things_cli/things_cli.dart";
 class MemoryFileSystem implements FileSystem {
   final Map<String, String> files = <String, String>{};
   final Set<String> privatePaths = <String>{};
+  final Set<String> publicPaths = <String>{};
 
   @override
   String? readString(String path) => files[path];
@@ -19,6 +20,12 @@ class MemoryFileSystem implements FileSystem {
   void writePrivateString(String path, String contents) {
     files[path] = contents;
     privatePaths.add(path);
+  }
+
+  @override
+  void writePublicString(String path, String contents) {
+    files[path] = contents;
+    publicPaths.add(path);
   }
 
   @override

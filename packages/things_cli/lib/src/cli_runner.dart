@@ -13,6 +13,7 @@ import "package:things_cli/src/commands/logout_command.dart";
 import "package:things_cli/src/commands/next_command.dart";
 import "package:things_cli/src/commands/reject_command.dart";
 import "package:things_cli/src/commands/show_command.dart";
+import "package:things_cli/src/commands/snapshot_command.dart";
 import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/commands/whoami_command.dart";
 
@@ -82,6 +83,7 @@ class _ThingsRunner extends CommandRunner<int> {
     addCommand(AddCommand(context, jsonMode: json));
     addCommand(CompleteCommand(context, jsonMode: json));
     addCommand(RejectCommand(context, jsonMode: json));
+    addCommand(SnapshotCommand(context, jsonMode: json));
   }
 
   final CliContext context;

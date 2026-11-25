@@ -45,6 +45,7 @@ things add --group Home --name "Buy milk" --importance 0.67 --duration-max 15
 things complete g1/t1                    # done, like the Done button of the app
 things reject g1/t1                      # not now, like the Reject button of the app
 things reject g1/t1 --delete             # delete it instead (the app can restore it)
+things snapshot --out ~/www/things.json  # one JSON file for a dashboard (see "Snapshot format")
 ```
 
 - **Thing argument.** `<thing>` is `groupId/thingId`, or a `thingId` that is unique among your groups. An unknown id fails with the code `thing_not_found`, and an id that exists in more than one group fails with `thing_ambiguous`. A group option takes a group id or its exact name (`group_not_found`, `group_ambiguous`).
@@ -60,6 +61,46 @@ things reject g1/t1 --delete             # delete it instead (the app can restor
   - When the Thing is your active Thing, `complete`, `reject` and `reject --delete` also clear your active Thing, as the app does. `next --set-active` stores the picked Thing as your active Thing.
   - `add` starts from the app's defaults (importance 0.67, 0 to 5 minutes, done once) and checks the app's rules: a name or a description, and no impossible or circular dependencies (code `invalid_thing`). `--start` and `--finish` take a date or a date and time; without a time zone, they are local time. The app's rejection page can also change a Thing's duration, schedule, frequency or importance before the rejection; the CLI does not offer those changes.
 - **No automatic clean-up.** The read commands never write. The app also deletes old finished Things automatically when it loads them; the CLI does not.
+
+### The Thing object
+
+`list`, `show`, `next`, `active`, `add`, `complete`, `reject` and `snapshot` describe a Thing with the same object:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id`, `groupId` | string | The ids of the Thing and of its group. |
+| `groupName` | string or null | The name of the group. |
+| `name`, `description` | string or null | As in the app. |
+| `importance` | number | From 0 (none) to 1 (high). |
+| `durationMinimumMinutes`, `durationMaximumMinutes` | number | How long it takes, in minutes. |
+| `state` | `"ready"` or `"blocked"` | Whether it can be done now, with the time that you have. |
+| `blockReason` | string or null | Why it is blocked: `startDate`, `deletion`, `schedule`, `time`, `nextExecution`, `completion`, `recentRejection`, `dependency`. |
+| `completion` | string | `notStarted`, `ongoing`, `temporarilyFinished` or `fullyFinished`. |
+| `deleted` | boolean | Whether it is in the app's bin. |
+| `nextExecutionDate` | string or null | The next time that a repeating Thing can be done, when that is in the future (UTC, ISO 8601). |
+| `url` | string | The link that opens the Thing in the web app. Absent when no instance URL is stored. |
+
+## Snapshot format
+
+`things snapshot --out <file> [--limit <n>]` writes one JSON file for a read-only dashboard. It reads your data and writes nothing to Firestore. The CLI writes the file atomically (to a temporary file, then a rename), so a reader never sees half a file. The file has the default permissions, so a web server can read it. It holds no token, no API key and no email.
+
+Run it on a schedule (for example with `cron`) to keep a dashboard up to date. Version 1 has these fields, in this order:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `version` | number | The format version, now `1`. A new version means that a field was removed or changed; new fields can appear without a new version. |
+| `generatedAt` | string | When the CLI wrote the file (UTC, ISO 8601). |
+| `instanceUrl` | string or null | The web address of your Things instance. |
+| `availableMinutes` | number | The time left in your session, in minutes. `state` and `nextThing` use it. |
+| `activeThing` | Thing or null | Your active Thing. |
+| `activeThingSince` | string or null | When it became active (UTC, ISO 8601). |
+| `nextThing` | Thing or null | The Thing that `things next` would pick now. |
+| `nextThingReason` | string or null | Why `nextThing` is null: `noAvailableTime` or `nothingAvailable`. |
+| `nextAvailableAt` | string or null | When a repeating Thing becomes available again, if one does (UTC, ISO 8601). |
+| `groups` | list | Each of your groups: `id`, `name`, `url` (absent without an instance URL), and `readyThingCount`. |
+| `readyThingCount` | number | How many Things are ready to do in total. |
+| `readyThingsTruncated` | boolean | True when `--limit` (default 50) left some of them out. |
+| `readyThings` | list of Thing | The Things ready to do, sorted by group name, then by Thing name, as in `things list --state ready`. |
 
 ### Scripts and AI assistants
 
