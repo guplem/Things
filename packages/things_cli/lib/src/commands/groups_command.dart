@@ -1,5 +1,6 @@
 import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/firestore/firestore_client.dart";
+import "package:things_cli/src/things/thing_view.dart";
 
 class GroupsCommand extends ThingsCommand {
   GroupsCommand(super.context, {required super.jsonMode});
@@ -25,9 +26,14 @@ class GroupsCommand extends ThingsCommand {
             return byName != 0 ? byName : a.id.compareTo(b.id);
           });
 
+    final String? instanceUrl = session.credentials.instanceUrl;
     return CommandOutput(
       json: <String, Object?>{
-        "groups": groups.map((({String id, String? name}) group) => <String, Object?>{"id": group.id, "name": group.name}).toList(),
+        "groups": groups
+            .map(
+              (({String id, String? name}) group) => <String, Object?>{"id": group.id, "name": group.name, "url": ?groupUrl(instanceUrl, group.id)},
+            )
+            .toList(),
       },
       text: groups.isEmpty
           ? "You are not a member of any group."
