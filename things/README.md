@@ -30,7 +30,7 @@
 
 ### Prioritization Algorithm
 
-The algorithm in `PrioritizationAlgorithm.getBest()` selects the optimal Thing using this priority order:
+The algorithm in `PrioritizationAlgorithm.getBest()` (which calls `Prioritization.getBest()` in `packages/things_core`) selects the optimal Thing using this priority order:
 
 1. **Importance** (highest first)
    - Base importance: 0.0 (none) to 1.0 (critical), default is ~0.67
