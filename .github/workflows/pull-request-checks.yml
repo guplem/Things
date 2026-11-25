@@ -1,6 +1,7 @@
 name: Pull request checks
 
-# Runs static analysis and the test suite on every pull request targeting main.
+# Runs static analysis and the test suite of the app and of every package under
+# packages/ on every pull request targeting main.
 # Deploy (production Firebase Hosting) lives in automatic-deployment.yml and runs
 # only on push to main; this workflow intentionally has NO deploy steps.
 # Make this a required check in the repo branch protection rules so a PR cannot
@@ -56,3 +57,8 @@ jobs:
       - name: Run tests
         run: flutter test
         working-directory: ./things
+
+      # The pure-Dart packages (packages/*, for example the things CLI) need no Flutter,
+      # but the Flutter SDK installed above includes `dart`. The script loops over every package.
+      - name: Check, analyze and test the pure-Dart packages
+        run: ./packages/check.sh
