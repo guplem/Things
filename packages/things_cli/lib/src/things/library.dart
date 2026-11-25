@@ -4,8 +4,13 @@ import "package:things_core/things_core.dart";
 
 /// Everything that the Thing commands read: the person's user document, their groups, and the Things of those groups.
 class ThingsLibrary {
-  ThingsLibrary({required this.user, required this.userExists, required List<GroupFS> groups, required this.things})
-    : groups = List<GroupFS>.unmodifiable(groups.toList()..sort((GroupFS a, GroupFS b) => _byName(a.name, a.id!, b.name, b.id!)));
+  ThingsLibrary({
+    required this.user,
+    required this.userExists,
+    required List<GroupFS> groups,
+    required this.things,
+    this.updateTimes = const <String, String>{},
+  }) : groups = List<GroupFS>.unmodifiable(groups.toList()..sort((GroupFS a, GroupFS b) => _byName(a.name, a.id!, b.name, b.id!)));
 
   final UserFS user;
 
@@ -17,6 +22,12 @@ class ThingsLibrary {
 
   /// Every Thing of [groups], including deleted ones, as the app keeps them.
   final Set<ThingFS> things;
+
+  /// The update time of each loaded group and Thing, by document path (for example `groups/g1/things/t1`).
+  /// A write that rewrites a list from a loaded copy sends it as a precondition, so a change in between is not lost.
+  final Map<String, String> updateTimes;
+
+  String? updateTimeOf(ThingFS thing) => updateTimes["groups/${thing.groupId}/things/${thing.id}"];
 
   String? groupName(String groupId) => groups.where((GroupFS g) => g.id == groupId).firstOrNull?.name;
 
@@ -49,7 +60,12 @@ class LibraryLoader {
       FirestoreClient.arrayContainsQuery(collectionId: "groups", field: "members", value: uid),
     );
     final RemoteDocument? userDocument = await userRequest;
-    final List<GroupFS> groups = (await groupsRequest)
+    final List<RemoteDocument> groupDocuments = await groupsRequest;
+    final Map<String, String> updateTimes = <String, String>{
+      for (final RemoteDocument document in groupDocuments)
+        if (document.updateTimeText != null) document.path: document.updateTimeText!,
+    };
+    final List<GroupFS> groups = groupDocuments
         .map((RemoteDocument d) => _decode(d, (Map<String, Object?> map) => GroupFSMapper.fromMap(map), <String, Object?>{"id": d.id}))
         .toList();
     final List<List<RemoteDocument>> thingLists = await Future.wait(
@@ -59,6 +75,7 @@ class LibraryLoader {
     final Set<ThingFS> things = <ThingFS>{};
     for (int i = 0; i < groups.length; i++) {
       for (final RemoteDocument document in thingLists[i]) {
+        if (document.updateTimeText != null) updateTimes[document.path] = document.updateTimeText!;
         things.add(
           // The core reads the legacy fields of old documents exactly as the app does.
           _decode(document, (Map<String, Object?> map) => thingFromStored(map, id: document.id, groupId: groups[i].id!), <String, Object?>{}),
@@ -69,7 +86,7 @@ class LibraryLoader {
     final UserFS user = userDocument == null
         ? UserFS(id: uid)
         : _decode(userDocument, (Map<String, Object?> map) => UserFSMapper.fromMap(map), <String, Object?>{"id": uid});
-    return ThingsLibrary(user: user, userExists: userDocument != null, groups: groups, things: things);
+    return ThingsLibrary(user: user, userExists: userDocument != null, groups: groups, things: things, updateTimes: updateTimes);
   }
 
   T _decode<T>(RemoteDocument document, T Function(Map<String, Object?> map) fromMap, Map<String, Object?> pathFields) {

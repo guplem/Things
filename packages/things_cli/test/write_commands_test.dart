@@ -275,4 +275,19 @@ void main() {
       expect(writes().single.fields["finishDate"], "2026-01-06T15:00:00.000Z");
     });
   });
+
+  group("complete and lost updates", () {
+    test("rewrites the completion dates only if the Thing is unchanged since the load", () async {
+      final String loaded = firestore.updateTimeOf("groups/g1/things/t3");
+      await run(<String>["complete", "g1/t3", "--json"]);
+      expect(writes().single.updateTime, loaded);
+    });
+
+    test("a completion recorded by someone else in between fails with concurrent_change and writes nothing", () async {
+      firestore.beforeCommit = () => firestore.touch("groups/g1/things/t3");
+      final CliRun result = await run(<String>["complete", "g1/t3", "--json"]);
+      expect(jsonError(result)["code"], "concurrent_change");
+      expect(firestore.commits, isEmpty);
+    });
+  });
 }

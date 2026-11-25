@@ -102,10 +102,10 @@ void main() {
     expect(jsonOut(result)["activeThingMoved"], isTrue);
   });
 
-  test("a Thing deleted after the command read it fails with thing_not_found and writes nothing", () async {
+  test("a Thing deleted after the command read it fails with not_found and writes nothing", () async {
     firestore.beforeCommit = () => firestore.documents.remove("groups/g1/things/t1");
     final CliRun result = await run(<String>["move", "g1/t1", "--to", "Work", "--json"]);
-    expect(jsonError(result)["code"], "thing_not_found");
+    expect(jsonError(result)["code"], "not_found");
     expect(firestore.commits, isEmpty);
     expect(firestore.documents.containsKey("groups/g2/things/new-doc-1"), isFalse);
   });
@@ -119,5 +119,68 @@ void main() {
     expect((await run(<String>["move", "g1/t1", "--json"])).exitCode, 64);
     expect((await run(<String>["move", "g1/t1", "--to", "Home", "--json"])).exitCode, 64);
     expect(firestore.commits, isEmpty);
+  });
+
+  group("lost updates and errors", () {
+    test("rewrites the group's Needs, the dependants and deletes the original only if they are unchanged since the load", () async {
+      firestore.documents["groups/g2"]!["needs"] = <Object?>[];
+      firestore.documents["groups/g1/things/dep"] = <String, Object?>{
+        "name": "After watering",
+        "documentType": "Thing",
+        "dependencies": <Object?>[
+          <String, Object?>{"thingId": "t1", "groupId": "g1", "completionCriteria": 0, "dependantThingId": "dep"},
+        ],
+      };
+      final Map<String, String> loaded = <String, String>{
+        for (final String path in <String>["groups/g2", "groups/g1/things/dep", "groups/g1/things/t1"]) path: firestore.updateTimeOf(path),
+      };
+
+      await run(<String>["move", "g1/t1", "--to", "Work", "--json"]);
+
+      final Map<String, String?> preconditions = <String, String?>{for (final FakeWrite w in firestore.commits.single) w.path: w.updateTime};
+      expect(preconditions["groups/g2"], loaded["groups/g2"]);
+      expect(preconditions["groups/g1/things/dep"], loaded["groups/g1/things/dep"]);
+      expect(preconditions["groups/g1/things/t1"], loaded["groups/g1/things/t1"]);
+    });
+
+    test("a group changed by someone else in between fails with concurrent_change, asks to retry, and writes nothing", () async {
+      firestore.documents["groups/g2"]!["needs"] = <Object?>[];
+      firestore.beforeCommit = () => firestore.touch("groups/g2");
+      final CliRun result = await run(<String>["move", "g1/t1", "--to", "Work", "--json"]);
+
+      expect(result.exitCode, 1);
+      expect(jsonError(result)["code"], "concurrent_change");
+      expect(jsonError(result)["message"], contains("again"));
+      expect(firestore.commits, isEmpty);
+    });
+
+    test("a missing document gives not_found with a message that does not guess which one", () async {
+      firestore.beforeCommit = () => firestore.documents.remove("groups/g1/things/t1");
+      final CliRun result = await run(<String>["move", "g1/t1", "--to", "Work", "--json"]);
+      expect(jsonError(result)["code"], "not_found");
+      expect(jsonError(result)["message"], isNot(contains("The Thing no longer exists")));
+    });
+
+    test("an id that is already taken gives already_exists and writes nothing", () async {
+      firestore.beforeCommit = () => firestore.documents["groups/g2/things/new-doc-1"] = <String, Object?>{"documentType": "Thing"};
+      final CliRun result = await run(<String>["move", "g1/t1", "--to", "Work", "--json"]);
+      expect(jsonError(result)["code"], "already_exists");
+      expect(firestore.commits, isEmpty);
+    });
+
+    test("refuses a move that needs more writes than one commit allows, before any write", () async {
+      for (int i = 0; i < 500; i++) {
+        firestore.documents["groups/g1/things/dep$i"] = <String, Object?>{
+          "name": "Dependant $i",
+          "documentType": "Thing",
+          "dependencies": <Object?>[
+            <String, Object?>{"thingId": "t1", "groupId": "g1", "completionCriteria": 0, "dependantThingId": "dep$i"},
+          ],
+        };
+      }
+      final CliRun result = await run(<String>["move", "g1/t1", "--to", "Work", "--json"]);
+      expect(jsonError(result)["code"], "too_many_writes");
+      expect(firestore.commits, isEmpty);
+    });
   });
 }

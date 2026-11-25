@@ -6,6 +6,9 @@ import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_view.dart";
 import "package:things_core/things_core.dart";
 
+/// The most writes that one Firestore commit accepts.
+const int maxCommitWrites = 500;
+
 class MoveCommand extends ThingsCommand {
   MoveCommand(super.context, {required super.jsonMode}) {
     argParser.addOption("to", valueHelp: "id or name", help: "The group to move the Thing to. Required.");
@@ -58,6 +61,8 @@ class MoveCommand extends ThingsCommand {
             "needs": target.copyWith(needs: <NeedDefinition>{...target.needs, ...needs.needsToAdd}).toMap()["needs"],
           },
           updateMask: const <String>["needs"],
+          // The Needs are rewritten from the loaded copy, so a change to the group in between must fail, not be lost.
+          updateTime: library.updateTimes["groups/${target.id}"],
         ),
       DocumentCreate(
         path: "groups/${target.id}/things/$newId",
@@ -71,13 +76,36 @@ class MoveCommand extends ThingsCommand {
         allThings: library.things,
         now: now,
       ))
-        thingUpdate(dependant, <String, dynamic>{"dependencies": dependant.toMap()["dependencies"], "updateDate": dependant.toMap()["updateDate"]}),
+        // The dependencies are rewritten from the loaded copy, so a change to the dependant in between must fail, not be lost.
+        thingUpdate(dependant, <String, dynamic>{
+          "dependencies": dependant.toMap()["dependencies"],
+          "updateDate": dependant.toMap()["updateDate"],
+        }, updateTime: library.updateTimeOf(dependant)),
       if (moveActive)
         userUpdate(library, UserMutations.setActiveThing(user: library.user, newThing: moved, removeActiveThingIfEqualsGivenThing: false, now: now)),
       // The dependants already point to the new place, so the app's clean-up of a hard delete has nothing left to change.
-      DocumentDelete(path: "groups/${thing.groupId}/things/${thing.id}"),
+      // The new copy is made from the loaded Thing, so an edit of the original in between must fail the move.
+      DocumentDelete(path: "groups/${thing.groupId}/things/${thing.id}", updateTime: library.updateTimeOf(thing)),
     ];
-    await commitUpdates(writes);
+    if (writes.length > maxCommitWrites) {
+      throw CliException(
+        ErrorCode.tooManyWrites,
+        "This move needs ${writes.length} writes, but one Firestore commit allows at most $maxCommitWrites. Nothing was written. Use the app to move it.",
+      );
+    }
+    try {
+      await commitUpdates(
+        writes,
+        notFound: const CliException(
+          ErrorCode.notFound,
+          "A document that this move changes no longer exists (the Thing, a Thing that depends on it, the group, or your settings). "
+          "Nothing was written. Run `things list` and try again.",
+        ),
+      );
+    } on CliException catch (e) {
+      if (e.code != ErrorCode.alreadyExists) rethrow;
+      throw const CliException(ErrorCode.alreadyExists, "The new id of the Thing is already taken. Nothing was written. Run the command again.");
+    }
 
     final ThingState state = ThingState(
       moved,

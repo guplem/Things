@@ -13,7 +13,10 @@ const String fakeUid = "uid-1";
 
 /// One document write as the fake server received it.
 class FakeWrite {
-  FakeWrite({required this.path, required this.mask, required this.fields, required this.mustExist, this.kind = "update"});
+  FakeWrite({required this.path, required this.mask, required this.fields, required this.mustExist, this.kind = "update", this.updateTime});
+
+  /// The updateTime precondition of the write, or null.
+  final String? updateTime;
 
   /// "update", "create" (a document that must not exist) or "delete".
   final String kind;
@@ -45,7 +48,19 @@ class FakeFirestore {
   final List<FakeWrite> creates = <FakeWrite>[];
 
   /// Runs just before a commit is applied, to change the data between a command's load and its write.
+  /// Call [touch] in it to mark a document as changed by someone else.
   void Function()? beforeCommit;
+
+  final Map<String, String> _updateTimes = <String, String>{};
+  int _clock = 0;
+
+  /// The update time of a document, as Firestore reports it. It changes on every write.
+  String updateTimeOf(String path) => _updateTimes.putIfAbsent(path, _nextUpdateTime);
+
+  /// Marks the document at [path] as changed by another client: its update time changes.
+  void touch(String path) => _updateTimes[path] = _nextUpdateTime();
+
+  String _nextUpdateTime() => "2026-01-01T00:00:00.${(++_clock).toString().padLeft(6, "0")}123Z";
   int _autoId = 0;
 
   /// Every applied write, commits first in order, then creates.
@@ -133,12 +148,18 @@ class FakeFirestore {
         "error": <String, Object?>{"code": 404, "status": "NOT_FOUND", "message": "No document to update"},
       }, 404);
     }
+    if (writes.any((FakeWrite w) => w.updateTime != null && (!documents.containsKey(w.path) || updateTimeOf(w.path) != w.updateTime))) {
+      return _json(<String, Object?>{
+        "error": <String, Object?>{"code": 400, "status": "FAILED_PRECONDITION"},
+      }, 400);
+    }
     if (writes.any((FakeWrite w) => w.kind == "create" && documents.containsKey(w.path))) {
       return _json(<String, Object?>{
         "error": <String, Object?>{"code": 409, "status": "ALREADY_EXISTS"},
       }, 409);
     }
     for (final FakeWrite write in writes) {
+      touch(write.path);
       switch (write.kind) {
         case "create":
           documents[write.path] = Map<String, Object?>.of(write.fields);
@@ -157,13 +178,15 @@ class FakeFirestore {
 
   FakeWrite _parseWrite(Map<String, Object?> raw) {
     final Object? exists = (raw["currentDocument"] as Map<String, Object?>?)?["exists"];
+    final String? updateTime = (raw["currentDocument"] as Map<String, Object?>?)?["updateTime"] as String?;
     if (raw["delete"] != null) {
       return FakeWrite(
         path: (raw["delete"]! as String).substring("$fakeDocumentsName/".length),
         mask: null,
         fields: <String, Object?>{},
-        mustExist: exists == true,
+        mustExist: exists == true || updateTime != null,
         kind: "delete",
+        updateTime: updateTime,
       );
     }
     final Map<String, Object?> update = raw["update"]! as Map<String, Object?>;
@@ -172,8 +195,9 @@ class FakeFirestore {
       path: (update["name"]! as String).substring("$fakeDocumentsName/".length),
       mask: updateMask == null ? null : (updateMask["fieldPaths"]! as List<Object?>).cast<String>(),
       fields: fromFirestoreFields((update["fields"] as Map<String, Object?>?) ?? <String, Object?>{}),
-      mustExist: exists == true,
+      mustExist: exists == true || updateTime != null,
       kind: exists == false ? "create" : "update",
+      updateTime: updateTime,
     );
   }
 
@@ -213,7 +237,7 @@ class FakeFirestore {
     "name": "$fakeDocumentsName/$path",
     "fields": toFirestoreFields(data),
     "createTime": "2026-01-01T00:00:00Z",
-    "updateTime": "2026-01-01T00:00:00Z",
+    "updateTime": updateTimeOf(path),
   };
 
   http.Response _json(Object body, [int status = 200]) => http.Response(jsonEncode(body), status);

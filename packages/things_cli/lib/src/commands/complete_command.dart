@@ -31,7 +31,8 @@ class CompleteCommand extends ThingsCommand {
     await commitUpdates(<DocumentUpdate>[
       if (clearActive)
         userUpdate(library, UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: true, now: now)),
-      thingUpdate(thing, fields),
+      // The completion dates are rewritten from the loaded copy, so a completion recorded in between must not be lost.
+      thingUpdate(thing, fields, updateTime: library.updateTimeOf(thing)),
     ]);
 
     final ThingState state = ThingState(
