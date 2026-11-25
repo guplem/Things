@@ -27,9 +27,8 @@ export "package:things/flutter_essentials/utils/input_format.dart";
 export "package:things/flutter_essentials/utils/internet_connectivity_provider.dart";
 export "package:things/flutter_essentials/utils/lorem_ipsum.dart";
 export "package:things/flutter_essentials/utils/provider.dart";
-export "package:things/flutter_essentials/utils/schedule/day_time_frame.dart";
-export "package:things/flutter_essentials/utils/schedule/week_schedule.dart";
-export "package:things/flutter_essentials/utils/schedule/weekly_schedule.dart";
+export "package:things_core/things_core.dart"
+    show DayTime, DayTimeMapper, DayTimeFrame, DayTimeFrameMapper, WeekSchedule, WeekScheduleMapper, WeeklySchedule, WeeklyScheduleMapper;
 export "package:things/flutter_essentials/utils/switch_thumb_icon.dart";
 export "package:things/flutter_essentials/widgets/app_bar_back_button.dart";
 export "package:things/flutter_essentials/widgets/cards/area_card.dart";

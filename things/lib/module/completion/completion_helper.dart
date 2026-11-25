@@ -59,9 +59,9 @@ IconData getCompletionStatusIcon(int status) {
 }
 
 int getCompletionStatus(ThingFS thing) {
-  if (thing.notStarted()) return 0;
-  if (thing.ongoing()) return 1;
-  if (thing.temporallyFinished()) return 2;
-  if (thing.fullyFinished()) return 3;
+  if (thing.notStarted(date: DateTime.now())) return 0;
+  if (thing.ongoing(date: DateTime.now())) return 1;
+  if (thing.temporallyFinished(date: DateTime.now())) return 2;
+  if (thing.fullyFinished(date: DateTime.now())) return 3;
   return -1;
 }

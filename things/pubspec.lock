@@ -1042,6 +1042,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.11"
+  things_core:
+    dependency: "direct main"
+    description:
+      path: "../packages/things_core"
+      relative: true
+    source: path
+    version: "0.1.0"
   type_plus:
     dependency: transitive
     description:

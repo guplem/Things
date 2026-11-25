@@ -87,7 +87,7 @@ class _HubPageState extends State<HubPage> {
                       builder: (context) {
                         if (user.activeThingRef == null) {
                           // The user does not have an active thing right now
-                          final ongoingSession = user.getRemainingSessionTime() > Duration.zero;
+                          final ongoingSession = user.getRemainingSessionTime(date: DateTime.now()) > Duration.zero;
                           return NoActiveThing(ongoingSession: ongoingSession);
                         }
 

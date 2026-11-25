@@ -271,7 +271,7 @@ class PrioritizationAlgorithm {
   /// If the user has [UserFS.startSessionWithShortTask] enabled and there is no
   /// currently active Thing, a short task will be preferred to help build momentum.
   static void updateActiveThing(BuildContext context, {Duration? remainingTime, bool isFirstThingInSession = false}) {
-    remainingTime ??= LoggedUserService().userNotifier.value!.getRemainingSessionTime();
+    remainingTime ??= LoggedUserService().userNotifier.value!.getRemainingSessionTime(date: DateTime.now());
     int availableTimeInSeconds = remainingTime.inSeconds;
     if (availableTimeInSeconds <= 0) {
       showSessionStartFlow(context);
@@ -343,16 +343,16 @@ class PrioritizationAlgorithm {
       if (includeOnlyThoseThatCanBeDoneAtGivenDate) {
         final Set<String>? validNeedIds = validNeedIdsByGroup[thing.groupId];
         if (!thing.readyToDo(
-          date: date,
-          endAvailableTime: endAvailableTime,
-          allThings: allThings,
+          date: date!,
+          endAvailableTime: endAvailableTime!,
+          allThings: allThings!,
           unmetNeeds: unmetNeeds,
           validNeedIds: validNeedIds,
         )) {
           return false;
         }
       }
-      return !thing.temporallyOrFullyFinished(date: date);
+      return !thing.temporallyOrFullyFinished(date: date!);
     }).toSet();
 
     return notBlockedThings;

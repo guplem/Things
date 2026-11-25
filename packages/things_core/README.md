@@ -1,0 +1,61 @@
+# things_core
+
+Pure-Dart models and decision logic of Things. The Flutter app (`things/`) and command-line tools both use this package, so they read, rank, and change Things in exactly the same way.
+
+"Pure Dart" means that the package has no Flutter, Firebase, routing, or localization dependency. It runs with the plain `dart` command.
+
+## What it holds
+
+- **Models** (`lib/src/`): `ThingFS`, `GroupFS` with `NeedDefinition`, `UserFS`, `Dependency`, `ThingRef`, `FrequencyData`, `TimePeriod`, `GroupAvoidanceType`, and the weekly schedule (`WeeklySchedule`, `WeekSchedule`, `DayTimeFrame`, `DayTime`). Each model has a generated dart_mappable mapper (`*.mapper.dart`).
+- **Decision logic**: the methods on `ThingFS` that tell whether a Thing is blocked, ready, or finished, when it runs next, and how important and urgent it is.
+
+Every method takes its inputs as arguments, including the current time (`date`) and the full set of Things (`allThings`). No method reads a singleton or calls `DateTime.now()` for you.
+
+## Use
+
+```dart
+import "package:things_core/things_core.dart";
+
+final ThingFS thing = ThingFSMapper.fromMap(json);
+final bool ready = thing.readyToDo(date: now, endAvailableTime: sessionEnd, allThings: allThings);
+```
+
+`ThingFSMapper.fromMap`, `GroupFSMapper.fromMap`, and `UserFSMapper.fromMap` work with no setup: each model registers the custom mappers it needs.
+
+To see the warnings that the core reports, set `CoreLog.onWarning` once at startup. By default the warnings go to `dart:developer`.
+
+## Stored JSON form
+
+The models read and write plain JSON values: strings, numbers, booleans, lists, and maps. No Firestore type (`Timestamp`, document reference) appears. The app writes exactly this form to Firestore. A tool that reads the Firestore REST API must decode each typed REST value (`stringValue`, `integerValue`, `arrayValue`, ...) to the plain value first.
+
+| Value | Stored form | Example |
+|---|---|---|
+| `DateTime` | UTC ISO-8601 string | `"2024-03-05T06:07:08.009Z"` |
+| `Duration` | integer microseconds | `durationMax: 300000000` (5 minutes) |
+| `DayTime` (schedule time) | `"HH:MM"` string | `"08:05"` |
+| `TimePeriod` | integer | `minute` 0, `hour` 1, `day` 2, `week` 3, `month` 4, `year` 5, `total` -1, `anyTime` -2 |
+| `FinishedStatus` | integer | `fullyFinished` 0, `temporallyFinished` 1 |
+| `GroupAvoidanceType` | integer | `deprioritize` 0, `avoid` 1, `completelyAvoid` 2 |
+| `Set` | list | `needs: ["n1"]` |
+| Document type | `documentType` string | `"Thing"`, `"Group"`, `"User"` |
+
+Two fields are not stored in the document, because Firestore keeps them in the path:
+
+- `id` is the document id.
+- `groupId` of a Thing is the id of its parent Group (`groups/{groupId}/things/{id}`).
+
+Add both to the map before `fromMap`, and remove both from the map that `toMap` returns before a write. `test/fixtures/stored_documents.json` holds one full example of each document. `test/stored_schema_test.dart` pins those examples.
+
+## Develop
+
+Run these from `packages/things_core/`:
+
+| Purpose | Command |
+|---|---|
+| Install deps | `dart pub get` |
+| Codegen (after a model change) | `dart run build_runner build` |
+| Format check | `find lib test -name "*.dart" ! -name "*.mapper.dart" -print0 \| xargs -0 dart format --set-exit-if-changed` |
+| Analyze | `dart analyze --fatal-infos` |
+| Tests | `dart test` |
+
+The generated `*.mapper.dart` files are committed. Never edit them by hand.

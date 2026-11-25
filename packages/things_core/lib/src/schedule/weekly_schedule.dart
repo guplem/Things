@@ -1,4 +1,6 @@
-import "package:things/flutter_essentials/library.dart";
+import "package:collection/collection.dart";
+import "package:things_core/src/schedule/week_schedule.dart";
+import "package:things_core/src/util/core_log.dart";
 
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
 // MANDATORY IMPORTS
@@ -60,7 +62,7 @@ class WeeklySchedule with WeeklyScheduleMappable {
   void update(WeekSchedule weekSchedule) {
     if (list == null) return;
     int index = list!.indexWhere((element) => element.id == weekSchedule.id);
-    Debug.logWarningIf(index < 0, "Trying to update a WeekSchedule that does not exist");
+    CoreLog.warningIf(index < 0, "Trying to update a WeekSchedule that does not exist");
     if (index >= 0) {
       list![index] = weekSchedule;
     }
@@ -116,9 +118,7 @@ class WeeklySchedule with WeeklyScheduleMappable {
   }
 
   /// Returns the next instant included in the schedule
-  DateTime getNextDateIncluded({required DateTime? date}) {
-    date ??= DateTime.now();
-
+  DateTime getNextDateIncluded({required DateTime date}) {
     DateTime? foundDateTime;
 
     // Get the closest DateTime included in the WeekSchedule list to the given date
@@ -137,9 +137,7 @@ class WeeklySchedule with WeeklyScheduleMappable {
   }
 
   /// Returns the next start date of the schedule
-  DateTime getNextStartDate({required DateTime? date}) {
-    date ??= DateTime.now();
-
+  DateTime getNextStartDate({required DateTime date}) {
     DateTime? foundDateTime;
 
     // Get the closest DateTime included in the WeekSchedule list to the given date
@@ -158,9 +156,7 @@ class WeeklySchedule with WeeklyScheduleMappable {
   }
 
   /// Returns the next end date of the schedule
-  DateTime getNextEndOfScheduleAfterDate({required DateTime? date}) {
-    date ??= DateTime.now();
-
+  DateTime getNextEndOfScheduleAfterDate({required DateTime date}) {
     DateTime? foundDateTime;
 
     if (list != null) {
