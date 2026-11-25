@@ -1,6 +1,8 @@
 import "package:things_cli/src/cli_exception.dart";
 import "package:things_cli/src/commands/things_command.dart";
+import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/things/library.dart";
+import "package:things_cli/src/things/next_pick.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_view.dart";
 import "package:things_core/things_core.dart";
@@ -10,7 +12,8 @@ class NextCommand extends ThingsCommand {
     argParser
       ..addOption("minutes", help: "The time that you have from now, in minutes. Default: what is left of your session in the app.")
       ..addOption("groups", valueHelp: "a,b", help: "Consider only these groups (ids or names).")
-      ..addOption("exclude-groups", valueHelp: "a,b", help: "Do not consider these groups (ids or names).");
+      ..addOption("exclude-groups", valueHelp: "a,b", help: "Do not consider these groups (ids or names).")
+      ..addFlag("set-active", negatable: false, help: "Also store the picked Thing as your active Thing, like the app does.");
   }
 
   @override
@@ -35,32 +38,16 @@ class NextCommand extends ThingsCommand {
         : resolveGroupList(groupsOption, library);
     if (excludedOption != null) allowedGroups.removeAll(resolveGroupList(excludedOption, library));
 
-    String? reason;
-    ThingFS? best;
-    DateTime? nextAvailableAt;
-    if (availableTime <= Duration.zero) {
-      // The app opens its session start flow here instead of picking a Thing.
-      reason = "noAvailableTime";
-    } else {
-      best = Prioritization.getBest(
-        allThings: library.things,
-        avoidSelecting: library.things.where((ThingFS thing) => !allowedGroups.contains(thing.groupId)).toSet(),
-        date: now,
-        availableTime: availableTime,
-        avoidedGroups: user.avoidedGroups,
-        groupAvoidanceType: user.groupAvoidanceType,
-        // The app's PrioritizationAlgorithm.updateActiveThing passes no unmet Needs, so they do not block a Thing there either.
-        unmetNeeds: null,
-        minimumImportance: user.minimumImportanceRequired,
-        validNeedIdsByGroup: Prioritization.validNeedIdsByGroup(library.groups),
-      );
-      if (best == null) {
-        reason = "nothingAvailable";
-        nextAvailableAt = Prioritization.nextAvailabilityDate(
-          things: library.things.where((ThingFS thing) => allowedGroups.contains(thing.groupId) && !thing.deleted(date: now)).toSet(),
-          after: now,
-        );
-      }
+    final NextPick pick = NextPick.compute(library: library, now: now, availableTime: availableTime, allowedGroups: allowedGroups);
+    final ThingFS? best = pick.thing;
+    final String? reason = pick.reason;
+    final DateTime? nextAvailableAt = pick.nextAvailableAt;
+
+    final bool setActive = best != null && argResults!.flag("set-active");
+    if (setActive) {
+      await commitUpdates(<DocumentUpdate>[
+        userUpdate(library, UserMutations.setActiveThing(user: user, newThing: best, removeActiveThingIfEqualsGivenThing: false, now: now)),
+      ], notFound: const CliException(ErrorCode.userNotFound, "Your settings no longer exist. Open the app and log in once."));
     }
 
     final ThingState? state = best == null ? null : ThingState(best, library: library, now: now, endAvailableTime: now.add(availableTime));
@@ -68,8 +55,9 @@ class NextCommand extends ThingsCommand {
       json: <String, Object?>{
         "thing": state?.toJson(instanceUrl: session.credentials.instanceUrl),
         "reason": reason,
-        "availableMinutes": minutesOf(availableTime < Duration.zero ? Duration.zero : availableTime),
+        "availableMinutes": minutesOf(pick.availableTime),
         "nextAvailableAt": nextAvailableAt?.toUtc().toIso8601String(),
+        "activeThingSet": setActive,
       },
       text: switch (reason) {
         "noAvailableTime" => "Your session has no time left. Start a session in the app, or pass --minutes.",
@@ -77,7 +65,7 @@ class NextCommand extends ThingsCommand {
           nextAvailableAt == null
               ? "Nothing to do now."
               : "Nothing to do now. The next Thing becomes available at ${nextAvailableAt.toLocal().toIso8601String()}.",
-        _ => state!.toLine(),
+        _ => setActive ? "${state!.toLine()}\nIt is now your active Thing." : state!.toLine(),
       },
     );
   }

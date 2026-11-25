@@ -88,6 +88,7 @@ class ThingState {
       "name": thing.name,
       "description": thing.description,
       "importance": thing.importance,
+      "importanceLevel": ImportanceLevel.of(thing.importance).name,
       "durationMinimumMinutes": minutesOf(thing.durationMin),
       "durationMaximumMinutes": minutesOf(thing.durationMax),
       "state": ready ? "ready" : "blocked",

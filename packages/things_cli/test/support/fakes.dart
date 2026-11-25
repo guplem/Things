@@ -11,6 +11,7 @@ import "package:things_cli/things_cli.dart";
 class MemoryFileSystem implements FileSystem {
   final Map<String, String> files = <String, String>{};
   final Set<String> privatePaths = <String>{};
+  final Set<String> publicPaths = <String>{};
 
   @override
   String? readString(String path) => files[path];
@@ -19,6 +20,12 @@ class MemoryFileSystem implements FileSystem {
   void writePrivateString(String path, String contents) {
     files[path] = contents;
     privatePaths.add(path);
+  }
+
+  @override
+  void writePublicString(String path, String contents) {
+    files[path] = contents;
+    publicPaths.add(path);
   }
 
   @override
@@ -101,6 +108,7 @@ Future<CliRun> runThings(
   Map<String, String>? environment,
 }) async {
   final FakeTerminal usedTerminal = terminal ?? FakeTerminal();
+  int idCounter = 0;
   final RecordingHttp usedHttp = server ?? RecordingHttp((http.Request request) async => throw StateError("Unexpected request: ${request.url}"));
   final CliContext context = CliContext(
     environment: environment ?? <String, String>{"HOME": "/home/test"},
@@ -109,6 +117,7 @@ Future<CliRun> runThings(
     terminal: usedTerminal,
     httpClient: usedHttp.client,
     now: (clock ?? FakeClock(DateTime.utc(2026, 1, 1, 12))).now,
+    newId: () => "creation-id-${++idCounter}",
   );
   final int exitCode = await runCli(args, context);
   return CliRun(exitCode, usedTerminal);
