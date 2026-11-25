@@ -65,6 +65,7 @@ Whenever you verify a change, delegate to the **validate** agent: it runs codege
 ## Gotchas
 
 - Generated files are committed (`*.mapper.dart`, `*.gr.dart`, `lib/l10n/app_localizations*.dart`, `firebase_options.dart`), so a fresh clone compiles as-is. Re-run codegen and `flutter gen-l10n` only after you change their sources (`*_fs.dart`, `app_router.dart`, `app_*.arb`); the committed output is then updated in the same commit.
+- CI pins the Flutter version in `things/.fvmrc`; change the pin only in a pull request (see `adr/0011-pinned-flutter-version-in-ci.md`).
 - `things/pubspec.yaml` `version:` is overwritten at build time by CI from the GitHub Actions run number and is not committed back, so the value in git is only a placeholder; do not rely on it or bump it by hand.
 - The `use_build_context_synchronously` lint is disabled: you must still check `context.mounted` after every `await` before using a `BuildContext`.
 - `lib/sandbox/` is a debug-only playground (blocked in release by `DebugGuard`).
