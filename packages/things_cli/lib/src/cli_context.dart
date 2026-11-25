@@ -3,6 +3,7 @@ import "dart:io";
 import "package:http/http.dart" as http;
 import "package:things_cli/src/system/file_system.dart";
 import "package:things_cli/src/system/terminal.dart";
+import "package:uuid/uuid.dart";
 
 /// Everything that the CLI reads from or writes to outside its own code.
 ///
@@ -15,6 +16,7 @@ class CliContext {
     required this.terminal,
     required this.httpClient,
     required this.now,
+    required this.newId,
   });
 
   /// The context of the running process.
@@ -25,6 +27,8 @@ class CliContext {
     terminal: const ProcessTerminal(),
     httpClient: http.Client(),
     now: DateTime.now,
+    // The app gives each new document a uuid v1 creationId (things/lib/data/i_repository.dart).
+    newId: () => const Uuid().v1(),
   );
 
   final Map<String, String> environment;
@@ -33,6 +37,9 @@ class CliContext {
   final Terminal terminal;
   final http.Client httpClient;
   final DateTime Function() now;
+
+  /// Returns a new unique id, for the `creationId` of a new document.
+  final String Function() newId;
 
   String get pathSeparator => isWindows ? r"\" : "/";
 }

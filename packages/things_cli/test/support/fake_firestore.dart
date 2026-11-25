@@ -11,6 +11,21 @@ const String fakeProjectId = "demo-project";
 const String fakeDocumentsName = "projects/$fakeProjectId/databases/(default)/documents";
 const String fakeUid = "uid-1";
 
+/// One document write as the fake server received it.
+class FakeWrite {
+  FakeWrite({required this.path, required this.mask, required this.fields, required this.mustExist});
+
+  /// The document path for an update, or the collection path for a create.
+  final String path;
+
+  /// The update mask, or null for a create.
+  final List<String>? mask;
+  final Map<String, Object?> fields;
+
+  /// Whether the write had the precondition that the document exists.
+  final bool mustExist;
+}
+
 /// A small in-memory Firestore that answers the REST calls of the CLI.
 ///
 /// It keeps every document as plain stored values, so a test can set up the exact stored form of the app
@@ -19,7 +34,19 @@ class FakeFirestore {
   /// Document path (for example `groups/g1/things/t1`) to its stored fields.
   final Map<String, Map<String, Object?>> documents = <String, Map<String, Object?>>{};
   final List<http.Request> requests = <http.Request>[];
+
+  /// Each `documents:commit` request, as its list of writes, in the order received. A failed commit is not listed.
+  final List<List<FakeWrite>> commits = <List<FakeWrite>>[];
+
+  /// Each create (POST to a collection).
+  final List<FakeWrite> creates = <FakeWrite>[];
+
+  /// Runs just before a commit is applied, to change the data between a command's load and its write.
+  void Function()? beforeCommit;
   int _autoId = 0;
+
+  /// Every applied write, commits first in order, then creates.
+  List<FakeWrite> get appliedWrites => <FakeWrite>[...commits.expand((List<FakeWrite> c) => c), ...creates];
 
   /// The requests that change data (PATCH, POST to a collection, DELETE).
   List<http.Request> get writes => requests.where((http.Request r) => r.method != "GET" && !r.url.path.endsWith(":runQuery")).toList();
@@ -39,6 +66,7 @@ class FakeFirestore {
     if (path.startsWith("/")) path = path.substring(1);
 
     if (request.method == "POST" && path.endsWith(":runQuery")) return _runQuery(request);
+    if (request.method == "POST" && path == ":commit") return _commit(request);
     final bool isDocument = path.split("/").length.isEven;
     switch (request.method) {
       case "GET":
@@ -90,12 +118,39 @@ class FakeFirestore {
     ]);
   }
 
-  http.Response _patch(String path, http.Request request) {
-    final Map<String, Object?> fields = fromFirestoreFields(
-      ((jsonDecode(request.body) as Map<String, Object?>)["fields"] as Map<String, Object?>?) ?? <String, Object?>{},
+  http.Response _commit(http.Request request) {
+    final List<FakeWrite> writes = <FakeWrite>[
+      for (final Object? raw in (jsonDecode(request.body) as Map<String, Object?>)["writes"]! as List<Object?>)
+        _parseWrite(raw! as Map<String, Object?>),
+    ];
+    beforeCommit?.call();
+    // Firestore applies all the writes of a commit, or none of them.
+    if (writes.any((FakeWrite w) => w.mustExist && !documents.containsKey(w.path))) {
+      return _json(<String, Object?>{
+        "error": <String, Object?>{"code": 404, "status": "NOT_FOUND", "message": "No document to update"},
+      }, 404);
+    }
+    for (final FakeWrite write in writes) {
+      _apply(documents.putIfAbsent(write.path, () => <String, Object?>{}), write.mask!, write.fields);
+    }
+    commits.add(writes);
+    return _json(<String, Object?>{
+      "writeResults": <Object?>[for (final FakeWrite _ in writes) <String, Object?>{}],
+      "commitTime": "2026-01-01T12:00:00Z",
+    });
+  }
+
+  FakeWrite _parseWrite(Map<String, Object?> raw) {
+    final Map<String, Object?> update = raw["update"]! as Map<String, Object?>;
+    return FakeWrite(
+      path: (update["name"]! as String).substring("$fakeDocumentsName/".length),
+      mask: ((raw["updateMask"]! as Map<String, Object?>)["fieldPaths"]! as List<Object?>).cast<String>(),
+      fields: fromFirestoreFields((update["fields"] as Map<String, Object?>?) ?? <String, Object?>{}),
+      mustExist: (raw["currentDocument"] as Map<String, Object?>?)?["exists"] == true,
     );
-    final List<String> mask = request.url.queryParametersAll["updateMask.fieldPaths"] ?? <String>[];
-    final Map<String, Object?> data = documents.putIfAbsent(path, () => <String, Object?>{});
+  }
+
+  static void _apply(Map<String, Object?> data, List<String> mask, Map<String, Object?> fields) {
     for (final String field in mask) {
       if (fields.containsKey(field)) {
         data[field] = fields[field];
@@ -103,6 +158,19 @@ class FakeFirestore {
         data.remove(field);
       }
     }
+  }
+
+  http.Response _patch(String path, http.Request request) {
+    final Map<String, Object?> fields = fromFirestoreFields(
+      ((jsonDecode(request.body) as Map<String, Object?>)["fields"] as Map<String, Object?>?) ?? <String, Object?>{},
+    );
+    if (request.url.queryParameters["currentDocument.exists"] == "true" && !documents.containsKey(path)) {
+      return _json(<String, Object?>{
+        "error": <String, Object?>{"code": 404, "status": "NOT_FOUND"},
+      }, 404);
+    }
+    final Map<String, Object?> data = documents.putIfAbsent(path, () => <String, Object?>{});
+    _apply(data, request.url.queryParametersAll["updateMask.fieldPaths"] ?? <String>[], fields);
     return _json(_restDocument(path, data));
   }
 
@@ -110,6 +178,7 @@ class FakeFirestore {
     final String id = request.url.queryParameters["documentId"] ?? "auto-${++_autoId}";
     final String path = "$collection/$id";
     documents[path] = fromFirestoreFields(((jsonDecode(request.body) as Map<String, Object?>)["fields"]! as Map<String, Object?>));
+    creates.add(FakeWrite(path: collection, mask: null, fields: Map<String, Object?>.of(documents[path]!), mustExist: false));
     return _json(_restDocument(path, documents[path]!));
   }
 

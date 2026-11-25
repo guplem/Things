@@ -163,6 +163,63 @@ void main() {
     });
   });
 
+  test("commit sends every update in one request, each with its update mask and the precondition that the document exists", () async {
+    final RecordingHttp server = RecordingHttp(
+      (http.Request request) async => jsonResponse(<String, Object?>{"writeResults": <Object?>[], "commitTime": "2026-01-01T00:00:00Z"}),
+    );
+
+    await clientFor(server).commit(<DocumentUpdate>[
+      const DocumentUpdate(path: "users/u1", data: <String, Object?>{"activeThing": null}, updateMask: <String>["activeThing"]),
+      const DocumentUpdate(path: "groups/g1/things/t1", data: <String, Object?>{"lastRejection": "x"}, updateMask: <String>["lastRejection"]),
+    ]);
+
+    final http.Request request = server.requests.single;
+    expect(request.method, "POST");
+    expect(request.url.toString(), "$documentsUrl:commit");
+    expect(jsonDecode(request.body), <String, Object?>{
+      "writes": <Object?>[
+        <String, Object?>{
+          "update": <String, Object?>{
+            "name": "$documentsName/users/u1",
+            "fields": <String, Object?>{
+              "activeThing": <String, Object?>{"nullValue": null},
+            },
+          },
+          "updateMask": <String, Object?>{
+            "fieldPaths": <Object?>["activeThing"],
+          },
+          "currentDocument": <String, Object?>{"exists": true},
+        },
+        <String, Object?>{
+          "update": <String, Object?>{
+            "name": "$documentsName/groups/g1/things/t1",
+            "fields": <String, Object?>{
+              "lastRejection": <String, Object?>{"stringValue": "x"},
+            },
+          },
+          "updateMask": <String, Object?>{
+            "fieldPaths": <Object?>["lastRejection"],
+          },
+          "currentDocument": <String, Object?>{"exists": true},
+        },
+      ],
+    });
+  });
+
+  test("commit maps a missing document to not_found", () async {
+    final RecordingHttp server = RecordingHttp(
+      (http.Request request) async => jsonResponse(<String, Object?>{
+        "error": <String, Object?>{"code": 404, "status": "NOT_FOUND"},
+      }, 404),
+    );
+    await expectLater(
+      clientFor(server).commit(<DocumentUpdate>[
+        const DocumentUpdate(path: "users/u1", data: <String, Object?>{}, updateMask: <String>["a"]),
+      ]),
+      throwsA(isA<CliException>().having((CliException e) => e.code, "code", ErrorCode.notFound)),
+    );
+  });
+
   test("deleteDocument sends DELETE", () async {
     final RecordingHttp server = RecordingHttp((http.Request request) async => jsonResponse(<String, Object?>{}));
     await clientFor(server).deleteDocument("groups/g1/things/t1");

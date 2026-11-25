@@ -10,6 +10,9 @@ abstract interface class FileSystem {
   /// Replaces the file at [path] atomically. Only the owner can read the file where the platform supports it.
   void writePrivateString(String path, String contents);
 
+  /// Replaces the file at [path] atomically, with the default permissions, so other programs (a web server) can read it.
+  void writePublicString(String path, String contents);
+
   /// Deletes the file at [path] and returns whether it existed.
   bool delete(String path);
 }
@@ -37,14 +40,26 @@ class LocalFileSystem implements FileSystem {
         _restrict(folder.path, "700");
       }
       // Write next to the target and rename, so a crash never leaves a half-written file.
-      final File temporary = File("$path.tmp-$pid");
-      temporary.writeAsStringSync("");
-      // Restrict the empty file before the secret goes in, so no other user can open it in between.
-      _restrict(temporary.path, "600");
-      temporary.writeAsStringSync(contents, flush: true);
-      temporary.renameSync(path);
+      _writeThroughTemporary(path, (File temporary) {
+        temporary.writeAsStringSync("");
+        // Restrict the empty file before the secret goes in, so no other user can open it in between.
+        _restrict(temporary.path, "600");
+        temporary.writeAsStringSync(contents, flush: true);
+      });
     } on FileSystemException catch (e) {
       throw CliException(ErrorCode.configWriteFailed, "Cannot write the file $path: ${e.osError?.message ?? e.message}");
+    }
+  }
+
+  @override
+  void writePublicString(String path, String contents) {
+    final File target = File(path);
+    try {
+      target.parent.createSync(recursive: true);
+      // Write next to the target and rename, so a reader never sees a half-written file.
+      _writeThroughTemporary(path, (File temporary) => temporary.writeAsStringSync(contents, flush: true));
+    } on FileSystemException catch (e) {
+      throw CliException(ErrorCode.fileWriteFailed, "Cannot write the file $path: ${e.osError?.message ?? e.message}");
     }
   }
 
@@ -54,6 +69,19 @@ class LocalFileSystem implements FileSystem {
     if (!file.existsSync()) return false;
     file.deleteSync();
     return true;
+  }
+
+  // Writes a temporary file next to [path] with [write], then renames it over [path].
+  // When any step fails, it deletes the temporary file, so no copy of the contents stays behind.
+  static void _writeThroughTemporary(String path, void Function(File temporary) write) {
+    final File temporary = File("$path.tmp-$pid");
+    try {
+      write(temporary);
+      temporary.renameSync(path);
+    } on Object {
+      if (temporary.existsSync()) temporary.deleteSync();
+      rethrow;
+    }
   }
 
   // Dart has no chmod API. On Windows, the default %APPDATA% folder is already private to the user.

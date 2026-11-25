@@ -6,10 +6,12 @@ import "package:things_cli/src/auth/auth_session.dart";
 import "package:things_cli/src/auth/firebase_auth_client.dart";
 import "package:things_cli/src/cli_context.dart";
 import "package:things_cli/src/config/config_dir.dart";
+import "package:things_cli/src/cli_exception.dart";
 import "package:things_cli/src/config/credentials.dart";
 import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/system/terminal.dart";
 import "package:things_cli/src/things/library.dart";
+import "package:things_core/things_core.dart";
 
 /// What a command prints: [json] with `--json`, [text] otherwise.
 class CommandOutput {
@@ -66,6 +68,35 @@ abstract class ThingsCommand extends Command<int> {
 
   /// Loads the person's user document, groups, and Things. Fails with `not_logged_in` before any network call.
   Future<ThingsLibrary> loadLibrary() => LibraryLoader(firestore: firestore(), uid: session.credentials.uid).load();
+
+  /// A partial update of [thing] with [fields] (stored form, from a core mutation). The update mask names exactly
+  /// those fields, so every other stored field stays as it is, like the app's `update()`.
+  DocumentUpdate thingUpdate(ThingFS thing, Map<String, dynamic> fields) =>
+      DocumentUpdate(path: "groups/${thing.groupId}/things/${thing.id}", data: fields, updateMask: fields.keys.toList());
+
+  /// A partial update of the person's user document with [fields] (stored form, from a core mutation).
+  DocumentUpdate userUpdate(ThingsLibrary library, Map<String, dynamic> fields) {
+    // The app creates the user document with every default at the first login. A partial update must never create it instead.
+    if (!library.userExists) {
+      throw const CliException(ErrorCode.userNotFound, "Your settings do not exist yet. Open the app and log in once; it creates them.");
+    }
+    return DocumentUpdate(path: "users/${session.credentials.uid}", data: fields, updateMask: fields.keys.toList());
+  }
+
+  /// Sends [updates] in one atomic commit. When a document no longer exists, nothing is written and the command fails
+  /// with [notFound] (by default `thing_not_found`: the Thing was deleted after the command read it).
+  Future<void> commitUpdates(List<DocumentUpdate> updates, {CliException? notFound}) async {
+    try {
+      await firestore().commit(updates);
+    } on CliException catch (e) {
+      if (e.code != ErrorCode.notFound) rethrow;
+      throw notFound ??
+          const CliException(ErrorCode.thingNotFound, "The Thing no longer exists: it was deleted after this command read it. Nothing was written.");
+    }
+  }
+
+  /// [thing] after a partial update with [fields], to print its new state without reading it again.
+  ThingFS withFields(ThingFS thing, Map<String, dynamic> fields) => ThingFSMapper.fromMap(<String, dynamic>{...thing.toMap(), ...fields});
 
   /// The one positional argument of a command that acts on a single item.
   String singleArgument(String name) {

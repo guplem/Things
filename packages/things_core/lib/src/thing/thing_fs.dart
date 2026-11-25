@@ -8,6 +8,7 @@ import "package:things_core/src/frequency/frequency_data.dart";
 import "package:things_core/src/frequency/time_period.dart";
 import "package:things_core/src/schedule/weekly_schedule.dart";
 import "package:things_core/src/thing/thing_block_reason.dart";
+import "package:things_core/src/thing/thing_invalid_reason.dart";
 import "package:things_core/src/thing/thing_reference.dart";
 import "package:things_core/src/user/group_avoidance_type.dart";
 import "package:things_core/src/util/core_log.dart";
@@ -490,6 +491,16 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
     // Fallback, just in case
     return id!.compareTo(other.id!);
+  }
+
+  /// Why this Thing cannot be saved, or null when it is valid. Every client (the app editor, the CLI) uses this one rule set.
+  ThingInvalidReason? invalidReason({required Set<ThingFS> allThings}) {
+    if (trimToNull(name) == null && trimToNull(description) == null) return ThingInvalidReason.nameOrDescriptionRequired;
+    if (hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished(allThings: allThings)) {
+      return ThingInvalidReason.incompatibleDependencies;
+    }
+    if (hasCircularDependencies(allThings: allThings)) return ThingInvalidReason.circularDependencies;
+    return null;
   }
 
   //#region STATUS Thing states checker
