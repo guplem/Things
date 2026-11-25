@@ -1,0 +1,139 @@
+name: CLI install checks
+
+# Lints the install scripts of the `things` CLI and runs them end to end on Linux and Windows:
+# build the executable, serve it on a local web server, install it with the script, and run it.
+# This workflow is separate from the required `analyze-and-test` check (pull-request-checks.yml), so it does not slow it.
+# Decision record: adr/0014-cli-release-pipeline.md.
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "packages/**"
+      - ".github/workflows/cli-release.yml"
+      - ".github/workflows/cli-install-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cli-install-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SMOKE_VERSION: 0.0.0-smoke
+
+jobs:
+  lint-scripts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repository to the runner machine
+        uses: actions/checkout@v4
+
+      # The ubuntu runner image includes shellcheck. -s sh checks the script as POSIX sh, not bash.
+      - name: Lint install.sh with shellcheck
+        run: shellcheck -s sh packages/things_cli/install.sh
+
+      # The ubuntu runner image includes PowerShell 7. PSAvoidUsingWriteHost is excluded because the installer talks to a person, not to a pipeline.
+      - name: Lint install.ps1 with PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          Invoke-ScriptAnalyzer -Path packages/things_cli/install.ps1 -Severity Warning, Error -ExcludeRule PSAvoidUsingWriteHost -EnableExit
+
+  smoke-linux:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repository to the runner machine
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # things/.fvmrc holds the one pinned Flutter version for every workflow (adr/0011). Its Dart SDK builds the CLI.
+          flutter-version-file: things/.fvmrc
+          architecture: x64
+          cache: true
+
+      - name: Build the executables like the release workflow
+        working-directory: packages/things_cli
+        run: |
+          dart pub get
+          mkdir -p ../../dist
+          dart compile exe -DTHINGS_VERSION="$SMOKE_VERSION" bin/things.dart -o ../../dist/things-linux-x64
+          # The release cross-compiles the arm64 binary; this proves that the cross-compilation still works.
+          dart compile exe --target-os linux --target-arch arm64 -DTHINGS_VERSION="$SMOKE_VERSION" bin/things.dart -o ../../dist/things-linux-arm64
+          cd ../../dist && sha256sum things-* > checksums.txt && cat checksums.txt
+
+      - name: Install, update and run with install.sh
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist &
+          sleep 2
+          sh packages/things_cli/install.sh --base-url http://127.0.0.1:8765
+          export PATH="$HOME/.local/bin:$PATH"
+          [ "$(things --version)" = "things $SMOKE_VERSION" ]
+          things --help
+          # A second run updates in place.
+          sh packages/things_cli/install.sh --base-url http://127.0.0.1:8765
+          # A wrong checksum must stop the install.
+          echo "0000  things-linux-x64" > dist/checksums.txt
+          if sh packages/things_cli/install.sh --base-url http://127.0.0.1:8765; then
+            echo "::error::install.sh accepted a wrong checksum"
+            exit 1
+          fi
+
+  smoke-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Clone repository to the runner machine
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: things/.fvmrc
+          architecture: x64
+          cache: true
+
+      - name: Build the executable like the release workflow
+        shell: bash
+        working-directory: packages/things_cli
+        run: |
+          dart pub get
+          mkdir -p ../../dist
+          dart compile exe -DTHINGS_VERSION="$SMOKE_VERSION" bin/things.dart -o ../../dist/things-windows-x64.exe
+          cd ../../dist && sha256sum things-* > checksums.txt && cat checksums.txt
+
+      - name: Install, update and run with install.ps1
+        shell: pwsh
+        run: |
+          $server = Start-Process python -ArgumentList '-m', 'http.server', '8765', '--bind', '127.0.0.1', '--directory', 'dist' -PassThru -NoNewWindow
+          Start-Sleep -Seconds 3
+          try {
+            # The first install runs in Windows PowerShell 5.1, the oldest version that the script supports.
+            powershell -NoProfile -ExecutionPolicy Bypass -File packages/things_cli/install.ps1 -BaseUrl http://127.0.0.1:8765
+            if ($LASTEXITCODE -ne 0) { throw 'install.ps1 failed in Windows PowerShell 5.1' }
+            $exe = Join-Path $env:LOCALAPPDATA 'Programs\things\things.exe'
+            $version = & $exe --version
+            if ($version -ne "things $env:SMOKE_VERSION") { throw "Wrong version: $version" }
+            & $exe --help
+            if ($LASTEXITCODE -ne 0) { throw 'things --help failed' }
+
+            # The update runs in PowerShell 7 and must not add the folder to the user PATH a second time.
+            & ./packages/things_cli/install.ps1 -BaseUrl http://127.0.0.1:8765
+            $userPath = (Get-Item 'HKCU:\Environment').GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+            $entries = @($userPath -split ';' | Where-Object { $_ -like '*Programs\things' })
+            if ($entries.Count -ne 1) { throw "Expected the install folder once on the user PATH: $userPath" }
+
+            # A wrong checksum must stop the install.
+            Set-Content -Path dist/checksums.txt -Value '0000  things-windows-x64.exe'
+            powershell -NoProfile -ExecutionPolicy Bypass -File packages/things_cli/install.ps1 -BaseUrl http://127.0.0.1:8765
+            if ($LASTEXITCODE -eq 0) { throw 'install.ps1 accepted a wrong checksum' }
+            $global:LASTEXITCODE = 0
+          } finally {
+            Stop-Process -Id $server.Id -ErrorAction SilentlyContinue
+          }
