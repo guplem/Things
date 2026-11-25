@@ -1,6 +1,7 @@
 import "dart:io";
 
 import "package:test/test.dart";
+import "package:things_cli/src/cli_exception.dart";
 import "package:things_cli/src/system/file_system.dart";
 
 // This test uses a temporary folder on the real disk, because the permissions are the point of it.
@@ -43,5 +44,18 @@ void main() {
 
     expect(fileSystem.readString(path), "{\"version\": 1}");
     expect(Directory("${root.path}/site").listSync().map((FileSystemEntity e) => e.uri.pathSegments.last), <String>["things.json"]);
+  });
+
+  test("a failed rename leaves no temporary file behind, for both kinds of write", () {
+    const LocalFileSystem fileSystem = LocalFileSystem(isWindows: false);
+    // A folder where the file should go makes the rename fail.
+    final String path = "${root.path}/out/things.json";
+    Directory(path).createSync(recursive: true);
+
+    expect(() => fileSystem.writePublicString(path, "{}"), throwsA(isA<CliException>()));
+    expect(() => fileSystem.writePrivateString(path, "{}"), throwsA(isA<CliException>()));
+    expect(Directory("${root.path}/out").listSync().map((FileSystemEntity e) => e.uri.pathSegments.where((String s) => s.isNotEmpty).last), <String>[
+      "things.json",
+    ]);
   });
 }
