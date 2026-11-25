@@ -47,7 +47,7 @@ Two fields are not stored in the document, because Firestore keeps them in the p
 - `id` is the document id.
 - `groupId` of a Thing is the id of its parent Group (`groups/{groupId}/things/{id}`).
 
-Add both to the map before `fromMap`, and remove both from the map that `toMap` returns before a write. `test/fixtures/stored_documents.json` holds one full example of each document. `test/stored_schema_test.dart` pins those examples.
+Add both to the map before `fromMap`, and remove both from the map that `toMap` returns before a write. For a Thing, call `thingFromStored(stored, id: ..., groupId: ...)` instead of `ThingFSMapper.fromMap`: it adds both and also reads the legacy fields of old documents (`priority` as the importance, the single `completionDate`), exactly as the app does. `test/fixtures/stored_documents.json` holds one full example of each document. `test/stored_schema_test.dart` pins those examples.
 
 ## Develop
 
