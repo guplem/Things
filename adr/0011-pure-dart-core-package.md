@@ -14,7 +14,7 @@ The models and the decision logic (blocked, ready to do, next execution date) li
 - **Warnings.** Core code reports warnings through `CoreLog.onWarning`. The `LoggedUserService` constructor routes it to `Debug.logWarning`, because that singleton is created first in the app and in the tests.
 - **CI.** The package checks (pub get, codegen, format, `dart analyze --fatal-infos`, `dart test`) run inside the existing `analyze-and-test` job. The required check stays one check.
 - **Prioritization.** `Prioritization` (`getBest`, `getThingsToDo`, `getSchedule`, `getSorted`) takes the user settings and each Group's valid Need ids as arguments. The app class `PrioritizationAlgorithm` keeps its signatures and only fills the missing arguments from the logged user and the repositories.
-- **Planned (issue #44).** The functions that compute the Firestore fields for each mutation join the package in a later step.
+- **Mutations.** `ThingMutations` and `UserMutations` compute what each change writes (create, complete, remove a completion, reject, soft delete or restore, the automatic deletion stage, and the dependants to rewrite on a permanent delete). A partial update comes back as the stored fields in plain JSON. The repositories keep the Firestore write.
 
 **Rejected alternatives:**
 - App models that extend the core models: rejected because the `FirestoreDocument` subclass chain and the `copyWith` return types would split into two hierarchies.
