@@ -1,5 +1,5 @@
 import "package:auto_route/auto_route.dart";
-import "package:things/module/group/data/group_fs.dart";
+import "package:things/module/group/data/group_repository.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -22,7 +22,7 @@ class AccessGuard extends AutoRouteGuard {
       return;
     }
 
-    bool hasAccess = await GroupFS.loggedUserHasAccessTo(groupId);
+    bool hasAccess = await GroupRepository().loggedUserHasAccessTo(groupId);
 
     if (!hasAccess) {
       Debug.log("User does not have access to the group with ID: $groupId");

@@ -48,12 +48,12 @@ class _DateEditorState extends State<WeekScheduleEditor> {
                   : () {
                       showTimePicker(
                         context: context,
-                        initialTime: weekSchedule!.timeFrame.start,
+                        initialTime: weekSchedule!.timeFrame.start.toTimeOfDay(),
                         helpText: localizedText(context).selectStartTime,
                       ).then((TimeOfDay? selected) {
                         if (selected != null) {
                           setState(() {
-                            weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(start: selected));
+                            weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(start: selected.toDayTime()));
                             _hasUserEdited = true;
                             widget.onUpdate(weekSchedule);
                           });
@@ -67,17 +67,19 @@ class _DateEditorState extends State<WeekScheduleEditor> {
               onPressed: weekSchedule == null
                   ? null
                   : () {
-                      showTimePicker(context: context, initialTime: weekSchedule!.timeFrame.end, helpText: localizedText(context).selectEndTime).then(
-                        (TimeOfDay? selected) {
-                          if (selected != null) {
-                            setState(() {
-                              weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(end: selected));
-                              _hasUserEdited = true;
-                              widget.onUpdate(weekSchedule);
-                            });
-                          }
-                        },
-                      );
+                      showTimePicker(
+                        context: context,
+                        initialTime: weekSchedule!.timeFrame.end.toTimeOfDay(),
+                        helpText: localizedText(context).selectEndTime,
+                      ).then((TimeOfDay? selected) {
+                        if (selected != null) {
+                          setState(() {
+                            weekSchedule = weekSchedule!.copyWith(timeFrame: weekSchedule!.timeFrame.copyWith(end: selected.toDayTime()));
+                            _hasUserEdited = true;
+                            widget.onUpdate(weekSchedule);
+                          });
+                        }
+                      });
                     },
               child: Text(weekSchedule?.timeFrame.end.toStringFormatted ?? "XX:XX"),
             ),

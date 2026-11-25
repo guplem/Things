@@ -1,7 +1,5 @@
-import "package:flutter_test/flutter_test.dart";
-// Import the extension file directly, not the flutter_essentials barrel: this is
-// a pure-Dart date test and must not pull in widget code.
-import "package:things/flutter_essentials/utils/extensions/datetime.dart";
+import "package:test/test.dart";
+import "package:things_core/things_core.dart";
 
 void main() {
   // 2024-01-01 is a Monday, so the week of Wednesday 2024-01-03 runs from

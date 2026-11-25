@@ -44,3 +44,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# FVM (Flutter Version Management) local SDK link; the pinned version itself lives in .fvmrc
+.fvm/

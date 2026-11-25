@@ -92,8 +92,8 @@ class DependencyPreview extends StatelessWidget {
                     },
                     label: Text(localizedText(context).completionCriteria),
                   ),
-                  if (savedThing.deleted()) const Gap.vertical(),
-                  if (savedThing.deleted())
+                  if (savedThing.deleted(date: DateTime.now())) const Gap.vertical(),
+                  if (savedThing.deleted(date: DateTime.now()))
                     Row(
                       children: [
                         Icon(AppIcons.statusWarning, color: ThemeCustom.colorScheme(context).error),

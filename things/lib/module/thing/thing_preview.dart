@@ -95,7 +95,7 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
 
       if (!newLightweightMode) {
         // Full calculations for detailed view
-        _cachedIsFinished = newThing.temporallyOrFullyFinished();
+        _cachedIsFinished = newThing.temporallyOrFullyFinished(date: DateTime.now());
         _cachedIsBlockedReson = newThing.blockedReason(context: context);
 
         _cachedPropertyChips = _buildPropertyChipsEfficiently(context);
@@ -256,7 +256,9 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
     if (newLightweightMode) {
       return Text(
         newThing.name?.capitalizeFirstLetter() ?? "",
-        style: ThemeCustom.textTheme(context).headlineSmall!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null),
+        style: ThemeCustom.textTheme(
+          context,
+        ).headlineSmall!.copyWith(decoration: (newThing.deleted(date: DateTime.now())) ? TextDecoration.lineThrough : null),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       );
@@ -264,7 +266,9 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
 
     return Linkify(
       text: newThing.name?.capitalizeFirstLetter() ?? "",
-      style: ThemeCustom.textTheme(context).headlineSmall!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null),
+      style: ThemeCustom.textTheme(
+        context,
+      ).headlineSmall!.copyWith(decoration: (newThing.deleted(date: DateTime.now())) ? TextDecoration.lineThrough : null),
       linkStyle: ThemeCustom.textTheme(context).headlineSmall!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
       onOpen: (link) async => launchUrl(Uri.parse(link.url)),
       options: const LinkifyOptions(removeWww: true),
@@ -276,14 +280,16 @@ class _ThingPreviewState extends State<ThingPreview> with SingleTickerProviderSt
 
     final TextStyle baseStyle = ThemeCustom.textTheme(
       context,
-    ).bodyMedium!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null);
+    ).bodyMedium!.copyWith(decoration: (newThing.deleted(date: DateTime.now())) ? TextDecoration.lineThrough : null);
 
     // In lightweight mode, return a simple Text widget without Markdown rendering for performance
     if (newLightweightMode) {
       // return Text(newThing.description?.capitalizeFirstLetter() ?? "", style: baseStyle, maxLines: 2, overflow: TextOverflow.ellipsis);
       return Linkify(
         text: newThing.description?.capitalizeFirstLetter() ?? "",
-        style: ThemeCustom.textTheme(context).bodyMedium!.copyWith(decoration: (newThing.deleted()) ? TextDecoration.lineThrough : null),
+        style: ThemeCustom.textTheme(
+          context,
+        ).bodyMedium!.copyWith(decoration: (newThing.deleted(date: DateTime.now())) ? TextDecoration.lineThrough : null),
         linkStyle: ThemeCustom.textTheme(context).bodyMedium!.copyWith(color: ThemeCustom.colorScheme(context).tertiary),
         onOpen: (link) async => launchUrl(Uri.parse(link.url)),
         options: const LinkifyOptions(removeWww: true),

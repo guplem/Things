@@ -212,7 +212,7 @@ class ThingsSearchController {
         });
       } else {
         // Sort by prioritization algorithm
-        sortedFiltered.sort((a, b) => a.compareForSorting(b));
+        sortedFiltered.sort((a, b) => a.compareForSorting(b, date: DateTime.now()));
       }
 
       results = sortedFiltered.map((e) => e.id!).toList();

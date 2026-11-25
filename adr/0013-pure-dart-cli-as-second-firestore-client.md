@@ -14,8 +14,8 @@ The CLI is a second client of the Firestore schema. It acts as the person, never
 - **Credentials.** The CLI never stores the password. It writes `credentials.json` in a configuration folder. The folder comes from `--config-dir`, then `THINGS_CONFIG_DIR`, then the platform default. The file holds the instance, project id, public API key, uid, email, refresh token, and a cached ID token with its expiry. The CLI reuses the ID token until one minute before it expires. The CLI writes the file atomically and owner-only (mode 600 in a folder with mode 700 on POSIX). On Windows, it relies on the ACL of `%APPDATA%`. `things logout` or a password change revokes the access.
 - **Output contract.** With `--json`, stdout holds exactly one JSON document. Errors go to stderr with a stable `code` (`ErrorCode` in `lib/src/cli_exception.dart`). Never rename a code; add a new one. The exit code is 64 for a usage error and 1 for every other error.
 - **Testable.** `CliContext` holds every outside dependency (HTTP client, clock, file system, environment, terminal). Tests use fakes and never call the network (ADR 0007).
-- **Schema coupling.** The CLI reads stored field names by hand (for example `members` and `name` of a group). When a `@MappableField(key:)` changes (ADR 0010), update the CLI in the same change. A shared pure-Dart package, `packages/things_core/`, will hold the models and the algorithm and will reduce this duplication.
-- **CI.** `packages/check.sh` loops over `packages/*` and runs the format check, `dart analyze --fatal-infos`, and `dart test`. It runs inside the existing required `analyze-and-test` job, so the merge ruleset needs no change. The app and each package include the lint rules of `analysis_options.shared.yaml`.
+- **Schema coupling.** The CLI reads stored field names by hand (for example `members` and `name` of a group). When a `@MappableField(key:)` changes (ADR 0010), update the CLI in the same change. The models and the decision logic now live in the pure-Dart package `packages/things_core/` (ADR 0012). The CLI does not use it yet. The later Thing commands depend on it and so remove most of this duplication.
+- **CI.** `packages/check.sh` loops over `packages/*`. For each package, it runs the codegen (only when the package uses build_runner), the format check, `dart analyze --fatal-infos`, and `dart test`. It runs inside the existing required `analyze-and-test` job, so the merge ruleset needs no change. The app and each package include the lint rules of `analysis_options.shared.yaml`.
 
 **Rejected alternatives:**
 
@@ -29,4 +29,4 @@ The CLI is a second client of the Firestore schema. It acts as the person, never
 
 **Positive:** the CLI cannot do more than the person can do in the app. It works on every fork with no build-time setting. Tests are fast and need no emulator.
 
-**Trade-offs and follow-up:** the CLI supports only accounts that have a password. The stored field names exist in two places until `things_core` exists. A leaked `credentials.json` gives access until the person logs out or changes the password.
+**Trade-offs and follow-up:** the CLI supports only accounts that have a password. The stored field names exist in two places until the CLI uses `things_core`. A leaked `credentials.json` gives access until the person logs out or changes the password.

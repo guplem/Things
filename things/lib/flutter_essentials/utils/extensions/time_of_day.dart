@@ -1,5 +1,6 @@
 import "package:dart_mappable/dart_mappable.dart";
 import "package:flutter/material.dart";
+import "package:things_core/things_core.dart";
 
 extension TimeOfDayExtensions on TimeOfDay {
   bool isAfter([TimeOfDay? other]) {
@@ -21,6 +22,15 @@ extension TimeOfDayExtensions on TimeOfDay {
     date ??= DateTime.fromMicrosecondsSinceEpoch(0);
     return DateTime(date.year, date.month, date.day, hour, minute);
   }
+}
+
+/// Converts between Flutter's [TimeOfDay] (used by the time pickers) and the core's [DayTime] (stored in schedules).
+extension TimeOfDayToDayTime on TimeOfDay {
+  DayTime toDayTime() => DayTime(hour: hour, minute: minute);
+}
+
+extension DayTimeToTimeOfDay on DayTime {
+  TimeOfDay toTimeOfDay() => TimeOfDay(hour: hour, minute: minute);
 }
 
 class TimeOfDayMapper extends SimpleMapper<TimeOfDay> {
