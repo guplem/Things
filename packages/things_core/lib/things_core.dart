@@ -21,6 +21,7 @@ export "package:things_core/src/prioritization/prioritization.dart";
 export "package:things_core/src/thing/thing_block_reason.dart";
 export "package:things_core/src/thing/thing_fs.dart";
 export "package:things_core/src/thing/thing_invalid_reason.dart";
+export "package:things_core/src/thing/thing_reading.dart";
 export "package:things_core/src/thing/thing_reference.dart";
 export "package:things_core/src/user/group_avoidance_type.dart";
 export "package:things_core/src/user/user_fs.dart";
