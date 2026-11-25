@@ -1,0 +1,37 @@
+/// The stable error codes that `--json` output carries.
+///
+/// Scripts and AI assistants branch on these strings, so never rename one. Add a new code instead.
+abstract final class ErrorCode {
+  static const String usage = "usage";
+  static const String configDirUnknown = "config_dir_unknown";
+  static const String configInvalid = "config_invalid";
+  static const String configWriteFailed = "config_write_failed";
+  static const String notLoggedIn = "not_logged_in";
+  static const String instanceConfigUnavailable = "instance_config_unavailable";
+  static const String emailRequired = "email_required";
+  static const String passwordRequired = "password_required";
+  static const String invalidCredentials = "invalid_credentials";
+  static const String userDisabled = "user_disabled";
+  static const String tooManyAttempts = "too_many_attempts";
+  static const String authFailed = "auth_failed";
+  static const String sessionExpired = "session_expired";
+  static const String network = "network";
+  static const String permissionDenied = "permission_denied";
+  static const String notFound = "not_found";
+  static const String firestoreError = "firestore_error";
+  static const String internal = "internal_error";
+}
+
+/// An error that the CLI reports to the person, with a stable [code] from [ErrorCode].
+///
+/// Never put a password, a token or a raw HTTP body in [message]: the CLI prints it as-is.
+class CliException implements Exception {
+  const CliException(this.code, this.message, {this.exitCode = 1});
+
+  final String code;
+  final String message;
+  final int exitCode;
+
+  @override
+  String toString() => "CliException($code): $message";
+}

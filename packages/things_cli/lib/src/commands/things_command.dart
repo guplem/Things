@@ -1,0 +1,83 @@
+import "dart:convert";
+
+import "package:args/args.dart";
+import "package:args/command_runner.dart";
+import "package:things_cli/src/auth/auth_session.dart";
+import "package:things_cli/src/auth/firebase_auth_client.dart";
+import "package:things_cli/src/cli_context.dart";
+import "package:things_cli/src/config/config_dir.dart";
+import "package:things_cli/src/config/credentials.dart";
+import "package:things_cli/src/firestore/firestore_client.dart";
+import "package:things_cli/src/system/terminal.dart";
+
+/// What a command prints: [json] with `--json`, [text] otherwise.
+class CommandOutput {
+  const CommandOutput({required this.json, required this.text});
+
+  final Map<String, Object?> json;
+  final String text;
+}
+
+/// Adds the options that every command accepts. The runner adds them too, so they also work before the command name.
+void addCommonOptions(ArgParser parser) {
+  parser
+    ..addFlag("json", negatable: false, help: "Print one JSON document on stdout. Errors go to stderr as JSON with a stable \"code\".")
+    ..addOption("config-dir", valueHelp: "folder", help: "The configuration folder. Default: \$$configDirVariable, then the platform folder.");
+}
+
+/// Prints help text, as JSON with `--json`.
+void printHelp(Terminal terminal, String usage, {required bool json}) =>
+    terminal.writeOut(json ? jsonEncode(<String, Object?>{"help": usage}) : usage);
+
+/// The base of every `things` command.
+///
+/// A subclass implements [execute] and returns its output. It throws a CliException for an error; the runner prints it.
+abstract class ThingsCommand extends Command<int> {
+  ThingsCommand(this.context, {required this.jsonMode}) {
+    addCommonOptions(argParser);
+  }
+
+  final CliContext context;
+
+  /// Whether the arguments contain `--json`. The runner decides it from the raw arguments,
+  /// because `things help <command>` prints this command's help before this command parses anything.
+  final bool jsonMode;
+
+  Future<CommandOutput> execute();
+
+  String get configDir => resolveConfigDir(
+    option: argResults!.option("config-dir") ?? globalResults?.option("config-dir"),
+    environment: context.environment,
+    isWindows: context.isWindows,
+  );
+
+  CredentialsStore get credentialsStore => CredentialsStore(fileSystem: context.fileSystem, configDir: configDir, separator: context.pathSeparator);
+
+  FirebaseAuthClient get authClient => FirebaseAuthClient(httpClient: context.httpClient, now: context.now);
+
+  AuthSession get session => AuthSession(store: credentialsStore, auth: authClient, now: context.now);
+
+  /// A Firestore client authenticated as the logged-in person. Fails with `not_logged_in` before any network call.
+  FirestoreClient firestore() {
+    final AuthSession authSession = session;
+    return FirestoreClient(httpClient: context.httpClient, projectId: authSession.credentials.projectId, idToken: authSession.idToken);
+  }
+
+  @override
+  Future<int> run() async {
+    final CommandOutput output = await execute();
+    context.terminal.writeOut(jsonMode ? jsonEncode(output.json) : output.text);
+    return 0;
+  }
+
+  @override
+  void printUsage() => printHelp(context.terminal, usage, json: jsonMode);
+}
+
+/// The identity that `login` and `whoami` print. It holds no secret.
+Map<String, Object?> identityJson(Credentials credentials) => <String, Object?>{
+  "uid": credentials.uid,
+  "email": credentials.email,
+  "projectId": credentials.projectId,
+  "instance": credentials.instanceUrl,
+};

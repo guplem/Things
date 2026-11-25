@@ -1,0 +1,155 @@
+import "dart:convert";
+
+import "package:http/http.dart" as http;
+import "package:things_cli/src/cli_exception.dart";
+import "package:things_cli/src/firestore/firestore_values.dart";
+import "package:things_cli/src/http_errors.dart";
+
+/// A Firestore document with its fields as plain Dart values.
+class RemoteDocument {
+  const RemoteDocument({required this.path, required this.data, this.createTime, this.updateTime});
+
+  /// The path from the database root, for example `groups/g1/things/t1`.
+  final String path;
+  final Map<String, Object?> data;
+  final DateTime? createTime;
+  final DateTime? updateTime;
+
+  String get id => path.split("/").last;
+}
+
+/// Returns a valid ID token of the person.
+typedef IdTokenProvider = Future<String> Function();
+
+/// A small client for the Firestore REST API, authenticated as the person.
+///
+/// It sends the ID token of the person, so `things/firestore.rules` decide what the person may read and write.
+/// Reference: https://firebase.google.com/docs/firestore/reference/rest
+class FirestoreClient {
+  FirestoreClient({required http.Client httpClient, required this.projectId, required IdTokenProvider idToken})
+    : _http = httpClient,
+      _idToken = idToken;
+
+  final http.Client _http;
+  final String projectId;
+  final IdTokenProvider _idToken;
+
+  /// A structured query for the documents of [collectionId] whose array [field] contains [value].
+  static Map<String, Object?> arrayContainsQuery({required String collectionId, required String field, required Object? value}) => <String, Object?>{
+    "from": <Object?>[
+      <String, Object?>{"collectionId": collectionId},
+    ],
+    "where": <String, Object?>{
+      "fieldFilter": <String, Object?>{
+        "field": <String, Object?>{"fieldPath": field},
+        "op": "ARRAY_CONTAINS",
+        "value": toFirestoreValue(value),
+      },
+    },
+  };
+
+  /// Returns the document at [path], or null if it does not exist.
+  Future<RemoteDocument?> getDocument(String path) async {
+    final http.Response response = await _send("GET", _url(path));
+    if (response.statusCode == 404) return null;
+    _check(response);
+    return _parseDocument(jsonDecode(response.body) as Map<String, Object?>);
+  }
+
+  /// Returns every document of the collection at [collectionPath], page by page.
+  Future<List<RemoteDocument>> listDocuments(String collectionPath, {int pageSize = 300}) async {
+    final List<RemoteDocument> documents = <RemoteDocument>[];
+    String? pageToken;
+    do {
+      final http.Response response = await _send("GET", _url(collectionPath, <String, String>{"pageSize": "$pageSize", "pageToken": ?pageToken}));
+      _check(response);
+      final Map<String, Object?> body = jsonDecode(response.body) as Map<String, Object?>;
+      for (final Object? document in (body["documents"] as List<Object?>?) ?? <Object?>[]) {
+        documents.add(_parseDocument(document! as Map<String, Object?>));
+      }
+      pageToken = body["nextPageToken"] as String?;
+    } while (pageToken != null && pageToken.isNotEmpty);
+    return documents;
+  }
+
+  /// Runs a [structuredQuery] under the document at [parentPath] (the database root when empty).
+  ///
+  /// Reference: https://firebase.google.com/docs/firestore/reference/rest/v1/StructuredQuery
+  Future<List<RemoteDocument>> runQuery(Map<String, Object?> structuredQuery, {String parentPath = ""}) async {
+    final Uri url = _url(parentPath, null, ":runQuery");
+    final http.Response response = await _send("POST", url, <String, Object?>{"structuredQuery": structuredQuery});
+    _check(response);
+    // Each result holds a document, except entries that only report progress (readTime, skippedResults).
+    return (jsonDecode(response.body) as List<Object?>)
+        .map((Object? result) => (result! as Map<String, Object?>)["document"])
+        .whereType<Map<String, Object?>>()
+        .map(_parseDocument)
+        .toList();
+  }
+
+  /// Creates a document in [collectionPath]. Firestore picks the id when [documentId] is null.
+  Future<RemoteDocument> createDocument(String collectionPath, Map<String, Object?> data, {String? documentId}) async {
+    final Uri url = _url(collectionPath, <String, String>{"documentId": ?documentId});
+    final http.Response response = await _send("POST", url, <String, Object?>{"fields": toFirestoreFields(data)});
+    _check(response);
+    return _parseDocument(jsonDecode(response.body) as Map<String, Object?>);
+  }
+
+  /// Writes the fields of [updateMask] to the document at [path] and leaves every other field as it is.
+  ///
+  /// A field in [updateMask] that [data] does not contain is deleted from the document.
+  Future<RemoteDocument> patchDocument(String path, Map<String, Object?> data, {required List<String> updateMask}) async {
+    final Uri url = _url(path, <String, Object>{"updateMask.fieldPaths": updateMask});
+    final http.Response response = await _send("PATCH", url, <String, Object?>{"fields": toFirestoreFields(data)});
+    _check(response);
+    return _parseDocument(jsonDecode(response.body) as Map<String, Object?>);
+  }
+
+  Future<void> deleteDocument(String path) async {
+    _check(await _send("DELETE", _url(path)));
+  }
+
+  String get _documentsName => "projects/$projectId/databases/(default)/documents";
+
+  Uri _url(String path, [Map<String, Object>? query, String suffix = ""]) {
+    final List<String> segments = <String>[..."v1/$_documentsName".split("/"), ...path.split("/").where((String s) => s.isNotEmpty)];
+    segments.last = "${segments.last}$suffix";
+    return Uri(scheme: "https", host: "firestore.googleapis.com", pathSegments: segments, queryParameters: query);
+  }
+
+  Future<http.Response> _send(String method, Uri url, [Map<String, Object?>? body]) async {
+    final String token = await _idToken();
+    final http.Request request = http.Request(method, url)..headers["authorization"] = "Bearer $token";
+    if (body != null) {
+      request.headers["content-type"] = "application/json";
+      request.body = jsonEncode(body);
+    }
+    return sendOrNetworkError("Firestore", () async => http.Response.fromStream(await _http.send(request)));
+  }
+
+  void _check(http.Response response) {
+    if (response.statusCode >= 200 && response.statusCode < 300) return;
+    final Object? status = googleApiError(response)["status"];
+    final String detail = "HTTP ${response.statusCode}${status is String ? " $status" : ""}";
+    switch (response.statusCode) {
+      case 401:
+        throw CliException(ErrorCode.sessionExpired, "Firestore did not accept the login ($detail). Run `things login` again.");
+      case 403:
+        throw CliException(ErrorCode.permissionDenied, "You do not have access to this data ($detail).");
+      case 404:
+        throw CliException(ErrorCode.notFound, "The document does not exist ($detail).");
+    }
+    throw CliException(ErrorCode.firestoreError, "Firestore refused the request ($detail).");
+  }
+
+  RemoteDocument _parseDocument(Map<String, Object?> json) {
+    final String name = json["name"]! as String;
+    final String prefix = "$_documentsName/";
+    return RemoteDocument(
+      path: name.startsWith(prefix) ? name.substring(prefix.length) : name,
+      data: fromFirestoreFields((json["fields"] as Map<String, Object?>?) ?? <String, Object?>{}),
+      createTime: json["createTime"] == null ? null : DateTime.parse(json["createTime"]! as String),
+      updateTime: json["updateTime"] == null ? null : DateTime.parse(json["updateTime"]! as String),
+    );
+  }
+}

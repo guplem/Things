@@ -1,0 +1,67 @@
+import "dart:io";
+
+import "package:things_cli/src/cli_exception.dart";
+
+/// The file operations that the CLI needs. Tests replace it with an in-memory fake.
+abstract interface class FileSystem {
+  /// Returns the contents of the file at [path], or null if it does not exist.
+  String? readString(String path);
+
+  /// Replaces the file at [path] atomically. Only the owner can read the file where the platform supports it.
+  void writePrivateString(String path, String contents);
+
+  /// Deletes the file at [path] and returns whether it existed.
+  bool delete(String path);
+}
+
+/// The real file system.
+class LocalFileSystem implements FileSystem {
+  const LocalFileSystem({required this.isWindows});
+
+  final bool isWindows;
+
+  @override
+  String? readString(String path) {
+    final File file = File(path);
+    return file.existsSync() ? file.readAsStringSync() : null;
+  }
+
+  @override
+  void writePrivateString(String path, String contents) {
+    final File target = File(path);
+    final Directory folder = target.parent;
+    try {
+      if (!folder.existsSync()) {
+        folder.createSync(recursive: true);
+        // Only restrict a folder that the CLI created: a --config-dir can point to a folder that the person shares with other tools.
+        _restrict(folder.path, "700");
+      }
+      // Write next to the target and rename, so a crash never leaves a half-written file.
+      final File temporary = File("$path.tmp-$pid");
+      temporary.writeAsStringSync("");
+      // Restrict the empty file before the secret goes in, so no other user can open it in between.
+      _restrict(temporary.path, "600");
+      temporary.writeAsStringSync(contents, flush: true);
+      temporary.renameSync(path);
+    } on FileSystemException catch (e) {
+      throw CliException(ErrorCode.configWriteFailed, "Cannot write the file $path: ${e.osError?.message ?? e.message}");
+    }
+  }
+
+  @override
+  bool delete(String path) {
+    final File file = File(path);
+    if (!file.existsSync()) return false;
+    file.deleteSync();
+    return true;
+  }
+
+  // Dart has no chmod API. On Windows, the default %APPDATA% folder is already private to the user.
+  void _restrict(String path, String mode) {
+    if (isWindows) return;
+    final ProcessResult result = Process.runSync("chmod", <String>[mode, path]);
+    if (result.exitCode != 0) {
+      throw CliException(ErrorCode.configWriteFailed, "Cannot restrict the permissions of $path.");
+    }
+  }
+}

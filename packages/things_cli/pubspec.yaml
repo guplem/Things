@@ -1,0 +1,16 @@
+name: things_cli
+description: Command-line program to use Things from a terminal.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.0
+
+executables:
+  things: things
+dependencies:
+  args: ^2.7.0
+  http: ^1.6.0
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.33.0
