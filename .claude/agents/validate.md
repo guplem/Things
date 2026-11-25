@@ -1,6 +1,6 @@
 ---
 name: validate
-description: "Run the checks of the Things app and of its core package (packages/things_core) and report pass or fail, exactly as CI runs them. Use just before creating a pull request or pushing, and any time you need to confirm the code still passes. It runs codegen, localizations, the format check, analyze, and the tests. It never changes application code."
+description: "Run the checks of the Things app and of the pure-Dart packages under packages/ and report pass or fail, exactly as CI runs them. Use just before creating a pull request or pushing, and any time you need to confirm the code still passes. It runs codegen, localizations, the format check, analyze, and the tests. It never changes application code."
 model: sonnet
 ---
 
@@ -16,17 +16,13 @@ You run the same checks that CI runs (`.github/workflows/pull-request-checks.yml
 ## Procedure
 
 1. **Find what changed.** Run `git diff --name-only HEAD` and `git diff --name-only --cached`, or use the scope the caller gave you.
-2. **Run every check in order.** CI checks the core package first, then the app. Codegen steps must run before analyze and tests make sense, because a fresh clone's generated files may be stale after a source change.
+2. **Run every check in order.** CI checks the packages first, then the app. Codegen steps must run before analyze and tests make sense, because a fresh clone's generated files may be stale after a source change.
 
-   Core package, all from `packages/things_core/`:
+   Packages, from the repository root:
 
    | Step | Command | Run when |
    |---|---|---|
-   | C1 | `dart pub get` | Dependencies changed, or fresh clone |
-   | C2 | `dart run build_runner build` | Models (`lib/src/**`) changed, or fresh clone |
-   | C3 | `find lib test -name "*.dart" ! -name "*.mapper.dart" -print0 \| xargs -0 dart format --set-exit-if-changed` | Always (Bash). Fix drift by re-running without `--set-exit-if-changed` |
-   | C4 | `dart analyze --fatal-infos` | Always. Expect `No issues found!` |
-   | C5 | `dart test` | Always. Expect `All tests passed!` |
+   | P1 | `./packages/check.sh` | Always. For each package under `packages/` (for example `things_core` and `things_cli`), it runs `dart pub get`, `dart run build_runner build` when the package uses build_runner, the format check (without `*.mapper.dart`), `dart analyze --fatal-infos`, and `dart test`. It stops at the first package that fails. Expect `All tests passed!` for each package. Fix format drift with `dart format .` in that package, then restore any changed `*.mapper.dart` file |
 
    App, all from `things/`:
 
@@ -50,7 +46,7 @@ Skip a step only when its "Run when" trigger clearly did not happen. When in dou
 
 ## Summary
 - **Overall result:** PASS | FAIL
-- **Core format / analyze / tests:** PASS | FAIL (N tests)
+- **Packages (`./packages/check.sh`):** PASS | FAIL (N tests per package)
 - **App format:** PASS | FAIL
 - **App analyze:** PASS | FAIL
 - **App tests:** PASS (N) | FAIL (N passed, N failed)
@@ -58,7 +54,7 @@ Skip a step only when its "Run when" trigger clearly did not happen. When in dou
 ## Failures (if any)
 
 ### [FAIL] <check name>
-**Command:** `<command>` | **Working directory:** `things/` or `packages/things_core/` | **Exit code:** N
+**Command:** `<command>` | **Working directory:** `things/` or the repository root | **Exit code:** N
 **Error output:** <the relevant part, last ~50 lines>
 **Likely cause:** <one sentence>
 **Suggested fix:** <one actionable suggestion>
@@ -66,7 +62,7 @@ Skip a step only when its "Run when" trigger clearly did not happen. When in dou
 
 ## Rules
 
-- **Run each command from the working directory that its table names** (`packages/things_core/` or `things/`).
+- **Run each command from the working directory that its table names** (the repository root or `things/`).
 - **Do not change application code.** You only run the checks and report; the caller fixes the code.
 - **Do not install dependencies unless the caller tells you to.**
 - **Be short on success, detailed on failure.**

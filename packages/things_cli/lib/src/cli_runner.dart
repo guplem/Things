@@ -1,0 +1,78 @@
+import "dart:convert";
+
+import "package:args/command_runner.dart";
+import "package:things_cli/src/cli_context.dart";
+import "package:things_cli/src/cli_exception.dart";
+import "package:things_cli/src/commands/groups_command.dart";
+import "package:things_cli/src/commands/login_command.dart";
+import "package:things_cli/src/commands/logout_command.dart";
+import "package:things_cli/src/commands/things_command.dart";
+import "package:things_cli/src/commands/whoami_command.dart";
+
+/// The exit code for a wrong command line, from the BSD `sysexits.h` convention.
+const int usageExitCode = 64;
+
+/// Runs `things` with [arguments] and returns the exit code.
+Future<int> runCli(List<String> arguments, CliContext context) async {
+  // Errors can happen before the parser runs, so read the flag from the raw arguments.
+  final bool json = arguments.contains("--json");
+  try {
+    _rejectPasswordArgument(arguments);
+    return await _ThingsRunner(context, json: json).run(arguments) ?? 0;
+  } on UsageException catch (e) {
+    return _reportError(
+      context,
+      CliException(ErrorCode.usage, e.message, exitCode: usageExitCode),
+      json: json,
+      usage: e.usage,
+    );
+  } on CliException catch (e) {
+    return _reportError(context, e, json: json);
+  } on Object catch (e) {
+    // Print only the type: the text of an unknown error can hold a request URL or a token.
+    return _reportError(context, CliException(ErrorCode.internal, "Unexpected error (${e.runtimeType})."), json: json);
+  }
+}
+
+// A password on the command line ends up in the shell history and the process list, so refuse it with a clear hint.
+void _rejectPasswordArgument(List<String> arguments) {
+  for (final String argument in arguments) {
+    if (argument == "--password" || argument.startsWith("--password=")) {
+      throw const CliException(
+        ErrorCode.usage,
+        "The CLI never takes the password as an argument. Type it when asked, or pipe it with --password-stdin.",
+        exitCode: usageExitCode,
+      );
+    }
+  }
+}
+
+int _reportError(CliContext context, CliException error, {required bool json, String? usage}) {
+  if (json) {
+    context.terminal.writeErr(
+      jsonEncode(<String, Object?>{
+        "error": <String, Object?>{"code": error.code, "message": error.message},
+      }),
+    );
+  } else {
+    context.terminal.writeErr("Error: ${error.message}${usage == null ? "" : "\n\n$usage"}");
+  }
+  return error.exitCode;
+}
+
+class _ThingsRunner extends CommandRunner<int> {
+  _ThingsRunner(this.context, {required this.json})
+    : super("things", "Use your Things from a terminal: things to do, habits, reminders, ideas, and things to enjoy some day.") {
+    addCommonOptions(argParser);
+    addCommand(LoginCommand(context, jsonMode: json));
+    addCommand(LogoutCommand(context, jsonMode: json));
+    addCommand(WhoamiCommand(context, jsonMode: json));
+    addCommand(GroupsCommand(context, jsonMode: json));
+  }
+
+  final CliContext context;
+  final bool json;
+
+  @override
+  void printUsage() => printHelp(context.terminal, usage, json: json);
+}
