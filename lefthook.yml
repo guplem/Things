@@ -19,3 +19,9 @@ pre-commit:
     analyze:
       root: "things/"
       run: flutter analyze
+    core-format:
+      root: "packages/things_core/"
+      run: find lib test -name "*.dart" ! -name "*.mapper.dart" -print0 | xargs -0 dart format --set-exit-if-changed
+    core-analyze:
+      root: "packages/things_core/"
+      run: dart analyze --fatal-infos
