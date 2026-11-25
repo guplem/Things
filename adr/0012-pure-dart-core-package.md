@@ -13,7 +13,7 @@ The models and the decision logic (blocked, ready to do, next execution date) li
 - **Stored schema is unchanged.** The golden test `packages/things_core/test/stored_schema_test.dart` compares the models with `test/fixtures/stored_documents.json`. Update the fixture only with an explicit data migration.
 - **Warnings.** Core code reports warnings through `CoreLog.onWarning`. The `LoggedUserService` constructor routes it to `Debug.logWarning`, because that singleton is created first in the app and in the tests.
 - **CI.** The package checks (pub get, codegen, format, `dart analyze --fatal-infos`, `dart test`) run inside the existing `analyze-and-test` job. The required check stays one check.
-- **Prioritization.** `Prioritization` (`getBest`, `getThingsToDo`, `getSchedule`, `getSorted`) takes the user settings and each Group's valid Need ids as arguments. The app class `PrioritizationAlgorithm` keeps its signatures and only fills the missing arguments from the logged user and the repositories.
+- **Prioritization.** `Prioritization` (`getBest`, `getThingsToDo`, `getSchedule`, `getSorted`, `nextAvailabilityDate`) takes the user settings and each Group's valid Need ids as arguments. The app class `PrioritizationAlgorithm` keeps its signatures and only fills the missing arguments from the logged user and the repositories.
 - **Mutations.** `ThingMutations` and `UserMutations` compute what each change writes (create, complete, remove a completion, reject, soft delete or restore, the automatic deletion stage, and the dependants to rewrite on a permanent delete). A partial update comes back as the stored fields in plain JSON. The repositories keep the Firestore write.
 
 **Rejected alternatives:**
