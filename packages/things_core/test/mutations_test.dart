@@ -160,6 +160,7 @@ void main() {
       );
       expect(fields["activeThing"], isNull);
       expect(fields["activeThingGroup"], isNull);
+      expect(fields["activeThingSetDate"], stored(now));
     });
   });
 }
