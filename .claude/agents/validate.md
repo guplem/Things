@@ -1,6 +1,6 @@
 ---
 name: validate
-description: "Run the Things app's checks and report pass or fail, exactly as CI runs them. Use just before creating a pull request or pushing, and any time you need to confirm the code still passes. It runs codegen, localizations, the format check, analyze, and the tests. It never changes application code."
+description: "Run the checks of the Things app and of its core package (packages/things_core) and report pass or fail, exactly as CI runs them. Use just before creating a pull request or pushing, and any time you need to confirm the code still passes. It runs codegen, localizations, the format check, analyze, and the tests. It never changes application code."
 model: sonnet
 ---
 
@@ -16,12 +16,24 @@ You run the same checks that CI runs (`.github/workflows/pull-request-checks.yml
 ## Procedure
 
 1. **Find what changed.** Run `git diff --name-only HEAD` and `git diff --name-only --cached`, or use the scope the caller gave you.
-2. **Run every check in order**, all from `things/`. Steps 1-3 must run before analyze and tests make sense, because a fresh clone's generated files may be stale after a source change.
+2. **Run every check in order.** CI checks the core package first, then the app. Codegen steps must run before analyze and tests make sense, because a fresh clone's generated files may be stale after a source change.
+
+   Core package, all from `packages/things_core/`:
+
+   | Step | Command | Run when |
+   |---|---|---|
+   | C1 | `dart pub get` | Dependencies changed, or fresh clone |
+   | C2 | `dart run build_runner build` | Models (`lib/src/**`) changed, or fresh clone |
+   | C3 | `find lib test -name "*.dart" ! -name "*.mapper.dart" -print0 \| xargs -0 dart format --set-exit-if-changed` | Always (Bash). Fix drift by re-running without `--set-exit-if-changed` |
+   | C4 | `dart analyze --fatal-infos` | Always. Expect `No issues found!` |
+   | C5 | `dart test` | Always. Expect `All tests passed!` |
+
+   App, all from `things/`:
 
    | Step | Command | Run when |
    |---|---|---|
    | 1 | `flutter pub get` | Dependencies changed, or fresh clone |
-   | 2 | `dart run build_runner build --delete-conflicting-outputs` | Models (`*_fs.dart`) or routes (`lib/router/app_router.dart`) changed, or fresh clone |
+   | 2 | `dart run build_runner build --delete-conflicting-outputs` | App models (`*_fs.dart` in `things/lib`) or routes (`lib/router/app_router.dart`) changed, or fresh clone |
    | 3 | `flutter gen-l10n` | `lib/l10n/app_*.arb` changed, or fresh clone |
    | 4 | `find lib test -name "*.dart" ! -name "*.mapper.dart" ! -name "*.gr.dart" ! -path "*l10n/app_localizations*" -print0 \| xargs -0 dart format --set-exit-if-changed` | Always (Bash). Fix drift by re-running without `--set-exit-if-changed` |
    | 5 | `flutter analyze` | Always. Expect `No issues found!` |
@@ -38,14 +50,15 @@ Skip a step only when its "Run when" trigger clearly did not happen. When in dou
 
 ## Summary
 - **Overall result:** PASS | FAIL
-- **Format:** PASS | FAIL
-- **Analyze:** PASS | FAIL
-- **Tests:** PASS (N) | FAIL (N passed, N failed)
+- **Core format / analyze / tests:** PASS | FAIL (N tests)
+- **App format:** PASS | FAIL
+- **App analyze:** PASS | FAIL
+- **App tests:** PASS (N) | FAIL (N passed, N failed)
 
 ## Failures (if any)
 
 ### [FAIL] <check name>
-**Command:** `<command>` | **Working directory:** `things/` | **Exit code:** N
+**Command:** `<command>` | **Working directory:** `things/` or `packages/things_core/` | **Exit code:** N
 **Error output:** <the relevant part, last ~50 lines>
 **Likely cause:** <one sentence>
 **Suggested fix:** <one actionable suggestion>
@@ -53,7 +66,7 @@ Skip a step only when its "Run when" trigger clearly did not happen. When in dou
 
 ## Rules
 
-- **Run every command from `things/`.**
+- **Run each command from the working directory that its table names** (`packages/things_core/` or `things/`).
 - **Do not change application code.** You only run the checks and report; the caller fixes the code.
 - **Do not install dependencies unless the caller tells you to.**
 - **Be short on success, detailed on failure.**
