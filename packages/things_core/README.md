@@ -8,6 +8,7 @@ Pure-Dart models and decision logic of Things. The Flutter app (`things/`) and c
 
 - **Models** (`lib/src/`): `ThingFS`, `GroupFS` with `NeedDefinition`, `UserFS`, `Dependency`, `ThingRef`, `FrequencyData`, `TimePeriod`, `GroupAvoidanceType`, and the weekly schedule (`WeeklySchedule`, `WeekSchedule`, `DayTimeFrame`, `DayTime`). Each model has a generated dart_mappable mapper (`*.mapper.dart`).
 - **Decision logic**: the methods on `ThingFS` that tell whether a Thing is blocked, ready, or finished, when it runs next, and how important and urgent it is.
+- **Prioritization** (`Prioritization`): `getBest` picks the next Thing, `getThingsToDo` filters the Things that need work, `getSchedule` plans a session, and `getSorted` ranks every Thing. `validNeedIdsByGroup` builds the Need-id map that they take.
 
 Every method takes its inputs as arguments, including the current time (`date`) and the full set of Things (`allThings`). No method reads a singleton or calls `DateTime.now()` for you.
 

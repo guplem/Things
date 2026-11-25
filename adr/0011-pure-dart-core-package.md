@@ -13,7 +13,8 @@ The models and the decision logic (blocked, ready to do, next execution date) li
 - **Stored schema is unchanged.** The golden test `packages/things_core/test/stored_schema_test.dart` compares the models with `test/fixtures/stored_documents.json`. Update the fixture only with an explicit data migration.
 - **Warnings.** Core code reports warnings through `CoreLog.onWarning`. The `LoggedUserService` constructor routes it to `Debug.logWarning`, because that singleton is created first in the app and in the tests.
 - **CI.** The package checks (pub get, codegen, format, `dart analyze --fatal-infos`, `dart test`) run inside the existing `analyze-and-test` job. The required check stays one check.
-- **Planned (issue #44).** The prioritization algorithm and the functions that compute the Firestore fields for each mutation join the package in later steps.
+- **Prioritization.** `Prioritization` (`getBest`, `getThingsToDo`, `getSchedule`, `getSorted`) takes the user settings and each Group's valid Need ids as arguments. The app class `PrioritizationAlgorithm` keeps its signatures and only fills the missing arguments from the logged user and the repositories.
+- **Planned (issue #44).** The functions that compute the Firestore fields for each mutation join the package in a later step.
 
 **Rejected alternatives:**
 - App models that extend the core models: rejected because the `FirestoreDocument` subclass chain and the `copyWith` return types would split into two hierarchies.
