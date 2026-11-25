@@ -151,6 +151,7 @@ ADRs live in `adr/`. Each records one architectural decision or cross-cutting st
 | `0008-streamed-repository-cache.md` | Singleton repositories with an in-memory cache synced from Firestore streams; `get()` notifiers for UI |
 | `0009-auto-route-navigation-with-guards.md` | auto_route navigation via `AppRouter().navigate`; per-route guards are UX, Firestore rules are the boundary |
 | `0010-dart-mappable-firestore-models.md` | `*_fs.dart` dart_mappable models; `@MappableField(key:)` is the stored schema; mappers committed |
+| `0011-pinned-flutter-version-in-ci.md` | CI installs the Flutter version pinned in `things/.fvmrc`, never the floating `stable` channel; bump by PR |
 
 ## Coding Standards
 
