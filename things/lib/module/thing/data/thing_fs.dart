@@ -6,7 +6,7 @@ import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things_core/things_core.dart";
 
-// The model and its decision logic live in the pure-Dart core package (see adr/0011).
+// The model and its decision logic live in the pure-Dart core package (see adr/0012).
 // This file adds the parts that need the UI, the logged user, or the repositories.
 export "package:things_core/things_core.dart" show ThingFS, ThingFSMapper, ThingFSMappable, ThingBlockReason;
 
