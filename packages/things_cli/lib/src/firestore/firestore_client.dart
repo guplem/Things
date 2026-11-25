@@ -7,7 +7,7 @@ import "package:things_cli/src/http_errors.dart";
 
 /// A Firestore document with its fields as plain Dart values.
 class RemoteDocument {
-  const RemoteDocument({required this.path, required this.data, this.createTime, this.updateTime});
+  const RemoteDocument({required this.path, required this.data, this.createTime, this.updateTime, this.updateTimeText});
 
   /// The path from the database root, for example `groups/g1/things/t1`.
   final String path;
@@ -15,16 +15,44 @@ class RemoteDocument {
   final DateTime? createTime;
   final DateTime? updateTime;
 
+  /// [updateTime] exactly as Firestore sent it (with nanoseconds), for a `currentDocument.updateTime` precondition.
+  final String? updateTimeText;
+
   String get id => path.split("/").last;
 }
 
-/// A partial update of one existing document: [data] holds the fields to write, [updateMask] names them.
-class DocumentUpdate {
-  const DocumentUpdate({required this.path, required this.data, required this.updateMask});
+/// One write of a [FirestoreClient.commit]. Each kind carries the precondition that keeps it safe.
+sealed class DocumentWrite {
+  const DocumentWrite({required this.path});
 
   final String path;
+}
+
+/// A partial update of one existing document: [data] holds the fields to write, [updateMask] names them.
+class DocumentUpdate extends DocumentWrite {
+  const DocumentUpdate({required super.path, required this.data, required this.updateMask, this.updateTime});
+
   final Map<String, Object?> data;
   final List<String> updateMask;
+
+  /// When set, the document must still have this update time. Use it when [data] rewrites a list or a map from a
+  /// loaded copy, so a change by someone else in between fails the commit instead of being lost.
+  final String? updateTime;
+}
+
+/// The creation of a document that must not exist yet, with all its fields.
+class DocumentCreate extends DocumentWrite {
+  const DocumentCreate({required super.path, required this.data});
+
+  final Map<String, Object?> data;
+}
+
+/// The deletion of a document that must exist.
+class DocumentDelete extends DocumentWrite {
+  const DocumentDelete({required super.path, this.updateTime});
+
+  /// When set, the document must still have this update time (see [DocumentUpdate.updateTime]).
+  final String? updateTime;
 }
 
 /// Returns a valid ID token of the person.
@@ -114,24 +142,31 @@ class FirestoreClient {
     return _parseDocument(jsonDecode(response.body) as Map<String, Object?>);
   }
 
-  /// Applies [updates] in one atomic commit: Firestore applies all of them or none.
+  /// Applies [writes] in one atomic commit: Firestore applies all of them or none.
   ///
-  /// Each update requires its document to exist, like the app's `DocumentReference.update()`, so a commit never
-  /// creates a document. A missing document fails the whole commit with the code `not_found`.
+  /// An update and a delete require their document to exist, like the app's `DocumentReference.update()`, so a
+  /// commit never creates a document by accident. A create requires that its document does not exist yet.
+  /// A failed precondition fails the whole commit (a missing document with the code `not_found`).
   /// Reference: https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/commit
-  Future<void> commit(List<DocumentUpdate> updates) async {
-    final Map<String, Object?> body = <String, Object?>{
-      "writes": <Object?>[
-        for (final DocumentUpdate update in updates)
-          <String, Object?>{
-            "update": <String, Object?>{"name": "$_documentsName/${update.path}", "fields": toFirestoreFields(update.data)},
-            "updateMask": <String, Object?>{"fieldPaths": update.updateMask},
-            "currentDocument": <String, Object?>{"exists": true},
-          },
-      ],
+  Future<void> commit(List<DocumentWrite> writes) async {
+    Map<String, Object?> encode(DocumentWrite write) => switch (write) {
+      DocumentUpdate() => <String, Object?>{
+        "update": <String, Object?>{"name": "$_documentsName/${write.path}", "fields": toFirestoreFields(write.data)},
+        "updateMask": <String, Object?>{"fieldPaths": write.updateMask},
+        "currentDocument": _existing(write.updateTime),
+      },
+      DocumentCreate() => <String, Object?>{
+        "update": <String, Object?>{"name": "$_documentsName/${write.path}", "fields": toFirestoreFields(write.data)},
+        "currentDocument": <String, Object?>{"exists": false},
+      },
+      DocumentDelete() => <String, Object?>{"delete": "$_documentsName/${write.path}", "currentDocument": _existing(write.updateTime)},
     };
-    _check(await _send("POST", _url("", null, ":commit"), body));
+    _check(await _send("POST", _url("", null, ":commit"), <String, Object?>{"writes": writes.map(encode).toList()}));
   }
+
+  // An update time also requires the document to exist, so it replaces the exists precondition.
+  static Map<String, Object?> _existing(String? updateTime) =>
+      updateTime == null ? <String, Object?>{"exists": true} : <String, Object?>{"updateTime": updateTime};
 
   Future<void> deleteDocument(String path) async {
     _check(await _send("DELETE", _url(path)));
@@ -166,6 +201,11 @@ class FirestoreClient {
         throw CliException(ErrorCode.permissionDenied, "You do not have access to this data ($detail).");
       case 404:
         throw CliException(ErrorCode.notFound, "The document does not exist ($detail).");
+      case 409:
+        throw CliException(ErrorCode.alreadyExists, "The document already exists ($detail).");
+    }
+    if (status == "FAILED_PRECONDITION") {
+      throw CliException(ErrorCode.concurrentChange, "The data changed while the command ran ($detail). Nothing was written.");
     }
     throw CliException(ErrorCode.firestoreError, "Firestore refused the request ($detail).");
   }
@@ -178,6 +218,7 @@ class FirestoreClient {
       data: fromFirestoreFields((json["fields"] as Map<String, Object?>?) ?? <String, Object?>{}),
       createTime: json["createTime"] == null ? null : DateTime.parse(json["createTime"]! as String),
       updateTime: json["updateTime"] == null ? null : DateTime.parse(json["updateTime"]! as String),
+      updateTimeText: json["updateTime"] as String?,
     );
   }
 }
