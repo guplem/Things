@@ -14,7 +14,7 @@ import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/user/data/user_repository.dart";
-import "package:things_core/things_core.dart" show ThingMutations, thingFromStored;
+import "package:things_core/things_core.dart" show NeedReconciliation, ThingMutations, thingFromStored;
 
 class ThingRepository extends iStreamedRepository<ThingFS> {
   // Static private reference to the instance
@@ -385,39 +385,16 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
       Debug.log("Updated moved thing's own dependencies with new dependantThingId: $newThingId");
     }
 
-    // 2. Update other Things that depend on the moved Thing
-    // Find all things that have a dependency pointing to the old thing
-    final Set<ThingFS> allThings = rawData;
-    final List<Future<void>> updateFutures = [];
-
-    for (final ThingFS otherThing in allThings) {
-      // Skip the old thing itself
-      if (otherThing.id == oldThingId && otherThing.groupId == oldGroupId) continue;
-      // Skip the new thing (just created)
-      if (otherThing.id == newThingId && otherThing.groupId == newGroupId) continue;
-
-      // Check if this thing has any dependencies pointing to the old thing
-      final Set<Dependency> oldDependencies = otherThing.dependencies;
-      final bool hasDependencyToOldThing = oldDependencies.any((Dependency dep) => dep.thingId == oldThingId && dep.groupId == oldGroupId);
-
-      if (hasDependencyToOldThing) {
-        // Update dependencies to point to the new thing
-        final Set<Dependency> updatedDependencies = oldDependencies.map((Dependency dep) {
-          if (dep.thingId == oldThingId && dep.groupId == oldGroupId) {
-            return Dependency(
-              thingId: newThingId,
-              groupId: newGroupId,
-              completionCriteria: dep.completionCriteria,
-              dependantThingId: dep.dependantThingId,
-            );
-          }
-          return dep;
-        }).toSet();
-
-        Debug.log("Updating dependencies of ${otherThing.id} to point to new thing location");
-        updateFutures.add(dependenciesChange(thingReference: otherThing.asRef(), dependencies: updatedDependencies));
-      }
-    }
+    // 2. Update other Things that depend on the moved Thing (the core finds them and points them to the new place)
+    final List<Future<void>> updateFutures = [
+      for (final ThingFS dependant in ThingMutations.dependantsPointedTo(
+        oldReference: ThingRef(thingId: oldThingId, groupId: oldGroupId),
+        newReference: ThingRef(thingId: newThingId, groupId: newGroupId),
+        allThings: rawData,
+        now: DateTime.now(),
+      ))
+        dependenciesChange(thingReference: dependant.asRef(), dependencies: dependant.dependencies),
+    ];
 
     // Wait for all dependency updates to complete
     if (updateFutures.isNotEmpty) {
@@ -464,30 +441,14 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
       return <String>{};
     }
 
-    final Set<String> reconciledNeeds = <String>{};
-    final Set<NeedDefinition> needsToAddToTargetGroup = <NeedDefinition>{};
-
-    for (final String needId in thingNeeds) {
-      // Find the Need definition in the source Group
-      final NeedDefinition? sourceNeed = sourceGroup.getNeedById(needId);
-      if (sourceNeed == null) {
-        Debug.log("Need $needId not found in source group, dropping during transfer");
-        continue;
-      }
-
-      // Try to find a matching Need in the target Group by normalized name
-      final NeedDefinition? targetNeed = targetGroup.getNeedByName(sourceNeed.name);
-      if (targetNeed != null) {
-        reconciledNeeds.add(targetNeed.id);
-        Debug.log("Need '${sourceNeed.name}' mapped: $needId -> ${targetNeed.id}");
-      } else {
-        // Create a new Need with the same name for the target Group
-        final NeedDefinition newNeed = NeedDefinition(name: sourceNeed.name);
-        needsToAddToTargetGroup.add(newNeed);
-        reconciledNeeds.add(newNeed.id);
-        Debug.log("Need '${sourceNeed.name}' created in target group with new ID: ${newNeed.id}");
-      }
-    }
+    // The core matches the Needs by name, like the CLI's move does.
+    final NeedReconciliation reconciliation = ThingMutations.reconcileNeeds(
+      thingNeeds: thingNeeds,
+      sourceGroup: sourceGroup,
+      targetGroup: targetGroup,
+    );
+    final Set<String> reconciledNeeds = reconciliation.needIds;
+    final Set<NeedDefinition> needsToAddToTargetGroup = reconciliation.needsToAdd;
 
     // If new Needs were created, update the target Group
     if (needsToAddToTargetGroup.isNotEmpty) {

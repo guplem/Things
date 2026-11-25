@@ -1,5 +1,8 @@
 import "package:collection/collection.dart";
 import "package:things_core/src/dependency/dependency.dart";
+import "package:things_core/src/thing/thing_reference.dart";
+import "package:things_core/src/group/need_definition.dart";
+import "package:things_core/src/group/group_fs.dart";
 import "package:things_core/src/thing/thing_fs.dart";
 import "package:things_core/src/util/text.dart";
 
@@ -13,6 +16,17 @@ enum ThingDeletionStage {
 
   /// Erase the Thing, and remove the dependencies on it from its dependants (see [ThingMutations.dependantsWithoutDependencyOn]).
   hardDelete,
+}
+
+/// The result of [ThingMutations.reconcileNeeds].
+class NeedReconciliation {
+  const NeedReconciliation({required this.needIds, required this.needsToAdd});
+
+  /// The Need ids of the Thing in the target group.
+  final Set<String> needIds;
+
+  /// The Needs to add to the target group, because it has no Need with that name yet.
+  final Set<NeedDefinition> needsToAdd;
 }
 
 /// The pure part of each change to a Thing.
@@ -120,6 +134,61 @@ abstract final class ThingMutations {
     return {
       for (final ThingFS dependant in dependants)
         dependant.copyWith(dependencies: {...dependant.dependencies}..removeWhere((Dependency dep) => dep.thingId == thingId)),
+    };
+  }
+
+  /// The Needs of a Thing that moves from [sourceGroup] to [targetGroup], matched by name.
+  ///
+  /// Each Need maps to the target Need with the same normalized name. A Need that the target group does not have
+  /// yet becomes a new Need (with a new id) in [NeedReconciliation.needsToAdd]. A Need that the source group does
+  /// not define is dropped.
+  static NeedReconciliation reconcileNeeds({required Set<String> thingNeeds, required GroupFS sourceGroup, required GroupFS targetGroup}) {
+    final Set<String> needIds = <String>{};
+    final Set<NeedDefinition> needsToAdd = <NeedDefinition>{};
+    for (final String needId in thingNeeds) {
+      final NeedDefinition? sourceNeed = sourceGroup.getNeedById(needId);
+      if (sourceNeed == null) continue;
+      final NeedDefinition? targetNeed = targetGroup.getNeedByName(sourceNeed.name);
+      if (targetNeed != null) {
+        needIds.add(targetNeed.id);
+      } else {
+        final NeedDefinition newNeed = NeedDefinition(name: sourceNeed.name);
+        needsToAdd.add(newNeed);
+        needIds.add(newNeed.id);
+      }
+    }
+    return NeedReconciliation(needIds: needIds, needsToAdd: needsToAdd);
+  }
+
+  /// The Things of [allThings] that depend on the Thing at [oldReference], each with those dependencies pointed to
+  /// [newReference] and a new `updateDate`. Write `dependencies` and `updateDate` of each one after a move.
+  static Set<ThingFS> dependantsPointedTo({
+    required ThingRef oldReference,
+    required ThingRef newReference,
+    required Set<ThingFS> allThings,
+    required DateTime now,
+  }) {
+    bool pointsToOld(Dependency dependency) => dependency.thingId == oldReference.thingId && dependency.groupId == oldReference.groupId;
+    return <ThingFS>{
+      for (final ThingFS other in allThings)
+        if (!(other.id == oldReference.thingId && other.groupId == oldReference.groupId) &&
+            !(other.id == newReference.thingId && other.groupId == newReference.groupId) &&
+            other.dependencies.any(pointsToOld))
+          other.copyWith(
+            updateDate: now,
+            dependencies: other.dependencies
+                .map(
+                  (Dependency dependency) => pointsToOld(dependency)
+                      ? Dependency(
+                          thingId: newReference.thingId,
+                          groupId: newReference.groupId,
+                          completionCriteria: dependency.completionCriteria,
+                          dependantThingId: dependency.dependantThingId,
+                        )
+                      : dependency,
+                )
+                .toSet(),
+          ),
     };
   }
 
