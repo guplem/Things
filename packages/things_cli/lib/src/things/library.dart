@@ -56,9 +56,9 @@ class LibraryLoader {
     final Set<ThingFS> things = <ThingFS>{};
     for (int i = 0; i < groups.length; i++) {
       for (final RemoteDocument document in thingLists[i]) {
-        // Firestore keeps the id and the group id in the document path, not in the stored fields.
         things.add(
-          _decode(document, (Map<String, Object?> map) => ThingFSMapper.fromMap(map), <String, Object?>{"id": document.id, "groupId": groups[i].id}),
+          // The core reads the legacy fields of old documents exactly as the app does.
+          _decode(document, (Map<String, Object?> map) => thingFromStored(map, id: document.id, groupId: groups[i].id!), <String, Object?>{}),
         );
       }
     }
