@@ -137,6 +137,12 @@ flutter test --name "getBest returns"
 
 **Test account:** create your own test account with any email/password via the app's sign-up form.
 
+### Command-line program (CLI)
+
+`things` is a command-line program for the same data. It lets a person or an AI assistant use their Things from a terminal. It is a pure-Dart package (no Flutter) in [`packages/things_cli/`](/packages/things_cli/README.md), next to this app. It logs in with the email and password of your account and works with any deployed instance. The Firestore security rules apply to it exactly as to the app. Its README explains how to build and use it, where it stores the login, and how to revoke access.
+
+CI checks every package under `packages/` with [`packages/check.sh`](/packages/check.sh): format check, `dart analyze`, and `dart test`.
+
 ### Deployment
 
 Deployment is automated via GitHub Actions: every push to `main` builds, tests, and deploys. The workflow needs the GitHub repository secret `FIREBASE_SERVICE_ACCOUNT` and the variable `FIREBASE_PROJECT_ID` (plus the optional variable `FIREBASE_HOSTING_SITES` for multi-site setups); see "Deploy your own instance" in the [root README](/README.md). CI sets `version:` in `pubspec.yaml` at build time from the workflow run number and does not commit it back, so you never need to bump it by hand.
