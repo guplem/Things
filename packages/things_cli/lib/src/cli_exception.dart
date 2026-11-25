@@ -28,6 +28,36 @@ abstract final class ErrorCode {
   static const String userNotFound = "user_not_found";
   static const String fileWriteFailed = "file_write_failed";
   static const String internal = "internal_error";
+
+  /// Every code above. The agent skill test checks that the skill names only these codes.
+  static const List<String> all = <String>[
+    usage,
+    configDirUnknown,
+    configInvalid,
+    configWriteFailed,
+    notLoggedIn,
+    instanceConfigUnavailable,
+    emailRequired,
+    passwordRequired,
+    invalidCredentials,
+    userDisabled,
+    tooManyAttempts,
+    authFailed,
+    sessionExpired,
+    network,
+    permissionDenied,
+    notFound,
+    firestoreError,
+    thingNotFound,
+    thingAmbiguous,
+    groupNotFound,
+    groupAmbiguous,
+    dataInvalid,
+    invalidThing,
+    userNotFound,
+    fileWriteFailed,
+    internal,
+  ];
 }
 
 /// An error that the CLI reports to the person, with a stable [code] from [ErrorCode].

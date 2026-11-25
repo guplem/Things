@@ -164,6 +164,24 @@ Each configuration folder holds one login. Select a folder in this order of prio
 
 For example, give each install its own `THINGS_CONFIG_DIR`.
 
+## Use Things with an AI assistant
+
+An AI assistant that can run programs on your computer can use your Things through `things`. A skill teaches it how: what a Thing is, which command to run when, that `things next` (not the assistant) picks what to do, and when to ask you first.
+
+1. **Install the program** with the one-line command of [Install](#install). It needs no Dart. Run the same command again to update.
+2. **Log in yourself**, in a terminal: `things login --instance https://your-things-site.example`. Never give your password to the assistant. If the assistant uses its own configuration folder, add the same `--config-dir` (see "Two accounts on one computer").
+3. **Add the skill:** `things agent-skill --out <the assistant's skills folder>/things`. It writes `SKILL.md` in the common skill format (front matter with `name` and `description`). Run it again after each update of the program, so the skill always matches the program.
+
+The skill's source is [`agent_skill/things/SKILL.md`](agent_skill/things/SKILL.md).
+
+### Eva
+
+[Eva](https://github.com/guplem/eva) loads your skills from `<vault>/.eva/skills/` and keeps its own login in `$EVA_HOME/things`.
+
+1. Run the install command (step 1 above).
+2. Run `things login --config-dir "$EVA_HOME/things" --instance <your Things address>`, then `things agent-skill --out <vault>/.eva/skills/things`.
+3. In your vault's personal rules, set "The task app" to Things.
+
 ## Security
 
 ### What the CLI stores, and where
@@ -192,5 +210,6 @@ The CLI talks to Firebase with your own ID token, like the web app. So the Fires
 
 - Tests: `dart test`. They are pure Dart and never call the network. `CliContext` (`lib/src/cli_context.dart`) holds the HTTP client, the clock, the file system, the environment, and the terminal, and the tests replace each one with a fake (`test/support/fakes.dart`).
 - All checks, like CI: `../check.sh` (format check, `dart analyze --fatal-infos`, `dart test` for every package under `packages/`).
+- Agent skill: edit `agent_skill/things/SKILL.md`, then run `dart run tool/embed_agent_skill.dart`. It copies the skill into `lib/src/agent_skill/agent_skill_files.dart`, which the program writes with `things agent-skill`. `test/agent_skill_test.dart` fails while the copy is stale, and when the skill names a command, option, state, importance level or error code that the program does not have.
 - Lints: `analysis_options.yaml` includes the shared repository rules from `analysis_options.shared.yaml` at the repository root.
 - To add a command, subclass `ThingsCommand` (`lib/src/commands/things_command.dart`), return a `CommandOutput` from `execute()`, throw a `CliException` for an error, and register the command in `lib/src/cli_runner.dart`. Use `firestore()` for an authenticated Firestore client.

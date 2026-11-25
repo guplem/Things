@@ -5,6 +5,7 @@ import "package:args/command_runner.dart";
 import "package:things_cli/src/cli_context.dart";
 import "package:things_cli/src/cli_exception.dart";
 import "package:things_cli/src/commands/active_command.dart";
+import "package:things_cli/src/commands/agent_skill_command.dart";
 import "package:things_cli/src/commands/add_command.dart";
 import "package:things_cli/src/commands/complete_command.dart";
 import "package:things_cli/src/commands/groups_command.dart";
@@ -28,7 +29,7 @@ Future<int> runCli(List<String> arguments, CliContext context) async {
   final bool json = arguments.contains("--json");
   try {
     _rejectPasswordArgument(arguments);
-    return await _ThingsRunner(context, json: json).run(arguments) ?? 0;
+    return await ThingsRunner(context, json: json).run(arguments) ?? 0;
   } on UsageException catch (e) {
     return _reportError(
       context,
@@ -70,8 +71,9 @@ int _reportError(CliContext context, CliException error, {required bool json, St
   return error.exitCode;
 }
 
-class _ThingsRunner extends CommandRunner<int> {
-  _ThingsRunner(this.context, {required this.json})
+/// The `things` command tree. [runCli] runs it; tests read its commands and options.
+class ThingsRunner extends CommandRunner<int> {
+  ThingsRunner(this.context, {required this.json})
     : super("things", "Use your Things from a terminal: things to do, habits, reminders, ideas, and things to enjoy some day.") {
     addCommonOptions(argParser);
     argParser.addFlag("version", negatable: false, help: "Print the version of things.");
@@ -87,6 +89,7 @@ class _ThingsRunner extends CommandRunner<int> {
     addCommand(CompleteCommand(context, jsonMode: json));
     addCommand(RejectCommand(context, jsonMode: json));
     addCommand(SnapshotCommand(context, jsonMode: json));
+    addCommand(AgentSkillCommand(context, jsonMode: json));
   }
 
   final CliContext context;
