@@ -226,16 +226,9 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   }
 
   Future<void> durationChange({required ThingRef thingReference, required Duration durationMin, required Duration durationMax}) {
-    DateTime updateDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(
-      groupId: thingReference.groupId,
-      id: thingReference.thingId,
-      durationMin: durationMin,
-      durationMax: durationMax,
-      updateDate: updateDate,
-    ).toMap();
+    Map<String, dynamic> fields = ThingMutations.durations(durationMin: durationMin, durationMax: durationMax, now: DateTime.now());
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({"durationMin": thingJson["durationMin"], "durationMax": thingJson["durationMax"], "updateDate": thingJson["updateDate"]})
+        .update(fields)
         .then(
           (_) => Debug.logUploaded(
             "Updated thing to have min duration of '${durationMin.inMinutes}'min and a max duration of '${durationMax.inMinutes}'min",
@@ -249,15 +242,10 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   }
 
   Future<void> importanceChange({required ThingRef thingReference, required double importance}) {
-    DateTime updateDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(
-      groupId: thingReference.groupId,
-      id: thingReference.thingId,
-      importance: importance,
-      updateDate: updateDate,
-    ).toMap();
+    // The core also clears the legacy "priority" field, which would otherwise win over the new importance.
+    Map<String, dynamic> fields = ThingMutations.importance(importance: importance, now: DateTime.now());
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({"priority": null, "importance": thingJson["importance"], "updateDate": thingJson["updateDate"]})
+        .update(fields)
         .then((_) => Debug.logUploaded("Updated thing to have an importance of '$importance'"))
         .catchError((error) => Debug.logError("Failed to update thing to have an importance of '$importance': $error"));
   }

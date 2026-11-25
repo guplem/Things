@@ -1,3 +1,4 @@
+import "package:collection/collection.dart";
 import "package:things_core/src/dependency/dependency.dart";
 import "package:things_core/src/thing/thing_fs.dart";
 import "package:things_core/src/util/text.dart";
@@ -33,6 +34,41 @@ abstract final class ThingMutations {
   static Map<String, dynamic> complete({required ThingFS thing, required DateTime completionDate, required DateTime now}) {
     final List<DateTime> completionDates = [...thing.completionDates, completionDate]..sort();
     return _storedFields(ThingFS(groupId: thing.groupId, completionDates: completionDates, updateDate: now), ["completionDates", "updateDate"]);
+  }
+
+  /// The fields of a partial update that turns [thing] into [edited]: each stored field whose value changed, plus
+  /// `updateDate`. It returns an empty map when nothing changed. The id and the group id never appear: Firestore
+  /// keeps them in the document path.
+  ///
+  /// A new importance also clears the legacy `priority` field, like [importance], because a stored `priority` wins
+  /// over `importance` when a Thing is read (see `thingFromStored`).
+  static Map<String, dynamic> edit({required ThingFS thing, required ThingFS edited, required DateTime now}) {
+    const Set<String> notStored = <String>{"id", "groupId", "updateDate"};
+    final Map<String, dynamic> before = thing.toMap();
+    final Map<String, dynamic> after = edited.toMap();
+    final Map<String, dynamic> fields = <String, dynamic>{
+      for (final String key in after.keys)
+        if (!notStored.contains(key) && !const DeepCollectionEquality().equals(before[key], after[key])) key: after[key],
+    };
+    if (fields.isEmpty) return fields;
+    if (fields.containsKey("importance")) fields["priority"] = null;
+    fields["updateDate"] = ThingFS(groupId: thing.groupId, updateDate: now).toMap()["updateDate"];
+    return fields;
+  }
+
+  /// The fields that set the importance of a Thing, as the app's importance change writes them.
+  static Map<String, dynamic> importance({required double importance, required DateTime now}) {
+    final Map<String, dynamic> all = ThingFS(groupId: "", importance: importance, updateDate: now).toMap();
+    return {"priority": null, "importance": all["importance"], "updateDate": all["updateDate"]};
+  }
+
+  /// The fields that set both durations of a Thing, as the app's duration change writes them.
+  static Map<String, dynamic> durations({required Duration durationMin, required Duration durationMax, required DateTime now}) {
+    return _storedFields(ThingFS(groupId: "", durationMin: durationMin, durationMax: durationMax, updateDate: now), [
+      "durationMin",
+      "durationMax",
+      "updateDate",
+    ]);
   }
 
   /// The fields that remove the completion of [thing] at [completionDate].
