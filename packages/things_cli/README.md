@@ -37,11 +37,14 @@ Then open a new terminal and run `things --version`.
   ```
 
   The environment variables `THINGS_VERSION`, `THINGS_REPO` and `THINGS_INSTALL_DIR` do the same.
-- **Private repository.** GitHub refuses an anonymous download from a private repository. Then the script uses the [GitHub CLI](https://cli.github.com) (`gh release download`) with your own login, if `gh` is installed and you ran `gh auth login`. To get the script itself from a private repository, use `gh` too:
+- **Private repository.** GitHub refuses an anonymous download from a private repository. Then the script uses the [GitHub CLI](https://cli.github.com) (`gh release download`) with your own login, if `gh` is installed and you ran `gh auth login`. To get the script itself from a private repository, use `gh` too. Run `gh auth login` first: without it, the second command fails with a message that does not say why.
 
   ```bash
+  gh auth login
   gh api -H "Accept: application/vnd.github.raw" repos/guplem/Things/contents/packages/things_cli/install.sh | sh
   ```
+
+  For a private repository, the line "The public download failed. Trying the GitHub CLI" is normal. The script then downloads the release with your `gh` login.
 
 - **Releases.** The workflow `.github/workflows/cli-release.yml` publishes a release (tag `cli-v<version>`) after every change to `packages/` on `main`. Each release has one binary per system and `checksums.txt`. `things --version` prints the version. A build without a version (`dart run`, a local `dart compile exe`) prints `dev`.
 
@@ -176,17 +179,42 @@ An AI assistant that can run programs on your computer can use your Things throu
 
 1. **Install the program** with the one-line command of [Install](#install). It needs no Dart. Run the same command again to update.
 2. **Log in yourself**, in a terminal: `things login --instance https://your-things-site.example`. Never give your password to the assistant. If the assistant uses its own configuration folder, add the same `--config-dir` (see "Two accounts on one computer").
-3. **Add the skill:** `things agent-skill --out <the assistant's skills folder>/things`. It writes `SKILL.md` in the common skill format (front matter with `name` and `description`). Run it again after each update of the program, so the skill always matches the program.
+3. **Add the skill:** `things agent-skill --out <the assistant's skills folder>/things`. It writes `SKILL.md` in the common skill format (front matter with `name` and `description`). Run the same command again after each update of the program: it overwrites the skill, so the skill stays in step with the program.
+4. **Name Things as your task app** in your own rules for the assistant. Without that, the assistant does not use the skill.
 
 The skill's source is [`agent_skill/things/SKILL.md`](agent_skill/things/SKILL.md).
 
+### Two assistants on one computer
+
+Two people can each connect their own assistant on one computer:
+
+- **The program is shared.** Install it once for the computer user. One update serves both assistants.
+- **The login is per assistant.** Give each assistant its own configuration folder with `--config-dir`. Each person types their own password in `things login`.
+- **The skill is per assistant.** Write it into the skills folder of each assistant.
+
+Check each login with its folder:
+
+```bash
+things whoami --config-dir <the assistant's folder>
+things groups --config-dir <the assistant's folder>
+```
+
 ### Eva
 
-[Eva](https://github.com/guplem/eva) loads your skills from `<vault>/.eva/skills/` and keeps its own login in `$EVA_HOME/things`.
+[Eva](https://github.com/guplem/eva) is an AI assistant. Each Eva has an instance name (`<name>` below) and its own home folder: `~/.config/eva-<name>` on Linux and macOS, `%APPDATA%\eva-<name>` on Windows. Its vault is the folder that `eva status --instance <name>` shows. Eva loads skills from `<vault>/.eva/skills/`.
 
-1. Run the install command (step 1 above).
-2. Run `things login --config-dir "$EVA_HOME/things" --instance <your Things address>`, then `things agent-skill --out <vault>/.eva/skills/things`.
-3. In your vault's personal rules, set "The task app" to Things.
+1. Run the install command (step 1 above), once for the computer user.
+2. Log in for this Eva. The person who uses it types their own password. On Linux and macOS:
+
+   ```bash
+   things login --config-dir ~/.config/eva-<name>/things --instance <your Things address>
+   ```
+
+   On Windows (PowerShell): `things login --config-dir "$env:APPDATA\eva-<name>\things" --instance <your Things address>`.
+3. Add the skill: `things agent-skill --out <vault>/.eva/skills/things`.
+4. In your vault's personal rules, set "The task app" to Things.
+
+Inside Eva, the skill uses `$EVA_HOME/things`, which is the same folder. That variable exists only in Eva's own processes, so write the full folder in your terminal. For a second Eva on the same computer, repeat steps 2 to 4 with its name and vault.
 
 ## Security
 
