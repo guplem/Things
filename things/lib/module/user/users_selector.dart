@@ -4,6 +4,7 @@ import "package:things/global/widgets/data_widget.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/data/user_fs.dart";
+import "package:things/module/user/verify_email_notice.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -178,7 +179,7 @@ class _UsersSelectorState extends State<UsersSelector> {
                                 child: Text(localizedText(context).couldNotLoadPeopleWhoAllowYou, textAlign: TextAlign.center),
                               );
                             }
-                            if (!candidates.emailVerified) return const _VerifyEmailNotice();
+                            if (!candidates.emailVerified) return VerifyEmailNotice(message: localizedText(context).verifyEmailToAddMembers);
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 16.0),
                               child: Text(
@@ -208,43 +209,6 @@ class _Candidates {
   const _Candidates({required this.emailVerified, required this.users, this.failed = false});
 }
 
-class _VerifyEmailNotice extends StatelessWidget {
-  const _VerifyEmailNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16.0),
-      child: Column(
-        children: [
-          Text(localizedText(context).verifyEmailToAddMembers, textAlign: TextAlign.center),
-          const Gap.vertical(),
-          FilledButton.tonal(
-            onPressed: () async {
-              bool sent = true;
-              try {
-                await UserRepository().sendEmailVerification();
-              } catch (error) {
-                // For example "too-many-requests" when the person taps again too soon.
-                Debug.logError("Failed to send the verification email: $error");
-                sent = false;
-              }
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(sent ? localizedText(context).verificationEmailSent : localizedText(context).couldNotSendVerificationEmail),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-            child: Text(localizedText(context).sendVerificationEmail),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // Helper class to handle combined list items
 class UserData {
   final UserFS user;
@@ -268,7 +232,14 @@ class UserCheckboxListTileItem extends StatelessWidget {
       return CheckboxListTile(
         value: isSelected,
         selected: isSelected,
-        title: Text(user.displayName ?? localizedText(context).noSomethingExist(localizedText(context).name)),
+        title: Text(
+          user.displayName ??
+              (UserRepository().hasNoPublicProfile(user.id)
+                  ? localizedText(context).memberWithoutProfile
+                  : localizedText(context).noSomethingExist(localizedText(context).name)),
+        ),
+        // The verified email of the person who allowed you. The name is free text, so it alone could impersonate someone.
+        subtitle: user.email == null ? null : Text(user.email!),
         enabled: isEnabled,
         onChanged: (state) => onSelectionChanged(state ?? false),
       );

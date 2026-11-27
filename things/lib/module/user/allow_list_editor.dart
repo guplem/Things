@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/user/data/user_repository.dart";
+import "package:things/module/user/verify_email_notice.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
@@ -17,6 +18,8 @@ class _AllowListEditorState extends State<AllowListEditor> {
   final TextEditingController _emailController = TextEditingController();
   final ValueNotifier<String?> _error = ValueNotifier<String?>(null);
   late final Stream<Set<String>> _allowList = UserRepository().allowListStream();
+  // firestore.rules accept an entry only from a verified email, because the entry shows that email to the allowed person.
+  late final Future<bool> _emailVerified = UserRepository().loggedUserEmailIsVerified().catchError((Object _) => false);
 
   @override
   void dispose() {
@@ -58,20 +61,27 @@ class _AllowListEditorState extends State<AllowListEditor> {
         Text(localizedText(context).allowListTitle, style: ThemeCustom.textTheme(context).bodyMedium),
         Text(localizedText(context).allowListDescription, style: ThemeCustom.textTheme(context).bodySmall),
         const Gap.vertical(),
-        ValueListenableBuilder<String?>(
-          valueListenable: _error,
-          builder: (BuildContext context, String? error, Widget? _) {
-            return TextField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: localizedText(context).email,
-                errorText: error,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(ThemeCustom.borderRadiusStandardValue)),
-                contentPadding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 12.0),
-                suffixIcon: IconButton(icon: const Icon(AppIcons.add), tooltip: localizedText(context).add, onPressed: () => _add(context)),
-              ),
-              onSubmitted: (_) => _add(context),
+        FutureBuilder<bool>(
+          future: _emailVerified,
+          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
+            if (!snapshot.hasData) return const SizedBox.shrink();
+            if (!snapshot.data!) return VerifyEmailNotice(message: localizedText(context).verifyEmailToEditAllowList);
+            return ValueListenableBuilder<String?>(
+              valueListenable: _error,
+              builder: (BuildContext context, String? error, Widget? _) {
+                return TextField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: localizedText(context).email,
+                    errorText: error,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(ThemeCustom.borderRadiusStandardValue)),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 12.0),
+                    suffixIcon: IconButton(icon: const Icon(AppIcons.add), tooltip: localizedText(context).add, onPressed: () => _add(context)),
+                  ),
+                  onSubmitted: (_) => _add(context),
+                );
+              },
             );
           },
         ),

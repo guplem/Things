@@ -1020,7 +1020,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allowListTitle => 'People who can add me to groups';
 
   @override
-  String get invalidEmail => 'Enter a complete email address';
+  String get invalidEmail => 'Enter a complete email address, without accents or spaces';
 
   @override
   String get email => 'Email';
@@ -1033,6 +1033,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldNotLoadPeopleWhoAllowYou => 'Could not load the people who allow you to add them. Check your connection and try again later.';
+
+  @override
+  String get verifyEmailToEditAllowList =>
+      'Verify your email to choose who can add you to groups. The people you allow see this email, so it must be yours.';
+
+  @override
+  String get memberWithoutProfile => 'Has not opened the app since the last update';
 
   @override
   String get noResultsFound => 'No results found';
