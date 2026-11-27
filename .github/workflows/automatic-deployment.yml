@@ -42,7 +42,7 @@ jobs:
           # The upstream repository serves the original instance, which must keep every feature, so a
           # missing value there stops the deploy instead of silently shipping a neutral app.
           if [ "${{ github.repository }}" = "guplem/Things" ]; then
-            for name in GOOGLE_OAUTH_CLIENT_ID TERMS_AND_CONDITIONS_URL CREDITS_NAME CREDITS_URL ADMIN_USER_IDS; do
+            for name in GOOGLE_OAUTH_CLIENT_ID TERMS_AND_CONDITIONS_URL ADMIN_USER_IDS; do
               if [ -z "$(printenv "$name")" ]; then
                 echo "::error::Missing repository VARIABLE '$name'. The upstream instance needs every instance value. See 'Instance values' in things/README.md."
                 exit 1

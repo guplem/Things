@@ -2,7 +2,8 @@
 ///
 /// The values come from `--dart-define` at build time, never from this file, so a fork
 /// that sets nothing ships no value of another instance. An empty or missing value
-/// turns its feature off. CI passes the GitHub repository variables of the same names
+/// turns its feature off. The credits are the one exception: they name the author of
+/// the project, so they have a value here that a build value replaces. CI passes the GitHub repository variables of the same names
 /// (`.github/workflows/automatic-deployment.yml`); a local run passes a JSON file with
 /// `--dart-define-from-file`. The full list is in `things/README.md`, "Instance values".
 /// All of them end up in the compiled web bundle, so none of them is a secret.
@@ -25,13 +26,16 @@ class AppConfig {
   /// Null hides the link.
   static final String? termsAndConditionsUrl = optionalValue(_termsAndConditionsUrl);
 
+  /// The author of the project. The credits show these unless the build sets `CREDITS_NAME` / `CREDITS_URL`.
+  /// A fork that wants no credits line, or another default, changes them here.
+  static const String originalAuthorName = "Guillem Poy";
+  static const String originalAuthorUrl = "https://triunitystudios.com";
+
   /// Name shown in the "Made with ❤️ by {name}" line in Settings.
-  /// Null hides the credits line.
-  static final String? creditsName = optionalValue(_creditsName);
+  static final String creditsName = creditsValue(_creditsName, original: originalAuthorName);
 
   /// Link opened when tapping the credits line in Settings.
-  /// Null makes the credits line not tappable.
-  static final String? creditsUrl = optionalValue(_creditsUrl);
+  static final String creditsUrl = creditsValue(_creditsUrl, original: originalAuthorUrl);
 
   /// Firebase Auth user ids (UIDs) allowed through AdminGuard routes, from a comma-separated value.
   /// In debug builds every user has admin access regardless of this list.
@@ -47,6 +51,9 @@ class AppConfig {
     final String trimmed = raw.trim();
     return trimmed.isEmpty ? null : trimmed;
   }
+
+  /// CI always passes the define, empty when the repository variable is not set, so empty must mean "keep the original".
+  static String creditsValue(String raw, {required String original}) => optionalValue(raw) ?? original;
 
   static List<String> parseIdList(String raw) {
     return raw.split(",").map((String id) => id.trim()).where((String id) => id.isNotEmpty).toList();
