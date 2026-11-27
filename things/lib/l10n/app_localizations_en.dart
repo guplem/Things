@@ -695,6 +695,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get credits => 'Made with ❤️ by Guillem Poy';
 
   @override
+  String get iconsCredits => 'Icons designed by Freepik from Flaticon';
+
+  @override
   String get canNotBeDoneNowTitle => 'Can’t be done now';
 
   @override
