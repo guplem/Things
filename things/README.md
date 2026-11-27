@@ -67,6 +67,7 @@ The algorithm in `PrioritizationAlgorithm.getBest()` (which calls `Prioritizatio
 - Flutter 3.47.9, the exact version in [`.fvmrc`](.fvmrc). CI uses the same version. Install it with [FVM](https://fvm.app) or by hand.
 - Dart SDK >=3.10.0
 - Firebase CLI (for manual deployments)
+- Node.js and Java (only to run the Firestore rules tests)
 
 ### Setup
 ```bash
@@ -165,6 +166,8 @@ flutter test --name "getBest returns"
 - `widget_test.dart`: UI component tests
 
 Tests of the models, the schedule classes, and the date extensions live in the core package: run `dart test` from `packages/things_core/`.
+
+Tests of `firestore.rules` run in the Firestore emulator. Run `npm ci && npm test` in `firestore_rules_test/`. They need Node.js and Java, and CI runs them.
 
 **Test account:** create your own test account with any email/password via the app's sign-up form.
 
@@ -332,6 +335,8 @@ ThingRepository().rawData
 await ThingRepository().set(objects: {thing});
 await ThingRepository().deleteHard(parentDocumentIds: [groupId], documentIds: {thingId});
 ```
+
+**Public user data:** the `users/{uid}` document is private to its owner. Group member lists read `publicProfiles/{uid}`, which the app writes for the logged user. Each person keeps an allow-list in Settings ("People who can add me to groups"), stored in `users/{uid}/inviters/{email}`. The member picker shows only the people whose allow-list holds your verified email.
 
 **Stream setup:** Occurs automatically in `LoggedUserService` after authentication.
 

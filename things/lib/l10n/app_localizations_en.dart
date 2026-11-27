@@ -1001,6 +1001,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get verificationEmailSent => 'Verification email sent';
+
+  @override
+  String get sendVerificationEmail => 'Send verification email';
+
+  @override
+  String get verifyEmailToAddMembers =>
+      'Verify your email to see the people who allow you to add them. Open the link in the email, then come back here.';
+
+  @override
+  String get nobodyAllowsYouYet =>
+      'Nobody has allowed you to add them yet. Ask the person to add your email in their settings, under \"People who can add me to groups\".';
+
+  @override
+  String get allowListDescription =>
+      'Add the email of each person who may add you to their groups. Only these people can find you when they add members.';
+
+  @override
+  String get allowListTitle => 'People who can add me to groups';
+
+  @override
+  String get invalidEmail => 'Enter a complete email address, without accents or spaces';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get couldNotSaveChange => 'Could not save the change. Check your connection and try again.';
+
+  @override
+  String get couldNotSendVerificationEmail => 'Could not send the verification email. Try again in a few minutes.';
+
+  @override
+  String get couldNotLoadPeopleWhoAllowYou => 'Could not load the people who allow you to add them. Check your connection and try again later.';
+
+  @override
+  String get verifyEmailToEditAllowList =>
+      'Verify your email to choose who can add you to groups. The people you allow see this email, so it must be yours.';
+
+  @override
+  String get memberWithoutProfile => 'Has not opened the app since the last update';
+
+  @override
   String get noResultsFound => 'No results found';
 
   @override

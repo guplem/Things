@@ -4,6 +4,7 @@ import "package:things/global/widgets/data_widget.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/data/user_fs.dart";
+import "package:things/module/user/verify_email_notice.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/flutter_essentials/library.dart";
 
@@ -23,6 +24,8 @@ class _UsersSelectorState extends State<UsersSelector> {
   String searchQuery = "";
   Timer? _debounce;
   final ValueNotifier<bool> _isFiltering = ValueNotifier<bool>(false);
+  // The picker shows only the users who put the email of the logged user in their allow-list (see UserDirectory).
+  late final Future<_Candidates> _candidates = _loadCandidates();
 
   @override
   void initState() {
@@ -65,10 +68,14 @@ class _UsersSelectorState extends State<UsersSelector> {
 
     // Schedule filtering work off the UI thread
     Future.microtask(() async {
-      Set<UserFS> searchResults = searchQuery.isEmpty ? {} : await UserRepository().usersSearchFuture(searchQuery);
+      final _Candidates candidates = await _candidates;
+      final String query = searchQuery.trim().toLowerCase();
+      final Set<UserFS> searchResults = candidates.users
+          .where((UserFS user) => query.isEmpty || (user.displayName ?? "").toLowerCase().contains(query))
+          .toSet();
 
-      // Exclude already selected users
-      searchResults.removeWhere((element) => selected.contains(element));
+      // Exclude already selected users (by ID: the selected copy can hold other fields)
+      searchResults.removeWhere((element) => selected.any((UserFS user) => user.id == element.id));
       // Exclude users to exclude
       final filteredSearchResults = searchResults.where((element) => !widget.usersThatCannotBeInteractedWith.contains(element.id)).toSet();
 
@@ -79,6 +86,17 @@ class _UsersSelectorState extends State<UsersSelector> {
         });
       }
     });
+  }
+
+  Future<_Candidates> _loadCandidates() async {
+    try {
+      if (!await UserRepository().loggedUserEmailIsVerified()) return const _Candidates(emailVerified: false, users: <UserFS>{});
+      return _Candidates(emailVerified: true, users: await UserRepository().usersWhoAllowLoggedUser());
+    } catch (error) {
+      Debug.logError("Failed to load the users who allow the logged user: $error");
+      // A failure must not read as "nobody allows you": that sends the person to ask for an entry that may already exist.
+      return const _Candidates(emailVerified: true, users: <UserFS>{}, failed: true);
+    }
   }
 
   @override
@@ -149,8 +167,28 @@ class _UsersSelectorState extends State<UsersSelector> {
                     children: [
                       ...listItems,
                       // Simplify the no results check like in ThingsSelector
-                      if (searchQuery.isNotEmpty && filteredOptions.isEmpty && !_isFiltering.value)
-                        Padding(padding: const EdgeInsets.symmetric(vertical: 16.0), child: Text(localizedText(context).noResultsFound)),
+                      if (filteredOptions.isEmpty && !_isFiltering.value)
+                        FutureBuilder<_Candidates>(
+                          future: _candidates,
+                          builder: (BuildContext context, AsyncSnapshot<_Candidates> snapshot) {
+                            final _Candidates? candidates = snapshot.data;
+                            if (candidates == null) return const SizedBox.shrink();
+                            if (candidates.failed) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                                child: Text(localizedText(context).couldNotLoadPeopleWhoAllowYou, textAlign: TextAlign.center),
+                              );
+                            }
+                            if (!candidates.emailVerified) return VerifyEmailNotice(message: localizedText(context).verifyEmailToAddMembers);
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16.0),
+                              child: Text(
+                                candidates.users.isEmpty ? localizedText(context).nobodyAllowsYouYet : localizedText(context).noResultsFound,
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                          },
+                        ),
                     ],
                   ),
                 ),
@@ -161,6 +199,14 @@ class _UsersSelectorState extends State<UsersSelector> {
       ),
     );
   }
+}
+
+class _Candidates {
+  final bool emailVerified;
+  final Set<UserFS> users;
+  final bool failed;
+
+  const _Candidates({required this.emailVerified, required this.users, this.failed = false});
 }
 
 // Helper class to handle combined list items
@@ -186,7 +232,14 @@ class UserCheckboxListTileItem extends StatelessWidget {
       return CheckboxListTile(
         value: isSelected,
         selected: isSelected,
-        title: Text(user.displayName ?? localizedText(context).noSomethingExist(localizedText(context).name)),
+        title: Text(
+          user.displayName ??
+              (UserRepository().hasNoPublicProfile(user.id)
+                  ? localizedText(context).memberWithoutProfile
+                  : localizedText(context).noSomethingExist(localizedText(context).name)),
+        ),
+        // The verified email of the person who allowed you. The name is free text, so it alone could impersonate someone.
+        subtitle: user.email == null ? null : Text(user.email!),
         enabled: isEnabled,
         onChanged: (state) => onSelectionChanged(state ?? false),
       );
