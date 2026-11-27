@@ -107,7 +107,7 @@ The workflow in `.github/workflows/automatic-deployment.yml` automatically:
 # Full deployment command
 flutter clean
 flutter pub get
-flutter build web --release --verbose --pwa-strategy none
+flutter build web --release --verbose --pwa-strategy none --dart-define-from-file=instance.json
 chmod +x deploy/post-process.sh && ./deploy/post-process.sh
 firebase deploy --only hosting
 ```
