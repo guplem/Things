@@ -7,18 +7,21 @@
         {
             "name": "things",
             "request": "launch",
-            "type": "dart"
+            "type": "dart",
+            "args": ["--dart-define-from-file=instance.json"]
         },
         {
             "name": "things (profile mode)",
             "request": "launch",
             "type": "dart",
+            "args": ["--dart-define-from-file=instance.json"],
             "flutterMode": "profile"
         },
         {
             "name": "things (release mode)",
             "request": "launch",
             "type": "dart",
+            "args": ["--dart-define-from-file=instance.json"],
             "flutterMode": "release"
         }
     ]
