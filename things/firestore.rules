@@ -28,25 +28,42 @@ service cloud.firestore {
       return value == null || (value is string && value.size() <= maxSize);
     }
 
+    // Other members' apps load the photo, so only https: a plain-http or data: URL
+    // could track who views the member list.
+    function isNullOrHttpsUrl(value) {
+      return value == null || (value is string && value.size() <= 2048 && value.matches("https://.+"));
+    }
+
+    // Plain printable ASCII and lowercase: the rules' lower() and Dart's
+    // toLowerCase() agree on these characters, so app and rules match by construction.
+    function isNormalizedEmail(value) {
+      return value is string && value.matches("[!-~]+") && value == value.lower();
+    }
+
     match /publicProfiles/{userId} {
       allow get: if signedIn();
       allow create, update: if isOwner(userId)
         && request.resource.data.keys().hasOnly(["displayName", "photoURL", "colorSelected"])
         && isNullOrStringUpTo(request.resource.data.get("displayName", null), 200)
-        && isNullOrStringUpTo(request.resource.data.get("photoURL", null), 2048)
+        && isNullOrHttpsUrl(request.resource.data.get("photoURL", null))
         && request.resource.data.get("colorSelected", 0) is int;
       allow delete: if isOwner(userId);
     }
 
     // The allow-list of a user: the people (by email) who may add this user
-    // to their groups. One document per email; the doc ID and the only field
-    // `email` hold the trimmed, lowercased email. Only the owner manages it.
+    // to their groups. One document per email: the doc ID and the field
+    // `email` hold the allowed email; `ownerEmail` holds the owner's own
+    // verified email, which the member picker shows so that a display name
+    // alone cannot impersonate someone. Only the owner manages the list.
     match /users/{userId}/inviters/{email} {
       allow read, delete: if isOwner(userId);
       allow create, update: if isOwner(userId)
-        && request.resource.data.keys().hasOnly(["email"])
+        && request.auth.token.get("email_verified", false) == true
+        && request.resource.data.keys().hasOnly(["email", "ownerEmail"])
         && request.resource.data.email == email
-        && email == email.trim().lower();
+        && isNormalizedEmail(email)
+        && request.resource.data.ownerEmail == request.auth.token.email.lower()
+        && isNormalizedEmail(request.resource.data.ownerEmail);
     }
 
     // The member picker asks "who allowed me?" with a collection group query

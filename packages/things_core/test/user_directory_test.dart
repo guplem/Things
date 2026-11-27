@@ -22,6 +22,21 @@ void main() {
       });
     });
 
+    test("writes null for a photo that is not an https URL, because other members' apps load it", () {
+      for (final String photo in <String>[
+        "http://example.com/a.png",
+        "data:image/png;base64,AAAA",
+        "javascript:alert(1)",
+        "HTTPS://example.com/a.png",
+      ]) {
+        expect(
+          UserDirectory.publicProfileFields(UserFS(id: "u1", photoURL: photo))["photoURL"],
+          isNull,
+          reason: "for '$photo'",
+        );
+      }
+    });
+
     test("writes null for a missing name or photo", () {
       expect(UserDirectory.publicProfileFields(UserFS(id: "u1", colorSelected: 1)), <String, dynamic>{
         "displayName": null,
@@ -75,20 +90,38 @@ void main() {
       expect(UserDirectory.normalizedEmail("  Ana@Example.COM "), "ana@example.com");
     });
 
-    test("returns null for a text that is not a complete email", () {
-      for (final String? text in <String?>[null, "", "ana", "ana@", "@example.com", "ana@example", "a/b@example.com", "ana @example.com"]) {
+    test("returns null for a text that is not a complete plain-ASCII email", () {
+      // Non-ASCII is refused: the rules' lower() and Dart's toLowerCase() could disagree on it.
+      for (final String? text in <String?>[
+        null,
+        "",
+        "ana",
+        "ana@",
+        "@example.com",
+        "ana@example",
+        "a/b@example.com",
+        "ana @example.com",
+        "çana@example.com",
+        "ana@exämple.com",
+        "İ@example.com",
+      ]) {
         expect(UserDirectory.normalizedEmail(text), isNull, reason: "for '$text'");
       }
     });
   });
 
   group("UserDirectory.inviterFields", () {
-    test("holds only the normalized email, which is also the document ID", () {
-      expect(UserDirectory.inviterFields(email: "  Ana@Example.COM "), <String, dynamic>{"email": "ana@example.com"});
+    test("holds the normalized allowed email (also the document ID) and the normalized email of the owner", () {
+      expect(UserDirectory.inviterFields(email: "  Ana@Example.COM ", ownerEmail: "Bo@Example.com"), <String, dynamic>{
+        "email": "ana@example.com",
+        "ownerEmail": "bo@example.com",
+      });
     });
 
-    test("returns null for a text that is not a complete email", () {
-      expect(UserDirectory.inviterFields(email: "ana"), isNull);
+    test("returns null when either email is not a complete plain-ASCII email", () {
+      expect(UserDirectory.inviterFields(email: "ana", ownerEmail: "bo@example.com"), isNull);
+      expect(UserDirectory.inviterFields(email: "ana@example.com", ownerEmail: null), isNull);
+      expect(UserDirectory.inviterFields(email: "ana@example.com", ownerEmail: "bö@example.com"), isNull);
     });
   });
 }
