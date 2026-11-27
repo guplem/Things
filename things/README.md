@@ -86,7 +86,7 @@ The app reads them at build time with `--dart-define` (a Flutter flag that compi
 
 | Name | What it does | Empty means |
 |---|---|---|
-| `FIREBASE_PROJECT_ID` | The id of your Firebase project. It must match `projectId` in `lib/global/firebase_options.dart`, which `flutterfire configure` writes. **Required.** | The app does not start and shows what to configure. |
+| `FIREBASE_PROJECT_ID` | The id of your Firebase project. It must match the `projectId` of the web options in `lib/global/firebase_options.dart`, which `flutterfire configure` writes. The deploy stops when they differ. **Required.** | The app does not start and shows what to configure. |
 | `GOOGLE_OAUTH_CLIENT_ID` | The Web client id for "Sign in with Google" (Firebase console > Authentication > Sign-in method > Google > Web SDK configuration). | Email and password sign-in only. |
 | `TERMS_AND_CONDITIONS_URL` | The link next to "terms and conditions" on the login page. | No link. |
 | `CREDITS_NAME` | The name in the "Made with ❤️ by ..." line in Settings. | No credits line. |
@@ -100,7 +100,7 @@ Where to set them:
 
 Two other things carry an instance's identity, and you change them with tools, not with a value:
 
-- `lib/global/firebase_options.dart` (with `ios/firebase_app_id_file.json` and `macos/firebase_app_id_file.json`): run `flutterfire configure --project=<your-project-id> --platforms=web` and commit the result.
+- `lib/global/firebase_options.dart` (with `ios/firebase_app_id_file.json` and `macos/firebase_app_id_file.json`): run `flutterfire configure --project=<your-project-id> --platforms=web` and commit the result. The command keeps the other platforms of an existing file unchanged, so the Android, iOS and macOS options still point to the original project. The deploy then shows a warning for each one. The web app does not use them; to fix them, run the command again with `--platforms=android,ios,macos`.
 - The application ids of the mobile and desktop builds (`android/app/build.gradle` and the Kotlin package folder, the iOS and macOS Xcode project files, `macos/Runner/Configs/AppInfo.xcconfig`, `linux/CMakeLists.txt`, `windows/runner/Runner.rc`) still name the original author. Things deploys only the web app, so a web instance does not use them. Change them only if you build for those platforms.
 
 ### Git hooks (recommended)

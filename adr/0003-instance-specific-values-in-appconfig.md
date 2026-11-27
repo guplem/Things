@@ -22,7 +22,7 @@ Where the values come from:
 - **Deploy:** the workflow passes GitHub repository variables of the same names to `flutter build web` with `--dart-define`. The author's values live as variables in the upstream repository.
 - **Local run:** `--dart-define-from-file=instance.json`. Git ignores `instance.json`. `things/instance.example.json` is the template. The VS Code and IntelliJ run configurations pass the file.
 
-**Startup guard for the Firebase project.** `things/lib/global/firebase_options.dart` is generated and committed, so it cannot be made neutral: a fresh clone would not compile. A fork that skips `flutterfire configure` would otherwise read and write the author's project. Before `Firebase.initializeApp`, `main.dart` calls `FirebaseProjectCheck.evaluate`. If `FIREBASE_PROJECT_ID` is missing, or differs from the project in `firebase_options.dart`, the app shows `InstanceNotConfiguredApp` (a localized screen) and never touches Firebase.
+**Startup guard for the Firebase project.** `things/lib/global/firebase_options.dart` is generated and committed, so it cannot be made neutral: a fresh clone would not compile. A fork that skips `flutterfire configure` would otherwise read and write the author's project. Before `Firebase.initializeApp`, `main.dart` calls `FirebaseProjectCheck.evaluate`. If `FIREBASE_PROJECT_ID` is missing, or differs from the project in `firebase_options.dart`, the app shows `InstanceNotConfiguredApp` (a localized screen) and never touches Firebase. The guard reads only the options of the current platform. The deploy workflow runs the same comparison on the web options before it builds (`adr/0004-fork-portable-deployment-pipeline.md`).
 
 **Rejected alternatives:**
 
