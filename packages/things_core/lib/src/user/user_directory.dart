@@ -17,7 +17,11 @@ abstract final class UserDirectory {
   /// The fields of `publicProfiles/{uid}` for [user]. `firestore.rules` accepts these keys only.
   static Map<String, dynamic> publicProfileFields(UserFS user) {
     final Map<String, dynamic> all = user.toMap();
-    return <String, dynamic>{for (final String key in _publicKeys) key: all[key]};
+    final Map<String, dynamic> fields = <String, dynamic>{for (final String key in _publicKeys) key: all[key]};
+    // Other members' apps load the photo, and firestore.rules accepts only https.
+    final Object? photo = fields["photoURL"];
+    if (photo is! String || !photo.startsWith("https://")) fields["photoURL"] = null;
+    return fields;
   }
 
   /// A user that holds only the public fields of [profile], or only [uid] when the profile does not exist yet or cannot be read.
@@ -35,21 +39,28 @@ abstract final class UserDirectory {
     }
   }
 
-  /// [email], trimmed and lowercased, or null when it is not a complete email.
+  /// [email], trimmed and lowercased, or null when it is not a complete plain-ASCII email.
   ///
   /// `firestore.rules` compares allow-list entries with the lowercased email of the sign-in token, so every
-  /// email that the app writes or queries goes through this function.
+  /// email that the app writes or queries goes through this function. Only printable ASCII is accepted:
+  /// for those characters Dart's `toLowerCase()` and the rules' `lower()` agree by construction.
   static String? normalizedEmail(String? email) {
-    final String normalized = (email ?? "").trim().toLowerCase();
-    if (!RegExp(r"^[^\s@/]+@[^\s@/]+\.[^\s@/]+$").hasMatch(normalized)) return null;
+    final String trimmed = (email ?? "").trim();
+    // Check before lowercasing: toLowerCase() can turn a non-ASCII letter (for example "İ") into ASCII-looking text.
+    if (!RegExp(r"^[!-~]+$").hasMatch(trimmed)) return null;
+    final String normalized = trimmed.toLowerCase();
+    if (!RegExp(r"^[^@/]+@[^@/]+\.[^@/]+$").hasMatch(normalized)) return null;
     return normalized;
   }
 
-  /// The fields of the allow-list entry `users/{uid}/inviters/{email}`, or null when [email] is not a complete email.
-  /// The document ID is the same normalized email.
-  static Map<String, dynamic>? inviterFields({required String email}) {
+  /// The fields of the allow-list entry `users/{uid}/inviters/{email}`, or null when either email is not valid.
+  ///
+  /// The document ID is the normalized [email]. [ownerEmail] is the email of the owner's sign-in token:
+  /// the member picker shows it, so a display name alone cannot impersonate someone.
+  static Map<String, dynamic>? inviterFields({required String email, required String? ownerEmail}) {
     final String? normalized = normalizedEmail(email);
-    if (normalized == null) return null;
-    return <String, dynamic>{"email": normalized};
+    final String? normalizedOwner = normalizedEmail(ownerEmail);
+    if (normalized == null || normalizedOwner == null) return null;
+    return <String, dynamic>{"email": normalized, "ownerEmail": normalizedOwner};
   }
 }
