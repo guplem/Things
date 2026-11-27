@@ -126,6 +126,8 @@ Each kind of knowledge has one home. Write a change in the home that matches it;
 | `adr/NNNN-*.md` | On demand, via adr-checker | One architectural decision and its why. |
 | `packages/things_cli/agent_skill/things/SKILL.md` | By the AI assistant of a person who uses Things (written by `things agent-skill`) | How to use the `things` program. After an edit, run `dart run tool/embed_agent_skill.dart` in `packages/things_cli/`. |
 | `things/README.md` | Read by humans, but also useful to agents | What the app is, setup, run, test, deploy, and the "Project Guidelines". |
+| `SECURITY.md` | Read by a person who finds a vulnerability | How to report it in private, what to include, and when to expect an answer. |
+| `CONTRIBUTING.md` | Read by a new contributor | The path through setup, checks, review, and merge, as links to the homes above. |
 
 **Rules:**
 
