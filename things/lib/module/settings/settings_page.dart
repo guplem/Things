@@ -327,14 +327,6 @@ class _SettingsPageState extends State<SettingsPage> {
             },
           ),
         ),
-        // The Flaticon Free License requires this attribution with a link in a visible spot (see THIRD_PARTY_NOTICES.md).
-        Padding(
-          padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.4, top: ThemeCustom.spaceVertical),
-          child: GestureDetector(
-            child: Text(localizedText(context).iconsCredits, textAlign: TextAlign.center),
-            onTap: () => launchUrl(Uri.parse("https://www.flaticon.com")),
-          ),
-        ),
         const SizedBox(height: 20),
       ],
     );

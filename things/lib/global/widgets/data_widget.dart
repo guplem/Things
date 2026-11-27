@@ -45,12 +45,12 @@ abstract class DataWidget<I, U> extends StatefulWidget {
   static Widget inRejection(
     BuildContext context, {
     required DataWidget editor,
-    required Image image,
+    required IconData icon,
     String? explanation,
     required String title,
     String? selectedText,
   }) {
-    return RejectionReason(image: image, title: title, explanation: explanation ?? "", selectedText: selectedText, child: editor);
+    return RejectionReason(icon: icon, title: title, explanation: explanation ?? "", selectedText: selectedText, child: editor);
   }
 
   static Widget inCard({required String? title, required DataWidget editor, String? helpMessage, bool center = false}) {

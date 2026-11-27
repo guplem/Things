@@ -51,4 +51,4 @@ To run locally instead: see [things/README.md](/things/README.md). Note that loc
 
 This project is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
 
-Some files in this repository come from other people and have their own licence. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for each source and the credit it requires.
+The app also uses material that other people made, under its own licence. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for each source and the credit it requires.

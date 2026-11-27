@@ -1208,12 +1208,6 @@ abstract class AppLocalizations {
   /// **'Made with ❤️ by Guillem Poy'**
   String get credits;
 
-  /// No description provided for @iconsCredits.
-  ///
-  /// In en, this message translates to:
-  /// **'Icons designed by Freepik from Flaticon'**
-  String get iconsCredits;
-
   /// No description provided for @canNotBeDoneNowTitle.
   ///
   /// In en, this message translates to:

@@ -5,13 +5,13 @@ import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class RejectionReason extends StatefulWidget {
-  final Image image;
+  final IconData icon;
   final String explanation, title;
 
   final DataWidget child;
   final String? selectedText;
 
-  const RejectionReason({super.key, required this.image, this.explanation = "", required this.title, required this.child, this.selectedText});
+  const RejectionReason({super.key, required this.icon, this.explanation = "", required this.title, required this.child, this.selectedText});
 
   @override
   State<RejectionReason> createState() => _RejectionReasonState();
@@ -38,7 +38,7 @@ class _RejectionReasonState extends State<RejectionReason> {
             title: Text(widget.title),
             subtitle: widget.explanation.isNullOrEmpty ? null : Text(widget.explanation),
             onTap: () => setState(() => selected = true /*!selected*/), // Removed to prevent the edits from going away
-            leading: Image(image: widget.image.image),
+            leading: Icon(widget.icon, size: 56, color: ThemeCustom.colorScheme(context).primary),
             trailing: Icon(selected ? AppIcons.collapse : AppIcons.expand),
             selected: selected,
           ),

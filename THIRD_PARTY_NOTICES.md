@@ -1,32 +1,11 @@
 # Third-party notices
 
-The GPL-3.0 licence in [LICENSE](LICENSE) covers the code of this repository. It does not cover the files listed below. Other people made them, and their own licence applies.
+The GPL-3.0 licence in [LICENSE](LICENSE) covers the code of this repository. It does not cover the third-party material listed below. Other people made it, and its own licence applies.
 
-## Icons from Flaticon
+## Material Icons
 
-The rejection page of the app (`things/lib/module/rejection/rejection_page.dart`) shows these icons:
+The app draws all of its icons with the Material Icons font (the `Icons` class of Flutter). The repository does not hold a copy of the font: the Flutter SDK supplies it, and the build adds it to the app.
 
-| File in `things/assets/images/` | Shown for |
-|---|---|
-| `need.png` | Needs |
-| `dependency.png` | Dependencies |
-| `time1.png` | Duration |
-| `schedule.png` | Schedule |
-| `frequency.png` | Frequency |
-| `importance.png` | Importance |
-| `done2.png` | Status |
-
-These files are not shown in the app: `done1.png`, `time2.png`, `time3.png`.
-
-- **Source:** [Flaticon](https://www.flaticon.com), the "efficiency" icon pack (`https://www.flaticon.com/packs/efficiency-7`). The shortcut files `Best Pack.url` and `Best Style.url` in the same folder point there.
-- **Author:** Freepik. The `Best Style.url` shortcut filters Flaticon by `author_id=1`, which is Freepik, and the icons use Freepik's "Flat" style.
-- **Licence:** the [Flaticon Free License (with attribution)](https://media.flaticon.com/license/license.pdf). The full terms are the [Flaticon Terms of Use](https://www.flaticon.com/legal).
-
-The licence asks for this attribution, as a link in a visible spot of the app:
-
-> Icons designed by Freepik from Flaticon
-
-The app shows it in **Settings > About**, with a link to `https://www.flaticon.com`.
-
-> [!WARNING]
-> The Flaticon licence does **not** allow redistribution: "Distribute Flaticon Contents unless it has been expressly authorized by Flaticon" is on its list of things you cannot do. It also forbids sublicensing. A public GPL-3.0 repository distributes every file in it to anyone, under the GPL. So the attribution above makes the app's use correct, but it does not make it correct to publish these files in a public repository.
+- **Source:** [Material Icons](https://fonts.google.com/icons) by Google, as packaged by the Flutter SDK (`bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf`).
+- **Licence:** Google publishes Material Icons under the [Apache License 2.0](https://github.com/google/material-design-icons/blob/master/LICENSE). The copy in the Flutter SDK comes with a [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence file (`MaterialIcons_LICENSE.txt`). Both licences allow redistribution.
+- **Attribution:** Material Icons by Google, licensed under CC BY 4.0 and Apache 2.0.
