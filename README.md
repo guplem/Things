@@ -11,7 +11,7 @@ Let's manage your things so you don't have to.
 
 You can run your own copy of Things on your own Firebase project. Firebase is Google's app platform; the free tier is enough for personal use. You need: a GitHub account, a Google account, [Flutter](https://docs.flutter.dev/get-started/install), and [Node.js](https://nodejs.org) (for the Firebase CLI, Firebase's command-line program).
 
-**Only the web app is supported.** The Android, iOS, and macOS entries in `things/lib/global/firebase_options.dart` belong to the original author's project. Ignore them.
+**Only the web app is supported.** The mobile and desktop builds still carry the original author's application ids; a web instance does not use them.
 
 The Firebase console moves its menus from time to time. If a menu below has another name, use the search box at the top of the console.
 
@@ -30,9 +30,9 @@ The Firebase console moves its menus from time to time. If a menu below has anot
    flutterfire configure --project=<your-project-id> --platforms=web
    ```
 
-   This rewrites the web values in `things/lib/global/firebase_options.dart` with your project's values (they are identifiers, not secrets). Commit the change.
-4. **Set your instance values** in `things/lib/global/app_config.dart`: admin users, optional Google sign-in client id, optional external links. Every field is documented in the file. <!-- TODO(#68): link to the list of instance values in things/README.md once #68 merges, for example [every value that an instance owner sets](/things/README.md#TODO-heading-from-68). -->
-5. *(Optional)* **Google sign-in**: Security > Authentication > Sign-in method > Google > enable it, then copy the **Web client ID** (under "Web SDK configuration") into `googleOAuthClientId` in `app_config.dart`. Leave it `null` to offer email/password only.
+   This rewrites `things/lib/global/firebase_options.dart` with your project's values (they are identifiers, not secrets). Check that the `projectId` of the `web` entry is your project id: the deploy stops when it differs. Commit the change.
+4. **Know your instance values.** The app reads a few values at build time: your Firebase project id, and optional ones such as the Google sign-in client id, a terms link, a credits line, and the admin user ids. They live in repository variables, not in the code. [Instance values](/things/README.md#instance-values) lists every one and what an empty value does. You set them in step 6.
+5. *(Optional)* **Google sign-in**: Security > Authentication > Sign-in method > Google > enable it, then copy the **Web client ID** (under "Web SDK configuration"). You set it as the variable `GOOGLE_OAUTH_CLIENT_ID` in step 6. Leave it empty to offer email/password only.
 6. **Let GitHub deploy for you.** CI needs a service account: a Google account for a program, with a key file. Give it only the roles that a deploy needs:
    1. Open [Service accounts in the Google Cloud console](https://console.cloud.google.com/iam-admin/serviceaccounts) and select your Firebase project.
    2. Click **Create service account**, give it a name (for example `github-deploy`), and grant it these roles:
@@ -46,13 +46,14 @@ The Firebase console moves its menus from time to time. If a menu below has anot
 
    In your fork on GitHub, go to Settings > Secrets and variables > Actions and add:
    - Secret `FIREBASE_SERVICE_ACCOUNT`: the whole content of the key file.
-   - Variable `FIREBASE_PROJECT_ID`: your Firebase project id.
+   - Variable `FIREBASE_PROJECT_ID`: your Firebase project id. It must match the `projectId` in `firebase_options.dart`.
+   - *(Optional)* The other [instance values](/things/README.md#instance-values), each as a variable with the same name (for example `GOOGLE_OAUTH_CLIENT_ID`). Leave out the ones you do not use.
    - *(Optional)* Variable `FIREBASE_HOSTING_SITES`: comma-separated Firebase Hosting site ids, only if you use more than the default site.
 7. **Enable GitHub Actions** in your fork (Actions tab) and push to `main`. CI builds, tests, and deploys. Your app appears at `https://<your-project-id>.web.app`.
 8. **Become the first admin.** You need a user id (UID) before you can make it an admin:
    1. Open your app and sign up.
    2. Copy your UID from Security > Authentication > **Users** (the "User UID" column).
-   3. Put it in `adminUserIds` in `things/lib/global/app_config.dart`, commit, and push to `main` again.
+   3. Set it as the repository variable `ADMIN_USER_IDS` (several ids: separate them with commas), then push a commit to `main` so that CI builds the app again with it.
 
    Today no page of the app needs admin rights, so you can skip this step until one does.
 9. *(Optional)* **Check your instance from a terminal** with the `things` command-line program: `things login --instance https://<your-project-id>.web.app`, then `things groups`. See [its README](/packages/things_cli/README.md).
@@ -74,7 +75,7 @@ The Firebase console moves its menus from time to time. If a menu below has anot
 > 2. Add a billing **kill-switch**: a small Cloud Function (a snippet of backend code Firebase runs for you) that disables billing when the budget is reached (see [Google's guide](https://cloud.google.com/billing/docs/how-to/disable-billing-with-notifications)). This is the only real spending cap.
 > 3. Optionally enable **App Check** (in the Firebase console) to block automated abuse of your Firebase endpoints.
 
-To run locally instead: see [things/README.md](/things/README.md). Note that local runs talk to whatever Firebase project `firebase_options.dart` points to.
+To run locally instead: see [things/README.md](/things/README.md). A local run reads the instance values from `things/instance.json` (copy `things/instance.example.json`), and it talks to the Firebase project in `firebase_options.dart`.
 
 ## License
 
