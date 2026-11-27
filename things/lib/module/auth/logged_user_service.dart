@@ -88,7 +88,7 @@ class LoggedUserService {
 
       if (user != null) {
         // Other users cannot read the user document, so the member list and the email lookup read these public copies.
-        UserRepository().publishPublicData(user);
+        unawaited(UserRepository().publishPublicData(user));
       }
 
       if (user != null &&

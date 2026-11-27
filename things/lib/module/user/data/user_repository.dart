@@ -3,13 +3,13 @@ import "dart:async";
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/foundation.dart";
+import "package:rxdart/rxdart.dart";
 import "package:things/data/i_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_fs.dart";
-import "package:rxdart/rxdart.dart";
 import "package:things_core/things_core.dart" show UserDirectory, UserMutations;
 
 class UserRepository extends iRepository<UserFS> {
@@ -85,10 +85,10 @@ class UserRepository extends iRepository<UserFS> {
     await user.reload();
     final User? reloaded = FirebaseAuth.instance.currentUser;
     if (reloaded == null || !reloaded.emailVerified) return false;
-    // The token keeps the old email_verified claim until it is refreshed.
-    final IdTokenResult token = await reloaded.getIdTokenResult();
-    if (token.claims?["email_verified"] != true) await reloaded.getIdToken(true);
-    return true;
+    // The token keeps the old email_verified claim until it is refreshed, and firestore.rules reads the token.
+    IdTokenResult token = await reloaded.getIdTokenResult();
+    if (token.claims?["email_verified"] != true) token = await reloaded.getIdTokenResult(true);
+    return token.claims?["email_verified"] == true;
   }
 
   /// Sends the verification email of Firebase Auth to the logged user.
@@ -134,19 +134,17 @@ class UserRepository extends iRepository<UserFS> {
   }
 
   CollectionReference<Map<String, dynamic>> _allowList() {
-    return FirebaseFirestore.instance
-        .collection("users")
-        .doc(LoggedUserService().userNotifier.value!.id)
-        .collection(UserDirectory.invitersCollection);
+    return fetchSingle([LoggedUserService().userNotifier.value!.id!]).collection(UserDirectory.invitersCollection);
   }
+
+  CollectionReference<Map<String, dynamic>> get _publicProfiles => FirebaseFirestore.instance.collection(UserDirectory.publicProfilesCollection);
 
   //#endregion
 
   //#region Update
 
-  CollectionReference<Map<String, dynamic>> get _publicProfiles => FirebaseFirestore.instance.collection(UserDirectory.publicProfilesCollection);
-
-  Map<String, dynamic>? _lastPublishedProfile;
+  // The uid is part of the key: after a sign-out, another account with the same name, photo and color must still get its profile.
+  ({String uid, Map<String, dynamic> profile})? _lastPublishedProfile;
 
   /// Copies the public fields of the logged [user] to `publicProfiles/{uid}`, which group members read.
   ///
@@ -156,8 +154,8 @@ class UserRepository extends iRepository<UserFS> {
     final String? uid = user.id;
     if (uid == null || uid != FirebaseAuth.instance.currentUser?.uid) return;
     final Map<String, dynamic> profile = UserDirectory.publicProfileFields(user);
-    if (mapEquals(profile, _lastPublishedProfile)) return;
-    _lastPublishedProfile = profile;
+    if (_lastPublishedProfile?.uid == uid && mapEquals(profile, _lastPublishedProfile?.profile)) return;
+    _lastPublishedProfile = (uid: uid, profile: profile);
     try {
       await _publicProfiles.doc(uid).set(profile);
       Debug.logUploaded("Public profile of logged user updated");

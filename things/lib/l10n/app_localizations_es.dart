@@ -1027,6 +1027,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get email => 'Correo electrónico';
 
   @override
+  String get couldNotSaveChange => 'No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get couldNotSendVerificationEmail => 'No se pudo enviar el correo de verificación. Inténtalo de nuevo en unos minutos.';
+
+  @override
+  String get couldNotLoadPeopleWhoAllowYou =>
+      'No se pudieron cargar las personas que te permiten añadirlas. Revisa tu conexión e inténtalo más tarde.';
+
+  @override
   String get noResultsFound => 'No se encontraron resultados';
 
   @override
