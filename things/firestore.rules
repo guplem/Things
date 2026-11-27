@@ -10,11 +10,71 @@ service cloud.firestore {
       return signedIn() && request.auth.uid in groupData.members;
     }
 
-    // User documents: readable by any signed-in user (needed for user search
-    // and member avatars); writable only by the owner (doc ID == auth UID).
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    // User documents hold private data (email, active Thing, group IDs,
+    // session settings): only the owner (doc ID == auth UID) reads or writes.
     match /users/{userId} {
-      allow read: if signedIn();
-      allow write: if signedIn() && request.auth.uid == userId;
+      allow read, write: if isOwner(userId);
+    }
+
+    // The public part of a user, shown in group member lists. Any signed-in
+    // user can get one document by its ID; nobody can list or query the
+    // collection, so a stranger cannot enumerate users.
+    // Other members' apps render these values, so the rules check type and size.
+    function isNullOrStringUpTo(value, maxSize) {
+      return value == null || (value is string && value.size() <= maxSize);
+    }
+
+    // Other members' apps load the photo, so only https: a plain-http or data: URL
+    // could track who views the member list.
+    function isNullOrHttpsUrl(value) {
+      return value == null || (value is string && value.size() <= 2048 && value.matches("https://.+"));
+    }
+
+    // Plain printable ASCII and lowercase: the rules' lower() and Dart's
+    // toLowerCase() agree on these characters, so app and rules match by construction.
+    function isNormalizedEmail(value) {
+      return value is string && value.matches("[!-~]+") && value == value.lower();
+    }
+
+    match /publicProfiles/{userId} {
+      allow get: if signedIn();
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(["displayName", "photoURL", "colorSelected"])
+        && isNullOrStringUpTo(request.resource.data.get("displayName", null), 200)
+        && isNullOrHttpsUrl(request.resource.data.get("photoURL", null))
+        && request.resource.data.get("colorSelected", 0) is int;
+      allow delete: if isOwner(userId);
+    }
+
+    // The allow-list of a user: the people (by email) who may add this user
+    // to their groups. One document per email: the doc ID and the field
+    // `email` hold the allowed email; `ownerEmail` holds the owner's own
+    // verified email, which the member picker shows so that a display name
+    // alone cannot impersonate someone. Only the owner manages the list.
+    match /users/{userId}/inviters/{email} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.auth.token.get("email_verified", false) == true
+        && request.resource.data.keys().hasOnly(["email", "ownerEmail"])
+        && request.resource.data.email == email
+        && isNormalizedEmail(email)
+        && request.resource.data.ownerEmail == request.auth.token.email.lower()
+        && isNormalizedEmail(request.resource.data.ownerEmail);
+    }
+
+    // The member picker asks "who allowed me?" with a collection group query
+    // on `inviters` filtered by `email ==` the asker's own email. The rule
+    // proves that filter, so the query returns only the entries that name the
+    // asker, and nobody can list the others. Identity by email is safe only
+    // for a verified email: anyone can sign up with an address they do not own.
+    match /{path=**}/inviters/{email} {
+      allow list: if signedIn()
+        && request.auth.token.get("email_verified", false) == true
+        && resource.data.email == request.auth.token.email.lower();
     }
 
     // Groups: only members can read or modify. Creation requires the creator

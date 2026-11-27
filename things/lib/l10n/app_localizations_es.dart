@@ -1002,6 +1002,50 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get verificationEmailSent => 'Correo de verificación enviado';
+
+  @override
+  String get sendVerificationEmail => 'Enviar correo de verificación';
+
+  @override
+  String get verifyEmailToAddMembers =>
+      'Verifica tu correo para ver las personas que te permiten añadirlas. Abre el enlace del correo y vuelve aquí.';
+
+  @override
+  String get nobodyAllowsYouYet =>
+      'Nadie te ha permitido añadirle todavía. Pide a la persona que añada tu correo en sus ajustes, en \"Personas que pueden añadirme a grupos\".';
+
+  @override
+  String get allowListDescription =>
+      'Añade el correo de cada persona que puede añadirte a sus grupos. Solo estas personas pueden encontrarte cuando añaden miembros.';
+
+  @override
+  String get allowListTitle => 'Personas que pueden añadirme a grupos';
+
+  @override
+  String get invalidEmail => 'Escribe una dirección de correo completa, sin acentos ni espacios';
+
+  @override
+  String get email => 'Correo electrónico';
+
+  @override
+  String get couldNotSaveChange => 'No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get couldNotSendVerificationEmail => 'No se pudo enviar el correo de verificación. Inténtalo de nuevo en unos minutos.';
+
+  @override
+  String get couldNotLoadPeopleWhoAllowYou =>
+      'No se pudieron cargar las personas que te permiten añadirlas. Revisa tu conexión e inténtalo más tarde.';
+
+  @override
+  String get verifyEmailToEditAllowList =>
+      'Verifica tu correo para elegir quién puede añadirte a grupos. Las personas que permitas ven este correo, así que debe ser tuyo.';
+
+  @override
+  String get memberWithoutProfile => 'No ha abierto la app desde la última actualización';
+
+  @override
   String get noResultsFound => 'No se encontraron resultados';
 
   @override

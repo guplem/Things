@@ -9,6 +9,7 @@ import "package:things/global/app_config.dart";
 import "package:things/global/build_info.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/user/allow_list_editor.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
@@ -201,6 +202,10 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ],
           ),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(top: ThemeCustom.spaceVertical * 2),
+          child: AllowListEditor(),
         ),
         Padding(
           padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),

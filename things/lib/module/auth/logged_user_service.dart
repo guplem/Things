@@ -86,6 +86,11 @@ class LoggedUserService {
         "Logged user set in provider is not the same as the one in FirebaseAuth. Logged user in provider: ${userNotifier.value?.id}, FirebaseAuth: ${FirebaseAuth.instance.currentUser?.uid}",
       );
 
+      if (user != null) {
+        // Other users cannot read the user document, so the member list and the email lookup read these public copies.
+        unawaited(UserRepository().publishPublicData(user));
+      }
+
       if (user != null &&
           (userNotifier.value?.colorSelected != user.colorSelected ||
               userNotifier.value?.useLightMode != user.useLightMode ||
