@@ -21,4 +21,4 @@ Things is a personal project that one person maintains in their free time. It co
 
 ## Supported versions
 
-Only the newest code on `main` and the newest `things` command-line release get security fixes.
+A fix, when there is one, goes only to the newest code on `main` and the newest `things` command-line release.
