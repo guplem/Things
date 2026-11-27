@@ -240,11 +240,99 @@ describe("inviters (the allow-list of who may add a user to groups)", () => {
   });
 });
 
-describe("groups (unchanged by issue #66)", () => {
+describe("groups: reading (only members)", () => {
   test("a member can read the group and its Things; a non-member cannot", async () => {
     await assertSucceeds(getDoc(doc(as(alice), "groups", "group-1")));
     await assertSucceeds(getDoc(doc(as(alice), "groups", "group-1", "things", "thing-1")));
     await assertFails(getDoc(doc(as(bob), "groups", "group-1")));
     await assertFails(getDoc(doc(as(bob), "groups", "group-1", "things", "thing-1")));
+  });
+});
+
+describe("groups: adding members needs the consent of each added person (issue #67)", () => {
+  // Five people who allow Alice (alice@example.com) to add them, and one who does not.
+  const allowing = ["p1", "p2", "p3", "p4", "p5", "p6"];
+  const stranger = "stranger";
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      for (const uid of allowing) {
+        await setDoc(doc(db, "users", uid, "inviters", alice.email), entry(alice.email, { email: `${uid}@example.com` }));
+      }
+      // The stranger allows someone else, not Alice.
+      await setDoc(doc(db, "users", stranger, "inviters", carol.email), entry(carol.email, { email: "stranger@example.com" }));
+      // An existing group whose members never allowed each other: it stays as it is.
+      await setDoc(doc(db, "groups", "old-group"), { name: "Old", description: null, members: [alice.uid, stranger], needs: [], creationId: "", documentType: "Group" });
+    });
+  });
+
+  const group = (members) => ({ name: "G", description: null, members, needs: [], creationId: "c", documentType: "Group" });
+
+  test("a user can create a group with only themselves", async () => {
+    await assertSucceeds(setDoc(doc(as(alice), "groups", "new"), group([alice.uid])));
+  });
+
+  test("a creator can add people who allowed the creator's verified email", async () => {
+    await assertSucceeds(setDoc(doc(as(alice), "groups", "new"), group([alice.uid, "p1", "p2"])));
+  });
+
+  test("a creator cannot add a person who did not allow them", async () => {
+    await assertFails(setDoc(doc(as(alice), "groups", "new"), group([alice.uid, stranger])));
+    await assertFails(setDoc(doc(as(alice), "groups", "new"), group([alice.uid, "p1", stranger])));
+  });
+
+  test("a creator with an unverified email cannot add anyone else", async () => {
+    await assertFails(setDoc(doc(as(alice, { emailVerified: false }), "groups", "new"), group([alice.uid, "p1"])));
+    await assertSucceeds(setDoc(doc(as(alice, { emailVerified: false }), "groups", "new"), group([alice.uid])));
+  });
+
+  test("the creator must be a member, and cannot create a group only of others", async () => {
+    await assertFails(setDoc(doc(as(alice), "groups", "new"), group(["p1"])));
+  });
+
+  test("a member can add people who allowed them, with an update of members or a full set", async () => {
+    const ref = doc(as(alice), "groups", "group-1");
+    await assertSucceeds(updateDoc(ref, { members: [alice.uid, "p1"] }));
+    await assertSucceeds(setDoc(ref, group([alice.uid, "p1", "p2"])));
+  });
+
+  test("a member cannot add a person who did not allow them", async () => {
+    const ref = doc(as(alice), "groups", "group-1");
+    await assertFails(updateDoc(ref, { members: [alice.uid, stranger] }));
+    await assertFails(setDoc(ref, group([alice.uid, stranger])));
+  });
+
+  test("the allow-list entry must name the writer: an entry for someone else does not count", async () => {
+    // The stranger allowed Carol. Carol is not a member of group-1, so make her one first.
+    await env.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "groups", "carol-group"), group([carol.uid]));
+    });
+    await assertSucceeds(updateDoc(doc(as(carol), "groups", "carol-group"), { members: [carol.uid, stranger] }));
+    await assertFails(updateDoc(doc(as(alice), "groups", "group-1"), { members: [alice.uid, stranger] }));
+  });
+
+  test("one write can add at most 5 people", async () => {
+    const ref = doc(as(alice), "groups", "group-1");
+    await assertSucceeds(updateDoc(ref, { members: [alice.uid, "p1", "p2", "p3", "p4", "p5"] }));
+    await assertSucceeds(updateDoc(ref, { members: [alice.uid, "p1", "p2", "p3", "p4", "p5", "p6"] }));
+    await assertFails(setDoc(doc(as(alice), "groups", "new"), group([alice.uid, "p1", "p2", "p3", "p4", "p5", "p6"])));
+  });
+
+  test("existing members who never allowed anyone stay: other changes still pass", async () => {
+    const ref = doc(as(alice), "groups", "old-group");
+    await assertSucceeds(updateDoc(ref, { needs: [{ id: "n1", name: "Need" }] }));
+    await assertSucceeds(setDoc(ref, { ...group([stranger, alice.uid]), name: "Renamed" }));
+  });
+
+  test("any member can remove a member, leave, or delete the group (unchanged)", async () => {
+    const ref = doc(as(alice), "groups", "old-group");
+    await assertSucceeds(updateDoc(ref, { members: [alice.uid] }));
+    await assertSucceeds(updateDoc(doc(as(alice), "groups", "group-1"), { members: [] }));
+    await assertSucceeds(deleteDoc(ref));
+  });
+
+  test("a non-member cannot add themselves or anyone to a group", async () => {
+    await assertFails(updateDoc(doc(as(bob), "groups", "group-1"), { members: [alice.uid, bob.uid] }));
   });
 });
