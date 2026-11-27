@@ -1,11 +1,13 @@
 import "package:flutter/material.dart";
+import "package:flutter_svg/flutter_svg.dart";
 import "package:things/global/widgets/data_widget.dart";
+import "package:things/module/rejection/rejection_icon.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class RejectionReason extends StatefulWidget {
-  final IconData icon;
+  final RejectionIcon icon;
   final String explanation, title;
 
   final DataWidget child;
@@ -38,7 +40,13 @@ class _RejectionReasonState extends State<RejectionReason> {
             title: Text(widget.title),
             subtitle: widget.explanation.isNullOrEmpty ? null : Text(widget.explanation),
             onTap: () => setState(() => selected = true /*!selected*/), // Removed to prevent the edits from going away
-            leading: Icon(widget.icon, size: 56, color: ThemeCustom.colorScheme(context).primary),
+            // The SVG takes every colour from currentColor, so the theme (light or dark) paints it.
+            leading: SvgPicture.asset(
+              widget.icon.asset,
+              width: 56,
+              height: 56,
+              theme: SvgTheme(currentColor: ThemeCustom.colorScheme(context).primary),
+            ),
             trailing: Icon(selected ? AppIcons.collapse : AppIcons.expand),
             selected: selected,
           ),
