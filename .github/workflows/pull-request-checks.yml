@@ -43,6 +43,28 @@ jobs:
       - name: Check, analyze and test the pure-Dart packages
         run: ./packages/check.sh
 
+      # Tests of things/firestore.rules against the Firestore emulator (adr/0002). They need Node.js for the
+      # test runner and Java for the emulator. The versions are pinned: Node and Java here, the npm packages
+      # (firebase-tools included) in things/firestore_rules_test/package-lock.json.
+      - name: Install Node.js for the Firestore rules tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: things/firestore_rules_test/package-lock.json
+
+      - name: Install Java for the Firestore emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Test the Firestore security rules in the emulator
+        run: |
+          npm ci
+          npm test
+        working-directory: ./things/firestore_rules_test
+
       - name: Install dependencies
         run: flutter pub get
         working-directory: ./things
