@@ -58,4 +58,67 @@ void main() {
       expect(FirebaseProjectCheck.evaluate(configuredProjectId: "my-project", generatedProjectId: "my-project"), FirebaseProjectCheckResult.ok);
     });
   });
+
+  group("FirebaseProjectCheck.checkDeploy", () {
+    // flutterfire_cli 1.5.0 rewrites only the platforms passed to --platforms in an existing firebase_options.dart,
+    // so after "--platforms=web" a fork keeps the previous project in its android, ios and macos entries.
+    String optionsSource({required String web, String? android, bool singleQuotes = false}) {
+      final String q = singleQuotes ? "'" : '"';
+      return """
+class DefaultFirebaseOptions {
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: ${q}key$q,
+    projectId: $q$web$q,
+  );
+${android == null ? "" : """
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: ${q}key$q,
+    projectId: $q$android$q,
+  );
+"""}
+}
+""";
+    }
+
+    test("reads the project id of each platform, with double or single quotes", () {
+      expect(FirebaseProjectCheck.projectIdsByPlatform(optionsSource(web: "a", android: "b")), <String, String>{"web": "a", "android": "b"});
+      expect(FirebaseProjectCheck.projectIdsByPlatform(optionsSource(web: "a", singleQuotes: true)), <String, String>{"web": "a"});
+    });
+
+    test("passes when the web options point to the configured project", () {
+      final DeployProjectReport report = FirebaseProjectCheck.checkDeploy(
+        configuredProjectId: "mine",
+        optionsSource: optionsSource(web: "mine"),
+      );
+      expect(report.error, isNull);
+      expect(report.warnings, isEmpty);
+    });
+
+    test("fails when the web options point to another project", () {
+      final DeployProjectReport report = FirebaseProjectCheck.checkDeploy(
+        configuredProjectId: "mine",
+        optionsSource: optionsSource(web: "author"),
+      );
+      expect(report.error, contains("flutterfire configure --project=mine --platforms=web"));
+    });
+
+    test("fails when there are no web options", () {
+      final DeployProjectReport report = FirebaseProjectCheck.checkDeploy(
+        configuredProjectId: "mine",
+        optionsSource: "class DefaultFirebaseOptions {}",
+      );
+      expect(report.error, contains("flutterfire configure --project=mine --platforms=web"));
+    });
+
+    test("only warns when another platform still points to another project, because the deploy is web only", () {
+      final DeployProjectReport report = FirebaseProjectCheck.checkDeploy(
+        configuredProjectId: "mine",
+        optionsSource: optionsSource(web: "mine", android: "author"),
+      );
+      expect(report.error, isNull);
+      expect(report.warnings, hasLength(1));
+      expect(report.warnings.single, contains("android"));
+      expect(report.warnings.single, contains("--platforms=android"));
+    });
+  });
 }

@@ -38,14 +38,6 @@ jobs:
             echo "::error::Missing repository SECRET 'FIREBASE_SERVICE_ACCOUNT'. See 'Deploy your own instance' in the root README."
             exit 1
           fi
-          # The app refuses to start when FIREBASE_PROJECT_ID differs from the generated firebase_options.dart,
-          # so stop here instead of deploying an app that cannot start.
-          for generated in $(grep -o 'projectId: "[^"]*"' things/lib/global/firebase_options.dart | cut -d '"' -f 2 | sort -u); do
-            if [ "$generated" != "$FIREBASE_PROJECT_ID" ]; then
-              echo "::error::things/lib/global/firebase_options.dart points to the Firebase project '$generated', but the repository VARIABLE 'FIREBASE_PROJECT_ID' is '$FIREBASE_PROJECT_ID'. Run 'flutterfire configure' for your project, or fix the variable."
-              exit 1
-            fi
-          done
           # The instance values are optional for a fork: an empty value turns its feature off.
           # The upstream repository serves the original instance, which must keep every feature, so a
           # missing value there stops the deploy instead of silently shipping a neutral app.
@@ -88,6 +80,15 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
         working-directory: ./things
+
+      # The app refuses to start when FIREBASE_PROJECT_ID differs from the web options in the generated
+      # firebase_options.dart, so stop here instead of deploying an app that cannot start.
+      # Other platforms only give a warning: the deploy is web only (logic and tests: lib/global/firebase_project_check.dart).
+      - name: Check that firebase_options.dart points to FIREBASE_PROJECT_ID
+        run: dart run tool/check_firebase_project.dart "$FIREBASE_PROJECT_ID"
+        working-directory: ./things
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
 
       - name: Generate routes and FireStore models (and maybe more)
         run: dart run build_runner build --delete-conflicting-outputs
