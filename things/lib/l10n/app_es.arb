@@ -188,7 +188,8 @@
   "selectEndTime": "Seleccionar hora de finalización",
   "abandonGroup": "Abandonar grupo",
   "about": "Acerca de",
-  "credits": "Hecho con ❤️ por Guillem Poy",
+  "credits": "Hecho con ❤️ por {name}",
+  "@credits": {"placeholders": {"name": {"type": "String"}}},
   "canNotBeDoneNowTitle": "No se puede hacer ahora",
   "canNotBeDoneNowExplanation": "Configurar un horario en el que se peuda completar",
   "doIt": "Hacer",
@@ -344,5 +345,9 @@
   "motivationalMessageKeepGoing": "¡Sigamos adelante!",
   "motivationalMessageStart": "¡Es hora de empezar!",
   "sessionPlan": "Plan de sesión",
-  "sessionPlanDescription": "Aquí está la planificación de tu sesión actual basada en tus preferencias."
+  "sessionPlanDescription": "Aquí está la planificación de tu sesión actual basada en tus preferencias.",
+  "instanceNotConfiguredTitle": "Esta instancia no está configurada",
+  "instanceNotConfiguredMissingProjectId": "La compilación no indica qué proyecto de Firebase espera. Pasa FIREBASE_PROJECT_ID con --dart-define (o --dart-define-from-file), con el id de tu propio proyecto de Firebase. Consulta \"Instance values\" en things/README.md.",
+  "instanceNotConfiguredProjectMismatch": "La compilación espera el proyecto de Firebase \"{expected}\", pero firebase_options.dart apunta a \"{actual}\". Ejecuta \"flutterfire configure --project={expected}\" en la carpeta things, o corrige FIREBASE_PROJECT_ID. Consulta \"Instance values\" en things/README.md.",
+  "@instanceNotConfiguredProjectMismatch": {"placeholders": {"expected": {"type": "String"}, "actual": {"type": "String"}}}
 }
