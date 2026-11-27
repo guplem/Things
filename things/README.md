@@ -89,8 +89,8 @@ The app reads them at build time with `--dart-define` (a Flutter flag that compi
 | `FIREBASE_PROJECT_ID` | The id of your Firebase project. It must match the `projectId` of the web options in `lib/global/firebase_options.dart`, which `flutterfire configure` writes. The deploy stops when they differ. **Required.** | The app does not start and shows what to configure. |
 | `GOOGLE_OAUTH_CLIENT_ID` | The Web client id for "Sign in with Google" (Firebase console > Authentication > Sign-in method > Google > Web SDK configuration). | Email and password sign-in only. |
 | `TERMS_AND_CONDITIONS_URL` | The link next to "terms and conditions" on the login page. | No link. |
-| `CREDITS_NAME` | The name in the "Made with ❤️ by ..." line in Settings. | No credits line. |
-| `CREDITS_URL` | The page that opens when a person taps the credits line. | The credits line is not tappable. |
+| `CREDITS_NAME` | The name in the "Made with ❤️ by ..." line in Settings. | The line names the author of the project. To remove the line, change `lib/global/app_config.dart`. |
+| `CREDITS_URL` | The page that opens when a person taps the credits line. | The line opens the author's page. |
 | `ADMIN_USER_IDS` | Comma-separated Firebase Auth user ids (Firebase console > Authentication > Users) that may open the admin pages. Debug builds give admin access to everyone. | No admins in release builds. |
 
 Where to set them:

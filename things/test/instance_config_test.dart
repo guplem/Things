@@ -32,10 +32,24 @@ void main() {
     test("ships no instance value", () {
       expect(AppConfig.googleOAuthClientId, isNull);
       expect(AppConfig.termsAndConditionsUrl, isNull);
-      expect(AppConfig.creditsName, isNull);
-      expect(AppConfig.creditsUrl, isNull);
       expect(AppConfig.adminUserIds, isEmpty);
       expect(AppConfig.firebaseProjectId, isNull);
+    });
+
+    // The owner's decision: the credits name the author of the project, so a fork keeps them unless it sets its own.
+    test("credits the original author", () {
+      expect(AppConfig.creditsName, AppConfig.originalAuthorName);
+      expect(AppConfig.creditsUrl, AppConfig.originalAuthorUrl);
+    });
+  });
+
+  group("AppConfig.creditsValue", () {
+    test("an empty build value gives the original author's value", () {
+      expect(AppConfig.creditsValue("  ", original: "Author"), "Author");
+    });
+
+    test("a build value replaces the original author's value", () {
+      expect(AppConfig.creditsValue(" Someone ", original: "Author"), "Someone");
     });
   });
 

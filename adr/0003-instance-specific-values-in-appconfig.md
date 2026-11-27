@@ -8,13 +8,13 @@ None of these values is a secret. Flutter web compiles them into the JavaScript 
 
 ## Decision
 
-The repository holds no instance's value. `things/lib/global/app_config.dart` (`AppConfig`) reads six values with `String.fromEnvironment`: `FIREBASE_PROJECT_ID`, `GOOGLE_OAUTH_CLIENT_ID`, `TERMS_AND_CONDITIONS_URL`, `CREDITS_NAME`, `CREDITS_URL`, and `ADMIN_USER_IDS` (comma-separated). An empty value means "off". The fields are `static final`, not `const`, because they run a trim and parse step.
+The repository holds no instance's value, with one exception that the owner chose: the credits. `things/lib/global/app_config.dart` (`AppConfig`) reads six values with `String.fromEnvironment`: `FIREBASE_PROJECT_ID`, `GOOGLE_OAUTH_CLIENT_ID`, `TERMS_AND_CONDITIONS_URL`, `CREDITS_NAME`, `CREDITS_URL`, and `ADMIN_USER_IDS` (comma-separated). An empty value means "off", except for the credits: `CREDITS_NAME` and `CREDITS_URL` fall back to the author of the project (`originalAuthorName`, `originalAuthorUrl` in `AppConfig`), because the credits name who made the project, not who runs an instance. A fork keeps them unless it sets its own values or changes the code. The fields are `static final`, not `const`, because they run a trim and parse step.
 
 Each consumer checks its value and hides the feature when it is null:
 
 - `main.dart` adds `GoogleProvider` only when `googleOAuthClientId` is not null.
 - The login page shows the terms link only when `termsAndConditionsUrl` is not null.
-- Settings shows the credits line only when `creditsName` is not null. The text comes from the parametrized localized string `credits(name)`. The line opens `creditsUrl` only when that is not null.
+- Settings always shows the credits line. The text comes from the parametrized localized string `credits(name)`, and the line opens `creditsUrl`.
 - `adminUserIds` is a list. An empty list means no admins in release builds. Debug builds give admin access to everyone.
 
 Where the values come from:
