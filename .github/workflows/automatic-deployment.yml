@@ -22,14 +22,32 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Check deployment configuration
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
+          TERMS_AND_CONDITIONS_URL: ${{ vars.TERMS_AND_CONDITIONS_URL }}
+          CREDITS_NAME: ${{ vars.CREDITS_NAME }}
+          CREDITS_URL: ${{ vars.CREDITS_URL }}
+          ADMIN_USER_IDS: ${{ vars.ADMIN_USER_IDS }}
         run: |
-          if [ -z "${{ vars.FIREBASE_PROJECT_ID }}" ]; then
+          if [ -z "$FIREBASE_PROJECT_ID" ]; then
             echo "::error::Missing repository VARIABLE 'FIREBASE_PROJECT_ID'. See 'Deploy your own instance' in the root README."
             exit 1
           fi
           if [ -z "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" ]; then
             echo "::error::Missing repository SECRET 'FIREBASE_SERVICE_ACCOUNT'. See 'Deploy your own instance' in the root README."
             exit 1
+          fi
+          # The instance values are optional for a fork: an empty value turns its feature off.
+          # The upstream repository serves the original instance, which must keep every feature, so a
+          # missing value there stops the deploy instead of silently shipping a neutral app.
+          if [ "${{ github.repository }}" = "guplem/Things" ]; then
+            for name in GOOGLE_OAUTH_CLIENT_ID TERMS_AND_CONDITIONS_URL ADMIN_USER_IDS; do
+              if [ -z "$(printenv "$name")" ]; then
+                echo "::error::Missing repository VARIABLE '$name'. The upstream instance needs every instance value. See 'Instance values' in things/README.md."
+                exit 1
+              fi
+            done
           fi
 
       - name: Set the build version from the run number
@@ -62,6 +80,15 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
         working-directory: ./things
+
+      # The app refuses to start when FIREBASE_PROJECT_ID differs from the web options in the generated
+      # firebase_options.dart, so stop here instead of deploying an app that cannot start.
+      # Other platforms only give a warning: the deploy is web only (logic and tests: lib/global/firebase_project_check.dart).
+      - name: Check that firebase_options.dart points to FIREBASE_PROJECT_ID
+        run: dart run tool/check_firebase_project.dart "$FIREBASE_PROJECT_ID"
+        working-directory: ./things
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
 
       - name: Generate routes and FireStore models (and maybe more)
         run: dart run build_runner build --delete-conflicting-outputs
@@ -116,16 +143,32 @@ jobs:
       #      uses: r0adkll/upload-google-play@v1
       #      with:
       #          serviceAccountJsonPlainText: ${{secrets.GOOGLE_PLAY_SERVICE_ACCOUNT}}
-      #          packageName: com.triunitystudios.things
+      #          packageName: <your Android application id>
       #          releaseFiles: ${{steps.sign_app.outputs.signedReleaseFile}}
       #          track: dev
       #          changesNotSentForReview: true # Why can't it be "false"?
 
       - name: Build for web
+        env:
+          # The instance values (things/lib/global/app_config.dart). An empty value turns its feature off.
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
+          TERMS_AND_CONDITIONS_URL: ${{ vars.TERMS_AND_CONDITIONS_URL }}
+          CREDITS_NAME: ${{ vars.CREDITS_NAME }}
+          CREDITS_URL: ${{ vars.CREDITS_URL }}
+          ADMIN_USER_IDS: ${{ vars.ADMIN_USER_IDS }}
         run: |
           BUILD_TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           GIT_COMMIT_HASH=$(git rev-parse --short HEAD)
-          flutter build web --release --verbose --pwa-strategy none --dart-define=BUILD_TIMESTAMP=$BUILD_TIMESTAMP --dart-define=GIT_COMMIT_HASH=$GIT_COMMIT_HASH
+          flutter build web --release --verbose --pwa-strategy none \
+            --dart-define=BUILD_TIMESTAMP="$BUILD_TIMESTAMP" \
+            --dart-define=GIT_COMMIT_HASH="$GIT_COMMIT_HASH" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
+            --dart-define=GOOGLE_OAUTH_CLIENT_ID="$GOOGLE_OAUTH_CLIENT_ID" \
+            --dart-define=TERMS_AND_CONDITIONS_URL="$TERMS_AND_CONDITIONS_URL" \
+            --dart-define=CREDITS_NAME="$CREDITS_NAME" \
+            --dart-define=CREDITS_URL="$CREDITS_URL" \
+            --dart-define=ADMIN_USER_IDS="$ADMIN_USER_IDS"
         working-directory: ./things
 
       - name: Post-process build for versioned deployment
