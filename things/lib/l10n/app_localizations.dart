@@ -1733,7 +1733,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidEmail.
   ///
   /// In en, this message translates to:
-  /// **'Enter a complete email address'**
+  /// **'Enter a complete email address, without accents or spaces'**
   String get invalidEmail;
 
   /// No description provided for @email.
@@ -1759,6 +1759,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the people who allow you to add them. Check your connection and try again later.'**
   String get couldNotLoadPeopleWhoAllowYou;
+
+  /// No description provided for @verifyEmailToEditAllowList.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email to choose who can add you to groups. The people you allow see this email, so it must be yours.'**
+  String get verifyEmailToEditAllowList;
+
+  /// No description provided for @memberWithoutProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Has not opened the app since the last update'**
+  String get memberWithoutProfile;
 
   /// No description provided for @noResultsFound.
   ///

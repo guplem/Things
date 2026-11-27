@@ -63,16 +63,22 @@ class UserRepository extends iRepository<UserFS> {
     return documentReference([LoggedUserService().userNotifier.value!.id!]);
   }
 
+  final Set<String> _uidsWithoutProfile = <String>{};
+
+  /// Whether the last read of the profile of [uid] found no document: the member has not opened the app since issue #66.
+  /// The UI then shows an honest label instead of a blank name.
+  bool hasNoPublicProfile(String? uid) => _uidsWithoutProfile.contains(uid);
+
   /// The public profiles of [userIds], one `get` stream per user, because `firestore.rules` forbids a query on `publicProfiles`.
   /// A user whose profile does not exist yet (they have not opened the app since issue #66) comes back with only the ID.
   Stream<Set<UserFS>> publicProfilesStream({required Set<String> userIds}) {
     if (userIds.isEmpty) return Stream<Set<UserFS>>.value(<UserFS>{});
     return CombineLatestStream.list<UserFS>(
       userIds.map(
-        (String uid) => _publicProfiles
-            .doc(uid)
-            .snapshots()
-            .map((DocumentSnapshot<Map<String, dynamic>> snapshot) => UserDirectory.userFromPublicProfile(uid: uid, profile: snapshot.data())),
+        (String uid) => _publicProfiles.doc(uid).snapshots().map((DocumentSnapshot<Map<String, dynamic>> snapshot) {
+          snapshot.exists ? _uidsWithoutProfile.remove(uid) : _uidsWithoutProfile.add(uid);
+          return UserDirectory.userFromPublicProfile(uid: uid, profile: snapshot.data());
+        }),
       ),
     ).map((List<UserFS> users) => users.toSet());
   }
@@ -105,11 +111,15 @@ class UserRepository extends iRepository<UserFS> {
         .collectionGroup(UserDirectory.invitersCollection)
         .where("email", isEqualTo: email)
         .get();
-    final Set<String> userIds = entries.docs
-        .map((QueryDocumentSnapshot<Map<String, dynamic>> entry) => entry.reference.parent.parent?.id)
-        .whereType<String>()
-        .toSet();
-    return publicProfilesStream(userIds: userIds).first;
+    // The owner's email comes from the entry, which firestore.rules ties to the owner's verified sign-in email.
+    // The picker shows it, because the display name is free text that anyone can choose.
+    final Map<String, String> ownerEmailByUid = <String, String>{
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> entry in entries.docs)
+        if (entry.reference.parent.parent?.id != null && entry.data()["ownerEmail"] is String)
+          entry.reference.parent.parent!.id: entry.data()["ownerEmail"] as String,
+    };
+    final Set<UserFS> profiles = await publicProfilesStream(userIds: ownerEmailByUid.keys.toSet()).first;
+    return profiles.map((UserFS user) => user.copyWith(email: ownerEmailByUid[user.id])).toSet();
   }
 
   /// The allow-list of the logged user: the emails of the people who may add the logged user to their groups.
@@ -121,7 +131,7 @@ class UserRepository extends iRepository<UserFS> {
 
   /// Adds [email] to the allow-list of the logged user. Returns false, and writes nothing, when [email] is not a complete email.
   Future<bool> addToAllowList(String email) async {
-    final Map<String, dynamic>? fields = UserDirectory.inviterFields(email: email);
+    final Map<String, dynamic>? fields = UserDirectory.inviterFields(email: email, ownerEmail: FirebaseAuth.instance.currentUser?.email);
     if (fields == null) return false;
     await _allowList().doc(fields["email"] as String).set(fields);
     Debug.logUploaded("Email added to the allow-list of the logged user");
