@@ -10,6 +10,7 @@ export "package:things_core/src/document/firestore_document.dart";
 export "package:things_core/src/frequency/frequency_data.dart";
 export "package:things_core/src/frequency/time_period.dart";
 export "package:things_core/src/group/group_fs.dart";
+export "package:things_core/src/group/group_membership.dart";
 export "package:things_core/src/group/need_definition.dart";
 export "package:things_core/src/schedule/day_time.dart";
 export "package:things_core/src/schedule/day_time_frame.dart";
