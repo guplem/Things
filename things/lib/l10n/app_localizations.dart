@@ -1205,8 +1205,8 @@ abstract class AppLocalizations {
   /// No description provided for @credits.
   ///
   /// In en, this message translates to:
-  /// **'Made with ❤️ by Guillem Poy'**
-  String get credits;
+  /// **'Made with ❤️ by {name}'**
+  String credits(String name);
 
   /// No description provided for @canNotBeDoneNowTitle.
   ///
@@ -2041,6 +2041,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Here is the planing for your current session based on your preferences.'**
   String get sessionPlanDescription;
+
+  /// No description provided for @instanceNotConfiguredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This instance is not configured'**
+  String get instanceNotConfiguredTitle;
+
+  /// No description provided for @instanceNotConfiguredMissingProjectId.
+  ///
+  /// In en, this message translates to:
+  /// **'The build does not say which Firebase project it expects. Pass FIREBASE_PROJECT_ID with --dart-define (or --dart-define-from-file), with the id of your own Firebase project. See \"Instance values\" in things/README.md.'**
+  String get instanceNotConfiguredMissingProjectId;
+
+  /// No description provided for @instanceNotConfiguredProjectMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The build expects the Firebase project \"{expected}\", but firebase_options.dart points to \"{actual}\". Run \"flutterfire configure --project={expected}\" in the things folder, or fix FIREBASE_PROJECT_ID. See \"Instance values\" in things/README.md.'**
+  String instanceNotConfiguredProjectMismatch(String expected, String actual);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
