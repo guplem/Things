@@ -7,6 +7,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
+import "package:things/module/group/group_members_feedback.dart";
 import "package:things/module/need/data/need_definition.dart";
 import "package:things/module/need/needs_manager_editor.dart";
 import "package:things/module/user/user_members_editor.dart";
@@ -108,10 +109,13 @@ class _GroupPageState extends State<GroupPage> {
                               tooltip: localizedText(context).abandonGroup,
                               icon: const Icon(AppIcons.leaveGroup),
                               onPressed: () {
-                                GroupRepository().updateMembers(
-                                  groupId: savedGroup.id!,
-                                  newMembers: savedGroup.members.where((element) => element != LoggedUserService().userNotifier.value!.id),
-                                );
+                                // Leaving only removes a member, which the rules always allow; the repository logs any error.
+                                GroupRepository()
+                                    .updateMembers(
+                                      groupId: savedGroup.id!,
+                                      newMembers: savedGroup.members.where((element) => element != LoggedUserService().userNotifier.value!.id),
+                                    )
+                                    .catchError((Object _) {});
                                 AppRouter().replaceAll([const HubRoute()]);
                               },
                             );
@@ -275,10 +279,23 @@ class _GroupPageState extends State<GroupPage> {
       "Trying to save a group not allowed to be saved because of: ${forbidingSaveErrorNotifier.value}",
     );
 
+    GroupFS newGroup = _getUpdated(savedGroup);
+    final String? tooMany = GroupMembersFeedback.checkBeforeWrite(context, before: savedGroup.members, after: newGroup.members);
+    if (tooMany != null) {
+      GroupMembersFeedback.show(context, tooMany);
+      return;
+    }
+
     savingNotifier.value = true;
 
-    GroupFS newGroup = _getUpdated(savedGroup);
-    await GroupRepository().set(objects: {newGroup});
+    try {
+      await GroupRepository().set(objects: {newGroup});
+    } catch (error) {
+      savingNotifier.value = false;
+      if (!mounted) rethrow;
+      GroupMembersFeedback.show(context, GroupMembersFeedback.messageForError(context, error));
+      return;
+    }
 
     // No need to set the savingNotifier to false, since the page will be popped. Setting it to false makes the "SaveBeforeExitWarning" to be shown
     // savingNotifier.value = false;

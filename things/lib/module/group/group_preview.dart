@@ -6,6 +6,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
+import "package:things/module/group/group_members_feedback.dart";
 import "package:things/module/search/search_page.dart";
 import "package:things/module/thing/thing_creation.dart";
 import "package:things/module/user/user_members_editor.dart";
@@ -125,8 +126,18 @@ class _GroupPreviewState extends State<GroupPreview> {
           UserMembersEditor(
             hideUsersInPreview: [LoggedUserService().userNotifier.value!.id ?? "dummyId"],
             initialValue: group.members,
-            onUpdate: (newMembers) {
-              GroupRepository().updateMembers(groupId: group.id!, newMembers: newMembers);
+            onUpdate: (newMembers) async {
+              final String? tooMany = GroupMembersFeedback.checkBeforeWrite(context, before: group.members, after: newMembers);
+              if (tooMany != null) {
+                GroupMembersFeedback.show(context, tooMany);
+                return;
+              }
+              try {
+                await GroupRepository().updateMembers(groupId: group.id!, newMembers: newMembers);
+              } catch (error) {
+                if (!context.mounted) return;
+                GroupMembersFeedback.show(context, GroupMembersFeedback.messageForError(context, error));
+              }
             },
           ),
           IconButton(

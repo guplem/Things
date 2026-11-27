@@ -1772,6 +1772,18 @@ abstract class AppLocalizations {
   /// **'Has not opened the app since the last update'**
   String get memberWithoutProfile;
 
+  /// No description provided for @tooManyMembersAddedAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add at most {count} people at once. Save, then add the others.'**
+  String tooManyMembersAddedAtOnce(int count);
+
+  /// No description provided for @memberDidNotAllowYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add one of these people: they have not allowed you to add them to groups. Ask them to add your email in their settings, under \"People who can add me to groups\".'**
+  String get memberDidNotAllowYou;
+
   /// No description provided for @noResultsFound.
   ///
   /// In en, this message translates to:
