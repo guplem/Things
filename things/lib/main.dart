@@ -11,10 +11,12 @@ import "package:statsfl/statsfl.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/global/app_config.dart";
 import "package:things/global/firebase_options.dart";
+import "package:things/global/firebase_project_check.dart";
 import "package:things/global/languages_values.dart";
 import "package:things/l10n/app_localizations.dart";
 import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
+import "package:things/module/instance/instance_not_configured_app.dart";
 import "package:things/module/user/data/user_fs.dart";
 import "package:things/router/app_router.dart";
 import "package:things/theme/theme_custom.dart";
@@ -28,8 +30,20 @@ Future<void> main() async {
   MapperContainer.globals.use(const TimeOfDayMapper());
   MapperContainer.globals.use(const DurationMapper());
 
-  // Configure firebase
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Configure firebase, but only for the project this build expects: firebase_options.dart is committed
+  // with one instance's project, and a fork that has not replaced it must not use that instance's data.
+  final FirebaseOptions firebaseOptions = DefaultFirebaseOptions.currentPlatform;
+  final FirebaseProjectCheckResult projectCheck = FirebaseProjectCheck.evaluate(
+    configuredProjectId: AppConfig.firebaseProjectId,
+    generatedProjectId: firebaseOptions.projectId,
+  );
+  if (projectCheck != FirebaseProjectCheckResult.ok) {
+    runApp(
+      InstanceNotConfiguredApp(result: projectCheck, configuredProjectId: AppConfig.firebaseProjectId, generatedProjectId: firebaseOptions.projectId),
+    );
+    return;
+  }
+  await Firebase.initializeApp(options: firebaseOptions);
 
   FirebaseFirestore.instance.settings = const Settings(
     cacheSizeBytes: Settings

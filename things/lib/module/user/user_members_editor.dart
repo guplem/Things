@@ -57,7 +57,7 @@ class _GroupMembersAreaState extends State<UserMembersEditor> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<Set<UserFS>>(
-      stream: UserRepository().fetchManyStream(documentIds: members ?? {}),
+      stream: UserRepository().publicProfilesStream(userIds: members ?? {}),
       builder: ((BuildContext context, AsyncSnapshot<Set<UserFS>> snapshot) {
         return ShimmerEffect(
           enabled: !snapshot.hasData || widget.initialValue == null,

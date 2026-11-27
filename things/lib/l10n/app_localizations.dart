@@ -1205,8 +1205,8 @@ abstract class AppLocalizations {
   /// No description provided for @credits.
   ///
   /// In en, this message translates to:
-  /// **'Made with ❤️ by Guillem Poy'**
-  String get credits;
+  /// **'Made with ❤️ by {name}'**
+  String credits(String name);
 
   /// No description provided for @canNotBeDoneNowTitle.
   ///
@@ -1694,6 +1694,84 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Covered need} other{Covered needs}}'**
   String metNeeds(num count);
 
+  /// No description provided for @verificationEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email sent'**
+  String get verificationEmailSent;
+
+  /// No description provided for @sendVerificationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send verification email'**
+  String get sendVerificationEmail;
+
+  /// No description provided for @verifyEmailToAddMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email to see the people who allow you to add them. Open the link in the email, then come back here.'**
+  String get verifyEmailToAddMembers;
+
+  /// No description provided for @nobodyAllowsYouYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has allowed you to add them yet. Ask the person to add your email in their settings, under \"People who can add me to groups\".'**
+  String get nobodyAllowsYouYet;
+
+  /// No description provided for @allowListDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the email of each person who may add you to their groups. Only these people can find you when they add members.'**
+  String get allowListDescription;
+
+  /// No description provided for @allowListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People who can add me to groups'**
+  String get allowListTitle;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a complete email address, without accents or spaces'**
+  String get invalidEmail;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @couldNotSaveChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the change. Check your connection and try again.'**
+  String get couldNotSaveChange;
+
+  /// No description provided for @couldNotSendVerificationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the verification email. Try again in a few minutes.'**
+  String get couldNotSendVerificationEmail;
+
+  /// No description provided for @couldNotLoadPeopleWhoAllowYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the people who allow you to add them. Check your connection and try again later.'**
+  String get couldNotLoadPeopleWhoAllowYou;
+
+  /// No description provided for @verifyEmailToEditAllowList.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email to choose who can add you to groups. The people you allow see this email, so it must be yours.'**
+  String get verifyEmailToEditAllowList;
+
+  /// No description provided for @memberWithoutProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Has not opened the app since the last update'**
+  String get memberWithoutProfile;
+
   /// No description provided for @noResultsFound.
   ///
   /// In en, this message translates to:
@@ -2041,6 +2119,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Here is the planing for your current session based on your preferences.'**
   String get sessionPlanDescription;
+
+  /// No description provided for @instanceNotConfiguredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This instance is not configured'**
+  String get instanceNotConfiguredTitle;
+
+  /// No description provided for @instanceNotConfiguredMissingProjectId.
+  ///
+  /// In en, this message translates to:
+  /// **'The build does not say which Firebase project it expects. Pass FIREBASE_PROJECT_ID with --dart-define (or --dart-define-from-file), with the id of your own Firebase project. See \"Instance values\" in things/README.md.'**
+  String get instanceNotConfiguredMissingProjectId;
+
+  /// No description provided for @instanceNotConfiguredProjectMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The build expects the Firebase project \"{expected}\", but firebase_options.dart points to \"{actual}\". Run \"flutterfire configure --project={expected}\" in the things folder, or fix FIREBASE_PROJECT_ID. See \"Instance values\" in things/README.md.'**
+  String instanceNotConfiguredProjectMismatch(String expected, String actual);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
