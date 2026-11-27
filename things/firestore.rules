@@ -23,10 +23,18 @@ service cloud.firestore {
     // The public part of a user, shown in group member lists. Any signed-in
     // user can get one document by its ID; nobody can list or query the
     // collection, so a stranger cannot enumerate users.
+    // Other members' apps render these values, so the rules check type and size.
+    function isNullOrStringUpTo(value, maxSize) {
+      return value == null || (value is string && value.size() <= maxSize);
+    }
+
     match /publicProfiles/{userId} {
       allow get: if signedIn();
       allow create, update: if isOwner(userId)
-        && request.resource.data.keys().hasOnly(["displayName", "photoURL", "colorSelected"]);
+        && request.resource.data.keys().hasOnly(["displayName", "photoURL", "colorSelected"])
+        && isNullOrStringUpTo(request.resource.data.get("displayName", null), 200)
+        && isNullOrStringUpTo(request.resource.data.get("photoURL", null), 2048)
+        && request.resource.data.get("colorSelected", 0) is int;
       allow delete: if isOwner(userId);
     }
 

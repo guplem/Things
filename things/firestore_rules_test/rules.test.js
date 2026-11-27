@@ -103,6 +103,15 @@ describe("publicProfiles", () => {
     await assertFails(setDoc(doc(as(alice), "publicProfiles", alice.uid), { displayName: "Alice", email: alice.email }));
   });
 
+  test("a profile holds only values of the right type and size", async () => {
+    const own = doc(as(alice), "publicProfiles", alice.uid);
+    await assertSucceeds(setDoc(own, { displayName: null, photoURL: null, colorSelected: 1 }));
+    await assertFails(setDoc(own, { displayName: "Alice", photoURL: null, colorSelected: "red" }));
+    await assertFails(setDoc(own, { displayName: "Alice", photoURL: 5, colorSelected: 1 }));
+    await assertFails(setDoc(own, { displayName: "x".repeat(201), photoURL: null, colorSelected: 1 }));
+    await assertFails(setDoc(own, { displayName: "Alice", photoURL: "https://x/" + "y".repeat(2048), colorSelected: 1 }));
+  });
+
   test("a user cannot write another user's profile", async () => {
     await assertFails(setDoc(doc(as(bob), "publicProfiles", alice.uid), { displayName: "Not Alice" }));
     await assertFails(deleteDoc(doc(as(bob), "publicProfiles", alice.uid)));
@@ -114,6 +123,17 @@ describe("inviters (the allow-list of who may add a user to groups)", () => {
     const snapshot = await assertSucceeds(whoAllowed(as(bob), bob.email));
     const owners = snapshot.docs.map((d) => d.ref.parent.parent.id);
     if (owners.length !== 1 || owners[0] !== alice.uid) throw new Error(`Expected only alice, got ${owners}`);
+  });
+
+  test("the email of the sign-in token matches in any letter case", async () => {
+    await assertSucceeds(whoAllowed(as({ uid: bob.uid, email: "Bob@Example.com" }), bob.email));
+  });
+
+  test("a token without an email, or with a non-boolean email_verified claim, cannot ask", async () => {
+    const noEmail = env.authenticatedContext(bob.uid).firestore();
+    await assertFails(whoAllowed(noEmail, bob.email));
+    const stringClaim = env.authenticatedContext(bob.uid, { email: bob.email, email_verified: "true" }).firestore();
+    await assertFails(whoAllowed(stringClaim, bob.email));
   });
 
   test("a user cannot ask who allowed another email", async () => {
