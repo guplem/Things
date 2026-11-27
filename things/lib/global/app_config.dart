@@ -1,28 +1,54 @@
-// The String? types below are intentional even while this instance's values are non-null:
-// a fork disables a feature by setting its value to null (see each field's doc).
-// ignore_for_file: unnecessary_nullable_for_final_variable_declarations
-
 /// Values that are specific to ONE deployment ("instance") of the app.
-/// If you fork this project, replace these values with your own.
+///
+/// The values come from `--dart-define` at build time, never from this file, so a fork
+/// that sets nothing ships no value of another instance. An empty or missing value
+/// turns its feature off. CI passes the GitHub repository variables of the same names
+/// (`.github/workflows/automatic-deployment.yml`); a local run passes a JSON file with
+/// `--dart-define-from-file`. The full list is in `things/README.md`, "Instance values".
 /// All of them end up in the compiled web bundle, so none of them is a secret.
 class AppConfig {
   AppConfig._();
 
+  static const String _googleOAuthClientId = String.fromEnvironment("GOOGLE_OAUTH_CLIENT_ID");
+  static const String _termsAndConditionsUrl = String.fromEnvironment("TERMS_AND_CONDITIONS_URL");
+  static const String _creditsName = String.fromEnvironment("CREDITS_NAME");
+  static const String _creditsUrl = String.fromEnvironment("CREDITS_URL");
+  static const String _adminUserIds = String.fromEnvironment("ADMIN_USER_IDS");
+  static const String _firebaseProjectId = String.fromEnvironment("FIREBASE_PROJECT_ID");
+
   /// OAuth client id for "Sign in with Google". Find yours in the Firebase
   /// console: Authentication > Sign-in method > Google > Web SDK configuration.
-  /// Set to null to hide the Google sign-in button entirely.
-  static const String? googleOAuthClientId = "1090794595480-1mqnj0i0pebt8o4ecm73rknt47v5g2kd.apps.googleusercontent.com";
+  /// Null hides the Google sign-in button.
+  static final String? googleOAuthClientId = optionalValue(_googleOAuthClientId);
 
   /// Link shown on the login page next to "terms and conditions".
-  /// Set to null to hide the link.
-  static const String? termsAndConditionsUrl = "https://triunitystudios.com/WhatIsNextTerms.html";
+  /// Null hides the link.
+  static final String? termsAndConditionsUrl = optionalValue(_termsAndConditionsUrl);
 
-  /// Link opened when tapping the credits text in Settings.
-  /// Set to null to make the credits text not tappable.
-  static const String? creditsUrl = "https://triunitystudios.com";
+  /// Name shown in the "Made with ❤️ by {name}" line in Settings.
+  /// Null hides the credits line.
+  static final String? creditsName = optionalValue(_creditsName);
 
-  /// Firebase Auth user ids (UIDs) allowed through AdminGuard routes.
+  /// Link opened when tapping the credits line in Settings.
+  /// Null makes the credits line not tappable.
+  static final String? creditsUrl = optionalValue(_creditsUrl);
+
+  /// Firebase Auth user ids (UIDs) allowed through AdminGuard routes, from a comma-separated value.
   /// In debug builds every user has admin access regardless of this list.
   /// Find your UID in the Firebase console: Authentication > Users.
-  static const List<String> adminUserIds = <String>["NHrLfqeYNEa4Yv33edH1splszo32"];
+  static final List<String> adminUserIds = parseIdList(_adminUserIds);
+
+  /// The Firebase project id that this instance expects. `main.dart` refuses to start when it is
+  /// null or differs from the project in the generated `firebase_options.dart`
+  /// (see `FirebaseProjectCheck`), so a fork never talks to another instance's project by accident.
+  static final String? firebaseProjectId = optionalValue(_firebaseProjectId);
+
+  static String? optionalValue(String raw) {
+    final String trimmed = raw.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  static List<String> parseIdList(String raw) {
+    return raw.split(",").map((String id) => id.trim()).where((String id) => id.isNotEmpty).toList();
+  }
 }
