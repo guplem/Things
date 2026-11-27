@@ -92,8 +92,10 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
         .then((_) {
           Debug.logUploaded("Members of group $groupId updated to '${newMembers.toString()}'");
         })
-        .catchError((error) {
+        .catchError((Object error) {
           Debug.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error");
+          // The caller shows the refusal: firestore.rules refuse to add a person who did not allow the writer.
+          throw error;
         });
   }
 
