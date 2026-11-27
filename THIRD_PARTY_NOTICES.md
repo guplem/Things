@@ -2,9 +2,12 @@
 
 The GPL-3.0 licence in [LICENSE](LICENSE) covers the code of this repository. This file lists the artwork that the app shows: what this project made itself, and what other people made. Material that other people made keeps its own licence.
 
-## Original icons of this project
+## Original artwork of this project
 
-The icons of the rejection page (`things/assets/icons/rejection_*.svg`) are original work of this project. They were drawn from scratch for this app, with the Material style as the only reference. They are not copied or traced from other icon sets. The GPL-3.0 licence of this repository covers them, like the code.
+The GPL-3.0 licence of this repository covers these files, like the code:
+
+- **App icon** (`things/assets/images/icon.png`, `things/assets/images/iconHD.png`): the work of the project's author.
+- **Rejection page icons** (`things/assets/icons/rejection_*.svg`): drawn from scratch for this app, with the Material style as the only reference. They are not copied or traced from other icon sets.
 
 ## Material Icons
 
