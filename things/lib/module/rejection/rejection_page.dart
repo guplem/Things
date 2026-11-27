@@ -168,7 +168,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                       ),
                                       title: localizedText(context).thingNeedsRejectionTitle,
                                       explanation: localizedText(context).thingNeedsRejectionExplanation,
-                                      image: Image.asset("assets/images/need.png"),
+                                      icon: AppIcons.need,
                                       selectedText: localizedText(context).thingTimeRejectionSelected,
                                     ),
 
@@ -190,7 +190,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
-                                      image: Image.asset("assets/images/dependency.png"),
+                                      icon: AppIcons.dependency,
                                       title: localizedText(context).thingDependencyRejectionTitle,
                                       explanation: localizedText(context).thingDependencyRejectionExplanation,
                                     ),
@@ -218,7 +218,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                       ),
                                       title: localizedText(context).thingTimeRejectionTitle,
                                       explanation: localizedText(context).thingTimeRejectionExplanation,
-                                      image: Image.asset("assets/images/time1.png"),
+                                      icon: AppIcons.duration,
                                       selectedText: localizedText(context).thingTimeRejectionSelected,
                                     ),
 
@@ -234,7 +234,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
-                                      image: Image.asset("assets/images/schedule.png"),
+                                      icon: AppIcons.schedule,
                                       title: localizedText(context).canNotBeDoneNowTitle,
                                       explanation: localizedText(context).canNotBeDoneNowExplanation,
                                     ),
@@ -253,7 +253,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           isFinished = newValue != null && (newValue.isInfinite || newValue.repetitions > 1);
                                         },
                                       ),
-                                      image: Image.asset("assets/images/frequency.png"),
+                                      icon: AppIcons.frequency,
                                       title: localizedText(context).tooMuchFrequencyTitle,
                                       explanation: localizedText(context).tooMuchFrequencyExplanation,
                                     ),
@@ -277,7 +277,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
-                                      image: Image.asset("assets/images/importance.png"),
+                                      icon: AppIcons.importance,
                                       title: localizedText(context).thingImportanceRejectionTitle,
                                       explanation: localizedText(context).thingImportanceRejectionExplanation,
                                     ),
@@ -303,7 +303,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
-                                      image: Image.asset("assets/images/done2.png"),
+                                      icon: AppIcons.statusComplete,
                                       title: localizedText(context).thingStatusRejectionTitle,
                                       explanation: localizedText(context).thingStatusRejectionExplanation,
                                     ),
