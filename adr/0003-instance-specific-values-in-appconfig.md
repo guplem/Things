@@ -1,36 +1,44 @@
-# Instance-specific values centralized in AppConfig
+# Instance-specific values read by AppConfig from build-time defines
 
 ## Context
 
-Before this change, values that differ per fork or deployment, but are not secret, were hardcoded at their point of use: the Google Sign-In OAuth client id in `things/lib/main.dart`, the terms-and-conditions and credits URLs in `things/lib/module/auth/login_page.dart` and `things/lib/module/settings/settings_page.dart`, and the list of admin user UIDs in `UserFS.hasAdminAccess()` (`things/lib/module/user/data/user_fs.dart`). Forking the app and pointing it at a new Firebase project meant grepping across unrelated UI and model files to find every value that needed to change, with no single place listing them and no way to turn a feature off (e.g., no terms-and-conditions link) if a fork's owner didn't want it.
+Some values differ per fork or deployment ("instance") but are not secret: the Google Sign-In OAuth client id, the terms-and-conditions link, the credits name and link, and the admin user ids. A fork that copies the repository must not ship another instance's values. It must not show the author's name, link to the author's pages, or grant admin access to the author's user id.
 
-None of these values are secrets: Flutter web compiles `const` values directly into the JS bundle served to the browser, so a value is equally visible to anyone inspecting the built app no matter which file declares it. The concern this change addresses is forkability and discoverability, not security; Firestore-side access control is a separate, already-recorded decision (`adr/0002-firestore-security-rules-authorization.md`).
-
-The codebase already had a precedent for a single static holder class for cross-cutting constants: `things/lib/global/build_info.dart`'s `BuildInfo` (private constructor, `static const` fields for build metadata sourced from `--dart-define`).
+None of these values is a secret. Flutter web compiles them into the JavaScript bundle, so any visitor can read them. The concern is forkability, not security. Firestore access control is a separate decision (`adr/0002-firestore-security-rules-authorization.md`).
 
 ## Decision
 
-`things/lib/global/app_config.dart`'s `AppConfig` class is the single place for instance-specific, non-secret configuration: `googleOAuthClientId`, `termsAndConditionsUrl`, `creditsUrl` (all `String?`), and `adminUserIds` (`List<String>`). It follows `BuildInfo`'s shape (private unnamed constructor, `static const` fields) so it is never instantiated.
+The repository holds no instance's value. `things/lib/global/app_config.dart` (`AppConfig`) reads six values with `String.fromEnvironment`: `FIREBASE_PROJECT_ID`, `GOOGLE_OAUTH_CLIENT_ID`, `TERMS_AND_CONDITIONS_URL`, `CREDITS_NAME`, `CREDITS_URL`, and `ADMIN_USER_IDS` (comma-separated). An empty value means "off". The fields are `static final`, not `const`, because they run a trim and parse step.
 
-Each nullable field disables the feature it gates when set to `null`, and every consumer checks the value rather than assuming it is set:
+Each consumer checks its value and hides the feature when it is null:
 
-- `main.dart` adds `GoogleProvider` to Firebase UI Auth only when `googleOAuthClientId != null`.
-- `login_page.dart` only renders the terms `RichText` and only opens the URL when `termsAndConditionsUrl != null`.
-- `settings_page.dart` only opens a URL from the credits tap when `creditsUrl != null`.
-- `adminUserIds` has no null "off" state (it is not nullable); an empty list means no non-debug admins. In debug builds, `UserFS.hasAdminAccess()` grants access regardless of this list.
+- `main.dart` adds `GoogleProvider` only when `googleOAuthClientId` is not null.
+- The login page shows the terms link only when `termsAndConditionsUrl` is not null.
+- Settings shows the credits line only when `creditsName` is not null. The text comes from the parametrized localized string `credits(name)`. The line opens `creditsUrl` only when that is not null.
+- `adminUserIds` is a list. An empty list means no admins in release builds. Debug builds give admin access to everyone.
 
-Every field's doc comment states what setting it to `null` (or, for `adminUserIds`, an empty list) does, and where to find the right value. A file-level `// ignore_for_file: unnecessary_nullable_for_final_variable_declarations` comment is needed because this deployment's own fields are always non-null; the nullability exists for forks, not for this instance.
+Where the values come from:
 
-**Rejected alternative:** pass these values via `--dart-define` compile-time flags, the way `BuildInfo` does. Rejected because these are per-fork constants that rarely change once set, unlike build metadata that changes every build; keeping them in a Dart file next to their doc comments and Firebase-console pointers is discoverable by reading the code, whereas dart-define flags would need separate documentation and would have to be threaded through the CI workflow and every local run/build command too.
+- **Deploy:** the workflow passes GitHub repository variables of the same names to `flutter build web` with `--dart-define`. The author's values live as variables in the upstream repository.
+- **Local run:** `--dart-define-from-file=instance.json`. Git ignores `instance.json`. `things/instance.example.json` is the template. The VS Code and IntelliJ run configurations pass the file.
+
+**Startup guard for the Firebase project.** `things/lib/global/firebase_options.dart` is generated and committed, so it cannot be made neutral: a fresh clone would not compile. A fork that skips `flutterfire configure` would otherwise read and write the author's project. Before `Firebase.initializeApp`, `main.dart` calls `FirebaseProjectCheck.evaluate`. If `FIREBASE_PROJECT_ID` is missing, or differs from the project in `firebase_options.dart`, the app shows `InstanceNotConfiguredApp` (a localized screen) and never touches Firebase.
+
+**Rejected alternatives:**
+
+- Keep the author's values committed in `app_config.dart`. Rejected because every fork then ships the author's name, links, and admin user id until its owner finds and changes them.
+- Inject the author's values from the workflow only when `github.repository` is the upstream repository. Rejected because the values would still sit in the tree of every fork.
 
 ## Consequences
 
 **Positive:**
 
-- One file lists everything a fork should consider changing; each field says what happens if left as-is or set to `null`, so forking no longer requires hunting for hardcoded values across UI and model files.
-- Consumers degrade gracefully (hide or no-op the feature) instead of shipping another deployment's placeholder value when a fork leaves a field at its default or sets it to `null`.
+- A fork ships no value of another instance. A missing value turns its feature off instead of showing a wrong one.
+- `things/README.md` ("Instance values") lists every value in one table.
 
 **Trade-offs and follow-up:**
 
-- Fields are `const`, so changing them requires a rebuild; they are not runtime-configurable, which is fine since they are non-secret, compiled-in values, not environment secrets.
-- Add future instance-specific, non-secret values here rather than inlining them at their call site. Anything that is an actual secret (e.g., an API key needing server-side protection) must not go in this file, since every `const` here ships to the client.
+- Every local run and build must pass the define file. Without it, the app shows the "not configured" screen.
+- Tests run without defines, so every value is off in tests. A test that needs a value must call the pure helpers (`optionalValue`, `parseIdList`) or pass inputs directly.
+- Add a new instance value as a define here, in the workflow, in `instance.example.json`, and in the README table. Never put a real secret here: every value ships to the client.
+- The mobile and desktop application ids still name the author. Things deploys only the web app, so they stay as they are. `things/README.md` documents them.
