@@ -1742,6 +1742,24 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get email;
 
+  /// No description provided for @couldNotSaveChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the change. Check your connection and try again.'**
+  String get couldNotSaveChange;
+
+  /// No description provided for @couldNotSendVerificationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the verification email. Try again in a few minutes.'**
+  String get couldNotSendVerificationEmail;
+
+  /// No description provided for @couldNotLoadPeopleWhoAllowYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the people who allow you to add them. Check your connection and try again later.'**
+  String get couldNotLoadPeopleWhoAllowYou;
+
   /// No description provided for @noResultsFound.
   ///
   /// In en, this message translates to:

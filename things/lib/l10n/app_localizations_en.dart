@@ -1026,6 +1026,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get email => 'Email';
 
   @override
+  String get couldNotSaveChange => 'Could not save the change. Check your connection and try again.';
+
+  @override
+  String get couldNotSendVerificationEmail => 'Could not send the verification email. Try again in a few minutes.';
+
+  @override
+  String get couldNotLoadPeopleWhoAllowYou => 'Could not load the people who allow you to add them. Check your connection and try again later.';
+
+  @override
   String get noResultsFound => 'No results found';
 
   @override

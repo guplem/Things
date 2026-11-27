@@ -27,9 +27,27 @@ class _AllowListEditorState extends State<AllowListEditor> {
 
   Future<void> _add(BuildContext context) async {
     final String invalidEmail = localizedText(context).invalidEmail;
-    final bool added = await UserRepository().addToAllowList(_emailController.text);
-    _error.value = added ? null : invalidEmail;
-    if (added) _emailController.clear();
+    final String saveFailed = localizedText(context).couldNotSaveChange;
+    String? error;
+    try {
+      error = await UserRepository().addToAllowList(_emailController.text) ? null : invalidEmail;
+    } catch (e) {
+      Debug.logError("Failed to add an email to the allow-list: $e");
+      error = saveFailed;
+    }
+    if (!mounted) return;
+    _error.value = error;
+    if (error == null) _emailController.clear();
+  }
+
+  Future<void> _remove(BuildContext context, String email) async {
+    final String saveFailed = localizedText(context).couldNotSaveChange;
+    try {
+      await UserRepository().removeFromAllowList(email);
+    } catch (e) {
+      Debug.logError("Failed to remove an email from the allow-list: $e");
+      if (mounted) _error.value = saveFailed;
+    }
   }
 
   @override
@@ -69,7 +87,7 @@ class _AllowListEditorState extends State<AllowListEditor> {
                   .map(
                     (String email) => InputChip(
                       label: Text(email),
-                      onDeleted: () => UserRepository().removeFromAllowList(email),
+                      onDeleted: () => _remove(context, email),
                       deleteButtonTooltipMessage: localizedText(context).remove,
                     ),
                   )

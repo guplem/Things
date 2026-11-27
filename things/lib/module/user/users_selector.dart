@@ -93,7 +93,8 @@ class _UsersSelectorState extends State<UsersSelector> {
       return _Candidates(emailVerified: true, users: await UserRepository().usersWhoAllowLoggedUser());
     } catch (error) {
       Debug.logError("Failed to load the users who allow the logged user: $error");
-      return const _Candidates(emailVerified: true, users: <UserFS>{});
+      // A failure must not read as "nobody allows you": that sends the person to ask for an entry that may already exist.
+      return const _Candidates(emailVerified: true, users: <UserFS>{}, failed: true);
     }
   }
 
@@ -171,6 +172,12 @@ class _UsersSelectorState extends State<UsersSelector> {
                           builder: (BuildContext context, AsyncSnapshot<_Candidates> snapshot) {
                             final _Candidates? candidates = snapshot.data;
                             if (candidates == null) return const SizedBox.shrink();
+                            if (candidates.failed) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                                child: Text(localizedText(context).couldNotLoadPeopleWhoAllowYou, textAlign: TextAlign.center),
+                              );
+                            }
                             if (!candidates.emailVerified) return const _VerifyEmailNotice();
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 16.0),
@@ -196,8 +203,9 @@ class _UsersSelectorState extends State<UsersSelector> {
 class _Candidates {
   final bool emailVerified;
   final Set<UserFS> users;
+  final bool failed;
 
-  const _Candidates({required this.emailVerified, required this.users});
+  const _Candidates({required this.emailVerified, required this.users, this.failed = false});
 }
 
 class _VerifyEmailNotice extends StatelessWidget {
@@ -213,11 +221,21 @@ class _VerifyEmailNotice extends StatelessWidget {
           const Gap.vertical(),
           FilledButton.tonal(
             onPressed: () async {
-              await UserRepository().sendEmailVerification();
+              bool sent = true;
+              try {
+                await UserRepository().sendEmailVerification();
+              } catch (error) {
+                // For example "too-many-requests" when the person taps again too soon.
+                Debug.logError("Failed to send the verification email: $error");
+                sent = false;
+              }
               if (!context.mounted) return;
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(localizedText(context).verificationEmailSent), behavior: SnackBarBehavior.floating));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(sent ? localizedText(context).verificationEmailSent : localizedText(context).couldNotSendVerificationEmail),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
             },
             child: Text(localizedText(context).sendVerificationEmail),
           ),
