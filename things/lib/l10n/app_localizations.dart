@@ -1694,6 +1694,54 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Covered need} other{Covered needs}}'**
   String metNeeds(num count);
 
+  /// No description provided for @verificationEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email sent'**
+  String get verificationEmailSent;
+
+  /// No description provided for @sendVerificationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send verification email'**
+  String get sendVerificationEmail;
+
+  /// No description provided for @verifyEmailToAddMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email to see the people who allow you to add them. Open the link in the email, then come back here.'**
+  String get verifyEmailToAddMembers;
+
+  /// No description provided for @nobodyAllowsYouYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has allowed you to add them yet. Ask the person to add your email in their settings, under \"People who can add me to groups\".'**
+  String get nobodyAllowsYouYet;
+
+  /// No description provided for @allowListDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the email of each person who may add you to their groups. Only these people can find you when they add members.'**
+  String get allowListDescription;
+
+  /// No description provided for @allowListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People who can add me to groups'**
+  String get allowListTitle;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a complete email address'**
+  String get invalidEmail;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
   /// No description provided for @noResultsFound.
   ///
   /// In en, this message translates to:

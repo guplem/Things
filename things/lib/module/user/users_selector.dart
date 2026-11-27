@@ -23,6 +23,8 @@ class _UsersSelectorState extends State<UsersSelector> {
   String searchQuery = "";
   Timer? _debounce;
   final ValueNotifier<bool> _isFiltering = ValueNotifier<bool>(false);
+  // The picker shows only the users who put the email of the logged user in their allow-list (see UserDirectory).
+  late final Future<_Candidates> _candidates = _loadCandidates();
 
   @override
   void initState() {
@@ -65,10 +67,14 @@ class _UsersSelectorState extends State<UsersSelector> {
 
     // Schedule filtering work off the UI thread
     Future.microtask(() async {
-      Set<UserFS> searchResults = searchQuery.isEmpty ? {} : await UserRepository().usersSearchFuture(searchQuery);
+      final _Candidates candidates = await _candidates;
+      final String query = searchQuery.trim().toLowerCase();
+      final Set<UserFS> searchResults = candidates.users
+          .where((UserFS user) => query.isEmpty || (user.displayName ?? "").toLowerCase().contains(query))
+          .toSet();
 
-      // Exclude already selected users
-      searchResults.removeWhere((element) => selected.contains(element));
+      // Exclude already selected users (by ID: the selected copy can hold other fields)
+      searchResults.removeWhere((element) => selected.any((UserFS user) => user.id == element.id));
       // Exclude users to exclude
       final filteredSearchResults = searchResults.where((element) => !widget.usersThatCannotBeInteractedWith.contains(element.id)).toSet();
 
@@ -79,6 +85,16 @@ class _UsersSelectorState extends State<UsersSelector> {
         });
       }
     });
+  }
+
+  Future<_Candidates> _loadCandidates() async {
+    try {
+      if (!await UserRepository().loggedUserEmailIsVerified()) return const _Candidates(emailVerified: false, users: <UserFS>{});
+      return _Candidates(emailVerified: true, users: await UserRepository().usersWhoAllowLoggedUser());
+    } catch (error) {
+      Debug.logError("Failed to load the users who allow the logged user: $error");
+      return const _Candidates(emailVerified: true, users: <UserFS>{});
+    }
   }
 
   @override
@@ -149,13 +165,61 @@ class _UsersSelectorState extends State<UsersSelector> {
                     children: [
                       ...listItems,
                       // Simplify the no results check like in ThingsSelector
-                      if (searchQuery.isNotEmpty && filteredOptions.isEmpty && !_isFiltering.value)
-                        Padding(padding: const EdgeInsets.symmetric(vertical: 16.0), child: Text(localizedText(context).noResultsFound)),
+                      if (filteredOptions.isEmpty && !_isFiltering.value)
+                        FutureBuilder<_Candidates>(
+                          future: _candidates,
+                          builder: (BuildContext context, AsyncSnapshot<_Candidates> snapshot) {
+                            final _Candidates? candidates = snapshot.data;
+                            if (candidates == null) return const SizedBox.shrink();
+                            if (!candidates.emailVerified) return const _VerifyEmailNotice();
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16.0),
+                              child: Text(
+                                candidates.users.isEmpty ? localizedText(context).nobodyAllowsYouYet : localizedText(context).noResultsFound,
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                          },
+                        ),
                     ],
                   ),
                 ),
               );
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Candidates {
+  final bool emailVerified;
+  final Set<UserFS> users;
+
+  const _Candidates({required this.emailVerified, required this.users});
+}
+
+class _VerifyEmailNotice extends StatelessWidget {
+  const _VerifyEmailNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16.0),
+      child: Column(
+        children: [
+          Text(localizedText(context).verifyEmailToAddMembers, textAlign: TextAlign.center),
+          const Gap.vertical(),
+          FilledButton.tonal(
+            onPressed: () async {
+              await UserRepository().sendEmailVerification();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(localizedText(context).verificationEmailSent), behavior: SnackBarBehavior.floating));
+            },
+            child: Text(localizedText(context).sendVerificationEmail),
           ),
         ],
       ),

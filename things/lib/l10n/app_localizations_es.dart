@@ -1000,6 +1000,33 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get verificationEmailSent => 'Correo de verificación enviado';
+
+  @override
+  String get sendVerificationEmail => 'Enviar correo de verificación';
+
+  @override
+  String get verifyEmailToAddMembers =>
+      'Verifica tu correo para ver las personas que te permiten añadirlas. Abre el enlace del correo y vuelve aquí.';
+
+  @override
+  String get nobodyAllowsYouYet =>
+      'Nadie te ha permitido añadirle todavía. Pide a la persona que añada tu correo en sus ajustes, en \"Personas que pueden añadirme a grupos\".';
+
+  @override
+  String get allowListDescription =>
+      'Añade el correo de cada persona que puede añadirte a sus grupos. Solo estas personas pueden encontrarte cuando añaden miembros.';
+
+  @override
+  String get allowListTitle => 'Personas que pueden añadirme a grupos';
+
+  @override
+  String get invalidEmail => 'Escribe una dirección de correo completa';
+
+  @override
+  String get email => 'Correo electrónico';
+
+  @override
   String get noResultsFound => 'No se encontraron resultados';
 
   @override

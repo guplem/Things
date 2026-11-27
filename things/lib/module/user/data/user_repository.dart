@@ -2,14 +2,15 @@ import "dart:async";
 
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
-import "package:flutter/material.dart";
+import "package:flutter/foundation.dart";
 import "package:things/data/i_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
 import "package:things/module/user/data/user_fs.dart";
-import "package:things_core/things_core.dart" show UserMutations;
+import "package:rxdart/rxdart.dart";
+import "package:things_core/things_core.dart" show UserDirectory, UserMutations;
 
 class UserRepository extends iRepository<UserFS> {
   // Static private reference to the instance
@@ -62,19 +63,109 @@ class UserRepository extends iRepository<UserFS> {
     return documentReference([LoggedUserService().userNotifier.value!.id!]);
   }
 
-  Future<Set<UserFS>> usersSearchFuture(String searchText) async {
-    String filteredSearchText = searchText.trim();
-    if (filteredSearchText.isNullOrEmpty) return {};
-    // SEARCH INFO: https://stackoverflow.com/a/68226813/7927429
-    return await collectionReference()
-        .where("displayName", isGreaterThanOrEqualTo: filteredSearchText)
-        .where("displayName", isLessThanOrEqualTo: "$filteredSearchText\uf7ff")
-        .future();
+  /// The public profiles of [userIds], one `get` stream per user, because `firestore.rules` forbids a query on `publicProfiles`.
+  /// A user whose profile does not exist yet (they have not opened the app since issue #66) comes back with only the ID.
+  Stream<Set<UserFS>> publicProfilesStream({required Set<String> userIds}) {
+    if (userIds.isEmpty) return Stream<Set<UserFS>>.value(<UserFS>{});
+    return CombineLatestStream.list<UserFS>(
+      userIds.map(
+        (String uid) => _publicProfiles
+            .doc(uid)
+            .snapshots()
+            .map((DocumentSnapshot<Map<String, dynamic>> snapshot) => UserDirectory.userFromPublicProfile(uid: uid, profile: snapshot.data())),
+      ),
+    ).map((List<UserFS> users) => users.toSet());
+  }
+
+  /// Whether the sign-in token says that the email of the logged user is verified. `firestore.rules` allows
+  /// [usersWhoAllowLoggedUser] only then. It reloads the user first, so a link clicked since the sign-in counts.
+  Future<bool> loggedUserEmailIsVerified() async {
+    final User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) return false;
+    await user.reload();
+    final User? reloaded = FirebaseAuth.instance.currentUser;
+    if (reloaded == null || !reloaded.emailVerified) return false;
+    // The token keeps the old email_verified claim until it is refreshed.
+    final IdTokenResult token = await reloaded.getIdTokenResult();
+    if (token.claims?["email_verified"] != true) await reloaded.getIdToken(true);
+    return true;
+  }
+
+  /// Sends the verification email of Firebase Auth to the logged user.
+  Future<void> sendEmailVerification() async {
+    await FirebaseAuth.instance.currentUser?.sendEmailVerification();
+  }
+
+  /// The users who have the email of the logged user in their allow-list, so the logged user can add them to a group.
+  /// Requires a verified email (see [loggedUserEmailIsVerified]).
+  Future<Set<UserFS>> usersWhoAllowLoggedUser() async {
+    final String? email = UserDirectory.normalizedEmail(FirebaseAuth.instance.currentUser?.email);
+    if (email == null) return <UserFS>{};
+    final QuerySnapshot<Map<String, dynamic>> entries = await FirebaseFirestore.instance
+        .collectionGroup(UserDirectory.invitersCollection)
+        .where("email", isEqualTo: email)
+        .get();
+    final Set<String> userIds = entries.docs
+        .map((QueryDocumentSnapshot<Map<String, dynamic>> entry) => entry.reference.parent.parent?.id)
+        .whereType<String>()
+        .toSet();
+    return publicProfilesStream(userIds: userIds).first;
+  }
+
+  /// The allow-list of the logged user: the emails of the people who may add the logged user to their groups.
+  Stream<Set<String>> allowListStream() {
+    return _allowList().snapshots().map(
+      (QuerySnapshot<Map<String, dynamic>> snapshot) => snapshot.docs.map((QueryDocumentSnapshot<Map<String, dynamic>> entry) => entry.id).toSet(),
+    );
+  }
+
+  /// Adds [email] to the allow-list of the logged user. Returns false, and writes nothing, when [email] is not a complete email.
+  Future<bool> addToAllowList(String email) async {
+    final Map<String, dynamic>? fields = UserDirectory.inviterFields(email: email);
+    if (fields == null) return false;
+    await _allowList().doc(fields["email"] as String).set(fields);
+    Debug.logUploaded("Email added to the allow-list of the logged user");
+    return true;
+  }
+
+  Future<void> removeFromAllowList(String email) async {
+    await _allowList().doc(email).delete();
+    Debug.logUploaded("Email removed from the allow-list of the logged user");
+  }
+
+  CollectionReference<Map<String, dynamic>> _allowList() {
+    return FirebaseFirestore.instance
+        .collection("users")
+        .doc(LoggedUserService().userNotifier.value!.id)
+        .collection(UserDirectory.invitersCollection);
   }
 
   //#endregion
 
   //#region Update
+
+  CollectionReference<Map<String, dynamic>> get _publicProfiles => FirebaseFirestore.instance.collection(UserDirectory.publicProfilesCollection);
+
+  Map<String, dynamic>? _lastPublishedProfile;
+
+  /// Copies the public fields of the logged [user] to `publicProfiles/{uid}`, which group members read.
+  ///
+  /// The app calls this on every change of the logged user, so the profiles of existing users fill in
+  /// without a migration. It writes only when a value changed since the last write of this session.
+  Future<void> publishPublicData(UserFS user) async {
+    final String? uid = user.id;
+    if (uid == null || uid != FirebaseAuth.instance.currentUser?.uid) return;
+    final Map<String, dynamic> profile = UserDirectory.publicProfileFields(user);
+    if (mapEquals(profile, _lastPublishedProfile)) return;
+    _lastPublishedProfile = profile;
+    try {
+      await _publicProfiles.doc(uid).set(profile);
+      Debug.logUploaded("Public profile of logged user updated");
+    } catch (error) {
+      _lastPublishedProfile = null;
+      Debug.logError("Failed to update public profile of logged user: $error");
+    }
+  }
 
   /// Creates the user if it does not exist yet.
   /// If the user already exists, it will not be created again and the existing user will be returned.
