@@ -24,6 +24,12 @@ You run the same checks that CI runs (`.github/workflows/pull-request-checks.yml
    |---|---|---|
    | P1 | `./packages/check.sh` | Always. For each package under `packages/` (for example `things_core` and `things_cli`), it runs `dart pub get`, `dart run build_runner build` when the package uses build_runner, the format check (without `*.mapper.dart`), `dart analyze --fatal-infos`, and `dart test`. It stops at the first package that fails. Expect `All tests passed!` for each package. Fix format drift with `dart format .` in that package, then restore any changed `*.mapper.dart` file |
 
+   Firestore rules tests, from `things/firestore_rules_test/` (CI runs them after P1 and before the app steps):
+
+   | Step | Command | Run when |
+   |---|---|---|
+   | R1 | `npm ci && npm test` | `things/firestore.rules` or `things/firestore_rules_test/` changed, and both `node` and `java` exist. Otherwise report SKIPPED and name the missing tool |
+
    App, all from `things/`:
 
    | Step | Command | Run when |
@@ -47,6 +53,7 @@ Skip a step only when its "Run when" trigger clearly did not happen. When in dou
 ## Summary
 - **Overall result:** PASS | FAIL
 - **Packages (`./packages/check.sh`):** PASS | FAIL (N tests per package)
+- **Firestore rules tests:** PASS | FAIL | SKIPPED
 - **App format:** PASS | FAIL
 - **App analyze:** PASS | FAIL
 - **App tests:** PASS (N) | FAIL (N passed, N failed)

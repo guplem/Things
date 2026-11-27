@@ -11,6 +11,7 @@ Pure-Dart models and decision logic of Things. The Flutter app (`things/`) and c
 - **Prioritization** (`Prioritization`): `getBest` picks the next Thing, `getThingsToDo` filters the Things that need work, `getSchedule` plans a session, and `getSorted` ranks every Thing. `nextAvailabilityDate` returns the earliest time at which a repeating Thing becomes available again. `validNeedIdsByGroup` builds the Need-id map that they take.
 
 - **Mutations** (`ThingMutations`, `UserMutations`): what each change writes. `create` returns the new `ThingFS`. `complete`, `removeCompletion`, `reject`, `softDeleteSwitch` and `UserMutations.setActiveThing` return the stored fields of a partial update, ready to send as one document update. `deletionStage` tells the automatic clean-up what to do, and `dependantsWithoutDependencyOn` returns the dependants to rewrite when a Thing is erased. Completing a Thing writes nothing to its dependants. When the completed, rejected or deleted Thing is the user's active Thing, the app also writes `setActiveThing(newThing: null, ...)`.
+- **Public user data** (`UserDirectory`): the fields of the public profile `publicProfiles/{uid}` (name, photo, color), the fields of an allow-list entry `users/{uid}/inviters/{email}`, and the email normalization that `firestore.rules` expects. Other people cannot read `users/{uid}`, so they read the profile.
 
 Every method takes its inputs as arguments, including the current time (`date`) and the full set of Things (`allThings`). No method reads a singleton or calls `DateTime.now()` for you.
 

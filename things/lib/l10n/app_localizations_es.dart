@@ -692,7 +692,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get about => 'Acerca de';
 
   @override
-  String get credits => 'Hecho con ❤️ por Guillem Poy';
+  String credits(String name) {
+    return 'Hecho con ❤️ por $name';
+  }
 
   @override
   String get canNotBeDoneNowTitle => 'No se puede hacer ahora';
@@ -1000,6 +1002,50 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get verificationEmailSent => 'Correo de verificación enviado';
+
+  @override
+  String get sendVerificationEmail => 'Enviar correo de verificación';
+
+  @override
+  String get verifyEmailToAddMembers =>
+      'Verifica tu correo para ver las personas que te permiten añadirlas. Abre el enlace del correo y vuelve aquí.';
+
+  @override
+  String get nobodyAllowsYouYet =>
+      'Nadie te ha permitido añadirle todavía. Pide a la persona que añada tu correo en sus ajustes, en \"Personas que pueden añadirme a grupos\".';
+
+  @override
+  String get allowListDescription =>
+      'Añade el correo de cada persona que puede añadirte a sus grupos. Solo estas personas pueden encontrarte cuando añaden miembros.';
+
+  @override
+  String get allowListTitle => 'Personas que pueden añadirme a grupos';
+
+  @override
+  String get invalidEmail => 'Escribe una dirección de correo completa, sin acentos ni espacios';
+
+  @override
+  String get email => 'Correo electrónico';
+
+  @override
+  String get couldNotSaveChange => 'No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get couldNotSendVerificationEmail => 'No se pudo enviar el correo de verificación. Inténtalo de nuevo en unos minutos.';
+
+  @override
+  String get couldNotLoadPeopleWhoAllowYou =>
+      'No se pudieron cargar las personas que te permiten añadirlas. Revisa tu conexión e inténtalo más tarde.';
+
+  @override
+  String get verifyEmailToEditAllowList =>
+      'Verifica tu correo para elegir quién puede añadirte a grupos. Las personas que permitas ven este correo, así que debe ser tuyo.';
+
+  @override
+  String get memberWithoutProfile => 'No ha abierto la app desde la última actualización';
+
+  @override
   String get noResultsFound => 'No se encontraron resultados';
 
   @override
@@ -1186,4 +1232,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sessionPlanDescription => 'Aquí está la planificación de tu sesión actual basada en tus preferencias.';
+
+  @override
+  String get instanceNotConfiguredTitle => 'Esta instancia no está configurada';
+
+  @override
+  String get instanceNotConfiguredMissingProjectId =>
+      'La compilación no indica qué proyecto de Firebase espera. Pasa FIREBASE_PROJECT_ID con --dart-define (o --dart-define-from-file), con el id de tu propio proyecto de Firebase. Consulta \"Instance values\" en things/README.md.';
+
+  @override
+  String instanceNotConfiguredProjectMismatch(String expected, String actual) {
+    return 'La compilación espera el proyecto de Firebase \"$expected\", pero firebase_options.dart apunta a \"$actual\". Ejecuta \"flutterfire configure --project=$expected\" en la carpeta things, o corrige FIREBASE_PROJECT_ID. Consulta \"Instance values\" en things/README.md.';
+  }
 }
