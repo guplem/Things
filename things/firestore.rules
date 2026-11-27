@@ -214,7 +214,7 @@ service cloud.firestore {
     // Groups: only members can read or modify. Creation requires the creator
     // to include themselves in `members`. Adding anyone else needs that
     // person's consent (see addedMembersConsent). Any member can remove a
-    // member or delete the group: the owner has not decided otherwise yet.
+    // member or delete the group: the owner decided so on 2026-11-27.
     match /groups/{groupId} {
       allow read: if isMemberOf(resource.data);
       allow create: if signedIn()
