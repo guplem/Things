@@ -45,6 +45,22 @@ void main() {
       expect(user.activeThing, isNull);
     });
 
+    test("ignores keys that are not public", () {
+      final UserFS user = UserDirectory.userFromPublicProfile(
+        uid: "u1",
+        profile: <String, dynamic>{"displayName": "Ana", "email": "ana@example.com"},
+      );
+      expect(user.displayName, "Ana");
+      expect(user.email, isNull);
+    });
+
+    test("returns a placeholder with only the uid when a value has the wrong type", () {
+      final UserFS user = UserDirectory.userFromPublicProfile(uid: "u1", profile: <String, dynamic>{"displayName": "Ana", "colorSelected": "red"});
+      expect(user.id, "u1");
+      expect(user.displayName, isNull);
+      expect(user.colorSelected, UserFS().colorSelected);
+    });
+
     test("returns a placeholder with only the uid when the profile does not exist yet", () {
       final UserFS user = UserDirectory.userFromPublicProfile(uid: "u1", profile: null);
       expect(user.id, "u1");

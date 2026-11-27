@@ -20,14 +20,19 @@ abstract final class UserDirectory {
     return <String, dynamic>{for (final String key in _publicKeys) key: all[key]};
   }
 
-  /// A user that holds only the public fields of [profile], or only [uid] when the profile does not exist yet.
+  /// A user that holds only the public fields of [profile], or only [uid] when the profile does not exist yet or cannot be read.
   static UserFS userFromPublicProfile({required String uid, required Map<String, dynamic>? profile}) {
     if (profile == null) return UserFS(id: uid);
-    return UserFSMapper.fromMap(<String, dynamic>{
-      for (final String key in _publicKeys)
-        if (profile[key] != null) key: profile[key],
-      "id": uid,
-    });
+    try {
+      return UserFSMapper.fromMap(<String, dynamic>{
+        for (final String key in _publicKeys)
+          if (profile[key] != null) key: profile[key],
+        "id": uid,
+      });
+    } catch (_) {
+      // Another person writes this document. One bad value must not break the member list of a whole group.
+      return UserFS(id: uid);
+    }
   }
 
   /// [email], trimmed and lowercased, or null when it is not a complete email.
