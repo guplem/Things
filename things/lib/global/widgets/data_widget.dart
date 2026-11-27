@@ -5,6 +5,7 @@ import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/global/widgets/texts/title_of_card.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/module/rejection/rejection_icon.dart";
 import "package:things/module/rejection/rejection_reason.dart";
 import "package:things/router/app_router.dart";
 import "package:things/theme/app_icons.dart";
@@ -45,7 +46,7 @@ abstract class DataWidget<I, U> extends StatefulWidget {
   static Widget inRejection(
     BuildContext context, {
     required DataWidget editor,
-    required IconData icon,
+    required RejectionIcon icon,
     String? explanation,
     required String title,
     String? selectedText,
