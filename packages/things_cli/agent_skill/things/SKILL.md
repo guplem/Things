@@ -63,7 +63,7 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 ## Login
 
 - **Never ask for the password in a chat, and never type it.** Tell the person to run `things login --instance <the web address of their Things site>` in a terminal on this computer. The program asks for their email and password there. `--instance` is the address that they open in the browser, for example `https://things.example.com`.
-- When you use `--config-dir`, give the person the same option in the login command.
+- When you use `--config-dir`, give the person the same option in the login command. Write the folder in full: an environment variable such as `$EVA_HOME` exists only in your own processes, not in the person's terminal.
 - On `not_logged_in` or `session_expired`, tell the person and stop. Do not retry.
 
 ## Errors
