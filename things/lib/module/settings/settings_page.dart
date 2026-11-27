@@ -318,20 +318,19 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
-          child: Text(localizedText(context).about, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize)),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.4),
-          child: GestureDetector(
-            child: Text(localizedText(context).credits, textAlign: TextAlign.center),
-            onTap: () {
-              final String? url = AppConfig.creditsUrl;
-              if (url != null) launchUrl(Uri.parse(url));
-            },
+        ...<Widget>[
+          Padding(
+            padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical * 3.75, bottom: ThemeCustom.spaceVertical * 2.5),
+            child: Text(localizedText(context).about, style: TextStyle(fontSize: ThemeCustom.textTheme(context).bodyLarge!.fontSize)),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.only(left: ThemeCustom.spaceHorizontal * 0.4),
+            child: GestureDetector(
+              child: Text(localizedText(context).credits(AppConfig.creditsName), textAlign: TextAlign.center),
+              onTap: () => launchUrl(Uri.parse(AppConfig.creditsUrl)),
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
       ],
     );

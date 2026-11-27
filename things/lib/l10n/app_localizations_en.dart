@@ -692,7 +692,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about => 'About';
 
   @override
-  String get credits => 'Made with ❤️ by Guillem Poy';
+  String credits(String name) {
+    return 'Made with ❤️ by $name';
+  }
 
   @override
   String get canNotBeDoneNowTitle => 'Can’t be done now';
@@ -1227,4 +1229,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionPlanDescription => 'Here is the planing for your current session based on your preferences.';
+
+  @override
+  String get instanceNotConfiguredTitle => 'This instance is not configured';
+
+  @override
+  String get instanceNotConfiguredMissingProjectId =>
+      'The build does not say which Firebase project it expects. Pass FIREBASE_PROJECT_ID with --dart-define (or --dart-define-from-file), with the id of your own Firebase project. See \"Instance values\" in things/README.md.';
+
+  @override
+  String instanceNotConfiguredProjectMismatch(String expected, String actual) {
+    return 'The build expects the Firebase project \"$expected\", but firebase_options.dart points to \"$actual\". Run \"flutterfire configure --project=$expected\" in the things folder, or fix FIREBASE_PROJECT_ID. See \"Instance values\" in things/README.md.';
+  }
 }
