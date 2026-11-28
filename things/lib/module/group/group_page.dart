@@ -91,17 +91,50 @@ class _GroupPageState extends State<GroupPage> {
                               tooltip: localizedText(context).delete,
                               icon: const Icon(AppIcons.delete),
                               onPressed: () {
+                                // From the server: the Things cache can still be empty after start, and the cached
+                                // members can be stale (the rules let any member delete a group).
+                                final Future<({int things, bool onlyMember})> preview = GroupRepository().deletionPreview(groupId: savedGroup.id!);
+                                final ValueNotifier<bool> deleting = ValueNotifier<bool>(false);
                                 showDialog(
                                   context: context,
-                                  builder: (context) => AlertDialog(
-                                    title: Text(localizedText(context).warning),
-                                    content: Text(localizedText(context).deleteWarning(savedGroup.nameFormatted)),
-                                    actions: [
-                                      TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).cancel)),
-                                      FilledButton(onPressed: () => _delete(), child: Text(localizedText(context).delete)),
-                                    ],
+                                  builder: (context) => FutureBuilder<({int things, bool onlyMember})>(
+                                    future: preview,
+                                    builder: (BuildContext context, AsyncSnapshot<({int things, bool onlyMember})> snapshot) {
+                                      final bool canDelete = snapshot.hasData && snapshot.data!.onlyMember;
+                                      return ValueListenableBuilder<bool>(
+                                        valueListenable: deleting,
+                                        // While a run is in progress, the dialog stays open: a failure is always shown,
+                                        // and a second run cannot start.
+                                        builder: (BuildContext context, bool isDeleting, Widget? _) => PopScope(
+                                          canPop: !isDeleting,
+                                          child: AlertDialog(
+                                            title: Text(localizedText(context).warning),
+                                            content: switch (snapshot) {
+                                              AsyncSnapshot<({int things, bool onlyMember})>(hasError: true) => Text(
+                                                localizedText(context).couldNotLoadGroupFromServer,
+                                              ),
+                                              AsyncSnapshot<({int things, bool onlyMember})>(hasData: false) => const LinearProgressIndicator(),
+                                              _ when !canDelete => Text(localizedText(context).groupHasOtherMembersNow(savedGroup.nameFormatted)),
+                                              _ => Text(localizedText(context).deleteGroupWarning(savedGroup.nameFormatted, snapshot.data!.things)),
+                                            },
+                                            actions: [
+                                              TextButton(
+                                                onPressed: isDeleting ? null : () => AppRouter().maybePop(),
+                                                child: Text(localizedText(context).cancel),
+                                              ),
+                                              FilledButton(
+                                                onPressed: isDeleting || !canDelete
+                                                    ? null
+                                                    : () => _delete(context, deleting, savedGroup.nameFormatted),
+                                                child: Text(localizedText(context).delete),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                );
+                                ).then((_) => deleting.dispose());
                               },
                             );
                           } else {
@@ -316,8 +349,25 @@ class _GroupPageState extends State<GroupPage> {
     return true;
   }
 
-  void _delete() {
-    GroupRepository().deleteHard(documentIds: {widget.groupId});
+  Future<void> _delete(BuildContext dialogContext, ValueNotifier<bool> deleting, String groupName) async {
+    deleting.value = true;
+    try {
+      await GroupRepository().deleteWithThings(groupId: widget.groupId);
+    } catch (error) {
+      Debug.logError("Failed to delete group ${widget.groupId}: $error");
+      // A closed dialog has disposed `deleting`.
+      if (!dialogContext.mounted) return;
+      deleting.value = false;
+      GroupMembersFeedback.show(
+        dialogContext,
+        error is GroupHasOtherMembersException
+            ? localizedText(dialogContext).groupHasOtherMembersNow(groupName)
+            // The group still exists with the Things that are left, so deleting it again finishes the job.
+            : localizedText(dialogContext).couldNotDeleteGroup,
+      );
+      return;
+    }
+    if (dialogContext.mounted) deleting.value = false;
     // AppRouter().popUntilPoppedRouteWithName(GroupRoute.name);
     // An extra pop is usually needed, but might not always be needed (Only when this page is accessed form another group-related screen like ThingsOfGroupPage)
     // So... pop all when deleting a group:

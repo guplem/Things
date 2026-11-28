@@ -29,11 +29,21 @@ sealed class DocumentWrite {
 }
 
 /// A partial update of one existing document: [data] holds the fields to write, [updateMask] names them.
+/// A field path in [updateMask] that [data] does not contain is deleted (also a nested one, see [fieldPath]).
 class DocumentUpdate extends DocumentWrite {
-  const DocumentUpdate({required super.path, required this.data, required this.updateMask, this.updateTime});
+  const DocumentUpdate({
+    required super.path,
+    required this.data,
+    required this.updateMask,
+    this.updateTime,
+    this.arrayRemoves = const <String, List<Object?>>{},
+  });
 
   final Map<String, Object?> data;
   final List<String> updateMask;
+
+  /// Array fields to remove values from in the same write, like `FieldValue.arrayRemove`: field to values.
+  final Map<String, List<Object?>> arrayRemoves;
 
   /// When set, the document must still have this update time. Use it when [data] rewrites a list or a map from a
   /// loaded copy, so a change by someone else in between fails the commit instead of being lost.
@@ -86,6 +96,16 @@ class DocumentArrayRemove extends DocumentWrite {
   /// When set, the document must still have this update time (see [DocumentUpdate.updateTime]).
   final String? updateTime;
 }
+
+/// The REST field path of the nested field [segments] (for example a key of a map field). A segment that is not a
+/// plain identifier (a document id can start with a digit or hold a `-`) goes between backticks.
+/// Reference: https://firebase.google.com/docs/firestore/reference/rest/v1/DocumentMask
+String fieldPath(List<String> segments) => segments
+    .map(
+      (String segment) =>
+          RegExp(r"^[a-zA-Z_][a-zA-Z_0-9]*$").hasMatch(segment) ? segment : "`${segment.replaceAll(r"\", r"\\").replaceAll("`", r"\`")}`",
+    )
+    .join(".");
 
 /// Returns a valid ID token of the person.
 typedef IdTokenProvider = Future<String> Function();
@@ -210,6 +230,14 @@ class FirestoreClient {
       DocumentUpdate() => <String, Object?>{
         "update": <String, Object?>{"name": "$_documentsName/${write.path}", "fields": toFirestoreFields(write.data)},
         "updateMask": <String, Object?>{"fieldPaths": write.updateMask},
+        if (write.arrayRemoves.isNotEmpty)
+          "updateTransforms": <Object?>[
+            for (final MapEntry<String, List<Object?>> remove in write.arrayRemoves.entries)
+              <String, Object?>{
+                "fieldPath": remove.key,
+                "removeAllFromArray": <String, Object?>{"values": remove.value.map(toFirestoreValue).toList()},
+              },
+          ],
         "currentDocument": _existing(write.updateTime),
       },
       DocumentCreate() => <String, Object?>{

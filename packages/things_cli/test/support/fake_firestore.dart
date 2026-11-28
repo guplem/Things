@@ -13,7 +13,18 @@ const String fakeUid = "uid-1";
 
 /// One document write as the fake server received it.
 class FakeWrite {
-  FakeWrite({required this.path, required this.mask, required this.fields, required this.mustExist, this.kind = "update", this.updateTime});
+  FakeWrite({
+    required this.path,
+    required this.mask,
+    required this.fields,
+    required this.mustExist,
+    this.kind = "update",
+    this.updateTime,
+    this.arrayRemoves = const <String, List<Object?>>{},
+  });
+
+  /// For an "update": the array removes that the same write applies after its fields (field to values).
+  final Map<String, List<Object?>> arrayRemoves;
 
   /// The updateTime precondition of the write, or null.
   final String? updateTime;
@@ -193,7 +204,13 @@ class FakeFirestore {
               .where((Object? c) => !values.any((Object? v) => jsonEncode(c) == jsonEncode(v)))
               .toList();
         default:
-          _apply(documents.putIfAbsent(write.path, () => <String, Object?>{}), write.mask!, write.fields);
+          final Map<String, Object?> data = documents.putIfAbsent(write.path, () => <String, Object?>{});
+          _apply(data, write.mask!, write.fields);
+          for (final MapEntry<String, List<Object?>> remove in write.arrayRemoves.entries) {
+            data[remove.key] = ((data[remove.key] as List<Object?>?) ?? <Object?>[])
+                .where((Object? c) => !remove.value.any((Object? v) => jsonEncode(c) == jsonEncode(v)))
+                .toList();
+          }
       }
     }
     commits.add(writes);
@@ -221,6 +238,25 @@ class FakeFirestore {
     final Map<String, Object?> update = raw["update"]! as Map<String, Object?>;
     final String path = (update["name"]! as String).substring("$fakeDocumentsName/".length);
     final List<Object?>? transforms = raw["updateTransforms"] as List<Object?>?;
+    final Map<String, Object?>? updateMask = raw["updateMask"] as Map<String, Object?>?;
+    final List<String> maskPaths = updateMask == null ? <String>[] : (updateMask["fieldPaths"]! as List<Object?>).cast<String>();
+    if (transforms != null && maskPaths.isNotEmpty) {
+      // An update with fields and array removes in the same write.
+      return FakeWrite(
+        path: path,
+        mask: maskPaths,
+        fields: fromFirestoreFields((update["fields"] as Map<String, Object?>?) ?? <String, Object?>{}),
+        mustExist: mustExist,
+        updateTime: updateTime,
+        arrayRemoves: <String, List<Object?>>{
+          for (final Object? raw in transforms)
+            ((raw! as Map<String, Object?>)["fieldPath"]!
+                as String): (((raw as Map<String, Object?>)["removeAllFromArray"]! as Map<String, Object?>)["values"]! as List<Object?>)
+                .map((Object? v) => fromFirestoreValue(v! as Map<String, Object?>))
+                .toList(),
+        },
+      );
+    }
     if (transforms != null) {
       final Map<String, Object?> transform = transforms.single! as Map<String, Object?>;
       final bool union = transform.containsKey("appendMissingElements");
@@ -238,7 +274,6 @@ class FakeFirestore {
         updateTime: updateTime,
       );
     }
-    final Map<String, Object?>? updateMask = raw["updateMask"] as Map<String, Object?>?;
     return FakeWrite(
       path: path,
       mask: updateMask == null ? null : (updateMask["fieldPaths"]! as List<Object?>).cast<String>(),
@@ -249,15 +284,27 @@ class FakeFirestore {
     );
   }
 
+  // A mask path can name a nested key (`unmetGroupNeeds.`g1``): it sets or deletes only that key.
   static void _apply(Map<String, Object?> data, List<String> mask, Map<String, Object?> fields) {
-    for (final String field in mask) {
-      if (fields.containsKey(field)) {
-        data[field] = fields[field];
+    for (final String path in mask) {
+      final List<String> segments = _segments(path);
+      Map<String, Object?>? target = data;
+      Map<String, Object?>? source = fields;
+      for (final String segment in segments.take(segments.length - 1)) {
+        target = (target![segment] ??= <String, Object?>{}) as Map<String, Object?>;
+        source = source?[segment] as Map<String, Object?>?;
+      }
+      if (source != null && source.containsKey(segments.last)) {
+        target![segments.last] = source[segments.last];
       } else {
-        data.remove(field);
+        target!.remove(segments.last);
       }
     }
   }
+
+  static List<String> _segments(String path) => RegExp(
+    r"`((?:[^`\\]|\\.)*)`|[^.]+",
+  ).allMatches(path).map((Match m) => m.group(1)?.replaceAllMapped(RegExp(r"\\(.)"), (Match e) => e.group(1)!) ?? m.group(0)!).toList();
 
   http.Response _patch(String path, http.Request request) {
     final Map<String, Object?> fields = fromFirestoreFields(
