@@ -23,7 +23,7 @@ void main() {
     expect(resolveGroup("Work", library).id, "g2");
   });
 
-  test("without an exact match, accepts one match that ignores case, surrounding space, emoji and symbols", () {
+  test("without an exact match, accepts one match that ignores case, surrounding space, emoji, brackets and quotes", () {
     expect(resolveGroup("Personal (Tasks)", library).id, "g1");
     expect(resolveGroup("  personal tasks ", library).id, "g1");
     expect(resolveGroup("HOME", library).id, "g4");
@@ -35,5 +35,41 @@ void main() {
 
   test("fails with group_not_found and lists the closest names", () {
     expect(() => resolveGroup("Persnal tasks", library), failsWith(ErrorCode.groupNotFound, message: contains("Personal (Tasks) 🧔🏽")));
+  });
+
+  test("keeps accents: a name in decomposed form (NFD) equals the composed one, but a name without the accent does not", () {
+    final ThingsLibrary cafe = libraryWith(<String, String>{"g1": "Caf\u00e9"});
+    expect(resolveGroup("CAFE\u0301", cafe).id, "g1");
+    expect(() => resolveGroup("Cafe", cafe), failsWith(ErrorCode.groupNotFound));
+  });
+
+  test("never merges names that differ by a symbol such as C++, C# and C", () {
+    final ThingsLibrary languages = libraryWith(<String, String>{"g1": "C++", "g2": "C#", "g3": "C"});
+    expect(resolveGroup("c++", languages).id, "g1");
+    expect(resolveGroup("c#", languages).id, "g2");
+    expect(resolveGroup("c", languages).id, "g3");
+    expect(() => resolveGroup("C", libraryWith(<String, String>{"g1": "C++", "g2": "C#"})), failsWith(ErrorCode.groupNotFound));
+    expect(() => resolveGroup("C#", libraryWith(<String, String>{"g1": "C++"})), failsWith(ErrorCode.groupNotFound));
+  });
+
+  group("exact only (for commands that delete or remove)", () {
+    test("accepts an id or an exact name", () {
+      expect(resolveGroup("g4", library, exactOnly: true).id, "g4");
+      expect(resolveGroup("Work", library, exactOnly: true).id, "g2");
+    });
+
+    test("refuses a loose match with group_not_found, and names the candidate with its id", () {
+      expect(
+        () => resolveGroup("HOME", library, exactOnly: true),
+        failsWith(ErrorCode.groupNotFound, message: allOf(contains("\"Home\""), contains("g4"))),
+      );
+    });
+
+    test("refuses an ambiguous loose match and names every candidate with its id", () {
+      expect(
+        () => resolveGroup("WORK", library, exactOnly: true),
+        failsWith(ErrorCode.groupNotFound, message: allOf(contains("g2"), contains("g3"))),
+      );
+    });
   });
 }

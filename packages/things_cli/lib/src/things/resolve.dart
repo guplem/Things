@@ -22,9 +22,13 @@ ThingFS resolveThing(String reference, ThingsLibrary library) {
 
 /// Finds one of the person's groups from its id, its exact name, or a loose name.
 ///
-/// A loose name ignores case, surrounding space, emoji and symbols, so "Personal (Tasks)" finds
-/// "Personal (Tasks) 🧔🏽". The loose match must be unique. Assistants pass the id; people may type a name.
-GroupFS resolveGroup(String reference, ThingsLibrary library) {
+/// A loose name ignores case, surrounding space, emoji, brackets and quotes, so "Personal (Tasks)" finds
+/// "Personal (Tasks) 🧔🏽". It keeps accents and other symbols, so "Cafe" does not find "Café" and "C" does not find
+/// "C++". The loose match must be unique. Assistants pass the id; people may type a name.
+///
+/// With [exactOnly], only an id or an exact name matches. Commands that delete or remove data use it, so a typo can
+/// never pick another group. A loose match then fails and names the candidates with their ids.
+GroupFS resolveGroup(String reference, ThingsLibrary library, {bool exactOnly = false}) {
   final GroupFS? byId = library.groups.where((GroupFS group) => group.id == reference).firstOrNull;
   if (byId != null) return byId;
   final List<GroupFS> byName = library.groups.where((GroupFS group) => group.name == reference).toList();
@@ -33,6 +37,13 @@ GroupFS resolveGroup(String reference, ThingsLibrary library) {
   final List<GroupFS> matches = byName.isNotEmpty
       ? byName
       : library.groups.where((GroupFS group) => loose.isNotEmpty && looseName(group.name ?? "") == loose).toList();
+  if (exactOnly && byName.isEmpty && matches.isNotEmpty) {
+    throw CliException(
+      ErrorCode.groupNotFound,
+      "No group is named exactly \"$reference\". This command deletes or removes data, so it needs the group's id or exact name. "
+      "Did you mean ${matches.map(groupLabel).join(" or ")}?",
+    );
+  }
   if (matches.length == 1) return matches.single;
   if (matches.isEmpty) {
     final List<String> closest = _closestNames(loose, library.groups);
@@ -42,12 +53,64 @@ GroupFS resolveGroup(String reference, ThingsLibrary library) {
       "Use `things groups` to see your groups.",
     );
   }
-  final String candidates = matches.map((GroupFS group) => "${group.id} (\"${group.name}\")").join(", ");
-  throw CliException(ErrorCode.groupAmbiguous, "More than one of your groups matches \"$reference\". Use its id: $candidates.");
+  throw CliException(
+    ErrorCode.groupAmbiguous,
+    "More than one of your groups matches \"$reference\". Use its id: ${matches.map(groupLabel).join(", ")}.",
+  );
 }
 
-/// [name] in lower case, with every run of characters that are not letters or digits turned into one space.
-String looseName(String name) => name.toLowerCase().replaceAll(RegExp(r"[^\p{L}\p{N}]+", unicode: true), " ").trim();
+/// A group as people see it in messages: its name, then its id.
+String groupLabel(GroupFS group) => "\"${group.name ?? "(no name)"}\" (${group.id})";
+
+/// [name] in lower case and composed accents, with emoji, brackets, quotes and runs of space turned into one space.
+String looseName(String name) => _composeAccents(name.toLowerCase())
+    // Emoji and other pictographs (So), skin tones (Sk), joiners (Cf), variation selectors, the keycap mark,
+    // brackets (Ps, Pe), quotes (Pi, Pf), dashes (Pd) and underscores (Pc).
+    .replaceAll(RegExp(r"[\p{So}\p{Sk}\p{Cf}\u{FE0E}\u{FE0F}\u{20E3}\p{Ps}\p{Pe}\p{Pi}\p{Pf}\p{Pd}\p{Pc}\s]+", unicode: true), " ")
+    .trim();
+
+// Dart has no Unicode normalization. This composes the decomposed (NFD) forms of the lower-case Latin letters with
+// an accent, the common case of a name typed on another system, so "e" + U+0301 equals "é".
+String _composeAccents(String text) {
+  if (!text.contains(RegExp(r"[\u0300-\u036F]"))) return text;
+  return text.replaceAllMapped(
+    RegExp(r"([aceinouy])([\u0300\u0301\u0302\u0303\u0308\u030A\u0327])"),
+    (Match m) => _composed["${m[1]}${m[2]}"] ?? m[0]!,
+  );
+}
+
+final Map<String, String> _composed = <String, String>{
+  for (final (String letter, String mark, String composed) in <(String, String, String)>[
+    ("a", "\u0300", "à"),
+    ("a", "\u0301", "á"),
+    ("a", "\u0302", "â"),
+    ("a", "\u0303", "ã"),
+    ("a", "\u0308", "ä"),
+    ("a", "\u030A", "å"),
+    ("c", "\u0327", "ç"),
+    ("e", "\u0300", "è"),
+    ("e", "\u0301", "é"),
+    ("e", "\u0302", "ê"),
+    ("e", "\u0308", "ë"),
+    ("i", "\u0300", "ì"),
+    ("i", "\u0301", "í"),
+    ("i", "\u0302", "î"),
+    ("i", "\u0308", "ï"),
+    ("n", "\u0303", "ñ"),
+    ("o", "\u0300", "ò"),
+    ("o", "\u0301", "ó"),
+    ("o", "\u0302", "ô"),
+    ("o", "\u0303", "õ"),
+    ("o", "\u0308", "ö"),
+    ("u", "\u0300", "ù"),
+    ("u", "\u0301", "ú"),
+    ("u", "\u0302", "û"),
+    ("u", "\u0308", "ü"),
+    ("y", "\u0301", "ý"),
+    ("y", "\u0308", "ÿ"),
+  ])
+    "$letter$mark": composed,
+};
 
 // The names (at most 3) whose loose form is the fewest edits away from [loose].
 List<String> _closestNames(String loose, List<GroupFS> groups) {

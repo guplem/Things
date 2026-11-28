@@ -115,6 +115,13 @@ void main() {
     expect(firestore.commits, isEmpty);
   });
 
+  test("--to accepts only the id or the exact name, never a loose name, because the move deletes the original", () async {
+    final CliRun result = await run(<String>["move", "g1/t1", "--to", "WORK", "--json"]);
+    expect(jsonError(result)["code"], "group_not_found");
+    expect(jsonError(result)["message"], contains("g2"));
+    expect(firestore.commits, isEmpty);
+  });
+
   test("refuses a move without --to, or to the same group, as a usage error", () async {
     expect((await run(<String>["move", "g1/t1", "--json"])).exitCode, 64);
     expect((await run(<String>["move", "g1/t1", "--to", "Home", "--json"])).exitCode, 64);
