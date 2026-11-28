@@ -20,17 +20,55 @@ ThingFS resolveThing(String reference, ThingsLibrary library) {
   throw CliException(ErrorCode.thingAmbiguous, "The id \"$reference\" exists in more than one group. Use one of: $candidates.");
 }
 
-/// Finds one of the person's groups from its id or its exact name.
+/// Finds one of the person's groups from its id, its exact name, or a loose name.
+///
+/// A loose name ignores case, surrounding space, emoji and symbols, so "Personal (Tasks)" finds
+/// "Personal (Tasks) 🧔🏽". The loose match must be unique. Assistants pass the id; people may type a name.
 GroupFS resolveGroup(String reference, ThingsLibrary library) {
   final GroupFS? byId = library.groups.where((GroupFS group) => group.id == reference).firstOrNull;
   if (byId != null) return byId;
   final List<GroupFS> byName = library.groups.where((GroupFS group) => group.name == reference).toList();
   if (byName.length == 1) return byName.single;
-  if (byName.isEmpty) {
-    throw CliException(ErrorCode.groupNotFound, "You have no group \"$reference\". Use `things groups` to see your groups.");
+  final String loose = looseName(reference);
+  final List<GroupFS> matches = byName.isNotEmpty
+      ? byName
+      : library.groups.where((GroupFS group) => loose.isNotEmpty && looseName(group.name ?? "") == loose).toList();
+  if (matches.length == 1) return matches.single;
+  if (matches.isEmpty) {
+    final List<String> closest = _closestNames(loose, library.groups);
+    throw CliException(
+      ErrorCode.groupNotFound,
+      "You have no group \"$reference\". ${closest.isEmpty ? "" : "Closest: ${closest.map((String n) => "\"$n\"").join(", ")}. "}"
+      "Use `things groups` to see your groups.",
+    );
   }
-  final String candidates = byName.map((GroupFS group) => group.id).join(", ");
-  throw CliException(ErrorCode.groupAmbiguous, "More than one of your groups is named \"$reference\". Use its id: $candidates.");
+  final String candidates = matches.map((GroupFS group) => "${group.id} (\"${group.name}\")").join(", ");
+  throw CliException(ErrorCode.groupAmbiguous, "More than one of your groups matches \"$reference\". Use its id: $candidates.");
+}
+
+/// [name] in lower case, with every run of characters that are not letters or digits turned into one space.
+String looseName(String name) => name.toLowerCase().replaceAll(RegExp(r"[^\p{L}\p{N}]+", unicode: true), " ").trim();
+
+// The names (at most 3) whose loose form is the fewest edits away from [loose].
+List<String> _closestNames(String loose, List<GroupFS> groups) {
+  final List<(int, String)> scored = <(int, String)>[
+    for (final GroupFS group in groups)
+      if (group.name != null) (_editDistance(loose, looseName(group.name!)), group.name!),
+  ]..sort(((int, String) a, (int, String) b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+  return scored.take(3).map(((int, String) entry) => entry.$2).toList();
+}
+
+int _editDistance(String a, String b) {
+  List<int> previous = List<int>.generate(b.length + 1, (int i) => i);
+  for (int i = 1; i <= a.length; i++) {
+    final List<int> current = <int>[i, ...List<int>.filled(b.length, 0)];
+    for (int j = 1; j <= b.length; j++) {
+      final int cost = a.codeUnitAt(i - 1) == b.codeUnitAt(j - 1) ? 0 : 1;
+      current[j] = <int>[previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost].reduce((int x, int y) => x < y ? x : y);
+    }
+    previous = current;
+  }
+  return previous[b.length];
 }
 
 /// Resolves a comma-separated list of groups (ids or names) to their ids.
