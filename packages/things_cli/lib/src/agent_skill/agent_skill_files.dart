@@ -91,6 +91,12 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 
 Each Thing and each group in a result has a `url` that opens it in the web app. Give the person that link when they want to see or change something that the program cannot do.
 
+## Updates
+
+- You may run `things update --check --json` and tell the person when `updateAvailable` is true.
+- **Ask the person before you run `things update`.** It replaces the program. Pass the same `--config-dir` as on every call: then the update also rewrites this skill, and the result lists the skill folders that it rewrote.
+- On `release_not_found`, `install_dir_not_writable` or `dev_build`, tell the person the message. They update in a terminal (see "Update" in the program's README).
+
 ## Login
 
 - **Never ask for the password in a chat, and never type it.** Tell the person to run `things login --instance <the web address of their Things site>` in a terminal on this computer. The program asks for their email and password there. `--instance` is the address that they open in the browser, for example `https://things.example.com`.
@@ -118,6 +124,7 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 | `last_member` | The person is the only member. Offer `things group delete` instead. |
 | `invalid_email`, `member_not_found`, `need_not_found` | Check the value. Run `things group members` or `things group needs` for the right one. |
 | `network` | Tell the person that Things cannot be reached now. |
+| `release_not_found`, `download_failed`, `checksum_mismatch`, `install_dir_not_writable`, `dev_build`, `unsupported_platform` | `things update` changed nothing. Tell the person the message. |
 | `usage` | Fix the command. Read `things <command> --help`. |
 | any other code | Tell the person the message. Do not retry a write. |
 """,
