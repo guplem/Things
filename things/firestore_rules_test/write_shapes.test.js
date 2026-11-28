@@ -6,7 +6,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { arrayRemove, arrayUnion, collectionGroup, deleteDoc, doc, getDocs, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
+import { arrayRemove, arrayUnion, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../packages/things_core/test/fixtures/${name}`, import.meta.url), "utf8"));
 const fixtures = fixture("stored_documents.json");
@@ -371,4 +371,77 @@ describe("the allow-list emails: the rules accept exactly the emails that UserDi
       }
     });
   }
+});
+
+describe("deleting a group together with its Things (issue #87)", () => {
+  // The order of GroupDeletion.plan in packages/things_core, used by the app and by `things group delete`:
+  // the dependants in other groups, the Things in commits of at most 10, then the user and the group.
+  const thingCount = 25;
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      const d = context.firestore();
+      await setDoc(doc(d, "groups", "doomed"), { ...stored("group_full"), name: "Doomed", members: [me.uid] });
+      for (let i = 0; i < thingCount; i++) await setDoc(doc(d, "groups", "doomed", "things", `t${i}`), stored("thing_full"));
+      await setDoc(doc(d, "groups", "g1", "things", "dependant"), {
+        ...stored("thing_full"),
+        dependencies: [
+          { thingId: "t0", groupId: "doomed", completionCriteria: 1, dependantThingId: "dependant" },
+          { thingId: "x", groupId: "g2", completionCriteria: 1, dependantThingId: "dependant" },
+        ],
+      });
+      await updateDoc(doc(d, "users", me.uid), { activeThing: "t0", activeThingGroup: "doomed", avoidedGroups: ["doomed", "g2"], unmetGroupNeeds: { doomed: ["n1"] } });
+    });
+  });
+
+  async function deleteThings(d, ids) {
+    for (let start = 0; start < ids.length; start += 10) {
+      const batch = writeBatch(d);
+      for (const id of ids.slice(start, start + 10)) batch.delete(doc(d, "groups", "doomed", "things", id));
+      await batch.commit();
+    }
+  }
+
+  async function finish(d) {
+    const last = writeBatch(d);
+    last.update(doc(d, "users", me.uid), { activeThing: null, activeThingGroup: null, activeThingSetDate: date, avoidedGroups: ["g2"], unmetGroupNeeds: {} });
+    last.delete(doc(d, "groups", "doomed"));
+    await last.commit();
+  }
+
+  async function remaining() {
+    let left = 0;
+    await env.withSecurityRulesDisabled(async (context) => {
+      const { getDocs: list, collection: col } = await import("firebase/firestore");
+      left = (await list(col(context.firestore(), "groups", "doomed", "things"))).size + ((await getDoc(doc(context.firestore(), "groups", "doomed"))).exists() ? 1 : 0);
+    });
+    return left;
+  }
+
+  test("the dependants, then the Things in commits of 10, then the user and the group: every write passes", async () => {
+    const d = db();
+    const dependants = writeBatch(d);
+    dependants.update(doc(d, "groups", "g1", "things", "dependant"), { dependencies: [{ thingId: "x", groupId: "g2", completionCriteria: 1, dependantThingId: "dependant" }], updateDate: date });
+    await assertSucceeds(dependants.commit());
+    await assertSucceeds(deleteThings(d, Array.from({ length: thingCount }, (_, i) => `t${i}`)));
+    await assertSucceeds(finish(d));
+    if ((await remaining()) !== 0) throw new Error("The group or some of its Things are left behind.");
+  });
+
+  test("a failure halfway: the group and the rest stay reachable, and running the deletion again finishes it", async () => {
+    const d = db();
+    await assertSucceeds(deleteThings(d, ["t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9"]));
+    // The run stops here. The next run plans from what is left.
+    await assertSucceeds(getDoc(doc(d, "groups", "doomed", "things", "t10")));
+    await assertSucceeds(deleteThings(d, Array.from({ length: thingCount - 10 }, (_, i) => `t${i + 10}`)));
+    await assertSucceeds(finish(d));
+    if ((await remaining()) !== 0) throw new Error("The group or some of its Things are left behind.");
+  });
+
+  test("why the group goes last: once it is gone, nobody can delete or read its Things", async () => {
+    const d = db();
+    await assertSucceeds(deleteDoc(doc(d, "groups", "doomed")));
+    await assertFails(deleteDoc(doc(d, "groups", "doomed", "things", "t1")));
+    await assertFails(getDoc(doc(d, "groups", "doomed", "things", "t1")));
+  });
 });

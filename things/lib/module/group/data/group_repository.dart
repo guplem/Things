@@ -3,7 +3,9 @@ import "package:flutter/foundation.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/need/data/need_definition.dart";
-import "package:things_core/things_core.dart" show GroupMembership, GroupMutations;
+import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/user/data/user_fs.dart";
+import "package:things_core/things_core.dart" show GroupDeletion, GroupDeletionPlan, GroupMembership, GroupMutations;
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/data/i_streamed_repository.dart";
@@ -86,6 +88,38 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
   //#endregion
 
   //#region Update
+
+  /// Deletes the group and every one of its Things, following [GroupDeletion.plan]: first the dependencies on the group
+  /// in other groups, then the Things in commits of [GroupDeletion.maxThingWritesPerCommit], and last the user's
+  /// references and the group document. firestore.rules read the group for every Thing write, so the group goes last.
+  /// A failure in the middle leaves the group and the rest reachable: calling this again finishes the job. Rethrows.
+  Future<void> deleteWithThings({required String groupId}) async {
+    final UserFS user = LoggedUserService().userNotifier.value!;
+    final GroupDeletionPlan plan = GroupDeletion.plan(groupId: groupId, allThings: ThingRepository().rawData, user: user, now: DateTime.now());
+    final FirebaseFirestore db = FirebaseFirestore.instance;
+    DocumentReference<Map<String, dynamic>> thingDoc(ThingFS thing) => db.doc("groups/${thing.groupId}/things/${thing.id}");
+
+    final List<MapEntry<ThingFS, Map<String, dynamic>>> dependants = plan.dependantUpdates.entries.toList();
+    for (int start = 0; start < dependants.length; start += GroupDeletion.maxThingWritesPerCommit) {
+      final WriteBatch batch = db.batch();
+      for (final MapEntry<ThingFS, Map<String, dynamic>> update in dependants.skip(start).take(GroupDeletion.maxThingWritesPerCommit)) {
+        batch.update(thingDoc(update.key), update.value);
+      }
+      await batch.commit();
+    }
+    for (final List<ThingFS> things in plan.thingDeleteBatches) {
+      final WriteBatch batch = db.batch();
+      for (final ThingFS thing in things) {
+        batch.delete(thingDoc(thing));
+      }
+      await batch.commit();
+    }
+    final WriteBatch last = db.batch();
+    if (plan.userFields.isNotEmpty) last.update(db.doc("users/${user.id}"), plan.userFields);
+    last.delete(db.doc("groups/$groupId"));
+    await last.commit();
+    Debug.logUploaded("Group $groupId deleted with ${plan.thingsToDelete.length} Things; ${dependants.length} dependants updated");
+  }
 
   // A group write sends only what the person changed, never a copy of the whole group: another member may have
   // changed the group since this client read it, and firestore.rules refuse a stale `members` list that re-adds a

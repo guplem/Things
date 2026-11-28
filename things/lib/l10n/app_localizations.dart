@@ -1784,6 +1784,18 @@ abstract class AppLocalizations {
   /// **'Could not add one of these people: they have not allowed you to add them to groups. Ask them to add your email in their settings, under \"People who can add me to groups\".'**
   String get memberDidNotAllowYou;
 
+  /// No description provided for @couldNotDeleteGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the whole group. It still exists with the Things that are left: delete it again to finish.'**
+  String get couldNotDeleteGroup;
+
+  /// No description provided for @deleteGroupWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} and its {count, plural, =0{0 Things} =1{1 Thing} other{{count} Things}} for good? Nobody can get them back, and Things in other groups lose their dependencies on them.'**
+  String deleteGroupWarning(String name, num count);
+
   /// No description provided for @noResultsFound.
   ///
   /// In en, this message translates to:
