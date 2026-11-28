@@ -30,6 +30,15 @@ abstract final class ErrorCode {
   static const String concurrentChange = "concurrent_change";
   static const String alreadyExists = "already_exists";
   static const String tooManyWrites = "too_many_writes";
+  static const String confirmationRequired = "confirmation_required";
+  static const String emailNotVerified = "email_not_verified";
+  static const String notAllowed = "not_allowed";
+  static const String tooManyMembers = "too_many_members";
+  static const String groupHasMembers = "group_has_members";
+  static const String lastMember = "last_member";
+  static const String invalidEmail = "invalid_email";
+  static const String memberNotFound = "member_not_found";
+  static const String needNotFound = "need_not_found";
   static const String internal = "internal_error";
 
   /// Every code above. The agent skill test checks that the skill names only these codes.
@@ -62,6 +71,15 @@ abstract final class ErrorCode {
     concurrentChange,
     alreadyExists,
     tooManyWrites,
+    confirmationRequired,
+    emailNotVerified,
+    notAllowed,
+    tooManyMembers,
+    groupHasMembers,
+    lastMember,
+    invalidEmail,
+    memberNotFound,
+    needNotFound,
     internal,
   ];
 }
