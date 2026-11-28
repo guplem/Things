@@ -218,23 +218,53 @@ class GroupDeleteCommand extends GroupSubcommand {
         "${groupLabel(group)} has other members, so you cannot delete it. Leave it with `things group leave`.",
       );
     }
-    final int things = library.things.where((ThingFS thing) => thing.groupId == group.id).length;
-    // A dependency on a Thing that nobody can read counts as completed (Dependency.isCompleted), so these become unblocked.
-    final int dependants = library.things
-        .where((ThingFS thing) => thing.groupId != group.id && thing.dependencies.any((Dependency d) => d.groupId == group.id))
-        .length;
+    // The core plans the writes: dependants first, then the Things in commits of GroupDeletion.maxThingWritesPerCommit,
+    // then the user and the group. Every Thing write needs the group to exist (firestore.rules), so the group goes last,
+    // and a run that stops halfway can run again to finish.
+    final GroupDeletionPlan plan = GroupDeletion.plan(groupId: group.id!, allThings: library.things, user: library.user, now: context.now());
+    final int things = plan.thingsToDelete.length;
+    final int dependants = plan.dependantUpdates.length;
     requireConfirmation(
-      "deletes the group ${groupLabel(group)} and its ${_count(things, "Thing")}. Nobody can read those Things again: they are lost for good. "
-      "${_count(dependants, "Thing")} in other groups depend${dependants == 1 ? "s" : ""} on them and will count as unblocked",
+      "deletes the group ${groupLabel(group)} and its ${_count(things, "Thing")} for good: nobody can get them back. "
+      "${_count(dependants, "Thing")} in other groups lose${dependants == 1 ? "s" : ""} ${dependants == 1 ? "its dependencies" : "their dependencies"} on them",
     );
-    await commitUpdates(<DocumentWrite>[
-      DocumentDelete(path: groupPath(group), updateTime: library.updateTimes[groupPath(group)]),
-    ], notFound: _groupGone);
+    final List<List<DocumentWrite>> commits = <List<DocumentWrite>>[
+      ..._chunks(<DocumentWrite>[
+        for (final MapEntry<ThingFS, Map<String, dynamic>> update in plan.dependantUpdates.entries)
+          thingUpdate(update.key, update.value, updateTime: library.updateTimeOf(update.key)),
+      ]),
+      for (final List<ThingFS> batch in plan.thingDeleteBatches)
+        <DocumentWrite>[
+          // No precondition: a Thing that is already gone (an earlier, interrupted run) is simply skipped.
+          for (final ThingFS thing in batch) DocumentDelete(path: "groups/${group.id}/things/${thing.id}", mustExist: false),
+        ],
+      <DocumentWrite>[
+        if (plan.userFields.isNotEmpty) userUpdate(library, plan.userFields),
+        DocumentDelete(path: groupPath(group), updateTime: library.updateTimes[groupPath(group)]),
+      ],
+    ];
+    for (int i = 0; i < commits.length; i++) {
+      try {
+        await commitUpdates(commits[i], notFound: _groupGone);
+      } on CliException catch (e) {
+        if (i == 0) rethrow;
+        throw CliException(
+          e.code,
+          exitCode: e.exitCode,
+          "${e.message} The deletion stopped halfway: the group still exists with the Things that are left. Run the command again to finish it.",
+        );
+      }
+    }
     return CommandOutput(
-      json: <String, Object?>{"deleted": group.id, "group": groupJson(group, instanceUrl), "thingsLost": things},
-      text: "Deleted the group ${groupLabel(group)}.",
+      json: <String, Object?>{"deleted": group.id, "group": groupJson(group, instanceUrl), "thingsDeleted": things, "dependantsUpdated": dependants},
+      text: "Deleted the group ${groupLabel(group)} and its ${_count(things, "Thing")}.",
     );
   }
+
+  static List<List<DocumentWrite>> _chunks(List<DocumentWrite> writes) => <List<DocumentWrite>>[
+    for (int start = 0; start < writes.length; start += GroupDeletion.maxThingWritesPerCommit)
+      writes.sublist(start, (start + GroupDeletion.maxThingWritesPerCommit).clamp(0, writes.length)),
+  ];
 }
 
 class GroupLeaveCommand extends GroupSubcommand {
