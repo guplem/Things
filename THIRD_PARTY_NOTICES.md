@@ -7,7 +7,7 @@ The GPL-3.0 licence in [LICENSE](LICENSE) covers the code of this repository. Th
 The GPL-3.0 licence of this repository covers these files, like the code:
 
 - **App icon** (`things/assets/images/icon.png`, `things/assets/images/iconHD.png`): the work of the project's author.
-- **Rejection page icons** (`things/assets/icons/rejection_*.svg`): drawn from scratch for this app, with the Material style as the only reference. They are not copied or traced from other icon sets.
+- **Rejection page icons** (`things/assets/icons/rejection_*.svg`): drawn from scratch for this app, with the Material 3 style as the only reference. They are not copied or traced from other icon sets or illustrations. Their colours are placeholders that the app replaces with the colours of the theme.
 
 ## Material Icons
 
