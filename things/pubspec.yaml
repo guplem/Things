@@ -75,6 +75,7 @@ dependencies:
       url: https://github.com/smaho-engineering/weekday_selector.git
       ref: e9c604a8cabb04ea3a169c3379c270c59810e4b0
   statsfl: ^2.3.0 # To display FPS counter/monitor
+  flutter_svg: ^2.2.3 # To draw the app's own SVG icons (like the ones of the rejection page)
 
 dev_dependencies:
   flutter_test:
@@ -126,6 +127,7 @@ flutter:
   #   - images/a_dot_ham.jpeg
   assets: # How to import them all --> https://stackoverflow.com/a/62549978/7927429
     - assets/images/
+    - assets/icons/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # An image asset can refer to one or more resolution-specific "variants", see
