@@ -452,9 +452,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
 
     // If new Needs were created, update the target Group
     if (needsToAddToTargetGroup.isNotEmpty) {
-      final Set<NeedDefinition> updatedNeeds = <NeedDefinition>{...targetGroup.needs, ...needsToAddToTargetGroup};
-      final GroupFS updatedTargetGroup = targetGroup.copyWith(needs: updatedNeeds);
-      await GroupRepository().set(objects: <GroupFS>{updatedTargetGroup});
+      await GroupRepository().addNeeds(groupId: targetGroupId, needs: needsToAddToTargetGroup);
       Debug.logUploaded("Added ${needsToAddToTargetGroup.length} new needs to target group $targetGroupId");
     }
 

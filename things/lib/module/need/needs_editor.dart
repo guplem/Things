@@ -197,7 +197,7 @@ class _NeedsEditorState extends State<NeedsEditor> {
     final Set<NeedDefinition> updatedGroupNeeds = <NeedDefinition>{...group.needs, newNeed};
 
     // Update the Group with the new Need
-    await GroupRepository().set(objects: <GroupFS>{group.copyWith(needs: updatedGroupNeeds)});
+    await GroupRepository().addNeeds(groupId: group.id!, needs: <NeedDefinition>{newNeed});
 
     // Notify parent if callback is provided
     widget.onGroupNeedsChanged?.call(updatedGroupNeeds);
