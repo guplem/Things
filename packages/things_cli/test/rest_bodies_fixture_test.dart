@@ -22,9 +22,25 @@ void main() {
       seedLibrary(firestore);
       firestore.documents["users/ann/inviters/me@example.com"] = <String, Object?>{"email": "me@example.com", "ownerEmail": "ann@example.com"};
       firestore.documents["users/$fakeUid/inviters/old@example.com"] = <String, Object?>{"email": "old@example.com", "ownerEmail": "me@example.com"};
+      // `group delete g2` updates a dependant in g1, in a legacy shape (no newer keys, the old key `priority`), and
+      // prunes g2 from the user document with an array remove and the delete of one nested key.
+      firestore.documents["groups/g1/things/legacy-dependant"] = <String, Object?>{
+        "name": "Old dependant",
+        "priority": 0.9,
+        "dependencies": <Object?>[
+          <String, Object?>{"thingId": "t5", "groupId": "g2", "completionCriteria": 0, "dependantThingId": "legacy-dependant"},
+        ],
+      };
+      firestore.documents["users/$fakeUid"]!
+        ..["avoidedGroups"] = <Object?>["g2"]
+        ..["unmetGroupNeeds"] = <String, Object?>{
+          "g1": <Object?>["n1"],
+          "g2": <Object?>["n2"],
+        };
       seed ??= <String, Object?>{
         for (final String path in firestore.documents.keys)
-          if (path.startsWith("groups/g") && path.split("/").length == 2 || path.contains("/inviters/")) path: firestore.documents[path],
+          // The groups, their Things (`group delete` deletes them) and the user document (`group delete` updates it).
+          if (path.startsWith("groups/") || path == "users/$fakeUid" || path.contains("/inviters/")) path: firestore.documents[path],
       };
       final Map<String, String> updateTimes = <String, String>{
         for (final String path in firestore.documents.keys) firestore.updateTimeOf(path): path,

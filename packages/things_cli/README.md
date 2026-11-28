@@ -156,13 +156,18 @@ Each command writes what the app writes, from the same core functions (`GroupMut
 
 - **`create`** stores a new group with a new id, a `creationId`, the trimmed name and description, you as the only member and no Needs. It writes nothing else.
 - **`edit`** sends only the changed fields with an update mask, like the app's group page. An emptied description is stored as `""`, like the app's form.
-- **`delete`** deletes only the group document, like the app. Like the app, it is offered only to the last member (otherwise `group_has_members`). The group's Things stay in the database, but nobody can read them any more, and a Thing in another group that depends on them counts as unblocked. The confirmation message gives both counts.
+- **`delete`** deletes the group and all its Things, like the app (`GroupDeletion` in the core). Like the app, it is offered only to the last member (otherwise `group_has_members`). The order is:
+  1. The Things in other groups that depend on the group lose those dependencies. Each write needs the Thing to be unchanged since the load. If one changed, the CLI reads it again and keeps the new change. It skips a Thing that someone deleted meanwhile.
+  2. The group's Things go in commits of at most 10 Thing writes. Then the CLI lists the group again and deletes any Thing that someone added meanwhile. If Things keep appearing, it stops with `concurrent_change` and keeps the group.
+  3. The last commit updates your user document and deletes the group. It removes the group from your avoided groups and unmet Needs with field-level writes. It clears your active Thing when it is in the group, only if your user document is unchanged since the load.
+
+  A run that stops halfway leaves the group with the Things that are left, and you can run the command again to finish. The JSON result has `thingsDeleted` and `dependantsUpdated`. The confirmation message gives both counts.
 - **`leave`** and **`remove-member`** remove a uid from `members` with an array remove, only if the group did not change since the command read it (`concurrent_change`), so two members who leave at once cannot empty the group. `leave` refuses the last member (`last_member`): delete the group instead.
 - **`add-member`** adds people with an array union on `members`. You can add only a person who allowed your email: `allowed-me` reads them with the same query as the app. Your email must be verified (`email_not_verified`); an email that did not allow you fails with `not_allowed`; more than 5 new people at once fail with `too_many_members`. Nothing is written in these cases.
 - **`members`** reads each member's public profile. A member without one shows "Has not opened the app since the last update", like the app.
 - **`add-need`** adds a Need with an array union. **`remove-need`** takes the Need's id or exact name. It writes the whole Needs list, like the app's group page, and only if the group did not change since the command read it (`concurrent_change`). Like the app, it counts the Things that use the Need and are neither deleted nor fully finished. The Things that use the Need keep its id.
 - **`allow-list add`** stores the normalized email with your own email as `ownerEmail`, like the app's Settings. `remove` deletes the entry and succeeds also when it is already gone.
-- **Confirmation.** `delete`, `leave`, `remove-member` and `remove-need` need `--yes`. Without it they fail with `confirmation_required` (exit code 64) and write nothing. The message names the group with its id and says what is lost. An assistant shows it to the person and passes `--yes` only after the person agrees.
+- **Confirmation.** `delete`, `leave`, `remove-member` and `remove-need` need `--yes`. Without it they fail with `confirmation_required` (exit code 64) and write nothing. The message names the group with its id and says what is lost (for `delete`: the Things that it deletes and the dependencies that it removes). An assistant shows it to the person and passes `--yes` only after the person agrees.
 
 ## Snapshot format
 

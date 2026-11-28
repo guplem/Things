@@ -27,7 +27,7 @@ description: Use the person's Things through the `things` command-line program. 
 Four commands delete or remove data: `things group delete`, `things group leave`, `things group remove-member` and `things group remove-need`. For each one:
 
 1. Run the command **without** `--yes`. It changes nothing and fails with `confirmation_required`.
-2. Read the message. It names the group with its id and says what is lost (for `delete`: how many Things nobody can read again, and how many Things in other groups become unblocked).
+2. Read the message. It names the group with its id and says what is lost (for `delete`: how many Things it deletes for good, and how many Things in other groups lose their dependencies on them).
 3. Show that message to the person and ask.
 4. Run the same command again with `--yes` only after the person agrees.
 
@@ -75,7 +75,7 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 
 - "What should I do next on project X?" means the project's group: run `things next --groups <group id> --json`.
 - When a project has no group yet, create one with `things group create --name <project name> --json`. Give the person the `url` of the result, and keep it with the project so that you can find the group id later.
-- `delete` works only when the person is the only member. With other members, the person leaves the group instead. Like in the app, nobody can read the Things of a deleted group again, and a Thing in another group that depends on them counts as unblocked.
+- `delete` works only when the person is the only member. With other members, the person leaves the group instead. Like in the app, it also deletes every Thing of the group for good, and a Thing in another group that depends on them loses that dependency. If a run stops halfway, the group still exists with the Things that are left: run the command again to finish.
 - To add a person, that person must first allow the person you help: in the app's Settings, or with `things allow-list add <email>`. `things group allowed-me` lists who did.
 
 ## Writing
@@ -106,7 +106,7 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 | `thing_ambiguous`, `group_ambiguous` | Use `groupId/thingId`, or the group id, from the message. |
 | `invalid_thing` | Tell the person what is missing (a name, or a valid dependency). |
 | `user_not_found` | Ask the person to open the app and log in once. |
-| `concurrent_change` | Someone changed the same data at the same time, and nothing was written. Run the same command again once. If it fails again, tell the person. |
+| `concurrent_change` | Someone changed the same data at the same time, and nothing was written. Run the same command again once. If it fails again, tell the person. `group delete` can stop halfway: its message then says so, and the same command finishes the job. |
 | `not_found`, `already_exists` | Nothing was written. Run `things list --json` to get the current ids, then try once more. |
 | `too_many_writes` | The change is too large for the program. Ask the person to do it in the app. |
 | `permission_denied` | The person cannot change that group. Tell them. |

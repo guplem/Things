@@ -46,6 +46,17 @@
       "importance": 0.0,
       "priority": null,
       "updateDate": "2026-11-27T10:00:00.000Z"
+    },
+    "GroupDeletion.dependantFields": {
+      "dependencies": [
+        {
+          "thingId": "x",
+          "groupId": "g2",
+          "completionCriteria": 0,
+          "dependantThingId": "t1"
+        }
+      ],
+      "updateDate": "2026-11-27T10:00:00.000Z"
     }
   },
   "user": {
@@ -110,5 +121,16 @@
       "email": "friend@example.com",
       "ownerEmail": "u1@example.com"
     }
+  },
+  "groupDeletion": {
+    "groupId": "doomed",
+    "maxThingWritesPerCommit": 10,
+    "activeThingFields": {
+      "activeThing": null,
+      "activeThingGroup": null,
+      "activeThingSetDate": "2026-11-27T10:00:00.000Z"
+    },
+    "arrayRemoveFrom": "avoidedGroups",
+    "deleteKeyOf": "unmetGroupNeeds"
   }
 }
