@@ -1053,6 +1053,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not add one of these people: they have not allowed you to add them to groups. Ask them to add your email in their settings, under \"People who can add me to groups\".';
 
   @override
+  String get couldNotDeleteGroup => 'Could not delete the whole group. It still exists with the Things that are left: delete it again to finish.';
+
+  @override
+  String deleteGroupWarning(String name, num count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Things', one: '1 Thing', zero: '0 Things');
+    return 'Delete $name and its $_temp0 for good? Nobody can get them back, and Things in other groups lose their dependencies on them.';
+  }
+
+  @override
   String get noResultsFound => 'No results found';
 
   @override

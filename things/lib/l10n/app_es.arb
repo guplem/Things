@@ -289,6 +289,8 @@
   "memberWithoutProfile": "No ha abierto la app desde la última actualización",
   "tooManyMembersAddedAtOnce": "Puedes añadir como máximo {count} personas a la vez. Guarda y luego añade a las demás.",
   "memberDidNotAllowYou": "No se pudo añadir a una de estas personas: no te ha permitido añadirla a grupos. Pídele que añada tu correo en sus ajustes, en \"Personas que pueden añadirme a grupos\".",
+  "couldNotDeleteGroup": "No se pudo eliminar todo el grupo. Sigue existiendo con las Cosas que quedan: elimínalo otra vez para terminar.",
+  "deleteGroupWarning": "¿Eliminar {name} y {count, plural, =0{sus 0 Cosas} =1{su Cosa} other{sus {count} Cosas}} para siempre? Nadie podrá recuperarlas, y las Cosas de otros grupos pierden sus dependencias de ellas.",
   "noResultsFound": "No se encontraron resultados",
   "hasDependenciesThatAreRequiredToBeFullyFinishedButCannotBeFullyFinished": "Se han creado dependencias para esta Cosa que requieren que la otra Cosa esté completamente terminada, pero esas Cosas no se pueden completar. Ajusta estas dependencias para que solo requieran que la otra Cosa esté temporalmente terminada, o modifica la otra Cosa para que no sea infinitamente recurrente.",
   "hasDependantsBlockedBecauseRequireThisThingToBeFullyFinished": "Hay dependientes de esta Cosa que requieren que esta Cosa esté completamente terminada. Por favor, cambia los dependientes para que solo requieran que esta Cosa esté temporalmente terminada, o ajusta esta Cosa para que no sea infinitamente recurrente.",

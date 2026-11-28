@@ -10,6 +10,8 @@ import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/group/group_members_feedback.dart";
 import "package:things/module/need/data/need_definition.dart";
 import "package:things/module/need/needs_manager_editor.dart";
+import "package:things/module/thing/data/thing_fs.dart";
+import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/user_members_editor.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
@@ -95,10 +97,15 @@ class _GroupPageState extends State<GroupPage> {
                                   context: context,
                                   builder: (context) => AlertDialog(
                                     title: Text(localizedText(context).warning),
-                                    content: Text(localizedText(context).deleteWarning(savedGroup.nameFormatted)),
+                                    content: Text(
+                                      localizedText(context).deleteGroupWarning(
+                                        savedGroup.nameFormatted,
+                                        ThingRepository().rawData.where((ThingFS thing) => thing.groupId == savedGroup.id).length,
+                                      ),
+                                    ),
                                     actions: [
                                       TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).cancel)),
-                                      FilledButton(onPressed: () => _delete(), child: Text(localizedText(context).delete)),
+                                      FilledButton(onPressed: () => _delete(context), child: Text(localizedText(context).delete)),
                                     ],
                                   ),
                                 );
@@ -316,8 +323,16 @@ class _GroupPageState extends State<GroupPage> {
     return true;
   }
 
-  void _delete() {
-    GroupRepository().deleteHard(documentIds: {widget.groupId});
+  Future<void> _delete(BuildContext dialogContext) async {
+    try {
+      await GroupRepository().deleteWithThings(groupId: widget.groupId);
+    } catch (error) {
+      Debug.logError("Failed to delete group ${widget.groupId}: $error");
+      // The group still exists with the Things that are left, so deleting it again finishes the job.
+      if (!dialogContext.mounted) return;
+      GroupMembersFeedback.show(dialogContext, localizedText(dialogContext).couldNotDeleteGroup);
+      return;
+    }
     // AppRouter().popUntilPoppedRouteWithName(GroupRoute.name);
     // An extra pop is usually needed, but might not always be needed (Only when this page is accessed form another group-related screen like ThingsOfGroupPage)
     // So... pop all when deleting a group:
