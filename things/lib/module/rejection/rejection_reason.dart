@@ -1,17 +1,19 @@
 import "package:flutter/material.dart";
+import "package:flutter_svg/flutter_svg.dart";
 import "package:things/global/widgets/data_widget.dart";
+import "package:things/module/rejection/rejection_icon.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
 
 class RejectionReason extends StatefulWidget {
-  final Image image;
+  final RejectionIcon icon;
   final String explanation, title;
 
   final DataWidget child;
   final String? selectedText;
 
-  const RejectionReason({super.key, required this.image, this.explanation = "", required this.title, required this.child, this.selectedText});
+  const RejectionReason({super.key, required this.icon, this.explanation = "", required this.title, required this.child, this.selectedText});
 
   @override
   State<RejectionReason> createState() => _RejectionReasonState();
@@ -38,7 +40,7 @@ class _RejectionReasonState extends State<RejectionReason> {
             title: Text(widget.title),
             subtitle: widget.explanation.isNullOrEmpty ? null : Text(widget.explanation),
             onTap: () => setState(() => selected = true /*!selected*/), // Removed to prevent the edits from going away
-            leading: Image(image: widget.image.image),
+            leading: SvgPicture.asset(widget.icon.asset, width: 56, height: 56, colorMapper: RejectionIconColors(ThemeCustom.colorScheme(context))),
             trailing: Icon(selected ? AppIcons.collapse : AppIcons.expand),
             selected: selected,
           ),

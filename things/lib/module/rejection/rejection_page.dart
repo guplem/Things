@@ -13,6 +13,7 @@ import "package:things/module/frequency/frequency_data.dart";
 import "package:things/module/frequency/frequency_editor.dart";
 import "package:things/module/importance/importance_editor.dart";
 import "package:things/module/need/needs_editor.dart";
+import "package:things/module/rejection/rejection_icon.dart";
 import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/schedule/schedule_editor.dart";
 import "package:things/module/search/section/model/search_filter.dart";
@@ -168,7 +169,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                       ),
                                       title: localizedText(context).thingNeedsRejectionTitle,
                                       explanation: localizedText(context).thingNeedsRejectionExplanation,
-                                      image: Image.asset("assets/images/need.png"),
+                                      icon: RejectionIcon.need,
                                       selectedText: localizedText(context).thingTimeRejectionSelected,
                                     ),
 
@@ -190,7 +191,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
-                                      image: Image.asset("assets/images/dependency.png"),
+                                      icon: RejectionIcon.dependency,
                                       title: localizedText(context).thingDependencyRejectionTitle,
                                       explanation: localizedText(context).thingDependencyRejectionExplanation,
                                     ),
@@ -218,7 +219,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                       ),
                                       title: localizedText(context).thingTimeRejectionTitle,
                                       explanation: localizedText(context).thingTimeRejectionExplanation,
-                                      image: Image.asset("assets/images/time1.png"),
+                                      icon: RejectionIcon.time,
                                       selectedText: localizedText(context).thingTimeRejectionSelected,
                                     ),
 
@@ -234,7 +235,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
-                                      image: Image.asset("assets/images/schedule.png"),
+                                      icon: RejectionIcon.schedule,
                                       title: localizedText(context).canNotBeDoneNowTitle,
                                       explanation: localizedText(context).canNotBeDoneNowExplanation,
                                     ),
@@ -253,7 +254,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           isFinished = newValue != null && (newValue.isInfinite || newValue.repetitions > 1);
                                         },
                                       ),
-                                      image: Image.asset("assets/images/frequency.png"),
+                                      icon: RejectionIcon.frequency,
                                       title: localizedText(context).tooMuchFrequencyTitle,
                                       explanation: localizedText(context).tooMuchFrequencyExplanation,
                                     ),
@@ -277,7 +278,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
-                                      image: Image.asset("assets/images/importance.png"),
+                                      icon: RejectionIcon.importance,
                                       title: localizedText(context).thingImportanceRejectionTitle,
                                       explanation: localizedText(context).thingImportanceRejectionExplanation,
                                     ),
@@ -303,7 +304,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           setForbidingSaveErrorsFor(savedThing);
                                         },
                                       ),
-                                      image: Image.asset("assets/images/done2.png"),
+                                      icon: RejectionIcon.status,
                                       title: localizedText(context).thingStatusRejectionTitle,
                                       explanation: localizedText(context).thingStatusRejectionExplanation,
                                     ),

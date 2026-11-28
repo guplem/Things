@@ -80,3 +80,5 @@ To run locally instead: see [things/README.md](/things/README.md). A local run r
 ## License
 
 This project is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
+
+The app also uses material that other people made, under its own licence. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for each source and the credit it requires.
