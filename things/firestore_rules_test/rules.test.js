@@ -3,7 +3,7 @@
 import { after, before, beforeEach, describe, test } from "node:test";
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, where } from "firebase/firestore";
+import { arrayRemove, arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, where } from "firebase/firestore";
 
 const alice = { uid: "alice", email: "alice@example.com" };
 const bob = { uid: "bob", email: "bob@example.com" };
@@ -330,6 +330,28 @@ describe("groups: adding members needs the consent of each added person (issue #
     await assertSucceeds(updateDoc(ref, { members: [alice.uid] }));
     await assertSucceeds(updateDoc(doc(as(alice), "groups", "group-1"), { members: [] }));
     await assertSucceeds(deleteDoc(ref));
+  });
+
+  test("duplicate uids: each added person still needs consent", async () => {
+    const ref = doc(as(alice), "groups", "group-1");
+    await assertSucceeds(updateDoc(ref, { members: [alice.uid, "p1", "p1"] }));
+    await assertFails(updateDoc(ref, { members: [alice.uid, "p1", stranger, stranger] }));
+  });
+
+  test("arrayUnion adds only with consent; the clients use it so a stale copy never re-adds a removed person", async () => {
+    const ref = doc(as(alice), "groups", "old-group");
+    await assertSucceeds(updateDoc(ref, { members: arrayUnion("p1") }));
+    await assertSucceeds(updateDoc(ref, { members: arrayUnion("p1", "p2") }));
+    await assertFails(updateDoc(ref, { members: arrayUnion(carol.uid) }));
+  });
+
+  test("arrayRemove: leave, or remove a member, in a group whose members never allowed each other", async () => {
+    await assertSucceeds(updateDoc(doc(as(alice), "groups", "old-group"), { members: arrayRemove(stranger) }));
+    await assertSucceeds(updateDoc(doc(as(alice), "groups", "old-group"), { members: arrayRemove(alice.uid) }));
+  });
+
+  test("an update cannot remove the members key", async () => {
+    await assertFails(updateDoc(doc(as(alice), "groups", "group-1"), { members: deleteField() }));
   });
 
   test("a non-member cannot add themselves or anyone to a group", async () => {
