@@ -22,6 +22,17 @@ description: Use the person's Things through the `things` command-line program. 
 - `things <command> --help` holds the full reference of each command. Read it when you need an option that this skill does not name.
 - **One login per assistant.** When your host gives you your own home folder, pass `--config-dir <your home>/things` on every call. Eva: pass `--config-dir "$EVA_HOME/things"`. Two assistants on one computer must not share a login.
 
+## Ask before a change that loses data
+
+Four commands delete or remove data: `things group delete`, `things group leave`, `things group remove-member` and `things group remove-need`. For each one:
+
+1. Run the command **without** `--yes`. It changes nothing and fails with `confirmation_required`.
+2. Read the message. It names the group with its id and says what is lost (for `delete`: how many Things nobody can read again, and how many Things in other groups become unblocked).
+3. Show that message to the person and ask.
+4. Run the same command again with `--yes` only after the person agrees.
+
+These commands accept only a group id or an exact name, never a loose name.
+
 ## Which command to use
 
 | The person wants to | Run |
@@ -42,8 +53,8 @@ description: Use the person's Things through the `things` command-line program. 
 | see who is in a group | `things group members <group id> --json` |
 | add people to a group | `things group add-member <group id> --email <email> --json` (repeat `--email`, at most 5) |
 | see who they can add | `things group allowed-me --json` |
-| remove a member, leave or delete a group | `things group remove-member <group id> --member <uid> --yes --json`, `things group leave <group id> --yes --json`, `things group delete <group id> --yes --json` |
-| see, add or remove the Needs of a group (what a Thing can need, like a car) | `things group needs <group id> --json`, `things group add-need <group id> --name <text> --json`, `things group remove-need <group id> --need <id> --yes --json` |
+| remove a member, leave or delete a group (ask first, see above) | `things group remove-member <group id> --member <uid> --json`, `things group leave <group id> --json`, `things group delete <group id> --json` |
+| see, add or remove the Needs of a group (what a Thing can need, like a car) | `things group needs <group id> --json`, `things group add-need <group id> --name <text> --json`, `things group remove-need <group id> --need <id> --json` (ask first, see above) |
 | let a person add them to a group | `things allow-list add <email> --json` (also `things allow-list list` and `things allow-list remove <email>`) |
 
 - States for `--state`: `ready`, `blocked`, `not-started`, `ongoing`, `temporarily-finished`, `fully-finished`, `deleted`, `all`. Without `--state`, `list` shows every Thing that is not deleted.
@@ -64,8 +75,7 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 
 - "What should I do next on project X?" means the project's group: run `things next --groups <group id> --json`.
 - When a project has no group yet, create one with `things group create --name <project name> --json`. Give the person the `url` of the result, and keep it with the project so that you can find the group id later.
-- **Ask the person before you delete a group, leave a group, or remove a member.** Pass `--yes` only after the person says yes. Without `--yes`, these commands fail with `confirmation_required` and change nothing.
-- `delete` works only when the person is the only member. With other members, the person leaves the group instead. Like in the app, a deleted group takes its Things with it: nobody can open them again.
+- `delete` works only when the person is the only member. With other members, the person leaves the group instead. Like in the app, nobody can read the Things of a deleted group again, and a Thing in another group that depends on them counts as unblocked.
 - To add a person, that person must first allow the person you help: in the app's Settings, or with `things allow-list add <email>`. `things group allowed-me` lists who did.
 
 ## Writing
@@ -100,7 +110,7 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 | `not_found`, `already_exists` | Nothing was written. Run `things list --json` to get the current ids, then try once more. |
 | `too_many_writes` | The change is too large for the program. Ask the person to do it in the app. |
 | `permission_denied` | The person cannot change that group. Tell them. |
-| `confirmation_required` | Ask the person. Run the command again with `--yes` only if they say yes. |
+| `confirmation_required` | Show the message to the person and ask. Run the same command with `--yes` only if they agree (see "Ask before a change that loses data"). |
 | `email_not_verified` | Ask the person to verify their email from the app, then run `things login` again. |
 | `not_allowed` | That person must allow the person you help first (see "Groups and projects"). Tell them. |
 | `too_many_members` | Add at most 5 people per command. |
