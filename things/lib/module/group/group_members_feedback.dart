@@ -17,9 +17,14 @@ abstract final class GroupMembersFeedback {
     return localizedText(context).tooManyMembersAddedAtOnce(GroupMembership.maxAddedPerWrite);
   }
 
-  /// The message for a write of the members that failed with [error].
-  static String messageForError(BuildContext context, Object error) {
-    if (error is FirebaseException && error.code == "permission-denied") return localizedText(context).memberDidNotAllowYou;
+  /// The message for a write of the group that failed with [error].
+  ///
+  /// The rules also refuse a write for other reasons (a size cap, an unverified email), so the consent
+  /// message shows only when the write added someone.
+  static String messageForError(BuildContext context, Object error, {required Iterable<String> before, required Iterable<String> after}) {
+    final String? writerId = LoggedUserService().userNotifier.value?.id;
+    final bool addedSomeone = writerId != null && GroupMembership.addedMembers(before: before, after: after, writerId: writerId).isNotEmpty;
+    if (addedSomeone && error is FirebaseException && error.code == "permission-denied") return localizedText(context).memberDidNotAllowYou;
     return localizedText(context).couldNotSaveChange;
   }
 

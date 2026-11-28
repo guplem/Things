@@ -1,4 +1,6 @@
-/// Who a write to a group's `members` adds, as `firestore.rules` counts it.
+/// Who a write to a group's `members` adds, as `firestore.rules` counts it for a members list without duplicates.
+///
+/// The rules count a duplicated uid twice; the app writes a set, so its count always matches.
 ///
 /// The rules let a write add a person only when that person allow-listed the writer, and check at most
 /// [maxAddedPerWrite] added people per write (the rules language has no loops). Clients check the same

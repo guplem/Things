@@ -136,7 +136,7 @@ class _GroupPreviewState extends State<GroupPreview> {
                 await GroupRepository().updateMembers(groupId: group.id!, newMembers: newMembers);
               } catch (error) {
                 if (!context.mounted) return;
-                GroupMembersFeedback.show(context, GroupMembersFeedback.messageForError(context, error));
+                GroupMembersFeedback.show(context, GroupMembersFeedback.messageForError(context, error, before: group.members, after: newMembers));
               }
             },
           ),

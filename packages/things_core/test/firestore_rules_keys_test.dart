@@ -15,7 +15,8 @@ void main() {
     final int listStart = rules.indexOf("keys.hasOnly([", start);
     final int listEnd = rules.indexOf("])", listStart);
     expect(listStart, isNot(-1), reason: "$name() must check its keys with keys.hasOnly([...])");
-    return rules.substring(listStart, listEnd);
+    // Comment lines inside the list do not list keys.
+    return rules.substring(listStart, listEnd).split("\n").where((String line) => !line.trim().startsWith("//")).join("\n");
   }
 
   void expectKnownKeys(String function, Map<String, dynamic> stored) {
