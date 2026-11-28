@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:http/http.dart" as http;
 import "package:test/test.dart";
 
 import "support/fake_firestore.dart";
@@ -9,6 +10,20 @@ import "support/library_fixture.dart";
 Map<String, Object?> jsonOut(CliRun run) => jsonDecode(run.out) as Map<String, Object?>;
 
 Map<String, Object?> jsonError(CliRun run) => (jsonDecode(run.err) as Map<String, Object?>)["error"]! as Map<String, Object?>;
+
+// The only collection-group query on `inviters` that firestore.rules allow: the person's own verified email.
+const Map<String, Object?> inviterQuery = <String, Object?>{
+  "from": <Object?>[
+    <String, Object?>{"collectionId": "inviters", "allDescendants": true},
+  ],
+  "where": <String, Object?>{
+    "fieldFilter": <String, Object?>{
+      "field": <String, Object?>{"fieldPath": "email"},
+      "op": "EQUAL",
+      "value": <String, Object?>{"stringValue": "me@example.com"},
+    },
+  },
+};
 
 void main() {
   late FakeFirestore firestore;
@@ -26,6 +41,12 @@ void main() {
   );
 
   FakeWrite onlyWrite() => firestore.commits.single.single;
+
+  // The JSON body of the one commit request, as Firestore receives it.
+  Map<String, Object?> commitBody() =>
+      jsonDecode(firestore.requests.where((http.Request r) => r.url.path.endsWith(":commit")).single.body) as Map<String, Object?>;
+
+  Map<String, Object?> resultGroup(CliRun result) => jsonOut(result)["group"]! as Map<String, Object?>;
 
   group("create", () {
     test("stores the group like the app: the person as the only member, no Needs, a creationId, and a new id", () async {
@@ -99,10 +120,28 @@ void main() {
   });
 
   group("delete", () {
-    test("needs --yes: without it, fails with confirmation_required and writes nothing", () async {
+    test("needs --yes: without it, fails with confirmation_required, says what is lost, and writes nothing", () async {
+      firestore.documents["groups/g1/things/after-report"] = <String, Object?>{
+        "name": "After the report",
+        "documentType": "Thing",
+        "dependencies": <Object?>[
+          <String, Object?>{"thingId": "t5", "groupId": "g2", "completionCriteria": 0, "dependantThingId": "after-report"},
+        ],
+      };
       final CliRun result = await run(<String>["group", "delete", "g2", "--json"]);
       expect(result.exitCode, 64);
       expect(jsonError(result)["code"], "confirmation_required");
+      expect(
+        jsonError(result)["message"],
+        allOf(contains("\"Work\" (g2)"), contains("2 Things"), contains("for good"), contains("1 Thing in other groups"), contains("unblocked")),
+      );
+      expect(firestore.commits, isEmpty);
+    });
+
+    test("accepts only the id or the exact name, never a loose name", () async {
+      final CliRun result = await run(<String>["group", "delete", "work", "--yes", "--json"]);
+      expect(jsonError(result)["code"], "group_not_found");
+      expect(jsonError(result)["message"], contains("g2"));
       expect(firestore.commits, isEmpty);
     });
 
@@ -116,6 +155,9 @@ void main() {
       expect(onlyWrite().updateTime, loaded);
       expect(firestore.documents.containsKey("groups/g2"), isFalse);
       expect(jsonOut(result)["deleted"], "g2");
+      expect(resultGroup(result)["id"], "g2");
+      expect(result.err, isEmpty);
+      expect((await run(<String>["group", "delete", "g1", "--yes"])).err, contains("(g1)"));
     });
 
     test("refuses a group with other members, like the app, with group_has_members", () async {
@@ -132,9 +174,45 @@ void main() {
   });
 
   group("leave", () {
-    test("needs --yes", () async {
-      expect(jsonError(await run(<String>["group", "leave", "g1", "--json"]))["code"], "confirmation_required");
+    test("needs --yes, and names the group with its id", () async {
+      final CliRun result = await run(<String>["group", "leave", "g1", "--json"]);
+      expect(jsonError(result)["code"], "confirmation_required");
+      expect(jsonError(result)["message"], contains("\"Home\" (g1)"));
       expect(firestore.commits, isEmpty);
+    });
+
+    test("accepts only the id or the exact name", () async {
+      expect(jsonError(await run(<String>["group", "leave", "home", "--yes", "--json"]))["code"], "group_not_found");
+      expect(firestore.commits, isEmpty);
+    });
+
+    test("writes only if the group is unchanged since the load, so two leaves at once cannot empty the group", () async {
+      final String loaded = firestore.updateTimeOf("groups/g1");
+      await run(<String>["group", "leave", "g1", "--yes", "--json"]);
+      expect(onlyWrite().updateTime, loaded);
+      expect(commitBody()["writes"], <Object?>[
+        <String, Object?>{
+          "update": <String, Object?>{"name": "$fakeDocumentsName/groups/g1", "fields": <String, Object?>{}},
+          "updateMask": <String, Object?>{"fieldPaths": <Object?>[]},
+          "updateTransforms": <Object?>[
+            <String, Object?>{
+              "fieldPath": "members",
+              "removeAllFromArray": <String, Object?>{
+                "values": <Object?>[
+                  <String, Object?>{"stringValue": fakeUid},
+                ],
+              },
+            },
+          ],
+          "currentDocument": <String, Object?>{"updateTime": loaded},
+        },
+      ]);
+    });
+
+    test("a group changed in between fails with concurrent_change and writes nothing", () async {
+      firestore.beforeCommit = () => firestore.touch("groups/g1");
+      expect(jsonError(await run(<String>["group", "leave", "g1", "--yes", "--json"]))["code"], "concurrent_change");
+      expect(firestore.documents["groups/g1"]!["members"], <Object?>[fakeUid, "other"]);
     });
 
     test("removes the person from members with an array remove, like the app", () async {
@@ -146,6 +224,7 @@ void main() {
         "members": <Object?>[fakeUid],
       });
       expect(firestore.documents["groups/g1"]!["members"], <Object?>["other"]);
+      expect(resultGroup(result)["id"], "g1");
     });
 
     test("refuses to leave a group where the person is the only member, with last_member", () async {
@@ -184,8 +263,7 @@ void main() {
         "members": <Object?>["ann", "bob"],
       });
       expect(firestore.documents["groups/g2"]!["members"], <Object?>[fakeUid, "ann", "bob"]);
-      final Map<String, Object?> query = firestore.queries.last;
-      expect((query["from"]! as List<Object?>).single, <String, Object?>{"collectionId": "inviters", "allDescendants": true});
+      expect(firestore.queries.last, inviterQuery);
     });
 
     test("fails with not_allowed for an email that did not allow the person, and writes nothing", () async {
@@ -225,9 +303,14 @@ void main() {
   });
 
   group("remove-member", () {
-    test("needs --yes, then removes the member with an array remove", () async {
-      expect(jsonError(await run(<String>["group", "remove-member", "g1", "--member", "other", "--json"]))["code"], "confirmation_required");
+    test("needs --yes, then removes the member with an array remove, only if the group is unchanged since the load", () async {
+      final CliRun refused = await run(<String>["group", "remove-member", "g1", "--member", "other", "--json"]);
+      expect(jsonError(refused)["code"], "confirmation_required");
+      expect(jsonError(refused)["message"], contains("\"Home\" (g1)"));
+      final String loaded = firestore.updateTimeOf("groups/g1");
       final CliRun result = await run(<String>["group", "remove-member", "g1", "--member", "other", "--yes", "--json"]);
+      expect(onlyWrite().updateTime, loaded);
+      expect(resultGroup(result)["id"], "g1");
 
       expect(result.exitCode, 0, reason: result.err);
       expect(onlyWrite().kind, "remove");
@@ -239,6 +322,7 @@ void main() {
     test("fails with member_not_found for a uid that is not a member, and refuses the person's own uid", () async {
       expect(jsonError(await run(<String>["group", "remove-member", "g1", "--member", "nobody", "--yes", "--json"]))["code"], "member_not_found");
       expect((await run(<String>["group", "remove-member", "g1", "--member", fakeUid, "--yes", "--json"])).exitCode, 64);
+      expect(jsonError(await run(<String>["group", "remove-member", "HOME", "--member", "other", "--yes", "--json"]))["code"], "group_not_found");
       expect(firestore.commits, isEmpty);
     });
   });
@@ -249,6 +333,7 @@ void main() {
       firestore.documents["users/bob/inviters/x@example.com"] = <String, Object?>{"email": "x@example.com", "ownerEmail": "bob@example.com"};
       final CliRun result = await run(<String>["group", "allowed-me", "--json"]);
       expect(result.exitCode, 0, reason: result.err);
+      expect(firestore.queries.single, inviterQuery);
       expect(jsonOut(result)["people"], <Object?>[
         <String, Object?>{"uid": "ann", "email": "ann@example.com"},
       ]);
@@ -258,6 +343,7 @@ void main() {
   group("needs", () {
     test("lists the Needs of the group", () async {
       final CliRun result = await run(<String>["group", "needs", "g1", "--json"]);
+      expect(resultGroup(result)["id"], "g1");
       expect(jsonOut(result)["needs"], <Object?>[
         <String, Object?>{"id": "n1", "name": "Car"},
       ]);
@@ -273,6 +359,31 @@ void main() {
       expect(need["id"], isA<String>());
       expect(jsonOut(result)["need"], need);
       expect(jsonOut(result)["existing"], isFalse);
+      expect(resultGroup(result)["id"], "g1");
+      expect(commitBody()["writes"], <Object?>[
+        <String, Object?>{
+          "update": <String, Object?>{"name": "$fakeDocumentsName/groups/g1", "fields": <String, Object?>{}},
+          "updateMask": <String, Object?>{"fieldPaths": <Object?>[]},
+          "updateTransforms": <Object?>[
+            <String, Object?>{
+              "fieldPath": "needs",
+              "appendMissingElements": <String, Object?>{
+                "values": <Object?>[
+                  <String, Object?>{
+                    "mapValue": <String, Object?>{
+                      "fields": <String, Object?>{
+                        "id": <String, Object?>{"stringValue": need["id"]},
+                        "name": <String, Object?>{"stringValue": "Tools"},
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+          "currentDocument": <String, Object?>{"exists": true},
+        },
+      ]);
     });
 
     test("add-need reuses a Need with the same name and writes nothing, like the app", () async {
@@ -292,6 +403,25 @@ void main() {
       expect(onlyWrite().fields, <String, Object?>{"needs": <Object?>[]});
       expect(onlyWrite().updateTime, loaded);
       expect(jsonOut(result)["thingsUsingIt"], 1);
+      expect(resultGroup(result)["id"], "g1");
+    });
+
+    test("remove-need counts only the Things that the app counts: not deleted and not fully finished", () async {
+      firestore.documents["groups/g1/things/t4"]!["needs"] = <Object?>["n1"];
+      firestore.documents["groups/g1/things/done"] = <String, Object?>{
+        "name": "Done once",
+        "documentType": "Thing",
+        "needs": <Object?>["n1"],
+        "completionDates": <Object?>["2025-12-31T00:00:00.000Z"],
+      };
+      final CliRun result = await run(<String>["group", "remove-need", "g1", "--need", "n1", "--json"]);
+      expect(jsonError(result)["message"], contains("1 Thing "));
+    });
+
+    test("remove-need finds a Need by its id or its exact name only", () async {
+      expect(jsonError(await run(<String>["group", "remove-need", "g1", "--need", "car", "--yes", "--json"]))["code"], "need_not_found");
+      expect(firestore.commits, isEmpty);
+      expect(jsonError(await run(<String>["group", "remove-need", "HOME", "--need", "Car", "--yes", "--json"]))["code"], "group_not_found");
     });
 
     test("remove-need fails with need_not_found for an unknown Need", () async {

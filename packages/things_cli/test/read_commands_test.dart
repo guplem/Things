@@ -240,5 +240,16 @@ void main() {
       expect(jsonOut(result)["thing"], isNull);
       expect((await run(<String>["active"])).out, contains("No active Thing"));
     });
+
+    test("prints null, writes nothing, and next still works when the active Thing's group is gone or was left", () async {
+      firestore.documents.remove("groups/g2");
+      final CliRun active = await run(<String>["active", "--json"]);
+      expect(active.exitCode, 0, reason: active.err);
+      expect(jsonOut(active), <String, Object?>{"thing": null, "activeSince": null});
+      final CliRun next = await run(<String>["next", "--minutes", "60", "--json"]);
+      expect(next.exitCode, 0, reason: next.err);
+      expect((jsonOut(next)["thing"]! as Map<String, Object?>)["groupId"], "g1");
+      expect(firestore.commits, isEmpty);
+    });
   });
 }

@@ -235,6 +235,7 @@ class FakeFirestore {
         fields: <String, Object?>{field: values},
         mustExist: mustExist,
         kind: union ? "union" : "remove",
+        updateTime: updateTime,
       );
     }
     final Map<String, Object?>? updateMask = raw["updateMask"] as Map<String, Object?>?;
