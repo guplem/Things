@@ -18,7 +18,8 @@ class FakeWrite {
   /// The updateTime precondition of the write, or null.
   final String? updateTime;
 
-  /// "update", "create" (a document that must not exist) or "delete".
+  /// "update", "create" (a document that must not exist), "set" (no precondition), "delete", "union" or "remove"
+  /// (array transforms; [mask] then holds the one field and [fields] holds it with the values).
   final String kind;
 
   /// The document path for an update, or the collection path for a create.
@@ -62,6 +63,9 @@ class FakeFirestore {
 
   String _nextUpdateTime() => "2026-01-01T00:00:00.${(++_clock).toString().padLeft(6, "0")}123Z";
   int _autoId = 0;
+
+  /// Every structured query received, in order.
+  final List<Map<String, Object?>> queries = <Map<String, Object?>>[];
 
   /// Every applied write, commits first in order, then creates.
   List<FakeWrite> get appliedWrites => <FakeWrite>[...commits.expand((List<FakeWrite> c) => c), ...creates];
@@ -121,15 +125,25 @@ class FakeFirestore {
 
   http.Response _runQuery(http.Request request) {
     final Map<String, Object?> query = (jsonDecode(request.body) as Map<String, Object?>)["structuredQuery"]! as Map<String, Object?>;
-    final String collectionId = ((query["from"]! as List<Object?>).single! as Map<String, Object?>)["collectionId"]! as String;
+    final Map<String, Object?> from = (query["from"]! as List<Object?>).single! as Map<String, Object?>;
+    final String collectionId = from["collectionId"]! as String;
+    final bool allDescendants = from["allDescendants"] == true;
     final Map<String, Object?> filter = (query["where"]! as Map<String, Object?>)["fieldFilter"]! as Map<String, Object?>;
     final String field = (filter["field"]! as Map<String, Object?>)["fieldPath"]! as String;
     final Object? value = fromFirestoreValue(filter["value"]! as Map<String, Object?>);
-    if (filter["op"] != "ARRAY_CONTAINS") throw StateError("Unsupported query: $query");
+    bool matches(Map<String, Object?> data) => switch (filter["op"]) {
+      "ARRAY_CONTAINS" => ((data[field] as List<Object?>?) ?? <Object?>[]).contains(value),
+      "EQUAL" => data[field] == value,
+      _ => throw StateError("Unsupported query: $query"),
+    };
     final List<String> paths = documents.keys.where((String p) {
       final List<String> segments = p.split("/");
-      return segments.length == 2 && segments.first == collectionId && ((documents[p]![field] as List<Object?>?) ?? <Object?>[]).contains(value);
+      final bool inCollection = allDescendants
+          ? segments.length >= 2 && segments[segments.length - 2] == collectionId
+          : segments.length == 2 && segments.first == collectionId;
+      return inCollection && matches(documents[p]!);
     }).toList()..sort();
+    queries.add(query);
     return _json(<Object?>[
       for (final String p in paths) <String, Object?>{"document": _restDocument(p, documents[p]!)},
       <String, Object?>{"readTime": "2026-01-01T00:00:00Z"},
@@ -161,10 +175,23 @@ class FakeFirestore {
     for (final FakeWrite write in writes) {
       touch(write.path);
       switch (write.kind) {
-        case "create":
+        case "create" || "set":
           documents[write.path] = Map<String, Object?>.of(write.fields);
         case "delete":
           documents.remove(write.path);
+        case "union":
+          final String field = write.mask!.single;
+          final List<Object?> current = List<Object?>.of((documents[write.path]![field] as List<Object?>?) ?? <Object?>[]);
+          for (final Object? value in write.fields[field]! as List<Object?>) {
+            if (!current.any((Object? c) => jsonEncode(c) == jsonEncode(value))) current.add(value);
+          }
+          documents[write.path]![field] = current;
+        case "remove":
+          final String field = write.mask!.single;
+          final List<Object?> values = write.fields[field]! as List<Object?>;
+          documents[write.path]![field] = ((documents[write.path]![field] as List<Object?>?) ?? <Object?>[])
+              .where((Object? c) => !values.any((Object? v) => jsonEncode(c) == jsonEncode(v)))
+              .toList();
         default:
           _apply(documents.putIfAbsent(write.path, () => <String, Object?>{}), write.mask!, write.fields);
       }
@@ -177,26 +204,46 @@ class FakeFirestore {
   }
 
   FakeWrite _parseWrite(Map<String, Object?> raw) {
-    final Object? exists = (raw["currentDocument"] as Map<String, Object?>?)?["exists"];
-    final String? updateTime = (raw["currentDocument"] as Map<String, Object?>?)?["updateTime"] as String?;
+    final Map<String, Object?>? currentDocument = raw["currentDocument"] as Map<String, Object?>?;
+    final Object? exists = currentDocument?["exists"];
+    final String? updateTime = currentDocument?["updateTime"] as String?;
+    final bool mustExist = exists == true || updateTime != null;
     if (raw["delete"] != null) {
       return FakeWrite(
         path: (raw["delete"]! as String).substring("$fakeDocumentsName/".length),
         mask: null,
         fields: <String, Object?>{},
-        mustExist: exists == true || updateTime != null,
+        mustExist: mustExist,
         kind: "delete",
         updateTime: updateTime,
       );
     }
     final Map<String, Object?> update = raw["update"]! as Map<String, Object?>;
+    final String path = (update["name"]! as String).substring("$fakeDocumentsName/".length);
+    final List<Object?>? transforms = raw["updateTransforms"] as List<Object?>?;
+    if (transforms != null) {
+      final Map<String, Object?> transform = transforms.single! as Map<String, Object?>;
+      final bool union = transform.containsKey("appendMissingElements");
+      final List<Object?> values =
+          ((transform[union ? "appendMissingElements" : "removeAllFromArray"]! as Map<String, Object?>)["values"]! as List<Object?>)
+              .map((Object? v) => fromFirestoreValue(v! as Map<String, Object?>))
+              .toList();
+      final String field = transform["fieldPath"]! as String;
+      return FakeWrite(
+        path: path,
+        mask: <String>[field],
+        fields: <String, Object?>{field: values},
+        mustExist: mustExist,
+        kind: union ? "union" : "remove",
+      );
+    }
     final Map<String, Object?>? updateMask = raw["updateMask"] as Map<String, Object?>?;
     return FakeWrite(
-      path: (update["name"]! as String).substring("$fakeDocumentsName/".length),
+      path: path,
       mask: updateMask == null ? null : (updateMask["fieldPaths"]! as List<Object?>).cast<String>(),
       fields: fromFirestoreFields((update["fields"] as Map<String, Object?>?) ?? <String, Object?>{}),
-      mustExist: exists == true || updateTime != null,
-      kind: exists == false ? "create" : "update",
+      mustExist: mustExist,
+      kind: exists == false ? "create" : (updateMask == null && currentDocument == null ? "set" : "update"),
       updateTime: updateTime,
     );
   }
@@ -252,7 +299,13 @@ Map<String, Map<String, Object?>> coreFixtures() {
 }
 
 /// Credentials of a logged-in person whose cached ID token is valid at the default test clock.
-MemoryFileSystem loggedInFileSystem({String? instanceUrl = "https://things.example.com"}) {
+/// An ID token in the JWT form, with the claims that the CLI reads (the signature is not checked).
+String fakeIdToken({String email = "me@example.com", bool emailVerified = true}) {
+  String part(Object value) => base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll("=", "");
+  return "${part(<String, Object?>{"alg": "none"})}.${part(<String, Object?>{"email": email, "email_verified": emailVerified})}.signature";
+}
+
+MemoryFileSystem loggedInFileSystem({String? instanceUrl = "https://things.example.com", bool emailVerified = true}) {
   final MemoryFileSystem fileSystem = MemoryFileSystem();
   fileSystem.files[testCredentialsPath] = jsonEncode(
     Credentials(
@@ -262,7 +315,7 @@ MemoryFileSystem loggedInFileSystem({String? instanceUrl = "https://things.examp
       uid: fakeUid,
       email: "me@example.com",
       refreshToken: "refresh-secret",
-      idToken: "id-secret",
+      idToken: fakeIdToken(emailVerified: emailVerified),
       idTokenExpiresAt: DateTime.utc(2026, 1, 1, 13),
     ).toJson(),
   );

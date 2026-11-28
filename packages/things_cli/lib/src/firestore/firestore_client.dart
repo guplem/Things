@@ -49,10 +49,36 @@ class DocumentCreate extends DocumentWrite {
 
 /// The deletion of a document that must exist.
 class DocumentDelete extends DocumentWrite {
-  const DocumentDelete({required super.path, this.updateTime});
+  const DocumentDelete({required super.path, this.updateTime, this.mustExist = true});
 
   /// When set, the document must still have this update time (see [DocumentUpdate.updateTime]).
   final String? updateTime;
+
+  /// False to succeed also when the document is already gone, like the app's `DocumentReference.delete()`.
+  final bool mustExist;
+}
+
+/// A write of a whole document with no precondition: it creates the document or replaces it, like the app's `set()`.
+class DocumentSet extends DocumentWrite {
+  const DocumentSet({required super.path, required this.data});
+
+  final Map<String, Object?> data;
+}
+
+/// Adds [values] to the array [field] of an existing document, each only once, like `FieldValue.arrayUnion`.
+class DocumentArrayUnion extends DocumentWrite {
+  const DocumentArrayUnion({required super.path, required this.field, required this.values});
+
+  final String field;
+  final List<Object?> values;
+}
+
+/// Removes every [values] element from the array [field] of an existing document, like `FieldValue.arrayRemove`.
+class DocumentArrayRemove extends DocumentWrite {
+  const DocumentArrayRemove({required super.path, required this.field, required this.values});
+
+  final String field;
+  final List<Object?> values;
 }
 
 /// Returns a valid ID token of the person.
@@ -80,6 +106,26 @@ class FirestoreClient {
       "fieldFilter": <String, Object?>{
         "field": <String, Object?>{"fieldPath": field},
         "op": "ARRAY_CONTAINS",
+        "value": toFirestoreValue(value),
+      },
+    },
+  };
+
+  /// A structured query for the documents of [collectionId] whose [field] equals [value]. With [allDescendants],
+  /// it is a collection group query: it searches every collection named [collectionId] in the database.
+  static Map<String, Object?> equalsQuery({
+    required String collectionId,
+    required String field,
+    required Object? value,
+    bool allDescendants = false,
+  }) => <String, Object?>{
+    "from": <Object?>[
+      <String, Object?>{"collectionId": collectionId, if (allDescendants) "allDescendants": true},
+    ],
+    "where": <String, Object?>{
+      "fieldFilter": <String, Object?>{
+        "field": <String, Object?>{"fieldPath": field},
+        "op": "EQUAL",
         "value": toFirestoreValue(value),
       },
     },
@@ -159,10 +205,31 @@ class FirestoreClient {
         "update": <String, Object?>{"name": "$_documentsName/${write.path}", "fields": toFirestoreFields(write.data)},
         "currentDocument": <String, Object?>{"exists": false},
       },
-      DocumentDelete() => <String, Object?>{"delete": "$_documentsName/${write.path}", "currentDocument": _existing(write.updateTime)},
+      DocumentDelete() => <String, Object?>{
+        "delete": "$_documentsName/${write.path}",
+        if (write.mustExist || write.updateTime != null) "currentDocument": _existing(write.updateTime),
+      },
+      DocumentSet() => <String, Object?>{
+        "update": <String, Object?>{"name": "$_documentsName/${write.path}", "fields": toFirestoreFields(write.data)},
+      },
+      DocumentArrayUnion() => _transform(write.path, write.field, "appendMissingElements", write.values),
+      DocumentArrayRemove() => _transform(write.path, write.field, "removeAllFromArray", write.values),
     };
     _check(await _send("POST", _url("", null, ":commit"), <String, Object?>{"writes": writes.map(encode).toList()}));
   }
+
+  // A transform with an empty update mask changes only that field, on a document that must exist.
+  Map<String, Object?> _transform(String path, String field, String kind, List<Object?> values) => <String, Object?>{
+    "update": <String, Object?>{"name": "$_documentsName/$path", "fields": <String, Object?>{}},
+    "updateMask": <String, Object?>{"fieldPaths": <Object?>[]},
+    "updateTransforms": <Object?>[
+      <String, Object?>{
+        "fieldPath": field,
+        kind: <String, Object?>{"values": values.map(toFirestoreValue).toList()},
+      },
+    ],
+    "currentDocument": <String, Object?>{"exists": true},
+  };
 
   // An update time also requires the document to exist, so it replaces the exists precondition.
   static Map<String, Object?> _existing(String? updateTime) =>
