@@ -17,10 +17,8 @@ Do not test on an instance that you do not own, and do not read or change other 
 
 ## What to expect
 
-- A first answer within 7 days.
-- When the problem is confirmed, a fix on `main` and a security advisory on GitHub. Pushes to `main` deploy the original instance. Owners of other instances must update their fork to get the fix.
-- Credit in the advisory, if you want it.
+Things is a personal project that one person maintains in their free time. It comes with no warranty, as the [licence](LICENSE) says. The maintainer reads reports when they can, and promises no answer time and no fix. A confirmed problem usually gets a fix on `main`. Owners of other instances must update their fork to get it.
 
 ## Supported versions
 
-Only the newest code on `main` and the newest `things` command-line release get security fixes.
+A fix, when there is one, goes only to the newest code on `main` and the newest `things` command-line release.
