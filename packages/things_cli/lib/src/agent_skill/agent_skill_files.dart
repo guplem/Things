@@ -4,7 +4,7 @@
 const Map<String, String> agentSkillFiles = <String, String>{
   "SKILL.md": r"""---
 name: things
-description: Use the person's Things through the `things` command-line program. A Thing is anything to do (a task, a habit, a reminder, an idea, or something to enjoy some day, such as a game or a film). Use this skill when the person asks what to do now or next, wants to see, add, complete or reject a Thing, or mentions their Things, their groups, or their task app.
+description: Use the person's Things through the `things` command-line program. A Thing is anything to do (a task, a habit, a reminder, an idea, or something to enjoy some day, such as a game or a film). Use this skill when the person asks what to do now or next, wants to see, add, complete or reject a Thing, or mentions their Things, their groups, a project, or their task app.
 ---
 
 # Things
@@ -27,19 +27,28 @@ description: Use the person's Things through the `things` command-line program. 
 | The person wants to | Run |
 |---|---|
 | know what to do now | `things next --json` |
-| see their Things | `things list --json`, with `--group <id or name>` and `--state <state>` |
+| see their Things | `things list --json`, with `--group <group id>` and `--state <state>` |
 | see one Thing in full | `things show <groupId/thingId> --json` |
 | know their active Thing (the one that the app shows now) | `things active --json` |
 | see their groups | `things groups --json` |
-| add a Thing | `things add --group <id or name> --name <text> --json` |
+| add a Thing | `things add --group <group id> --name <text> --json` |
 | change a Thing | `things edit <groupId/thingId> --description <text> --json` (any field of `add`) |
-| move a Thing to another group | `things move <groupId/thingId> --to <id or name> --json` |
+| move a Thing to another group | `things move <groupId/thingId> --to <group id> --json` |
 | mark a Thing as done | `things complete <groupId/thingId> --json` |
 | say "not now" to a Thing | `things reject <groupId/thingId> --json` |
 | delete a Thing | `things reject <groupId/thingId> --delete --json` |
+| create a group | `things group create --name <text> --description <text> --json` |
+| rename a group or change its description | `things group edit <group id> --name <text> --description <text> --json` |
+| see who is in a group | `things group members <group id> --json` |
+| add people to a group | `things group add-member <group id> --email <email> --json` (repeat `--email`, at most 5) |
+| see who they can add | `things group allowed-me --json` |
+| remove a member, leave or delete a group | `things group remove-member <group id> --member <uid> --yes --json`, `things group leave <group id> --yes --json`, `things group delete <group id> --yes --json` |
+| see, add or remove the Needs of a group (what a Thing can need, like a car) | `things group needs <group id> --json`, `things group add-need <group id> --name <text> --json`, `things group remove-need <group id> --need <id> --yes --json` |
+| let a person add them to a group | `things allow-list add <email> --json` (also `things allow-list list` and `things allow-list remove <email>`) |
 
 - States for `--state`: `ready`, `blocked`, `not-started`, `ongoing`, `temporarily-finished`, `fully-finished`, `deleted`, `all`. Without `--state`, `list` shows every Thing that is not deleted.
 - Refer to a Thing as `groupId/thingId`. Take both ids from an earlier result.
+- **Use the group id in commands, never the group name.** A name can change and can hold emoji. Take the id from `things groups --json`, or from the group link that the person's notes keep for a project (the last part of the `url`). Use the name only when you talk to the person.
 
 ## "What should I do now?"
 
@@ -50,6 +59,14 @@ description: Use the person's Things through the `things` command-line program. 
 5. Run `things next --set-active --json` only after the person accepts the Thing. It makes the Thing their active Thing in the app.
 
 When `thing` is null, read `reason`: `noAvailableTime` means that the session has no time left (ask how much time they have, then pass `--minutes`). `nothingAvailable` means that nothing fits now; give `nextAvailableAt` when it is not null.
+
+## Groups and projects
+
+- "What should I do next on project X?" means the project's group: run `things next --groups <group id> --json`.
+- When a project has no group yet, create one with `things group create --name <project name> --json`. Give the person the `url` of the result, and keep it with the project so that you can find the group id later.
+- **Ask the person before you delete a group, leave a group, or remove a member.** Pass `--yes` only after the person says yes. Without `--yes`, these commands fail with `confirmation_required` and change nothing.
+- `delete` works only when the person is the only member. With other members, the person leaves the group instead. Like in the app, a deleted group takes its Things with it: nobody can open them again.
+- To add a person, that person must first allow the person you help: in the app's Settings, or with `things allow-list add <email>`. `things group allowed-me` lists who did.
 
 ## Writing
 
@@ -83,6 +100,13 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 | `not_found`, `already_exists` | Nothing was written. Run `things list --json` to get the current ids, then try once more. |
 | `too_many_writes` | The change is too large for the program. Ask the person to do it in the app. |
 | `permission_denied` | The person cannot change that group. Tell them. |
+| `confirmation_required` | Ask the person. Run the command again with `--yes` only if they say yes. |
+| `email_not_verified` | Ask the person to verify their email from the app, then run `things login` again. |
+| `not_allowed` | That person must allow the person you help first (see "Groups and projects"). Tell them. |
+| `too_many_members` | Add at most 5 people per command. |
+| `group_has_members` | Other people are in the group. Offer `things group leave` instead. |
+| `last_member` | The person is the only member. Offer `things group delete` instead. |
+| `invalid_email`, `member_not_found`, `need_not_found` | Check the value. Run `things group members` or `things group needs` for the right one. |
 | `network` | Tell the person that Things cannot be reached now. |
 | `usage` | Fix the command. Read `things <command> --help`. |
 | any other code | Tell the person the message. Do not retry a write. |
