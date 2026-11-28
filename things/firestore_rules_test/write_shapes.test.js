@@ -5,9 +5,13 @@
 import { after, before, beforeEach, describe, test } from "node:test";
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { deleteDoc, doc, setDoc, updateDoc } from "firebase/firestore";
+import { deleteDoc, doc, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 
-const fixtures = JSON.parse(readFileSync(new URL("../../packages/things_core/test/fixtures/stored_documents.json", import.meta.url), "utf8"));
+const fixture = (name) => JSON.parse(readFileSync(new URL(`../../packages/things_core/test/fixtures/${name}`, import.meta.url), "utf8"));
+const fixtures = fixture("stored_documents.json");
+// Generated from the core mutations by packages/things_core/test/mutation_writes_fixture_test.dart.
+const mutationWrites = fixture("mutation_writes.json");
+const emailCases = fixture("email_cases.json");
 
 // The app and the CLI never store `id`, and never store `groupId` on a Thing.
 function stored(name) {
@@ -43,6 +47,11 @@ beforeEach(async () => {
     await setDoc(doc(db, "groups", "g1", "things", "legacy"), { ...stored("thing_minimal"), priority: 0.9, completionDate: "2024-03-05T06:07:08.009Z" });
     await setDoc(doc(db, "users", me.uid), stored("user_full"));
     await setDoc(doc(db, "users", "legacy-user"), { ...stored("user_minimal"), unmetNeeds: ["n1"] });
+    // Documents that hold a key that no client knows any more.
+    await setDoc(doc(db, "groups", "g1", "things", "unknown-key"), { ...stored("thing_full"), oldKey: { any: "value" } });
+    await setDoc(doc(db, "groups", "unknown-key"), { ...stored("group_full"), oldKey: 1 });
+    await setDoc(doc(db, "users", "unknown-key"), { ...stored("user_full"), oldKey: "x" });
+    await setDoc(doc(db, "groups", "g2"), { ...stored("group_full"), name: "Other" });
   });
 });
 
@@ -51,27 +60,20 @@ function db(person = me) {
 }
 
 const thing = (id) => doc(db(), "groups", "g1", "things", id);
-const thingIds = ["full", "minimal", "legacy"];
+const thingIds = ["full", "minimal", "legacy", "unknown-key"];
 
-// The partial updates of the app (thing_repository.dart) and of the core mutations used by the CLI.
-const thingUpdates = {
-  "softDelete / reject --delete": { deletionDate: date, updateDate: date },
-  "restore from deletion": { deletionDate: null, updateDate: date },
-  "complete": { completionDates: [date, date], updateDate: date },
-  "remove completion": { completionDates: [], updateDate: date },
-  "reject": { lastRejection: date, updateDate: date },
-  "durations": { durationMin: 60000000, durationMax: 3600000000, updateDate: date },
-  "importance (whole numbers arrive as ints)": { priority: null, importance: 1, updateDate: date },
-  "importance (fraction)": { priority: null, importance: 0.25, updateDate: date },
-  "schedule": { startDate: date, weeklySchedule: fixtures.thing_full.weeklySchedule, updateDate: date },
-  "schedule cleared": { startDate: null, weeklySchedule: null, updateDate: date },
-  "schedule with a null list": { weeklySchedule: { list: null }, updateDate: date },
-  "frequency": { repetitionsUnit: -1, waitUnit: -2, repetitions: 3, wait: 0, finishDate: null, updateDate: date },
-  "dependencies": { dependencies: fixtures.thing_full.dependencies, updateDate: date },
-  "needs": { needs: ["n1", "n2"], updateDate: date },
-  "dependants update": { lastUpdateOfDependants: date },
-  "CLI edit": { name: "New", description: "", importance: 0, durationMin: 0, durationMax: 300000000, startDate: null, finishDate: null, priority: null, updateDate: date },
-};
+// The partial updates of the core mutations (generated), used by the app and the CLI.
+const thingUpdates = { ...mutationWrites.thing };
+// The partial updates that the app builds itself in things/lib/module/thing/data/thing_repository.dart.
+Object.assign(thingUpdates, {
+  "app updateSchedule": { startDate: date, weeklySchedule: fixtures.thing_full.weeklySchedule, updateDate: date },
+  "app updateSchedule (cleared)": { startDate: null, weeklySchedule: null, updateDate: date },
+  "app updateSchedule (null list)": { weeklySchedule: { list: null }, updateDate: date },
+  "app updateFrequency": { repetitionsUnit: -1, waitUnit: -2, repetitions: 3, wait: 0, finishDate: null, updateDate: date },
+  "app updateDependencies": { dependencies: fixtures.thing_full.dependencies, updateDate: date },
+  "app updateNeeds": { needs: ["n1", "n2"], updateDate: date },
+  "app dependantsUpdate": { lastUpdateOfDependants: date },
+});
 
 describe("Thing writes that the app and the CLI send today", () => {
   test("create: the full and the default Thing (app create, CLI add, CLI move, app move)", async () => {
@@ -104,7 +106,13 @@ describe("group writes that the app and the CLI send today", () => {
     await assertSucceeds(setDoc(group("new-full"), stored("group_full")));
   });
 
-  for (const id of ["g1", "legacy"]) {
+  for (const id of ["g1", "legacy", "unknown-key"]) {
+    for (const [name, fields] of Object.entries(mutationWrites.group)) {
+      test(`update "${name}" on the ${id} group`, async () => {
+        await assertSucceeds(updateDoc(group(id), fields));
+      });
+    }
+
     test(`full set of the ${id} group (group page save, add need, app move)`, async () => {
       await assertSucceeds(setDoc(group(id), { ...stored("group_full"), needs: [{ id: "n1", name: "Need" }, { id: "n2", name: "Other" }] }));
     });
@@ -123,22 +131,22 @@ describe("group writes that the app and the CLI send today", () => {
 describe("user writes that the app and the CLI send today", () => {
   const user = (id = me.uid) => doc(db(id === me.uid ? me : { uid: id, email: `${id}@example.com` }), "users", id);
   const userUpdates = {
-    "auth sync": { displayName: "Me", email: "u1@example.com", photoURL: null },
-    "active Thing (app, CLI next --set-active)": { activeThing: "t1", activeThingGroup: "g1", activeThingSetDate: date },
-    "active Thing cleared (complete, reject)": { activeThing: null, activeThingGroup: null, activeThingSetDate: date },
-    "session": { sessionDuration: 3600000000, sessionStart: date },
-    "avoided groups": { avoidedGroups: ["g1", "g2"] },
-    "unmet needs": { unmetGroupNeeds: { g1: ["n1"] } },
-    "group avoidance type": { groupAvoidanceType: 2 },
-    "minimum importance (whole number arrives as an int)": { minimumImportanceRequired: 0 },
-    "minimum importance (fraction)": { minimumImportanceRequired: 0.5 },
+    ...mutationWrites.user,
+    // The partial updates that the app builds itself in things/lib/module/user/data/user_repository.dart.
+    "app updateDatabaseWithFirebaseAuthUserData": { displayName: "Me", email: "u1@example.com", photoURL: null },
+    "app updateSessionDuration": { sessionDuration: 3600000000, sessionStart: date },
+    "app updateAvoidedGroups": { avoidedGroups: ["g1", "g2"] },
+    "app updateUnmetNeeds": { unmetGroupNeeds: { g1: ["n1"] } },
+    "app updateGroupAvoidanceType": { groupAvoidanceType: 2 },
+    "app updateMinimumImportanceRequired (whole)": { minimumImportanceRequired: 0 },
+    "app updateMinimumImportanceRequired (fraction)": { minimumImportanceRequired: 0.5 },
   };
 
   test("create: the app's new user with defaults", async () => {
     await assertSucceeds(setDoc(user("new-user"), stored("user_defaults")));
   });
 
-  for (const id of [me.uid, "legacy-user"]) {
+  for (const id of [me.uid, "legacy-user", "unknown-key"]) {
     test(`full set of the ${id} user (settings save)`, async () => {
       await assertSucceeds(setDoc(user(id), stored("user_full")));
     });
@@ -183,7 +191,70 @@ describe("writes that are clearly out of shape fail", () => {
     await assertFails(updateDoc(ref, { junk: "x" }));
     await assertFails(updateDoc(ref, { colorSelected: "teal" }));
     await assertFails(updateDoc(ref, { use24hourFormat: "yes" }));
-    await assertFails(updateDoc(ref, { avoidedGroups: Array.from({ length: 10001 }, (_, i) => `g${i}`) }));
     await assertFails(updateDoc(ref, { displayName: "x".repeat(10001) }));
   });
+});
+
+describe("lists that real use grows without end have no cap", () => {
+  test("a Thing completed many times a day for years, and a user who avoided many groups", async () => {
+    const many = Array.from({ length: 25000 }, () => date);
+    await assertSucceeds(updateDoc(thing("full"), { completionDates: many, updateDate: date }));
+    await assertSucceeds(updateDoc(doc(db(), "users", me.uid), { avoidedGroups: Array.from({ length: 12000 }, (_, i) => `g${i}`) }));
+  });
+});
+
+describe("batched writes that the app and the CLI send", () => {
+  test("the CLI's things move: group needs, Thing create, dependant update, user update and delete in one commit", async () => {
+    const d = db();
+    const batch = writeBatch(d);
+    batch.update(doc(d, "groups", "g2"), { needs: [{ id: "n1", name: "Need" }, { id: "n9", name: "Moved" }] });
+    batch.set(doc(d, "groups", "g2", "things", "moved"), { ...stored("thing_full"), creationId: "new" });
+    batch.update(doc(d, "groups", "g1", "things", "minimal"), { dependencies: [{ thingId: "moved", groupId: "g2", completionCriteria: 1, dependantThingId: "minimal" }], updateDate: date });
+    batch.update(doc(d, "users", me.uid), { activeThing: "moved", activeThingGroup: "g2", activeThingSetDate: date });
+    batch.delete(doc(d, "groups", "g1", "things", "full"));
+    await assertSucceeds(batch.commit());
+  });
+
+  test("the app's deleteHard and its batched set of several Things", async () => {
+    const d = db();
+    const sets = writeBatch(d);
+    for (const id of ["a", "b", "c"]) sets.set(doc(d, "groups", "g1", "things", id), stored("thing_full"));
+    await assertSucceeds(sets.commit());
+    const deletes = writeBatch(d);
+    for (const id of ["a", "b", "c"]) deletes.delete(doc(d, "groups", "g1", "things", id));
+    await assertSucceeds(deletes.commit());
+  });
+
+  test("access calls: a commit of 25 Thing updates in one group, one get() of the group each (see the PR)", async () => {
+    const d = db();
+    await env.withSecurityRulesDisabled(async (context) => {
+      for (let i = 0; i < 25; i++) await setDoc(doc(context.firestore(), "groups", "g1", "things", `dep${i}`), stored("thing_minimal"));
+    });
+    const batch = writeBatch(d);
+    for (let i = 0; i < 25; i++) batch.update(doc(d, "groups", "g1", "things", `dep${i}`), { dependencies: [], updateDate: date });
+    // The emulator accepts this. Production allows 20 access calls per commit; the docs do not say whether
+    // repeated get() calls of the same group count once. This is older than issue #67.
+    await assertSucceeds(batch.commit());
+  });
+});
+
+describe("the allow-list emails: the rules accept exactly the emails that UserDirectory.normalizedEmail accepts", () => {
+  // The same cases as packages/things_core/test/user_directory_test.dart.
+  for (const email of emailCases.valid) {
+    test(`accepts ${email}`, async () => {
+      const writer = env.authenticatedContext("w", { email, email_verified: true }).firestore();
+      await assertSucceeds(setDoc(doc(writer, "users", "w", "inviters", email), { email, ownerEmail: email }));
+    });
+  }
+  for (const email of emailCases.invalid) {
+    test(`refuses ${email}`, async () => {
+      const writer = env.authenticatedContext("w", { email, email_verified: true }).firestore();
+      // The document ID cannot hold a "/", so this case puts the email only in ownerEmail.
+      await assertFails(setDoc(doc(writer, "users", "w", "inviters", "valid@example.com"), { email: "valid@example.com", ownerEmail: email }));
+      if (!email.includes("/")) {
+        const valid = env.authenticatedContext("w", { email: "valid@example.com", email_verified: true }).firestore();
+        await assertFails(setDoc(doc(valid, "users", "w", "inviters", email), { email, ownerEmail: "valid@example.com" }));
+      }
+    });
+  }
 });
