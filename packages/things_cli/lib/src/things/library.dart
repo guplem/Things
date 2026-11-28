@@ -23,7 +23,7 @@ class ThingsLibrary {
   /// Every Thing of [groups], including deleted ones, as the app keeps them.
   final Set<ThingFS> things;
 
-  /// The update time of each loaded group and Thing, by document path (for example `groups/g1/things/t1`).
+  /// The update time of the user document and of each loaded group and Thing, by document path (for example `groups/g1/things/t1`).
   /// A write that rewrites a list from a loaded copy sends it as a precondition, so a change in between is not lost.
   final Map<String, String> updateTimes;
 
@@ -62,6 +62,7 @@ class LibraryLoader {
     final RemoteDocument? userDocument = await userRequest;
     final List<RemoteDocument> groupDocuments = await groupsRequest;
     final Map<String, String> updateTimes = <String, String>{
+      if (userDocument?.updateTimeText != null) userDocument!.path: userDocument.updateTimeText!,
       for (final RemoteDocument document in groupDocuments)
         if (document.updateTimeText != null) document.path: document.updateTimeText!,
     };

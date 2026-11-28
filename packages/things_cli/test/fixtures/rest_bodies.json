@@ -16,7 +16,9 @@
       "sessionStart": "2026-01-01T11:50:00.000Z",
       "activeThingSetDate": "2026-01-01T11:00:00.000Z",
       "sessionDuration": 3600000000,
-      "avoidedGroups": [],
+      "avoidedGroups": [
+        "g2"
+      ],
       "calendarStartDate": "2024-03-05T06:07:08.009Z",
       "daysUntilAutomaticDeletionOfFinalizedThings": 7,
       "daysUntilPermanentDeletionOfDeletedThings": 30,
@@ -24,6 +26,9 @@
       "unmetGroupNeeds": {
         "g1": [
           "n1"
+        ],
+        "g2": [
+          "n2"
         ]
       },
       "groupAvoidanceType": 0,
@@ -140,6 +145,18 @@
     "users/uid-1/inviters/old@example.com": {
       "email": "old@example.com",
       "ownerEmail": "me@example.com"
+    },
+    "groups/g1/things/legacy-dependant": {
+      "name": "Old dependant",
+      "priority": 0.9,
+      "dependencies": [
+        {
+          "thingId": "t5",
+          "groupId": "g2",
+          "completionCriteria": 0,
+          "dependantThingId": "legacy-dependant"
+        }
+      ]
     }
   },
   "scenarios": {
@@ -269,6 +286,35 @@
         "body": {
           "writes": [
             {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/groups/g1/things/legacy-dependant",
+                "fields": {
+                  "dependencies": {
+                    "arrayValue": {}
+                  },
+                  "updateDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "dependencies",
+                  "updateDate"
+                ]
+              },
+              "currentDocument": {
+                "updateTime": "{{updateTime:groups/g1/things/legacy-dependant}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
               "delete": "projects/{{project}}/databases/(default)/documents/groups/g2/things/dup"
             },
             {
@@ -300,11 +346,24 @@
                 "fieldPaths": [
                   "activeThing",
                   "activeThingGroup",
-                  "activeThingSetDate"
+                  "activeThingSetDate",
+                  "unmetGroupNeeds.g2"
                 ]
               },
+              "updateTransforms": [
+                {
+                  "fieldPath": "avoidedGroups",
+                  "removeAllFromArray": {
+                    "values": [
+                      {
+                        "stringValue": "g2"
+                      }
+                    ]
+                  }
+                }
+              ],
               "currentDocument": {
-                "exists": true
+                "updateTime": "{{updateTime:users/uid-1}}"
               }
             },
             {
