@@ -1,10 +1,14 @@
 import "dart:collection";
+import "dart:convert";
+import "dart:io";
 
 import "package:http/http.dart" as http;
 import "package:http/testing.dart";
 import "package:things_cli/src/cli_context.dart";
 import "package:things_cli/src/system/file_system.dart";
 import "package:things_cli/src/system/terminal.dart";
+import "package:things_cli/src/update/process_runner.dart";
+import "package:things_cli/src/update/program_file.dart";
 import "package:things_cli/things_cli.dart";
 
 /// Keeps files in memory. [privatePaths] records which files went through [writePrivateString].
@@ -30,7 +34,65 @@ class MemoryFileSystem implements FileSystem {
 
   @override
   bool delete(String path) => files.remove(path) != null;
+
+  /// Folders that exist without a file in them.
+  final Set<String> directories = <String>{};
+
+  @override
+  bool directoryExists(String path) => directories.contains(path) || files.keys.any((String file) => file.startsWith("$path/"));
+
+  @override
+  String absolutePath(String path) => path.startsWith("/") ? path : "$fakeWorkingDirectory/$path";
 }
+
+/// The current folder of the fake process.
+const String fakeWorkingDirectory = "/home/test/work";
+
+/// Returns scripted results for other programs and records each call.
+class FakeProcessRunner implements ProcessRunner {
+  FakeProcessRunner([this.handler]);
+
+  /// Returns the result of one call, or null when the program "is not installed". Without a handler, no program is installed.
+  ProcessOutput? Function(String executable, List<String> arguments)? handler;
+  final List<List<String>> calls = <List<String>>[];
+
+  @override
+  Future<ProcessOutput?> run(String executable, List<String> arguments) async {
+    calls.add(<String>[executable, ...arguments]);
+    return handler?.call(executable, arguments);
+  }
+}
+
+/// A finished program's result, for a [FakeProcessRunner] handler.
+ProcessOutput processOutput({int exitCode = 0, String stdout = "", List<int>? stdoutBytes, String stderr = ""}) =>
+    ProcessOutput(exitCode: exitCode, stdout: stdoutBytes ?? utf8.encode(stdout), stderr: stderr);
+
+/// Holds the program file in memory and records each replacement.
+class FakeProgramFile implements ProgramFile {
+  FakeProgramFile(this.bytes);
+
+  List<int> bytes;
+  final List<List<int>> replacements = <List<int>>[];
+  int cleanUps = 0;
+
+  /// When set, [replace] throws it, like a folder that is not writable.
+  FileSystemException? failure;
+
+  @override
+  List<int> read(String path) => bytes;
+
+  @override
+  void replace(String path, List<int> newBytes) {
+    if (failure != null) throw failure!;
+    replacements.add(newBytes);
+    bytes = newBytes;
+  }
+
+  @override
+  void cleanUp(String path) => cleanUps++;
+}
+
+const String fakeProgramPath = "/home/test/.local/bin/things";
 
 /// Replays scripted answers and records everything that the CLI prints.
 class FakeTerminal implements Terminal {
@@ -106,6 +168,10 @@ Future<CliRun> runThings(
   FakeTerminal? terminal,
   FakeClock? clock,
   Map<String, String>? environment,
+  FakeProcessRunner? processRunner,
+  FakeProgramFile? programFile,
+  String programVersion = "2026.1101.5",
+  String? releaseAsset = "things-linux-arm64",
 }) async {
   final FakeTerminal usedTerminal = terminal ?? FakeTerminal();
   int idCounter = 0;
@@ -120,6 +186,12 @@ Future<CliRun> runThings(
     now: (clock ?? FakeClock(DateTime.utc(2026, 1, 1, 12))).now,
     newId: () => "creation-id-${++idCounter}",
     newDocumentId: () => "new-doc-${++documentCounter}",
+    processRunner: processRunner ?? FakeProcessRunner(),
+    programFile: programFile ?? FakeProgramFile(<int>[]),
+    programPath: fakeProgramPath,
+    programVersion: programVersion,
+    releaseRepository: "owner/things",
+    releaseAsset: releaseAsset,
   );
   final int exitCode = await runCli(args, context);
   return CliRun(exitCode, usedTerminal);
@@ -135,4 +207,10 @@ CliContext testContext() => CliContext(
   now: FakeClock(DateTime.utc(2026, 1, 1, 12)).now,
   newId: () => "creation-id",
   newDocumentId: () => "new-doc",
+  processRunner: FakeProcessRunner(),
+  programFile: FakeProgramFile(<int>[]),
+  programPath: fakeProgramPath,
+  programVersion: "2026.1101.5",
+  releaseRepository: "owner/things",
+  releaseAsset: "things-linux-arm64",
 );

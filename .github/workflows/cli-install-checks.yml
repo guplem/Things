@@ -23,6 +23,8 @@ concurrency:
 
 env:
   SMOKE_VERSION: 0.0.0-smoke
+  # The newer build that `things update` installs over the first one.
+  SMOKE_NEW_VERSION: 0.0.1-smoke
 
 jobs:
   lint-scripts:
@@ -67,10 +69,15 @@ jobs:
           # The release cross-compiles the arm64 binary; this proves that the cross-compilation still works.
           dart compile exe --target-os linux --target-arch arm64 -DTHINGS_VERSION="$SMOKE_VERSION" bin/things.dart -o ../../dist/things-linux-arm64
           cd ../../dist && sha256sum things-* > checksums.txt && cat checksums.txt
+          # A newer build in its own folder, for `things update`.
+          cd ../packages/things_cli && mkdir -p ../../dist-new
+          dart compile exe -DTHINGS_VERSION="$SMOKE_NEW_VERSION" bin/things.dart -o ../../dist-new/things-linux-x64
+          cd ../../dist-new && sha256sum things-* > checksums.txt
 
       - name: Install, update and run with install.sh
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist &
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory dist-new &
           sleep 2
           sh packages/things_cli/install.sh --base-url http://127.0.0.1:8765
           export PATH="$HOME/.local/bin:$PATH"
@@ -78,6 +85,26 @@ jobs:
           things --help
           # A second run updates in place.
           sh packages/things_cli/install.sh --base-url http://127.0.0.1:8765
+
+          # things update installs the newer build over itself and rewrites the remembered skill folder.
+          things agent-skill --out "$RUNNER_TEMP/skill" --json
+          echo "old skill" > "$RUNNER_TEMP/skill/SKILL.md"
+          things update --base-url http://127.0.0.1:8766 --json | tee update.json
+          [ "$(things --version)" = "things $SMOKE_NEW_VERSION" ]
+          grep -q '"status":"written"' update.json
+          if grep -q "old skill" "$RUNNER_TEMP/skill/SKILL.md"; then
+            echo "::error::things update did not rewrite the remembered skill folder"
+            exit 1
+          fi
+          # A second update finds the same build and changes nothing.
+          things update --base-url http://127.0.0.1:8766 --json | grep -q '"updated":false'
+          # A wrong checksum must stop the update, and leave the program as it is.
+          echo "0000  things-linux-x64" > dist-new/checksums.txt
+          if things update --base-url http://127.0.0.1:8766 --json; then
+            echo "::error::things update accepted a wrong checksum"
+            exit 1
+          fi
+          [ "$(things --version)" = "things $SMOKE_NEW_VERSION" ]
           # A wrong checksum must stop the install.
           echo "0000  things-linux-x64" > dist/checksums.txt
           if sh packages/things_cli/install.sh --base-url http://127.0.0.1:8765; then
@@ -106,12 +133,16 @@ jobs:
           dart pub get
           mkdir -p ../../dist
           dart compile exe -DTHINGS_VERSION="$SMOKE_VERSION" bin/things.dart -o ../../dist/things-windows-x64.exe
+          mkdir -p ../../dist-new
+          dart compile exe -DTHINGS_VERSION="$SMOKE_NEW_VERSION" bin/things.dart -o ../../dist-new/things-windows-x64.exe
+          (cd ../../dist-new && sha256sum things-* > checksums.txt)
           cd ../../dist && sha256sum things-* > checksums.txt && cat checksums.txt
 
       - name: Install, update and run with install.ps1
         shell: pwsh
         run: |
           $server = Start-Process python -ArgumentList '-m', 'http.server', '8765', '--bind', '127.0.0.1', '--directory', 'dist' -PassThru -NoNewWindow
+          $newServer = Start-Process python -ArgumentList '-m', 'http.server', '8766', '--bind', '127.0.0.1', '--directory', 'dist-new' -PassThru -NoNewWindow
           Start-Sleep -Seconds 3
           try {
             # The first install runs in Windows PowerShell 5.1, the oldest version that the script supports.
@@ -129,6 +160,21 @@ jobs:
             $entries = @($userPath -split ';' | Where-Object { $_ -like '*Programs\things' })
             if ($entries.Count -ne 1) { throw "Expected the install folder once on the user PATH: $userPath" }
 
+            # things update replaces the running things.exe: Windows allows only a rename of a running program.
+            & $exe agent-skill --out (Join-Path $env:RUNNER_TEMP 'skill') --json
+            if ($LASTEXITCODE -ne 0) { throw 'things agent-skill failed' }
+            $update = & $exe update --base-url http://127.0.0.1:8766 --json | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0) { throw 'things update failed' }
+            if ($update.skills[0].status -ne 'written') { throw "The skill was not refreshed: $($update | ConvertTo-Json -Depth 5)" }
+            $version = & $exe --version
+            if ($version -ne "things $env:SMOKE_NEW_VERSION") { throw "Wrong version after the update: $version" }
+            # A second update changes nothing and deletes the old program that the first one left aside.
+            $again = & $exe update --base-url http://127.0.0.1:8766 --json | ConvertFrom-Json
+            if ($again.updated) { throw 'The second update installed again' }
+            # -like, not -Filter: a -Filter of things.exe.* also matches things.exe itself (old DOS wildcard rules).
+            $leftovers = @(Get-ChildItem (Split-Path $exe) | Where-Object { $_.Name -like 'things.exe.*' })
+            if ($leftovers.Count -ne 0) { throw "Leftovers after the update: $($leftovers.Name -join ', ')" }
+
             # A wrong checksum must stop the install.
             Set-Content -Path dist/checksums.txt -Value '0000  things-windows-x64.exe'
             powershell -NoProfile -ExecutionPolicy Bypass -File packages/things_cli/install.ps1 -BaseUrl http://127.0.0.1:8765
@@ -136,4 +182,5 @@ jobs:
             $global:LASTEXITCODE = 0
           } finally {
             Stop-Process -Id $server.Id -ErrorAction SilentlyContinue
+            Stop-Process -Id $newServer.Id -ErrorAction SilentlyContinue
           }
