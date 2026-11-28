@@ -15,6 +15,12 @@ abstract final class GroupMembership {
     return after.where((String uid) => uid != writerId && !previous.contains(uid)).toSet();
   }
 
+  /// The people in [before] who are not in [after]. The writer counts: leaving the group removes the writer.
+  static Set<String> removedMembers({required Iterable<String> before, required Iterable<String> after}) {
+    final Set<String> next = after.toSet();
+    return before.where((String uid) => !next.contains(uid)).toSet();
+  }
+
   /// Whether a write from [before] to [after] adds more people than [maxAddedPerWrite].
   static bool addsTooMany({required Iterable<String> before, required Iterable<String> after, required String writerId}) {
     return addedMembers(before: before, after: after, writerId: writerId).length > maxAddedPerWrite;

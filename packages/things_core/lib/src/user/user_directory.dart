@@ -11,6 +11,8 @@ abstract final class UserDirectory {
   static const String publicProfilesCollection = "publicProfiles";
   static const String invitersCollection = "inviters";
 
+  static const String _emailPattern = r"^[!-.0-?A-~]+@[!-.0-?A-~]+\.[!-.0-?A-~]+$";
+
   // The stored keys come from UserFS, so a profile is a projection of the user document.
   static const List<String> _publicKeys = <String>["displayName", "photoURL", "colorSelected"];
 
@@ -49,7 +51,9 @@ abstract final class UserDirectory {
     // Check before lowercasing: toLowerCase() can turn a non-ASCII letter (for example "İ") into ASCII-looking text.
     if (!RegExp(r"^[!-~]+$").hasMatch(trimmed)) return null;
     final String normalized = trimmed.toLowerCase();
-    if (!RegExp(r"^[^@/]+@[^@/]+\.[^@/]+$").hasMatch(normalized)) return null;
+    // The same pattern as isNormalizedEmail in firestore.rules: printable ASCII without "@" and "/" (a "/" cannot
+    // be in a document ID), one "@", and a dot in the domain. test/fixtures/email_cases.json pins both sides.
+    if (!RegExp(_emailPattern).hasMatch(normalized)) return null;
     return normalized;
   }
 
