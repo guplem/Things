@@ -2,6 +2,8 @@ import "package:cloud_firestore/cloud_firestore.dart";
 import "package:flutter/foundation.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
+import "package:things/module/need/data/need_definition.dart";
+import "package:things_core/things_core.dart" show GroupMembership, GroupMutations;
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/data/i_streamed_repository.dart";
@@ -85,16 +87,36 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
 
   //#region Update
 
-  Future<void> updateMembers({required String groupId, required Iterable<String> newMembers}) {
-    Map<String, dynamic> groupJson = GroupFS(id: groupId, members: newMembers.toSet()).toMap();
-    return documentReference([groupId])
-        .update({"members": groupJson["members"]})
-        .then((_) {
-          Debug.logUploaded("Members of group $groupId updated to '${newMembers.toString()}'");
-        })
-        .catchError((error) {
-          Debug.logError("Failed to update members of group $groupId to '${newMembers.toString()}': $error");
-        });
+  // A group write sends only what the person changed, never a copy of the whole group: another member may have
+  // changed the group since this client read it, and firestore.rules refuse a stale `members` list that re-adds a
+  // removed person who did not allow the writer. Every method rethrows, so the caller can show the refusal.
+
+  /// Writes the changes from [before] to [after]: the changed fields, then the removed and the added members.
+  Future<void> saveChanges({required GroupFS before, required GroupFS after}) async {
+    final Map<String, dynamic> fields = GroupMutations.changedFields(before: before, after: after);
+    if (fields.isNotEmpty) await _update(before.id!, fields, "fields ${fields.keys}");
+    await changeMembers(groupId: before.id!, before: before.members, after: after.members);
+  }
+
+  /// Removes the people who left the list and adds the new ones, each with an array transform.
+  /// Firestore cannot remove and add in the same field with one update, so these are two writes.
+  Future<void> changeMembers({required String groupId, required Iterable<String> before, required Iterable<String> after}) async {
+    final Set<String> removed = GroupMembership.removedMembers(before: before, after: after);
+    final Set<String> added = after.toSet().difference(before.toSet());
+    if (removed.isNotEmpty) await _update(groupId, <String, dynamic>{"members": FieldValue.arrayRemove(removed.toList())}, "members removed");
+    if (added.isNotEmpty) await _update(groupId, <String, dynamic>{"members": FieldValue.arrayUnion(added.toList())}, "members added");
+  }
+
+  /// Adds [needs] to the group's needs without rewriting the needs that other people added meanwhile.
+  Future<void> addNeeds({required String groupId, required Iterable<NeedDefinition> needs}) {
+    return _update(groupId, <String, dynamic>{"needs": FieldValue.arrayUnion(needs.map(GroupMutations.need).toList())}, "needs added");
+  }
+
+  Future<void> _update(String groupId, Map<String, dynamic> fields, String what) {
+    return documentReference([groupId]).update(fields).then((_) => Debug.logUploaded("Group $groupId updated: $what")).catchError((Object error) {
+      Debug.logError("Failed to update group $groupId ($what): $error");
+      throw error;
+    });
   }
 
   //#endregion

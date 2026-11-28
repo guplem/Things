@@ -7,6 +7,7 @@ import "package:things/l10n/wrapper.dart";
 import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/group/data/group_repository.dart";
+import "package:things/module/group/group_members_feedback.dart";
 import "package:things/module/need/data/need_definition.dart";
 import "package:things/module/need/needs_manager_editor.dart";
 import "package:things/module/user/user_members_editor.dart";
@@ -107,11 +108,20 @@ class _GroupPageState extends State<GroupPage> {
                             return IconButton(
                               tooltip: localizedText(context).abandonGroup,
                               icon: const Icon(AppIcons.leaveGroup),
-                              onPressed: () {
-                                GroupRepository().updateMembers(
-                                  groupId: savedGroup.id!,
-                                  newMembers: savedGroup.members.where((element) => element != LoggedUserService().userNotifier.value!.id),
-                                );
+                              onPressed: () async {
+                                final String me = LoggedUserService().userNotifier.value!.id!;
+                                try {
+                                  await GroupRepository().changeMembers(
+                                    groupId: savedGroup.id!,
+                                    before: savedGroup.members,
+                                    after: savedGroup.members.where((String uid) => uid != me),
+                                  );
+                                } catch (error) {
+                                  // Never let the person believe that they left when the write failed.
+                                  if (!context.mounted) return;
+                                  GroupMembersFeedback.show(context, localizedText(context).couldNotSaveChange);
+                                  return;
+                                }
                                 AppRouter().replaceAll([const HubRoute()]);
                               },
                             );
@@ -127,7 +137,11 @@ class _GroupPageState extends State<GroupPage> {
                       visible: forbidingSaveError == null,
                       child: FloatingActionButton.extended(
                         enableFeedback: !saving,
-                        onPressed: saving ? null : () => _save(savedGroup).then((_) => AppRouter().maybePopOnNextFrame()),
+                        onPressed: saving
+                            ? null
+                            : () => _save(savedGroup).then((bool saved) {
+                                if (saved) AppRouter().maybePopOnNextFrame();
+                              }),
                         tooltip: localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase()),
                         label: Row(
                           children: [
@@ -228,7 +242,9 @@ class _GroupPageState extends State<GroupPage> {
                                   FilledButton(
                                     onPressed: saving || forbidingSaveError != null
                                         ? null
-                                        : () => _save(savedGroup).then((_) => AppRouter().maybePopOnNextFrame()),
+                                        : () => _save(savedGroup).then((bool saved) {
+                                            if (saved) AppRouter().maybePopOnNextFrame();
+                                          }),
                                     child: Text(localizedText(context).saveTheMasc(localizedText(context).group(1).toLowerCase())),
                                   ),
                                 ],
@@ -263,11 +279,11 @@ class _GroupPageState extends State<GroupPage> {
 
   // bool _allowSave(GroupFS? savedGroup) => savedGroup != null && _hasModifications(savedGroup) && _getUpdated(savedGroup).getInvalidErrors(context) == null;
 
-  /// Saves the group with the modifications to the database
-  Future<void> _save(GroupFS? savedGroup) async {
+  /// Saves the group with the modifications to the database. Returns false when nothing was saved, so the page stays open.
+  Future<bool> _save(GroupFS? savedGroup) async {
     if (savedGroup == null) {
       Debug.logError("Trying to update a group that is null, this probably means that no check for allowed saving was done");
-      return;
+      return false;
     }
 
     Debug.logWarningIf(
@@ -275,13 +291,29 @@ class _GroupPageState extends State<GroupPage> {
       "Trying to save a group not allowed to be saved because of: ${forbidingSaveErrorNotifier.value}",
     );
 
+    GroupFS newGroup = _getUpdated(savedGroup);
+    final String? tooMany = GroupMembersFeedback.checkBeforeWrite(context, before: savedGroup.members, after: newGroup.members);
+    if (tooMany != null) {
+      GroupMembersFeedback.show(context, tooMany);
+      return false;
+    }
+
     savingNotifier.value = true;
 
-    GroupFS newGroup = _getUpdated(savedGroup);
-    await GroupRepository().set(objects: {newGroup});
+    try {
+      await GroupRepository().saveChanges(before: savedGroup, after: newGroup);
+    } catch (error) {
+      Debug.logError("Failed to save group ${newGroup.id}: $error");
+      // The exit dialog calls this without awaiting it, so the page can already be gone.
+      if (!mounted) return false;
+      savingNotifier.value = false;
+      GroupMembersFeedback.show(context, GroupMembersFeedback.messageForError(context, error, before: savedGroup.members, after: newGroup.members));
+      return false;
+    }
 
     // No need to set the savingNotifier to false, since the page will be popped. Setting it to false makes the "SaveBeforeExitWarning" to be shown
     // savingNotifier.value = false;
+    return true;
   }
 
   void _delete() {
