@@ -97,7 +97,7 @@ jobs:
         run: |
           dart pub get
           mkdir -p ../../dist
-          dart compile exe ${{ matrix.target }} -DTHINGS_VERSION=${{ needs.test.outputs.version }} bin/things.dart -o ../../dist/${{ matrix.asset }}
+          dart compile exe ${{ matrix.target }} -DTHINGS_VERSION=${{ needs.test.outputs.version }} -DTHINGS_REPO=${{ github.repository }} bin/things.dart -o ../../dist/${{ matrix.asset }}
 
       - name: Check that the executable starts and reports its version
         if: matrix.native
