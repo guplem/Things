@@ -40,13 +40,7 @@ class _RejectionReasonState extends State<RejectionReason> {
             title: Text(widget.title),
             subtitle: widget.explanation.isNullOrEmpty ? null : Text(widget.explanation),
             onTap: () => setState(() => selected = true /*!selected*/), // Removed to prevent the edits from going away
-            // The SVG takes every colour from currentColor, so the theme (light or dark) paints it.
-            leading: SvgPicture.asset(
-              widget.icon.asset,
-              width: 56,
-              height: 56,
-              theme: SvgTheme(currentColor: ThemeCustom.colorScheme(context).primary),
-            ),
+            leading: SvgPicture.asset(widget.icon.asset, width: 56, height: 56, colorMapper: RejectionIconColors(ThemeCustom.colorScheme(context))),
             trailing: Icon(selected ? AppIcons.collapse : AppIcons.expand),
             selected: selected,
           ),
