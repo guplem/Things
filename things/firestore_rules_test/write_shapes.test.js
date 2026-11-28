@@ -3,9 +3,10 @@
 // clearly out of shape fails. The documents come from the stored-document fixtures of packages/things_core,
 // which the Dart tests keep equal to each model's toMap().
 import { after, before, beforeEach, describe, test } from "node:test";
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { deleteDoc, doc, setDoc, updateDoc, writeBatch } from "firebase/firestore";
+import { arrayRemove, arrayUnion, collectionGroup, deleteDoc, doc, getDocs, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../packages/things_core/test/fixtures/${name}`, import.meta.url), "utf8"));
 const fixtures = fixture("stored_documents.json");
@@ -126,6 +127,57 @@ describe("group writes that the app and the CLI send today", () => {
       await assertSucceeds(updateDoc(group(id), { members: [] }));
     });
   }
+});
+
+describe("the CLI's group and allow-list writes (things group, things allow-list)", () => {
+  const cli = mutationWrites.cliGroup;
+  const friend = { uid: "u2", email: "u2@example.com" };
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      // u2 allowed me to add them; g3 has me and u2, so I can leave it.
+      await setDoc(doc(db, "users", friend.uid, "inviters", me.email), { email: me.email, ownerEmail: friend.email });
+      await setDoc(doc(db, "groups", "g3"), { ...stored("group_full"), members: [me.uid, friend.uid] });
+    });
+  });
+
+  test("create: a new group with and without a description", async () => {
+    await assertSucceeds(setDoc(doc(db(), "groups", "cli-new"), cli.groupCreate));
+    await assertSucceeds(setDoc(doc(db(), "groups", "cli-new-2"), cli.groupCreateNoDescription));
+  });
+
+  test("delete: the group where I am the only member", async () => {
+    await assertSucceeds(deleteDoc(doc(db(), "groups", "g1")));
+  });
+
+  test("leave and remove-member: an array remove on members", async () => {
+    await assertSucceeds(updateDoc(doc(db(), "groups", "g3"), { members: arrayRemove(friend.uid) }));
+    await assertSucceeds(updateDoc(doc(db(), "groups", "g3"), { members: arrayRemove(me.uid) }));
+  });
+
+  test("add-member: the people who allowed me, found with the collection-group query, then an array union on members", async () => {
+    const allowed = await assertSucceeds(getDocs(query(collectionGroup(db(), "inviters"), where("email", "==", me.email))));
+    assert.deepStrictEqual(allowed.docs.map((d) => d.ref.parent.parent.id), [friend.uid]);
+    await assertSucceeds(updateDoc(doc(db(), "groups", "g1"), { members: arrayUnion(friend.uid) }));
+  });
+
+  test("add-member of a person who did not allow me fails", async () => {
+    await assertFails(updateDoc(doc(db(), "groups", "g1"), { members: arrayUnion("u9") }));
+  });
+
+  test("add-need: an array union on needs", async () => {
+    for (const id of ["g1", "legacy", "unknown-key"]) {
+      await assertSucceeds(updateDoc(doc(db(), "groups", id), { needs: arrayUnion(cli.needUnionElement) }));
+    }
+  });
+
+  test("allow-list add, then remove, then remove again", async () => {
+    const entry = doc(db(), "users", me.uid, "inviters", cli.inviter.email);
+    await assertSucceeds(setDoc(entry, cli.inviter));
+    await assertSucceeds(deleteDoc(entry));
+    await assertSucceeds(deleteDoc(entry));
+  });
 });
 
 describe("user writes that the app and the CLI send today", () => {

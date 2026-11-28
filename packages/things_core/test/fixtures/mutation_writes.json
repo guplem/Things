@@ -76,6 +76,39 @@
           "name": "Other"
         }
       ]
+    },
+    "GroupMutations.changedFields (CLI group edit, emptied description)": {
+      "description": ""
+    }
+  },
+  "cliGroup": {
+    "groupCreate": {
+      "creationId": "c1",
+      "name": "New",
+      "description": "D",
+      "members": [
+        "u1"
+      ],
+      "needs": [],
+      "documentType": "Group"
+    },
+    "groupCreateNoDescription": {
+      "creationId": "c2",
+      "name": "New",
+      "description": null,
+      "members": [
+        "u1"
+      ],
+      "needs": [],
+      "documentType": "Group"
+    },
+    "needUnionElement": {
+      "id": "n3",
+      "name": "Tools"
+    },
+    "inviter": {
+      "email": "friend@example.com",
+      "ownerEmail": "u1@example.com"
     }
   }
 }
