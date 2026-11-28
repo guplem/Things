@@ -102,7 +102,7 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 | `thing_ambiguous`, `group_ambiguous` | Use `groupId/thingId`, or the group id, from the message. |
 | `invalid_thing` | Tell the person what is missing (a name, or a valid dependency). |
 | `user_not_found` | Ask the person to open the app and log in once. |
-| `concurrent_change` | Someone changed the same data at the same time, and nothing was written. Run the same command again once. If it fails again, tell the person. |
+| `concurrent_change` | Someone changed the same data at the same time, and nothing was written. Run the same command again once. If it fails again, tell the person. `group delete` can stop halfway: its message then says so, and the same command finishes the job. |
 | `not_found`, `already_exists` | Nothing was written. Run `things list --json` to get the current ids, then try once more. |
 | `too_many_writes` | The change is too large for the program. Ask the person to do it in the app. |
 | `permission_denied` | The person cannot change that group. Tell them. |
