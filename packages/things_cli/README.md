@@ -78,7 +78,7 @@ things --version                                            # print the version 
 
 ```bash
 things list                              # your Things in all your groups, without deleted ones
-things list --group Home --state ready   # filter by group (id or exact name) and state
+things list --group Home --state ready   # filter by group (id or name) and state
 things show g1/t1                        # one Thing: its state and every stored field
 things next                              # the best Thing to do now
 things next --minutes 20 --groups Home   # the same, with other inputs for this call only
@@ -94,7 +94,7 @@ things reject g1/t1 --delete             # delete it instead (the app can restor
 things snapshot --out ~/www/things.json  # one JSON file for a dashboard (see "Snapshot format")
 ```
 
-- **Thing argument.** `<thing>` is `groupId/thingId`, or a `thingId` that is unique among your groups. An unknown id fails with the code `thing_not_found`, and an id that exists in more than one group fails with `thing_ambiguous`. A group option takes a group id or its exact name (`group_not_found`, `group_ambiguous`).
+- **Thing argument.** `<thing>` is `groupId/thingId`, or a `thingId` that is unique among your groups. An unknown id fails with the code `thing_not_found`, and an id that exists in more than one group fails with `thing_ambiguous`. A group option takes a group id or its name. A name matches exactly first. Then the CLI accepts one name that differs only in case, surrounding space, emoji, brackets or quotes, so `"personal tasks"` finds `"Personal (Tasks) 🧔🏽"`. It keeps accents and other symbols: `"Cafe"` does not find `"Café"`, and `"C"` does not find `"C++"`. A command that deletes or removes data (`move --to`, and `group delete`, `leave`, `remove-member` and `remove-need`) accepts only the id or the exact name. An unknown group fails with `group_not_found`, which lists the closest names; two groups that match fail with `group_ambiguous`. Scripts and assistants should pass the id: a name can change.
 - **States** (`--state`), with the names of the app:
   - `ready`: the Thing can be done now. `blocked`: it cannot, and `blockReason` says why (`startDate`, `deletion`, `schedule`, `time`, `nextExecution`, `completion`, `recentRejection`, `dependency`).
   - `not-started`, `ongoing`, `temporarily-finished`, `fully-finished`: how much of it is done.
@@ -131,6 +131,38 @@ things snapshot --out ~/www/things.json  # one JSON file for a dashboard (see "S
 | `deleted` | boolean | Whether it is in the app's bin. |
 | `nextExecutionDate` | string or null | The next time that a repeating Thing can be done, when that is in the future (UTC, ISO 8601). |
 | `url` | string | The link that opens the Thing in the web app. Absent when no instance URL is stored. |
+
+## Groups
+
+```bash
+things groups                                       # the groups that you are a member of
+things group create --name "Garden" --description "Outside"   # you are the only member; prints its url
+things group edit g1 --name "Home 🏠" --description ""         # only the given fields; "" empties the description
+things group members g1                             # who is in the group
+things group allowed-me                             # the people who allowed you to add them
+things group add-member g1 --email ann@example.com --email bob@example.com   # at most 5 at once
+things group remove-member g1 --member <uid> --yes  # the uid comes from `things group members`
+things group leave g1 --yes                         # only when the group has other members
+things group delete g1 --yes                        # only when you are the only member
+things group needs g1                               # the group's Needs (what a Thing can need, like a car)
+things group add-need g1 --name "Car"               # reuses a Need with the same name
+things group remove-need g1 --need <id or name> --yes
+things allow-list list                              # the emails that may add you to a group
+things allow-list add ann@example.com
+things allow-list remove ann@example.com
+```
+
+Each command writes what the app writes, from the same core functions (`GroupMutations`, `GroupMembership`, `UserDirectory`):
+
+- **`create`** stores a new group with a new id, a `creationId`, the trimmed name and description, you as the only member and no Needs. It writes nothing else.
+- **`edit`** sends only the changed fields with an update mask, like the app's group page. An emptied description is stored as `""`, like the app's form.
+- **`delete`** deletes only the group document, like the app. Like the app, it is offered only to the last member (otherwise `group_has_members`). The group's Things stay in the database, but nobody can read them any more, and a Thing in another group that depends on them counts as unblocked. The confirmation message gives both counts.
+- **`leave`** and **`remove-member`** remove a uid from `members` with an array remove, only if the group did not change since the command read it (`concurrent_change`), so two members who leave at once cannot empty the group. `leave` refuses the last member (`last_member`): delete the group instead.
+- **`add-member`** adds people with an array union on `members`. You can add only a person who allowed your email: `allowed-me` reads them with the same query as the app. Your email must be verified (`email_not_verified`); an email that did not allow you fails with `not_allowed`; more than 5 new people at once fail with `too_many_members`. Nothing is written in these cases.
+- **`members`** reads each member's public profile. A member without one shows "Has not opened the app since the last update", like the app.
+- **`add-need`** adds a Need with an array union. **`remove-need`** takes the Need's id or exact name. It writes the whole Needs list, like the app's group page, and only if the group did not change since the command read it (`concurrent_change`). Like the app, it counts the Things that use the Need and are neither deleted nor fully finished. The Things that use the Need keep its id.
+- **`allow-list add`** stores the normalized email with your own email as `ownerEmail`, like the app's Settings. `remove` deletes the entry and succeeds also when it is already gone.
+- **Confirmation.** `delete`, `leave`, `remove-member` and `remove-need` need `--yes`. Without it they fail with `confirmation_required` (exit code 64) and write nothing. The message names the group with its id and says what is lost. An assistant shows it to the person and passes `--yes` only after the person agrees.
 
 ## Snapshot format
 

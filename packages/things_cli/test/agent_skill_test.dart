@@ -62,10 +62,19 @@ void main() {
       expect(runner.commands.keys.toSet(), containsAll(mentioned));
     });
 
+    test("subcommands", () {
+      final Iterable<RegExpMatch> uses = RegExp(r"`things ([a-z][a-z-]*) ([a-z][a-z-]*)").allMatches(skill);
+      for (final RegExpMatch use in uses) {
+        final Command<int>? parent = runner.commands[use[1]!];
+        if (parent == null || parent.subcommands.isEmpty) continue;
+        expect(parent.subcommands.keys, contains(use[2]), reason: "`things ${use[1]} ${use[2]}`");
+      }
+    });
+
     test("options", () {
       final Set<String> known = <String>{
         ...runner.argParser.options.keys,
-        for (final Command<int> command in runner.commands.values) ...command.argParser.options.keys,
+        for (final Command<int> command in _allCommands(runner.commands.values)) ...command.argParser.options.keys,
       };
       final Set<String> mentioned = RegExp(r"--([a-z][a-z-]*)").allMatches(skill).map((RegExpMatch m) => m[1]!).toSet();
       expect(mentioned, isNotEmpty);
@@ -98,5 +107,8 @@ void main() {
     });
   });
 }
+
+Iterable<Command<int>> _allCommands(Iterable<Command<int>> commands) =>
+    commands.expand((Command<int> c) => <Command<int>>[c, ..._allCommands(c.subcommands.values)]);
 
 List<String> _backticked(String text) => RegExp(r"`([^`]+)`").allMatches(text).map((RegExpMatch m) => m[1]!).toList();

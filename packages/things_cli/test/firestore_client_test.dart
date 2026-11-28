@@ -273,6 +273,60 @@ void main() {
     });
   }
 
+  test("commit sends array transforms, a set without precondition, and a delete that may find nothing", () async {
+    final RecordingHttp server = RecordingHttp((http.Request request) async => jsonResponse(<String, Object?>{"writeResults": <Object?>[]}));
+    await clientFor(server).commit(<DocumentWrite>[
+      const DocumentArrayUnion(path: "groups/g1", field: "members", values: <Object?>["u2"]),
+      const DocumentArrayRemove(path: "groups/g1", field: "members", values: <Object?>["u3"]),
+      const DocumentSet(path: "users/u1/inviters/a@b.co", data: <String, Object?>{"email": "a@b.co"}),
+      const DocumentDelete(path: "users/u1/inviters/a@b.co", mustExist: false),
+    ]);
+    final List<Object?> writes = (jsonDecode(server.requests.single.body) as Map<String, Object?>)["writes"]! as List<Object?>;
+    expect(writes[0], <String, Object?>{
+      "update": <String, Object?>{"name": "$documentsName/groups/g1", "fields": <String, Object?>{}},
+      "updateMask": <String, Object?>{"fieldPaths": <Object?>[]},
+      "updateTransforms": <Object?>[
+        <String, Object?>{
+          "fieldPath": "members",
+          "appendMissingElements": <String, Object?>{
+            "values": <Object?>[
+              <String, Object?>{"stringValue": "u2"},
+            ],
+          },
+        },
+      ],
+      "currentDocument": <String, Object?>{"exists": true},
+    });
+    expect(
+      (((writes[1]! as Map<String, Object?>)["updateTransforms"]! as List<Object?>).single! as Map<String, Object?>).keys,
+      contains("removeAllFromArray"),
+    );
+    expect(writes[2], <String, Object?>{
+      "update": <String, Object?>{
+        "name": "$documentsName/users/u1/inviters/a@b.co",
+        "fields": <String, Object?>{
+          "email": <String, Object?>{"stringValue": "a@b.co"},
+        },
+      },
+    });
+    expect(writes[3], <String, Object?>{"delete": "$documentsName/users/u1/inviters/a@b.co"});
+  });
+
+  test("equalsQuery builds a collection group query when asked", () {
+    expect(FirestoreClient.equalsQuery(collectionId: "inviters", field: "email", value: "a@b.co", allDescendants: true), <String, Object?>{
+      "from": <Object?>[
+        <String, Object?>{"collectionId": "inviters", "allDescendants": true},
+      ],
+      "where": <String, Object?>{
+        "fieldFilter": <String, Object?>{
+          "field": <String, Object?>{"fieldPath": "email"},
+          "op": "EQUAL",
+          "value": <String, Object?>{"stringValue": "a@b.co"},
+        },
+      },
+    });
+  });
+
   test("commit maps a missing document to not_found", () async {
     final RecordingHttp server = RecordingHttp(
       (http.Request request) async => jsonResponse(<String, Object?>{

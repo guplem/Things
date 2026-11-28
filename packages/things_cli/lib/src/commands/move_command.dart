@@ -31,7 +31,8 @@ class MoveCommand extends ThingsCommand {
 
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    final GroupFS target = resolveGroup(to, library);
+    // The move deletes the original, so a typo must never pick another group.
+    final GroupFS target = resolveGroup(to, library, exactOnly: true);
     if (target.id == thing.groupId) throw const CliException(ErrorCode.usage, "The Thing is already in that group.", exitCode: 64);
     final GroupFS source = library.groups.firstWhere((GroupFS group) => group.id == thing.groupId);
     final DateTime now = context.now();
