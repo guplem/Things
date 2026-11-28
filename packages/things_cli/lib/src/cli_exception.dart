@@ -39,6 +39,12 @@ abstract final class ErrorCode {
   static const String invalidEmail = "invalid_email";
   static const String memberNotFound = "member_not_found";
   static const String needNotFound = "need_not_found";
+  static const String devBuild = "dev_build";
+  static const String unsupportedPlatform = "unsupported_platform";
+  static const String releaseNotFound = "release_not_found";
+  static const String downloadFailed = "download_failed";
+  static const String checksumMismatch = "checksum_mismatch";
+  static const String installDirNotWritable = "install_dir_not_writable";
   static const String internal = "internal_error";
 
   /// Every code above. The agent skill test checks that the skill names only these codes.
@@ -80,6 +86,12 @@ abstract final class ErrorCode {
     invalidEmail,
     memberNotFound,
     needNotFound,
+    devBuild,
+    unsupportedPlatform,
+    releaseNotFound,
+    downloadFailed,
+    checksumMismatch,
+    installDirNotWritable,
     internal,
   ];
 }

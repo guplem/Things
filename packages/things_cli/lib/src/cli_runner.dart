@@ -21,6 +21,7 @@ import "package:things_cli/src/commands/reject_command.dart";
 import "package:things_cli/src/commands/show_command.dart";
 import "package:things_cli/src/commands/snapshot_command.dart";
 import "package:things_cli/src/commands/things_command.dart";
+import "package:things_cli/src/commands/update_command.dart";
 import "package:things_cli/src/commands/whoami_command.dart";
 import "package:things_cli/src/version.dart";
 
@@ -98,6 +99,7 @@ class ThingsRunner extends CommandRunner<int> {
     addCommand(RejectCommand(context, jsonMode: json));
     addCommand(SnapshotCommand(context, jsonMode: json));
     addCommand(AgentSkillCommand(context, jsonMode: json));
+    addCommand(UpdateCommand(context, jsonMode: json));
   }
 
   final CliContext context;

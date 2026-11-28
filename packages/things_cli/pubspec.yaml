@@ -10,6 +10,8 @@ executables:
   things: things
 dependencies:
   args: ^2.7.0
+  # SHA-256, to verify a downloaded release binary against checksums.txt before `things update` installs it.
+  crypto: ^3.0.6
   http: ^1.6.0
   # The models and decision logic shared with the app, so the CLI decides and writes exactly like the app (adr/0012).
   things_core:
