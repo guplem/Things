@@ -108,14 +108,20 @@ class _GroupPageState extends State<GroupPage> {
                             return IconButton(
                               tooltip: localizedText(context).abandonGroup,
                               icon: const Icon(AppIcons.leaveGroup),
-                              onPressed: () {
-                                // Leaving only removes a member, which the rules always allow; the repository logs any error.
-                                GroupRepository()
-                                    .updateMembers(
-                                      groupId: savedGroup.id!,
-                                      newMembers: savedGroup.members.where((element) => element != LoggedUserService().userNotifier.value!.id),
-                                    )
-                                    .catchError((Object _) {});
+                              onPressed: () async {
+                                final String me = LoggedUserService().userNotifier.value!.id!;
+                                try {
+                                  await GroupRepository().changeMembers(
+                                    groupId: savedGroup.id!,
+                                    before: savedGroup.members,
+                                    after: savedGroup.members.where((String uid) => uid != me),
+                                  );
+                                } catch (error) {
+                                  // Never let the person believe that they left when the write failed.
+                                  if (!context.mounted) return;
+                                  GroupMembersFeedback.show(context, localizedText(context).couldNotSaveChange);
+                                  return;
+                                }
                                 AppRouter().replaceAll([const HubRoute()]);
                               },
                             );
@@ -295,7 +301,7 @@ class _GroupPageState extends State<GroupPage> {
     savingNotifier.value = true;
 
     try {
-      await GroupRepository().set(objects: {newGroup});
+      await GroupRepository().saveChanges(before: savedGroup, after: newGroup);
     } catch (error) {
       Debug.logError("Failed to save group ${newGroup.id}: $error");
       // The exit dialog calls this without awaiting it, so the page can already be gone.
