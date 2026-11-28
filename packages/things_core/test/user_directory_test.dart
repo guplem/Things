@@ -1,3 +1,6 @@
+import "dart:convert";
+import "dart:io";
+
 import "package:test/test.dart";
 import "package:things_core/things_core.dart";
 
@@ -106,6 +109,25 @@ void main() {
         "İ@example.com",
       ]) {
         expect(UserDirectory.normalizedEmail(text), isNull, reason: "for '$text'");
+      }
+    });
+  });
+
+  group("UserDirectory.normalizedEmail and firestore.rules accept the same emails", () {
+    // The rules test reads the same file, so the Dart check and isNormalizedEmail cannot drift apart.
+    final Map<String, dynamic> cases = jsonDecode(File("test/fixtures/email_cases.json").readAsStringSync()) as Map<String, dynamic>;
+
+    test("accepts every valid case as it is", () {
+      for (final String email in (cases["valid"] as List<dynamic>).cast<String>()) {
+        expect(UserDirectory.normalizedEmail(email), email, reason: "for '$email'");
+      }
+    });
+
+    test("refuses every invalid case that lowercasing cannot fix", () {
+      for (final String email in (cases["invalid"] as List<dynamic>).cast<String>()) {
+        // An uppercase email is valid input for the app, which lowercases it; the rules see only the lowercased form.
+        if (email != email.toLowerCase()) continue;
+        expect(UserDirectory.normalizedEmail(email), isNull, reason: "for '$email'");
       }
     });
   });
