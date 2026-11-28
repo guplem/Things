@@ -8,7 +8,7 @@ The program is pure Dart (no Flutter). It works with any Things instance: no Fir
 
 ## Install
 
-Install or update `things` with one command. You do not need Dart. The script downloads the newest release for your system, checks its SHA-256 checksum, and installs it for your user only, with no admin rights. Run the same command again to update.
+Install `things` with one command. You do not need Dart. The script downloads the newest release for your system, checks its SHA-256 checksum, and installs it for your user only, with no admin rights. To update later, run `things update` (see [Update](#update)).
 
 **Linux and macOS** (installs to `~/.local/bin`):
 
@@ -47,6 +47,21 @@ Then open a new terminal and run `things --version`.
   For a private repository, the line "The public download failed. Trying the GitHub CLI" is normal. The script then downloads the release with your `gh` login.
 
 - **Releases.** The workflow `.github/workflows/cli-release.yml` publishes a release (tag `cli-v<version>`) after every change to `packages/` on `main`. Each release has one binary per system and `checksums.txt`. `things --version` prints the version. A build without a version (`dart run`, a local `dart compile exe`) prints `dev`.
+
+### Update
+
+```bash
+things update --check   # only say whether a newer version exists
+things update           # install the newest release over this program, then refresh the skills
+things update --version 2026.1125.12   # install a given version, also an older one
+```
+
+- `things update` does what the install script does: it downloads the binary for your system and `checksums.txt` from the releases, checks the SHA-256 checksum, and only then replaces the program. A wrong checksum fails with `checksum_mismatch` and changes nothing. On Windows, it renames the running `things.exe` aside (Windows does not let a running program be overwritten) and deletes it at the next update.
+- It updates from the repository that built the program, so a fork's program updates from the fork. `--repo <owner/name>` changes it.
+- **Private repository.** Like the install script, it falls back to the GitHub CLI (`gh`) with your own login, if `gh` is installed and you ran `gh auth login`. Otherwise it fails with `release_not_found` and says so.
+- **Skills.** At the end, the new program rewrites every skill folder that `things agent-skill --out` wrote with the same configuration folder, and prints them. It covers only the configuration folder in use: the default one, or the one of `--config-dir`. For another assistant with its own folder, run `things agent-skill --refresh --config-dir <its folder>`.
+- It never asks for admin rights. If your user cannot write in the program's folder, it fails with `install_dir_not_writable` and changes nothing: run it as the user who installed the program.
+- A build without a version (`dev`) cannot update itself: install a release with the script. The install script also still works to update, and it stays the way to install the first time.
 
 ## Build from source
 
@@ -214,9 +229,9 @@ For example, give each install its own `THINGS_CONFIG_DIR`.
 
 An AI assistant that can run programs on your computer can use your Things through `things`. A skill teaches it how: what a Thing is, which command to run when, that `things next` (not the assistant) picks what to do, and when to ask you first.
 
-1. **Install the program** with the one-line command of [Install](#install). It needs no Dart. Run the same command again to update.
+1. **Install the program** with the one-line command of [Install](#install). It needs no Dart. Later, `things update` updates it (see [Update](#update)).
 2. **Log in yourself**, in a terminal: `things login --instance https://your-things-site.example`. Never give your password to the assistant. If the assistant uses its own configuration folder, add the same `--config-dir` (see "Two accounts on one computer").
-3. **Add the skill:** `things agent-skill --out <the assistant's skills folder>/things`. It writes `SKILL.md` in the common skill format (front matter with `name` and `description`). Run the same command again after each update of the program: it overwrites the skill, so the skill stays in step with the program.
+3. **Add the skill:** `things agent-skill --out <the assistant's skills folder>/things`, with the same `--config-dir` as the login. It writes `SKILL.md` in the common skill format (front matter with `name` and `description`), and remembers the folder in that configuration folder. `things update` then rewrites it, so the skill stays in step with the program. `things agent-skill --refresh` rewrites the remembered folders without an update.
 4. **Name Things as your task app** in your own rules for the assistant. Without that, the assistant does not use the skill.
 
 The skill's source is [`agent_skill/things/SKILL.md`](agent_skill/things/SKILL.md).
@@ -227,7 +242,8 @@ Two people can each connect their own assistant on one computer:
 
 - **The program is shared.** Install it once for the computer user. One update serves both assistants.
 - **The login is per assistant.** Give each assistant its own configuration folder with `--config-dir`. Each person types their own password in `things login`.
-- **The skill is per assistant.** Write it into the skills folder of each assistant.
+- **The skill is per assistant.** Write it into the skills folder of each assistant, with that assistant's `--config-dir`.
+- **After an update**, `things update` refreshes the skills of one configuration folder only. Refresh the other one with `things agent-skill --refresh --config-dir <the other assistant's folder>`.
 
 Check each login with its folder:
 
@@ -248,10 +264,12 @@ things groups --config-dir <the assistant's folder>
    ```
 
    On Windows (PowerShell): `things login --config-dir "$env:APPDATA\eva-<name>\things" --instance <your Things address>`.
-3. Add the skill: `things agent-skill --out <vault>/.eva/skills/things`.
+3. Add the skill: `things agent-skill --out <vault>/.eva/skills/things --config-dir ~/.config/eva-<name>/things` (on Windows, the folder of step 2).
 4. In your vault's personal rules, set "The task app" to Things.
 
 Inside Eva, the skill uses `$EVA_HOME/things`, which is the same folder. That variable exists only in Eva's own processes, so write the full folder in your terminal. For a second Eva on the same computer, repeat steps 2 to 4 with its name and vault.
+
+To update: `things update --config-dir ~/.config/eva-<name>/things` updates the program and rewrites this Eva's skill. For each other Eva, run `things agent-skill --refresh --config-dir ~/.config/eva-<other name>/things`.
 
 ## Security
 
@@ -267,6 +285,8 @@ The CLI never stores the password. After a login, it writes `credentials.json` i
 The CLI writes the file atomically (to a temporary file, then a rename). On Linux and macOS, only your user can read the file (mode `600`), and a folder that the CLI creates is mode `700`. On Windows, the default `%APPDATA%` folder is private to your user account. If you choose another folder with `--config-dir` or `THINGS_CONFIG_DIR`, make sure that other users cannot read it.
 
 Anyone who can read `credentials.json` can act as you on the instance, until you revoke the access. The CLI never prints a token, in text or in `--json` output.
+
+`things agent-skill --out` also writes `agent-skills.json` in the configuration folder. It holds the list of skill folders that `things update` and `things agent-skill --refresh` rewrite. It holds no secret.
 
 ### Access rules
 
