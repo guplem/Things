@@ -16,6 +16,7 @@ export "package:things_core/src/schedule/day_time.dart";
 export "package:things_core/src/schedule/day_time_frame.dart";
 export "package:things_core/src/schedule/week_schedule.dart";
 export "package:things_core/src/schedule/weekly_schedule.dart";
+export "package:things_core/src/mutation/group_deletion.dart";
 export "package:things_core/src/mutation/group_mutations.dart";
 export "package:things_core/src/mutation/thing_mutations.dart";
 export "package:things_core/src/mutation/user_mutations.dart";
