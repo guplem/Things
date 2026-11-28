@@ -5,7 +5,7 @@ import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/need/data/need_definition.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/user_fs.dart";
-import "package:things_core/things_core.dart" show GroupDeletion, GroupDeletionPlan, GroupMembership, GroupMutations;
+import "package:things_core/things_core.dart" show GroupDeletion, GroupDeletionPlan, GroupMembership, GroupMutations, thingFromStored;
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/data/i_streamed_repository.dart";
@@ -95,8 +95,21 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
   /// A failure in the middle leaves the group and the rest reachable: calling this again finishes the job. Rethrows.
   Future<void> deleteWithThings({required String groupId}) async {
     final UserFS user = LoggedUserService().userNotifier.value!;
-    final GroupDeletionPlan plan = GroupDeletion.plan(groupId: groupId, allThings: ThingRepository().rawData, user: user, now: DateTime.now());
     final FirebaseFirestore db = FirebaseFirestore.instance;
+    // The Things of the group come from the server, never from the cache: the cache is empty until every group's
+    // stream has loaded, and a plan without Things would delete the group and leave its Things unreachable.
+    final QuerySnapshot<Map<String, dynamic>> stored = await _thingsOfGroup(groupId).get(const GetOptions(source: Source.server));
+    final GroupDeletionPlan plan = GroupDeletion.plan(
+      groupId: groupId,
+      allThings: <ThingFS>[
+        for (final QueryDocumentSnapshot<Map<String, dynamic>> document in stored.docs)
+          thingFromStored(document.data(), id: document.id, groupId: groupId),
+        // The dependants in other groups: the person can only update the groups that the app has loaded anyway.
+        ...ThingRepository().rawData.where((ThingFS thing) => thing.groupId != groupId),
+      ],
+      user: user,
+      now: DateTime.now(),
+    );
     DocumentReference<Map<String, dynamic>> thingDoc(ThingFS thing) => db.doc("groups/${thing.groupId}/things/${thing.id}");
 
     final List<MapEntry<ThingFS, Map<String, dynamic>>> dependants = plan.dependantUpdates.entries.toList();
@@ -120,6 +133,14 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
     await last.commit();
     Debug.logUploaded("Group $groupId deleted with ${plan.thingsToDelete.length} Things; ${dependants.length} dependants updated");
   }
+
+  /// The number of Things of the group on the server, for the delete dialog.
+  Future<int> countThings({required String groupId}) async {
+    final AggregateQuerySnapshot count = await _thingsOfGroup(groupId).count().get(source: AggregateSource.server);
+    return count.count ?? 0;
+  }
+
+  CollectionReference<Map<String, dynamic>> _thingsOfGroup(String groupId) => FirebaseFirestore.instance.collection("groups/$groupId/things");
 
   // A group write sends only what the person changed, never a copy of the whole group: another member may have
   // changed the group since this client read it, and firestore.rules refuse a stale `members` list that re-adds a
