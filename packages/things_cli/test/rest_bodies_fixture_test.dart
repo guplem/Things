@@ -24,7 +24,8 @@ void main() {
       firestore.documents["users/$fakeUid/inviters/old@example.com"] = <String, Object?>{"email": "old@example.com", "ownerEmail": "me@example.com"};
       seed ??= <String, Object?>{
         for (final String path in firestore.documents.keys)
-          if (path.startsWith("groups/g") && path.split("/").length == 2 || path.contains("/inviters/")) path: firestore.documents[path],
+          // The groups, their Things (`group delete` deletes them) and the user document (`group delete` updates it).
+          if (path.startsWith("groups/") || path == "users/$fakeUid" || path.contains("/inviters/")) path: firestore.documents[path],
       };
       final Map<String, String> updateTimes = <String, String>{
         for (final String path in firestore.documents.keys) firestore.updateTimeOf(path): path,

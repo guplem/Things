@@ -3,6 +3,34 @@
   "uid": "uid-1",
   "email": "me@example.com",
   "seed": {
+    "users/uid-1": {
+      "creationId": "",
+      "activeThing": "t5",
+      "activeThingGroup": "g2",
+      "displayName": "U",
+      "email": "e",
+      "photoURL": "p",
+      "materialVersion": 3,
+      "useLightMode": true,
+      "colorSelected": 4278228616,
+      "sessionStart": "2026-01-01T11:50:00.000Z",
+      "activeThingSetDate": "2026-01-01T11:00:00.000Z",
+      "sessionDuration": 3600000000,
+      "avoidedGroups": [],
+      "calendarStartDate": "2024-03-05T06:07:08.009Z",
+      "daysUntilAutomaticDeletionOfFinalizedThings": 7,
+      "daysUntilPermanentDeletionOfDeletedThings": 30,
+      "use24hourFormat": true,
+      "unmetGroupNeeds": {
+        "g1": [
+          "n1"
+        ]
+      },
+      "groupAvoidanceType": 0,
+      "minimumImportanceRequired": 0,
+      "startSessionWithShortTask": true,
+      "documentType": "User"
+    },
     "groups/g1": {
       "creationId": "",
       "name": "Home",
@@ -48,6 +76,62 @@
         }
       ],
       "documentType": "Group"
+    },
+    "groups/g1/things/t1": {
+      "creationId": "c-Water the plants",
+      "name": "Water the plants",
+      "documentType": "Thing",
+      "description": "Both balconies",
+      "importance": 0.6666666666666666,
+      "needs": [
+        "n1"
+      ],
+      "durationMin": 300000000,
+      "durationMax": 600000000
+    },
+    "groups/g1/things/t2": {
+      "creationId": "c-Read a book",
+      "name": "Read a book",
+      "documentType": "Thing",
+      "importance": 1,
+      "startDate": "2026-02-01T00:00:00.000Z"
+    },
+    "groups/g1/things/t3": {
+      "creationId": "c-Old task",
+      "name": "Old task",
+      "documentType": "Thing",
+      "completionDates": [
+        "2025-12-30T10:00:00.000Z"
+      ]
+    },
+    "groups/g1/things/t4": {
+      "creationId": "c-Deleted task",
+      "name": "Deleted task",
+      "documentType": "Thing",
+      "deletionDate": "2025-12-31T00:00:00.000Z"
+    },
+    "groups/g1/things/dup": {
+      "creationId": "c-Same id at home",
+      "name": "Same id at home",
+      "documentType": "Thing",
+      "importance": 0.1
+    },
+    "groups/g2/things/t5": {
+      "creationId": "c-Write the report",
+      "name": "Write the report",
+      "documentType": "Thing",
+      "importance": 0.34
+    },
+    "groups/g2/things/dup": {
+      "creationId": "c-Same id at work",
+      "name": "Same id at work",
+      "documentType": "Thing",
+      "importance": 0.1
+    },
+    "groups/g3/things/t9": {
+      "creationId": "c-Somebody else's",
+      "name": "Somebody else's",
+      "documentType": "Thing"
     },
     "users/ann/inviters/me@example.com": {
       "email": "me@example.com",
@@ -184,6 +268,45 @@
         "endpoint": "commit",
         "body": {
           "writes": [
+            {
+              "delete": "projects/{{project}}/databases/(default)/documents/groups/g2/things/dup"
+            },
+            {
+              "delete": "projects/{{project}}/databases/(default)/documents/groups/g2/things/t5"
+            }
+          ]
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/users/uid-1",
+                "fields": {
+                  "activeThing": {
+                    "nullValue": null
+                  },
+                  "activeThingGroup": {
+                    "nullValue": null
+                  },
+                  "activeThingSetDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "activeThing",
+                  "activeThingGroup",
+                  "activeThingSetDate"
+                ]
+              },
+              "currentDocument": {
+                "exists": true
+              }
+            },
             {
               "delete": "projects/{{project}}/databases/(default)/documents/groups/g2",
               "currentDocument": {
