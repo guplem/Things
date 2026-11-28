@@ -67,18 +67,24 @@ class DocumentSet extends DocumentWrite {
 
 /// Adds [values] to the array [field] of an existing document, each only once, like `FieldValue.arrayUnion`.
 class DocumentArrayUnion extends DocumentWrite {
-  const DocumentArrayUnion({required super.path, required this.field, required this.values});
+  const DocumentArrayUnion({required super.path, required this.field, required this.values, this.updateTime});
 
   final String field;
   final List<Object?> values;
+
+  /// When set, the document must still have this update time (see [DocumentUpdate.updateTime]).
+  final String? updateTime;
 }
 
 /// Removes every [values] element from the array [field] of an existing document, like `FieldValue.arrayRemove`.
 class DocumentArrayRemove extends DocumentWrite {
-  const DocumentArrayRemove({required super.path, required this.field, required this.values});
+  const DocumentArrayRemove({required super.path, required this.field, required this.values, this.updateTime});
 
   final String field;
   final List<Object?> values;
+
+  /// When set, the document must still have this update time (see [DocumentUpdate.updateTime]).
+  final String? updateTime;
 }
 
 /// Returns a valid ID token of the person.
@@ -195,6 +201,11 @@ class FirestoreClient {
   /// A failed precondition fails the whole commit (a missing document with the code `not_found`).
   /// Reference: https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/commit
   Future<void> commit(List<DocumentWrite> writes) async {
+    _check(await _send("POST", _url("", null, ":commit"), commitBody(writes)));
+  }
+
+  /// The request body that [commit] sends for [writes]. Public so a test can replay the exact body against the rules.
+  Map<String, Object?> commitBody(List<DocumentWrite> writes) {
     Map<String, Object?> encode(DocumentWrite write) => switch (write) {
       DocumentUpdate() => <String, Object?>{
         "update": <String, Object?>{"name": "$_documentsName/${write.path}", "fields": toFirestoreFields(write.data)},
@@ -212,14 +223,14 @@ class FirestoreClient {
       DocumentSet() => <String, Object?>{
         "update": <String, Object?>{"name": "$_documentsName/${write.path}", "fields": toFirestoreFields(write.data)},
       },
-      DocumentArrayUnion() => _transform(write.path, write.field, "appendMissingElements", write.values),
-      DocumentArrayRemove() => _transform(write.path, write.field, "removeAllFromArray", write.values),
+      DocumentArrayUnion() => _transform(write.path, write.field, "appendMissingElements", write.values, write.updateTime),
+      DocumentArrayRemove() => _transform(write.path, write.field, "removeAllFromArray", write.values, write.updateTime),
     };
-    _check(await _send("POST", _url("", null, ":commit"), <String, Object?>{"writes": writes.map(encode).toList()}));
+    return <String, Object?>{"writes": writes.map(encode).toList()};
   }
 
   // A transform with an empty update mask changes only that field, on a document that must exist.
-  Map<String, Object?> _transform(String path, String field, String kind, List<Object?> values) => <String, Object?>{
+  Map<String, Object?> _transform(String path, String field, String kind, List<Object?> values, String? updateTime) => <String, Object?>{
     "update": <String, Object?>{"name": "$_documentsName/$path", "fields": <String, Object?>{}},
     "updateMask": <String, Object?>{"fieldPaths": <Object?>[]},
     "updateTransforms": <Object?>[
@@ -228,7 +239,7 @@ class FirestoreClient {
         kind: <String, Object?>{"values": values.map(toFirestoreValue).toList()},
       },
     ],
-    "currentDocument": <String, Object?>{"exists": true},
+    "currentDocument": _existing(updateTime),
   };
 
   // An update time also requires the document to exist, so it replaces the exists precondition.

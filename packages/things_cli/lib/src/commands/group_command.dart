@@ -76,10 +76,11 @@ abstract class GroupSubcommand extends ThingsCommand {
   String? get instanceUrl => session.credentials.instanceUrl;
 
   /// Loads the library and finds the group from the one positional argument (an id, or a name for a person at a terminal).
-  Future<({ThingsLibrary library, GroupFS group})> loadGroup() async {
+  /// With [exactOnly], for a command that deletes or removes data, a loose name is refused.
+  Future<({ThingsLibrary library, GroupFS group})> loadGroup({bool exactOnly = false}) async {
     final String reference = singleArgument("group (its id or name)");
     final ThingsLibrary library = await loadLibrary();
-    return (library: library, group: resolveGroup(reference, library));
+    return (library: library, group: resolveGroup(reference, library, exactOnly: exactOnly));
   }
 
   String groupPath(GroupFS group) => "groups/${group.id}";
@@ -89,7 +90,7 @@ abstract class GroupSubcommand extends ThingsCommand {
     if (!argResults!.flag("yes")) {
       throw CliException(
         ErrorCode.confirmationRequired,
-        "This command $what. Ask the person first, then run it again with --yes.",
+        "This command $what. Show this to the person and ask first. Run it again with --yes only if they agree.",
         exitCode: usageExitCode,
       );
     }
@@ -186,7 +187,7 @@ class GroupEditCommand extends GroupSubcommand {
     }
     return CommandOutput(
       json: <String, Object?>{"group": groupJson(edited, instanceUrl), "changed": fields.isNotEmpty},
-      text: fields.isEmpty ? "Nothing changed." : "Changed the group:\n${_groupText(edited, instanceUrl)}",
+      text: fields.isEmpty ? "Nothing changed in ${groupLabel(group)}." : "Changed the group:\n${_groupText(edited, instanceUrl)}",
     );
   }
 }
@@ -209,19 +210,30 @@ class GroupDeleteCommand extends GroupSubcommand {
 
   @override
   Future<CommandOutput> execute() async {
-    final (:ThingsLibrary library, :GroupFS group) = await loadGroup();
+    final (:ThingsLibrary library, :GroupFS group) = await loadGroup(exactOnly: true);
     // The app offers Delete only to the last member. With other members, the person leaves instead.
     if (group.members.length > 1) {
       throw CliException(
         ErrorCode.groupHasMembers,
-        "\"${group.name}\" has other members, so you cannot delete it. Leave it with `things group leave`.",
+        "${groupLabel(group)} has other members, so you cannot delete it. Leave it with `things group leave`.",
       );
     }
-    requireConfirmation("deletes the group \"${group.name}\"");
+    final int things = library.things.where((ThingFS thing) => thing.groupId == group.id).length;
+    // A dependency on a Thing that nobody can read counts as completed (Dependency.isCompleted), so these become unblocked.
+    final int dependants = library.things
+        .where((ThingFS thing) => thing.groupId != group.id && thing.dependencies.any((Dependency d) => d.groupId == group.id))
+        .length;
+    requireConfirmation(
+      "deletes the group ${groupLabel(group)} and its ${_count(things, "Thing")}. Nobody can read those Things again: they are lost for good. "
+      "${_count(dependants, "Thing")} in other groups depend${dependants == 1 ? "s" : ""} on them and will count as unblocked",
+    );
     await commitUpdates(<DocumentWrite>[
       DocumentDelete(path: groupPath(group), updateTime: library.updateTimes[groupPath(group)]),
     ], notFound: _groupGone);
-    return CommandOutput(json: <String, Object?>{"deleted": group.id}, text: "Deleted the group \"${group.name}\".");
+    return CommandOutput(
+      json: <String, Object?>{"deleted": group.id, "group": groupJson(group, instanceUrl), "thingsLost": things},
+      text: "Deleted the group ${groupLabel(group)}.",
+    );
   }
 }
 
@@ -238,19 +250,24 @@ class GroupLeaveCommand extends GroupSubcommand {
 
   @override
   Future<CommandOutput> execute() async {
-    final (:ThingsLibrary library, :GroupFS group) = await loadGroup();
+    final (:ThingsLibrary library, :GroupFS group) = await loadGroup(exactOnly: true);
     final String uid = session.credentials.uid;
     if (group.members.length <= 1) {
       throw CliException(
         ErrorCode.lastMember,
-        "You are the only member of \"${group.name}\", so you cannot leave it. Delete it with `things group delete`.",
+        "You are the only member of ${groupLabel(group)}, so you cannot leave it. Delete it with `things group delete`.",
       );
     }
-    requireConfirmation("removes you from the group \"${group.name}\"");
+    requireConfirmation("removes you from the group ${groupLabel(group)}. You can come back only if a member adds you again");
+    // The update time makes two leaves (or a leave and a removal) at once fail instead of emptying members.
     await commitUpdates(<DocumentWrite>[
-      DocumentArrayRemove(path: groupPath(group), field: "members", values: <Object?>[uid]),
+      DocumentArrayRemove(path: groupPath(group), field: "members", values: <Object?>[uid], updateTime: library.updateTimes[groupPath(group)]),
     ], notFound: _groupGone);
-    return CommandOutput(json: <String, Object?>{"left": group.id}, text: "You left the group \"${group.name}\".");
+    final GroupFS after = group.copyWith(members: <String>{...group.members}..remove(uid));
+    return CommandOutput(
+      json: <String, Object?>{"left": group.id, "group": groupJson(after, instanceUrl)},
+      text: "You left the group ${groupLabel(group)}.",
+    );
   }
 }
 
@@ -284,7 +301,7 @@ class GroupMembersCommand extends GroupSubcommand {
         },
     ];
     return CommandOutput(
-      json: <String, Object?>{"members": members},
+      json: <String, Object?>{"group": groupJson(group, instanceUrl), "members": members},
       text: members
           .map((Map<String, Object?> m) {
             final String shown = m["hasProfile"] == true ? (m["displayName"] as String? ?? "(no name)") : memberWithoutProfile;
@@ -392,7 +409,9 @@ class GroupAddMemberCommand extends GroupSubcommand {
     final GroupFS after = group.copyWith(members: <String>{...group.members, ...added});
     return CommandOutput(
       json: <String, Object?>{"group": groupJson(after, instanceUrl), "added": added},
-      text: added.isEmpty ? "They are already members. Nothing changed." : "Added ${added.length} member${added.length == 1 ? "" : "s"}.",
+      text: added.isEmpty
+          ? "They are already members of ${groupLabel(group)}. Nothing changed."
+          : "Added ${_count(added.length, "member")} to ${groupLabel(group)}.",
     );
   }
 }
@@ -414,20 +433,24 @@ class GroupRemoveMemberCommand extends GroupSubcommand {
     final String? member = argResults!.option("member");
     if (member == null || member.isEmpty) usageException("Pass the member's uid with --member.");
     if (member == session.credentials.uid) usageException("To remove yourself, use `things group leave`.");
-    final (:ThingsLibrary library, :GroupFS group) = await loadGroup();
+    final (:ThingsLibrary library, :GroupFS group) = await loadGroup(exactOnly: true);
     if (!group.members.contains(member)) {
-      throw CliException(ErrorCode.memberNotFound, "\"$member\" is not a member of \"${group.name}\". Use `things group members` to see the uids.");
+      throw CliException(
+        ErrorCode.memberNotFound,
+        "\"$member\" is not a member of ${groupLabel(group)}. Use `things group members` to see the uids.",
+      );
     }
-    requireConfirmation("removes a member from the group \"${group.name}\"");
+    requireConfirmation("removes the member $member from the group ${groupLabel(group)}");
+    // See leave: the update time keeps a removal racing a leave from emptying members.
     await commitUpdates(<DocumentWrite>[
-      DocumentArrayRemove(path: groupPath(group), field: "members", values: <Object?>[member]),
+      DocumentArrayRemove(path: groupPath(group), field: "members", values: <Object?>[member], updateTime: library.updateTimes[groupPath(group)]),
     ], notFound: _groupGone);
     return CommandOutput(
       json: <String, Object?>{
         "group": groupJson(group.copyWith(members: <String>{...group.members}..remove(member)), instanceUrl),
         "removed": member,
       },
-      text: "Removed $member from \"${group.name}\".",
+      text: "Removed $member from ${groupLabel(group)}.",
     );
   }
 }
@@ -449,8 +472,8 @@ class GroupNeedsCommand extends GroupSubcommand {
     final List<NeedDefinition> needs = group.needs.toList()
       ..sort((NeedDefinition a, NeedDefinition b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return CommandOutput(
-      json: <String, Object?>{"needs": needs.map(_needJson).toList()},
-      text: needs.isEmpty ? "The group has no Needs." : needs.map((NeedDefinition n) => "${n.id}  ${n.name}").join("\n"),
+      json: <String, Object?>{"group": groupJson(group, instanceUrl), "needs": needs.map(_needJson).toList()},
+      text: needs.isEmpty ? "${groupLabel(group)} has no Needs." : needs.map((NeedDefinition n) => "${n.id}  ${n.name}").join("\n"),
     );
   }
 }
@@ -474,15 +497,18 @@ class GroupAddNeedCommand extends GroupSubcommand {
     final NeedDefinition? existing = group.getNeedByName(needName);
     if (existing != null) {
       return CommandOutput(
-        json: <String, Object?>{"need": _needJson(existing), "existing": true},
-        text: "The group already has the Need \"${existing.name}\" (${existing.id}). Nothing changed.",
+        json: <String, Object?>{"group": groupJson(group, instanceUrl), "need": _needJson(existing), "existing": true},
+        text: "${groupLabel(group)} already has the Need \"${existing.name}\" (${existing.id}). Nothing changed.",
       );
     }
     final NeedDefinition need = NeedDefinition(name: needName);
     await commitUpdates(<DocumentWrite>[
       DocumentArrayUnion(path: groupPath(group), field: "needs", values: <Object?>[GroupMutations.need(need)]),
     ], notFound: _groupGone);
-    return CommandOutput(json: <String, Object?>{"need": _needJson(need), "existing": false}, text: "Added the Need \"${need.name}\" (${need.id}).");
+    return CommandOutput(
+      json: <String, Object?>{"group": groupJson(group, instanceUrl), "need": _needJson(need), "existing": false},
+      text: "Added the Need \"${need.name}\" (${need.id}) to ${groupLabel(group)}.",
+    );
   }
 }
 
@@ -502,13 +528,26 @@ class GroupRemoveNeedCommand extends GroupSubcommand {
   Future<CommandOutput> execute() async {
     final String? reference = argResults!.option("need")?.trim();
     if (reference == null || reference.isEmpty) usageException("Pass the Need's id or name with --need.");
-    final (:ThingsLibrary library, :GroupFS group) = await loadGroup();
-    final NeedDefinition? need = group.getNeedById(reference) ?? group.getNeedByName(reference);
+    final (:ThingsLibrary library, :GroupFS group) = await loadGroup(exactOnly: true);
+    // Only the id or the exact name: a removal must never pick a Need by a loose match.
+    final NeedDefinition? need = group.getNeedById(reference) ?? group.needs.where((NeedDefinition n) => n.name == reference).firstOrNull;
     if (need == null) {
-      throw CliException(ErrorCode.needNotFound, "\"${group.name}\" has no Need \"$reference\". Use `things group needs` to see them.");
+      throw CliException(
+        ErrorCode.needNotFound,
+        "${groupLabel(group)} has no Need with the id or exact name \"$reference\". Use `things group needs` to see them.",
+      );
     }
-    final int using = library.things.where((ThingFS thing) => thing.groupId == group.id && thing.needs.contains(need.id)).length;
-    requireConfirmation("removes the Need \"${need.name}\", which $using Thing${using == 1 ? "" : "s"} use");
+    final DateTime now = context.now();
+    // The same count as the app's Needs manager: Things that are neither deleted nor fully finished.
+    final int using = library.things
+        .where(
+          (ThingFS thing) =>
+              thing.groupId == group.id && thing.needs.contains(need.id) && !thing.deleted(date: now) && !thing.fullyFinished(date: now),
+        )
+        .length;
+    requireConfirmation(
+      "removes the Need \"${need.name}\" (${need.id}) from the group ${groupLabel(group)}. ${_count(using, "Thing")} use${using == 1 ? "s" : ""} it",
+    );
     final GroupFS after = group.copyWith(needs: <NeedDefinition>{...group.needs}..remove(need));
     final Map<String, dynamic> fields = GroupMutations.changedFields(before: group, after: after);
     // The whole list is written, as in the app, so the update fails instead of dropping a Need that someone added since the load.
@@ -516,8 +555,10 @@ class GroupRemoveNeedCommand extends GroupSubcommand {
       DocumentUpdate(path: groupPath(group), data: fields, updateMask: fields.keys.toList(), updateTime: library.updateTimes[groupPath(group)]),
     ], notFound: _groupGone);
     return CommandOutput(
-      json: <String, Object?>{"removed": _needJson(need), "thingsUsingIt": using},
-      text: "Removed the Need \"${need.name}\" ($using Thing${using == 1 ? "" : "s"} used it).",
+      json: <String, Object?>{"group": groupJson(after, instanceUrl), "removed": _needJson(need), "thingsUsingIt": using},
+      text: "Removed the Need \"${need.name}\" from ${groupLabel(group)} (${_count(using, "Thing")} used it).",
     );
   }
 }
+
+String _count(int n, String noun) => "$n $noun${n == 1 ? "" : "s"}";
