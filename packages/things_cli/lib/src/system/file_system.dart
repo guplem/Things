@@ -15,6 +15,12 @@ abstract interface class FileSystem {
 
   /// Deletes the file at [path] and returns whether it existed.
   bool delete(String path);
+
+  /// Whether a folder exists at [path].
+  bool directoryExists(String path);
+
+  /// [path] made absolute against the current folder, so it stays valid when the program runs from elsewhere.
+  String absolutePath(String path);
 }
 
 /// The real file system.
@@ -70,6 +76,12 @@ class LocalFileSystem implements FileSystem {
     file.deleteSync();
     return true;
   }
+
+  @override
+  bool directoryExists(String path) => Directory(path).existsSync();
+
+  @override
+  String absolutePath(String path) => File(path).absolute.path;
 
   // Writes a temporary file next to [path] with [write], then renames it over [path].
   // When any step fails, it deletes the temporary file, so no copy of the contents stays behind.
