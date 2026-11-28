@@ -47,9 +47,69 @@ void main() {
       expect(result.exitCode, 0, reason: result.err);
     });
 
-    test("needs --out", () async {
-      final CliRun result = await runThings(<String>["agent-skill", "--json"]);
-      expect(result.exitCode, 64);
+    test("needs --out or --refresh, but not both", () async {
+      expect((await runThings(<String>["agent-skill", "--json"])).exitCode, 64);
+      expect((await runThings(<String>["agent-skill", "--out", "/a", "--refresh", "--json"])).exitCode, 64);
+    });
+
+    group("remembered folders", () {
+      const String configDir = "/assistant/things";
+      const String registry = "$configDir/agent-skills.json";
+
+      List<Object?> remembered(MemoryFileSystem fileSystem) =>
+          (jsonDecode(fileSystem.files[registry]!) as Map<String, Object?>)["folders"]! as List<Object?>;
+
+      test("--out remembers the folder, as an absolute path, in the configuration folder in use, once", () async {
+        final MemoryFileSystem fileSystem = MemoryFileSystem();
+        await runThings(<String>["agent-skill", "--out", "skills/things", "--config-dir", configDir, "--json"], fileSystem: fileSystem);
+        await runThings(<String>["agent-skill", "--out", "/vault/skills/things/", "--config-dir", configDir, "--json"], fileSystem: fileSystem);
+        await runThings(<String>["agent-skill", "--out", "/vault/skills/things", "--config-dir", configDir, "--json"], fileSystem: fileSystem);
+
+        expect(remembered(fileSystem), <Object?>["$fakeWorkingDirectory/skills/things", "/vault/skills/things"]);
+        expect(fileSystem.privatePaths, contains(registry));
+      });
+
+      test("--refresh rewrites every remembered folder with this version's skill, and reports a folder that no longer exists", () async {
+        final MemoryFileSystem fileSystem = MemoryFileSystem();
+        await runThings(<String>["agent-skill", "--out", "/vault/a", "--config-dir", configDir, "--json"], fileSystem: fileSystem);
+        await runThings(<String>["agent-skill", "--out", "/vault/b", "--config-dir", configDir, "--json"], fileSystem: fileSystem);
+        fileSystem.files["/vault/a/SKILL.md"] = "old skill";
+        fileSystem.files.remove("/vault/b/SKILL.md");
+
+        final CliRun result = await runThings(<String>["agent-skill", "--refresh", "--config-dir", configDir, "--json"], fileSystem: fileSystem);
+
+        expect(result.exitCode, 0, reason: result.err);
+        expect(fileSystem.files["/vault/a/SKILL.md"], skill);
+        expect(fileSystem.files.containsKey("/vault/b/SKILL.md"), isFalse);
+        expect(jsonDecode(result.out), <String, Object?>{
+          "configDir": configDir,
+          "folders": <Object?>[
+            <String, Object?>{"path": "/vault/a", "status": "written"},
+            <String, Object?>{"path": "/vault/b", "status": "missing"},
+          ],
+        });
+        // A folder that is gone stays remembered: it can come back (a disk that is not mounted now).
+        expect(remembered(fileSystem), <Object?>["/vault/a", "/vault/b"]);
+        final CliRun text = await runThings(<String>["agent-skill", "--refresh", "--config-dir", configDir], fileSystem: fileSystem);
+        expect(text.out, allOf(contains("/vault/b"), contains("no longer exists"), contains(configDir), contains("--config-dir")));
+      });
+
+      test("--refresh covers only the configuration folder in use", () async {
+        final MemoryFileSystem fileSystem = MemoryFileSystem();
+        await runThings(<String>["agent-skill", "--out", "/vault/a", "--config-dir", "/other/things", "--json"], fileSystem: fileSystem);
+        final CliRun result = await runThings(<String>["agent-skill", "--refresh", "--config-dir", configDir, "--json"], fileSystem: fileSystem);
+        expect((jsonDecode(result.out) as Map<String, Object?>)["folders"], isEmpty);
+        expect(
+          (await runThings(<String>["agent-skill", "--refresh", "--config-dir", configDir], fileSystem: fileSystem)).out,
+          contains("No skill folder"),
+        );
+      });
+
+      test("--refresh refuses an unreadable list of folders with config_invalid", () async {
+        final MemoryFileSystem fileSystem = MemoryFileSystem()..files[registry] = "not json";
+        final CliRun result = await runThings(<String>["agent-skill", "--refresh", "--config-dir", configDir, "--json"], fileSystem: fileSystem);
+        expect((jsonDecode(result.err) as Map<String, Object?>)["error"], containsPair("code", "config_invalid"));
+      });
     });
   });
 
