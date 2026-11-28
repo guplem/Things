@@ -52,6 +52,12 @@ class UpdateCommand extends ThingsCommand {
     final String? versionOption = argResults!.option("version");
     final String? repoOption = argResults!.option("repo");
     if (baseUrl != null && (versionOption != null || repoOption != null)) usageException("--base-url cannot be combined with --version or --repo.");
+    // These values reach a URL and the arguments of gh, so check them before any use.
+    if (versionOption != null && !isValidVersion(versionOfTag(versionOption))) {
+      usageException("--version must be a release version, for example 2026.1125.12 or cli-v2026.1125.12.");
+    }
+    if (repoOption != null && !isValidRepository(repoOption)) usageException("--repo must be a GitHub repository in the form owner/name.");
+    if (baseUrl != null) _checkBaseUrl(baseUrl);
     final String current = context.programVersion;
     // On Windows, an earlier update leaves the old program aside while it still runs; delete it now.
     if (!checkOnly) context.programFile.cleanUp(context.programPath);
@@ -78,6 +84,18 @@ class UpdateCommand extends ThingsCommand {
     // An explicit --version may go back to an older release; without it, only a newer one is installed.
     if (versionOption == null ? compareVersions(target, current) <= 0 : target == current) return _upToDate(current);
     return _install(await releases.download(tag), asset, fallbackVersion: target);
+  }
+
+  // Over plain http, anyone on the way could replace both the binary and its checksum: the same rule as `login --instance`.
+  void _checkBaseUrl(String baseUrl) {
+    final Uri? uri = Uri.tryParse(baseUrl);
+    final bool local = uri != null && uri.scheme == "http" && (uri.host == "localhost" || uri.host == "127.0.0.1");
+    if (uri == null || uri.host.isEmpty || (uri.scheme != "https" && !local)) {
+      usageException(
+        "--base-url must use https: over plain http, anyone on the way can replace both the binary and its checksum. "
+        "Plain http works only for localhost and 127.0.0.1.",
+      );
+    }
   }
 
   CommandOutput _checkOutput({required String current, required String? latest, required bool available}) => CommandOutput(

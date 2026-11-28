@@ -213,8 +213,8 @@ void main() {
       expect(ghCalls, <List<String>>[
         <String>["gh", "auth", "status"],
         <String>["gh", "release", "view", "--repo", "owner/things", "--json", "tagName", "--jq", ".tagName"],
-        <String>["gh", "release", "download", latestTag, "--repo", "owner/things", "--pattern", "things-linux-arm64", "--output", "-"],
-        <String>["gh", "release", "download", latestTag, "--repo", "owner/things", "--pattern", "checksums.txt", "--output", "-"],
+        <String>["gh", "release", "download", "--repo", "owner/things", "--pattern", "things-linux-arm64", "--output", "-", "--", latestTag],
+        <String>["gh", "release", "download", "--repo", "owner/things", "--pattern", "checksums.txt", "--output", "-", "--", latestTag],
       ]);
     });
 
@@ -274,6 +274,51 @@ void main() {
     test("cannot be combined with --version or --repo", () async {
       expect((await run(<String>["update", "--base-url", base, "--version", "2026.1.1", "--json"])).exitCode, 64);
       expect((await run(<String>["update", "--base-url", base, "--repo", "a/b", "--json"])).exitCode, 64);
+    });
+  });
+
+  group("input checks (the values reach a URL and the arguments of gh)", () {
+    test("refuses a --version that is not digits and dots, before any request", () async {
+      for (final String version in <String>["--help", "-x", "1.2.3/../x", "1.2 3", "v1.2", "cli-v", "1..2", "1.2."]) {
+        final CliRun result = await run(<String>["update", "--version=$version", "--json"]);
+        expect(result.exitCode, 64, reason: version);
+      }
+      expect(server.requests, isEmpty);
+      expect(processes.calls, isEmpty);
+    });
+
+    test("refuses a --repo that is not owner/name with GitHub's characters, before any request", () async {
+      for (final String repository in <String>["-x/things", "owner/-x", "owner", "owner/things/x", "own er/things", "owner/..", "a/b?c"]) {
+        final CliRun result = await run(<String>["update", "--repo=$repository", "--json"]);
+        expect(result.exitCode, 64, reason: repository);
+      }
+      expect(server.requests, isEmpty);
+    });
+
+    test("refuses a --base-url that is not https, except http for localhost and 127.0.0.1", () async {
+      for (final String url in <String>["http://example.com/dist", "ftp://127.0.0.1/x", "file:///tmp/dist", "not a url"]) {
+        final CliRun result = await run(<String>["update", "--base-url", url, "--json"]);
+        expect(result.exitCode, 64, reason: url);
+        expect(jsonError(result)["message"], contains("https"), reason: url);
+      }
+      expect(server.requests, isEmpty);
+    });
+
+    test("ignores a releases/latest redirect to a tag that is not a valid version, and tries gh instead", () async {
+      routes["$repo/releases/latest"] = () => http.Response("", 302, headers: <String, String>{"location": "$repo/releases/tag/cli-v--evil"});
+      final CliRun result = await run(<String>["update", "--check", "--json"]);
+      expect(jsonError(result)["code"], "release_not_found");
+      expect(processes.calls.single, <String>["gh", "auth", "status"]);
+    });
+
+    test("ignores a tag from gh that is not a valid version", () async {
+      routes.clear();
+      processes.handler = (String executable, List<String> arguments) => switch (arguments.take(2).join(" ")) {
+        "auth status" => processOutput(),
+        "release view" => processOutput(stdout: "cli-v1.2/../../x\n"),
+        _ => null,
+      };
+      expect(jsonError(await run(<String>["update", "--check", "--json"]))["code"], "release_not_found");
     });
   });
 

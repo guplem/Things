@@ -19,6 +19,21 @@ const String releaseTagPrefix = "cli-v";
 /// [version] without the tag prefix, so both `2026.1125.12` and `cli-v2026.1125.12` work.
 String versionOfTag(String version) => version.startsWith(releaseTagPrefix) ? version.substring(releaseTagPrefix.length) : version;
 
+/// Whether [version] has the form that the release workflow writes: digits and dots (`2026.1125.12`).
+///
+/// A version reaches a URL path and the arguments of `gh`, so nothing else may pass: no `/`, no `..`, no leading `-`.
+bool isValidVersion(String version) => RegExp(r"^\d+(\.\d+)*$").hasMatch(version);
+
+/// [tag] when it is `cli-v` followed by a valid version, otherwise null.
+String? validTag(String tag) => tag.startsWith(releaseTagPrefix) && isValidVersion(tag.substring(releaseTagPrefix.length)) ? tag : null;
+
+/// Whether [repository] is `owner/name` with the characters that GitHub allows. Neither part may start with `-`, so
+/// `gh` can never read the value as an option.
+bool isValidRepository(String repository) {
+  final RegExpMatch? match = RegExp(r"^[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_.][A-Za-z0-9_.-]*)$").firstMatch(repository);
+  return match != null && match[1] != "." && match[1] != "..";
+}
+
 /// Compares two release versions part by part, as numbers (`2026.1120.10` is newer than `2026.1120.9`).
 int compareVersions(String a, String b) {
   final List<String> left = a.split(".");
@@ -83,8 +98,8 @@ class GitHubReleases {
     final http.Response response = await _send(request);
     final String? location = response.headers["location"];
     if (response.statusCode >= 300 && response.statusCode < 400 && location != null) {
-      final String tag = Uri.parse(location).pathSegments.last;
-      if (tag.startsWith(releaseTagPrefix)) return tag;
+      final String? tag = validTag(Uri.parse(location).pathSegments.last);
+      if (tag != null) return tag;
     }
     if (await _gitHubCli()) {
       final ProcessOutput? view = await processRunner.run("gh", <String>[
@@ -97,8 +112,8 @@ class GitHubReleases {
         "--jq",
         ".tagName",
       ]);
-      final String tag = view?.stdoutText.trim() ?? "";
-      if (view != null && view.exitCode == 0 && tag.startsWith(releaseTagPrefix)) return tag;
+      final String? tag = validTag(view?.stdoutText.trim() ?? "");
+      if (view != null && view.exitCode == 0 && tag != null) return tag;
     }
     throw _notFound;
   }
@@ -120,13 +135,15 @@ class GitHubReleases {
     final ProcessOutput? result = await processRunner.run("gh", <String>[
       "release",
       "download",
-      tag,
       "--repo",
       repository,
       "--pattern",
       name,
       "--output",
       "-",
+      // The tag is already a valid version, and `--` also stops gh from reading it as an option.
+      "--",
+      tag,
     ]);
     return result != null && result.exitCode == 0 && result.stdout.isNotEmpty ? result.stdout : null;
   }
