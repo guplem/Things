@@ -1060,8 +1060,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String deleteGroupWarning(String name, num count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'sus $count Cosas', one: 'su Cosa', zero: 'sus 0 Cosas');
-    return '¿Eliminar $name y $_temp0 para siempre? Nadie podrá recuperarlas, y las Cosas de otros grupos pierden sus dependencias de ellas.';
+    return '¿Eliminar $name y $_temp0 para siempre? Eres su único miembro. Nadie podrá recuperarlas, y tus Cosas de otros grupos pierden sus dependencias de ellas.';
   }
+
+  @override
+  String groupHasOtherMembersNow(String name) {
+    return '$name ahora tiene otros miembros, así que no puedes eliminarlo. Abandónalo en su lugar.';
+  }
+
+  @override
+  String get couldNotLoadGroupFromServer => 'No se pudo cargar el grupo del servidor. Comprueba tu conexión e inténtalo de nuevo.';
 
   @override
   String get noResultsFound => 'No se encontraron resultados';

@@ -1793,8 +1793,20 @@ abstract class AppLocalizations {
   /// No description provided for @deleteGroupWarning.
   ///
   /// In en, this message translates to:
-  /// **'Delete {name} and its {count, plural, =0{0 Things} =1{1 Thing} other{{count} Things}} for good? Nobody can get them back, and Things in other groups lose their dependencies on them.'**
+  /// **'Delete {name} and its {count, plural, =0{0 Things} =1{1 Thing} other{{count} Things}} for good? You are its only member. Nobody can get them back, and your Things in other groups lose their dependencies on them.'**
   String deleteGroupWarning(String name, num count);
+
+  /// No description provided for @groupHasOtherMembersNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has other members now, so you cannot delete it. Leave it instead.'**
+  String groupHasOtherMembersNow(String name);
+
+  /// No description provided for @couldNotLoadGroupFromServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the group from the server. Check your connection and try again.'**
+  String get couldNotLoadGroupFromServer;
 
   /// No description provided for @noResultsFound.
   ///
