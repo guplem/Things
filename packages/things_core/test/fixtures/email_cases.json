@@ -1,0 +1,5 @@
+{
+  "_comment": "Read by test/user_directory_test.dart and by things/firestore_rules_test/write_shapes.test.js. UserDirectory.normalizedEmail and isNormalizedEmail in things/firestore.rules must accept exactly the valid cases (already trimmed and lowercase) and refuse every invalid one.",
+  "valid": ["ana@example.com", "a.b+c@x.co", "a@b.c", "ana@mail.example.co.uk", "a!#$%&'*+-=?^_`{|}~@x.y"],
+  "invalid": ["ana", "ana@", "@example.com", "ana@example", "a/b@example.com", "ana@ex/ample.com", "a@b@c.com", "ana @example.com", "çana@example.com", "ana@exämple.com", "Ana@example.com"]
+}

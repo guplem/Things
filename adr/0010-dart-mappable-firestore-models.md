@@ -10,6 +10,8 @@ Models live in `packages/things_core/` (see `0012-pure-dart-core-package.md`). T
 
 The generated mapper files (`*.mapper.dart`) are committed to git alongside the source, and codegen regenerates them locally and in CI after a model changes. Run `dart run build_runner build --delete-conflicting-outputs` in `packages/things_core` for the models, and in `things/` for the routes. A golden test pins the stored JSON. Never hand-edit a generated file.
 
+A new stored key must also go into the matching `isValid*()` key list in `things/firestore.rules` in the same change; `packages/things_core/test/firestore_rules_keys_test.dart` fails otherwise (see `0002-firestore-security-rules-authorization.md`).
+
 **Rejected alternatives:** freezed + json_serializable (more boilerplate for the same result here; rejected); hand-written `toMap`/`fromMap` (drifts from the fields and loses the explicit stored-key contract; rejected).
 
 ## Consequences

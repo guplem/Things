@@ -1046,6 +1046,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memberWithoutProfile => 'No ha abierto la app desde la última actualización';
 
   @override
+  String tooManyMembersAddedAtOnce(int count) {
+    return 'Puedes añadir como máximo $count personas a la vez. Guarda y luego añade a las demás.';
+  }
+
+  @override
+  String get memberDidNotAllowYou =>
+      'No se pudo añadir a una de estas personas: no te ha permitido añadirla a grupos. Pídele que añada tu correo en sus ajustes, en \"Personas que pueden añadirme a grupos\".';
+
+  @override
   String get noResultsFound => 'No se encontraron resultados';
 
   @override
