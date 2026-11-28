@@ -6,7 +6,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { arrayRemove, arrayUnion, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
+import { arrayRemove, arrayUnion, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../packages/things_core/test/fixtures/${name}`, import.meta.url), "utf8"));
 const fixtures = fixture("stored_documents.json");
@@ -412,12 +412,14 @@ describe("deleting a group together with its Things (issue #87)", () => {
   async function remaining() {
     let left = 0;
     await env.withSecurityRulesDisabled(async (context) => {
-      const { getDocs: list, collection: col } = await import("firebase/firestore");
-      left = (await list(col(context.firestore(), "groups", "doomed", "things"))).size + ((await getDoc(doc(context.firestore(), "groups", "doomed"))).exists() ? 1 : 0);
+      left = (await getDocs(collection(context.firestore(), "groups", "doomed", "things"))).size + ((await getDoc(doc(context.firestore(), "groups", "doomed"))).exists() ? 1 : 0);
     });
     return left;
   }
 
+  // The emulator does not enforce the limit of 20 rules access calls per commit (see issue #84), so these tests
+  // prove the order and the resume, not the batch size. GroupDeletion.maxThingWritesPerCommit keeps each commit
+  // at 10 get() calls of a group, which stays under the documented limit even if repeated calls are not cached.
   test("the dependants, then the Things in commits of 10, then the user and the group: every write passes", async () => {
     const d = db();
     const dependants = writeBatch(d);
@@ -436,6 +438,15 @@ describe("deleting a group together with its Things (issue #87)", () => {
     await assertSucceeds(deleteThings(d, Array.from({ length: thingCount - 10 }, (_, i) => `t${i + 10}`)));
     await assertSucceeds(finish(d));
     if ((await remaining()) !== 0) throw new Error("The group or some of its Things are left behind.");
+  });
+
+  test("the app's reads before the delete: a member can list and count the Things of the group from the server", async () => {
+    const { getCountFromServer } = await import("firebase/firestore");
+    const things = collection(db(), "groups", "doomed", "things");
+    const listed = await assertSucceeds(getDocs(things));
+    const counted = await assertSucceeds(getCountFromServer(things));
+    if (listed.size !== thingCount || counted.data().count !== thingCount) throw new Error("The app would plan without every Thing.");
+    await assertFails(getDocs(collection(env.authenticatedContext("stranger", { email: "s@example.com", email_verified: true }).firestore(), "groups", "doomed", "things")));
   });
 
   test("why the group goes last: once it is gone, nobody can delete or read its Things", async () => {

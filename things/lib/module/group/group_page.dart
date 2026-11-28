@@ -10,8 +10,6 @@ import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/group/group_members_feedback.dart";
 import "package:things/module/need/data/need_definition.dart";
 import "package:things/module/need/needs_manager_editor.dart";
-import "package:things/module/thing/data/thing_fs.dart";
-import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/user_members_editor.dart";
 import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
@@ -93,22 +91,32 @@ class _GroupPageState extends State<GroupPage> {
                               tooltip: localizedText(context).delete,
                               icon: const Icon(AppIcons.delete),
                               onPressed: () {
+                                // The count comes from the server: the Things cache can still be empty after start.
+                                final Future<int> thingCount = GroupRepository().countThings(groupId: savedGroup.id!);
+                                final ValueNotifier<bool> deleting = ValueNotifier<bool>(false);
                                 showDialog(
                                   context: context,
                                   builder: (context) => AlertDialog(
                                     title: Text(localizedText(context).warning),
-                                    content: Text(
-                                      localizedText(context).deleteGroupWarning(
-                                        savedGroup.nameFormatted,
-                                        ThingRepository().rawData.where((ThingFS thing) => thing.groupId == savedGroup.id).length,
-                                      ),
+                                    content: FutureBuilder<int>(
+                                      future: thingCount,
+                                      builder: (BuildContext context, AsyncSnapshot<int> snapshot) => snapshot.hasData
+                                          ? Text(localizedText(context).deleteGroupWarning(savedGroup.nameFormatted, snapshot.data!))
+                                          : const LinearProgressIndicator(),
                                     ),
                                     actions: [
                                       TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).cancel)),
-                                      FilledButton(onPressed: () => _delete(context), child: Text(localizedText(context).delete)),
+                                      ValueListenableBuilder<bool>(
+                                        valueListenable: deleting,
+                                        builder: (BuildContext context, bool isDeleting, Widget? _) => FilledButton(
+                                          // Disabled while a run is in progress, so a second tap cannot start a second run.
+                                          onPressed: isDeleting ? null : () => _delete(context, deleting),
+                                          child: Text(localizedText(context).delete),
+                                        ),
+                                      ),
                                     ],
                                   ),
-                                );
+                                ).then((_) => deleting.dispose());
                               },
                             );
                           } else {
@@ -323,13 +331,16 @@ class _GroupPageState extends State<GroupPage> {
     return true;
   }
 
-  Future<void> _delete(BuildContext dialogContext) async {
+  Future<void> _delete(BuildContext dialogContext, ValueNotifier<bool> deleting) async {
+    deleting.value = true;
     try {
       await GroupRepository().deleteWithThings(groupId: widget.groupId);
     } catch (error) {
       Debug.logError("Failed to delete group ${widget.groupId}: $error");
       // The group still exists with the Things that are left, so deleting it again finishes the job.
+      // A closed dialog has disposed `deleting`.
       if (!dialogContext.mounted) return;
+      deleting.value = false;
       GroupMembersFeedback.show(dialogContext, localizedText(dialogContext).couldNotDeleteGroup);
       return;
     }
