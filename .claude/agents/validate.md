@@ -22,7 +22,7 @@ You run the same checks that CI runs (`.github/workflows/pull-request-checks.yml
 
    | Step | Command | Run when |
    |---|---|---|
-   | P1 | `./packages/check.sh` | Always. For each package under `packages/` (for example `things_core` and `things_cli`), it runs `dart pub get`, `dart run build_runner build` when the package uses build_runner, the format check (without `*.mapper.dart`), `dart analyze --fatal-infos`, and `dart test`. It stops at the first package that fails. Expect `All tests passed!` for each package. Fix format drift with `dart format .` in that package, then restore any changed `*.mapper.dart` file |
+   | P1 | `./packages/check.sh` | Always. For each package under `packages/` (for example `things_core` and `things_cli`), it runs `dart pub get`, `dart run build_runner build` when the package uses build_runner, the format check (without `*.mapper.dart`), `dart analyze --fatal-infos`, and `dart test` twice (the second time with `TZ=Europe/Madrid`). It stops at the first package that fails. Expect `All tests passed!` for each package. Fix format drift with `dart format .` in that package, then restore any changed `*.mapper.dart` file |
 
    Firestore rules tests, from `things/firestore_rules_test/` (CI runs them after P1 and before the app steps):
 

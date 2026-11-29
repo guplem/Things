@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the checks of every pure-Dart package under packages/: codegen (when the package uses build_runner),
-# format check, `dart analyze`, and `dart test`.
+# format check, `dart analyze`, and `dart test` (twice: in the zone of the machine, then with TZ=Europe/Madrid).
 # CI runs this script inside the required `analyze-and-test` job (.github/workflows/pull-request-checks.yml).
 # A new package under packages/ gets the checks with no change to this script or to CI.
 set -euo pipefail
@@ -21,5 +21,8 @@ for package in */; do
     # --fatal-infos makes lint infos fail, like `flutter analyze` does for the app.
     dart analyze --fatal-infos
     dart test
+    # Again on a machine in another zone: a date that depends on the zone of the machine fails here, though the CI runner
+    # is in UTC. Madrid has an offset and summer time, so the daylight-saving cases of the core run for real.
+    TZ=Europe/Madrid dart test
   )
 done
