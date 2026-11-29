@@ -118,7 +118,7 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 | `thing_not_found`, `group_not_found` | Run `things list --json` or `things groups --json` to find the right id. |
 | `thing_ambiguous`, `group_ambiguous` | Use `groupId/thingId`, or the group id, from the message. |
 | `invalid_thing` | Tell the person what is missing (a name). |
-| `dependency_cycle`, `dependency_incompatible`, `dependency_not_found` | The dependencies you passed are not possible or not there. Read the message, fix the command, and try once more. |
+| `dependency_cycle`, `dependency_incompatible`, `dependency_not_found`, `need_ambiguous` | The dependencies or Needs you passed are not possible, not there, or not unique (for `need_ambiguous`, use the id from the message). Read the message, fix the command, and try once more. |
 | `user_not_found` | Ask the person to open the app and log in once. |
 | `concurrent_change` | Someone changed the same data at the same time, and nothing was written. Run the same command again once. If it fails again, tell the person. `group delete` can stop halfway: its message then says so, and the same command finishes the job. |
 | `not_found`, `already_exists` | Nothing was written. Run `things list --json` to get the current ids, then try once more. |

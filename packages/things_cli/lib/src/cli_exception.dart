@@ -48,6 +48,7 @@ abstract final class ErrorCode {
   static const String dependencyCycle = "dependency_cycle";
   static const String dependencyIncompatible = "dependency_incompatible";
   static const String dependencyNotFound = "dependency_not_found";
+  static const String needAmbiguous = "need_ambiguous";
   static const String internal = "internal_error";
 
   /// Every code above. The agent skill test checks that the skill names only these codes.
@@ -98,6 +99,7 @@ abstract final class ErrorCode {
     dependencyCycle,
     dependencyIncompatible,
     dependencyNotFound,
+    needAmbiguous,
     internal,
   ];
 }

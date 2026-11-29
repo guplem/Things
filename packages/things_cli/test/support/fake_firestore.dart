@@ -323,6 +323,12 @@ class FakeFirestore {
   http.Response _create(String collection, http.Request request) {
     final String id = request.url.queryParameters["documentId"] ?? "auto-${++_autoId}";
     final String path = "$collection/$id";
+    // Like Firestore: a create with a chosen id never overwrites an existing document.
+    if (documents.containsKey(path)) {
+      return _json(<String, Object?>{
+        "error": <String, Object?>{"code": 409, "status": "ALREADY_EXISTS"},
+      }, 409);
+    }
     documents[path] = fromFirestoreFields(((jsonDecode(request.body) as Map<String, Object?>)["fields"]! as Map<String, Object?>));
     creates.add(FakeWrite(path: collection, mask: null, fields: Map<String, Object?>.of(documents[path]!), mustExist: false));
     return _json(_restDocument(path, documents[path]!));

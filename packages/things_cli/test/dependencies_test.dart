@@ -81,6 +81,13 @@ void main() {
     });
   });
 
+  test("add never overwrites an existing document: a taken id fails with already_exists", () async {
+    firestore.documents["groups/g1/things/new-doc-1"] = <String, Object?>{"name": "Already here", "documentType": "Thing"};
+    final CliRun result = await run(<String>["add", "--group", "Home", "--name", "Step", "--json"]);
+    expect(jsonError(result)["code"], "already_exists");
+    expect(firestore.documents["groups/g1/things/new-doc-1"]!["name"], "Already here");
+  });
+
   group("edit", () {
     test("--depends-on adds a dependency, keeps the others, and writes dependencies and updateDate only if unchanged since the load", () async {
       firestore.documents["groups/g1/things/t1"]!["dependencies"] = <Object?>[stored("t3", "g1", "t1")];
@@ -153,6 +160,28 @@ void main() {
     test("--need that the group does not define fails with need_not_found", () async {
       expect(jsonError(await run(<String>["add", "--group", "Home", "--name", "Drive", "--need", "Boat", "--json"]))["code"], "need_not_found");
       expect(firestore.creates, isEmpty);
+    });
+
+    test("a Need name that two Needs of the group share fails with need_ambiguous and lists their ids", () async {
+      firestore.documents["groups/g1"]!["needs"] = <Object?>[
+        <String, Object?>{"id": "n1", "name": "Car"},
+        <String, Object?>{"id": "n2", "name": "Car"},
+      ];
+      final CliRun result = await run(<String>["add", "--group", "Home", "--name", "Drive", "--need", "Car", "--json"]);
+      expect(jsonError(result)["code"], "need_ambiguous");
+      expect(jsonError(result)["message"], allOf(contains("n1"), contains("n2")));
+      expect(firestore.creates, isEmpty);
+    });
+
+    test("--remove-need removes a Need id that the Thing holds but the group no longer defines", () async {
+      firestore.documents["groups/g2/things/t5"]!["needs"] = <Object?>["old-need"];
+      await run(<String>["edit", "g2/t5", "--remove-need", "old-need", "--json"]);
+      expect(firestore.commits.single.single.fields["needs"], isEmpty);
+    });
+
+    test("--remove-need of a Need that the Thing does not have fails with need_not_found", () async {
+      expect(jsonError(await run(<String>["edit", "g2/t5", "--remove-need", "Car", "--json"]))["code"], "need_not_found");
+      expect(firestore.commits, isEmpty);
     });
 
     test("edit --need adds and --remove-need removes, with the precondition, like the app's needsChange", () async {
