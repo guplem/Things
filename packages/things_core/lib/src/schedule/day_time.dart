@@ -1,4 +1,5 @@
 import "package:dart_mappable/dart_mappable.dart";
+import "package:things_core/src/util/date_time_extensions.dart";
 
 /// A time of day (hour and minute) with no date.
 ///
@@ -26,10 +27,10 @@ class DayTime {
   /// The stored "HH:MM" form.
   String get toStringFormatted => "${hour.toString().padLeft(2, "0")}:${minute.toString().padLeft(2, "0")}";
 
-  /// This time of day on the date of [date] (default: the Unix epoch day).
+  /// This time of day on the date of [date] (default: the Unix epoch day), in the zone of [date].
   DateTime asDateTime({DateTime? date}) {
     date ??= DateTime.fromMicrosecondsSinceEpoch(0);
-    return DateTime(date.year, date.month, date.day, hour, minute);
+    return date.atSameZone(date.year, date.month, date.day, hour, minute);
   }
 
   @override

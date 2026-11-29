@@ -50,7 +50,8 @@ class DayTimeFrame with DayTimeFrameMappable {
   //   );
   // }
 
-  Duration get duration => end.asDateTime().difference(start.asDateTime());
+  // From the fields, not from two dates: a date would need a zone, and a time of day has none.
+  Duration get duration => Duration(hours: end.hour - start.hour, minutes: end.minute - start.minute);
 
   // @override
   // bool operator ==(Object other) => identical(this, other) || other is DayTimeFrame && runtimeType == other.runtimeType && start == other.start && end == other.end;

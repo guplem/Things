@@ -1,6 +1,7 @@
 import "package:things_core/src/schedule/day_time.dart";
 import "package:things_core/src/schedule/day_time_frame.dart";
 import "package:things_core/src/util/core_log.dart";
+import "package:things_core/src/util/date_time_extensions.dart";
 import "package:uuid/uuid.dart";
 
 // dart_mappable CONFIGURATION: https://github.com/schultek/dart_mappable?tab=readme-ov-file#overview
@@ -134,7 +135,13 @@ class WeekSchedule with WeekScheduleMappable {
             continue; // Avoid reaching "break" statement
           }
         } else {
-          foundDateTime = nextDate.copyWith(hour: timeFrame.start.hour, minute: timeFrame.start.minute, second: 0, millisecond: 0, microsecond: 0);
+          foundDateTime = nextDate.copyWithSameZone(
+            hour: timeFrame.start.hour,
+            minute: timeFrame.start.minute,
+            second: 0,
+            millisecond: 0,
+            microsecond: 0,
+          );
         }
         break;
       }
@@ -145,7 +152,7 @@ class WeekSchedule with WeekScheduleMappable {
 
   /// Returns the next start date in the schedule after the given date.
   DateTime getNextStartDate({required DateTime date}) {
-    DateTime startTimeInTheDate = DateTime(date.year, date.month, date.day, timeFrame.start.hour, timeFrame.start.minute);
+    DateTime startTimeInTheDate = date.atSameZone(date.year, date.month, date.day, timeFrame.start.hour, timeFrame.start.minute);
     for (int i = date.weekday; i <= date.weekday + 7; i++) {
       int scheduleWeekday = (i % 7 == 0) ? 7 : i % 7;
       DateTime startTimeInTheWeekday = startTimeInTheDate.add(Duration(days: i - date.weekday));
@@ -163,7 +170,7 @@ class WeekSchedule with WeekScheduleMappable {
 
   /// Returns the next end date in the schedule after the given date.
   DateTime getNextEndDate({required DateTime date}) {
-    DateTime endTimeInTheDate = DateTime(date.year, date.month, date.day, timeFrame.end.hour, timeFrame.end.minute);
+    DateTime endTimeInTheDate = date.atSameZone(date.year, date.month, date.day, timeFrame.end.hour, timeFrame.end.minute);
 
     for (int i = date.weekday; i <= date.weekday + 7; i++) {
       int scheduleWeekday = (i % 7 == 0) ? 7 : i % 7;
