@@ -104,4 +104,71 @@ void main() {
       expectMadrid(thing.nextExecutionDateAfterWaitPeriod(date: thing.lastCompletionDate!), inMadrid(2026, 3, 29, 10));
     });
   });
+
+  // Madrid moves to summer time on Sunday 2026-03-29 (a day of 23 hours) and back on Sunday 2026-10-25 (25 hours).
+  // Stepping by 24-hour multiples lands on the wrong calendar day around those nights, so the core steps calendar days.
+  group("calendar days across a daylight-saving change, in a zoned date", () {
+    ThingFS repeating(DateTime completion, TimePeriod unit) =>
+        ThingFS(id: "t1", groupId: "g1", name: "Stretch", repetitions: 1, repetitionsUnit: unit, completionDates: <DateTime>[completion]);
+
+    test("a daily repetition done late on the night before a 23-hour day comes back on that day, not a day later", () {
+      final tz.TZDateTime done = inMadrid(2026, 3, 28, 23, 30);
+      expectMadrid(repeating(done, TimePeriod.day).nextExecutionDate(date: done), inMadrid(2026, 3, 29));
+    });
+
+    test("a daily repetition done early on a 25-hour day comes back on the next day, not on the same day", () {
+      final tz.TZDateTime done = inMadrid(2026, 10, 25, 0, 30);
+      expectMadrid(repeating(done, TimePeriod.day).nextExecutionDate(date: done), inMadrid(2026, 10, 26));
+    });
+
+    test("a weekly repetition done early on the Saturday before a 25-hour Sunday comes back on Monday", () {
+      final tz.TZDateTime done = inMadrid(2026, 10, 24, 0, 30);
+      expectMadrid(repeating(done, TimePeriod.week).nextExecutionDate(date: done), inMadrid(2026, 10, 26));
+    });
+
+    test("a monthly repetition comes back on the first day of the next month", () {
+      final tz.TZDateTime done = inMadrid(2026, 3, 28, 23, 30);
+      expectMadrid(repeating(done, TimePeriod.month).nextExecutionDate(date: done), inMadrid(2026, 4, 1));
+    });
+
+    final WeekSchedule sundays = WeekSchedule(
+      const DayTimeFrame(start: DayTime(hour: 9, minute: 0), end: DayTime(hour: 17, minute: 0)),
+      sunday: true,
+    );
+
+    test("the next included moment of a Sunday window, seen late on Saturday, is that Sunday", () {
+      expectMadrid(sundays.getNextDateIncluded(date: inMadrid(2026, 3, 28, 23, 30)), inMadrid(2026, 3, 29, 9));
+    });
+
+    test("the next start and end of a Sunday window keep their wall-clock times across the change", () {
+      expectMadrid(sundays.getNextStartDate(date: inMadrid(2026, 3, 28, 10)), inMadrid(2026, 3, 29, 9));
+      expectMadrid(sundays.getNextEndDate(date: inMadrid(2026, 10, 24, 10)), inMadrid(2026, 10, 25, 17));
+    });
+  });
+
+  // The same rules for the plain dates of the app, in the zone of the machine. These cases cross a daylight-saving
+  // change only on a machine in a zone with one: packages/check.sh runs the tests again with TZ=Europe/Madrid.
+  group("calendar days across a daylight-saving change, in a plain date (the app)", () {
+    ThingFS repeating(DateTime completion, TimePeriod unit) =>
+        ThingFS(id: "t1", groupId: "g1", name: "Stretch", repetitions: 1, repetitionsUnit: unit, completionDates: <DateTime>[completion]);
+    final WeekSchedule sundays = WeekSchedule(
+      const DayTimeFrame(start: DayTime(hour: 9, minute: 0), end: DayTime(hour: 17, minute: 0)),
+      sunday: true,
+    );
+
+    test("daily and weekly repetitions come back at the next calendar day or Monday, in both directions", () {
+      final DateTime spring = DateTime(2026, 3, 28, 23, 30);
+      final DateTime autumn = DateTime(2026, 10, 25, 0, 30);
+      final DateTime autumnSaturday = DateTime(2026, 10, 24, 0, 30);
+      expect(repeating(spring, TimePeriod.day).nextExecutionDate(date: spring), DateTime(2026, 3, 29));
+      expect(repeating(autumn, TimePeriod.day).nextExecutionDate(date: autumn), DateTime(2026, 10, 26));
+      expect(repeating(autumnSaturday, TimePeriod.week).nextExecutionDate(date: autumnSaturday), DateTime(2026, 10, 26));
+    });
+
+    test("a Sunday window keeps its wall-clock times, in both directions", () {
+      expect(sundays.getNextDateIncluded(date: DateTime(2026, 3, 28, 23, 30)), DateTime(2026, 3, 29, 9));
+      expect(sundays.getNextStartDate(date: DateTime(2026, 3, 28, 10)), DateTime(2026, 3, 29, 9));
+      expect(sundays.getNextEndDate(date: DateTime(2026, 10, 24, 10)), DateTime(2026, 10, 25, 17));
+    });
+  });
 }

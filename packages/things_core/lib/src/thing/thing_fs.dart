@@ -377,17 +377,12 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
         DateTime newDate = fromDate.add(const Duration(hours: 1));
         nextProgrammedRepetitionWithoutWait = newDate.copyWithSameZone(minute: 0, second: 0, millisecond: 0, microsecond: 0);
       } else if (repetitionsUnit == TimePeriod.day) {
-        DateTime newDate = fromDate.add(const Duration(days: 1));
-        nextProgrammedRepetitionWithoutWait = newDate.copyWithSameZone(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+        // Calendar days, not 24-hour steps: a day of a daylight-saving change has 23 or 25 hours.
+        nextProgrammedRepetitionWithoutWait = fromDate.atSameZone(fromDate.year, fromDate.month, fromDate.day + 1);
       } else if (repetitionsUnit == TimePeriod.week) {
-        DateTime newDate = fromDate.add(Duration(days: 8 - fromDate.weekday));
-        nextProgrammedRepetitionWithoutWait = newDate.copyWithSameZone(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
-        // Debug.log("nextProgrammedRepetitionWithoutWait: $nextProgrammedRepetitionWithoutWait. last: $last. date: $date");
+        nextProgrammedRepetitionWithoutWait = fromDate.atSameZone(fromDate.year, fromDate.month, fromDate.day + 8 - fromDate.weekday);
       } else if (repetitionsUnit == TimePeriod.month) {
-        DateTime newDate = fromDate;
-        // ignore: curly_braces_in_flow_control_structures
-        while (newDate.isSameMonth(fromDate)) newDate = newDate.add(const Duration(days: 1));
-        nextProgrammedRepetitionWithoutWait = newDate.copyWithSameZone(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+        nextProgrammedRepetitionWithoutWait = fromDate.atSameZone(fromDate.year, fromDate.month + 1);
       } else if (repetitionsUnit == TimePeriod.year) {
         nextProgrammedRepetitionWithoutWait = fromDate.atSameZone(fromDate.year + 1);
       }

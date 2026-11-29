@@ -125,7 +125,8 @@ class WeekSchedule with WeekScheduleMappable {
     DateTime? foundDateTime;
 
     for (int i = 0; i < 7; i++) {
-      final DateTime nextDate = date.add(Duration(days: i));
+      // Calendar days, not 24-hour steps: a day of a daylight-saving change has 23 or 25 hours.
+      final DateTime nextDate = date.atSameZone(date.year, date.month, date.day + i);
       if (isDayOfDateIncluded(nextDate)) {
         if (i == 0 && timeFrame.start.isBefore(DayTime.fromDateTime(date))) {
           if (timeFrame.end.isAfter(DayTime.fromDateTime(date))) {
@@ -152,10 +153,16 @@ class WeekSchedule with WeekScheduleMappable {
 
   /// Returns the next start date in the schedule after the given date.
   DateTime getNextStartDate({required DateTime date}) {
-    DateTime startTimeInTheDate = date.atSameZone(date.year, date.month, date.day, timeFrame.start.hour, timeFrame.start.minute);
     for (int i = date.weekday; i <= date.weekday + 7; i++) {
       int scheduleWeekday = (i % 7 == 0) ? 7 : i % 7;
-      DateTime startTimeInTheWeekday = startTimeInTheDate.add(Duration(days: i - date.weekday));
+      // Built from the calendar day, so the wall-clock time stays the same across a daylight-saving change.
+      DateTime startTimeInTheWeekday = date.atSameZone(
+        date.year,
+        date.month,
+        date.day + i - date.weekday,
+        timeFrame.start.hour,
+        timeFrame.start.minute,
+      );
 
       if (isDayIncluded(scheduleWeekday)) {
         if (startTimeInTheWeekday.isAfter(date)) {
@@ -170,11 +177,9 @@ class WeekSchedule with WeekScheduleMappable {
 
   /// Returns the next end date in the schedule after the given date.
   DateTime getNextEndDate({required DateTime date}) {
-    DateTime endTimeInTheDate = date.atSameZone(date.year, date.month, date.day, timeFrame.end.hour, timeFrame.end.minute);
-
     for (int i = date.weekday; i <= date.weekday + 7; i++) {
       int scheduleWeekday = (i % 7 == 0) ? 7 : i % 7;
-      DateTime endTimeInTheWeekday = endTimeInTheDate.add(Duration(days: i - date.weekday));
+      DateTime endTimeInTheWeekday = date.atSameZone(date.year, date.month, date.day + i - date.weekday, timeFrame.end.hour, timeFrame.end.minute);
 
       if (isDayIncluded(scheduleWeekday)) {
         if (endTimeInTheWeekday.isAfter(date)) {
