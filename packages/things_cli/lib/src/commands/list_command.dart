@@ -19,12 +19,15 @@ class ListCommand extends ThingsCommand {
   String get name => "list";
 
   @override
+  bool get needsTimeZone => true;
+
+  @override
   String get description => "List your Things: tasks, habits, reminders, ideas, and things to enjoy some day, across all your groups.";
 
   @override
   Future<CommandOutput> execute() async {
     final ThingsLibrary library = await loadLibrary();
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final DateTime endAvailableTime = now.add(library.user.getRemainingSessionTime(date: now));
     final String? groupOption = argResults!.option("group");
     final String? groupId = groupOption == null ? null : resolveGroup(groupOption, library).id;

@@ -2,6 +2,7 @@ import "package:args/args.dart";
 import "package:things_cli/src/cli_exception.dart";
 import "package:things_cli/src/things/dependency_options.dart";
 import "package:things_cli/src/things/library.dart";
+import "package:things_cli/src/time/run_zone.dart";
 import "package:things_core/things_core.dart";
 
 /// The options that set the fields of a Thing, shared by `add` and `edit`, so both read them the same way.
@@ -17,8 +18,16 @@ void addThingFieldOptions(ArgParser parser, {required bool forEdit}) {
     )
     ..addOption("duration-min", valueHelp: "minutes", help: "The shortest time that it takes.${forEdit ? keep : " Default: 0."}")
     ..addOption("duration-max", valueHelp: "minutes", help: "The longest time that it takes.${forEdit ? keep : " Default: 5."}")
-    ..addOption("start", valueHelp: "date", help: "Do not do it before this date, for example 2026-03-01 or 2026-03-01T09:00.$keep")
-    ..addOption("finish", valueHelp: "date", help: "The deadline, for example 2026-03-31 or 2026-03-31T18:00.$keep")
+    ..addOption(
+      "start",
+      valueHelp: "date",
+      help: "Do not do it before this date, for example 2026-03-01 or 2026-03-01T09:00 (in --tz), or 2026-03-01T09:00+01:00.$keep",
+    )
+    ..addOption(
+      "finish",
+      valueHelp: "date",
+      help: "The deadline, for example 2026-03-31 or 2026-03-31T18:00 (in --tz), or 2026-03-31T18:00+02:00.$keep",
+    )
     ..addOption(
       "repetitions",
       valueHelp: "count",
@@ -228,14 +237,11 @@ double? importanceOption(ArgResults results) {
   return raw == null ? null : ImportanceLevel.values.byName(raw).value;
 }
 
-/// The date of [option], or null when it is absent.
-DateTime? dateOption(ArgResults results, String option) {
+/// The date of [option] in [zone], or null when it is absent. A date without an offset is that wall-clock time in [zone],
+/// like the dates that a person picks in the app on their own device (see [RunZone.parseOption]).
+DateTime? dateOption(ArgResults results, String option, RunZone zone) {
   final String? raw = results.option(option);
-  if (raw == null) return null;
-  // A date without a time zone is local time, like the dates that a person picks in the app.
-  final DateTime? value = DateTime.tryParse(raw);
-  if (value == null) throw thingOptionUsage("--$option must be a date, for example 2026-03-01 or 2026-03-01T09:00.");
-  return value;
+  return raw == null ? null : zone.parseOption(raw, option: option);
 }
 
 /// [text] trimmed, or null when nothing is left.
@@ -303,7 +309,7 @@ void addRejectionReasonOptions(ArgParser parser) {
 
 /// [thing] with the reason options of `reject` (see [addRejectionReasonOptions]), checked like the app's rejection page.
 /// It returns [thing] itself when no option is given.
-ThingFS rejectionEdited(ArgResults results, ThingFS thing, ThingsLibrary library, {required String Function() newId}) {
+ThingFS rejectionEdited(ArgResults results, ThingFS thing, ThingsLibrary library, {required String Function() newId, required RunZone zone}) {
   const List<String> options = <String>[
     "need",
     "depends-on",
@@ -322,7 +328,7 @@ ThingFS rejectionEdited(ArgResults results, ThingFS thing, ThingsLibrary library
     importance: importanceOption(results),
     durationMin: minutesOption(results, "duration-min"),
     durationMax: minutesOption(results, "duration-max"),
-    startDate: dateOption(results, "start") ?? thing.startDate,
+    startDate: dateOption(results, "start", zone) ?? thing.startDate,
     weeklySchedule: schedule.isEmpty ? thing.weeklySchedule : weeklyScheduleOf(schedule, thing.weeklySchedule, newId: newId),
   );
   edited = edited.copyWith(dependencies: dependenciesWithAdded(edited, results.multiOption("depends-on"), library));

@@ -11,6 +11,7 @@ import "package:things_cli/src/config/credentials.dart";
 import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/system/terminal.dart";
 import "package:things_cli/src/things/library.dart";
+import "package:things_cli/src/time/run_zone.dart";
 import "package:things_core/things_core.dart";
 
 /// What a command prints: [json] with `--json`, [text] otherwise, or [raw] in both modes when it is set.
@@ -28,7 +29,14 @@ class CommandOutput {
 void addCommonOptions(ArgParser parser) {
   parser
     ..addFlag("json", negatable: false, help: "Print one JSON document on stdout. Errors go to stderr as JSON with a stable \"code\".")
-    ..addOption("config-dir", valueHelp: "folder", help: "The configuration folder. Default: \$$configDirVariable, then the platform folder.");
+    ..addOption("config-dir", valueHelp: "folder", help: "The configuration folder. Default: \$$configDirVariable, then the platform folder.")
+    ..addOption(
+      "tz",
+      valueHelp: "zone",
+      help:
+          "Your time zone now: an IANA name such as Europe/Madrid, UTC, or an offset such as +01:00. The commands that read "
+          "dates, schedules or the state of a Thing need it. There is no default: never the zone of the machine.",
+    );
 }
 
 /// Prints help text, as JSON with `--json`.
@@ -57,6 +65,20 @@ abstract class ThingsCommand extends Command<int> {
     isWindows: context.isWindows,
   );
 
+  /// Whether the command reads or writes a wall-clock time: a date without an offset, a weekly schedule, or the state of
+  /// a Thing now (a day, a week or a schedule window depends on the zone). Such a command fails with `time_zone_required`
+  /// before it reads or writes anything when no zone is set.
+  bool get needsTimeZone => false;
+
+  /// The zone of `--tz`, or null when it is absent. Fails with `time_zone_unknown`.
+  late final RunZone? optionalZone = runZoneOption(argResults!.option("tz") ?? globalResults?.option("tz"));
+
+  /// The zone of this run. Fails with `time_zone_required` when `--tz` is absent.
+  RunZone get zone => optionalZone ?? (throw timeZoneRequired);
+
+  /// Now, in the zone of this run. The core reads its days, hours and weekdays in that zone.
+  DateTime zonedNow() => zone.at(context.now());
+
   CredentialsStore get credentialsStore => CredentialsStore(fileSystem: context.fileSystem, configDir: configDir, separator: context.pathSeparator);
 
   FirebaseAuthClient get authClient => FirebaseAuthClient(httpClient: context.httpClient, now: context.now);
@@ -70,7 +92,9 @@ abstract class ThingsCommand extends Command<int> {
   }
 
   /// Loads the person's user document, groups, and Things. Fails with `not_logged_in` before any network call.
-  Future<ThingsLibrary> loadLibrary() => LibraryLoader(firestore: firestore(), uid: session.credentials.uid).load();
+  /// When the command [needsTimeZone], every date of the library is in the zone of the run.
+  Future<ThingsLibrary> loadLibrary() =>
+      LibraryLoader(firestore: firestore(), uid: session.credentials.uid, zone: needsTimeZone ? zone : null).load();
 
   /// A partial update of [thing] with [fields] (stored form, from a core mutation). The update mask names exactly
   /// those fields, so every other stored field stays as it is, like the app's `update()`.
@@ -116,7 +140,11 @@ abstract class ThingsCommand extends Command<int> {
   }
 
   /// [thing] after a partial update with [fields], to print its new state without reading it again.
-  ThingFS withFields(ThingFS thing, Map<String, dynamic> fields) => ThingFSMapper.fromMap(<String, dynamic>{...thing.toMap(), ...fields});
+  /// When the command [needsTimeZone], its dates are in the zone of the run, like the loaded ones.
+  ThingFS withFields(ThingFS thing, Map<String, dynamic> fields) {
+    final ThingFS changed = ThingFSMapper.fromMap(<String, dynamic>{...thing.toMap(), ...fields});
+    return needsTimeZone ? thingInZone(changed, zone) : changed;
+  }
 
   /// The one positional argument of a command that acts on a single item.
   String singleArgument(String name) {
@@ -127,6 +155,8 @@ abstract class ThingsCommand extends Command<int> {
 
   @override
   Future<int> run() async {
+    // Before execute, so a missing or unknown zone fails before any read or write.
+    if (needsTimeZone) zone;
     final CommandOutput output = await execute();
     context.terminal.writeOut(output.raw ?? (jsonMode ? jsonEncode(output.json) : output.text));
     return 0;
@@ -144,6 +174,9 @@ Map<String, Object?> identityJson(Credentials credentials) => <String, Object?>{
   "instance": credentials.instanceUrl,
 };
 
-/// The time zone of [now], the zone in which the CLI reads weekly schedules and dates given without a zone: the zone of
-/// the machine, or of the `TZ` environment variable. It is visible so that a wrong zone (for example a server in UTC) shows.
-Map<String, Object?> timeZoneJson(DateTime now) => <String, Object?>{"timeZone": now.timeZoneName, "utcOffsetMinutes": now.timeZoneOffset.inMinutes};
+/// The zone of the run (null without `--tz`) and its offset from UTC at [now]: the zone in which the CLI reads weekly
+/// schedules and dates without an offset. The output shows it, so a wrong zone is visible.
+Map<String, Object?> timeZoneJson(RunZone? zone, DateTime now) => <String, Object?>{
+  "timeZone": zone?.name,
+  "utcOffsetMinutes": zone?.utcOffsetMinutesAt(now),
+};

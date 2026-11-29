@@ -16,6 +16,9 @@ class AddCommand extends ThingsCommand {
   String get name => "add";
 
   @override
+  bool get needsTimeZone => true;
+
+  @override
   String get description => "Add a Thing: a task, a habit, a reminder, an idea, or something to enjoy some day.";
 
   @override
@@ -23,12 +26,12 @@ class AddCommand extends ThingsCommand {
     final String? groupOption = argResults!.option("group");
     final String? nameOption = argResults!.option("name");
     if (groupOption == null || nameOption == null) throw thingOptionUsage("Pass --group and --name.");
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final Duration? durationMin = minutesOption(argResults!, "duration-min");
     final Duration? durationMax = minutesOption(argResults!, "duration-max");
     final double? importance = importanceOption(argResults!);
-    final DateTime? start = dateOption(argResults!, "start");
-    final DateTime? finish = dateOption(argResults!, "finish");
+    final DateTime? start = dateOption(argResults!, "start", zone);
+    final DateTime? finish = dateOption(argResults!, "finish", zone);
 
     checkDependencyOptions(dependsOn: argResults!.multiOption("depends-on"), dependsOnFully: argResults!.multiOption("depends-on-fully"));
     final ThingsLibrary library = await loadLibrary();

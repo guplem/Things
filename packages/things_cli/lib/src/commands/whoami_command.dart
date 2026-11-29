@@ -1,5 +1,6 @@
 import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/config/credentials.dart";
+import "package:things_cli/src/time/run_zone.dart";
 
 class WhoamiCommand extends ThingsCommand {
   WhoamiCommand(super.context, {required super.jsonMode});
@@ -14,13 +15,18 @@ class WhoamiCommand extends ThingsCommand {
   Future<CommandOutput> execute() async {
     final Credentials credentials = session.credentials;
     final DateTime now = context.now();
+    // whoami works with no zone: it is how a person checks which zone the other commands would use.
+    final RunZone? runZone = optionalZone;
+    final int? offset = runZone?.utcOffsetMinutesAt(now);
     return CommandOutput(
-      json: <String, Object?>{...identityJson(credentials), ...timeZoneJson(now)},
+      json: <String, Object?>{...identityJson(credentials), ...timeZoneJson(runZone, now)},
       text: [
         "${credentials.email} (${credentials.uid})",
         "Project: ${credentials.projectId}",
         if (credentials.instanceUrl != null) "Instance: ${credentials.instanceUrl}",
-        "Time zone: ${now.timeZoneName} (UTC${now.timeZoneOffset.isNegative ? "-" : "+"}${minutesText(now.timeZoneOffset.inMinutes.abs())})",
+        runZone == null
+            ? "Time zone: no time zone set. Pass --tz <zone>, for example --tz Europe/Madrid."
+            : "Time zone: ${runZone.name} (UTC${offset!.isNegative ? "-" : "+"}${minutesText(offset.abs())})",
       ].join("\n"),
     );
   }

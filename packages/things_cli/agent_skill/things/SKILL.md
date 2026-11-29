@@ -16,6 +16,7 @@ description: Use the person's Things through the `things` command-line program. 
 - Run `things <command> --json` every time, and read the JSON that it prints. Never parse the text output.
 - An error goes to stderr as `{"error": {"code": "...", "message": "..."}}`, with a non-zero exit code. The section "Errors" says what to do for each code.
 - `things <command> --help` holds the full reference of each command. Read it when you need an option that this skill does not name.
+- **Pass the person's time zone on every call:** `--tz <IANA zone>`, for example `--tz Europe/Madrid`. Take the zone from what you know of where the person is now; when they travel, use where they are today. When you do not know it, ask the person. Never invent a zone, and never use the zone of the computer that runs the program. Things reads schedules, days and dates without an offset in that zone.
 - **One login per assistant.** When your host gives you your own home folder, pass `--config-dir <your home>/things` on every call. Eva: pass `--config-dir "$EVA_HOME/things"`. Two assistants on one computer must not share a login.
 
 ## Ask before a change that loses data
@@ -81,9 +82,9 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 
 ## Writing
 
-- **Add:** choose the group from the person's own rules about what goes where. When no rule fits, ask. Set `--importance` with a level name: `negligible`, `desirable`, `mandatory` (the default) or `critical`. Optional: `--description`, `--duration-min` and `--duration-max` in minutes, `--start` and `--finish` dates.
+- **Add:** choose the group from the person's own rules about what goes where. When no rule fits, ask. Set `--importance` with a level name: `negligible`, `desirable`, `mandatory` (the default) or `critical`. Optional: `--description`, `--duration-min` and `--duration-max` in minutes, `--start` and `--finish` dates, read in the `--tz` zone.
 - **Repeat:** `--repetitions <n> --repetitions-unit <unit>` (units: `total`, `any-time`, `hour`, `day`, `week`, `month`, `year`), and `--wait <n> --wait-unit <unit>` after each completion. Example, three times a week: `--repetitions 3 --repetitions-unit week`. A finish date of a repeating Thing ends the repetitions.
-- **Weekly schedule:** `--schedule "mon-fri 09:00-17:00"` (repeatable) limits when Things may propose it. On `edit`, it replaces every window; `--clear schedule` removes them. Schedules and dates without a zone use the machine's zone: when `things whoami --json` shows a `timeZone` that is not the person's, run every command with `TZ=<their zone>` (for example `TZ=Europe/Madrid`).
+- **Weekly schedule:** `--schedule "mon-fri 09:00-17:00"` (repeatable) limits when Things may propose it. On `edit`, it replaces every window; `--clear schedule` removes them. Things checks the windows in the `--tz` zone.
 - **Needs:** pass `--need <id>` on `add` or `edit` (repeatable) when a Thing needs something that the group defines, for example a person who must be present. `things group needs <group id> --json` lists them. `edit --remove-need` removes one.
 - **Edit:** pass only the fields that change; the others stay. To remove a value, pass `--clear` with one or more of: `description`, `start`, `finish`, `schedule`. Keep a long-running Thing up to date this way: write the current step in `--description`, and move `--start` while the matter waits for someone.
 - **Warnings:** when a result has `warnings`, show them to the person.
@@ -91,7 +92,7 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 - **Complete** and **reject** need no confirmation when the person asked for them. Reject means "not now": Things does not pick the Thing again for 15 minutes.
 - **Reject with a reason:** when the person says why, pass it to `reject` like the app's rejection page: `--need <need>` (it needs something they lack now; the Need becomes unmet), `--depends-on <thing>`, `--duration-min`/`--duration-max`, `--start` or `--schedule`, the frequency options ("too often": a repeating frequency counts the Thing as done now, and it comes back after its wait), or `--importance <level>` (it also raises their minimum importance).
 - **Delete** (`reject --delete`): confirm with the person first. `things restore` brings it back.
-- **Dashboard:** if the person's setup names a snapshot file, run `things snapshot --out <that file> --json` after each write. `--out -` prints the snapshot on stdout instead of a file.
+- **Dashboard:** if the person's setup names a snapshot file, run `things snapshot --out <that file> --tz <zone> --json` after each write. `--out -` prints the snapshot on stdout instead of a file.
 
 ## A chain of steps
 
@@ -143,5 +144,8 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 | `invalid_email`, `member_not_found`, `need_not_found` | Check the value. Run `things group members` or `things group needs` for the right one. |
 | `network` | Tell the person that Things cannot be reached now. |
 | `release_not_found`, `download_failed`, `checksum_mismatch`, `install_dir_not_writable`, `dev_build`, `unsupported_platform` | `things update` changed nothing. Tell the person the message. |
+| `time_zone_required` | Pass `--tz` with the person's current IANA zone, for example `--tz Europe/Madrid`. When you do not know the zone, ask the person. Never guess it. |
+| `time_zone_unknown` | Use an IANA name such as `Europe/Madrid`, or an offset such as `+01:00`. |
+| `local_time_invalid` | The time does not exist, or happens twice, on a day when the clocks change. Ask the person which time they mean, or add the offset that the message gives. |
 | `usage` | Fix the command. Read `things <command> --help`. |
 | any other code | Tell the person the message. Do not retry a write. |

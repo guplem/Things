@@ -18,6 +18,9 @@ class MoveCommand extends ThingsCommand {
   String get name => "move";
 
   @override
+  bool get needsTimeZone => true;
+
+  @override
   String get description => "Move a Thing to another of your groups, like the app's move. The Thing gets a new id.";
 
   @override
@@ -35,7 +38,7 @@ class MoveCommand extends ThingsCommand {
     final GroupFS target = resolveGroup(to, library, exactOnly: true);
     if (target.id == thing.groupId) throw const CliException(ErrorCode.usage, "The Thing is already in that group.", exitCode: 64);
     final GroupFS source = library.groups.firstWhere((GroupFS group) => group.id == thing.groupId);
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
 
     // The same steps as the app's ThingRepository.moveToGroup, but in one atomic commit, so a failure moves nothing.
     final NeedReconciliation needs = ThingMutations.reconcileNeeds(thingNeeds: thing.needs, sourceGroup: source, targetGroup: target);

@@ -20,6 +20,9 @@ class RejectCommand extends ThingsCommand {
   String get name => "reject";
 
   @override
+  bool get needsTimeZone => true;
+
+  @override
   String get description =>
       "Say \"not now\" to a Thing, like the Reject button of the app. The app does not pick it again for 15 minutes. "
       "If it is your active Thing, it stops being active. The options change the Thing first, like the reasons of the app's rejection page.";
@@ -32,10 +35,10 @@ class RejectCommand extends ThingsCommand {
     final String reference = singleArgument("Thing");
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final bool delete = argResults!.flag("delete");
     final bool clearActive = library.user.activeThing == thing.id;
-    final ThingFS edited = rejectionEdited(argResults!, thing, library, newId: context.newId);
+    final ThingFS edited = rejectionEdited(argResults!, thing, library, newId: context.newId, zone: zone);
     final bool changesThing = !identical(edited, thing);
     if (delete && changesThing) throw thingOptionUsage("Pass --delete alone: a deleted Thing keeps no other change, like in the app.");
 

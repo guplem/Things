@@ -22,6 +22,9 @@ class EditCommand extends ThingsCommand {
   String get name => "edit";
 
   @override
+  bool get needsTimeZone => true;
+
+  @override
   String get description =>
       "Change a Thing: its name, description, importance, durations, dates, frequency, weekly schedule, dependencies or Needs. "
       "Only the given fields change.";
@@ -70,12 +73,12 @@ class EditCommand extends ThingsCommand {
     final Duration? durationMin = minutesOption(argResults!, "duration-min");
     final Duration? durationMax = minutesOption(argResults!, "duration-max");
     final double? importance = importanceOption(argResults!);
-    final DateTime? start = dateOption(argResults!, "start");
-    final DateTime? finish = dateOption(argResults!, "finish");
+    final DateTime? start = dateOption(argResults!, "start", zone);
+    final DateTime? finish = dateOption(argResults!, "finish", zone);
 
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
 
     ThingFS edited = withFrequencyOptions(argResults!, thing).copyWith(
       // The app's editor stores the trimmed text, and "" for an emptied field (not null).

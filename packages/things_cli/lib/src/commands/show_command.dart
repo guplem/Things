@@ -13,6 +13,9 @@ class ShowCommand extends ThingsCommand {
   String get name => "show";
 
   @override
+  bool get needsTimeZone => true;
+
+  @override
   String get description => "Show one Thing with its state and every stored field. Pass groupId/thingId, or a thingId that is unique.";
 
   @override
@@ -23,7 +26,7 @@ class ShowCommand extends ThingsCommand {
     final String reference = singleArgument("Thing");
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final ThingState state = ThingState(
       thing,
       library: library,

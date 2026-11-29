@@ -157,6 +157,22 @@ class CliRun {
   String get err => terminal.err.toString();
 }
 
+/// The commands that need a zone (`needsTimeZone`).
+const Set<String> zoneCommands = <String>{
+  "list",
+  "show",
+  "next",
+  "active",
+  "add",
+  "edit",
+  "move",
+  "complete",
+  "uncomplete",
+  "restore",
+  "reject",
+  "snapshot",
+};
+
 const String testConfigDir = "/home/test/.config/things";
 const String testCredentialsPath = "$testConfigDir/credentials.json";
 
@@ -172,7 +188,11 @@ Future<CliRun> runThings(
   FakeProgramFile? programFile,
   String programVersion = "2026.1101.5",
   String? releaseAsset = "things-linux-arm64",
+  String? tz = "UTC",
 }) async {
+  // A command that needs a zone gets [tz] unless the test passes its own --tz, so no test depends on the zone of the
+  // machine. Pass null to run without one.
+  if (tz != null && args.isNotEmpty && zoneCommands.contains(args.first) && !args.contains("--tz")) args = <String>[...args, "--tz", tz];
   final FakeTerminal usedTerminal = terminal ?? FakeTerminal();
   int idCounter = 0;
   int documentCounter = 0;
