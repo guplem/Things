@@ -251,41 +251,22 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   }
 
   Future<void> scheduleChange({required ThingRef thingReference, required ScheduleData? schedule}) {
-    DateTime updateDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(
-      groupId: thingReference.groupId,
-      id: thingReference.thingId,
-      startDate: schedule?.start,
+    Map<String, dynamic> fields = ThingMutations.scheduleChange(
+      start: schedule?.start,
       weeklySchedule: schedule?.weeklySchedule,
-      updateDate: updateDate,
-    ).toMap();
+      now: DateTime.now(),
+    );
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({"startDate": thingJson["startDate"], "weeklySchedule": thingJson["weeklySchedule"], "updateDate": thingJson["updateDate"]})
+        .update(fields)
         .then((_) => Debug.logUploaded("Updated thing to have a schedule of '$schedule'"))
         .catchError((error) => Debug.logError("Failed to update thing to have a schedule of '$schedule': $error"));
   }
 
   Future<void> frequencyChange({required ThingRef thingReference, required FrequencyData frequency}) {
-    DateTime updateDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(
-      groupId: thingReference.groupId,
-      id: thingReference.thingId,
-      repetitionsUnit: frequency.repetitionsUnit,
-      waitUnit: frequency.waitUnit,
-      repetitions: frequency.repetitions,
-      wait: frequency.wait,
-      finishDate: frequency.finishDate,
-      updateDate: updateDate,
-    ).toMap();
+    // The core writes the four frequency fields and the finish date together, like the CLI's edit.
+    Map<String, dynamic> fields = ThingMutations.frequencyChange(frequency: frequency, now: DateTime.now());
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({
-          "repetitionsUnit": thingJson["repetitionsUnit"],
-          "waitUnit": thingJson["waitUnit"],
-          "repetitions": thingJson["repetitions"],
-          "wait": thingJson["wait"],
-          "finishDate": thingJson["finishDate"],
-          "updateDate": thingJson["updateDate"],
-        })
+        .update(fields)
         .then((_) => Debug.logUploaded("Updated thing to have a frequency of '$frequency'"))
         .catchError((error) => Debug.logError("Failed to update thing to have a frequency of '$frequency': $error"));
   }

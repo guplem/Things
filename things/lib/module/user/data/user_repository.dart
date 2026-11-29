@@ -275,9 +275,8 @@ class UserRepository extends iRepository<UserFS> {
   }
 
   Future<void> updateSessionDuration({required Duration newSessionDuration}) {
-    Map<String, dynamic> userJson = UserFS(sessionDuration: newSessionDuration, sessionStart: DateTime.now()).toMap();
     return _documentOfLoggedUser()
-        .update({"sessionDuration": userJson["sessionDuration"], "sessionStart": userJson["sessionStart"]})
+        .update(UserMutations.sessionDuration(sessionDuration: newSessionDuration, now: DateTime.now()))
         .then((_) => Debug.logUploaded("Session duration of logged user updated to '$newSessionDuration'"))
         .catchError((error) => Debug.logError("Failed to update session duration of logged user to '$newSessionDuration': $error"));
   }
@@ -295,9 +294,8 @@ class UserRepository extends iRepository<UserFS> {
   /// Updates the avoided groups for the logged user with the given set.
   /// Groups in [avoidedGroupsIds] will be marked as avoided.
   Future<void> updateAvoidedGroups({required Set<String> avoidedGroupsIds}) {
-    Map<String, dynamic> userJson = UserFS(avoidedGroups: avoidedGroupsIds).toMap();
     return _documentOfLoggedUser()
-        .update({"avoidedGroups": userJson["avoidedGroups"]})
+        .update(UserMutations.avoidedGroups(avoidedGroups: avoidedGroupsIds))
         .then((_) => Debug.logUploaded("Avoided groups of logged user updated to '$avoidedGroupsIds'"))
         .catchError((error) => Debug.logError("Failed to update avoided groups of logged user updated to '$avoidedGroupsIds': $error"));
   }
@@ -329,31 +327,27 @@ class UserRepository extends iRepository<UserFS> {
 
   /// Updates the unmet Needs for a specific Group, replacing all unmet Needs for that Group.
   Future<void> updateUnmetNeedsForGroup({required String groupId, required Set<String> unmetNeedIds}) {
-    Map<String, Set<String>> currentUnmetNeeds = Map<String, Set<String>>.from(LoggedUserService().userNotifier.value?.unmetNeeds ?? {});
-
-    if (unmetNeedIds.isEmpty) {
-      currentUnmetNeeds.remove(groupId);
-    } else {
-      currentUnmetNeeds[groupId] = unmetNeedIds;
-    }
-
-    return updateUnmetNeeds(newUnmetNeeds: currentUnmetNeeds);
+    return updateUnmetNeeds(
+      newUnmetNeeds: UserMutations.unmetNeedsForGroup(
+        user: LoggedUserService().userNotifier.value ?? UserFS(),
+        groupId: groupId,
+        unmetNeedIds: unmetNeedIds,
+      ),
+    );
   }
 
   /// Updates the complete unmet Needs map for the logged user.
   Future<void> updateUnmetNeeds({required Map<String, Set<String>> newUnmetNeeds}) {
-    Map<String, dynamic> userJson = UserFS(unmetNeeds: newUnmetNeeds).toMap();
     return _documentOfLoggedUser()
-        .update({"unmetGroupNeeds": userJson["unmetGroupNeeds"]})
+        .update(UserMutations.unmetNeeds(unmetNeeds: newUnmetNeeds))
         .then((_) => Debug.logUploaded("Unmet needs of logged user updated to '$newUnmetNeeds'"))
         .catchError((error) => Debug.logError("Failed to update unmet needs of logged user updated to '$newUnmetNeeds': $error"));
   }
 
   /// Updates the group avoidance type for the logged user.
   Future<void> updateGroupAvoidanceType({required GroupAvoidanceType newAvoidanceType}) {
-    Map<String, dynamic> userJson = UserFS(groupAvoidanceType: newAvoidanceType).toMap();
     return _documentOfLoggedUser()
-        .update({"groupAvoidanceType": userJson["groupAvoidanceType"]})
+        .update(UserMutations.groupAvoidanceType(groupAvoidanceType: newAvoidanceType))
         .then((_) => Debug.logUploaded("Group avoidance type of logged user updated to '$newAvoidanceType'"))
         .catchError((error) => Debug.logError("Failed to update group avoidance type of logged user to '$newAvoidanceType': $error"));
   }
@@ -361,9 +355,8 @@ class UserRepository extends iRepository<UserFS> {
   /// Updates the minimum importance required for the logged user.
   /// Things with importance below this value will be filtered out by the prioritization algorithm.
   Future<void> updateMinimumImportanceRequired({required double newMinimumImportance}) {
-    Map<String, dynamic> userJson = UserFS(minimumImportanceRequired: newMinimumImportance).toMap();
     return _documentOfLoggedUser()
-        .update({"minimumImportanceRequired": userJson["minimumImportanceRequired"]})
+        .update(UserMutations.minimumImportanceRequired(minimumImportance: newMinimumImportance))
         .then((_) => Debug.logUploaded("Minimum importance required of logged user updated to '$newMinimumImportance'"))
         .catchError((error) => Debug.logError("Failed to update minimum importance required of logged user to '$newMinimumImportance': $error"));
   }

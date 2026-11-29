@@ -1,5 +1,7 @@
 import "package:collection/collection.dart";
 import "package:things_core/src/dependency/dependency.dart";
+import "package:things_core/src/frequency/frequency_data.dart";
+import "package:things_core/src/schedule/weekly_schedule.dart";
 import "package:things_core/src/thing/thing_reference.dart";
 import "package:things_core/src/group/need_definition.dart";
 import "package:things_core/src/group/group_fs.dart";
@@ -66,9 +68,41 @@ abstract final class ThingMutations {
     };
     if (fields.isEmpty) return fields;
     if (fields.containsKey("importance")) fields["priority"] = null;
+    // The app writes the frequency and the finish date only together (frequencyChange), so a change of one writes all five.
+    if (frequencyKeys.any(fields.containsKey)) {
+      for (final String key in frequencyKeys) {
+        fields[key] = after[key];
+      }
+    }
     fields["updateDate"] = ThingFS(groupId: thing.groupId, updateDate: now).toMap()["updateDate"];
     return fields;
   }
+
+  /// The stored keys that the app's `ThingRepository.frequencyChange` writes together (besides `updateDate`).
+  static const List<String> frequencyKeys = <String>["repetitionsUnit", "waitUnit", "repetitions", "wait", "finishDate"];
+
+  /// The fields that the app's `ThingRepository.frequencyChange` writes: the four frequency fields, the finish date
+  /// (a deadline or an end date, by the frequency) and `updateDate`.
+  static Map<String, dynamic> frequencyChange({required FrequencyData frequency, required DateTime now}) => _storedFields(
+    ThingFS(
+      groupId: "",
+      repetitions: frequency.repetitions,
+      repetitionsUnit: frequency.repetitionsUnit,
+      wait: frequency.wait,
+      waitUnit: frequency.waitUnit,
+      finishDate: frequency.finishDate,
+      updateDate: now,
+    ),
+    <String>[...frequencyKeys, "updateDate"],
+  );
+
+  /// The fields that the app's `ThingRepository.scheduleChange` writes: the start date, the weekly schedule and `updateDate`.
+  static Map<String, dynamic> scheduleChange({required DateTime? start, required WeeklySchedule? weeklySchedule, required DateTime now}) =>
+      _storedFields(ThingFS(groupId: "", startDate: start, weeklySchedule: weeklySchedule, updateDate: now), <String>[
+        "startDate",
+        "weeklySchedule",
+        "updateDate",
+      ]);
 
   /// The fields that set the importance of a Thing, as the app's importance change writes them.
   static Map<String, dynamic> importance({required double importance, required DateTime now}) {
@@ -192,14 +226,28 @@ abstract final class ThingMutations {
     };
   }
 
-  /// The dependencies of [thing] with one more on [required], as the app's dependency editors add it: the required
-  /// Thing only has to be temporarily finished, and `dependantThingId` is [thing]'s own id. An existing dependency on
-  /// the same Thing stays as it is, with its own criterion.
-  static Set<Dependency> withDependencyOn({required ThingFS thing, required ThingFS required}) {
+  /// The dependencies of [thing] with one more on [required], as the app's dependency editors add it: by default the
+  /// required Thing only has to be temporarily finished, and `dependantThingId` is [thing]'s own id. An existing
+  /// dependency on the same Thing stays as it is, with its own criterion (see [withDependencyCriterion]).
+  static Set<Dependency> withDependencyOn({
+    required ThingFS thing,
+    required ThingFS required,
+    FinishedStatus completionCriteria = FinishedStatus.temporallyFinished,
+  }) {
     final bool present = thing.dependencies.any((Dependency d) => d.thingId == required.id && d.groupId == required.groupId);
     if (present) return thing.dependencies;
-    return <Dependency>{...thing.dependencies, Dependency.ofThing(required, FinishedStatus.temporallyFinished, dependantThingId: thing.id)};
+    return <Dependency>{...thing.dependencies, Dependency.ofThing(required, completionCriteria, dependantThingId: thing.id)};
   }
+
+  /// The dependencies of [thing] with the criterion of each dependency on [reference] set to [completionCriteria], as
+  /// the app's "fully finished" switch of a dependency sets it.
+  static Set<Dependency> withDependencyCriterion({required ThingFS thing, required ThingRef reference, required FinishedStatus completionCriteria}) =>
+      thing.dependencies
+          .map(
+            (Dependency d) =>
+                d.thingId == reference.thingId && d.groupId == reference.groupId ? d.copyWith(completionCriteria: completionCriteria) : d,
+          )
+          .toSet();
 
   /// The dependencies of [thing] without any on [reference], as the app's dependant editor removes them.
   static Set<Dependency> withoutDependencyOn({required ThingFS thing, required ThingRef reference}) =>

@@ -13,12 +13,15 @@ import "package:things_cli/src/system/terminal.dart";
 import "package:things_cli/src/things/library.dart";
 import "package:things_core/things_core.dart";
 
-/// What a command prints: [json] with `--json`, [text] otherwise.
+/// What a command prints: [json] with `--json`, [text] otherwise, or [raw] in both modes when it is set.
 class CommandOutput {
-  const CommandOutput({required this.json, required this.text});
+  const CommandOutput({required this.json, required this.text, this.raw});
 
   final Map<String, Object?> json;
   final String text;
+
+  /// A document that the command prints as it is, with or without `--json` (for example `snapshot --out -`).
+  final String? raw;
 }
 
 /// Adds the options that every command accepts. The runner adds them too, so they also work before the command name.
@@ -78,12 +81,15 @@ abstract class ThingsCommand extends Command<int> {
       DocumentUpdate(path: "groups/${thing.groupId}/things/${thing.id}", data: fields, updateMask: fields.keys.toList(), updateTime: updateTime);
 
   /// A partial update of the person's user document with [fields] (stored form, from a core mutation).
-  DocumentUpdate userUpdate(ThingsLibrary library, Map<String, dynamic> fields) {
+  ///
+  /// Pass [precondition] when [fields] rewrite a list or a map from the loaded copy, like [thingUpdate]'s `updateTime`.
+  DocumentUpdate userUpdate(ThingsLibrary library, Map<String, dynamic> fields, {bool precondition = false}) {
     // The app creates the user document with every default at the first login. A partial update must never create it instead.
     if (!library.userExists) {
       throw const CliException(ErrorCode.userNotFound, "Your settings do not exist yet. Open the app and log in once; it creates them.");
     }
-    return DocumentUpdate(path: "users/${session.credentials.uid}", data: fields, updateMask: fields.keys.toList());
+    final String path = "users/${session.credentials.uid}";
+    return DocumentUpdate(path: path, data: fields, updateMask: fields.keys.toList(), updateTime: precondition ? library.updateTimes[path] : null);
   }
 
   /// Sends [updates] (updates, creates and deletes) in one atomic commit. When a document no longer exists, nothing is written and the command fails
@@ -122,7 +128,7 @@ abstract class ThingsCommand extends Command<int> {
   @override
   Future<int> run() async {
     final CommandOutput output = await execute();
-    context.terminal.writeOut(jsonMode ? jsonEncode(output.json) : output.text);
+    context.terminal.writeOut(output.raw ?? (jsonMode ? jsonEncode(output.json) : output.text));
     return 0;
   }
 
@@ -137,3 +143,7 @@ Map<String, Object?> identityJson(Credentials credentials) => <String, Object?>{
   "projectId": credentials.projectId,
   "instance": credentials.instanceUrl,
 };
+
+/// The time zone of [now], the zone in which the CLI reads weekly schedules and dates given without a zone: the zone of
+/// the machine, or of the `TZ` environment variable. It is visible so that a wrong zone (for example a server in UTC) shows.
+Map<String, Object?> timeZoneJson(DateTime now) => <String, Object?>{"timeZone": now.timeZoneName, "utcOffsetMinutes": now.timeZoneOffset.inMinutes};

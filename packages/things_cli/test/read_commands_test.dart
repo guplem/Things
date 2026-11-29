@@ -62,6 +62,12 @@ void main() {
         "needs": <Object?>[
           <String, Object?>{"id": "n1", "name": "Car"},
         ],
+        "startDate": null,
+        "finishDate": null,
+        "weeklySchedule": <Object?>[],
+        "frequency": <String, Object?>{"repetitions": 1, "repetitionsUnit": "total", "wait": 0, "waitUnit": "day"},
+        "completionDates": <Object?>[],
+        "lastRejection": null,
         "nextExecutionDate": null,
         "url": "https://things.example.com/#/thing/g1/t1",
       });

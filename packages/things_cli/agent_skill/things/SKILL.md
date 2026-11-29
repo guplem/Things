@@ -38,6 +38,7 @@ These commands accept only a group id or an exact name, never a loose name.
 | see one Thing in full | `things show <groupId/thingId> --json` |
 | know their active Thing (the one that the app shows now) | `things active --json` |
 | see their groups | `things groups --json` |
+| see or change the settings of the pick (session, avoided groups, unmet Needs, minimum importance) | `things settings --json`, with the options of `things settings --help` |
 | add a Thing | `things add --group <group id> --name <text> --json` |
 | change a Thing | `things edit <groupId/thingId> --description <text> --json` (any field of `add`) |
 | move a Thing to another group | `things move <groupId/thingId> --to <group id> --json` |
@@ -64,6 +65,7 @@ These commands accept only a group id or an exact name, never a loose name.
 3. If the person's own rules limit which groups count (for example "only my active projects"), pass `--groups <a,b>` or `--exclude-groups <a,b>`. These options apply to this call only.
 4. Show the Thing with its name, group and `url`.
 5. Run `things next --set-active --json` only after the person accepts the Thing. It makes the Thing their active Thing in the app.
+6. When the person says how long they have for a whole session, run `things settings --session <minutes> --json` first, then `things next --session-start --json`. A settings change keeps the active Thing: run step 5 again if the person wants a new one.
 
 When `thing` is null, read `reason`: `noAvailableTime` means that the session has no time left (ask how much time they have, then pass `--minutes`). `nothingAvailable` means that nothing fits now; give `nextAvailableAt` when it is not null. When `heldBackByUnmetNeeds` is above 0, tell the person that this many Things wait for a Need that they marked as unmet in the app.
 
@@ -77,12 +79,15 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 ## Writing
 
 - **Add:** choose the group from the person's own rules about what goes where. When no rule fits, ask. Set `--importance` with a level name: `negligible`, `desirable`, `mandatory` (the default) or `critical`. Optional: `--description`, `--duration-min` and `--duration-max` in minutes, `--start` and `--finish` dates.
+- **Repeat:** `--repetitions <n> --repetitions-unit <unit>` (units: `total`, `any-time`, `hour`, `day`, `week`, `month`, `year`), and `--wait <n> --wait-unit <unit>` after each completion. Example, three times a week: `--repetitions 3 --repetitions-unit week`. A finish date of a repeating Thing ends the repetitions.
+- **Weekly schedule:** `--schedule "mon-fri 09:00-17:00"` (repeatable) limits when Things may propose it. On `edit`, it replaces every window; `--clear schedule` removes them. Schedules and dates without a zone use the machine's zone: when `things whoami --json` shows a `timeZone` that is not the person's, run every command with `TZ=<their zone>` (for example `TZ=Europe/Madrid`).
 - **Needs:** pass `--need <id>` on `add` or `edit` (repeatable) when a Thing needs something that the group defines, for example a person who must be present. `things group needs <group id> --json` lists them. `edit --remove-need` removes one.
-- **Edit:** pass only the fields that change; the others stay. To remove a value, pass `--clear` with one or more of: `description`, `start`, `finish`. Keep a long-running Thing up to date this way: write the current step in `--description`, and move `--start` while the matter waits for someone.
+- **Edit:** pass only the fields that change; the others stay. To remove a value, pass `--clear` with one or more of: `description`, `start`, `finish`, `schedule`. Keep a long-running Thing up to date this way: write the current step in `--description`, and move `--start` while the matter waits for someone.
+- **Warnings:** when a result has `warnings`, show them to the person.
 - **Move:** confirm with the person first. The Thing gets a new id: use the `thing` of the result from then on. Its Needs, the Things that depend on it, and the active Thing follow it.
 - **Complete** and **reject** need no confirmation when the person asked for them. Reject means "not now": Things does not pick the Thing again for 15 minutes.
 - **Delete** (`reject --delete`): confirm with the person first. The app can restore a deleted Thing.
-- **Dashboard:** if the person's setup names a snapshot file, run `things snapshot --out <that file> --json` after each write.
+- **Dashboard:** if the person's setup names a snapshot file, run `things snapshot --out <that file> --json` after each write. `--out -` prints the snapshot on stdout instead of a file.
 
 ## A chain of steps
 
@@ -92,7 +97,7 @@ For a long matter with steps in order, make one Thing per step:
 2. Add each next step with `--depends-on <groupId/thingId of the step before>`. Repeat `--depends-on` when a step waits for more than one.
 3. Things then proposes only a step whose earlier steps are done. Completing a step unblocks the next one. Do not propose a blocked step yourself.
 
-`things edit <thing> --depends-on <thing>` and `--remove-dependency <thing>` change the order later. The `dependencies` of a Thing in a result say which steps it waits for and whether each one is `completed`.
+Use `--depends-on-fully` instead when the earlier step must have no repetition left. `things edit <thing> --depends-on <thing>`, `--remove-dependency <thing>` and `--dependency-rule <thing>=fully-finished` (or `temporarily-finished`) change the order later. The `dependencies` of a Thing in a result say which steps it waits for and whether each one is `completed`.
 
 ## Links
 
