@@ -37,6 +37,8 @@ void main() {
     expect(file.keys, <String>[
       "version",
       "generatedAt",
+      "timeZone",
+      "utcOffsetMinutes",
       "instanceUrl",
       "availableMinutes",
       "activeThing",
@@ -51,6 +53,8 @@ void main() {
     ]);
     expect(file["version"], 1);
     expect(file["generatedAt"], "2026-01-01T12:00:00.000Z");
+    expect(file["timeZone"], "UTC");
+    expect(file["utcOffsetMinutes"], 0);
     expect(file["instanceUrl"], "https://things.example.com");
     expect(file["availableMinutes"], 50);
     expect((file["activeThing"]! as Map<String, Object?>)["id"], "t5");
