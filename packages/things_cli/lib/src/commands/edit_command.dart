@@ -1,3 +1,5 @@
+import "dart:convert";
+
 import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/things/dependency_options.dart";
@@ -8,7 +10,7 @@ import "package:things_cli/src/things/thing_view.dart";
 import "package:things_core/things_core.dart";
 
 /// The fields that `--clear` can remove, as the app's editor can. The app cannot clear a duration.
-const List<String> clearableFields = <String>["description", "start", "finish"];
+const List<String> clearableFields = <String>["description", "start", "finish", "schedule"];
 
 class EditCommand extends ThingsCommand {
   EditCommand(super.context, {required super.jsonMode}) {
@@ -21,7 +23,8 @@ class EditCommand extends ThingsCommand {
 
   @override
   String get description =>
-      "Change a Thing: its name, description, importance, durations, start and finish dates, dependencies or Needs. Only the given fields change.";
+      "Change a Thing: its name, description, importance, durations, dates, frequency, weekly schedule, dependencies or Needs. "
+      "Only the given fields change.";
 
   @override
   String get invocation => "things edit <thing> [options]";
@@ -30,15 +33,34 @@ class EditCommand extends ThingsCommand {
   Future<CommandOutput> execute() async {
     final String reference = singleArgument("Thing");
     final List<String> clear = argResults!.multiOption("clear");
-    const List<String> valueOptions = <String>["name", "description", "importance", "duration-min", "duration-max", "start", "finish"];
+    const List<String> valueOptions = <String>[
+      "name",
+      "description",
+      "importance",
+      "duration-min",
+      "duration-max",
+      "start",
+      "finish",
+      ...frequencyOptions,
+    ];
     final List<String> given = valueOptions.where((String option) => argResults!.wasParsed(option)).toList();
     final List<String> dependsOn = argResults!.multiOption("depends-on");
     final List<String> removeDependency = argResults!.multiOption("remove-dependency");
     final List<String> addNeed = argResults!.multiOption("need");
     final List<String> removeNeed = argResults!.multiOption("remove-need");
-    final bool listChanges = dependsOn.isNotEmpty || removeDependency.isNotEmpty || addNeed.isNotEmpty || removeNeed.isNotEmpty;
+    final List<String> dependsOnFully = argResults!.multiOption("depends-on-fully");
+    final List<String> dependencyRule = argResults!.multiOption("dependency-rule");
+    final List<String> schedule = argResults!.multiOption("schedule");
+    final bool listChanges =
+        dependsOn.isNotEmpty ||
+        dependsOnFully.isNotEmpty ||
+        dependencyRule.isNotEmpty ||
+        removeDependency.isNotEmpty ||
+        addNeed.isNotEmpty ||
+        removeNeed.isNotEmpty;
+    if (schedule.isNotEmpty) given.add("schedule");
     if (given.isEmpty && clear.isEmpty && !listChanges) throw thingOptionUsage("Pass at least one field to change, or --clear.");
-    if (dependsOn.any(removeDependency.contains) || addNeed.any(removeNeed.contains)) {
+    if (<String>[...dependsOn, ...dependsOnFully].any(removeDependency.contains) || addNeed.any(removeNeed.contains)) {
       throw thingOptionUsage("Do not add and remove the same dependency or Need in one command.");
     }
     final List<String> both = given.where(clear.contains).toList();
@@ -54,7 +76,7 @@ class EditCommand extends ThingsCommand {
     final ThingFS thing = resolveThing(reference, library);
     final DateTime now = context.now();
 
-    ThingFS edited = thing.copyWith(
+    ThingFS edited = withFrequencyOptions(argResults!, thing).copyWith(
       // The app's editor stores the trimmed text, and "" for an emptied field (not null).
       name: given.contains("name") ? argResults!.option("name")!.trim() : thing.name,
       description: given.contains("description") ? argResults!.option("description")!.trim() : thing.description,
@@ -63,15 +85,19 @@ class EditCommand extends ThingsCommand {
       durationMax: durationMax,
       startDate: start ?? thing.startDate,
       finishDate: finish ?? thing.finishDate,
+      weeklySchedule: schedule.isEmpty ? thing.weeklySchedule : weeklyScheduleOf(schedule, thing.weeklySchedule, newId: context.newId),
     );
     if (clear.contains("description")) edited = edited.copyWith(description: "");
     if (clear.contains("start")) edited = edited.copyWith(startDate: null);
     if (clear.contains("finish")) edited = edited.copyWith(finishDate: null);
+    if (clear.contains("schedule")) edited = edited.copyWith(weeklySchedule: null);
 
     if (listChanges) {
-      final ThingFS withRemoved = edited.copyWith(dependencies: dependenciesWithRemoved(edited, removeDependency));
-      edited = withRemoved.copyWith(
-        dependencies: dependenciesWithAdded(withRemoved, dependsOn, library),
+      edited = edited.copyWith(dependencies: dependenciesWithRemoved(edited, removeDependency));
+      edited = edited.copyWith(dependencies: dependenciesWithRules(edited, dependencyRule));
+      edited = edited.copyWith(dependencies: dependenciesWithAdded(edited, dependsOn, library));
+      edited = edited.copyWith(
+        dependencies: dependenciesWithAdded(edited, dependsOnFully, library, completionCriteria: FinishedStatus.fullyFinished),
         needs: needsWithChanges(groupOf(thing, library), edited.needs, add: addNeed, remove: removeNeed),
       );
     }
@@ -81,8 +107,8 @@ class EditCommand extends ThingsCommand {
     checkThingValid(edited, <ThingFS>{...library.things.where((ThingFS t) => !(t.id == thing.id && t.groupId == thing.groupId)), edited});
 
     final Map<String, dynamic> fields = ThingMutations.edit(thing: thing, edited: edited, now: now);
-    // The dependency and Need lists are rewritten from the loaded copy, so a change by someone else in between must fail the write.
-    final bool rewritesList = fields.containsKey("dependencies") || fields.containsKey("needs");
+    // The dependency, Need and schedule lists are rewritten from the loaded copy, so a change by someone else in between must fail the write.
+    final bool rewritesList = fields.containsKey("dependencies") || fields.containsKey("needs") || fields.containsKey("weeklySchedule");
     if (fields.isNotEmpty) {
       await commitUpdates(<DocumentUpdate>[thingUpdate(thing, fields, updateTime: rewritesList ? library.updateTimeOf(thing) : null)]);
     }
@@ -93,13 +119,22 @@ class EditCommand extends ThingsCommand {
       now: now,
       endAvailableTime: now.add(library.user.getRemainingSessionTime(date: now)),
     );
-    final List<String> changed = fields.keys.where((String key) => key != "updateDate" && key != "priority").toList();
+    // The core writes the whole frequency when one part of it changes, so compare each key to name only the changed ones.
+    final Map<String, dynamic> before = thing.toMap();
+    final List<String> changed = fields.keys
+        .where((String key) => key != "updateDate" && key != "priority" && jsonEncode(before[key]) != jsonEncode(fields[key]))
+        .toList();
+    final List<String> warnings = changed.any(ThingMutations.frequencyKeys.contains) ? dependantWarnings(edited, library) : <String>[];
     return CommandOutput(
       json: <String, Object?>{
         "thing": state.toJson(instanceUrl: session.credentials.instanceUrl),
         "changedFields": changed,
+        if (warnings.isNotEmpty) "warnings": warnings,
       },
-      text: changed.isEmpty ? "Nothing changed: ${state.toLine()}" : "Changed ${changed.join(", ")}: ${state.toLine()}",
+      text: <String>[
+        changed.isEmpty ? "Nothing changed: ${state.toLine()}" : "Changed ${changed.join(", ")}: ${state.toLine()}",
+        for (final String warning in warnings) "Warning: $warning",
+      ].join("\n"),
     );
   }
 }

@@ -1,4 +1,5 @@
 import "package:things_cli/src/things/library.dart";
+import "package:things_cli/src/things/thing_options.dart";
 import "package:things_core/things_core.dart";
 
 /// The `--state` values of `things list`. They follow the app's own vocabulary (readiness, completion, deletion).
@@ -99,6 +100,17 @@ class ThingState {
       "needs": <Object?>[
         for (final String id in thing.needs) <String, Object?>{"id": id, "name": library.groupNeedName(thing.groupId, id)},
       ],
+      "startDate": thing.startDate?.toUtc().toIso8601String(),
+      "finishDate": thing.finishDate?.toUtc().toIso8601String(),
+      "weeklySchedule": weeklyScheduleJson(thing.weeklySchedule),
+      "frequency": <String, Object?>{
+        "repetitions": thing.repetitions,
+        "repetitionsUnit": timePeriodName(thing.repetitionsUnit),
+        "wait": thing.wait,
+        "waitUnit": timePeriodName(thing.waitUnit),
+      },
+      "completionDates": <Object?>[for (final DateTime date in thing.completionDates) date.toUtc().toIso8601String()],
+      "lastRejection": thing.lastRejection?.toUtc().toIso8601String(),
       "nextExecutionDate": nextExecution != null && nextExecution.isAfter(now) ? nextExecution.toUtc().toIso8601String() : null,
       "url": ?thingUrl(instanceUrl, thing.groupId, thing.id!),
     };
