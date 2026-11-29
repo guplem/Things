@@ -31,6 +31,10 @@ class AppConfig {
   static const String originalAuthorName = "Guillem Poy";
   static const String originalAuthorUrl = "https://triunitystudios.com";
 
+  /// The guide that the login page links under its "personal instance" notice. The notice is true for every
+  /// instance, so the link is not an instance value. A fork that keeps its own guide changes it here.
+  static const String deployYourOwnInstanceUrl = "https://github.com/guplem/Things#deploy-your-own-instance";
+
   /// Name shown in the "Made with ❤️ by {name}" line in Settings.
   static final String creditsName = creditsValue(_creditsName, original: originalAuthorName);
 

@@ -35,6 +35,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get termsAndConditions => 'Términos y condiciones';
 
   @override
+  String get personalInstanceNotice =>
+      'Esta es una instancia personal, sin garantías. Sus administradores pueden leer los datos que guardes aquí, y esos datos se pueden perder en cualquier momento.';
+
+  @override
+  String get runYourOwnInstance => 'Crea tu propia instancia';
+
+  @override
   String secondsShort(num count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 's', one: 's');
     return '$_temp0';

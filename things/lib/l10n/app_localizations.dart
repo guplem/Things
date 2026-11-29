@@ -140,6 +140,18 @@ abstract class AppLocalizations {
   /// **'Terms and conditions'**
   String get termsAndConditions;
 
+  /// No description provided for @personalInstanceNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a personal instance, with no guarantees. Its administrators can read the data that you store here, and that data can be lost at any time.'**
+  String get personalInstanceNotice;
+
+  /// No description provided for @runYourOwnInstance.
+  ///
+  /// In en, this message translates to:
+  /// **'Run your own instance'**
+  String get runYourOwnInstance;
+
   /// No description provided for @secondsShort.
   ///
   /// In en, this message translates to:
