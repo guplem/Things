@@ -1,6 +1,5 @@
-import "package:things_cli/src/cli_exception.dart";
 import "package:things_cli/src/commands/things_command.dart";
-import "package:things_cli/src/firestore/firestore_client.dart";
+import "package:things_cli/src/things/dependency_options.dart";
 import "package:things_cli/src/things/library.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_options.dart";
@@ -36,7 +35,10 @@ class AddCommand extends ThingsCommand {
 
     // Same start as the app's thing_creation.dart, then the optional fields. Omitted options keep the core defaults.
     final ThingFS base = ThingMutations.create(groupId: group.id!, name: nameOption, now: now);
-    final ThingFS thing = base.copyWith(
+    // The CLI picks the id before the write, so each new dependency can name its dependant, as in the app.
+    final String id = context.newDocumentId();
+    ThingFS thing = base.copyWith(
+      id: id,
       creationId: context.newId(),
       description: trimmedOrNull(argResults!.option("description")),
       importance: importance,
@@ -45,17 +47,20 @@ class AddCommand extends ThingsCommand {
       startDate: start,
       finishDate: finish,
     );
+    thing = thing.copyWith(
+      dependencies: dependenciesWithAdded(thing, argResults!.multiOption("depends-on"), library),
+      needs: needsWithChanges(group, thing.needs, add: argResults!.multiOption("need")),
+    );
     checkThingFields(thing);
-    final ThingInvalidReason? invalid = thing.invalidReason(allThings: library.things);
-    if (invalid != null) throw CliException(ErrorCode.invalidThing, invalidThingMessage(invalid));
+    checkThingValid(thing, <ThingFS>{...library.things, thing});
 
     // Firestore keeps the id and the group id in the path, so the app removes them before a write. Firestore picks the id.
     final Map<String, dynamic> fields = thing.toMap()
       ..remove("id")
       ..remove("groupId");
-    final RemoteDocument created = await firestore().createDocument("groups/${group.id}/things", fields);
+    await firestore().createDocument("groups/${group.id}/things", fields, documentId: id);
 
-    final ThingFS saved = thing.copyWith(id: created.id);
+    final ThingFS saved = thing;
     final ThingState state = ThingState(
       saved,
       library: library,

@@ -58,6 +58,10 @@ void main() {
         "blockReason": null,
         "completion": "notStarted",
         "deleted": false,
+        "dependencies": <Object?>[],
+        "needs": <Object?>[
+          <String, Object?>{"id": "n1", "name": "Car"},
+        ],
         "nextExecutionDate": null,
         "url": "https://things.example.com/#/thing/g1/t1",
       });

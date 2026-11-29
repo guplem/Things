@@ -27,6 +27,9 @@ class ThingsLibrary {
   /// A write that rewrites a list from a loaded copy sends it as a precondition, so a change in between is not lost.
   final Map<String, String> updateTimes;
 
+  /// The name of the Need [needId] of the group [groupId], or null when the group does not define it.
+  String? groupNeedName(String groupId, String needId) => groups.where((GroupFS group) => group.id == groupId).firstOrNull?.getNeedById(needId)?.name;
+
   String? updateTimeOf(ThingFS thing) => updateTimes["groups/${thing.groupId}/things/${thing.id}"];
 
   String? groupName(String groupId) => groups.where((GroupFS g) => g.id == groupId).firstOrNull?.name;
