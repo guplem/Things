@@ -20,14 +20,14 @@ description: Use the person's Things through the `things` command-line program. 
 
 ## Ask before a change that loses data
 
-Four commands delete or remove data: `things group delete`, `things group leave`, `things group remove-member` and `things group remove-need`. For each one:
+Five commands delete or remove data: `things purge`, `things group delete`, `things group leave`, `things group remove-member` and `things group remove-need`. For each one:
 
 1. Run the command **without** `--yes`. It changes nothing and fails with `confirmation_required`.
 2. Read the message. It names the group with its id and says what is lost (for `delete`: how many Things it deletes for good, and how many Things in other groups lose their dependencies on them).
 3. Show that message to the person and ask.
 4. Run the same command again with `--yes` only after the person agrees.
 
-These commands accept only a group id or an exact name, never a loose name.
+The group commands accept only a group id or an exact name, never a loose name.
 
 ## Which command to use
 
@@ -37,6 +37,7 @@ These commands accept only a group id or an exact name, never a loose name.
 | see their Things | `things list --json`, with `--group <group id>` and `--state <state>` |
 | see one Thing in full | `things show <groupId/thingId> --json` |
 | know their active Thing (the one that the app shows now) | `things active --json` |
+| make a chosen Thing active, or stop the active Thing | `things active --set <groupId/thingId> --json`, `things active --clear --json` |
 | see their groups | `things groups --json` |
 | see or change the settings of the pick (session, avoided groups, unmet Needs, minimum importance) | `things settings --json`, with the options of `things settings --help` |
 | add a Thing | `things add --group <group id> --name <text> --json` |
@@ -45,6 +46,8 @@ These commands accept only a group id or an exact name, never a loose name.
 | mark a Thing as done | `things complete <groupId/thingId> --json` |
 | say "not now" to a Thing | `things reject <groupId/thingId> --json` |
 | delete a Thing | `things reject <groupId/thingId> --delete --json` |
+| see, restore or erase deleted Things | `things list --state deleted --json`, `things restore <groupId/thingId> --json`, `things purge <groupId/thingId> --json` (ask first, see above) |
+| record a past completion, or undo one | `things complete <groupId/thingId> --at <date> --json`, `things uncomplete <groupId/thingId> --json` (the last one, or `--at <date>`) |
 | create a group | `things group create --name <text> --description <text> --json` |
 | rename a group or change its description | `things group edit <group id> --name <text> --description <text> --json` |
 | see who is in a group | `things group members <group id> --json` |
@@ -86,7 +89,8 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 - **Warnings:** when a result has `warnings`, show them to the person.
 - **Move:** confirm with the person first. The Thing gets a new id: use the `thing` of the result from then on. Its Needs, the Things that depend on it, and the active Thing follow it.
 - **Complete** and **reject** need no confirmation when the person asked for them. Reject means "not now": Things does not pick the Thing again for 15 minutes.
-- **Delete** (`reject --delete`): confirm with the person first. The app can restore a deleted Thing.
+- **Reject with a reason:** when the person says why, pass it to `reject` like the app's rejection page: `--need <need>` (it needs something they lack now; the Need becomes unmet), `--depends-on <thing>`, `--duration-min`/`--duration-max`, `--start` or `--schedule`, the frequency options, or `--importance <level>` (it also raises their minimum importance).
+- **Delete** (`reject --delete`): confirm with the person first. `things restore` brings it back.
 - **Dashboard:** if the person's setup names a snapshot file, run `things snapshot --out <that file> --json` after each write. `--out -` prints the snapshot on stdout instead of a file.
 
 ## A chain of steps
@@ -123,7 +127,8 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 | `thing_not_found`, `group_not_found` | Run `things list --json` or `things groups --json` to find the right id. |
 | `thing_ambiguous`, `group_ambiguous` | Use `groupId/thingId`, or the group id, from the message. |
 | `invalid_thing` | Tell the person what is missing (a name). |
-| `dependency_cycle`, `dependency_incompatible`, `dependency_not_found`, `need_ambiguous` | The dependencies or Needs you passed are not possible, not there, or not unique (for `need_ambiguous`, use the id from the message). Read the message, fix the command, and try once more. |
+| `thing_not_deleted` | Only a deleted Thing can be erased. Ask whether to delete it first with `reject --delete`. |
+| `dependency_cycle`, `dependency_incompatible`, `dependency_not_found`, `need_ambiguous`, `completion_not_found` | The dependencies or Needs you passed are not possible, not there, or not unique (for `need_ambiguous`, use the id from the message). Read the message, fix the command, and try once more. |
 | `user_not_found` | Ask the person to open the app and log in once. |
 | `concurrent_change` | Someone changed the same data at the same time, and nothing was written. Run the same command again once. If it fails again, tell the person. `group delete` can stop halfway: its message then says so, and the same command finishes the job. |
 | `not_found`, `already_exists` | Nothing was written. Run `things list --json` to get the current ids, then try once more. |

@@ -2,6 +2,7 @@ import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/things/library.dart";
 import "package:things_cli/src/things/resolve.dart";
+import "package:things_cli/src/things/thing_options.dart";
 import "package:things_cli/src/things/thing_view.dart";
 import "package:things_core/things_core.dart";
 
@@ -10,8 +11,9 @@ class RejectCommand extends ThingsCommand {
     argParser.addFlag(
       "delete",
       negatable: false,
-      help: "Delete the Thing instead of rejecting it, like the delete choice of the app's rejection page. The app can restore it.",
+      help: "Delete the Thing instead of rejecting it, like the delete choice of the app's rejection page. `things restore` restores it.",
     );
+    addRejectionReasonOptions(argParser);
   }
 
   @override
@@ -20,10 +22,10 @@ class RejectCommand extends ThingsCommand {
   @override
   String get description =>
       "Say \"not now\" to a Thing, like the Reject button of the app. The app does not pick it again for 15 minutes. "
-      "If it is your active Thing, it stops being active.";
+      "If it is your active Thing, it stops being active. The options change the Thing first, like the reasons of the app's rejection page.";
 
   @override
-  String get invocation => "things reject <thing> [--delete]";
+  String get invocation => "things reject <thing> [--delete | reason options]";
 
   @override
   Future<CommandOutput> execute() async {
@@ -33,10 +35,14 @@ class RejectCommand extends ThingsCommand {
     final DateTime now = context.now();
     final bool delete = argResults!.flag("delete");
     final bool clearActive = library.user.activeThing == thing.id;
+    final ThingFS edited = rejectionEdited(argResults!, thing, library, newId: context.newId);
+    final bool changesThing = !identical(edited, thing);
+    if (delete && changesThing) throw thingOptionUsage("Pass --delete alone: a deleted Thing keeps no other change, like in the app.");
 
     // Each choice writes in the app's order, in one atomic commit so that both writes happen or neither does.
     final Map<String, dynamic> fields;
     final List<DocumentUpdate> updates;
+    Map<String, dynamic> changed = <String, dynamic>{};
     if (delete) {
       // Same as ThingRepository.deleteSoftSwitch(forceDeleted: true): clear the active Thing first, then delete.
       fields = ThingMutations.softDeleteSwitch(thing: thing, forceDeleted: true, now: now);
@@ -46,12 +52,19 @@ class RejectCommand extends ThingsCommand {
         thingUpdate(thing, fields),
       ];
     } else {
-      // Same as the rejection page's _rejectThing: record the rejection first, then clear the active Thing.
-      fields = ThingMutations.reject(now: now);
+      // Same as the rejection page: save the changes of the reasons (to the Thing and to your settings), then _rejectThing
+      // records the rejection and clears the active Thing. The CLI merges them into one write per document.
+      changed = ThingMutations.edit(thing: thing, edited: edited, now: now);
+      fields = <String, dynamic>{...changed, ...ThingMutations.reject(now: now)};
+      final Map<String, dynamic> userFields = <String, dynamic>{
+        ...UserMutations.rejectionChanges(user: library.user, thing: thing, edited: edited, now: now),
+        if (clearActive) ...UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: false, now: now),
+      };
+      // A list rewritten from the loaded copy (dependencies, Needs, schedule, unmet Needs) must not overwrite a change made in between.
+      final bool rewritesThingList = <String>["dependencies", "needs", "weeklySchedule"].any(changed.containsKey);
       updates = <DocumentUpdate>[
-        thingUpdate(thing, fields),
-        if (clearActive)
-          userUpdate(library, UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: false, now: now)),
+        thingUpdate(thing, fields, updateTime: rewritesThingList ? library.updateTimeOf(thing) : null),
+        if (userFields.isNotEmpty) userUpdate(library, userFields, precondition: userFields.containsKey("unmetGroupNeeds")),
       ];
     }
     await commitUpdates(updates);
@@ -66,6 +79,7 @@ class RejectCommand extends ThingsCommand {
       json: <String, Object?>{
         "thing": state.toJson(instanceUrl: session.credentials.instanceUrl),
         "deleted": delete,
+        if (!delete) "changedFields": changed.keys.where((String key) => key != "updateDate" && key != "priority").toList(),
         "clearedActiveThing": clearActive,
       },
       text: "${delete ? "Deleted" : "Rejected"}: ${state.toLine()}",
