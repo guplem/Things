@@ -216,7 +216,9 @@ describe("the CLI's real REST bodies, replayed through the emulator's REST endpo
   async function send(request, replace = (text) => text) {
     let text = JSON.stringify(request.body).replaceAll("{{project}}", projectId).replaceAll("{{newId}}", "need-new");
     for (const [placeholder, path] of [...text.matchAll(/\{\{updateTime:([^}]+)\}\}/g)]) text = text.replace(placeholder, await updateTime(path));
-    return fetch(`${base()}:${request.endpoint}`, {
+    // A create is a POST to the collection, with the id that the CLI chose; the other requests go to the database root.
+    const url = request.endpoint === "create" ? `${base()}/${request.path}?documentId=${request.documentId}` : `${base()}:${request.endpoint}`;
+    return fetch(url, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: replace(text),

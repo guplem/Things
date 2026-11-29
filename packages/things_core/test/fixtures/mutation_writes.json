@@ -39,6 +39,37 @@
       "durationMax": 7200000000,
       "updateDate": "2026-11-27T10:00:00.000Z"
     },
+    "ThingMutations.dependenciesChange (app's dependenciesChange)": {
+      "dependencies": [
+        {
+          "thingId": "t2",
+          "groupId": "g2",
+          "completionCriteria": 1,
+          "dependantThingId": "t1"
+        }
+      ],
+      "updateDate": "2026-11-27T10:00:00.000Z"
+    },
+    "ThingMutations.needsChange (app's needsChange)": {
+      "needs": [
+        "n1"
+      ],
+      "updateDate": "2026-11-27T10:00:00.000Z"
+    },
+    "ThingMutations.edit (CLI edit, dependencies and Needs)": {
+      "needs": [
+        "n1"
+      ],
+      "dependencies": [
+        {
+          "thingId": "t2",
+          "groupId": "g2",
+          "completionCriteria": 1,
+          "dependantThingId": "t1"
+        }
+      ],
+      "updateDate": "2026-11-27T10:00:00.000Z"
+    },
     "ThingMutations.edit (CLI edit, clears dates)": {
       "name": "New",
       "description": "",
