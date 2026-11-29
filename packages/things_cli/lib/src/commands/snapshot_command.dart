@@ -14,7 +14,11 @@ const int snapshotFormatVersion = 1;
 class SnapshotCommand extends ThingsCommand {
   SnapshotCommand(super.context, {required super.jsonMode}) {
     argParser
-      ..addOption("out", valueHelp: "file", help: "The JSON file to write. Required. The CLI replaces it atomically.")
+      ..addOption(
+        "out",
+        valueHelp: "file",
+        help: "The JSON file to write. Required. The CLI replaces it atomically. With -, it prints the document on stdout and writes no file.",
+      )
       ..addOption("limit", defaultsTo: "50", help: "The most Things ready to do to include.");
   }
 
@@ -58,6 +62,7 @@ class SnapshotCommand extends ThingsCommand {
     final Map<String, Object?> snapshot = <String, Object?>{
       "version": snapshotFormatVersion,
       "generatedAt": now.toUtc().toIso8601String(),
+      ...timeZoneJson(now),
       "instanceUrl": instanceUrl,
       "availableMinutes": minutesOf(next.availableTime),
       "activeThing": active == null ? null : stateOf(active).toJson(instanceUrl: instanceUrl),
@@ -78,7 +83,10 @@ class SnapshotCommand extends ThingsCommand {
       "readyThingsTruncated": ready.length > limit,
       "readyThings": ready.take(limit).map((ThingState state) => state.toJson(instanceUrl: instanceUrl)).toList(),
     };
-    context.fileSystem.writePublicString(out, const JsonEncoder.withIndent("  ").convert(snapshot));
+    final String document = const JsonEncoder.withIndent("  ").convert(snapshot);
+    // A reader that runs the CLI itself (for example a live dashboard) takes the document from stdout, so nothing else goes there.
+    if (out == "-") return CommandOutput(json: snapshot, text: document, raw: document);
+    context.fileSystem.writePublicString(out, document);
 
     final int written = ready.length < limit ? ready.length : limit;
     return CommandOutput(

@@ -37,6 +37,8 @@ void main() {
     expect(file.keys, <String>[
       "version",
       "generatedAt",
+      "timeZone",
+      "utcOffsetMinutes",
       "instanceUrl",
       "availableMinutes",
       "activeThing",
@@ -51,6 +53,8 @@ void main() {
     ]);
     expect(file["version"], 1);
     expect(file["generatedAt"], "2026-01-01T12:00:00.000Z");
+    expect(file["timeZone"], "UTC");
+    expect(file["utcOffsetMinutes"], 0);
     expect(file["instanceUrl"], "https://things.example.com");
     expect(file["availableMinutes"], 50);
     expect((file["activeThing"]! as Map<String, Object?>)["id"], "t5");
@@ -107,5 +111,26 @@ void main() {
     expect(jsonError(await run(<String>["snapshot", "--json"]))["code"], "usage");
     expect(jsonError(await run(<String>["snapshot", "--out", outPath, "--limit", "-1", "--json"]))["code"], "usage");
     expect(fileSystem.files.containsKey(outPath), isFalse);
+  });
+
+  group("--out -", () {
+    test("prints exactly the content of the file on stdout and writes no file", () async {
+      final CliRun toFile = await run(<String>["snapshot", "--out", outPath]);
+      expect(toFile.exitCode, 0, reason: toFile.err);
+      final String fileContent = fileSystem.files[outPath]!;
+      fileSystem.files.remove(outPath);
+      final int filesBefore = fileSystem.files.length;
+
+      for (final List<String> args in <List<String>>[
+        <String>["snapshot", "--out", "-"],
+        <String>["snapshot", "--out", "-", "--json"],
+      ]) {
+        final CliRun result = await run(args);
+        expect(result.exitCode, 0, reason: result.err);
+        expect(result.out.trimRight(), fileContent, reason: args.join(" "));
+        expect(fileSystem.files.length, filesBefore);
+        expect(fileSystem.files.containsKey("-"), isFalse);
+      }
+    });
   });
 }

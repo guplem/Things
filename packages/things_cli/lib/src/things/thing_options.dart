@@ -17,11 +17,43 @@ void addThingFieldOptions(ArgParser parser, {required bool forEdit}) {
     ..addOption("duration-max", valueHelp: "minutes", help: "The longest time that it takes.${forEdit ? keep : " Default: 5."}")
     ..addOption("start", valueHelp: "date", help: "Do not do it before this date, for example 2026-03-01 or 2026-03-01T09:00.$keep")
     ..addOption("finish", valueHelp: "date", help: "The deadline, for example 2026-03-31 or 2026-03-31T18:00.$keep")
+    ..addOption(
+      "repetitions",
+      valueHelp: "count",
+      help: "How many times to do it in each --repetitions-unit, 1 or more.${forEdit ? keep : " Default: 1."}",
+    )
+    ..addOption(
+      "repetitions-unit",
+      allowed: repetitionsUnits.keys,
+      help:
+          "The period of --repetitions: total (only that many times ever), any-time (no limit), or a calendar period.${forEdit ? keep : " Default: total."}",
+    )
+    ..addOption(
+      "wait",
+      valueHelp: "count",
+      help: "How long to wait after each completion, in --wait-unit, 0 or more.${forEdit ? keep : " Default: 0."}",
+    )
+    ..addOption("wait-unit", allowed: waitUnits.keys, help: "The unit of --wait.${forEdit ? keep : " Default: day."}")
+    ..addMultiOption(
+      "schedule",
+      valueHelp: "days HH:MM-HH:MM",
+      splitCommas: false,
+      help:
+          "A weekly time window when Things may propose it, for example \"mon-fri 09:00-17:00\" or \"sat,sun 10:00-12:00\" "
+          "(days: mon..sun, weekdays, weekends, daily). Repeat it for more.${forEdit ? " It replaces every window that the Thing has." : ""}",
+    )
     ..addMultiOption(
       "depends-on",
       valueHelp: "thing",
       splitCommas: false,
-      help: "${forEdit ? "Add a dependency" : "A dependency"}: Things proposes this Thing only after that one is done. Repeat it for more.",
+      help: "${forEdit ? "Add a dependency" : "A dependency"}: Things proposes this Thing only after that one is done (for now). Repeat it for more.",
+    )
+    ..addMultiOption(
+      "depends-on-fully",
+      valueHelp: "thing",
+      splitCommas: false,
+      help:
+          "Like --depends-on, but that Thing must be fully finished (no repetition left).${forEdit ? " It also changes the rule of an existing dependency." : ""}",
     )
     ..addMultiOption(
       "need",
@@ -32,9 +64,149 @@ void addThingFieldOptions(ArgParser parser, {required bool forEdit}) {
   if (forEdit) {
     parser
       ..addMultiOption("remove-dependency", valueHelp: "thing", splitCommas: false, help: "Remove the dependency on this Thing. Repeat it for more.")
-      ..addMultiOption("remove-need", valueHelp: "id or name", splitCommas: false, help: "Remove this Need. Repeat it for more.");
+      ..addMultiOption("remove-need", valueHelp: "id or name", splitCommas: false, help: "Remove this Need. Repeat it for more.")
+      ..addMultiOption(
+        "dependency-rule",
+        valueHelp: "thing=rule",
+        splitCommas: false,
+        help: "Change the rule of an existing dependency: fully-finished or temporarily-finished, for example g1/t1=fully-finished.",
+      );
   }
 }
+
+/// The `--repetitions-unit` values, in the order of the app's frequency editor.
+const Map<String, TimePeriod> repetitionsUnits = <String, TimePeriod>{
+  "any-time": TimePeriod.anyTime,
+  "total": TimePeriod.total,
+  "hour": TimePeriod.hour,
+  "day": TimePeriod.day,
+  "week": TimePeriod.week,
+  "month": TimePeriod.month,
+  "year": TimePeriod.year,
+};
+
+/// The `--wait-unit` values, as the app's frequency editor offers them.
+const Map<String, TimePeriod> waitUnits = <String, TimePeriod>{
+  "minute": TimePeriod.minute,
+  "hour": TimePeriod.hour,
+  "day": TimePeriod.day,
+  "week": TimePeriod.week,
+  "month": TimePeriod.month,
+  "year": TimePeriod.year,
+};
+
+/// The option name of [period], the same in `--repetitions-unit`, `--wait-unit` and the JSON output.
+String timePeriodName(TimePeriod period) => period == TimePeriod.anyTime ? "any-time" : period.name;
+
+/// The options that set the frequency.
+const List<String> frequencyOptions = <String>["repetitions", "repetitions-unit", "wait", "wait-unit"];
+
+/// [thing] with the frequency options that [results] holds. An absent option keeps the value of [thing].
+ThingFS withFrequencyOptions(ArgResults results, ThingFS thing) {
+  final int? repetitions = _countOption(results, "repetitions", minimum: 1);
+  final int? wait = _countOption(results, "wait", minimum: 0);
+  final String? repetitionsUnit = results.option("repetitions-unit");
+  final String? waitUnit = results.option("wait-unit");
+  return thing.copyWith(
+    repetitions: repetitions,
+    repetitionsUnit: repetitionsUnit == null ? null : repetitionsUnits[repetitionsUnit],
+    wait: wait,
+    waitUnit: waitUnit == null ? null : waitUnits[waitUnit],
+  );
+}
+
+int? _countOption(ArgResults results, String option, {required int minimum}) {
+  final String? raw = results.option(option);
+  if (raw == null) return null;
+  final int? value = int.tryParse(raw);
+  if (value == null || value < minimum) throw thingOptionUsage("--$option must be a whole number, $minimum or more.");
+  return value;
+}
+
+const List<String> _dayNames = <String>["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+/// The weekly schedule of the `--schedule` windows [specs], or null when there is none.
+///
+/// A window equal to one of [current] (same days and times) keeps its id, so an unchanged window stays the same in the stored list.
+/// A new window takes its id from [newId].
+WeeklySchedule? weeklyScheduleOf(List<String> specs, WeeklySchedule? current, {required String Function() newId}) {
+  if (specs.isEmpty) return null;
+  final List<WeekSchedule> available = <WeekSchedule>[...?current?.list];
+  final List<WeekSchedule> windows = <WeekSchedule>[];
+  for (final String spec in specs) {
+    final WeekSchedule parsed = _parseWindow(spec, newId);
+    final WeekSchedule? same = available.where((WeekSchedule w) => _sameWindow(w, parsed)).firstOrNull;
+    if (same != null) available.remove(same);
+    windows.add(same ?? parsed);
+  }
+  return WeeklySchedule(windows);
+}
+
+bool _sameWindow(WeekSchedule a, WeekSchedule b) =>
+    a.timeFrame.start == b.timeFrame.start &&
+    a.timeFrame.end == b.timeFrame.end &&
+    <int>[for (int day = 1; day <= 7; day++) day].every((int day) => a.isDayIncluded(day) == b.isDayIncluded(day));
+
+WeekSchedule _parseWindow(String spec, String Function() newId) {
+  final CliException invalid = thingOptionUsage(
+    "--schedule \"$spec\" must be \"<days> <HH:MM>-<HH:MM>\", for example \"mon-fri 09:00-17:00\". Days: mon..sun, weekdays, weekends, daily.",
+  );
+  final List<String> parts = spec.trim().toLowerCase().split(RegExp(r"\s+"));
+  if (parts.length != 2) throw invalid;
+  final Set<int> days = <int>{};
+  for (final String token in parts[0].split(",")) {
+    final List<String> range = token.split("-");
+    if (token == "weekdays") {
+      days.addAll(<int>[1, 2, 3, 4, 5]);
+    } else if (token == "weekends") {
+      days.addAll(<int>[6, 7]);
+    } else if (token == "daily") {
+      days.addAll(<int>[1, 2, 3, 4, 5, 6, 7]);
+    } else if (range.length == 2 && _dayNames.contains(range[0]) && _dayNames.contains(range[1])) {
+      final int from = _dayNames.indexOf(range[0]) + 1;
+      final int to = _dayNames.indexOf(range[1]) + 1;
+      if (to < from) throw invalid;
+      days.addAll(<int>[for (int day = from; day <= to; day++) day]);
+    } else if (_dayNames.contains(token)) {
+      days.add(_dayNames.indexOf(token) + 1);
+    } else {
+      throw invalid;
+    }
+  }
+  final RegExpMatch? times = RegExp(r"^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$").firstMatch(parts[1]);
+  if (times == null) throw invalid;
+  final List<int> numbers = <int>[for (int i = 1; i <= 4; i++) int.parse(times.group(i)!)];
+  if (numbers[0] > 23 || numbers[2] > 23 || numbers[1] > 59 || numbers[3] > 59) throw invalid;
+  final DayTime start = DayTime(hour: numbers[0], minute: numbers[1]);
+  final DayTime end = DayTime(hour: numbers[2], minute: numbers[3]);
+  // The core includes a moment only strictly between the start and the end, so a window that does not end after it starts never matches.
+  if (!end.isAfter(start)) throw thingOptionUsage("--schedule \"$spec\": the end time must be after the start time.");
+  return WeekSchedule(
+    DayTimeFrame(start: start, end: end),
+    monday: days.contains(1),
+    tuesday: days.contains(2),
+    wednesday: days.contains(3),
+    thursday: days.contains(4),
+    friday: days.contains(5),
+    saturday: days.contains(6),
+    sunday: days.contains(7),
+    id: newId(),
+  );
+}
+
+/// The JSON form of [schedule]: one entry per window, with the days in the `--schedule` names.
+List<Object?> weeklyScheduleJson(WeeklySchedule? schedule) => <Object?>[
+  for (final WeekSchedule window in schedule?.list ?? <WeekSchedule>[])
+    <String, Object?>{
+      "id": window.id,
+      "days": <String>[
+        for (int day = 1; day <= 7; day++)
+          if (window.isDayIncluded(day)) _dayNames[day - 1],
+      ],
+      "start": window.timeFrame.start.toStringFormatted,
+      "end": window.timeFrame.end.toStringFormatted,
+    },
+];
 
 /// A usage error (exit code 64) with [message].
 CliException thingOptionUsage(String message) => CliException(ErrorCode.usage, message, exitCode: 64);

@@ -18,6 +18,7 @@ import "package:things_cli/src/commands/logout_command.dart";
 import "package:things_cli/src/commands/move_command.dart";
 import "package:things_cli/src/commands/next_command.dart";
 import "package:things_cli/src/commands/reject_command.dart";
+import "package:things_cli/src/commands/settings_command.dart";
 import "package:things_cli/src/commands/show_command.dart";
 import "package:things_cli/src/commands/snapshot_command.dart";
 import "package:things_cli/src/commands/things_command.dart";
@@ -97,6 +98,7 @@ class ThingsRunner extends CommandRunner<int> {
     addCommand(EditCommand(context, jsonMode: json));
     addCommand(MoveCommand(context, jsonMode: json));
     addCommand(RejectCommand(context, jsonMode: json));
+    addCommand(SettingsCommand(context, jsonMode: json));
     addCommand(SnapshotCommand(context, jsonMode: json));
     addCommand(AgentSkillCommand(context, jsonMode: json));
     addCommand(UpdateCommand(context, jsonMode: json));

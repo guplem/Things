@@ -13,7 +13,12 @@ class NextCommand extends ThingsCommand {
       ..addOption("minutes", help: "The time that you have from now, in minutes. Default: what is left of your session in the app.")
       ..addOption("groups", valueHelp: "a,b", help: "Consider only these groups (ids or names).")
       ..addOption("exclude-groups", valueHelp: "a,b", help: "Do not consider these groups (ids or names).")
-      ..addFlag("set-active", negatable: false, help: "Also store the picked Thing as your active Thing, like the app does.");
+      ..addFlag("set-active", negatable: false, help: "Also store the picked Thing as your active Thing, like the app does.")
+      ..addFlag(
+        "session-start",
+        negatable: false,
+        help: "This is the first pick of a new session: prefer a short Thing when your setting \"start with a short task\" is on, like the app.",
+      );
   }
 
   @override
@@ -38,7 +43,13 @@ class NextCommand extends ThingsCommand {
         : resolveGroupList(groupsOption, library);
     if (excludedOption != null) allowedGroups.removeAll(resolveGroupList(excludedOption, library));
 
-    final NextPick pick = NextPick.compute(library: library, now: now, availableTime: availableTime, allowedGroups: allowedGroups);
+    final NextPick pick = NextPick.compute(
+      library: library,
+      now: now,
+      availableTime: availableTime,
+      allowedGroups: allowedGroups,
+      sessionStart: argResults!.flag("session-start"),
+    );
     final ThingFS? best = pick.thing;
     final String? reason = pick.reason;
     final DateTime? nextAvailableAt = pick.nextAvailableAt;
