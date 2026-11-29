@@ -311,6 +311,7 @@ ThingFS rejectionEdited(ArgResults results, ThingFS thing, ThingsLibrary library
     "importance",
   ];
   if (!options.any(results.wasParsed)) return thing;
+  checkDependencyOptions(dependsOn: results.multiOption("depends-on"), dependsOnFully: results.multiOption("depends-on-fully"));
   final List<String> schedule = results.multiOption("schedule");
   ThingFS edited = withFrequencyOptions(results, thing).copyWith(
     importance: importanceOption(results),
