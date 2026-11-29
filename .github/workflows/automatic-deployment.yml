@@ -29,12 +29,14 @@ jobs:
           CREDITS_NAME: ${{ vars.CREDITS_NAME }}
           CREDITS_URL: ${{ vars.CREDITS_URL }}
           ADMIN_USER_IDS: ${{ vars.ADMIN_USER_IDS }}
+          # Through env, never inline: an inline secret becomes part of the script text.
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           if [ -z "$FIREBASE_PROJECT_ID" ]; then
             echo "::error::Missing repository VARIABLE 'FIREBASE_PROJECT_ID'. See 'Deploy your own instance' in the root README."
             exit 1
           fi
-          if [ -z "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" ]; then
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
             echo "::error::Missing repository SECRET 'FIREBASE_SERVICE_ACCOUNT'. See 'Deploy your own instance' in the root README."
             exit 1
           fi

@@ -4,7 +4,7 @@
 
 The repo had no agent-facing map. Every AI session rediscovered the same non-obvious facts: codegen must run before the app compiles, several file patterns are generated and must never be hand-edited, and pushing to `main` deploys to production. The only AI-instruction file was `.github/copilot-instructions.md`, which duplicated large parts of `things/README.md` and was read only by GitHub Copilot.
 
-The Galtea monorepo established a structure worth copying: a root `AGENTS.md` as the always-loaded map, skills for on-demand procedures, Claude subagents for delegated checks, and living ADRs. That repo serves many AI tools, so it keeps skills in a canonical `.agents/skills/` tree mirrored into a gitignored `.claude/skills/` by sync scripts. This repo is developed with Claude Code only, so that machinery is unnecessary here.
+Another repository of the same author established a structure worth copying: a root `AGENTS.md` as the always-loaded map, skills for on-demand procedures, Claude subagents for delegated checks, and living ADRs. That repo serves many AI tools, so it keeps skills in a canonical `.agents/skills/` tree mirrored into a gitignored `.claude/skills/` by sync scripts. This repo is developed with Claude Code only, so that machinery is unnecessary here.
 
 ## Decision
 
@@ -27,5 +27,5 @@ The Galtea monorepo established a structure worth copying: a root `AGENTS.md` as
 
 **Trade-offs and follow-up:**
 
-- Skills, subagents, and settings are Claude-Code-only surfaces. If another agent tool (Cursor, Codex) is adopted, move skills to a canonical `.agents/skills/` tree with a gitignored `.claude/skills/` mirror and a sync script, as the Galtea monorepo does.
+- Skills, subagents, and settings are Claude-Code-only surfaces. If another agent tool (Cursor, Codex) is adopted, move skills to a canonical `.agents/skills/` tree with a gitignored `.claude/skills/` mirror and a sync script, as that repository does.
 - If the number of skills grows enough that their always-loaded descriptions bloat startup context, add `disable-model-invocation: true` to the human-invoked ones and introduce an `/invoke` chaining skill.
