@@ -87,8 +87,10 @@ void main() {
       <String, Object?>{"id": "n1", "name": "Car"},
       <String, Object?>{"id": "n2", "name": "Laptop"},
     ];
+    final String loaded = firestore.updateTimeOf("users/$fakeUid");
     final CliRun result = await run(<String>["settings", "--group", "Work", "--unmet-need", "Laptop", "--json"]);
     expect(result.exitCode, 0, reason: result.err);
+    expect(onlyWrite().updateTime, loaded);
     expect(onlyWrite().fields, <String, Object?>{
       "unmetGroupNeeds": <String, Object?>{
         "g1": <Object?>["n1"],
@@ -97,7 +99,9 @@ void main() {
     });
 
     firestore.commits.clear();
+    final String reloaded = firestore.updateTimeOf("users/$fakeUid");
     await run(<String>["settings", "--group", "g1", "--met-need", "Car", "--json"]);
+    expect(onlyWrite().updateTime, reloaded);
     // A group without unmet Needs leaves the map, like the app.
     expect(onlyWrite().fields, <String, Object?>{
       "unmetGroupNeeds": <String, Object?>{
@@ -107,8 +111,22 @@ void main() {
   });
 
   test("--clear-unmet-needs marks every Need as met, like the app's session start", () async {
+    final String loaded = firestore.updateTimeOf("users/$fakeUid");
     await run(<String>["settings", "--clear-unmet-needs", "--json"]);
     expect(onlyWrite().fields, <String, Object?>{"unmetGroupNeeds": <String, Object?>{}});
+    expect(onlyWrite().updateTime, loaded);
+  });
+
+  test("--prefer-group fails for an unknown group, and removes a stored id whose group is gone", () async {
+    expect(jsonError(await run(<String>["settings", "--prefer-group", "Wrok", "--json"]))["code"], "group_not_found");
+    expect(firestore.commits, isEmpty);
+
+    firestore.documents["users/$fakeUid"]!["avoidedGroups"] = <Object?>["left-group", "g2"];
+    final CliRun result = await run(<String>["settings", "--prefer-group", "left-group", "--json"]);
+    expect(result.exitCode, 0, reason: result.err);
+    expect(onlyWrite().fields, <String, Object?>{
+      "avoidedGroups": <Object?>["g2"],
+    });
   });
 
   test("--minimum-importance and --no-start-with-short-task write one field each", () async {
