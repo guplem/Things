@@ -143,3 +143,7 @@ Map<String, Object?> identityJson(Credentials credentials) => <String, Object?>{
   "projectId": credentials.projectId,
   "instance": credentials.instanceUrl,
 };
+
+/// The time zone of [now], the zone in which the CLI reads weekly schedules and dates given without a zone: the zone of
+/// the machine, or of the `TZ` environment variable. It is visible so that a wrong zone (for example a server in UTC) shows.
+Map<String, Object?> timeZoneJson(DateTime now) => <String, Object?>{"timeZone": now.timeZoneName, "utcOffsetMinutes": now.timeZoneOffset.inMinutes};

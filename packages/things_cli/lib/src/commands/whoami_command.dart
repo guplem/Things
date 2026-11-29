@@ -13,13 +13,17 @@ class WhoamiCommand extends ThingsCommand {
   @override
   Future<CommandOutput> execute() async {
     final Credentials credentials = session.credentials;
+    final DateTime now = context.now();
     return CommandOutput(
-      json: identityJson(credentials),
+      json: <String, Object?>{...identityJson(credentials), ...timeZoneJson(now)},
       text: [
         "${credentials.email} (${credentials.uid})",
         "Project: ${credentials.projectId}",
         if (credentials.instanceUrl != null) "Instance: ${credentials.instanceUrl}",
+        "Time zone: ${now.timeZoneName} (UTC${now.timeZoneOffset.isNegative ? "-" : "+"}${minutesText(now.timeZoneOffset.inMinutes.abs())})",
       ].join("\n"),
     );
   }
 }
+
+String minutesText(int minutes) => "${(minutes ~/ 60).toString().padLeft(2, "0")}:${(minutes % 60).toString().padLeft(2, "0")}";
