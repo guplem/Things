@@ -45,6 +45,9 @@ abstract final class ErrorCode {
   static const String downloadFailed = "download_failed";
   static const String checksumMismatch = "checksum_mismatch";
   static const String installDirNotWritable = "install_dir_not_writable";
+  static const String dependencyCycle = "dependency_cycle";
+  static const String dependencyIncompatible = "dependency_incompatible";
+  static const String dependencyNotFound = "dependency_not_found";
   static const String internal = "internal_error";
 
   /// Every code above. The agent skill test checks that the skill names only these codes.
@@ -92,6 +95,9 @@ abstract final class ErrorCode {
     downloadFailed,
     checksumMismatch,
     installDirNotWritable,
+    dependencyCycle,
+    dependencyIncompatible,
+    dependencyNotFound,
     internal,
   ];
 }

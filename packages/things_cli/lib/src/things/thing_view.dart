@@ -95,8 +95,24 @@ class ThingState {
       "blockReason": blockReason?.name,
       "completion": completion,
       "deleted": deleted,
+      "dependencies": <Object?>[for (final Dependency dependency in thing.dependencies) _dependencyJson(dependency)],
+      "needs": <Object?>[
+        for (final String id in thing.needs) <String, Object?>{"id": id, "name": library.groupNeedName(thing.groupId, id)},
+      ],
       "nextExecutionDate": nextExecution != null && nextExecution.isAfter(now) ? nextExecution.toUtc().toIso8601String() : null,
       "url": ?thingUrl(instanceUrl, thing.groupId, thing.id!),
+    };
+  }
+
+  Map<String, Object?> _dependencyJson(Dependency dependency) {
+    final ThingFS? required = library.things.where((ThingFS t) => t.id == dependency.thingId && t.groupId == dependency.groupId).firstOrNull;
+    return <String, Object?>{
+      "thingId": dependency.thingId,
+      "groupId": dependency.groupId,
+      "name": required?.name,
+      "completionCriteria": dependency.completionCriteria.name,
+      // The core counts a Thing that nobody can read as completed, so it never blocks the dependant.
+      "completed": dependency.isCompleted(requiredThing: required, date: now),
     };
   }
 

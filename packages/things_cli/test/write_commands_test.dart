@@ -171,8 +171,8 @@ void main() {
         "documentType": "Thing",
       });
       final Map<String, Object?> thing = jsonOut(result)["thing"]! as Map<String, Object?>;
-      expect(thing["id"], "auto-1");
-      expect(thing["url"], "https://things.example.com/#/thing/g1/auto-1");
+      expect(thing["id"], "new-doc-1");
+      expect(thing["url"], "https://things.example.com/#/thing/g1/new-doc-1");
     });
 
     test("uses the app's defaults for the options that are not given", () async {
