@@ -163,6 +163,8 @@
   "cloudDisconnected": "No internet connection",
   "noThingToActivateFound": "No things can be done now",
   "noThingToActivateFoundExplanation": "There are no Things that can be done right now.\nYou can create a new Thing or update your session configuration\n\nIf your session configuration is correct, you can rest 😉",
+  "thingsHeldBackByUnmetNeeds": "{count, plural, =1{1 Thing waits} other{{count} Things wait}} for a need that is not covered. Mark your covered needs again to make {count, plural, =1{it} other{them}} available.",
+  "@thingsHeldBackByUnmetNeeds": {"placeholders": {"count": {"type": "num"}}},
   "refresh": "Refresh",
   "newActiveThingRecommended": "New active Thing recommended",
   "newActiveThingRecommendedDescription": "A different Thing is recommended for this moment. Do you want to switch your active Thing?",

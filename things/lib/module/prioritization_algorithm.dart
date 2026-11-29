@@ -5,6 +5,7 @@ import "package:things/module/group/data/group_repository.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/data/group_avoidance_type.dart";
+import "package:things/module/user/data/user_fs.dart";
 import "package:things/module/user/data/user_repository.dart";
 import "package:things/module/user/session_start.dart";
 import "package:things/router/app_router.dart";
@@ -43,6 +44,21 @@ class PrioritizationAlgorithm {
       unmetNeeds: unmetNeeds,
       minimumImportance: minimumImportance ?? _userMinimumImportance,
       validNeedIdsByGroup: _validNeedIdsByGroup(),
+      preferShortDuration: preferShortDuration,
+    );
+  }
+
+  /// The Thing that becomes the logged user's active Thing: `Prioritization.pickActiveThing` with every setting of the
+  /// logged user, including the Needs marked as unmet, like the session schedule (issue #73).
+  static ThingFS? pickActiveThing({DateTime? date, Duration? availableTime, bool preferShortDuration = false}) {
+    date ??= DateTime.now();
+    final UserFS user = LoggedUserService().userNotifier.value!;
+    return Prioritization.pickActiveThing(
+      user: user,
+      allThings: ThingRepository().rawData,
+      groups: GroupRepository().rawData,
+      date: date,
+      availableTime: availableTime ?? user.getRemainingSessionTime(date: date),
       preferShortDuration: preferShortDuration,
     );
   }
@@ -97,19 +113,30 @@ class PrioritizationAlgorithm {
       final bool startWithShortTask = LoggedUserService().userNotifier.value?.startSessionWithShortTask ?? true;
       final bool preferShortDuration = startWithShortTask && isFirstThingInSession;
 
-      ThingFS? selectedThing = PrioritizationAlgorithm.getBest(
-        availableTime: Duration(seconds: availableTimeInSeconds),
-        preferShortDuration: preferShortDuration,
-      );
+      final DateTime now = DateTime.now();
+      final Duration availableTime = Duration(seconds: availableTimeInSeconds);
+      ThingFS? selectedThing = pickActiveThing(date: now, availableTime: availableTime, preferShortDuration: preferShortDuration);
       if (selectedThing != null) {
         UserRepository().updateActiveThing(newThing: selectedThing, removeActiveThingIfEqualsGivenThing: false);
       } else {
+        // Say when only Needs marked as unmet hold Things back, so the person knows what to change.
+        final Set<ThingFS> heldBack = Prioritization.heldBackByUnmetNeeds(
+          user: LoggedUserService().userNotifier.value!,
+          allThings: ThingRepository().rawData,
+          groups: GroupRepository().rawData,
+          date: now,
+          availableTime: availableTime,
+        );
         showDialog(
           context: context,
           builder: (context) {
             return AlertDialog(
               title: Text(localizedText(context).noThingToActivateFound),
-              content: Text(localizedText(context).noThingToActivateFoundExplanation),
+              content: Text(
+                heldBack.isEmpty
+                    ? localizedText(context).noThingToActivateFoundExplanation
+                    : "${localizedText(context).noThingToActivateFoundExplanation}\n\n${localizedText(context).thingsHeldBackByUnmetNeeds(heldBack.length)}",
+              ),
               actions: [TextButton(onPressed: () => AppRouter().maybePop(), child: Text(localizedText(context).okay))],
             );
           },

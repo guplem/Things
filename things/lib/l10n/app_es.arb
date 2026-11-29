@@ -163,6 +163,7 @@
   "cloudDisconnected": "Sin conexión a internet",
   "noThingToActivateFound": "Ninguna Cosa se puede hacer ahora",
   "noThingToActivateFoundExplanation": "No hay ninguna Cosa que se pueda hacer ahora mismo.\nPuedes crear una nueva Cosa o actualizar la configuración de tu sesión.\n\nSi tu sesión está correctamente configurada, puedes tomarte un descanso 😉",
+  "thingsHeldBackByUnmetNeeds": "{count, plural, =1{1 Cosa espera} other{{count} Cosas esperan}} una necesidad que no está cubierta. Vuelve a marcar tus necesidades cubiertas para que {count, plural, =1{esté disponible} other{estén disponibles}}.",
   "refresh": "Actualizar",
   "newActiveThingRecommended": "Nueva Cosa activa recomendada",
   "newActiveThingRecommendedDescription": "¿Hay una Cosa diferente recomendada para este momento. ¿Quieres cambiar tu Cosa activa?",

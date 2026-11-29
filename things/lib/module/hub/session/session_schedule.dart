@@ -46,7 +46,7 @@ class SessionSchedule extends StatelessWidget {
                       IconButton(
                         onPressed: () async {
                           LoggedUserService().updateSchedule(user: user);
-                          final ThingFS? recommended = PrioritizationAlgorithm.getBest();
+                          final ThingFS? recommended = PrioritizationAlgorithm.pickActiveThing();
                           final String? currentActiveId = user.activeThing;
                           if (recommended != null && currentActiveId != null && recommended.id != currentActiveId) {
                             if (!context.mounted) return;
