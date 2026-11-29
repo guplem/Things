@@ -274,6 +274,14 @@ class UserRepository extends iRepository<UserFS> {
         );
   }
 
+  /// Partially updates the logged user with [fields], the stored fields of a core mutation (for example `UserMutations.rejectionChanges`).
+  Future<void> updateFields(Map<String, dynamic> fields) {
+    return _documentOfLoggedUser()
+        .update(fields)
+        .then((_) => Debug.logUploaded("Updated the logged user's fields ${fields.keys.toList()}"))
+        .catchError((error) => Debug.logError("Failed to update the logged user's fields ${fields.keys.toList()}: $error"));
+  }
+
   Future<void> updateSessionDuration({required Duration newSessionDuration}) {
     return _documentOfLoggedUser()
         .update(UserMutations.sessionDuration(sessionDuration: newSessionDuration, now: DateTime.now()))

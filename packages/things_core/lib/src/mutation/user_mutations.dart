@@ -66,6 +66,35 @@ abstract final class UserMutations {
   static Map<String, dynamic> startSessionWithShortTask({required bool startSessionWithShortTask}) =>
       _storedFields(UserFS(startSessionWithShortTask: startSessionWithShortTask), <String>["startSessionWithShortTask"]);
 
+  /// The fields of [user] that the app's rejection page also writes when a person turns [thing] into [edited] before a
+  /// rejection:
+  ///  - each Need that [edited] adds becomes unmet for the person in the Thing's group;
+  ///  - new durations shorten the session to [edited]'s expected duration when there is no session or it is longer
+  ///    (the session restarts [now]);
+  ///  - a new importance above the person's minimum importance becomes the new minimum.
+  ///
+  /// It returns an empty map when none applies.
+  static Map<String, dynamic> rejectionChanges({required UserFS user, required ThingFS thing, required ThingFS edited, required DateTime now}) {
+    final Map<String, dynamic> fields = <String, dynamic>{};
+    final Set<String> addedNeeds = edited.needs.difference(thing.needs);
+    if (addedNeeds.isNotEmpty) {
+      final Set<String> unmet = <String>{...?user.unmetNeeds[thing.groupId], ...addedNeeds};
+      fields.addAll(
+        unmetNeeds(
+          unmetNeeds: unmetNeedsForGroup(user: user, groupId: thing.groupId, unmetNeedIds: unmet),
+        ),
+      );
+    }
+    final bool durationsChanged = edited.durationMin != thing.durationMin || edited.durationMax != thing.durationMax;
+    if (durationsChanged && (user.sessionDuration == null || user.sessionDuration! > edited.expectedDuration)) {
+      fields.addAll(sessionDuration(sessionDuration: edited.expectedDuration, now: now));
+    }
+    if (edited.importance != thing.importance && edited.importance > user.minimumImportanceRequired) {
+      fields.addAll(minimumImportanceRequired(minimumImportance: edited.importance));
+    }
+    return fields;
+  }
+
   static Map<String, dynamic> _storedFields(UserFS partial, List<String> keys) {
     final Map<String, dynamic> all = partial.toMap();
     return <String, dynamic>{for (final String key in keys) key: all[key]};
