@@ -47,6 +47,8 @@ The algorithm in `PrioritizationAlgorithm.getBest()` (which calls `Prioritizatio
 4. **Rejection history** (oldest rejection first)
    - Among equal duration Things, prefer those the user hasn't rejected recently
 
+Before the ranking, the algorithm leaves out every Thing that cannot be done now. A Thing that needs a Need that the user marked as not covered is left out too. The pick of the active Thing (`Prioritization.pickActiveThing`) and the session schedule both apply this rule, so the app never proposes such a Thing.
+
 **Thing States:**
 - `blocked()`: Cannot be done now (future start date, unfinished dependency, recently rejected, deleted, outside weekly schedule, too long for remaining time, or fully finished)
 - `impossibleToDo()`: Has an unmet need

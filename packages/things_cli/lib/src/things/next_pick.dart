@@ -3,7 +3,7 @@ import "package:things_core/things_core.dart";
 
 /// The answer to "what should I do now?", computed like the app's `PrioritizationAlgorithm.updateActiveThing`.
 class NextPick {
-  NextPick._({required this.thing, required this.reason, required this.availableTime, required this.nextAvailableAt});
+  NextPick._({required this.thing, required this.reason, required this.availableTime, required this.nextAvailableAt, this.heldBackByUnmetNeeds = 0});
 
   /// Picks the best Thing of [allowedGroups] for [availableTime] from [now], with the person's settings.
   factory NextPick.compute({
@@ -16,24 +16,29 @@ class NextPick {
     if (availableTime <= Duration.zero) {
       return NextPick._(thing: null, reason: "noAvailableTime", availableTime: Duration.zero, nextAvailableAt: null);
     }
-    final UserFS user = library.user;
-    final ThingFS? best = Prioritization.getBest(
+    final Set<ThingFS> otherGroups = library.things.where((ThingFS thing) => !allowedGroups.contains(thing.groupId)).toSet();
+    // The same core call as the app's PrioritizationAlgorithm.updateActiveThing, so both pick the same Thing.
+    final ThingFS? best = Prioritization.pickActiveThing(
+      user: library.user,
       allThings: library.things,
-      avoidSelecting: library.things.where((ThingFS thing) => !allowedGroups.contains(thing.groupId)).toSet(),
+      groups: library.groups,
       date: now,
       availableTime: availableTime,
-      avoidedGroups: user.avoidedGroups,
-      groupAvoidanceType: user.groupAvoidanceType,
-      // The app's PrioritizationAlgorithm.updateActiveThing passes no unmet Needs, so they do not block a Thing there either.
-      unmetNeeds: null,
-      minimumImportance: user.minimumImportanceRequired,
-      validNeedIdsByGroup: Prioritization.validNeedIdsByGroup(library.groups),
+      avoidSelecting: otherGroups,
     );
     if (best != null) return NextPick._(thing: best, reason: null, availableTime: availableTime, nextAvailableAt: null);
     return NextPick._(
       thing: null,
       reason: "nothingAvailable",
       availableTime: availableTime,
+      heldBackByUnmetNeeds: Prioritization.heldBackByUnmetNeeds(
+        user: library.user,
+        allThings: library.things,
+        groups: library.groups,
+        date: now,
+        availableTime: availableTime,
+        avoidSelecting: otherGroups,
+      ).length,
       nextAvailableAt: Prioritization.nextAvailabilityDate(
         things: library.things.where((ThingFS thing) => allowedGroups.contains(thing.groupId) && !thing.deleted(date: now)).toSet(),
         after: now,
@@ -51,4 +56,7 @@ class NextPick {
 
   /// When a repeating Thing becomes available again, if the core can tell. Only when [reason] is `nothingAvailable`.
   final DateTime? nextAvailableAt;
+
+  /// How many Things only a Need marked as unmet holds back. Only when [reason] is `nothingAvailable`.
+  final int heldBackByUnmetNeeds;
 }

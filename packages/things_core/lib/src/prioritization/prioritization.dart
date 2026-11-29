@@ -4,6 +4,7 @@ import "package:things_core/src/group/group_fs.dart";
 import "package:things_core/src/dependency/dependency.dart";
 import "package:things_core/src/thing/thing_fs.dart";
 import "package:things_core/src/user/group_avoidance_type.dart";
+import "package:things_core/src/user/user_fs.dart";
 import "package:things_core/src/util/core_log.dart";
 
 /// Algorithm for selecting the best Thing to work on based on importance,
@@ -257,6 +258,56 @@ abstract final class Prioritization {
       }
     }
     return result;
+  }
+
+  /// The Thing that becomes the person's active Thing: [getBest] with every setting of [user], including the Needs
+  /// that [user] marked as unmet. A Thing that needs an unmet Need is not ready, so it is never picked, exactly as the
+  /// session schedule ([getSchedule]) leaves it out (issue #73). The app's `updateActiveThing` and the CLI's
+  /// `things next` both call this, so they cannot drift apart.
+  static ThingFS? pickActiveThing({
+    required UserFS user,
+    required Set<ThingFS> allThings,
+    required Iterable<GroupFS> groups,
+    required DateTime date,
+    required Duration availableTime,
+    Set<ThingFS> avoidSelecting = const {},
+    bool preferShortDuration = false,
+  }) => getBest(
+    allThings: allThings,
+    avoidSelecting: avoidSelecting,
+    date: date,
+    availableTime: availableTime,
+    avoidedGroups: user.avoidedGroups,
+    groupAvoidanceType: user.groupAvoidanceType,
+    unmetNeeds: user.unmetNeeds,
+    minimumImportance: user.minimumImportanceRequired,
+    validNeedIdsByGroup: validNeedIdsByGroup(groups),
+    preferShortDuration: preferShortDuration,
+  );
+
+  /// The Things that [pickActiveThing] would consider if every Need of [user] were met: the ones that only an unmet
+  /// Need holds back. Clients show it when nothing can be picked, so the person knows why.
+  static Set<ThingFS> heldBackByUnmetNeeds({
+    required UserFS user,
+    required Set<ThingFS> allThings,
+    required Iterable<GroupFS> groups,
+    required DateTime date,
+    required Duration availableTime,
+    Set<ThingFS> avoidSelecting = const {},
+  }) {
+    Set<ThingFS> candidates(Map<String, Set<String>>? unmetNeeds) => getThingsToDo(
+      allThings: allThings,
+      thingsToFilter: allThings.difference(avoidSelecting),
+      date: date,
+      endAvailableTime: date.add(availableTime),
+      unmetNeeds: unmetNeeds,
+      includeOnlyThoseThatCanBeDoneAtGivenDate: true,
+      minimumImportance: user.minimumImportanceRequired,
+      avoidedGroups: user.avoidedGroups,
+      groupAvoidanceType: user.groupAvoidanceType,
+      validNeedIdsByGroup: validNeedIdsByGroup(groups),
+    );
+    return candidates(null).difference(candidates(user.unmetNeeds));
   }
 
   /// If [includeOnlyThoseThatCanBeDoneAtGivenDate] the filtering will remove all blocked things. If false, all Things that "require work" will be returned, no matter the dependencies, startDate, ...

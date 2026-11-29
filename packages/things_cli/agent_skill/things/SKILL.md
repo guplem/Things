@@ -65,7 +65,7 @@ These commands accept only a group id or an exact name, never a loose name.
 4. Show the Thing with its name, group and `url`.
 5. Run `things next --set-active --json` only after the person accepts the Thing. It makes the Thing their active Thing in the app.
 
-When `thing` is null, read `reason`: `noAvailableTime` means that the session has no time left (ask how much time they have, then pass `--minutes`). `nothingAvailable` means that nothing fits now; give `nextAvailableAt` when it is not null.
+When `thing` is null, read `reason`: `noAvailableTime` means that the session has no time left (ask how much time they have, then pass `--minutes`). `nothingAvailable` means that nothing fits now; give `nextAvailableAt` when it is not null. When `heldBackByUnmetNeeds` is above 0, tell the person that this many Things wait for a Need that they marked as unmet in the app.
 
 ## Groups and projects
 

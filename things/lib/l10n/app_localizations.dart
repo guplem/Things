@@ -1058,6 +1058,12 @@ abstract class AppLocalizations {
   /// **'There are no Things that can be done right now.\nYou can create a new Thing or update your session configuration\n\nIf your session configuration is correct, you can rest 😉'**
   String get noThingToActivateFoundExplanation;
 
+  /// No description provided for @thingsHeldBackByUnmetNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Thing waits} other{{count} Things wait}} for a need that is not covered. Mark your covered needs again to make {count, plural, =1{it} other{them}} available.'**
+  String thingsHeldBackByUnmetNeeds(num count);
+
   /// No description provided for @refresh.
   ///
   /// In en, this message translates to:
