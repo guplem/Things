@@ -77,11 +77,22 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 ## Writing
 
 - **Add:** choose the group from the person's own rules about what goes where. When no rule fits, ask. Set `--importance` with a level name: `negligible`, `desirable`, `mandatory` (the default) or `critical`. Optional: `--description`, `--duration-min` and `--duration-max` in minutes, `--start` and `--finish` dates.
+- **Needs:** pass `--need <id>` on `add` or `edit` (repeatable) when a Thing needs something that the group defines, for example a person who must be present. `things group needs <group id> --json` lists them. `edit --remove-need` removes one.
 - **Edit:** pass only the fields that change; the others stay. To remove a value, pass `--clear` with one or more of: `description`, `start`, `finish`. Keep a long-running Thing up to date this way: write the current step in `--description`, and move `--start` while the matter waits for someone.
 - **Move:** confirm with the person first. The Thing gets a new id: use the `thing` of the result from then on. Its Needs, the Things that depend on it, and the active Thing follow it.
 - **Complete** and **reject** need no confirmation when the person asked for them. Reject means "not now": Things does not pick the Thing again for 15 minutes.
 - **Delete** (`reject --delete`): confirm with the person first. The app can restore a deleted Thing.
 - **Dashboard:** if the person's setup names a snapshot file, run `things snapshot --out <that file> --json` after each write.
+
+## A chain of steps
+
+For a long matter with steps in order, make one Thing per step:
+
+1. Add the first step: `things add --group <group id> --name <step 1> --json`. Read `groupId` and `id` of the `thing` in the result.
+2. Add each next step with `--depends-on <groupId/thingId of the step before>`. Repeat `--depends-on` when a step waits for more than one.
+3. Things then proposes only a step whose earlier steps are done. Completing a step unblocks the next one. Do not propose a blocked step yourself.
+
+`things edit <thing> --depends-on <thing>` and `--remove-dependency <thing>` change the order later. The `dependencies` of a Thing in a result say which steps it waits for and whether each one is `completed`.
 
 ## Links
 
@@ -106,7 +117,8 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 | `not_logged_in`, `session_expired` | Ask the person to run `things login` (see "Login"). Stop. |
 | `thing_not_found`, `group_not_found` | Run `things list --json` or `things groups --json` to find the right id. |
 | `thing_ambiguous`, `group_ambiguous` | Use `groupId/thingId`, or the group id, from the message. |
-| `invalid_thing` | Tell the person what is missing (a name, or a valid dependency). |
+| `invalid_thing` | Tell the person what is missing (a name). |
+| `dependency_cycle`, `dependency_incompatible`, `dependency_not_found`, `need_ambiguous` | The dependencies or Needs you passed are not possible, not there, or not unique (for `need_ambiguous`, use the id from the message). Read the message, fix the command, and try once more. |
 | `user_not_found` | Ask the person to open the app and log in once. |
 | `concurrent_change` | Someone changed the same data at the same time, and nothing was written. Run the same command again once. If it fails again, tell the person. `group delete` can stop halfway: its message then says so, and the same command finishes the job. |
 | `not_found`, `already_exists` | Nothing was written. Run `things list --json` to get the current ids, then try once more. |

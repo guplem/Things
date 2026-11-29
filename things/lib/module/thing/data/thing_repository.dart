@@ -291,29 +291,15 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
   }
 
   Future<void> dependenciesChange({required ThingRef thingReference, required Set<Dependency> dependencies}) {
-    DateTime updateDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(
-      groupId: thingReference.groupId,
-      id: thingReference.thingId,
-      dependencies: dependencies,
-      updateDate: updateDate,
-    ).toMap();
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({"dependencies": thingJson["dependencies"], "updateDate": thingJson["updateDate"]})
+        .update(ThingMutations.dependenciesChange(dependencies: dependencies, now: DateTime.now()))
         .then((_) => Debug.logUploaded("Updated thing to have dependencies of '$dependencies'"))
         .catchError((error) => Debug.logError("Failed to update thing to have dependencies of '$dependencies': $error"));
   }
 
   Future<void> needsChange({required ThingRef thingReference, required Set<String> needs}) {
-    DateTime updateDate = DateTime.now();
-    Map<String, dynamic> thingJson = ThingFS(
-      groupId: thingReference.groupId,
-      id: thingReference.thingId,
-      needs: needs,
-      updateDate: updateDate,
-    ).toMap();
     return documentReference([thingReference.groupId, thingReference.thingId])
-        .update({"needs": thingJson["needs"], "updateDate": thingJson["updateDate"]})
+        .update(ThingMutations.needsChange(needs: needs, now: DateTime.now()))
         .then((_) => Debug.logUploaded("Updated thing to have needs of '$needs'"))
         .catchError((error) => Debug.logError("Failed to update thing to have needs of '$needs': $error"));
   }

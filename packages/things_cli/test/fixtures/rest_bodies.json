@@ -754,6 +754,287 @@
           ]
         }
       }
+    ],
+    "add --depends-on --need": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "create",
+        "path": "groups/g1/things",
+        "documentId": "new-doc-1",
+        "body": {
+          "fields": {
+            "creationId": {
+              "stringValue": "creation-id-1"
+            },
+            "name": {
+              "stringValue": "Step 2"
+            },
+            "description": {
+              "nullValue": null
+            },
+            "completionDates": {
+              "arrayValue": {}
+            },
+            "deletionDate": {
+              "nullValue": null
+            },
+            "startDate": {
+              "nullValue": null
+            },
+            "finishDate": {
+              "nullValue": null
+            },
+            "weeklySchedule": {
+              "nullValue": null
+            },
+            "importance": {
+              "doubleValue": 0.6666666666666666
+            },
+            "needs": {
+              "arrayValue": {
+                "values": [
+                  {
+                    "stringValue": "n1"
+                  }
+                ]
+              }
+            },
+            "lastRejection": {
+              "nullValue": null
+            },
+            "durationMin": {
+              "integerValue": "0"
+            },
+            "durationMax": {
+              "integerValue": "300000000"
+            },
+            "repetitions": {
+              "integerValue": "1"
+            },
+            "repetitionsUnit": {
+              "integerValue": "-1"
+            },
+            "wait": {
+              "integerValue": "0"
+            },
+            "waitUnit": {
+              "integerValue": "2"
+            },
+            "dependencies": {
+              "arrayValue": {
+                "values": [
+                  {
+                    "mapValue": {
+                      "fields": {
+                        "thingId": {
+                          "stringValue": "t1"
+                        },
+                        "groupId": {
+                          "stringValue": "g1"
+                        },
+                        "completionCriteria": {
+                          "integerValue": "1"
+                        },
+                        "dependantThingId": {
+                          "stringValue": "new-doc-1"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "mapValue": {
+                      "fields": {
+                        "thingId": {
+                          "stringValue": "t5"
+                        },
+                        "groupId": {
+                          "stringValue": "g2"
+                        },
+                        "completionCriteria": {
+                          "integerValue": "1"
+                        },
+                        "dependantThingId": {
+                          "stringValue": "new-doc-1"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "lastUpdateOfDependants": {
+              "nullValue": null
+            },
+            "updateDate": {
+              "stringValue": "2026-01-01T12:00:00.000Z"
+            },
+            "documentType": {
+              "stringValue": "Thing"
+            }
+          }
+        }
+      }
+    ],
+    "edit --depends-on --need": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/groups/g2/things/t5",
+                "fields": {
+                  "needs": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "n1"
+                        }
+                      ]
+                    }
+                  },
+                  "dependencies": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "mapValue": {
+                            "fields": {
+                              "thingId": {
+                                "stringValue": "t1"
+                              },
+                              "groupId": {
+                                "stringValue": "g1"
+                              },
+                              "completionCriteria": {
+                                "integerValue": "1"
+                              },
+                              "dependantThingId": {
+                                "stringValue": "t5"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "updateDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "needs",
+                  "dependencies",
+                  "updateDate"
+                ]
+              },
+              "currentDocument": {
+                "updateTime": "{{updateTime:groups/g2/things/t5}}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "edit --remove-dependency": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/groups/g1/things/legacy-dependant",
+                "fields": {
+                  "dependencies": {
+                    "arrayValue": {}
+                  },
+                  "updateDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "dependencies",
+                  "updateDate"
+                ]
+              },
+              "currentDocument": {
+                "updateTime": "{{updateTime:groups/g1/things/legacy-dependant}}"
+              }
+            }
+          ]
+        }
+      }
     ]
   }
 }
