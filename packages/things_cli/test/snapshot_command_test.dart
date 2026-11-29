@@ -55,7 +55,8 @@ void main() {
     expect(file["availableMinutes"], 50);
     expect((file["activeThing"]! as Map<String, Object?>)["id"], "t5");
     expect(file["activeThingSince"], "2026-01-01T11:00:00.000Z");
-    expect((file["nextThing"]! as Map<String, Object?>)["id"], "t1");
+    // Like the app's pick, not t1: the seeded user marks t1's Need as unmet (issue #73).
+    expect((file["nextThing"]! as Map<String, Object?>)["id"], "t5");
     expect(file["nextThingReason"], isNull);
     expect(file["groups"], <Object?>[
       <String, Object?>{"id": "g1", "name": "Home", "url": "https://things.example.com/#/group/g1", "readyThingCount": 2},
