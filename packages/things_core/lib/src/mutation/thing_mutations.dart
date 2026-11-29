@@ -96,6 +96,11 @@ abstract final class ThingMutations {
     <String>[...frequencyKeys, "updateDate"],
   );
 
+  /// Whether the "too often" reason of the app's rejection page, with [frequency], records a completion now: a person who
+  /// says that a Thing repeats did it recently, so it counts as done and comes back after its wait. The caller records the
+  /// completion ([complete]) only when the Thing is not already temporarily or fully finished, like the rejection page.
+  static bool rejectionFrequencyMeansDone(FrequencyData? frequency) => frequency != null && (frequency.isInfinite || frequency.repetitions > 1);
+
   /// The fields that the app's `ThingRepository.scheduleChange` writes: the start date, the weekly schedule and `updateDate`.
   static Map<String, dynamic> scheduleChange({required DateTime? start, required WeeklySchedule? weeklySchedule, required DateTime now}) =>
       _storedFields(ThingFS(groupId: "", startDate: start, weeklySchedule: weeklySchedule, updateDate: now), <String>[

@@ -50,4 +50,23 @@ void main() {
     expect(changes(thing.copyWith(importance: 1)), <String, dynamic>{"minimumImportanceRequired": 1});
     expect(changes(thing.copyWith(importance: 0), of: user.copyWith(minimumImportanceRequired: 0.5)), isEmpty);
   });
+
+  group("ThingMutations.rejectionFrequencyMeansDone, the rejection page's \"too often\" reason", () {
+    test("a frequency that repeats means the Thing was done now and comes back after its wait", () {
+      expect(ThingMutations.rejectionFrequencyMeansDone(const FrequencyData(repetitions: 1, repetitionsUnit: TimePeriod.week)), isTrue);
+      expect(ThingMutations.rejectionFrequencyMeansDone(const FrequencyData(repetitions: 3, repetitionsUnit: TimePeriod.total)), isTrue);
+    });
+
+    test("a frequency that does not repeat, or no frequency, records nothing", () {
+      expect(ThingMutations.rejectionFrequencyMeansDone(const FrequencyData(repetitions: 1, repetitionsUnit: TimePeriod.total)), isFalse);
+      expect(ThingMutations.rejectionFrequencyMeansDone(const FrequencyData(repetitions: 1, repetitionsUnit: TimePeriod.anyTime)), isFalse);
+      expect(ThingMutations.rejectionFrequencyMeansDone(null), isFalse);
+    });
+  });
+
+  test("a frequency change built from the editor's data keeps the Thing's finish date (the rejection page's fix)", () {
+    final ThingFS withDeadline = thing.copyWith(finishDate: DateTime.utc(2026, 12, 31));
+    final FrequencyData edited = FrequencyData.fromThing(withDeadline).copyWith(repetitions: 2, repetitionsUnit: TimePeriod.week);
+    expect(ThingMutations.frequencyChange(frequency: edited, now: now)["finishDate"], "2026-12-31T00:00:00.000Z");
+  });
 }
