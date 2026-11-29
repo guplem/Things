@@ -26,7 +26,7 @@ import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
-import "package:things_core/things_core.dart" show UserMutations;
+import "package:things_core/things_core.dart" show ThingMutations, UserMutations;
 
 @RoutePage()
 class RejectionPage extends StatefulWidget {
@@ -252,7 +252,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           frequency = newValue;
                                           if (savedThing != null) warnIfDependantWillBeEternallyBlocked(context, _getUpdated(savedThing));
                                           setForbidingSaveErrorsFor(savedThing);
-                                          isFinished = newValue != null && (newValue.isInfinite || newValue.repetitions > 1);
+                                          isFinished = ThingMutations.rejectionFrequencyMeansDone(newValue);
                                         },
                                       ),
                                       icon: RejectionIcon.frequency,
@@ -483,14 +483,8 @@ class _RejectionPageState extends State<RejectionPage> {
 
       // Frequency
       if (frequency != null) {
-        FrequencyData newFrequency = FrequencyData(
-          waitUnit: frequency!.waitUnit,
-          repetitionsUnit: frequency!.repetitionsUnit,
-          repetitions: frequency!.repetitions,
-          wait: frequency!.wait,
-          // frequencyChange writes the finish date too, so leaving it out would erase the Thing's deadline.
-          finishDate: frequency!.finishDate,
-        );
+        // The editor's data holds the finish date too; frequencyChange writes it, so it must not be dropped here.
+        final FrequencyData newFrequency = frequency!;
         if (newFrequency != FrequencyData.fromThing(savedThing)) {
           allFutures.add(ThingRepository().frequencyChange(thingReference: savedThing.asRef(), frequency: newFrequency));
         }
