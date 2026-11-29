@@ -89,7 +89,7 @@ When `thing` is null, read `reason`: `noAvailableTime` means that the session ha
 - **Warnings:** when a result has `warnings`, show them to the person.
 - **Move:** confirm with the person first. The Thing gets a new id: use the `thing` of the result from then on. Its Needs, the Things that depend on it, and the active Thing follow it.
 - **Complete** and **reject** need no confirmation when the person asked for them. Reject means "not now": Things does not pick the Thing again for 15 minutes.
-- **Reject with a reason:** when the person says why, pass it to `reject` like the app's rejection page: `--need <need>` (it needs something they lack now; the Need becomes unmet), `--depends-on <thing>`, `--duration-min`/`--duration-max`, `--start` or `--schedule`, the frequency options, or `--importance <level>` (it also raises their minimum importance).
+- **Reject with a reason:** when the person says why, pass it to `reject` like the app's rejection page: `--need <need>` (it needs something they lack now; the Need becomes unmet), `--depends-on <thing>`, `--duration-min`/`--duration-max`, `--start` or `--schedule`, the frequency options ("too often": a repeating frequency counts the Thing as done now, and it comes back after its wait), or `--importance <level>` (it also raises their minimum importance).
 - **Delete** (`reject --delete`): confirm with the person first. `things restore` brings it back.
 - **Dashboard:** if the person's setup names a snapshot file, run `things snapshot --out <that file> --json` after each write. `--out -` prints the snapshot on stdout instead of a file.
 

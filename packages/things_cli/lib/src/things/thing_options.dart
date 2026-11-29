@@ -285,7 +285,12 @@ void addRejectionReasonOptions(ArgParser parser) {
     ..addOption("duration-max", valueHelp: "minutes", help: "Its new longest time.")
     ..addOption("start", valueHelp: "date", help: "Do not propose it before this date.")
     ..addMultiOption("schedule", valueHelp: "days HH:MM-HH:MM", splitCommas: false, help: "Its new weekly time windows, like `edit --schedule`.")
-    ..addOption("repetitions", valueHelp: "count", help: "Its new repetitions, like `edit`.")
+    ..addOption(
+      "repetitions",
+      valueHelp: "count",
+      help:
+          "Its new repetitions, like `edit`. A frequency that repeats means it was done recently: it counts as done now and comes back after its wait.",
+    )
     ..addOption("repetitions-unit", allowed: repetitionsUnits.keys, help: "Its new repetitions unit, like `edit`.")
     ..addOption("wait", valueHelp: "count", help: "Its new wait after each completion, like `edit`.")
     ..addOption("wait-unit", allowed: waitUnits.keys, help: "Its new wait unit, like `edit`.")

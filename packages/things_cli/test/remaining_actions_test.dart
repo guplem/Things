@@ -40,6 +40,11 @@ void main() {
       expect(thingOf(result)["completionDates"], <Object?>["2025-12-01T08:00:00.000Z", "2025-12-30T10:00:00.000Z"]);
     });
 
+    test("refuses a moment that is already a completion, so no date is stored twice", () async {
+      expect(jsonError(await run(<String>["complete", "g1/t3", "--at", "2025-12-30T11:00:00+01:00", "--json"]))["code"], "usage");
+      expect(firestore.commits, isEmpty);
+    });
+
     test("refuses a date in the future", () async {
       expect(jsonError(await run(<String>["complete", "g1/t1", "--at", "2026-02-01", "--json"]))["code"], "usage");
       expect(firestore.commits, isEmpty);
@@ -62,6 +67,13 @@ void main() {
       });
       expect(write.updateTime, loaded);
       expect(jsonOut(result)["removedCompletion"], "2025-12-30T10:00:00.000Z");
+    });
+
+    test("without --at it removes the latest completion by date, also from an unsorted legacy list", () async {
+      firestore.documents["groups/g1/things/t3"]!["completionDates"] = <Object?>["2025-12-30T10:00:00.000Z", "2025-12-01T08:00:00.000Z"];
+      final CliRun result = await run(<String>["uncomplete", "g1/t3", "--json"]);
+      expect(jsonOut(result)["removedCompletion"], "2025-12-30T10:00:00.000Z");
+      expect(writeTo("groups/g1/things/t3").fields["completionDates"], <Object?>["2025-12-01T08:00:00.000Z"]);
     });
 
     test("--at removes the completion at that moment, in any time zone", () async {
@@ -110,9 +122,11 @@ void main() {
 
     test("with --yes it erases the deleted Thing and removes the dependencies on it, in one commit", () async {
       final String loaded = firestore.updateTimeOf("groups/g2/things/t5");
+      final String purgedLoaded = firestore.updateTimeOf("groups/g1/things/t4");
       final CliRun result = await run(<String>["purge", "g1/t4", "--yes", "--json"]);
       expect(result.exitCode, 0, reason: result.err);
       expect(writeTo("groups/g1/things/t4").kind, "delete");
+      expect(writeTo("groups/g1/things/t4").updateTime, purgedLoaded);
       final FakeWrite dependant = writeTo("groups/g2/things/t5");
       expect(dependant.fields, <String, Object?>{
         "dependencies": <Object?>[
@@ -125,6 +139,12 @@ void main() {
       expect(jsonOut(result)["updatedDependants"], 1);
     });
 
+    test("a Thing restored in the app meanwhile fails with concurrent_change, and nothing is erased", () async {
+      firestore.beforeCommit = () => firestore.touch("groups/g1/things/t4");
+      expect(jsonError(await run(<String>["purge", "g1/t4", "--yes", "--json"]))["code"], "concurrent_change");
+      expect(firestore.documents.containsKey("groups/g1/things/t4"), isTrue);
+    });
+
     test("refuses a Thing that is not deleted with thing_not_deleted, like the app", () async {
       expect(jsonError(await run(<String>["purge", "g1/t1", "--yes", "--json"]))["code"], "thing_not_deleted");
       expect(firestore.commits, isEmpty);
@@ -133,7 +153,11 @@ void main() {
 
   group("reject with a reason of the rejection page", () {
     test("--need adds the Need and marks it unmet for you, then clears the active Thing, in one commit", () async {
+      final String thingLoaded = firestore.updateTimeOf("groups/g2/things/t5");
+      final String userLoaded = firestore.updateTimeOf("users/$fakeUid");
       final CliRun result = await run(<String>["reject", "g2/t5", "--need", "Car", "--json"]);
+      expect(writeTo("groups/g2/things/t5").updateTime, thingLoaded);
+      expect(writeTo("users/$fakeUid").updateTime, userLoaded);
       expect(result.exitCode, 0, reason: result.err);
       expect(writeTo("groups/g2/things/t5").fields, <String, Object?>{
         "needs": <Object?>["n1"],
@@ -170,13 +194,31 @@ void main() {
       expect(user["sessionDuration"], isA<int>());
     });
 
-    test("--schedule and the frequency options change the Thing like edit, then reject it", () async {
+    test("--schedule and a repeating frequency change the Thing like edit, keep its deadline, and count it as done now", () async {
+      firestore.documents["groups/g1/things/t1"]!["finishDate"] = "2026-06-30T00:00:00.000Z";
       final String loaded = firestore.updateTimeOf("groups/g1/things/t1");
-      await run(<String>["reject", "g1/t1", "--schedule", "weekends 10:00-12:00", "--repetitions-unit", "week", "--json"]);
-      final Map<String, Object?> fields = writeTo("groups/g1/things/t1").fields;
-      expect(fields.keys, containsAll(<String>["weeklySchedule", "repetitionsUnit", "finishDate", "lastRejection", "updateDate"]));
-      expect(writeTo("groups/g1/things/t1").updateTime, loaded);
+      final CliRun result = await run(<String>["reject", "g1/t1", "--schedule", "weekends 10:00-12:00", "--repetitions-unit", "week", "--json"]);
+      expect(result.exitCode, 0, reason: result.err);
+      final FakeWrite write = writeTo("groups/g1/things/t1");
+      expect(write.fields["finishDate"], "2026-06-30T00:00:00.000Z");
+      expect(write.fields["repetitionsUnit"], 3);
+      expect((write.fields["weeklySchedule"]! as Map<String, Object?>)["list"], hasLength(1));
+      // Like the rejection page: a Thing that repeats was done recently, so the reason records a completion now.
+      expect(write.fields["completionDates"], <Object?>[nowStored]);
+      expect(write.fields["lastRejection"], nowStored);
+      expect(write.updateTime, loaded);
       expect(firestore.commits.single.where((FakeWrite w) => w.path == "users/$fakeUid"), isEmpty);
+    });
+
+    test("a frequency that does not repeat records no completion, and a Thing already done for now gets no second one", () async {
+      await run(<String>["reject", "g1/t1", "--repetitions-unit", "any-time", "--json"]);
+      expect(writeTo("groups/g1/things/t1").fields.containsKey("completionDates"), isFalse);
+
+      firestore.commits.clear();
+      firestore.documents["groups/g2/things/t5"]!["completionDates"] = <Object?>["2026-01-01T11:00:00.000Z"];
+      firestore.documents["groups/g2/things/t5"]!["repetitionsUnit"] = 2;
+      await run(<String>["reject", "g2/t5", "--repetitions", "2", "--json"]);
+      expect(writeTo("groups/g2/things/t5").fields["completionDates"], isNull);
     });
 
     test("a new frequency alone also writes under the precondition, because the five frequency fields come from the loaded copy", () async {
