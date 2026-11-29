@@ -11,6 +11,7 @@ class NextPick {
     required DateTime now,
     required Duration availableTime,
     required Set<String> allowedGroups,
+    bool sessionStart = false,
   }) {
     // The app opens its session start flow instead of picking a Thing when no time is left.
     if (availableTime <= Duration.zero) {
@@ -25,6 +26,8 @@ class NextPick {
       date: now,
       availableTime: availableTime,
       avoidSelecting: otherGroups,
+      // Like the app's first pick after the person sets a session, with the "start the session with a short task" setting.
+      preferShortDuration: sessionStart && library.user.startSessionWithShortTask,
     );
     if (best != null) return NextPick._(thing: best, reason: null, availableTime: availableTime, nextAvailableAt: null);
     return NextPick._(

@@ -68,12 +68,16 @@ void main() {
     expect(onlyWrite().fields, <String, Object?>{"name": "Water", "description": "", "updateDate": nowStored});
   });
 
-  test("changes several fields in one write", () async {
+  test("changes several fields in one write, and a new finish date also writes the frequency, like the app's frequencyChange", () async {
     await run(<String>["edit", "g1/t1", "--name", "  Water all plants ", "--duration-max", "20", "--finish", "2026-01-31T18:00:00Z", "--json"]);
     expect(onlyWrite().fields, <String, Object?>{
       "name": "Water all plants",
       "finishDate": "2026-01-31T18:00:00.000Z",
       "durationMax": 20 * minuteMicroseconds,
+      "repetitionsUnit": -1,
+      "waitUnit": 2,
+      "repetitions": 1,
+      "wait": 0,
       "updateDate": nowStored,
     });
   });

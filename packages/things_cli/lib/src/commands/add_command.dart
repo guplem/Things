@@ -37,18 +37,28 @@ class AddCommand extends ThingsCommand {
     final ThingFS base = ThingMutations.create(groupId: group.id!, name: nameOption, now: now);
     // The CLI picks the id before the write, so each new dependency can name its dependant, as in the app.
     final String id = context.newDocumentId();
-    ThingFS thing = base.copyWith(
-      id: id,
-      creationId: context.newId(),
-      description: trimmedOrNull(argResults!.option("description")),
-      importance: importance,
-      durationMin: durationMin,
-      durationMax: durationMax,
-      startDate: start,
-      finishDate: finish,
+    ThingFS thing = withFrequencyOptions(
+      argResults!,
+      base.copyWith(
+        id: id,
+        creationId: context.newId(),
+        description: trimmedOrNull(argResults!.option("description")),
+        importance: importance,
+        durationMin: durationMin,
+        durationMax: durationMax,
+        startDate: start,
+        finishDate: finish,
+        weeklySchedule: weeklyScheduleOf(argResults!.multiOption("schedule"), null, newId: context.newId),
+      ),
     );
+    thing = thing.copyWith(dependencies: dependenciesWithAdded(thing, argResults!.multiOption("depends-on"), library));
     thing = thing.copyWith(
-      dependencies: dependenciesWithAdded(thing, argResults!.multiOption("depends-on"), library),
+      dependencies: dependenciesWithAdded(
+        thing,
+        argResults!.multiOption("depends-on-fully"),
+        library,
+        completionCriteria: FinishedStatus.fullyFinished,
+      ),
       needs: needsWithChanges(group, thing.needs, add: argResults!.multiOption("need")),
     );
     checkThingFields(thing);
