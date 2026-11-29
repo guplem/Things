@@ -37,7 +37,8 @@ void main() {
       expect(write.path, "users/$fakeUid");
       expect(write.mustExist, isTrue);
       expect(write.mask, activeThingMask);
-      expect(write.fields, <String, Object?>{"activeThing": "t1", "activeThingGroup": "g1", "activeThingSetDate": nowStored});
+      // t5, not t1: the seeded user marks t1's Need as unmet, and the pick respects it (issue #73).
+      expect(write.fields, <String, Object?>{"activeThing": "t5", "activeThingGroup": "g2", "activeThingSetDate": nowStored});
       // The other fields of the user document stay as they were.
       expect(firestore.documents["users/$fakeUid"]!["minimumImportanceRequired"], 0);
     });

@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/l10n/wrapper.dart";
+import "package:things/module/auth/logged_user_service.dart";
 import "package:things/module/prioritization_algorithm.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
@@ -54,6 +55,8 @@ class _NoActiveThingState extends State<NoActiveThing> {
               final quickThings = PrioritizationAlgorithm.getThingsToDo(
                 includeOnlyThoseThatCanBeDoneAtGivenDate: true,
                 endAvailableTime: DateTime.now().add(NoActiveThing.quickThingDuration),
+                // The same input as the pick that the button runs, so the button shows only when it can find a Thing.
+                unmetNeeds: LoggedUserService().userNotifier.value?.unmetNeeds,
               ).length;
               return Column(
                 children: [

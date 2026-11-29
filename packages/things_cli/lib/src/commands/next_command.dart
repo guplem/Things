@@ -57,18 +57,24 @@ class NextCommand extends ThingsCommand {
         "reason": reason,
         "availableMinutes": minutesOf(pick.availableTime),
         "nextAvailableAt": nextAvailableAt?.toUtc().toIso8601String(),
+        "heldBackByUnmetNeeds": pick.heldBackByUnmetNeeds,
         "activeThingSet": setActive,
       },
       text: switch (reason) {
         "noAvailableTime" => "Your session has no time left. Start a session in the app, or pass --minutes.",
         "nothingAvailable" =>
-          nextAvailableAt == null
-              ? "Nothing to do now."
-              : "Nothing to do now. The next Thing becomes available at ${nextAvailableAt.toLocal().toIso8601String()}.",
+          (nextAvailableAt == null
+                  ? "Nothing to do now."
+                  : "Nothing to do now. The next Thing becomes available at ${nextAvailableAt.toLocal().toIso8601String()}.") +
+              _heldBackText(pick.heldBackByUnmetNeeds),
         _ => setActive ? "${state!.toLine()}\nIt is now your active Thing." : state!.toLine(),
       },
     );
   }
+
+  static String _heldBackText(int count) => count == 0
+      ? ""
+      : " ${count == 1 ? "1 Thing waits" : "$count Things wait"} for a Need that you marked as unmet. Mark it as met in the app to make it available.";
 
   Duration? _minutesOption() {
     final String? raw = argResults!.option("minutes");

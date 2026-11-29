@@ -178,7 +178,8 @@ void main() {
   });
 
   group("next", () {
-    test("picks like the app: from the person's session time, ignoring unmet Needs, without writing", () async {
+    test("picks like the app: from the person's session time, without writing", () async {
+      firestore.documents["users/$fakeUid"]!["unmetGroupNeeds"] = <String, Object?>{};
       final CliRun result = await run(<String>["next", "--json"]);
 
       expect(result.exitCode, 0, reason: result.err);
@@ -187,6 +188,23 @@ void main() {
       expect(out["reason"], isNull);
       expect(out["availableMinutes"], 50);
       expect(firestore.writes, isEmpty);
+    });
+
+    test("never picks a Thing that needs a Need marked as unmet, like the app's session schedule (issue #73)", () async {
+      // The seeded user marks the Need n1 of g1 as unmet, and t1 needs it.
+      final Map<String, Object?> out = jsonOut(await run(<String>["next", "--json"]));
+      expect((out["thing"]! as Map<String, Object?>)["id"], "t5");
+    });
+
+    test("says how many Things only an unmet Need holds back when nothing is available", () async {
+      firestore.documents.remove("groups/g1/things/dup");
+      final CliRun result = await run(<String>["next", "--groups", "g1", "--minutes", "30", "--json"]);
+      final Map<String, Object?> out = jsonOut(result);
+      expect(out["thing"], isNull);
+      expect(out["reason"], "nothingAvailable");
+      expect(out["heldBackByUnmetNeeds"], 1);
+      final CliRun text = await run(<String>["next", "--groups", "g1", "--minutes", "30"]);
+      expect(text.out, contains("1 Thing waits for a Need that you marked as unmet"));
     });
 
     test("--minutes replaces the session time for this call", () async {

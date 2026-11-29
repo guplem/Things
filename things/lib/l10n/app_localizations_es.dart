@@ -617,6 +617,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay ninguna Cosa que se pueda hacer ahora mismo.\nPuedes crear una nueva Cosa o actualizar la configuración de tu sesión.\n\nSi tu sesión está correctamente configurada, puedes tomarte un descanso 😉';
 
   @override
+  String thingsHeldBackByUnmetNeeds(num count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Cosas esperan', one: '1 Cosa espera');
+    String _temp1 = intl.Intl.pluralLogic(count, locale: localeName, other: 'estén disponibles', one: 'esté disponible');
+    return '$_temp0 una necesidad que no está cubierta. Vuelve a marcar tus necesidades cubiertas para que $_temp1.';
+  }
+
+  @override
   String get refresh => 'Actualizar';
 
   @override
