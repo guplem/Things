@@ -103,6 +103,9 @@ things add --group Home --name "Buy milk" --importance critical --duration-max 1
 things edit g1/t1 --description "Step 2" --start 2026-03-01   # change only the given fields
 things edit g1/t1 --clear finish,description                # remove values
 things move g1/t1 --to Work                                 # move it to another group (it gets a new id)
+things add --group g1 --name "Step 2" --depends-on g1/t1    # proposed only after g1/t1 is done (see "A chain of steps")
+things edit g1/t2 --depends-on g2/t5 --remove-dependency g1/t1   # add and remove dependencies
+things edit g1/t2 --need Car --remove-need n2               # set the group's Needs, by id or exact name
 things complete g1/t1                    # done, like the Done button of the app
 things reject g1/t1                      # not now, like the Reject button of the app
 things reject g1/t1 --delete             # delete it instead (the app can restore it)
@@ -125,6 +128,8 @@ things snapshot --out ~/www/things.json  # one JSON file for a dashboard (see "S
   - When the Thing is your active Thing, `complete`, `reject` and `reject --delete` also clear your active Thing, as the app does. `next --set-active` stores the picked Thing as your active Thing.
   - `add` starts from the app's defaults (importance `mandatory`, 0 to 5 minutes, done once) and checks the app's rules: a name or a description, and no impossible or circular dependencies (code `invalid_thing`). `--importance` takes one of the app's four levels: `negligible`, `desirable`, `mandatory` or `critical`. The app's slider stores exactly 0, 1/3, 2/3 or 1, so the CLI stores the exact value of the level and refuses a number. `--start` and `--finish` take a date or a date and time; without a time zone, they are local time. The CLI stores every date as UTC text with `Z`, the same text as the app for the same moment. The app's rejection page can also change a Thing's duration, schedule, frequency or importance before the rejection; the CLI does not offer those changes.
 - **`edit`** changes only the fields that you pass: `--name`, `--description`, `--importance`, `--duration-min`, `--duration-max`, `--start`, `--finish`. `--clear` removes the description, or the start or finish date, as the app's editor can. Like the editor, `edit` stores the trimmed text, and an emptied name or description as `""`. It writes exactly the changed fields plus `updateDate`, like the app's single-field changes, and a new importance also clears the old `priority` field, as the app does. It checks the same rules as the app's Thing editor (`invalid_thing`). An `edit` with nothing to change is a usage error; an `edit` whose values equal the stored ones writes nothing and reports `"changedFields": []`.
+- **Dependencies.** `--depends-on <thing>` (on `add` and `edit`, repeatable) makes a Thing wait for another one, also in another of your groups. Like the app's editor, a dependency counts as met when the other Thing is finished for now (`temporallyFinished`); a dependency that the app set to "fully finished" keeps that rule. `edit --remove-dependency <thing>` removes one, also when the other Thing no longer exists. The CLI checks the core's rules before any write: a Thing cannot depend on itself and no circle is allowed (`dependency_cycle`), and an unknown dependency to remove fails with `dependency_not_found`. The write is the app's: `dependencies` and `updateDate`, only if the Thing did not change since the read.
+- **Needs.** `--need <id or name>` (on `add` and `edit`, repeatable) and `edit --remove-need` set the Needs of the Thing's group (see `things group needs`; an unknown one fails with `need_not_found`, and a name that two Needs share fails with `need_ambiguous`). `--remove-need` matches the value that the Thing stores, so it also removes a Need that the group no longer defines; a Need that the Thing does not have fails with `need_not_found`. The write is the app's: `needs` and `updateDate`, with the same check.
 - **`move`** moves a Thing to another of your groups, like the app's move: the Thing is created in the target group with a new id, its Needs are matched by name (a Need that the target group lacks is added to it), the Things that depend on it and your active Thing point to the new id, and the original is deleted. The CLI does all of this in one atomic commit, so a failure moves nothing. A move that needs more than 500 writes (the limit of one commit) fails with `too_many_writes` before any write.
 - **No automatic clean-up.** The read commands never write. The app also deletes old finished Things automatically when it loads them; the CLI does not.
 
@@ -144,8 +149,22 @@ things snapshot --out ~/www/things.json  # one JSON file for a dashboard (see "S
 | `blockReason` | string or null | Why it is blocked: `startDate`, `deletion`, `schedule`, `time`, `nextExecution`, `completion`, `recentRejection`, `dependency`. |
 | `completion` | string | `notStarted`, `ongoing`, `temporarilyFinished` or `fullyFinished`. |
 | `deleted` | boolean | Whether it is in the app's bin. |
+| `dependencies` | list | The Things that it waits for: `thingId`, `groupId`, `name` (null when you cannot read that Thing), `completionCriteria` (`temporallyFinished` or `fullyFinished`) and `completed`. A Thing that you cannot read counts as completed, as in the app. |
+| `needs` | list | Its Needs: `id` and `name` (null when the group no longer defines it). |
 | `nextExecutionDate` | string or null | The next time that a repeating Thing can be done, when that is in the future (UTC, ISO 8601). |
 | `url` | string | The link that opens the Thing in the web app. Absent when no instance URL is stored. |
+
+### A chain of steps
+
+For a long matter, make one Thing per step, each one depending on the steps before it. Things then proposes only the step whose earlier steps are done, and completing a step unblocks the next one.
+
+```bash
+things add --group g1 --name "Ask for the quote" --json       # prints "groupId/thingId" of the new Thing: g1/a1
+things add --group g1 --name "Sign the contract" --depends-on g1/a1 --json   # g1/a2
+things add --group g1 --name "Pay the deposit" --depends-on g1/a2 --json
+things next --groups g1                                       # proposes "Ask for the quote"
+things complete g1/a1                                         # now "Sign the contract" can come next
+```
 
 ## Groups
 

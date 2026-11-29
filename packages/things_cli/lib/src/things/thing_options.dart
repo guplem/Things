@@ -16,7 +16,24 @@ void addThingFieldOptions(ArgParser parser, {required bool forEdit}) {
     ..addOption("duration-min", valueHelp: "minutes", help: "The shortest time that it takes.${forEdit ? keep : " Default: 0."}")
     ..addOption("duration-max", valueHelp: "minutes", help: "The longest time that it takes.${forEdit ? keep : " Default: 5."}")
     ..addOption("start", valueHelp: "date", help: "Do not do it before this date, for example 2026-03-01 or 2026-03-01T09:00.$keep")
-    ..addOption("finish", valueHelp: "date", help: "The deadline, for example 2026-03-31 or 2026-03-31T18:00.$keep");
+    ..addOption("finish", valueHelp: "date", help: "The deadline, for example 2026-03-31 or 2026-03-31T18:00.$keep")
+    ..addMultiOption(
+      "depends-on",
+      valueHelp: "thing",
+      splitCommas: false,
+      help: "${forEdit ? "Add a dependency" : "A dependency"}: Things proposes this Thing only after that one is done. Repeat it for more.",
+    )
+    ..addMultiOption(
+      "need",
+      valueHelp: "id or name",
+      splitCommas: false,
+      help: "${forEdit ? "Add a Need" : "A Need"} of the group (see `things group needs`), for example a car. Repeat it for more.",
+    );
+  if (forEdit) {
+    parser
+      ..addMultiOption("remove-dependency", valueHelp: "thing", splitCommas: false, help: "Remove the dependency on this Thing. Repeat it for more.")
+      ..addMultiOption("remove-need", valueHelp: "id or name", splitCommas: false, help: "Remove this Need. Repeat it for more.");
+  }
 }
 
 /// A usage error (exit code 64) with [message].
@@ -62,9 +79,18 @@ void checkThingFields(ThingFS thing) {
   if (start != null && finish != null && finish.isBefore(start)) throw thingOptionUsage("The finish date must not be before the start date.");
 }
 
-/// The message of each reason why the core refuses a Thing.
-String invalidThingMessage(ThingInvalidReason reason) => switch (reason) {
-  ThingInvalidReason.nameOrDescriptionRequired => "A Thing needs a name or a description.",
-  ThingInvalidReason.incompatibleDependencies => "A dependency requires a Thing that can never be fully finished.",
-  ThingInvalidReason.circularDependencies => "The Thing would depend on itself.",
-};
+/// Fails when the core refuses [thing], with the same check as the app's Thing editor before a save.
+/// [allThings] must hold [thing] in its new form, so the cycle check sees the new dependencies.
+void checkThingValid(ThingFS thing, Set<ThingFS> allThings) {
+  final ThingInvalidReason? reason = thing.invalidReason(allThings: allThings);
+  switch (reason) {
+    case null:
+      return;
+    case ThingInvalidReason.nameOrDescriptionRequired:
+      throw const CliException(ErrorCode.invalidThing, "A Thing needs a name or a description.");
+    case ThingInvalidReason.incompatibleDependencies:
+      throw const CliException(ErrorCode.dependencyIncompatible, "A dependency requires that a Thing which never ends is fully finished.");
+    case ThingInvalidReason.circularDependencies:
+      throw const CliException(ErrorCode.dependencyCycle, "The dependencies would make a circle: a Thing would wait for itself.");
+  }
+}

@@ -1,6 +1,6 @@
-import "package:things_cli/src/cli_exception.dart";
 import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/firestore/firestore_client.dart";
+import "package:things_cli/src/things/dependency_options.dart";
 import "package:things_cli/src/things/library.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_options.dart";
@@ -20,7 +20,8 @@ class EditCommand extends ThingsCommand {
   String get name => "edit";
 
   @override
-  String get description => "Change a Thing: its name, description, importance, durations, or start and finish dates. Only the given fields change.";
+  String get description =>
+      "Change a Thing: its name, description, importance, durations, start and finish dates, dependencies or Needs. Only the given fields change.";
 
   @override
   String get invocation => "things edit <thing> [options]";
@@ -31,7 +32,15 @@ class EditCommand extends ThingsCommand {
     final List<String> clear = argResults!.multiOption("clear");
     const List<String> valueOptions = <String>["name", "description", "importance", "duration-min", "duration-max", "start", "finish"];
     final List<String> given = valueOptions.where((String option) => argResults!.wasParsed(option)).toList();
-    if (given.isEmpty && clear.isEmpty) throw thingOptionUsage("Pass at least one field to change, or --clear.");
+    final List<String> dependsOn = argResults!.multiOption("depends-on");
+    final List<String> removeDependency = argResults!.multiOption("remove-dependency");
+    final List<String> addNeed = argResults!.multiOption("need");
+    final List<String> removeNeed = argResults!.multiOption("remove-need");
+    final bool listChanges = dependsOn.isNotEmpty || removeDependency.isNotEmpty || addNeed.isNotEmpty || removeNeed.isNotEmpty;
+    if (given.isEmpty && clear.isEmpty && !listChanges) throw thingOptionUsage("Pass at least one field to change, or --clear.");
+    if (dependsOn.any(removeDependency.contains) || addNeed.any(removeNeed.contains)) {
+      throw thingOptionUsage("Do not add and remove the same dependency or Need in one command.");
+    }
     final List<String> both = given.where(clear.contains).toList();
     if (both.isNotEmpty) throw thingOptionUsage("Do not set and clear the same field: ${both.join(", ")}.");
 
@@ -59,13 +68,24 @@ class EditCommand extends ThingsCommand {
     if (clear.contains("start")) edited = edited.copyWith(startDate: null);
     if (clear.contains("finish")) edited = edited.copyWith(finishDate: null);
 
-    // The same checks as the app's Thing editor before a save.
+    if (listChanges) {
+      final ThingFS withRemoved = edited.copyWith(dependencies: dependenciesWithRemoved(edited, removeDependency));
+      edited = withRemoved.copyWith(
+        dependencies: dependenciesWithAdded(withRemoved, dependsOn, library),
+        needs: needsWithChanges(groupOf(thing, library), edited.needs, add: addNeed, remove: removeNeed),
+      );
+    }
+
+    // The same checks as the app's Thing editor before a save. The cycle check must see the new dependencies.
     checkThingFields(edited);
-    final ThingInvalidReason? invalid = edited.invalidReason(allThings: library.things);
-    if (invalid != null) throw CliException(ErrorCode.invalidThing, invalidThingMessage(invalid));
+    checkThingValid(edited, <ThingFS>{...library.things.where((ThingFS t) => !(t.id == thing.id && t.groupId == thing.groupId)), edited});
 
     final Map<String, dynamic> fields = ThingMutations.edit(thing: thing, edited: edited, now: now);
-    if (fields.isNotEmpty) await commitUpdates(<DocumentUpdate>[thingUpdate(thing, fields)]);
+    // The dependency and Need lists are rewritten from the loaded copy, so a change by someone else in between must fail the write.
+    final bool rewritesList = fields.containsKey("dependencies") || fields.containsKey("needs");
+    if (fields.isNotEmpty) {
+      await commitUpdates(<DocumentUpdate>[thingUpdate(thing, fields, updateTime: rewritesList ? library.updateTimeOf(thing) : null)]);
+    }
 
     final ThingState state = ThingState(
       withFields(thing, fields),

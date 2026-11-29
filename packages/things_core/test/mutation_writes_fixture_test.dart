@@ -34,6 +34,24 @@ void main() {
       "ThingMutations.importance (whole)": ThingMutations.importance(importance: 1, now: now),
       "ThingMutations.importance (fraction)": ThingMutations.importance(importance: 0.25, now: now),
       "ThingMutations.durations": ThingMutations.durations(durationMin: const Duration(minutes: 5), durationMax: const Duration(hours: 2), now: now),
+      "ThingMutations.dependenciesChange (app's dependenciesChange)": ThingMutations.dependenciesChange(
+        dependencies: <Dependency>{
+          Dependency(thingId: "t2", groupId: "g2", completionCriteria: FinishedStatus.temporallyFinished, dependantThingId: "t1"),
+        },
+        now: now,
+      ),
+      "ThingMutations.needsChange (app's needsChange)": ThingMutations.needsChange(needs: <String>{"n1"}, now: now),
+      "ThingMutations.edit (CLI edit, dependencies and Needs)": ThingMutations.edit(
+        thing: thing,
+        edited: thing.copyWith(
+          dependencies: ThingMutations.withDependencyOn(
+            thing: thing,
+            required: ThingFS(id: "t2", groupId: "g2"),
+          ),
+          needs: <String>{"n1"},
+        ),
+        now: now,
+      ),
       "ThingMutations.edit (CLI edit, clears dates)": ThingMutations.edit(
         thing: thing,
         edited: thing.copyWith(name: "New", description: "", importance: 0, startDate: null),
