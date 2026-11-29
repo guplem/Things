@@ -101,10 +101,10 @@ class SettingsCommand extends ThingsCommand {
     // A new session always starts now, even with the same length, like the app's session length.
     if (session != null) fields.addAll(UserMutations.sessionDuration(sessionDuration: session, now: now));
     if (avoid.isNotEmpty || prefer.isNotEmpty) {
-      final Set<String> avoided = <String>{
-        ...user.avoidedGroups.where((String id) => !prefer.map((String g) => resolveGroup(g, library).id).contains(id)),
-        ...avoid.map((String g) => resolveGroup(g, library).id!),
-      };
+      // Resolve every name first, so a typo fails. A stored id matches as it is, so a group that the person left can still be preferred again.
+      final Set<String> preferIds = <String>{for (final String g in prefer) user.avoidedGroups.contains(g) ? g : resolveGroup(g, library).id!};
+      final Set<String> avoidIds = <String>{for (final String g in avoid) resolveGroup(g, library).id!};
+      final Set<String> avoided = <String>{...user.avoidedGroups.where((String id) => !preferIds.contains(id)), ...avoidIds};
       addIfChanged(UserMutations.avoidedGroups(avoidedGroups: avoided));
     }
     final String? avoidance = results.option("avoidance");

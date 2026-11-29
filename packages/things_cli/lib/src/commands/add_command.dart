@@ -30,6 +30,7 @@ class AddCommand extends ThingsCommand {
     final DateTime? start = dateOption(argResults!, "start");
     final DateTime? finish = dateOption(argResults!, "finish");
 
+    checkDependencyOptions(dependsOn: argResults!.multiOption("depends-on"), dependsOnFully: argResults!.multiOption("depends-on-fully"));
     final ThingsLibrary library = await loadLibrary();
     final GroupFS group = resolveGroup(groupOption, library);
 

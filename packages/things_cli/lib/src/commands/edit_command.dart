@@ -60,6 +60,7 @@ class EditCommand extends ThingsCommand {
         removeNeed.isNotEmpty;
     if (schedule.isNotEmpty) given.add("schedule");
     if (given.isEmpty && clear.isEmpty && !listChanges) throw thingOptionUsage("Pass at least one field to change, or --clear.");
+    checkDependencyOptions(dependsOn: dependsOn, dependsOnFully: dependsOnFully, rules: dependencyRule);
     if (<String>[...dependsOn, ...dependsOnFully].any(removeDependency.contains) || addNeed.any(removeNeed.contains)) {
       throw thingOptionUsage("Do not add and remove the same dependency or Need in one command.");
     }
@@ -108,7 +109,8 @@ class EditCommand extends ThingsCommand {
 
     final Map<String, dynamic> fields = ThingMutations.edit(thing: thing, edited: edited, now: now);
     // The dependency, Need and schedule lists are rewritten from the loaded copy, so a change by someone else in between must fail the write.
-    final bool rewritesList = fields.containsKey("dependencies") || fields.containsKey("needs") || fields.containsKey("weeklySchedule");
+    // The core also writes the whole frequency (four fields and finishDate) from the loaded copy when one part changes.
+    final bool rewritesList = <String>["dependencies", "needs", "weeklySchedule", ...ThingMutations.frequencyKeys].any(fields.containsKey);
     if (fields.isNotEmpty) {
       await commitUpdates(<DocumentUpdate>[thingUpdate(thing, fields, updateTime: rewritesList ? library.updateTimeOf(thing) : null)]);
     }
