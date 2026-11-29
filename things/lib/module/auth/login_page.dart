@@ -27,6 +27,7 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   late TapGestureRecognizer _tapTaCRecognizer;
+  late TapGestureRecognizer _tapDeployGuideRecognizer;
   bool didLoginFunctionCalled = false;
 
   @override
@@ -37,11 +38,13 @@ class _LoginPageState extends State<LoginPage> {
         final String? url = AppConfig.termsAndConditionsUrl;
         if (url != null) launchUrl(Uri.parse(url));
       };
+    _tapDeployGuideRecognizer = TapGestureRecognizer()..onTap = () => launchUrl(Uri.parse(AppConfig.deployYourOwnInstanceUrl));
   }
 
   @override
   void dispose() {
     _tapTaCRecognizer.dispose();
+    _tapDeployGuideRecognizer.dispose();
     super.dispose();
   }
 
@@ -67,10 +70,32 @@ class _LoginPageState extends State<LoginPage> {
             subtitleBuilder: (BuildContext context, AuthAction action) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: ThemeCustom.spaceVertical),
-                child: Text(
-                  action == AuthAction.signIn
-                      ? "${localizedText(context).welcome} ${localizedText(context).signInRequest}"
-                      : "${localizedText(context).welcome} ${localizedText(context).registerRequest}",
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      action == AuthAction.signIn
+                          ? "${localizedText(context).welcome} ${localizedText(context).signInRequest}"
+                          : "${localizedText(context).welcome} ${localizedText(context).registerRequest}",
+                    ),
+                    // In the subtitle, not the footer, so that a visitor reads it before the form, without a scroll on a phone.
+                    Padding(
+                      padding: const EdgeInsets.only(top: ThemeCustom.spaceVertical),
+                      child: RichText(
+                        text: TextSpan(
+                          text: "${localizedText(context).personalInstanceNotice} ",
+                          style: ThemeCustom.textTheme(context).bodySmall?.copyWith(color: ThemeCustom.colorScheme(context).onSurfaceVariant),
+                          children: <InlineSpan>[
+                            TextSpan(
+                              text: localizedText(context).runYourOwnInstance,
+                              style: TextStyle(color: ThemeCustom.colorScheme(context).tertiary, decoration: TextDecoration.underline),
+                              recognizer: _tapDeployGuideRecognizer,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               );
             },

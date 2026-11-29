@@ -3,6 +3,8 @@ Let's manage your things so you don't have to.
 
 > The README related to the project code is available [here](/things/README.md).
 
+> **Use your own instance.** The site that this repository links is the author's personal instance. It runs on Firebase's free plan, with small daily quotas, and it is not a service. It comes with no guarantee of availability, security, or data retention, and its administrators can read the data that you store there. To use Things, [deploy your own instance](#deploy-your-own-instance).
+
 ## Overview
 
 **Things** is a software that helps you manage your tasks and projects. It is designed to be simple, intuitive, and efficient, allowing you to focus on what matters most and more importantly, to avoid wasting time choosing what to do next by selecting for you *thing* that you should do at any given time.

@@ -10,6 +10,8 @@
   "registerRequest": "Please create an account to continue",
   "bySigningInYouAgreeToOur": "By signing in, you agree to our",
   "termsAndConditions": "Terms and conditions",
+  "personalInstanceNotice": "This is a personal instance, with no guarantees. Its administrators can read the data that you store here, and that data can be lost at any time.",
+  "runYourOwnInstance": "Run your own instance",
   "secondsShort": "{count, plural, =1{s} other{s}}",
   "minuteShort": "{count, plural, =1{min} other{mins}}",
   "hoursShort": "{count, plural, =1{hr} other{hrs}}",
