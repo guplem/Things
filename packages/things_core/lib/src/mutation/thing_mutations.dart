@@ -192,6 +192,27 @@ abstract final class ThingMutations {
     };
   }
 
+  /// The dependencies of [thing] with one more on [required], as the app's dependency editors add it: the required
+  /// Thing only has to be temporarily finished, and `dependantThingId` is [thing]'s own id. An existing dependency on
+  /// the same Thing stays as it is, with its own criterion.
+  static Set<Dependency> withDependencyOn({required ThingFS thing, required ThingFS required}) {
+    final bool present = thing.dependencies.any((Dependency d) => d.thingId == required.id && d.groupId == required.groupId);
+    if (present) return thing.dependencies;
+    return <Dependency>{...thing.dependencies, Dependency.ofThing(required, FinishedStatus.temporallyFinished, dependantThingId: thing.id)};
+  }
+
+  /// The dependencies of [thing] without any on [reference], as the app's dependant editor removes them.
+  static Set<Dependency> withoutDependencyOn({required ThingFS thing, required ThingRef reference}) =>
+      thing.dependencies.where((Dependency d) => !(d.thingId == reference.thingId && d.groupId == reference.groupId)).toSet();
+
+  /// The fields that the app's `ThingRepository.dependenciesChange` writes: the whole dependency list and `updateDate`.
+  static Map<String, dynamic> dependenciesChange({required Set<Dependency> dependencies, required DateTime now}) =>
+      _storedFields(ThingFS(groupId: "", dependencies: dependencies, updateDate: now), <String>["dependencies", "updateDate"]);
+
+  /// The fields that the app's `ThingRepository.needsChange` writes: the whole Need id list and `updateDate`.
+  static Map<String, dynamic> needsChange({required Set<String> needs, required DateTime now}) =>
+      _storedFields(ThingFS(groupId: "", needs: needs, updateDate: now), <String>["needs", "updateDate"]);
+
   static Map<String, dynamic> _storedFields(ThingFS partial, List<String> keys) {
     final Map<String, dynamic> all = partial.toMap();
     return {for (final String key in keys) key: all[key]};
