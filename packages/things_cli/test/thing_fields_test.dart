@@ -62,6 +62,7 @@ void main() {
 
     test("edit writes the four frequency fields and finishDate together, like the app's frequencyChange", () async {
       firestore.documents["groups/g1/things/t1"]!["finishDate"] = "2026-03-01T00:00:00.000Z";
+      final String loaded = firestore.updateTimeOf("groups/g1/things/t1");
       final CliRun result = await run(<String>["edit", "g1/t1", "--repetitions-unit", "any-time", "--json"]);
       expect(result.exitCode, 0, reason: result.err);
       expect(onlyWrite().fields, <String, Object?>{
@@ -73,6 +74,8 @@ void main() {
         "updateDate": nowStored,
       });
       expect(jsonOut(result)["changedFields"], <Object?>["repetitionsUnit"]);
+      // The five fields come from the loaded copy, so a frequency saved in the app in between must fail the write, not be reverted.
+      expect(onlyWrite().updateTime, loaded);
     });
 
     test("refuses repetitions below 1 and a negative wait, like the app's editor", () async {
@@ -215,6 +218,23 @@ void main() {
       expect(jsonError(await run(<String>["edit", "g1/t1", "--depends-on-fully", "g2/t5", "--json"]))["code"], "dependency_incompatible");
       expect(firestore.commits, isEmpty);
     });
+  });
+
+  test("refuses contradictory dependency options for the same Thing with usage", () async {
+    firestore.documents["groups/g1/things/t1"]!["dependencies"] = <Object?>[
+      <String, Object?>{"thingId": "t5", "groupId": "g2", "dependantThingId": "t1", "completionCriteria": 1},
+    ];
+    for (final List<String> args in <List<String>>[
+      <String>["--depends-on", "g2/t5", "--depends-on-fully", "g2/t5"],
+      <String>["--dependency-rule", "g2/t5=temporarily-finished", "--depends-on-fully", "g2/t5"],
+    ]) {
+      expect(jsonError(await run(<String>["edit", "g1/t1", ...args, "--json"]))["code"], "usage", reason: args.join(" "));
+    }
+    expect(
+      jsonError(await run(<String>["add", "--group", "g1", "--name", "X", "--depends-on", "g2/t5", "--depends-on-fully", "g2/t5", "--json"]))["code"],
+      "usage",
+    );
+    expect(firestore.commits, isEmpty);
   });
 
   test("show gives the dates, the frequency, the schedule and the completion dates", () async {

@@ -62,6 +62,7 @@ class SnapshotCommand extends ThingsCommand {
     final Map<String, Object?> snapshot = <String, Object?>{
       "version": snapshotFormatVersion,
       "generatedAt": now.toUtc().toIso8601String(),
+      ...timeZoneJson(now),
       "instanceUrl": instanceUrl,
       "availableMinutes": minutesOf(next.availableTime),
       "activeThing": active == null ? null : stateOf(active).toJson(instanceUrl: instanceUrl),
