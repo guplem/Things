@@ -319,9 +319,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     // Day-based units (day, week, month, year) mean "the same time of day, N
     // calendar days later". Adding a Duration of days would drift the wall-clock
     // time by an hour whenever the span crosses a daylight-saving change, so we
-    // rebuild the DateTime from calendar fields instead: the constructor
-    // normalizes the day overflow into later months and re-resolves the local
-    // offset, keeping the original time of day in every timezone.
+    // rebuild the DateTime from calendar fields instead, in the zone of the
+    // completion: day overflow carries into later months and the offset is
+    // resolved again, keeping the original time of day in every timezone.
     int days = 0;
     if (waitUnit == TimePeriod.day) {
       days += wait;
@@ -337,7 +337,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
       }
     }
 
-    return DateTime(
+    return lastCompletion.atSameZone(
       lastCompletion.year,
       lastCompletion.month,
       lastCompletion.day + days,
@@ -372,24 +372,19 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
       if (repetitionsUnit == TimePeriod.minute) {
         DateTime newDate = fromDate.add(const Duration(minutes: 1));
-        nextProgrammedRepetitionWithoutWait = newDate.copyWith(second: 0, millisecond: 0, microsecond: 0);
+        nextProgrammedRepetitionWithoutWait = newDate.copyWithSameZone(second: 0, millisecond: 0, microsecond: 0);
       } else if (repetitionsUnit == TimePeriod.hour) {
         DateTime newDate = fromDate.add(const Duration(hours: 1));
-        nextProgrammedRepetitionWithoutWait = newDate.copyWith(minute: 0, second: 0, millisecond: 0, microsecond: 0);
+        nextProgrammedRepetitionWithoutWait = newDate.copyWithSameZone(minute: 0, second: 0, millisecond: 0, microsecond: 0);
       } else if (repetitionsUnit == TimePeriod.day) {
-        DateTime newDate = fromDate.add(const Duration(days: 1));
-        nextProgrammedRepetitionWithoutWait = newDate.copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+        // Calendar days, not 24-hour steps: a day of a daylight-saving change has 23 or 25 hours.
+        nextProgrammedRepetitionWithoutWait = fromDate.atSameZone(fromDate.year, fromDate.month, fromDate.day + 1);
       } else if (repetitionsUnit == TimePeriod.week) {
-        DateTime newDate = fromDate.add(Duration(days: 8 - fromDate.weekday));
-        nextProgrammedRepetitionWithoutWait = newDate.copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
-        // Debug.log("nextProgrammedRepetitionWithoutWait: $nextProgrammedRepetitionWithoutWait. last: $last. date: $date");
+        nextProgrammedRepetitionWithoutWait = fromDate.atSameZone(fromDate.year, fromDate.month, fromDate.day + 8 - fromDate.weekday);
       } else if (repetitionsUnit == TimePeriod.month) {
-        DateTime newDate = fromDate;
-        // ignore: curly_braces_in_flow_control_structures
-        while (newDate.isSameMonth(fromDate)) newDate = newDate.add(const Duration(days: 1));
-        nextProgrammedRepetitionWithoutWait = newDate.copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+        nextProgrammedRepetitionWithoutWait = fromDate.atSameZone(fromDate.year, fromDate.month + 1);
       } else if (repetitionsUnit == TimePeriod.year) {
-        nextProgrammedRepetitionWithoutWait = DateTime(fromDate.year + 1);
+        nextProgrammedRepetitionWithoutWait = fromDate.atSameZone(fromDate.year + 1);
       }
 
       if (nextProgrammedRepetitionWithoutWait != null && expectedNext.isBefore(nextProgrammedRepetitionWithoutWait)) {

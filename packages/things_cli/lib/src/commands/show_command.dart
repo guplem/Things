@@ -23,7 +23,7 @@ class ShowCommand extends ThingsCommand {
     final String reference = singleArgument("Thing");
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final ThingState state = ThingState(
       thing,
       library: library,

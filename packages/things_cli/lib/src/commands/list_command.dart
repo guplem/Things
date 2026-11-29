@@ -24,7 +24,7 @@ class ListCommand extends ThingsCommand {
   @override
   Future<CommandOutput> execute() async {
     final ThingsLibrary library = await loadLibrary();
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final DateTime endAvailableTime = now.add(library.user.getRemainingSessionTime(date: now));
     final String? groupOption = argResults!.option("group");
     final String? groupId = groupOption == null ? null : resolveGroup(groupOption, library).id;

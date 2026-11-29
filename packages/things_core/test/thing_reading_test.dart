@@ -42,6 +42,17 @@ void main() {
       );
       expect(kept.completionDates, hasLength(1));
     });
+
+    test("reads a legacy completionDate with parseDate, so a client can read a date without an offset in its own zone", () {
+      final ThingFS thing = thingFromStored(
+        <String, dynamic>{"completionDate": "2024-03-05T06:07:08", "completionDates": <dynamic>[]},
+        id: "t1",
+        groupId: "g1",
+        // Like the CLI: the wall-clock time in a zone of UTC+1, as a UTC instant.
+        parseDate: (String text) => DateTime.parse("${text}Z").subtract(const Duration(hours: 1)),
+      );
+      expect(thing.completionDates, <DateTime>[DateTime.utc(2024, 3, 5, 5, 7, 8)]);
+    });
   });
 
   group("whole numbers in double fields", () {

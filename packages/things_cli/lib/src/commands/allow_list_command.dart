@@ -31,6 +31,10 @@ class AllowListCommand extends Command<int> {
 abstract class _AllowListSubcommand extends ThingsCommand {
   _AllowListSubcommand(super.context, {required super.jsonMode});
 
+  // The allow-list holds emails only: it never loads the person's Things, so it needs no zone.
+  @override
+  bool get needsTimeZone => false;
+
   String get collectionPath => "users/${session.credentials.uid}/${UserDirectory.invitersCollection}";
 
   /// The normalized email from the one positional argument. Fails with `invalid_email` for a text that is not an email.

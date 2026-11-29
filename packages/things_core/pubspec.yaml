@@ -16,3 +16,6 @@ dev_dependencies:
   dart_mappable_builder: 4.6.4 # Same version as things/pubspec.lock, so the generated mappers match the app
   lints: ^6.0.0
   test: ^1.25.0
+  # Zoned dates (TZDateTime) in the tests, to check that the core evaluates in the zone that a client passes, like the CLI does.
+  # A dev dependency only, so the app does not get it.
+  timezone: ^0.11.2

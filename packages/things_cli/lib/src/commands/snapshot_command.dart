@@ -37,7 +37,7 @@ class SnapshotCommand extends ThingsCommand {
     if (limit == null || limit < 0) throw const CliException(ErrorCode.usage, "--limit must be a whole number, 0 or more.", exitCode: 64);
 
     final ThingsLibrary library = await loadLibrary();
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final String? instanceUrl = session.credentials.instanceUrl;
     final Duration sessionTime = library.user.getRemainingSessionTime(date: now);
     final DateTime endAvailableTime = now.add(sessionTime);
@@ -62,7 +62,7 @@ class SnapshotCommand extends ThingsCommand {
     final Map<String, Object?> snapshot = <String, Object?>{
       "version": snapshotFormatVersion,
       "generatedAt": now.toUtc().toIso8601String(),
-      ...timeZoneJson(now),
+      ...timeZoneJson(zone, now),
       "instanceUrl": instanceUrl,
       "availableMinutes": minutesOf(next.availableTime),
       "activeThing": active == null ? null : stateOf(active).toJson(instanceUrl: instanceUrl),

@@ -160,8 +160,8 @@ ADRs live in `adr/`. Each records one architectural decision or cross-cutting st
 | `0009-auto-route-navigation-with-guards.md` | auto_route navigation via `AppRouter().navigate`; per-route guards are UX, Firestore rules are the boundary |
 | `0010-dart-mappable-firestore-models.md` | `*_fs.dart` dart_mappable models; `@MappableField(key:)` is the stored schema; mappers committed |
 | `0011-pinned-flutter-version-in-ci.md` | CI installs the Flutter version pinned in `things/.fvmrc`, never the floating `stable` channel; bump by PR |
-| `0012-pure-dart-core-package.md` | `packages/things_core` holds models + pure logic with explicit inputs; the app re-exports and extends |
-| `0013-pure-dart-cli-as-second-firestore-client.md` | `packages/things_cli/` is pure Dart, acts as the person via REST; `firestore.rules` stay the authz layer |
+| `0012-pure-dart-core-package.md` | `packages/things_core` holds models + pure logic; explicit inputs, zone carried by the dates |
+| `0013-pure-dart-cli-as-second-firestore-client.md` | `packages/things_cli/` is pure Dart, acts as the person via REST; `firestore.rules` stay the authz layer; zone only from `--tz` |
 | `0014-cli-release-pipeline.md` | CLI binaries per platform as GitHub Releases (`cli-v<run-based version>`), checksummed; per-user install scripts; `things update` self-update |
 
 ## Coding Standards

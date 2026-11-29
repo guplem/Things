@@ -6,6 +6,7 @@ import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/things/dependency_options.dart";
 import "package:things_cli/src/things/library.dart";
+import "package:things_cli/src/time/run_zone.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_options.dart";
 import "package:things_cli/src/things/thing_view.dart";
@@ -91,7 +92,7 @@ class SettingsCommand extends ThingsCommand {
 
     final ThingsLibrary library = await loadLibrary();
     final UserFS user = library.user;
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final Map<String, dynamic> fields = <String, dynamic>{};
     final Map<String, dynamic> before = user.toMap();
     void addIfChanged(Map<String, dynamic> change) {
@@ -135,7 +136,7 @@ class SettingsCommand extends ThingsCommand {
       ], notFound: const CliException(ErrorCode.userNotFound, "Your settings no longer exist. Open the app and log in once; it creates them."));
     }
 
-    final UserFS saved = UserFSMapper.fromMap(<String, dynamic>{...before, ...fields});
+    final UserFS saved = userInZone(UserFSMapper.fromMap(<String, dynamic>{...before, ...fields}), zone);
     final Map<String, Object?> settings = _settingsJson(saved, library, now);
     final List<String> changed = fields.keys.toList();
     return CommandOutput(

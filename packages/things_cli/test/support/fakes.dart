@@ -172,7 +172,11 @@ Future<CliRun> runThings(
   FakeProgramFile? programFile,
   String programVersion = "2026.1101.5",
   String? releaseAsset = "things-linux-arm64",
+  String? tz = "UTC",
 }) async {
+  // Every run gets [tz] unless the test passes its own --tz, so no test depends on the zone of the machine. Pass null to
+  // run without one. `help` takes no options of its own.
+  if (tz != null && args.isNotEmpty && args.first != "help" && !args.contains("--tz")) args = <String>[...args, "--tz", tz];
   final FakeTerminal usedTerminal = terminal ?? FakeTerminal();
   int idCounter = 0;
   int documentCounter = 0;

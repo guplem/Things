@@ -255,7 +255,7 @@ void main() {
         "email": "me@example.com",
         "projectId": "demo-project",
         "instance": "https://things.example.com",
-        // The zone in which the CLI reads schedules and dates without a zone: the zone of this machine (or of TZ).
+        // The zone of --tz, which the test support passes (time_zone_test covers whoami without one).
         "timeZone": "UTC",
         "utcOffsetMinutes": 0,
       });

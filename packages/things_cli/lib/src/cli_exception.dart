@@ -51,6 +51,9 @@ abstract final class ErrorCode {
   static const String needAmbiguous = "need_ambiguous";
   static const String completionNotFound = "completion_not_found";
   static const String thingNotDeleted = "thing_not_deleted";
+  static const String timeZoneRequired = "time_zone_required";
+  static const String timeZoneUnknown = "time_zone_unknown";
+  static const String localTimeInvalid = "local_time_invalid";
   static const String internal = "internal_error";
 
   /// Every code above. The agent skill test checks that the skill names only these codes.
@@ -104,6 +107,9 @@ abstract final class ErrorCode {
     needAmbiguous,
     completionNotFound,
     thingNotDeleted,
+    timeZoneRequired,
+    timeZoneUnknown,
+    localTimeInvalid,
     internal,
   ];
 }

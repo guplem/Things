@@ -16,7 +16,12 @@ dependencies:
   # The models and decision logic shared with the app, so the CLI decides and writes exactly like the app (adr/0012).
   things_core:
     path: ../things_core
+  # The IANA time zone database, compiled into the program: the CLI reads every wall-clock time in the zone that the
+  # person gives, never in the zone of the machine.
+  timezone: ^0.11.2
   uuid: ^4.6.0
 dev_dependencies:
+  # The field list of the core's mappers, for the test that checks that every stored date moves into the zone of the run.
+  dart_mappable: ^4.6.1
   lints: ^6.1.0
   test: ^1.33.0

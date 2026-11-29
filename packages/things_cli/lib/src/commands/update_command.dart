@@ -26,6 +26,10 @@ class UpdateCommand extends ThingsCommand {
   @override
   String get name => "update";
 
+  // Never loads the person's Things, so it needs no zone. It replaces the program only.
+  @override
+  bool get needsTimeZone => false;
+
   @override
   String get description =>
       "Install the newest release of this program over itself, then rewrite the remembered skill folders of this configuration. "

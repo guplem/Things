@@ -4,6 +4,7 @@ import "package:things_cli/src/things/library.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_options.dart";
 import "package:things_cli/src/things/thing_view.dart";
+import "package:things_cli/src/time/run_zone.dart";
 import "package:things_core/things_core.dart";
 
 class CompleteCommand extends ThingsCommand {
@@ -11,7 +12,7 @@ class CompleteCommand extends ThingsCommand {
     argParser.addOption(
       "at",
       valueHelp: "date",
-      help: "Record the completion at this past date instead of now, like the app's completion calendar, for example 2026-03-01T09:00.",
+      help: "Record the completion at this past date instead of now, like the app's completion calendar, for example 2026-03-01T09:00 (in --tz).",
     );
   }
 
@@ -28,13 +29,13 @@ class CompleteCommand extends ThingsCommand {
   @override
   Future<CommandOutput> execute() async {
     final String reference = singleArgument("Thing");
-    final DateTime now = context.now();
-    final DateTime? at = dateOption(argResults!, "at");
+    final DateTime now = zonedNow();
+    final DateTime? at = dateOption(argResults!, "at", zone);
     if (at != null && at.isAfter(now)) throw thingOptionUsage("--at must not be in the future.");
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    if (at != null && thing.completionDates.any((DateTime date) => date.isAtSameMomentAs(at))) {
-      throw thingOptionUsage("${thing.nameFormatted} already has a completion at ${at.toUtc().toIso8601String()}.");
+    if (at != null && thing.completionDates.any((DateTime date) => sameMillisecond(date, at))) {
+      throw thingOptionUsage("${thing.nameFormatted} already has a completion at ${zone.format(at)}.");
     }
 
     // Same order and condition as ThingRepository.completed in the app (clear the active Thing, then record the completion),

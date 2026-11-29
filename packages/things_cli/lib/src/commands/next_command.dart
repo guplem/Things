@@ -32,7 +32,7 @@ class NextCommand extends ThingsCommand {
   Future<CommandOutput> execute() async {
     final Duration? minutesOption = _minutesOption();
     final ThingsLibrary library = await loadLibrary();
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final UserFS user = library.user;
     final Duration availableTime = minutesOption ?? user.getRemainingSessionTime(date: now);
 
@@ -70,13 +70,14 @@ class NextCommand extends ThingsCommand {
         "nextAvailableAt": nextAvailableAt?.toUtc().toIso8601String(),
         "heldBackByUnmetNeeds": pick.heldBackByUnmetNeeds,
         "activeThingSet": setActive,
+        ...timeZoneJson(zone, now),
       },
       text: switch (reason) {
         "noAvailableTime" => "Your session has no time left. Start a session in the app, or pass --minutes.",
         "nothingAvailable" =>
           (nextAvailableAt == null
                   ? "Nothing to do now."
-                  : "Nothing to do now. The next Thing becomes available at ${nextAvailableAt.toLocal().toIso8601String()}.") +
+                  : "Nothing to do now. The next Thing becomes available at ${zone.format(nextAvailableAt)}.") +
               _heldBackText(pick.heldBackByUnmetNeeds),
         _ => setActive ? "${state!.toLine()}\nIt is now your active Thing." : state!.toLine(),
       },

@@ -26,7 +26,7 @@ class ActiveCommand extends ThingsCommand {
     final bool clear = argResults!.flag("clear");
     if (setOption != null && clear) throw thingOptionUsage("Pass --set or --clear, not both.");
     final ThingsLibrary library = await loadLibrary();
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final ThingRef? reference = library.user.activeThingRef;
     ThingFS? thing = reference == null
         ? null

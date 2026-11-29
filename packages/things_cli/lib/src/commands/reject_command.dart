@@ -32,10 +32,10 @@ class RejectCommand extends ThingsCommand {
     final String reference = singleArgument("Thing");
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     final bool delete = argResults!.flag("delete");
     final bool clearActive = library.user.activeThing == thing.id;
-    final ThingFS edited = rejectionEdited(argResults!, thing, library, newId: context.newId);
+    final ThingFS edited = rejectionEdited(argResults!, thing, library, newId: context.newId, zone: zone);
     final bool changesThing = !identical(edited, thing);
     if (delete && changesThing) throw thingOptionUsage("Pass --delete alone: a deleted Thing keeps no other change, like in the app.");
 

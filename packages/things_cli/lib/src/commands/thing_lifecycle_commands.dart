@@ -7,6 +7,7 @@ import "package:things_cli/src/things/library.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_options.dart";
 import "package:things_cli/src/things/thing_view.dart";
+import "package:things_cli/src/time/run_zone.dart";
 import "package:things_core/things_core.dart";
 
 /// The commands that undo a completion or a deletion, like the app's Thing page.
@@ -42,22 +43,22 @@ class UncompleteCommand extends ThingLifecycleCommand {
   @override
   Future<CommandOutput> execute() async {
     final String reference = singleArgument("Thing");
-    final DateTime? at = dateOption(argResults!, "at");
+    final DateTime? at = dateOption(argResults!, "at", zone);
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
 
-    // The stored dates are UTC; compare moments, so a date given in another time zone still matches.
+    // Compare moments to the millisecond, so a date given in another zone, or printed by the CLI, still matches.
     final DateTime? removed = at == null
         // The latest by date, not the last stored: an old document may hold an unsorted list.
         ? thing.lastCompletionDate
-        : thing.completionDates.where((DateTime date) => date.isAtSameMomentAs(at)).firstOrNull;
+        : thing.completionDates.where((DateTime date) => sameMillisecond(date, at)).firstOrNull;
     if (removed == null) {
       throw CliException(
         ErrorCode.completionNotFound,
         at == null
             ? "${thing.nameFormatted} has no completion to remove."
-            : "${thing.nameFormatted} has no completion at ${at.toUtc().toIso8601String()}. `things show` lists its completionDates.",
+            : "${thing.nameFormatted} has no completion at ${zone.format(at)}. `things show` lists its completionDates.",
       );
     }
     final Map<String, dynamic> fields = ThingMutations.removeCompletion(thing: thing, completionDate: removed, now: now);
@@ -70,7 +71,7 @@ class UncompleteCommand extends ThingLifecycleCommand {
         "thing": state.toJson(instanceUrl: session.credentials.instanceUrl),
         "removedCompletion": removed.toUtc().toIso8601String(),
       },
-      text: "Removed the completion of ${removed.toUtc().toIso8601String()}: ${state.toLine()}",
+      text: "Removed the completion of ${zone.format(removed)}: ${state.toLine()}",
     );
   }
 }
@@ -92,7 +93,7 @@ class RestoreCommand extends ThingLifecycleCommand {
     final String reference = singleArgument("Thing");
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
 
     final bool restore = thing.deletionDate != null;
     // Same as the app's ThingRepository.deleteSoftSwitch(forceDeleted: false). The dependencies on it were kept, so they come back too.
@@ -130,7 +131,7 @@ class PurgeCommand extends ThingLifecycleCommand {
     final String reference = singleArgument("Thing");
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     // The app offers the permanent delete only on a deleted Thing, so a Thing in use always goes to the bin first.
     if (!thing.deleted(date: now)) {
       throw CliException(
