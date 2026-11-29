@@ -9,6 +9,20 @@ const Map<String, FinishedStatus> dependencyRules = <String, FinishedStatus>{
   "temporarily-finished": FinishedStatus.temporallyFinished,
 };
 
+/// Fails with a usage error when two options give one Thing two rules: `--depends-on` and `--depends-on-fully`, or
+/// `--dependency-rule` and `--depends-on-fully`. It compares the references as written.
+void checkDependencyOptions({required List<String> dependsOn, required List<String> dependsOnFully, List<String> rules = const <String>[]}) {
+  final Set<String> ruled = <String>{for (final String rule in rules) rule.contains("=") ? rule.substring(0, rule.lastIndexOf("=")) : rule};
+  final List<String> both = dependsOnFully.where((String reference) => dependsOn.contains(reference) || ruled.contains(reference)).toList();
+  if (both.isNotEmpty) {
+    throw CliException(
+      ErrorCode.usage,
+      "Give each dependency one rule: ${both.join(", ")} appears in --depends-on-fully and in --depends-on or --dependency-rule.",
+      exitCode: 64,
+    );
+  }
+}
+
 /// [thing]'s dependencies after it gains one on each Thing of [references] (`groupId/thingId` or a unique id),
 /// as the app's editor adds them. A Thing in another group of the person works too, as in the app.
 ///
