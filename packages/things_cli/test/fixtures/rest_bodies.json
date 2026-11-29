@@ -2096,6 +2096,15 @@
                   "updateDate": {
                     "stringValue": "2026-01-01T12:00:00.000Z"
                   },
+                  "completionDates": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "2026-01-01T12:00:00.000Z"
+                        }
+                      ]
+                    }
+                  },
                   "lastRejection": {
                     "stringValue": "2026-01-01T12:00:00.000Z"
                   }
@@ -2111,6 +2120,7 @@
                   "wait",
                   "finishDate",
                   "updateDate",
+                  "completionDates",
                   "lastRejection"
                 ]
               },

@@ -55,13 +55,28 @@ class RejectCommand extends ThingsCommand {
       // Same as the rejection page: save the changes of the reasons (to the Thing and to your settings), then _rejectThing
       // records the rejection and clears the active Thing. The CLI merges them into one write per document.
       changed = ThingMutations.edit(thing: thing, edited: edited, now: now);
-      fields = <String, dynamic>{...changed, ...ThingMutations.reject(now: now)};
+      // The "too often" reason: like the rejection page, a repeating frequency means the Thing was done now, unless it already is.
+      final bool recordsCompletion =
+          frequencyOptions.any(argResults!.wasParsed) &&
+          ThingMutations.rejectionFrequencyMeansDone(FrequencyData.fromThing(edited)) &&
+          !thing.temporallyOrFullyFinished(date: now);
+      fields = <String, dynamic>{
+        ...changed,
+        if (recordsCompletion) ...ThingMutations.complete(thing: thing, completionDate: now, now: now),
+        ...ThingMutations.reject(now: now),
+      };
       final Map<String, dynamic> userFields = <String, dynamic>{
         ...UserMutations.rejectionChanges(user: library.user, thing: thing, edited: edited, now: now),
         if (clearActive) ...UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: false, now: now),
       };
       // A list rewritten from the loaded copy (dependencies, Needs, schedule, the whole frequency, unmet Needs) must not overwrite a change made in between.
-      final bool rewritesThingList = <String>["dependencies", "needs", "weeklySchedule", ...ThingMutations.frequencyKeys].any(changed.containsKey);
+      final bool rewritesThingList = <String>[
+        "dependencies",
+        "needs",
+        "weeklySchedule",
+        "completionDates",
+        ...ThingMutations.frequencyKeys,
+      ].any(fields.containsKey);
       updates = <DocumentUpdate>[
         thingUpdate(thing, fields, updateTime: rewritesThingList ? library.updateTimeOf(thing) : null),
         if (userFields.isNotEmpty) userUpdate(library, userFields, precondition: userFields.containsKey("unmetGroupNeeds")),

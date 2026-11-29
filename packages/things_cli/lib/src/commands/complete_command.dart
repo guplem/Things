@@ -33,6 +33,9 @@ class CompleteCommand extends ThingsCommand {
     if (at != null && at.isAfter(now)) throw thingOptionUsage("--at must not be in the future.");
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
+    if (at != null && thing.completionDates.any((DateTime date) => date.isAtSameMomentAs(at))) {
+      throw thingOptionUsage("${thing.nameFormatted} already has a completion at ${at.toUtc().toIso8601String()}.");
+    }
 
     // Same order and condition as ThingRepository.completed in the app (clear the active Thing, then record the completion),
     // in one atomic commit so that both writes happen or neither does.

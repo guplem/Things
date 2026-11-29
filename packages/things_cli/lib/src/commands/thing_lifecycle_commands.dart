@@ -49,7 +49,8 @@ class UncompleteCommand extends ThingLifecycleCommand {
 
     // The stored dates are UTC; compare moments, so a date given in another time zone still matches.
     final DateTime? removed = at == null
-        ? thing.completionDates.lastOrNull
+        // The latest by date, not the last stored: an old document may hold an unsorted list.
+        ? thing.lastCompletionDate
         : thing.completionDates.where((DateTime date) => date.isAtSameMomentAs(at)).firstOrNull;
     if (removed == null) {
       throw CliException(
