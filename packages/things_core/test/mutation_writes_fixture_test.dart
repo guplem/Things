@@ -57,6 +57,48 @@ void main() {
         edited: thing.copyWith(name: "New", description: "", importance: 0, startDate: null),
         now: now,
       ),
+      "ThingMutations.frequencyChange (app's frequencyChange)": ThingMutations.frequencyChange(
+        frequency: FrequencyData(
+          repetitions: 3,
+          repetitionsUnit: TimePeriod.week,
+          wait: 1,
+          waitUnit: TimePeriod.day,
+          finishDate: DateTime.utc(2026, 12, 31),
+        ),
+        now: now,
+      ),
+      "ThingMutations.scheduleChange (app's scheduleChange)": ThingMutations.scheduleChange(
+        start: DateTime.utc(2026, 12, 1),
+        weeklySchedule: WeeklySchedule(<WeekSchedule>[
+          WeekSchedule(
+            const DayTimeFrame(start: DayTime(hour: 9, minute: 0), end: DayTime(hour: 17, minute: 0)),
+            monday: true,
+            id: "w1",
+          ),
+        ]),
+        now: now,
+      ),
+      "ThingMutations.scheduleChange (removes the schedule)": ThingMutations.scheduleChange(start: null, weeklySchedule: null, now: now),
+      "ThingMutations.edit (CLI edit, frequency and weekly schedule)": ThingMutations.edit(
+        thing: thing,
+        edited: thing.copyWith(
+          repetitions: 2,
+          repetitionsUnit: TimePeriod.day,
+          weeklySchedule: WeeklySchedule(<WeekSchedule>[
+            WeekSchedule(
+              const DayTimeFrame(start: DayTime(hour: 18, minute: 0), end: DayTime(hour: 20, minute: 30)),
+              saturday: true,
+              id: "w2",
+            ),
+          ]),
+          dependencies: ThingMutations.withDependencyOn(
+            thing: thing,
+            required: ThingFS(id: "t2", groupId: "g2"),
+            completionCriteria: FinishedStatus.fullyFinished,
+          ),
+        ),
+        now: now,
+      ),
       // The partial update of a dependant in another group when a group is deleted (issue #87).
       "GroupDeletion.dependantFields": GroupDeletion.dependantFields(
         dependant: thing.copyWith(
@@ -82,6 +124,18 @@ void main() {
         removeActiveThingIfEqualsGivenThing: false,
         now: now,
       ),
+      "UserMutations.sessionDuration": UserMutations.sessionDuration(sessionDuration: const Duration(minutes: 90), now: now),
+      "UserMutations.sessionDuration (ends the session)": UserMutations.sessionDuration(sessionDuration: Duration.zero, now: now),
+      "UserMutations.avoidedGroups": UserMutations.avoidedGroups(avoidedGroups: <String>{"g1", "g2"}),
+      "UserMutations.groupAvoidanceType": UserMutations.groupAvoidanceType(groupAvoidanceType: GroupAvoidanceType.completelyAvoid),
+      "UserMutations.unmetNeeds": UserMutations.unmetNeeds(
+        unmetNeeds: <String, Set<String>>{
+          "g1": <String>{"n1"},
+        },
+      ),
+      "UserMutations.unmetNeeds (none)": UserMutations.unmetNeeds(unmetNeeds: <String, Set<String>>{}),
+      "UserMutations.minimumImportanceRequired": UserMutations.minimumImportanceRequired(minimumImportance: 1 / 3),
+      "UserMutations.startSessionWithShortTask": UserMutations.startSessionWithShortTask(startSessionWithShortTask: false),
     };
     final Map<String, Map<String, dynamic>> groupWrites = <String, Map<String, dynamic>>{
       "GroupMutations.changedFields (rename, clear description)": GroupMutations.changedFields(
