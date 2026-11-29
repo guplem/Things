@@ -26,6 +26,7 @@ import "package:things/router/app_router.dart";
 import "package:things/router/app_router.gr.dart";
 import "package:things/theme/app_icons.dart";
 import "package:things/theme/theme_custom.dart";
+import "package:things_core/things_core.dart" show ThingMutations, UserMutations;
 
 @RoutePage()
 class RejectionPage extends StatefulWidget {
@@ -251,7 +252,7 @@ class _RejectionPageState extends State<RejectionPage> {
                                           frequency = newValue;
                                           if (savedThing != null) warnIfDependantWillBeEternallyBlocked(context, _getUpdated(savedThing));
                                           setForbidingSaveErrorsFor(savedThing);
-                                          isFinished = newValue != null && (newValue.isInfinite || newValue.repetitions > 1);
+                                          isFinished = ThingMutations.rejectionFrequencyMeansDone(newValue);
                                         },
                                       ),
                                       icon: RejectionIcon.frequency,
@@ -446,24 +447,21 @@ class _RejectionPageState extends State<RejectionPage> {
       // Needs
       if (needs != null && needs != savedThing.needs) {
         allFutures.add(ThingRepository().needsChange(thingReference: savedThing.asRef(), needs: needs!));
-        // Mark newly added needs as unmet (not covered) for the user
-        final Set<String> newlyAddedNeeds = needs!.difference(savedThing.needs);
-        if (newlyAddedNeeds.isNotEmpty) {
-          final Map<String, Set<String>> currentUnmetNeeds = LoggedUserService().userNotifier.value!.unmetNeeds;
-          final Set<String> unmetForGroup = currentUnmetNeeds[savedThing.groupId] ?? <String>{};
-          final Set<String> updatedUnmetForGroup = unmetForGroup.union(newlyAddedNeeds);
-          allFutures.add(UserRepository().updateUnmetNeedsForGroup(groupId: savedThing.groupId, unmetNeedIds: updatedUnmetForGroup));
-        }
       }
 
       // Duration
       if (durationMin != null && durationMax != null && (durationMin != savedThing.durationMin || durationMax != savedThing.durationMax)) {
         allFutures.add(ThingRepository().durationChange(thingReference: savedThing.asRef(), durationMin: durationMin!, durationMax: durationMax!));
-        if (LoggedUserService().userNotifier.value!.sessionDuration == null ||
-            LoggedUserService().userNotifier.value!.sessionDuration! > newThing.expectedDuration) {
-          allFutures.add(UserRepository().updateSessionDuration(newSessionDuration: newThing.expectedDuration));
-        }
       }
+
+      // The person's settings that the new Needs, durations and importance change (the core decides, like the CLI's reject).
+      final Map<String, dynamic> userFields = UserMutations.rejectionChanges(
+        user: LoggedUserService().userNotifier.value!,
+        thing: savedThing,
+        edited: newThing,
+        now: DateTime.now(),
+      );
+      if (userFields.isNotEmpty) allFutures.add(UserRepository().updateFields(userFields));
 
       // Completed
       if ((isFinished ?? false) && !savedThing.temporallyOrFullyFinished(date: DateTime.now())) {
@@ -481,23 +479,12 @@ class _RejectionPageState extends State<RejectionPage> {
       // Importance
       if (importance != null && importance != savedThing.importance) {
         allFutures.add(ThingRepository().importanceChange(thingReference: savedThing.asRef(), importance: importance!));
-        // If the user sets a higher importance for the rejected thing, and that importance is higher than
-        // the current minimum importance required, update the minimum importance required.
-        // This means the user wants to avoid things of lower importance than the rejected thing.
-        final double currentMinImportance = LoggedUserService().userNotifier.value?.minimumImportanceRequired ?? 0.0;
-        if (importance! > currentMinImportance) {
-          allFutures.add(UserRepository().updateMinimumImportanceRequired(newMinimumImportance: importance!));
-        }
       }
 
       // Frequency
       if (frequency != null) {
-        FrequencyData newFrequency = FrequencyData(
-          waitUnit: frequency!.waitUnit,
-          repetitionsUnit: frequency!.repetitionsUnit,
-          repetitions: frequency!.repetitions,
-          wait: frequency!.wait,
-        );
+        // The editor's data holds the finish date too; frequencyChange writes it, so it must not be dropped here.
+        final FrequencyData newFrequency = frequency!;
         if (newFrequency != FrequencyData.fromThing(savedThing)) {
           allFutures.add(ThingRepository().frequencyChange(thingReference: savedThing.asRef(), frequency: newFrequency));
         }

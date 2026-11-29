@@ -1,5 +1,7 @@
 import "package:args/args.dart";
 import "package:things_cli/src/cli_exception.dart";
+import "package:things_cli/src/things/dependency_options.dart";
+import "package:things_cli/src/things/library.dart";
 import "package:things_core/things_core.dart";
 
 /// The options that set the fields of a Thing, shared by `add` and `edit`, so both read them the same way.
@@ -265,4 +267,70 @@ void checkThingValid(ThingFS thing, Set<ThingFS> allThings) {
     case ThingInvalidReason.circularDependencies:
       throw const CliException(ErrorCode.dependencyCycle, "The dependencies would make a circle: a Thing would wait for itself.");
   }
+}
+
+/// The options of `reject` that change the Thing first, one per reason of the app's rejection page: what it needs, what
+/// it waits for, how long it takes, when it can be done, how often, and how important it is.
+void addRejectionReasonOptions(ArgParser parser) {
+  parser
+    ..addMultiOption(
+      "need",
+      valueHelp: "id or name",
+      splitCommas: false,
+      help: "It needs this Need of its group, which you do not have now. Repeat it for more.",
+    )
+    ..addMultiOption("depends-on", valueHelp: "thing", splitCommas: false, help: "It must wait for this Thing. Repeat it for more.")
+    ..addMultiOption("depends-on-fully", valueHelp: "thing", splitCommas: false, help: "It must wait until this Thing is fully finished.")
+    ..addOption("duration-min", valueHelp: "minutes", help: "Its new shortest time.")
+    ..addOption("duration-max", valueHelp: "minutes", help: "Its new longest time.")
+    ..addOption("start", valueHelp: "date", help: "Do not propose it before this date.")
+    ..addMultiOption("schedule", valueHelp: "days HH:MM-HH:MM", splitCommas: false, help: "Its new weekly time windows, like `edit --schedule`.")
+    ..addOption(
+      "repetitions",
+      valueHelp: "count",
+      help:
+          "Its new repetitions, like `edit`. A frequency that repeats means it was done recently: it counts as done now and comes back after its wait.",
+    )
+    ..addOption("repetitions-unit", allowed: repetitionsUnits.keys, help: "Its new repetitions unit, like `edit`.")
+    ..addOption("wait", valueHelp: "count", help: "Its new wait after each completion, like `edit`.")
+    ..addOption("wait-unit", allowed: waitUnits.keys, help: "Its new wait unit, like `edit`.")
+    ..addOption(
+      "importance",
+      allowed: ImportanceLevel.values.map((ImportanceLevel level) => level.name),
+      help: "Its new importance. When it is above your minimum importance, it becomes your new minimum, like in the app.",
+    );
+}
+
+/// [thing] with the reason options of `reject` (see [addRejectionReasonOptions]), checked like the app's rejection page.
+/// It returns [thing] itself when no option is given.
+ThingFS rejectionEdited(ArgResults results, ThingFS thing, ThingsLibrary library, {required String Function() newId}) {
+  const List<String> options = <String>[
+    "need",
+    "depends-on",
+    "depends-on-fully",
+    "duration-min",
+    "duration-max",
+    "start",
+    "schedule",
+    ...frequencyOptions,
+    "importance",
+  ];
+  if (!options.any(results.wasParsed)) return thing;
+  checkDependencyOptions(dependsOn: results.multiOption("depends-on"), dependsOnFully: results.multiOption("depends-on-fully"));
+  final List<String> schedule = results.multiOption("schedule");
+  ThingFS edited = withFrequencyOptions(results, thing).copyWith(
+    importance: importanceOption(results),
+    durationMin: minutesOption(results, "duration-min"),
+    durationMax: minutesOption(results, "duration-max"),
+    startDate: dateOption(results, "start") ?? thing.startDate,
+    weeklySchedule: schedule.isEmpty ? thing.weeklySchedule : weeklyScheduleOf(schedule, thing.weeklySchedule, newId: newId),
+  );
+  edited = edited.copyWith(dependencies: dependenciesWithAdded(edited, results.multiOption("depends-on"), library));
+  edited = edited.copyWith(
+    dependencies: dependenciesWithAdded(edited, results.multiOption("depends-on-fully"), library, completionCriteria: FinishedStatus.fullyFinished),
+    needs: needsWithChanges(groupOf(thing, library), edited.needs, add: results.multiOption("need")),
+  );
+  checkThingFields(edited);
+  checkThingValid(edited, <ThingFS>{...library.things.where((ThingFS t) => !(t.id == thing.id && t.groupId == thing.groupId)), edited});
+  return edited;
 }

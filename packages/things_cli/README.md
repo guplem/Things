@@ -98,6 +98,7 @@ things show g1/t1                        # one Thing: its state and every stored
 things next                              # the best Thing to do now
 things next --minutes 20 --groups Home   # the same, with other inputs for this call only
 things active                            # your active Thing in the app
+things active --set g1/t1                # make this Thing your active Thing (--clear stops it)
 things next --set-active                 # pick the best Thing and make it your active Thing
 things add --group Home --name "Buy milk" --importance critical --duration-max 15
 things edit g1/t1 --description "Step 2" --start 2026-03-01   # change only the given fields
@@ -113,7 +114,13 @@ things settings                                             # the settings that 
 things settings --session 90 --avoid-group Work            # start a 90-minute session, avoid a group
 things complete g1/t1                    # done, like the Done button of the app
 things reject g1/t1                      # not now, like the Reject button of the app
-things reject g1/t1 --delete             # delete it instead (the app can restore it)
+things reject g1/t1 --delete             # delete it instead (`things restore` brings it back)
+things reject g1/t1 --need Car           # not now, because it needs the car (a reason of the app's rejection page)
+things complete g1/t1 --at 2026-01-10    # done on a past date
+things uncomplete g1/t1                  # remove the last completion (or --at <date>)
+things list --state deleted              # the deleted Things
+things restore g1/t4                     # restore a deleted Thing
+things purge g1/t4 --yes                 # erase a deleted Thing for good
 things snapshot --out ~/www/things.json  # one JSON file for a dashboard (see "Snapshot format")
 ```
 
@@ -140,6 +147,10 @@ things snapshot --out ~/www/things.json  # one JSON file for a dashboard (see "S
 - **Dependency rule.** `--depends-on-fully <thing>` (on `add` and `edit`) adds a dependency that is met only when the other Thing is fully finished, and on `edit` it also changes the rule of an existing dependency. `edit --dependency-rule <thing>=fully-finished` or `=temporarily-finished` changes the rule of an existing dependency, like the app's switch. A Thing that repeats forever can never be fully finished, so that rule on it fails with `dependency_incompatible`.
 - **Needs.** `--need <id or name>` (on `add` and `edit`, repeatable) and `edit --remove-need` set the Needs of the Thing's group (see `things group needs`; an unknown one fails with `need_not_found`, and a name that two Needs share fails with `need_ambiguous`). `--remove-need` matches the value that the Thing stores, so it also removes a Need that the group no longer defines; a Need that the Thing does not have fails with `need_not_found`. The write is the app's: `needs` and `updateDate`, with the same check.
 - **`settings`** shows the settings that the pick of the next Thing reads, and changes them with the app's writes: `--session <minutes>` starts a session of that length now (0 ends it; `sessionDuration` and `sessionStart`); `--avoid-group` and `--prefer-group` (repeatable) change the avoided groups, and `--avoidance deprioritize|avoid|completely-avoid` how the pick treats them; `--group <group> --unmet-need <need>` and `--met-need <need>` change the unmet Needs of one group, and `--clear-unmet-needs` marks every Need as met, like the start of a session in the app; `--minimum-importance <level>`; `--start-with-short-task` or `--no-start-with-short-task`. A value equal to the stored one writes nothing. The avoided groups and the unmet Needs are written only if your user document did not change since the read. Like the app, a change keeps your active Thing: run `next --set-active` for a new one. The appearance settings and the automatic-deletion delays stay in the app: they do not change the pick.
+- **`active --set <thing>`** makes that Thing your active Thing, like the app's Thing preview, and **`active --clear`** stops the active Thing, like the app's hub (the core's `setActiveThing`). A deleted Thing cannot be set.
+- **`complete --at <date>`** records a completion at a past date, like the app's completion calendar (a future date is a usage error). **`uncomplete`** removes the last completion, or the one at `--at <date>` (a date that is not a completion fails with `completion_not_found`). Both rewrite `completionDates` only if the Thing did not change since the read.
+- **`restore`** restores a deleted Thing, like the app's restore button (`deletionDate` and `updateDate`); a Thing that is not deleted stays as it is. **`purge <thing> --yes`** erases a deleted Thing for good, like the app's delete button on a deleted Thing: it removes the dependencies on it from its dependants (`dependencies` and `updateDate` of each, with a precondition, where the app writes the whole document) and deletes the document, in one commit. Without `--yes` it fails with `confirmation_required` and says how many Things lose a dependency; a Thing that is not deleted fails with `thing_not_deleted`.
+- **Rejection reasons.** `reject` takes the reasons of the app's rejection page as options, and changes the Thing before it records the rejection: `--need`, `--depends-on`, `--depends-on-fully`, `--duration-min`, `--duration-max`, `--start`, `--schedule`, the frequency options and `--importance`. Like the app, a frequency that repeats ("too often") also records a completion now when the Thing is not already done, so it comes back after its wait (`ThingMutations.rejectionFrequencyMeansDone`); a new Need becomes unmet for you, new durations shorten a longer session to the Thing's expected duration, and a new importance above your minimum importance becomes the new minimum (`UserMutations.rejectionChanges`). The CLI sends one update of the Thing and one of your user document in one commit. `--delete` takes no reason.
 - **`move`** moves a Thing to another of your groups, like the app's move: the Thing is created in the target group with a new id, its Needs are matched by name (a Need that the target group lacks is added to it), the Things that depend on it and your active Thing point to the new id, and the original is deleted. The CLI does all of this in one atomic commit, so a failure moves nothing. A move that needs more than 500 writes (the limit of one commit) fails with `too_many_writes` before any write.
 - **No automatic clean-up.** The read commands never write. The app also deletes old finished Things automatically when it loads them; the CLI does not.
 

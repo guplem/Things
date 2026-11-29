@@ -1496,6 +1496,641 @@
           ]
         }
       }
+    ],
+    "complete --at": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/groups/g1/things/t3",
+                "fields": {
+                  "completionDates": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "2025-12-01T08:00:00.000Z"
+                        },
+                        {
+                          "stringValue": "2025-12-30T10:00:00.000Z"
+                        }
+                      ]
+                    }
+                  },
+                  "updateDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "completionDates",
+                  "updateDate"
+                ]
+              },
+              "currentDocument": {
+                "updateTime": "{{updateTime:groups/g1/things/t3}}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "uncomplete": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/groups/g1/things/t3",
+                "fields": {
+                  "completionDates": {
+                    "arrayValue": {}
+                  },
+                  "updateDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "completionDates",
+                  "updateDate"
+                ]
+              },
+              "currentDocument": {
+                "updateTime": "{{updateTime:groups/g1/things/t3}}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "restore": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/groups/g1/things/t4",
+                "fields": {
+                  "deletionDate": {
+                    "nullValue": null
+                  },
+                  "updateDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "deletionDate",
+                  "updateDate"
+                ]
+              },
+              "currentDocument": {
+                "exists": true
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "purge": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "delete": "projects/{{project}}/databases/(default)/documents/groups/g1/things/t4",
+              "currentDocument": {
+                "updateTime": "{{updateTime:groups/g1/things/t4}}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "active --set": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/users/uid-1",
+                "fields": {
+                  "activeThing": {
+                    "stringValue": "t1"
+                  },
+                  "activeThingGroup": {
+                    "stringValue": "g1"
+                  },
+                  "activeThingSetDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "activeThing",
+                  "activeThingGroup",
+                  "activeThingSetDate"
+                ]
+              },
+              "currentDocument": {
+                "exists": true
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "active --clear": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/users/uid-1",
+                "fields": {
+                  "activeThing": {
+                    "nullValue": null
+                  },
+                  "activeThingGroup": {
+                    "nullValue": null
+                  },
+                  "activeThingSetDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "activeThing",
+                  "activeThingGroup",
+                  "activeThingSetDate"
+                ]
+              },
+              "currentDocument": {
+                "exists": true
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "reject with reasons (Need, importance, durations)": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/groups/g2/things/t5",
+                "fields": {
+                  "importance": {
+                    "doubleValue": 1.0
+                  },
+                  "needs": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "n1"
+                        }
+                      ]
+                    }
+                  },
+                  "durationMin": {
+                    "integerValue": "60000000"
+                  },
+                  "durationMax": {
+                    "integerValue": "240000000"
+                  },
+                  "priority": {
+                    "nullValue": null
+                  },
+                  "updateDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  },
+                  "lastRejection": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "importance",
+                  "needs",
+                  "durationMin",
+                  "durationMax",
+                  "priority",
+                  "updateDate",
+                  "lastRejection"
+                ]
+              },
+              "currentDocument": {
+                "updateTime": "{{updateTime:groups/g2/things/t5}}"
+              }
+            },
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/users/uid-1",
+                "fields": {
+                  "unmetGroupNeeds": {
+                    "mapValue": {
+                      "fields": {
+                        "g1": {
+                          "arrayValue": {
+                            "values": [
+                              {
+                                "stringValue": "n1"
+                              }
+                            ]
+                          }
+                        },
+                        "g2": {
+                          "arrayValue": {
+                            "values": [
+                              {
+                                "stringValue": "n2"
+                              },
+                              {
+                                "stringValue": "n1"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "sessionDuration": {
+                    "integerValue": "181000000"
+                  },
+                  "sessionStart": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  },
+                  "minimumImportanceRequired": {
+                    "doubleValue": 1.0
+                  },
+                  "activeThing": {
+                    "nullValue": null
+                  },
+                  "activeThingGroup": {
+                    "nullValue": null
+                  },
+                  "activeThingSetDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "unmetGroupNeeds",
+                  "sessionDuration",
+                  "sessionStart",
+                  "minimumImportanceRequired",
+                  "activeThing",
+                  "activeThingGroup",
+                  "activeThingSetDate"
+                ]
+              },
+              "currentDocument": {
+                "updateTime": "{{updateTime:users/uid-1}}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "reject with reasons (schedule, frequency, dependency)": [
+      {
+        "endpoint": "runQuery",
+        "body": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "groups"
+              }
+            ],
+            "where": {
+              "fieldFilter": {
+                "field": {
+                  "fieldPath": "members"
+                },
+                "op": "ARRAY_CONTAINS",
+                "value": {
+                  "stringValue": "uid-1"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "commit",
+        "body": {
+          "writes": [
+            {
+              "update": {
+                "name": "projects/{{project}}/databases/(default)/documents/groups/g1/things/t1",
+                "fields": {
+                  "weeklySchedule": {
+                    "mapValue": {
+                      "fields": {
+                        "list": {
+                          "arrayValue": {
+                            "values": [
+                              {
+                                "mapValue": {
+                                  "fields": {
+                                    "timeFrame": {
+                                      "mapValue": {
+                                        "fields": {
+                                          "start": {
+                                            "stringValue": "10:00"
+                                          },
+                                          "end": {
+                                            "stringValue": "12:00"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "monday": {
+                                      "booleanValue": false
+                                    },
+                                    "tuesday": {
+                                      "booleanValue": false
+                                    },
+                                    "wednesday": {
+                                      "booleanValue": false
+                                    },
+                                    "thursday": {
+                                      "booleanValue": false
+                                    },
+                                    "friday": {
+                                      "booleanValue": false
+                                    },
+                                    "saturday": {
+                                      "booleanValue": true
+                                    },
+                                    "sunday": {
+                                      "booleanValue": true
+                                    },
+                                    "id": {
+                                      "stringValue": "creation-id-1"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "repetitionsUnit": {
+                    "integerValue": "3"
+                  },
+                  "dependencies": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "mapValue": {
+                            "fields": {
+                              "thingId": {
+                                "stringValue": "t5"
+                              },
+                              "groupId": {
+                                "stringValue": "g2"
+                              },
+                              "completionCriteria": {
+                                "integerValue": "1"
+                              },
+                              "dependantThingId": {
+                                "stringValue": "t1"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "waitUnit": {
+                    "integerValue": "2"
+                  },
+                  "repetitions": {
+                    "integerValue": "1"
+                  },
+                  "wait": {
+                    "integerValue": "0"
+                  },
+                  "finishDate": {
+                    "nullValue": null
+                  },
+                  "updateDate": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  },
+                  "completionDates": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "2026-01-01T12:00:00.000Z"
+                        }
+                      ]
+                    }
+                  },
+                  "lastRejection": {
+                    "stringValue": "2026-01-01T12:00:00.000Z"
+                  }
+                }
+              },
+              "updateMask": {
+                "fieldPaths": [
+                  "weeklySchedule",
+                  "repetitionsUnit",
+                  "dependencies",
+                  "waitUnit",
+                  "repetitions",
+                  "wait",
+                  "finishDate",
+                  "updateDate",
+                  "completionDates",
+                  "lastRejection"
+                ]
+              },
+              "currentDocument": {
+                "updateTime": "{{updateTime:groups/g1/things/t1}}"
+              }
+            }
+          ]
+        }
+      }
     ]
   }
 }
