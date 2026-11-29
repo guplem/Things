@@ -7,6 +7,7 @@ import "package:things_cli/src/things/library.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_options.dart";
 import "package:things_cli/src/things/thing_view.dart";
+import "package:things_cli/src/time/run_zone.dart";
 import "package:things_core/things_core.dart";
 
 /// The commands that undo a completion or a deletion, like the app's Thing page.
@@ -34,9 +35,6 @@ class UncompleteCommand extends ThingLifecycleCommand {
   String get name => "uncomplete";
 
   @override
-  bool get needsTimeZone => true;
-
-  @override
   String get description => "Remove one completion of a Thing, like the app's completion calendar. Without --at, it removes the last one.";
 
   @override
@@ -50,11 +48,11 @@ class UncompleteCommand extends ThingLifecycleCommand {
     final ThingFS thing = resolveThing(reference, library);
     final DateTime now = zonedNow();
 
-    // The stored dates are UTC; compare moments, so a date given in another time zone still matches.
+    // Compare moments to the millisecond, so a date given in another zone, or printed by the CLI, still matches.
     final DateTime? removed = at == null
         // The latest by date, not the last stored: an old document may hold an unsorted list.
         ? thing.lastCompletionDate
-        : thing.completionDates.where((DateTime date) => date.isAtSameMomentAs(at)).firstOrNull;
+        : thing.completionDates.where((DateTime date) => sameMillisecond(date, at)).firstOrNull;
     if (removed == null) {
       throw CliException(
         ErrorCode.completionNotFound,
@@ -83,9 +81,6 @@ class RestoreCommand extends ThingLifecycleCommand {
 
   @override
   String get name => "restore";
-
-  @override
-  bool get needsTimeZone => true;
 
   @override
   String get description => "Restore a deleted Thing, like the app's restore button. `things list --state deleted` lists deleted Things.";
@@ -136,8 +131,7 @@ class PurgeCommand extends ThingLifecycleCommand {
     final String reference = singleArgument("Thing");
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    // Purge compares moments only (is it deleted?), so it needs no zone.
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     // The app offers the permanent delete only on a deleted Thing, so a Thing in use always goes to the bin first.
     if (!thing.deleted(date: now)) {
       throw CliException(

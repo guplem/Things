@@ -8,6 +8,10 @@ class GroupsCommand extends ThingsCommand {
   @override
   String get name => "groups";
 
+  // Never loads the person's Things, so it needs no zone. It lists group names only, with no Thing and no date.
+  @override
+  bool get needsTimeZone => false;
+
   @override
   String get description => "List the groups that you are a member of.";
 

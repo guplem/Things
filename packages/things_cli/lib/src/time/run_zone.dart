@@ -17,11 +17,12 @@ const int _usageExitCode = 64;
 class RunZone {
   RunZone._(this.name, this.location);
 
-  /// Reads a zone: an IANA name (`Europe/Madrid`, right for daylight saving on any date), `UTC` or `Z`, or a fixed
-  /// offset (`+01:00`, `-0330`, `+05`). Fails with `time_zone_unknown`.
+  /// Reads a zone: an IANA name in any case (`Europe/Madrid`, `europe/madrid`; right for daylight saving on any date),
+  /// `UTC` or `Z` in any case, or a fixed offset (`+01:00`, `-0330`, `+05`). A fixed offset has no summer time, so an
+  /// IANA name is better whenever the place is known. Fails with `time_zone_unknown`.
   factory RunZone.parse(String text) {
     final String trimmed = text.trim();
-    if (trimmed == "Z" || trimmed.toUpperCase() == "UTC") return RunZone._("UTC", tz.UTC);
+    if (trimmed.toUpperCase() == "Z" || trimmed.toUpperCase() == "UTC") return RunZone._("UTC", tz.UTC);
     final RegExpMatch? offset = RegExp(r"^([+-])(\d{2})(?::?(\d{2}))?$").firstMatch(trimmed);
     if (offset != null) {
       final int hours = int.parse(offset[2]!);
@@ -32,13 +33,9 @@ class RunZone {
       // One zone and no transition: the same offset at every moment.
       return RunZone._(name, tz.Location(name, <int>[], <int>[], <tz.TimeZone>[tz.TimeZone(duration, isDst: false, abbreviation: name)]));
     }
-    _loadDatabase();
-    try {
-      final tz.Location location = tz.getLocation(trimmed);
-      return RunZone._(location.name, location);
-    } on tz.LocationNotFoundException {
-      throw _unknown(text);
-    }
+    final tz.Location? location = _locationsByLowerCaseName()[trimmed.toLowerCase()];
+    if (location == null) throw _unknown(text);
+    return RunZone._(location.name, location);
   }
 
   /// The zone as the person gave it: an IANA name, `UTC`, or an offset such as `+01:00`.
@@ -46,18 +43,24 @@ class RunZone {
 
   final tz.Location location;
 
-  static bool _databaseLoaded = false;
+  static Map<String, tz.Location>? _byLowerCaseName;
 
-  // Only a named zone needs the database. Reading it takes a moment, so a run reads it once, and only when it needs it.
-  static void _loadDatabase() {
-    if (_databaseLoaded) return;
-    tz_data.initializeTimeZones();
-    _databaseLoaded = true;
+  // Only a named zone needs the database. Reading it takes about 10 ms, so a run reads it once, and only when it needs it.
+  // The IANA names differ in more than case, so a lookup in lower case finds exactly one zone.
+  static Map<String, tz.Location> _locationsByLowerCaseName() {
+    if (_byLowerCaseName == null) {
+      tz_data.initializeTimeZones();
+      _byLowerCaseName = <String, tz.Location>{
+        for (final MapEntry<String, tz.Location> entry in tz.timeZoneDatabase.locations.entries) entry.key.toLowerCase(): entry.value,
+      };
+    }
+    return _byLowerCaseName!;
   }
 
   static CliException _unknown(String text) => CliException(
     ErrorCode.timeZoneUnknown,
-    "Unknown time zone \"$text\". Use an IANA name such as Europe/Madrid or America/New_York, UTC, or an offset such as +01:00.",
+    "Unknown time zone \"$text\". Use an IANA name such as Europe/Madrid or America/New_York, UTC, or an offset such as +01:00 "
+    "(an offset has no summer time).",
     exitCode: _usageExitCode,
   );
 
@@ -69,6 +72,8 @@ class RunZone {
 
   /// The date of the option `--[option]`: a date with an offset (`2026-12-01T09:00+01:00`, `...Z`) is that moment; a
   /// date without one (`2026-12-01`, `2026-12-01T09:00`) is that wall-clock time in this zone.
+  ///
+  /// The result keeps milliseconds, like the dates of the app (see [toMilliseconds]).
   ///
   /// A wall-clock time that does not exist here (the clocks skip it at a daylight-saving change) or that happens twice
   /// (the clocks repeat it) fails with `local_time_invalid`: the CLI never guesses which moment the person meant.
@@ -83,8 +88,8 @@ class RunZone {
       );
     }
     // DateTime.parse returns a UTC date exactly when the text has an offset or a Z.
-    if (parsed.isUtc) return at(parsed);
-    final DateTime wallClock = _wallClockOf(text);
+    if (parsed.isUtc) return at(toMilliseconds(parsed));
+    final DateTime wallClock = toMilliseconds(_wallClockOf(text));
     final List<tz.TZDateTime> moments = _momentsAt(wallClock);
     if (moments.length == 1) return moments.single;
     final String local = _formatWallClock(wallClock);
@@ -163,6 +168,14 @@ class RunZone {
 
   static String _twoDigits(int n) => n.toString().padLeft(2, "0");
 }
+
+/// [date] without its microseconds, as a UTC date. The app on the web keeps milliseconds only, so the CLI records,
+/// prints and compares moments to the millisecond too.
+DateTime toMilliseconds(DateTime date) => DateTime.fromMillisecondsSinceEpoch(date.millisecondsSinceEpoch, isUtc: true);
+
+/// Whether [a] and [b] are the same moment to the millisecond. A completion that an older CLI stored with microseconds
+/// still matches the time that the CLI prints for it.
+bool sameMillisecond(DateTime a, DateTime b) => a.millisecondsSinceEpoch == b.millisecondsSinceEpoch;
 
 /// The zone of the `--tz` [option], or null when it is absent or empty. Never the zone of the machine.
 RunZone? runZoneOption(String? option) => option == null || option.trim().isEmpty ? null : RunZone.parse(option);

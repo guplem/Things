@@ -8,6 +8,10 @@ class WhoamiCommand extends ThingsCommand {
   @override
   String get name => "whoami";
 
+  // Never loads the person's Things, so it needs no zone. whoami reads no Thing; it shows the zone of --tz when there is one.
+  @override
+  bool get needsTimeZone => false;
+
   @override
   String get description => "Show the account and the instance of the stored login. It does not contact the server.";
 

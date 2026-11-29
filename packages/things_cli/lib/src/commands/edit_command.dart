@@ -22,9 +22,6 @@ class EditCommand extends ThingsCommand {
   String get name => "edit";
 
   @override
-  bool get needsTimeZone => true;
-
-  @override
   String get description =>
       "Change a Thing: its name, description, importance, durations, dates, frequency, weekly schedule, dependencies or Needs. "
       "Only the given fields change.";

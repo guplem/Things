@@ -4,6 +4,7 @@ import "package:things_cli/src/things/library.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_options.dart";
 import "package:things_cli/src/things/thing_view.dart";
+import "package:things_cli/src/time/run_zone.dart";
 import "package:things_core/things_core.dart";
 
 class CompleteCommand extends ThingsCommand {
@@ -17,9 +18,6 @@ class CompleteCommand extends ThingsCommand {
 
   @override
   String get name => "complete";
-
-  @override
-  bool get needsTimeZone => true;
 
   @override
   String get description =>
@@ -36,7 +34,7 @@ class CompleteCommand extends ThingsCommand {
     if (at != null && at.isAfter(now)) throw thingOptionUsage("--at must not be in the future.");
     final ThingsLibrary library = await loadLibrary();
     final ThingFS thing = resolveThing(reference, library);
-    if (at != null && thing.completionDates.any((DateTime date) => date.isAtSameMomentAs(at))) {
+    if (at != null && thing.completionDates.any((DateTime date) => sameMillisecond(date, at))) {
       throw thingOptionUsage("${thing.nameFormatted} already has a completion at ${zone.format(at)}.");
     }
 

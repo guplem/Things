@@ -26,9 +26,6 @@ class SnapshotCommand extends ThingsCommand {
   String get name => "snapshot";
 
   @override
-  bool get needsTimeZone => true;
-
-  @override
   String get description =>
       "Write one JSON file for a read-only dashboard: your active Thing, the Thing that `next` would pick, your groups, and your Things ready to do.";
 

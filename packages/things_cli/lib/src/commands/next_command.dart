@@ -25,9 +25,6 @@ class NextCommand extends ThingsCommand {
   String get name => "next";
 
   @override
-  bool get needsTimeZone => true;
-
-  @override
   String get description =>
       "Pick the best Thing to do now, with the same rules and your same settings as the app. The options apply to this call only.";
 

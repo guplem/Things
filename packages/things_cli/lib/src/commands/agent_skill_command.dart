@@ -21,6 +21,10 @@ class AgentSkillCommand extends ThingsCommand {
   @override
   String get name => "agent-skill";
 
+  // Never loads the person's Things, so it needs no zone. It writes the skill files only.
+  @override
+  bool get needsTimeZone => false;
+
   @override
   String get description =>
       "Write the skill that teaches an AI assistant to use this program. It always matches this version. "

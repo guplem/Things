@@ -13,9 +13,6 @@ class ShowCommand extends ThingsCommand {
   String get name => "show";
 
   @override
-  bool get needsTimeZone => true;
-
-  @override
   String get description => "Show one Thing with its state and every stored field. Pass groupId/thingId, or a thingId that is unique.";
 
   @override

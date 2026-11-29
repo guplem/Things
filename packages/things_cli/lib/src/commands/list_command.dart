@@ -19,9 +19,6 @@ class ListCommand extends ThingsCommand {
   String get name => "list";
 
   @override
-  bool get needsTimeZone => true;
-
-  @override
   String get description => "List your Things: tasks, habits, reminders, ideas, and things to enjoy some day, across all your groups.";
 
   @override

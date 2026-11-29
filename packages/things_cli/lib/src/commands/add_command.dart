@@ -16,9 +16,6 @@ class AddCommand extends ThingsCommand {
   String get name => "add";
 
   @override
-  bool get needsTimeZone => true;
-
-  @override
   String get description => "Add a Thing: a task, a habit, a reminder, an idea, or something to enjoy some day.";
 
   @override

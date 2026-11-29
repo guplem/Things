@@ -255,9 +255,9 @@ void main() {
         "email": "me@example.com",
         "projectId": "demo-project",
         "instance": "https://things.example.com",
-        // No --tz: whoami works without a zone and says so. The CLI never uses the zone of the machine.
-        "timeZone": null,
-        "utcOffsetMinutes": null,
+        // The zone of --tz, which the test support passes (time_zone_test covers whoami without one).
+        "timeZone": "UTC",
+        "utcOffsetMinutes": 0,
       });
       expectNoSecrets(run);
     });

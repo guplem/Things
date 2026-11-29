@@ -18,9 +18,6 @@ class ActiveCommand extends ThingsCommand {
   String get name => "active";
 
   @override
-  bool get needsTimeZone => true;
-
-  @override
   String get description => "Show your active Thing: the one that the app shows you to do now. --set and --clear change it.";
 
   @override

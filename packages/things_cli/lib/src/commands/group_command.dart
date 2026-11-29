@@ -6,6 +6,7 @@ import "package:things_cli/src/cli_runner.dart";
 import "package:things_cli/src/commands/things_command.dart";
 import "package:things_cli/src/firestore/firestore_client.dart";
 import "package:things_cli/src/things/library.dart";
+import "package:things_cli/src/time/run_zone.dart";
 import "package:things_cli/src/things/resolve.dart";
 import "package:things_cli/src/things/thing_view.dart";
 import "package:things_core/things_core.dart";
@@ -127,6 +128,10 @@ class GroupCreateCommand extends GroupSubcommand {
   @override
   String get name => "create";
 
+  // Never loads the person's Things, so it needs no zone. It writes a new group with no Thing and no date.
+  @override
+  bool get needsTimeZone => false;
+
   @override
   String get invocation => "things group create --name <name> [--description <text>]";
 
@@ -231,7 +236,7 @@ class GroupDeleteCommand extends GroupSubcommand {
       "${dependants.length == 1 ? "its dependencies" : "their dependencies"} on them",
     );
     final FirestoreClient client = firestore();
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     int dependantsUpdated = 0;
     bool wroteSomething = false;
     final int thingsDeleted;
@@ -306,7 +311,7 @@ class GroupDeleteCommand extends GroupSubcommand {
       copies = <(ThingFS, String?)>[
         for (final ThingFS thing in loaded)
           if (await _readFresh(client, thing) case final RemoteDocument fresh)
-            (thingFromStored(fresh.data, id: fresh.id, groupId: thing.groupId), fresh.updateTimeText),
+            (thingInZone(thingFromStored(fresh.data, id: fresh.id, groupId: thing.groupId, parseDate: zone.parseStored), zone), fresh.updateTimeText),
       ];
     }
   }
@@ -438,6 +443,10 @@ class GroupAllowedMeCommand extends ThingsCommand {
 
   @override
   String get name => "allowed-me";
+
+  // Never loads the person's Things, so it needs no zone. It lists people only, with no Thing and no date.
+  @override
+  bool get needsTimeZone => false;
 
   @override
   String get description => "List the people who allowed you to add them to a group. Only they can be added.";
@@ -642,7 +651,7 @@ class GroupRemoveNeedCommand extends GroupSubcommand {
         "${groupLabel(group)} has no Need with the id or exact name \"$reference\". Use `things group needs` to see them.",
       );
     }
-    final DateTime now = context.now();
+    final DateTime now = zonedNow();
     // The same count as the app's Needs manager: Things that are neither deleted nor fully finished.
     final int using = library.things
         .where(

@@ -52,14 +52,13 @@ class ThingsLibrary {
 
 /// Loads a [ThingsLibrary] with one request for the user, one for the groups, and one list per group (in parallel).
 class LibraryLoader {
-  LibraryLoader({required this.firestore, required this.uid, this.zone});
+  LibraryLoader({required this.firestore, required this.uid, required this.zone});
 
   final FirestoreClient firestore;
   final String uid;
 
-  /// The zone of the run, or null for a command that needs none. With a zone, every date is in it, so the core reads
-  /// days, hours and weekdays in that zone. Without one, the dates stay UTC: such a command compares moments only.
-  final RunZone? zone;
+  /// The zone of the run. Every date is in it, so the core reads days, hours and weekdays in that zone.
+  final RunZone zone;
 
   Future<ThingsLibrary> load() async {
     final Future<RemoteDocument?> userRequest = firestore.getDocument("users/$uid");
@@ -88,8 +87,7 @@ class LibraryLoader {
         things.add(
           // The core reads the legacy fields of old documents exactly as the app does.
           _decode(document, (Map<String, Object?> map) {
-            final ThingFS thing = thingFromStored(map, id: document.id, groupId: groups[i].id!, parseDate: zone?.parseStored ?? _parseStoredAsUtc);
-            return zone == null ? thing : thingInZone(thing, zone!);
+            return thingInZone(thingFromStored(map, id: document.id, groupId: groups[i].id!, parseDate: zone.parseStored), zone);
           }, <String, Object?>{}),
         );
       }
@@ -98,8 +96,7 @@ class LibraryLoader {
     final UserFS user = userDocument == null
         ? UserFS(id: uid)
         : _decode(userDocument, (Map<String, Object?> map) {
-            final UserFS stored = UserFSMapper.fromMap(map);
-            return zone == null ? stored : userInZone(stored, zone!);
+            return userInZone(UserFSMapper.fromMap(map), zone);
           }, <String, Object?>{"id": uid});
     return ThingsLibrary(user: user, userExists: userDocument != null, groups: groups, things: things, updateTimes: updateTimes);
   }
@@ -110,12 +107,6 @@ class LibraryLoader {
     } on Object {
       throw CliException(ErrorCode.dataInvalid, "Cannot read the stored document ${document.path}. Its fields do not match the app's format.");
     }
-  }
-
-  // Without a zone, an old date text without an offset reads as UTC, never in the zone of the machine.
-  static DateTime _parseStoredAsUtc(String text) {
-    final DateTime parsed = DateTime.parse(text);
-    return parsed.isUtc ? parsed : (DateTime.tryParse("${text}Z") ?? DateTime.parse("${text}T00:00Z"));
   }
 
   // The app stores dates as ISO strings. A Firestore timestamp would decode to a DateTime, so turn it into the stored form too.

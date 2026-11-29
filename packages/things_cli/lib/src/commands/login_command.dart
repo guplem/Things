@@ -16,6 +16,10 @@ class LoginCommand extends ThingsCommand {
   @override
   String get name => "login";
 
+  // Never loads the person's Things, so it needs no zone. Login reads no Thing.
+  @override
+  bool get needsTimeZone => false;
+
   @override
   String get description =>
       "Log in with your email and password. The CLI keeps a login token, never the password.\n"

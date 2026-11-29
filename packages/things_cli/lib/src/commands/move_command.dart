@@ -18,9 +18,6 @@ class MoveCommand extends ThingsCommand {
   String get name => "move";
 
   @override
-  bool get needsTimeZone => true;
-
-  @override
   String get description => "Move a Thing to another of your groups, like the app's move. The Thing gets a new id.";
 
   @override

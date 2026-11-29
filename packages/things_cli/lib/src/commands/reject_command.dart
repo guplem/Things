@@ -20,9 +20,6 @@ class RejectCommand extends ThingsCommand {
   String get name => "reject";
 
   @override
-  bool get needsTimeZone => true;
-
-  @override
   String get description =>
       "Say \"not now\" to a Thing, like the Reject button of the app. The app does not pick it again for 15 minutes. "
       "If it is your active Thing, it stops being active. The options change the Thing first, like the reasons of the app's rejection page.";

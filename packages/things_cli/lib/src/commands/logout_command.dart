@@ -6,6 +6,10 @@ class LogoutCommand extends ThingsCommand {
   @override
   String get name => "logout";
 
+  // Never loads the person's Things, so it needs no zone. Logout reads no Thing.
+  @override
+  bool get needsTimeZone => false;
+
   @override
   String get description => "Delete the stored login from this computer.";
 
