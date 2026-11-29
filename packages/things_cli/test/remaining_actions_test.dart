@@ -171,10 +171,24 @@ void main() {
     });
 
     test("--schedule and the frequency options change the Thing like edit, then reject it", () async {
+      final String loaded = firestore.updateTimeOf("groups/g1/things/t1");
       await run(<String>["reject", "g1/t1", "--schedule", "weekends 10:00-12:00", "--repetitions-unit", "week", "--json"]);
       final Map<String, Object?> fields = writeTo("groups/g1/things/t1").fields;
       expect(fields.keys, containsAll(<String>["weeklySchedule", "repetitionsUnit", "finishDate", "lastRejection", "updateDate"]));
+      expect(writeTo("groups/g1/things/t1").updateTime, loaded);
       expect(firestore.commits.single.where((FakeWrite w) => w.path == "users/$fakeUid"), isEmpty);
+    });
+
+    test("a new frequency alone also writes under the precondition, because the five frequency fields come from the loaded copy", () async {
+      final String loaded = firestore.updateTimeOf("groups/g1/things/t1");
+      await run(<String>["reject", "g1/t1", "--repetitions-unit", "week", "--json"]);
+      expect(writeTo("groups/g1/things/t1").updateTime, loaded);
+    });
+
+    test("refuses two rules for one dependency", () async {
+      final CliRun result = await run(<String>["reject", "g1/t1", "--depends-on", "g2/t5", "--depends-on-fully", "g2/t5", "--json"]);
+      expect(jsonError(result)["code"], "usage");
+      expect(firestore.commits, isEmpty);
     });
 
     test("refuses a reason together with --delete", () async {

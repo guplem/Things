@@ -60,8 +60,8 @@ class RejectCommand extends ThingsCommand {
         ...UserMutations.rejectionChanges(user: library.user, thing: thing, edited: edited, now: now),
         if (clearActive) ...UserMutations.setActiveThing(user: library.user, newThing: null, removeActiveThingIfEqualsGivenThing: false, now: now),
       };
-      // A list rewritten from the loaded copy (dependencies, Needs, schedule, unmet Needs) must not overwrite a change made in between.
-      final bool rewritesThingList = <String>["dependencies", "needs", "weeklySchedule"].any(changed.containsKey);
+      // A list rewritten from the loaded copy (dependencies, Needs, schedule, the whole frequency, unmet Needs) must not overwrite a change made in between.
+      final bool rewritesThingList = <String>["dependencies", "needs", "weeklySchedule", ...ThingMutations.frequencyKeys].any(changed.containsKey);
       updates = <DocumentUpdate>[
         thingUpdate(thing, fields, updateTime: rewritesThingList ? library.updateTimeOf(thing) : null),
         if (userFields.isNotEmpty) userUpdate(library, userFields, precondition: userFields.containsKey("unmetGroupNeeds")),
