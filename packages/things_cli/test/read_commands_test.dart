@@ -114,6 +114,46 @@ void main() {
       expect(jsonError(result)["code"], "group_not_found");
     });
 
+    test("--groups keeps the Things of every listed group, by id or name", () async {
+      expect(refsOf(jsonOut(await run(<String>["list", "--groups", "g1,Work", "--json"]))["things"]), <String>[
+        "g1/t3",
+        "g1/t2",
+        "g1/dup",
+        "g1/t1",
+        "g2/dup",
+        "g2/t5",
+      ]);
+      expect(refsOf(jsonOut(await run(<String>["list", "--groups", " Work ", "--json"]))["things"]), <String>["g2/dup", "g2/t5"]);
+    });
+
+    test("--exclude-groups leaves out the Things of the listed groups", () async {
+      expect(refsOf(jsonOut(await run(<String>["list", "--exclude-groups", "Home", "--json"]))["things"]), <String>["g2/dup", "g2/t5"]);
+    });
+
+    test("--group and --groups add up, and --exclude-groups wins over both", () async {
+      expect(refsOf(jsonOut(await run(<String>["list", "--group", "g1", "--groups", "g2", "--json"]))["things"]), <String>[
+        "g1/t3",
+        "g1/t2",
+        "g1/dup",
+        "g1/t1",
+        "g2/dup",
+        "g2/t5",
+      ]);
+      expect(
+        refsOf(jsonOut(await run(<String>["list", "--groups", "g1,g2", "--exclude-groups", "g1", "--state", "ready", "--json"]))["things"]),
+        <String>["g2/dup", "g2/t5"],
+      );
+      expect(refsOf(jsonOut(await run(<String>["list", "--group", "g2", "--exclude-groups", "g2", "--json"]))["things"]), isEmpty);
+    });
+
+    test("--groups and --exclude-groups fail with group_not_found for a group that is not the person's", () async {
+      for (final String option in <String>["--groups", "--exclude-groups"]) {
+        final CliRun result = await run(<String>["list", option, "g1,g3", "--json"]);
+        expect(result.exitCode, 1, reason: option);
+        expect(jsonError(result)["code"], "group_not_found", reason: option);
+      }
+    });
+
     test("an unknown --state is a usage error", () async {
       final CliRun result = await run(<String>["list", "--state", "sleeping", "--json"]);
       expect(result.exitCode, 64);
