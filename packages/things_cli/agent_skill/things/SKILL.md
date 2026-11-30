@@ -35,7 +35,7 @@ The group commands accept only a group id or an exact name, never a loose name.
 | The person wants to | Run |
 |---|---|
 | know what to do now | `things next --json` |
-| see their Things | `things list --json`, with `--group <group id>` and `--state <state>` |
+| see their Things | `things list --json`, with `--groups <a,b>` or `--exclude-groups <a,b>` (group ids) and `--state <state>` |
 | see one Thing in full | `things show <groupId/thingId> --json` |
 | know their active Thing (the one that the app shows now) | `things active --json` |
 | make a chosen Thing active, or stop the active Thing | `things active --set <groupId/thingId> --json`, `things active --clear --json` |

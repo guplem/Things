@@ -7,7 +7,9 @@ import "package:things_core/things_core.dart";
 class ListCommand extends ThingsCommand {
   ListCommand(super.context, {required super.jsonMode}) {
     argParser
-      ..addOption("group", valueHelp: "id or name", help: "Only the Things of this group.")
+      ..addOption("group", valueHelp: "id or name", help: "Only the Things of this group. Adds to --groups.")
+      ..addOption("groups", valueHelp: "a,b", help: "Only the Things of these groups (ids or names).")
+      ..addOption("exclude-groups", valueHelp: "a,b", help: "Leave out the Things of these groups (ids or names).")
       ..addOption(
         "state",
         allowed: ThingStateFilter.values.map((ThingStateFilter filter) => filter.option),
@@ -26,13 +28,22 @@ class ListCommand extends ThingsCommand {
     final ThingsLibrary library = await loadLibrary();
     final DateTime now = zonedNow();
     final DateTime endAvailableTime = now.add(library.user.getRemainingSessionTime(date: now));
+    // --group stays for older scripts and is never split: a group name can hold a comma.
     final String? groupOption = argResults!.option("group");
-    final String? groupId = groupOption == null ? null : resolveGroup(groupOption, library).id;
+    final String? groupsOption = argResults!.option("groups");
+    final String? excludedOption = argResults!.option("exclude-groups");
+    final Set<String> groupIds = groupOption == null && groupsOption == null
+        ? library.groups.map((GroupFS group) => group.id!).toSet()
+        : <String>{
+            if (groupOption != null) resolveGroup(groupOption, library).id!,
+            if (groupsOption != null) ...resolveGroupList(groupsOption, library),
+          };
+    if (excludedOption != null) groupIds.removeAll(resolveGroupList(excludedOption, library));
     final String? stateOption = argResults!.option("state");
     final ThingStateFilter? filter = stateOption == null ? null : ThingStateFilter.fromOption(stateOption);
 
     final List<ThingState> states = library
-        .sorted(library.things.where((ThingFS thing) => groupId == null || thing.groupId == groupId))
+        .sorted(library.things.where((ThingFS thing) => groupIds.contains(thing.groupId)))
         .map((ThingFS thing) => ThingState(thing, library: library, now: now, endAvailableTime: endAvailableTime))
         .where((ThingState state) => state.matches(filter))
         .toList();

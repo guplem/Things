@@ -94,6 +94,8 @@ things --version                                            # print the version 
 ```bash
 things list                              # your Things in all your groups, without deleted ones
 things list --group Home --state ready   # filter by group (id or name) and state
+things list --groups Home,Work           # the Things of several groups (ids or names, comma-separated)
+things list --exclude-groups Work        # the Things of every group but these
 things show g1/t1                        # one Thing: its state and every stored field
 things next                              # the best Thing to do now
 things next --minutes 20 --groups Home   # the same, with other inputs for this call only
@@ -124,7 +126,7 @@ things purge g1/t4 --yes                 # erase a deleted Thing for good
 things snapshot --out ~/www/things.json --tz Europe/Madrid   # one JSON file for a dashboard (see "Snapshot format")
 ```
 
-- **Thing argument.** `<thing>` is `groupId/thingId`, or a `thingId` that is unique among your groups. An unknown id fails with the code `thing_not_found`, and an id that exists in more than one group fails with `thing_ambiguous`. A group option takes a group id or its name. A name matches exactly first. Then the CLI accepts one name that differs only in case, surrounding space, emoji, brackets or quotes, so `"personal tasks"` finds `"Personal (Tasks) 🧔🏽"`. It keeps accents and other symbols: `"Cafe"` does not find `"Café"`, and `"C"` does not find `"C++"`. A command that deletes or removes data (`move --to`, and `group delete`, `leave`, `remove-member` and `remove-need`) accepts only the id or the exact name. An unknown group fails with `group_not_found`, which lists the closest names; two groups that match fail with `group_ambiguous`. Scripts and assistants should pass the id: a name can change.
+- **Thing argument.** `<thing>` is `groupId/thingId`, or a `thingId` that is unique among your groups. An unknown id fails with the code `thing_not_found`, and an id that exists in more than one group fails with `thing_ambiguous`. A group option takes a group id or its name. A name matches exactly first. Then the CLI accepts one name that differs only in case, surrounding space, emoji, brackets or quotes, so `"personal tasks"` finds `"Personal (Tasks) 🧔🏽"`. It keeps accents and other symbols: `"Cafe"` does not find `"Café"`, and `"C"` does not find `"C++"`. A command that deletes or removes data (`move --to`, and `group delete`, `leave`, `remove-member` and `remove-need`) accepts only the id or the exact name. An unknown group fails with `group_not_found`, which lists the closest names; two groups that match fail with `group_ambiguous`. Scripts and assistants should pass the id: a name can change. `--groups` and `--exclude-groups` split their value at each comma, so pass a group whose name holds a comma by its id.
 - **States** (`--state`), with the names of the app:
   - `ready`: the Thing can be done now. `blocked`: it cannot, and `blockReason` says why (`startDate`, `deletion`, `schedule`, `time`, `nextExecution`, `completion`, `recentRejection`, `dependency`).
   - `not-started`, `ongoing`, `temporarily-finished`, `fully-finished`: how much of it is done.
