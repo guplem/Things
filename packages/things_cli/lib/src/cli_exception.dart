@@ -6,6 +6,8 @@ abstract final class ErrorCode {
   static const String configDirUnknown = "config_dir_unknown";
   static const String configInvalid = "config_invalid";
   static const String configWriteFailed = "config_write_failed";
+
+  /// The JSON error adds `configDir`: the configuration folder that the CLI read.
   static const String notLoggedIn = "not_logged_in";
   static const String instanceConfigUnavailable = "instance_config_unavailable";
   static const String emailRequired = "email_required";

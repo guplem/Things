@@ -18,7 +18,7 @@ description: Use the person's Things through the `things` command-line program. 
 ## How to call the program
 
 - Run `things <command> --json` every time, and read the JSON that it prints. Never parse the text output.
-- An error goes to stderr as `{"error": {"code": "...", "message": "..."}}`, with a non-zero exit code. The section "Errors" says what to do for each code.
+- An error goes to stderr as `{"error": {"code": "...", "message": "..."}}`, with a non-zero exit code. Some errors add fields, for example `configDir` on `not_logged_in`. The section "Errors" says what to do for each code.
 - `things <command> --help` holds the full reference of each command. Read it when you need an option that this skill does not name.
 - **Pass the person's time zone on every call:** `--tz <IANA zone>`, for example `--tz Europe/Madrid`. Take the zone from what you know of where the person is now; when they travel, use where they are today. Use the IANA name of the place, not an offset such as `+01:00`: an offset has no summer time. When you do not know the zone, ask the person. Never invent a zone, and never use the zone of the computer that runs the program. Things reads schedules, days and dates without an offset in that zone.
 - **One login per assistant.** When your host gives you your own home folder, pass `--config-dir <your home>/things` on every call. Eva: pass `--config-dir "$EVA_HOME/things"`. Two assistants on one computer must not share a login.

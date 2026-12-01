@@ -69,7 +69,8 @@ int _reportError(CliContext context, CliException error, {required bool json, St
   if (json) {
     context.terminal.writeErr(
       jsonEncode(<String, Object?>{
-        "error": <String, Object?>{"code": error.code, "message": error.message, ...error.details},
+        // The details go first, so a details key can never replace the stable code or the message.
+        "error": <String, Object?>{...error.details, "code": error.code, "message": error.message},
       }),
     );
   } else {
