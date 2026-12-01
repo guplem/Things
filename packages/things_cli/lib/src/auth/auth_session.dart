@@ -1,5 +1,6 @@
 import "package:things_cli/src/auth/firebase_auth_client.dart";
 import "package:things_cli/src/cli_exception.dart";
+import "package:things_cli/src/config/config_dir.dart";
 import "package:things_cli/src/config/credentials.dart";
 
 /// Gives a valid ID token for the logged-in person, and refreshes it when needed.
@@ -17,8 +18,18 @@ class AuthSession {
   final DateTime Function() _now;
 
   /// Returns the stored credentials, or fails with `not_logged_in`.
+  ///
+  /// The error names the folder that the CLI read. A caller that forgot its `--config-dir` reads the default folder,
+  /// finds no login there, and must not conclude that nobody is logged in.
   Credentials get credentials =>
-      _store.load() ?? (throw const CliException(ErrorCode.notLoggedIn, "You are not logged in. Run `things login --instance <URL>`."));
+      _store.load() ??
+      (throw CliException(
+        ErrorCode.notLoggedIn,
+        "You are not logged in (configuration folder: ${_store.configDir}). "
+        "If you logged in with --config-dir or $configDirVariable, pass the same folder. "
+        "Otherwise run `things login --instance <URL>`.",
+        details: <String, Object?>{"configDir": _store.configDir},
+      ));
 
   Future<String> idToken() async {
     final Credentials current = credentials;

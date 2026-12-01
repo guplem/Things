@@ -69,7 +69,7 @@ int _reportError(CliContext context, CliException error, {required bool json, St
   if (json) {
     context.terminal.writeErr(
       jsonEncode(<String, Object?>{
-        "error": <String, Object?>{"code": error.code, "message": error.message},
+        "error": <String, Object?>{"code": error.code, "message": error.message, ...error.details},
       }),
     );
   } else {

@@ -275,6 +275,22 @@ void main() {
       expect(jsonError(run)["code"], "not_logged_in");
     });
 
+    test("names the configuration folder that it read in the not_logged_in error", () async {
+      final CliRun run = await runThings(<String>["whoami", "--json"]);
+      final Map<String, Object?> error = jsonError(run);
+      expect(error["configDir"], testConfigDir);
+      expect(error["message"], contains(testConfigDir));
+      expect(error["message"], contains("--config-dir"));
+      expect(error["message"], contains("THINGS_CONFIG_DIR"));
+    });
+
+    test("names the folder of --config-dir in the not_logged_in error, also without --json", () async {
+      final CliRun run = await runThings(<String>["whoami", "--config-dir", "/other"]);
+      expect(run.exitCode, 1);
+      expect(run.err, contains("/other"));
+      expect(run.err, contains("--config-dir"));
+    });
+
     test("fails with config_invalid for a damaged credentials file", () async {
       final MemoryFileSystem fileSystem = MemoryFileSystem()..files[testCredentialsPath] = "not json refresh-secret";
       final CliRun run = await runThings(<String>["whoami", "--json"], fileSystem: fileSystem);
