@@ -294,6 +294,7 @@ void main() {
     test("gives the folder of --config-dir as configDir in the JSON not_logged_in error", () async {
       final CliRun run = await runThings(<String>["whoami", "--json", "--config-dir", "/other"]);
       expect(jsonError(run)["configDir"], "/other");
+      expect(jsonError(run)["message"], contains('--config-dir "/other"'));
     });
 
     test("gives the folder of THINGS_CONFIG_DIR as configDir in the JSON not_logged_in error", () async {
