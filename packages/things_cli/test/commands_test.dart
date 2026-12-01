@@ -275,9 +275,40 @@ void main() {
       expect(jsonError(run)["code"], "not_logged_in");
     });
 
+    test("names the configuration folder that it read in the not_logged_in error", () async {
+      final CliRun run = await runThings(<String>["whoami", "--json"]);
+      final Map<String, Object?> error = jsonError(run);
+      expect(error["configDir"], testConfigDir);
+      expect(error["message"], contains(testConfigDir));
+      expect(error["message"], contains("--config-dir"));
+      expect(error["message"], contains("THINGS_CONFIG_DIR"));
+    });
+
+    test("names the folder of --config-dir in the not_logged_in error, also without --json", () async {
+      final CliRun run = await runThings(<String>["whoami", "--config-dir", "/other"]);
+      expect(run.exitCode, 1);
+      expect(run.err, contains("configuration folder: /other"));
+      expect(run.err, contains('things login --instance <URL> --config-dir "/other"'));
+    });
+
+    test("gives the folder of --config-dir as configDir in the JSON not_logged_in error", () async {
+      final CliRun run = await runThings(<String>["whoami", "--json", "--config-dir", "/other"]);
+      expect(jsonError(run)["configDir"], "/other");
+      expect(jsonError(run)["message"], contains('--config-dir "/other"'));
+    });
+
+    test("gives the folder of THINGS_CONFIG_DIR as configDir in the JSON not_logged_in error", () async {
+      final CliRun run = await runThings(
+        <String>["whoami", "--json"],
+        environment: <String, String>{"THINGS_CONFIG_DIR": "/env", "HOME": "/home/test"},
+      );
+      expect(jsonError(run)["configDir"], "/env");
+    });
+
     test("fails with config_invalid for a damaged credentials file", () async {
       final MemoryFileSystem fileSystem = MemoryFileSystem()..files[testCredentialsPath] = "not json refresh-secret";
       final CliRun run = await runThings(<String>["whoami", "--json"], fileSystem: fileSystem);
+      expect(jsonError(run).keys.toSet(), <String>{"code", "message"}, reason: "an error without details keeps exactly code and message");
       expect(jsonError(run)["code"], "config_invalid");
       expectNoSecrets(run);
     });

@@ -64,10 +64,10 @@ class Credentials {
 
 /// Reads and writes `credentials.json` in the configuration folder.
 class CredentialsStore {
-  CredentialsStore({required this.fileSystem, required String configDir, required String separator})
-    : path = "$configDir${separator}credentials.json";
+  CredentialsStore({required this.fileSystem, required this.configDir, required String separator}) : path = "$configDir${separator}credentials.json";
 
   final FileSystem fileSystem;
+  final String configDir;
   final String path;
 
   /// Returns the stored credentials, or null when the person is not logged in.

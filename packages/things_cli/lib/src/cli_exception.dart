@@ -6,6 +6,8 @@ abstract final class ErrorCode {
   static const String configDirUnknown = "config_dir_unknown";
   static const String configInvalid = "config_invalid";
   static const String configWriteFailed = "config_write_failed";
+
+  /// The JSON error adds `configDir`: the configuration folder that the CLI read.
   static const String notLoggedIn = "not_logged_in";
   static const String instanceConfigUnavailable = "instance_config_unavailable";
   static const String emailRequired = "email_required";
@@ -116,13 +118,16 @@ abstract final class ErrorCode {
 
 /// An error that the CLI reports to the person, with a stable [code] from [ErrorCode].
 ///
-/// Never put a password, a token or a raw HTTP body in [message]: the CLI prints it as-is.
+/// Never put a password, a token or a raw HTTP body in [message] or [details]: the CLI prints them as-is.
 class CliException implements Exception {
-  const CliException(this.code, this.message, {this.exitCode = 1});
+  const CliException(this.code, this.message, {this.exitCode = 1, this.details = const <String, Object?>{}});
 
   final String code;
   final String message;
   final int exitCode;
+
+  /// Extra fields of the `--json` error, beside `code` and `message`. Scripts read them, so never rename one.
+  final Map<String, Object?> details;
 
   @override
   String toString() => "CliException($code): $message";

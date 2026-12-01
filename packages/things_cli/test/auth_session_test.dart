@@ -44,8 +44,16 @@ void main() {
     );
   });
 
-  test("fails with not_logged_in when there are no credentials", () async {
-    await expectLater(session.idToken(), throwsA(isA<CliException>().having((CliException e) => e.code, "code", ErrorCode.notLoggedIn)));
+  test("fails with not_logged_in when there are no credentials, and names the folder that it read", () async {
+    await expectLater(
+      session.idToken(),
+      throwsA(
+        isA<CliException>()
+            .having((CliException e) => e.code, "code", ErrorCode.notLoggedIn)
+            .having((CliException e) => e.message, "message", contains(testConfigDir))
+            .having((CliException e) => e.details, "details", <String, Object?>{"configDir": testConfigDir}),
+      ),
+    );
   });
 
   test("returns the cached ID token while it is valid, without a network call", () async {

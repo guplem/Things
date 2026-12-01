@@ -18,7 +18,7 @@ description: Use the person's Things through the `things` command-line program. 
 ## How to call the program
 
 - Run `things <command> --json` every time, and read the JSON that it prints. Never parse the text output.
-- An error goes to stderr as `{"error": {"code": "...", "message": "..."}}`, with a non-zero exit code. The section "Errors" says what to do for each code.
+- An error goes to stderr as `{"error": {"code": "...", "message": "..."}}`, with a non-zero exit code. Some errors add fields, for example `configDir` on `not_logged_in`. The section "Errors" says what to do for each code.
 - `things <command> --help` holds the full reference of each command. Read it when you need an option that this skill does not name.
 - **Pass the person's time zone on every call:** `--tz <IANA zone>`, for example `--tz Europe/Madrid`. Take the zone from what you know of where the person is now; when they travel, use where they are today. Use the IANA name of the place, not an offset such as `+01:00`: an offset has no summer time. When you do not know the zone, ask the person. Never invent a zone, and never use the zone of the computer that runs the program. Things reads schedules, days and dates without an offset in that zone.
 - **One login per assistant.** When your host gives you your own home folder, pass `--config-dir <your home>/things` on every call. Eva: pass `--config-dir "$EVA_HOME/things"`. Two assistants on one computer must not share a login.
@@ -122,13 +122,15 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 
 - **Never ask for the password in a chat, and never type it.** Tell the person to run `things login --instance <the web address of their Things site>` in a terminal on this computer. The program asks for their email and password there. `--instance` is the address that they open in the browser, for example `https://things.example.com`.
 - When you use `--config-dir`, give the person the same option in the login command. Write the folder in full: an environment variable such as `$EVA_HOME` exists only in your own processes, not in the person's terminal.
-- On `not_logged_in` or `session_expired`, tell the person and stop. Do not retry.
+- On `not_logged_in`, read `configDir` in the error. It is the folder that the program read. If you have your own folder and `configDir` is another folder, run the same command again once with `--config-dir`. If that command also fails with `not_logged_in`, or if `configDir` is your own folder, ask the person to run `things login` (see above) and stop.
+- On `session_expired`, tell the person and stop. Do not retry.
 
 ## Errors
 
 | Code | What to do |
 |---|---|
-| `not_logged_in`, `session_expired` | Ask the person to run `things login` (see "Login"). Stop. |
+| `not_logged_in` | Read `configDir` in the error. If you have your own folder and `configDir` is another folder, run the command again once with `--config-dir`. Otherwise, or if it fails again, ask the person to run `things login` (see "Login"). Stop. |
+| `session_expired` | Ask the person to run `things login` (see "Login"). Stop. |
 | `thing_not_found`, `group_not_found` | Run `things list --json` or `things groups --json` to find the right id. |
 | `thing_ambiguous`, `group_ambiguous` | Use `groupId/thingId`, or the group id, from the message. |
 | `invalid_thing` | Tell the person what is missing (a name). |

@@ -69,7 +69,13 @@ int _reportError(CliContext context, CliException error, {required bool json, St
   if (json) {
     context.terminal.writeErr(
       jsonEncode(<String, Object?>{
-        "error": <String, Object?>{"code": error.code, "message": error.message},
+        "error": <String, Object?>{
+          "code": error.code,
+          "message": error.message,
+          // A details key can never replace the stable code or the message.
+          for (final MapEntry<String, Object?> detail in error.details.entries)
+            if (detail.key != "code" && detail.key != "message") detail.key: detail.value,
+        },
       }),
     );
   } else {

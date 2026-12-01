@@ -268,7 +268,7 @@ class GroupDeleteCommand extends GroupSubcommand {
       throw CliException(ErrorCode.concurrentChange, "${e.message}$_halfway");
     } on CliException catch (e) {
       if (!wroteSomething) rethrow;
-      throw CliException(e.code, exitCode: e.exitCode, "${e.message}$_halfway");
+      throw CliException(e.code, exitCode: e.exitCode, details: e.details, "${e.message}$_halfway");
     }
     return CommandOutput(
       json: <String, Object?>{
