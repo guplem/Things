@@ -118,14 +118,14 @@ Each Thing and each group in a result has a `url` that opens it in the web app. 
 
 - **Never ask for the password in a chat, and never type it.** Tell the person to run `things login --instance <the web address of their Things site>` in a terminal on this computer. The program asks for their email and password there. `--instance` is the address that they open in the browser, for example `https://things.example.com`.
 - When you use `--config-dir`, give the person the same option in the login command. Write the folder in full: an environment variable such as `$EVA_HOME` exists only in your own processes, not in the person's terminal.
-- On `not_logged_in`, read `configDir` in the error. It is the folder that the program read. If it is not the folder of your own `--config-dir`, you forgot the option: run the same command again once, with `--config-dir`. Only then tell the person and stop.
+- On `not_logged_in`, read `configDir` in the error. It is the folder that the program read. If you have your own folder and `configDir` is another folder, run the same command again once with `--config-dir`. If that command also fails with `not_logged_in`, tell the person and stop.
 - On `session_expired`, tell the person and stop. Do not retry.
 
 ## Errors
 
 | Code | What to do |
 |---|---|
-| `not_logged_in` | Check `configDir` in the error first: if you have your own folder and forgot `--config-dir`, run the command again with it. Otherwise ask the person to run `things login` (see "Login"). Stop. |
+| `not_logged_in` | Read `configDir` in the error. If you have your own folder and `configDir` is another folder, run the command again once with `--config-dir`. Otherwise, or if it fails again, ask the person to run `things login` (see "Login"). Stop. |
 | `session_expired` | Ask the person to run `things login` (see "Login"). Stop. |
 | `thing_not_found`, `group_not_found` | Run `things list --json` or `things groups --json` to find the right id. |
 | `thing_ambiguous`, `group_ambiguous` | Use `groupId/thingId`, or the group id, from the message. |

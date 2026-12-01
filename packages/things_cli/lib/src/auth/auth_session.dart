@@ -27,7 +27,7 @@ class AuthSession {
         ErrorCode.notLoggedIn,
         "You are not logged in (configuration folder: ${_store.configDir}). "
         "If you logged in with --config-dir or $configDirVariable, pass the same folder. "
-        "Otherwise run `things login --instance <URL>`.",
+        "Otherwise run `things login --instance <URL> --config-dir \"${_store.configDir}\"`.",
         details: <String, Object?>{"configDir": _store.configDir},
       ));
 

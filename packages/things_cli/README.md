@@ -262,7 +262,7 @@ Like every command that shows the state of a Thing, it needs your time zone: pas
 ### Scripts and AI assistants
 
 - Add `--json` to any command. Then stdout gets exactly one JSON document and nothing else.
-- An error goes to stderr with a non-zero exit code. With `--json`, the error is `{"error": {"code": "...", "message": "..."}}`. The `code` values are stable: see `lib/src/cli_exception.dart`. Some errors add fields: `not_logged_in` adds `configDir`, the configuration folder that the CLI read. If you logged in with `--config-dir` or `THINGS_CONFIG_DIR`, and `configDir` is another folder, pass the same folder again.
+- An error goes to stderr with a non-zero exit code. With `--json`, the error is `{"error": {"code": "...", "message": "..."}}`. The `code` values are stable: see `lib/src/cli_exception.dart`. Some errors add fields: `not_logged_in` adds `configDir`, the configuration folder that the CLI read. If `configDir` is not the folder that you used at login, pass that folder with `--config-dir` or `THINGS_CONFIG_DIR`.
 - The exit code is `64` for a wrong command line (including a missing or unknown time zone) and `1` for every other error.
 - Pass the person's current zone with `--tz <zone>` on every call (see "Time zone"). The CLI never uses the zone of the machine and has no default zone, so a script that passes none fails with `time_zone_required`; add `--tz <zone>` to fix it.
 - To log in without a terminal, pipe the password: `printf '%s\n' "$THINGS_PASSWORD" | things login --email me@example.com --password-stdin --json`.

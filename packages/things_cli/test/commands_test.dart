@@ -288,6 +288,7 @@ void main() {
       final CliRun run = await runThings(<String>["whoami", "--config-dir", "/other"]);
       expect(run.exitCode, 1);
       expect(run.err, contains("configuration folder: /other"));
+      expect(run.err, contains('things login --instance <URL> --config-dir "/other"'));
     });
 
     test("gives the folder of --config-dir as configDir in the JSON not_logged_in error", () async {
