@@ -28,6 +28,34 @@ void main() {
     expect(skill, startsWith("---\nname: things\ndescription: "));
   });
 
+  test("'What should I do now?' starts a session like the app, then makes the pick active without a question", () {
+    final int start = skill.indexOf('## "What should I do now?"');
+    final String section = skill.substring(start, skill.indexOf("\n## ", start + 1));
+    // The order of the app's session start flow (things/lib/module/user/session_start.dart).
+    final List<String> steps = <String>[
+      "**Groups.**",
+      "**Needs.**",
+      "**Minimum importance.**",
+      "**Session length.**",
+      "things next --session-start --set-active",
+    ];
+    final List<int> positions = steps.map(section.indexOf).toList();
+    expect(positions, everyElement(isNonNegative), reason: "$steps");
+    expect(positions, orderedEquals(<int>[...positions]..sort()));
+    for (final String option in <String>[
+      "--prefer-group",
+      "--avoid-group",
+      "--avoidance",
+      "--clear-unmet-needs",
+      "--unmet-need",
+      "--minimum-importance",
+      "--session",
+    ]) {
+      expect(section, contains(option));
+    }
+    expect(section, isNot(contains("only after the person accepts")));
+  });
+
   group("agent-skill", () {
     test("writes the skill files into --out, readable by other programs", () async {
       final MemoryFileSystem fileSystem = MemoryFileSystem();

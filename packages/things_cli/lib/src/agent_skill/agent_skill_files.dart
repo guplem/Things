@@ -38,7 +38,7 @@ The group commands accept only a group id or an exact name, never a loose name.
 
 | The person wants to | Run |
 |---|---|
-| know what to do now | `things next --json` |
+| know what to do now | start a session, then `things next --session-start --set-active --json` (see "What should I do now?") |
 | see their Things | `things list --json`, with `--groups <a,b>` or `--exclude-groups <a,b>` (group ids) and `--state <state>` |
 | see one Thing in full | `things show <groupId/thingId> --json` |
 | know their active Thing (the one that the app shows now) | `things active --json` |
@@ -68,14 +68,25 @@ The group commands accept only a group id or an exact name, never a loose name.
 
 ## "What should I do now?"
 
-1. Run `things next --json`.
-2. If you know how much free time the person has (for example from their calendar), pass `--minutes <n>`. Otherwise Things uses the time left in the session that the person started in the app.
-3. If the person's own rules limit which groups count (for example "only my active projects"), pass `--groups <a,b>` or `--exclude-groups <a,b>`. These options apply to this call only.
-4. Show the Thing with its name, group and `url`.
-5. Run `things next --set-active --json` only after the person accepts the Thing. It makes the Thing their active Thing in the app.
-6. When the person says how long they have for a whole session, run `things settings --session <minutes> --json` first, then `things next --session-start --json`. A settings change keeps the active Thing: run step 5 again if the person wants a new one.
+Start a session first, like the app does when the person starts one. The app then makes the best Thing the active Thing at once, without a question. Do the same.
 
-When `thing` is null, read `reason`: `noAvailableTime` means that the session has no time left (ask how much time they have, then pass `--minutes`). `nothingAvailable` means that nothing fits now; give `nextAvailableAt` when it is not null. When `heldBackByUnmetNeeds` is above 0, tell the person that this many Things wait for a Need that they marked as unmet in the app.
+1. **Groups.** Run `things groups --json`. Ask the person which groups they want to work on now. Every other group becomes an avoided group. When the person's rules do not say how to treat avoided groups, ask: `deprioritize` (a little less), `avoid` (only when nothing else fits) or `completely-avoid` (never).
+2. **Needs.** Run `things group needs <group id> --json` for each chosen group. When a chosen group has Needs, ask which of them the person lacks now (for example "no car today"). These Needs become unmet. When no chosen group has Needs, mark every Need as met.
+3. **Minimum importance.** Ask for the lowest importance that Things may propose: `negligible`, `desirable`, `mandatory` or `critical`.
+4. **Session length.** Ask how many minutes the person has. You may take this time from their calendar.
+5. **Store the answers** in one call. Repeat `--prefer-group` for each chosen group and `--avoid-group` for each other group:
+   `things settings --prefer-group <group id> --avoid-group <group id> --avoidance <type> --clear-unmet-needs --minimum-importance <level> --session <minutes> --json`
+   `--clear-unmet-needs` marks every Need of every group as met, like the app. Then, for each chosen group with Needs that the person lacks, run `things settings --group <group id> --unmet-need <need id> --json` (repeat `--unmet-need`).
+6. **Pick and set active:** run `things next --session-start --set-active --json`. Things picks the Thing with the highest priority, and a short Thing first when the person's setting "start with a short task" is on. The Thing becomes the person's active Thing in the app. Do not ask the person before this step.
+7. Show the Thing with its name, group and `url`.
+
+- Ask only for what you do not know. When the person's rules or words already answer a step, use that answer.
+- Do not pass `--groups` or `--exclude-groups` here: the avoided groups of step 5 hold the choice of groups, like in the app.
+- When the person does not want the Thing now, run `things reject <groupId/thingId> --json`, then `things next --set-active --json`.
+- For the next Thing in the same session (for example after `things complete`), run `things next --set-active --json`, without `--session-start`.
+- A settings change keeps the active Thing. Run `things next --set-active --json` after it when the person wants a new Thing.
+
+When `thing` is null, read `reason`: `noAvailableTime` means that the session has no time left (ask how much time they have, run `things settings --session <minutes> --json`, then step 6). `nothingAvailable` means that nothing fits now; give `nextAvailableAt` when it is not null. When `heldBackByUnmetNeeds` is above 0, tell the person that this many Things wait for a Need that they marked as unmet. `things settings --group <group id> --met-need <need id> --json` marks it as met again.
 
 ## Groups and projects
 
