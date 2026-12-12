@@ -83,8 +83,8 @@ extension DateTimeExtensions on DateTime {
 /// Builds and changes dates in the zone of a date that the core receives, so the core never picks a zone itself.
 ///
 /// The core reads calendar fields (the day, the hour, the weekday) from the dates that a client passes, so the zone of
-/// those dates is the zone of every answer. The app passes plain `DateTime` values in the device's zone: for them, these
-/// helpers give exactly what the `DateTime` constructor and `copyWith` gave before. The CLI passes `TZDateTime` values
+/// those dates is the zone of every answer. The app passes plain local `DateTime` values, in the device's zone (it moves
+/// each stored date there first): for them, these helpers give exactly what the `DateTime` constructor and `copyWith` give. The CLI passes `TZDateTime` values
 /// (package `timezone`) in the person's zone, never in the zone of the machine: for them, the helpers move the date with
 /// [add], which keeps its zone, until its fields match.
 extension ZonedDateTimeExtensions on DateTime {

@@ -10,6 +10,14 @@ import "package:things_core/things_core.dart";
 // This file adds the parts that need the UI, the logged user, or the repositories.
 export "package:things_core/things_core.dart" show ThingFS, ThingFSMapper, ThingFSMappable, ThingBlockReason;
 
+/// Reads a stored Thing document for the app. Every place of the app that reads a stored Thing uses this function.
+///
+/// A stored date decodes as a UTC date, and the app passes a local "now" to the core. The core reads the day, the hour
+/// and the weekday of each date as they are, so this function moves every date into the zone of the device. Without
+/// it, a completion at 00:30 local time counts for the day before in a zone ahead of UTC (issue #102).
+ThingFS thingFromFirestore(Map<String, dynamic> stored, {required String id, required String groupId}) =>
+    thingFromStored(stored, id: id, groupId: groupId).withDates((DateTime date) => date.toLocal());
+
 extension ThingFSApp on ThingFS {
   /// Returns an error message if the document is not valid
   String? getInvalidErrors(BuildContext context) {

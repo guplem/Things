@@ -10,6 +10,7 @@ import "package:things/module/duration/duration_helper.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/module/user/data/user_fs.dart";
+import "package:things_core/things_core.dart" show ThingLookup;
 
 part "search_filter.mapper.dart";
 
@@ -202,28 +203,21 @@ class SearchFilter with SearchFilterMappable {
     final UserFS? user = LoggedUserService().userNotifier.value;
     final DateTime endAvailableTime = date.add(user?.getRemainingSessionTime(date: date) ?? Duration.zero);
 
-    // Pre-compute readiness states for all things (expensive operation, do once)
-    final Map<ThingFS, bool> readyToDoCache = {};
-    final Map<ThingFS, bool> blockedCache = {};
-
     // Optimization: only compute readiness if at least one readiness filter needs updating
     final bool needsReadinessComputation = filters.any((f) => f.invalidCachedMatches && f.filterSection == FilterSection.readiness);
 
-    if (needsReadinessComputation) {
-      for (final ThingFS thing in allThings) {
-        final bool isBlocked = thing.blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings);
-        blockedCache[thing] = isBlocked;
-        readyToDoCache[thing] = !isBlocked && !thing.impossibleToDo();
-      }
-    }
+    // Pre-compute readiness states for all things (expensive operation, do once)
+    final ({Map<ThingFS, bool> blocked, Map<ThingFS, bool> readyToDo}) readiness = needsReadinessComputation
+        ? computeReadiness(allThings: allThings, date: date, endAvailableTime: endAvailableTime)
+        : (blocked: <ThingFS, bool>{}, readyToDo: <ThingFS, bool>{});
 
     // Create a context object to pass shared data
     final _FilterComputationContext ctx = _FilterComputationContext(
       date: date,
       allThings: allThings,
       endAvailableTime: endAvailableTime,
-      readyToDoCache: readyToDoCache,
-      blockedCache: blockedCache,
+      readyToDoCache: readiness.readyToDo,
+      blockedCache: readiness.blocked,
     );
 
     final Set<SearchFilter> matchesPerFilter = {};
@@ -231,6 +225,27 @@ class SearchFilter with SearchFilterMappable {
       matchesPerFilter.add(filter.invalidCachedMatches ? await filter._getUpdatedFilterWithMatchingThings(ctx) : filter);
     }
     return matchesPerFilter;
+  }
+
+  /// Which Things of [allThings] are blocked and which are ready to do at [date], for the readiness filters.
+  ///
+  /// It takes every input as an argument, so a test can call it without the repositories.
+  @visibleForTesting
+  static ({Map<ThingFS, bool> blocked, Map<ThingFS, bool> readyToDo}) computeReadiness({
+    required Set<ThingFS> allThings,
+    required DateTime date,
+    required DateTime endAvailableTime,
+  }) {
+    final Map<ThingFS, bool> blocked = {};
+    final Map<ThingFS, bool> readyToDo = {};
+    // One lookup for the whole loop. A lookup per Thing made the cost grow with the square of the library.
+    final ThingLookup lookup = ThingLookup(allThings);
+    for (final ThingFS thing in allThings) {
+      final bool isBlocked = thing.blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings, lookup: lookup);
+      blocked[thing] = isBlocked;
+      readyToDo[thing] = !isBlocked && !thing.impossibleToDo();
+    }
+    return (blocked: blocked, readyToDo: readyToDo);
   }
 
   /// Returns a copy of the filter with the matches updated

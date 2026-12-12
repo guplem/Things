@@ -188,33 +188,12 @@ const CliException timeZoneRequired = CliException(
   exitCode: _usageExitCode,
 );
 
-/// The keys of the date fields of a Thing that [thingInZone] converts. A test checks that it lists every date field.
-const List<String> thingDateKeys = <String>[
-  "completionDates",
-  "deletionDate",
-  "startDate",
-  "finishDate",
-  "lastRejection",
-  "lastUpdateOfDependants",
-  "updateDate",
-];
-
 /// The keys of the date fields of a user that [userInZone] converts. A test checks that it lists every date field.
 const List<String> userDateKeys = <String>["sessionStart", "activeThingSetDate", "calendarStartDate"];
 
 /// [thing] with every date in [zone]. Stored dates decode as UTC dates, and the core must read them in the zone of the run.
-ThingFS thingInZone(ThingFS thing, RunZone zone) {
-  DateTime? inZone(DateTime? date) => date == null ? null : zone.at(date);
-  return thing.copyWith(
-    completionDates: thing.completionDates.map(zone.at).toList(),
-    deletionDate: inZone(thing.deletionDate),
-    startDate: inZone(thing.startDate),
-    finishDate: inZone(thing.finishDate),
-    lastRejection: inZone(thing.lastRejection),
-    lastUpdateOfDependants: inZone(thing.lastUpdateOfDependants),
-    updateDate: inZone(thing.updateDate),
-  );
-}
+/// The core lists the date fields of a Thing (`ThingFS.withDates`), and a core test checks that the list is whole.
+ThingFS thingInZone(ThingFS thing, RunZone zone) => thing.withDates(zone.at);
 
 /// [user] with every date in [zone], like [thingInZone].
 UserFS userInZone(UserFS user, RunZone zone) {

@@ -14,7 +14,7 @@ import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/user/data/user_repository.dart";
-import "package:things_core/things_core.dart" show NeedReconciliation, ThingMutations, thingFromStored;
+import "package:things_core/things_core.dart" show NeedReconciliation, ThingMutations;
 
 class ThingRepository extends iStreamedRepository<ThingFS> {
   // Static private reference to the instance
@@ -32,7 +32,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)] ??= collectionPath(parentDocumentIds).withConverter<ThingFS>(
       // The core reads the legacy fields (priority, completionDate) too, so the app and the CLI read old documents the same way.
       fromFirestore: (DocumentSnapshot<Map<String, dynamic>> snapshot, _) =>
-          thingFromStored(snapshot.data()!, id: snapshot.id, groupId: parentDocumentIds![0]),
+          thingFromFirestore(snapshot.data()!, id: snapshot.id, groupId: parentDocumentIds![0]),
       // Because they are not stored as a property in the database, it is the document "name" and collection "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toMap();
@@ -170,7 +170,9 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     final List<Future<void>> dependenciesFutures = [];
     for (String id in documentIds) {
       // Delete the dependencies on this thing of other things
-      for (ThingFS updatedDependant in ThingMutations.dependantsWithoutDependencyOn(thingId: id, allThings: rawData)) {
+      // The group is part of the reference: a Thing of another group can have the same id.
+      final ThingRef reference = ThingRef(thingId: id, groupId: parentDocumentIds![0]);
+      for (ThingFS updatedDependant in ThingMutations.dependantsWithoutDependencyOn(reference: reference, allThings: rawData)) {
         dependenciesFutures.add(set(objects: {updatedDependant}, parentDocumentIds: [updatedDependant.groupId]));
       }
     }

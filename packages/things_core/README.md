@@ -16,9 +16,11 @@ Pure-Dart models and decision logic of Things. The Flutter app (`things/`) and c
 
 Every method takes its inputs as arguments, including the current time (`date`) and the full set of Things (`allThings`). No method reads a singleton or calls `DateTime.now()` for you.
 
+A dependency names its Thing by group and id, and `ThingLookup` finds it in `allThings`. The methods that read dependencies (`blockReason`, `blocked`, `readyToDo`, `hasUnfinishedDependency`, `dependenciesThings`) build one lookup per call. When you check many Things, build one `ThingLookup(allThings)` and pass it as `lookup`, so the cost grows in step with the library, not with its square. A method that gets a lookup reads only the lookup, so build it from the same set that you pass as `allThings`, and build a new one after that set changes.
+
 The time zone is an input too: it is the zone of the dates that you pass. The core reads the day, the hour and the weekday of each date (for weekly schedules, repetition periods and waits), and it builds each new date in the zone of the date that it comes from (`atSameZone`, `copyWithSameZone`). Pass every date in one zone:
 
-- A plain `DateTime` is in the device's zone. The app passes these, and the core gives the same results as before.
+- A plain local `DateTime` is in the device's zone. The app passes these. A stored date decodes as a UTC `DateTime`, so the app moves each one into the device's zone first, with `ThingFS.withDates` and `toLocal`. A plain UTC date would make the core read the UTC day next to a local "now".
 - A `TZDateTime` (package `timezone`) is in its own zone. The `things` CLI passes these, in the person's zone, so a server in UTC reads a "09:00-17:00" window in that zone. A stored date decodes as a UTC `DateTime`, so the CLI moves each one into the zone first. `thingFromStored` takes a `parseDate` for an old date text without an offset.
 
 ## Use
