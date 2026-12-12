@@ -42,4 +42,21 @@ void main() {
     expect(dependant.dependenciesThings(allThings: allThings, lookup: lookup).values, <ThingFS>[required]);
     expect(ThingLookup.buildCount, 0);
   });
+
+  // A lookup of other Things would answer for them, and nothing in the result would show it.
+  test("a check refuses a lookup that was built from another set of Things", () {
+    final ThingFS finished = ThingFS(
+      id: "required",
+      groupId: "g",
+      name: "Required",
+      completionDates: <DateTime>[now.subtract(const Duration(hours: 1))],
+    );
+    final ThingLookup stale = ThingLookup(<ThingFS>{finished, free, dependant});
+
+    expect(() => dependant.dependenciesThings(allThings: allThings, lookup: stale), throwsA(isA<AssertionError>()));
+    expect(
+      () => dependant.blockReason(date: now, endAvailableTime: endAvailableTime, allThings: allThings, lookup: stale),
+      throwsA(isA<AssertionError>()),
+    );
+  });
 }

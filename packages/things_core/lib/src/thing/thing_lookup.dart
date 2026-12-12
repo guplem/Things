@@ -15,14 +15,25 @@ class ThingLookup {
 
   final Map<(String, String), ThingFS> _byGroupAndId;
 
+  // Kept only for [isBuiltFrom].
+  final Iterable<ThingFS> _things;
+
   /// A Thing with no id is left out: nothing can refer to it.
   ThingLookup(Iterable<ThingFS> things)
-    : _byGroupAndId = <(String, String), ThingFS>{
+    : _things = things,
+      _byGroupAndId = <(String, String), ThingFS>{
         for (final ThingFS thing in things)
           if (thing.id != null) (thing.groupId, thing.id!): thing,
       } {
     buildCount++;
   }
+
+  /// Whether this lookup was built from the object [things]. A method that takes both `allThings` and a lookup asserts
+  /// it: a lookup of other Things would answer for them, and nothing in the result would show it.
+  ///
+  /// It compares the object, not the content. So build the lookup from the same set that you pass as `allThings`, and
+  /// build a new lookup after that set changes.
+  bool isBuiltFrom(Iterable<ThingFS> things) => identical(_things, things);
 
   ThingFS? find({required String groupId, required String thingId}) => _byGroupAndId[(groupId, thingId)];
 
