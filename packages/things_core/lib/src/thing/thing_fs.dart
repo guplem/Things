@@ -339,6 +339,11 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     // rebuild the DateTime from calendar fields instead, in the zone of the
     // completion: day overflow carries into later months and the offset is
     // resolved again, keeping the original time of day in every timezone.
+    // The calendar day that is [days] days after the completion. A UTC date has no clock change, so the day is exact.
+    // `add(Duration(days: n))` on the completion drifts by one hour over a clock change: 00:30 becomes 23:30 of the day
+    // before, which can be in another month.
+    DateTime calendarDayAfter(int days) => DateTime.utc(lastCompletion.year, lastCompletion.month, lastCompletion.day + days);
+
     int days = 0;
     if (waitUnit == TimePeriod.day) {
       days += wait;
@@ -346,11 +351,11 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
       days += 7 * wait;
     } else if (waitUnit == TimePeriod.month) {
       for (int i = 0; i < wait; i++) {
-        days += lastCompletion.add(Duration(days: days)).daysInMonth;
+        days += calendarDayAfter(days).daysInMonth;
       }
     } else if (waitUnit == TimePeriod.year) {
       for (int i = 0; i < wait; i++) {
-        days += lastCompletion.add(Duration(days: days)).daysInYear;
+        days += calendarDayAfter(days).daysInYear;
       }
     }
 
