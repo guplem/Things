@@ -114,6 +114,24 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
+  /// This Thing with every date changed by [convert]. A client uses it to move the dates into its zone.
+  ///
+  /// A stored date decodes as a UTC date, and the core reads the day, the hour and the weekday of each date as they are.
+  /// So a client moves every date into the zone of its "now" before it calls the core: the app passes `toLocal`.
+  /// A test checks that this method converts every date field.
+  ThingFS withDates(DateTime Function(DateTime date) convert) {
+    DateTime? converted(DateTime? date) => date == null ? null : convert(date);
+    return copyWith(
+      completionDates: completionDates.map(convert).toList(),
+      deletionDate: converted(deletionDate),
+      startDate: converted(startDate),
+      finishDate: converted(finishDate),
+      lastRejection: converted(lastRejection),
+      lastUpdateOfDependants: converted(lastUpdateOfDependants),
+      updateDate: converted(updateDate),
+    );
+  }
+
   /// The Things that this Thing depends on. Each one is found by the group and the id of its [Dependency], never by the id alone.
   ///
   /// **Performance optimization:**

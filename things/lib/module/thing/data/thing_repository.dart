@@ -14,7 +14,7 @@ import "package:things/module/schedule/schedule_data.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/thing/data/thing_reference.dart";
 import "package:things/module/user/data/user_repository.dart";
-import "package:things_core/things_core.dart" show NeedReconciliation, ThingMutations, thingFromStored;
+import "package:things_core/things_core.dart" show NeedReconciliation, ThingMutations;
 
 class ThingRepository extends iStreamedRepository<ThingFS> {
   // Static private reference to the instance
@@ -32,7 +32,7 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     cachedCollectionsReference[getCachedCollectionReferenceKey(parentDocumentIds)] ??= collectionPath(parentDocumentIds).withConverter<ThingFS>(
       // The core reads the legacy fields (priority, completionDate) too, so the app and the CLI read old documents the same way.
       fromFirestore: (DocumentSnapshot<Map<String, dynamic>> snapshot, _) =>
-          thingFromStored(snapshot.data()!, id: snapshot.id, groupId: parentDocumentIds![0]),
+          thingFromFirestore(snapshot.data()!, id: snapshot.id, groupId: parentDocumentIds![0]),
       // Because they are not stored as a property in the database, it is the document "name" and collection "name"
       toFirestore: (dataObj, _) {
         Map<String, dynamic> json = dataObj.toMap();
