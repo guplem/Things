@@ -47,6 +47,26 @@ void main() {
     });
   });
 
+  group("dependantsOfThing", () {
+    test("returns only the Things that depend on this Thing, not on a Thing of another group with the same id", () {
+      final ThingFS inGroup1 = thing("g1", "t1");
+      final ThingFS inGroup2 = thing("g2", "t1");
+      final ThingFS dependsOnGroup1 = thing("g1", "a", dependencies: <Dependency>{dependencyOn("g1", "t1")});
+      final ThingFS dependsOnGroup2 = thing("g1", "b", dependencies: <Dependency>{dependencyOn("g2", "t1")});
+      final Set<ThingFS> allThings = <ThingFS>{inGroup1, inGroup2, dependsOnGroup1, dependsOnGroup2};
+
+      expect(inGroup1.dependantsOfThing(allThings: allThings)!.values, <ThingFS>[dependsOnGroup1]);
+      expect(inGroup2.dependantsOfThing(allThings: allThings)!.values, <ThingFS>[dependsOnGroup2]);
+    });
+
+    test("a Thing that repeats does not report the dependants of a Thing of another group as blocked", () {
+      final ThingFS repeats = ThingFS(id: "t1", groupId: "g1", name: "Repeats", repetitionsUnit: TimePeriod.day);
+      final ThingFS dependsOnOtherGroup = thing("g1", "b", dependencies: <Dependency>{dependencyOn("g2", "t1")});
+
+      expect(repeats.getDependantsBlockedBecauseRequireThisThingToBeFullyFinished(allThings: <ThingFS>{repeats, dependsOnOtherGroup}), isEmpty);
+    });
+  });
+
   group("hasCircularDependencies", () {
     test("reports no cycle when only a Thing of another group with the same id depends back", () {
       final ThingFS start = thing("g1", "a", dependencies: <Dependency>{dependencyOn("g1", "t1")});

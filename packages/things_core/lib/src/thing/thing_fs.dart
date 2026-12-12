@@ -160,7 +160,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     return found;
   }
 
-  /// The Things that depend on this Thing, obtained using the [dependencies] IDs.
+  /// The Things that depend on this Thing: each one has a dependency with the group and the id of this Thing.
   ///
   /// ⚠️ **Warning:** This method is resource intensive and should be used with caution.
   /// It iterates through all things and their dependencies.
@@ -179,7 +179,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     final Map<Dependency, ThingFS> found = {};
     for (final ThingFS thing in allThings) {
       for (final Dependency dependency in thing.dependencies) {
-        if (dependency.thingId == thisId) {
+        if (dependency.thingId == thisId && dependency.groupId == groupId) {
           // Create a new Dependency with dependantThingId set to ensure uniqueness in the Map
           final Dependency uniqueDependency = dependency.copyWith(dependantThingId: thing.id);
           found[uniqueDependency] = thing;

@@ -170,7 +170,9 @@ class ThingRepository extends iStreamedRepository<ThingFS> {
     final List<Future<void>> dependenciesFutures = [];
     for (String id in documentIds) {
       // Delete the dependencies on this thing of other things
-      for (ThingFS updatedDependant in ThingMutations.dependantsWithoutDependencyOn(thingId: id, allThings: rawData)) {
+      // The group is part of the reference: a Thing of another group can have the same id.
+      final ThingRef reference = ThingRef(thingId: id, groupId: parentDocumentIds![0]);
+      for (ThingFS updatedDependant in ThingMutations.dependantsWithoutDependencyOn(reference: reference, allThings: rawData)) {
         dependenciesFutures.add(set(objects: {updatedDependant}, parentDocumentIds: [updatedDependant.groupId]));
       }
     }

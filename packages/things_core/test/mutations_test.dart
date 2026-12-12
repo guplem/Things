@@ -120,11 +120,30 @@ void main() {
       final ThingFS dependant = ThingFS(id: "a", groupId: "g", dependencies: {onDeleted, onOther});
       final ThingFS unrelated = ThingFS(id: "b", groupId: "g", dependencies: {onOther});
 
-      final Set<ThingFS> result = ThingMutations.dependantsWithoutDependencyOn(thingId: "deleted", allThings: {dependant, unrelated});
+      final Set<ThingFS> result = ThingMutations.dependantsWithoutDependencyOn(
+        reference: ThingRef(thingId: "deleted", groupId: "g"),
+        allThings: {dependant, unrelated},
+      );
 
       expect(result.length, 1);
       expect(result.single.id, "a");
       expect(result.single.dependencies, {onOther});
+    });
+
+    // A Thing id is unique only inside its group (issue #93). The delete of g1/t1 must not touch a dependency on g2/t1.
+    test("keeps a dependency on a Thing of another group that has the same id", () {
+      final Dependency onDeleted = Dependency(thingId: "t1", groupId: "g1", completionCriteria: FinishedStatus.fullyFinished);
+      final Dependency onSameIdOtherGroup = Dependency(thingId: "t1", groupId: "g2", completionCriteria: FinishedStatus.fullyFinished);
+      final ThingFS dependsOnBoth = ThingFS(id: "a", groupId: "g1", dependencies: {onDeleted, onSameIdOtherGroup});
+      final ThingFS dependsOnOtherGroupOnly = ThingFS(id: "b", groupId: "g2", dependencies: {onSameIdOtherGroup});
+
+      final Set<ThingFS> result = ThingMutations.dependantsWithoutDependencyOn(
+        reference: ThingRef(thingId: "t1", groupId: "g1"),
+        allThings: {dependsOnBoth, dependsOnOtherGroupOnly},
+      );
+
+      expect(result.map((ThingFS thing) => thing.id), ["a"]);
+      expect(result.single.dependencies, {onSameIdOtherGroup});
     });
   });
 
