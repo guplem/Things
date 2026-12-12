@@ -16,6 +16,8 @@ Pure-Dart models and decision logic of Things. The Flutter app (`things/`) and c
 
 Every method takes its inputs as arguments, including the current time (`date`) and the full set of Things (`allThings`). No method reads a singleton or calls `DateTime.now()` for you.
 
+A dependency names its Thing by group and id, and `ThingLookup` finds it in `allThings`. The methods that read dependencies (`blockReason`, `blocked`, `readyToDo`, `hasUnfinishedDependency`, `dependenciesThings`) build one lookup per call. When you check many Things, build one `ThingLookup(allThings)` and pass it as `lookup`, so the cost grows in step with the library, not with its square.
+
 The time zone is an input too: it is the zone of the dates that you pass. The core reads the day, the hour and the weekday of each date (for weekly schedules, repetition periods and waits), and it builds each new date in the zone of the date that it comes from (`atSameZone`, `copyWithSameZone`). Pass every date in one zone:
 
 - A plain `DateTime` is in the device's zone. The app passes these, and the core gives the same results as before.

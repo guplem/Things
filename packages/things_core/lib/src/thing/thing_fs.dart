@@ -118,12 +118,13 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   ///
   /// **Performance optimization:**
   /// Uses a Map lookup for O(1) access per dependency instead of O(n) iteration.
-  /// Previous implementation used `allThings.any()` + `allThings.firstWhere()` which was O(n×m)
-  /// where n = number of things and m = number of dependencies.
-  /// Current implementation is O(n + m) - single pass to build lookup map, then O(1) per dependency.
-  Map<Dependency, ThingFS> dependenciesThings({required Set<ThingFS> allThings}) {
-    // Create a lookup map for O(1) access instead of O(n) iteration per dependency
-    final ThingLookup thingLookup = ThingLookup(allThings);
+  /// A Thing with no dependencies returns at once and builds no lookup.
+  /// A lookup walks every Thing, so a caller that checks many Things builds one [ThingLookup] from [allThings]
+  /// and passes it as [lookup]. Without it, this call builds its own.
+  Map<Dependency, ThingFS> dependenciesThings({required Set<ThingFS> allThings, ThingLookup? lookup}) {
+    if (dependencies.isEmpty) return {};
+
+    final ThingLookup thingLookup = lookup ?? ThingLookup(allThings);
 
     final Map<Dependency, ThingFS> found = {};
     for (final Dependency dependency in dependencies) {
@@ -263,8 +264,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     return enough;
   }
 
-  bool hasUnfinishedDependency({required DateTime date, required Set<ThingFS> allThings}) {
-    Map<Dependency, ThingFS> dep = {...dependenciesThings(allThings: allThings)};
+  /// See [dependenciesThings] for [lookup].
+  bool hasUnfinishedDependency({required DateTime date, required Set<ThingFS> allThings, ThingLookup? lookup}) {
+    Map<Dependency, ThingFS> dep = {...dependenciesThings(allThings: allThings, lookup: lookup)};
     dep.removeWhere((dependency, thing) {
       return dependency.isCompleted(date: date, requiredThing: thing);
     });
@@ -502,7 +504,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// Reason why it is waiting for something (can NOT be done right now), or null if it is not blocked.
   /// The checks run in a fixed order and the first match wins; the app shows the reason to the user.
   /// See [blocked] for more information
-  ThingBlockReason? blockReason({required DateTime date, required DateTime endAvailableTime, required Set<ThingFS> allThings}) {
+  ///
+  /// [lookup] is optional. A caller that checks many Things passes one [ThingLookup] built from [allThings] (see [dependenciesThings]).
+  ThingBlockReason? blockReason({required DateTime date, required DateTime endAvailableTime, required Set<ThingFS> allThings, ThingLookup? lookup}) {
     if ((startDate != null && startDate!.isAfter(date))) return ThingBlockReason.startDate;
     if ((deletionDate != null && deletionDate!.isBefore(date))) return ThingBlockReason.deletion;
     if ((weeklySchedule != null && !weeklySchedule!.isDateIncluded(date))) return ThingBlockReason.schedule;
@@ -510,7 +514,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     if ((nextExecutionDate(date: date)?.isAfter(date) ?? false)) return ThingBlockReason.nextExecution;
     if (fullyFinished(date: date)) return ThingBlockReason.completion;
     if (hasBeenRejectedRecently(date: date)) return ThingBlockReason.recentRejection;
-    if (hasUnfinishedDependency(date: date, allThings: allThings)) return ThingBlockReason.dependency;
+    if (hasUnfinishedDependency(date: date, allThings: allThings, lookup: lookup)) return ThingBlockReason.dependency;
     return null;
   }
 
@@ -518,8 +522,8 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement (dependency Thing) to be completed before they can begin.
   /// This stat may be used by fully completed Thing
   /// See [blockReason] for more information
-  bool blocked({required DateTime date, required DateTime endAvailableTime, required Set<ThingFS> allThings}) {
-    return blockReason(date: date, endAvailableTime: endAvailableTime, allThings: allThings) != null;
+  bool blocked({required DateTime date, required DateTime endAvailableTime, required Set<ThingFS> allThings, ThingLookup? lookup}) {
+    return blockReason(date: date, endAvailableTime: endAvailableTime, allThings: allThings, lookup: lookup) != null;
   }
 
   /// Impossible to do because there is an unmet need.
@@ -562,8 +566,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     required DateTime endAvailableTime,
     required DateTime date,
     required Set<ThingFS> allThings,
+    ThingLookup? lookup,
   }) {
-    return !blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings) &&
+    return !blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings, lookup: lookup) &&
         !impossibleToDo(unmetNeeds: unmetNeeds, validNeedIds: validNeedIds);
   }
 
