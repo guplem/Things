@@ -9,6 +9,7 @@ import "package:things_core/src/frequency/time_period.dart";
 import "package:things_core/src/schedule/weekly_schedule.dart";
 import "package:things_core/src/thing/thing_block_reason.dart";
 import "package:things_core/src/thing/thing_invalid_reason.dart";
+import "package:things_core/src/thing/thing_lookup.dart";
 import "package:things_core/src/thing/thing_reference.dart";
 import "package:things_core/src/user/group_avoidance_type.dart";
 import "package:things_core/src/util/core_log.dart";
@@ -113,7 +114,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
-  /// The Things that this Thing depends on, obtained using the [dependencies] IDs.
+  /// The Things that this Thing depends on. Each one is found by the group and the id of its [Dependency], never by the id alone.
   ///
   /// **Performance optimization:**
   /// Uses a Map lookup for O(1) access per dependency instead of O(n) iteration.
@@ -122,14 +123,11 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// Current implementation is O(n + m) - single pass to build lookup map, then O(1) per dependency.
   Map<Dependency, ThingFS> dependenciesThings({required Set<ThingFS> allThings}) {
     // Create a lookup map for O(1) access instead of O(n) iteration per dependency
-    final Map<String, ThingFS> thingLookup = {
-      for (final thing in allThings)
-        if (thing.id != null) thing.id!: thing,
-    };
+    final ThingLookup thingLookup = ThingLookup(allThings);
 
     final Map<Dependency, ThingFS> found = {};
     for (final Dependency dependency in dependencies) {
-      final ThingFS? thing = thingLookup[dependency.thingId];
+      final ThingFS? thing = thingLookup.requiredBy(dependency);
       if (thing != null) {
         found[dependency] = thing;
       }
@@ -137,7 +135,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
     CoreLog.warningIf(
       found.length != dependencies.length,
-      "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.\nMissing dependencies (${dependencies.length - found.length}): ${dependencies.where((dependency) => !found.containsKey(dependency)).map((dependency) => dependency.thingId).toList()}",
+      "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.\nMissing dependencies (${dependencies.length - found.length}): ${dependencies.where((dependency) => !found.containsKey(dependency)).map((dependency) => "${dependency.groupId}/${dependency.thingId}").toList()}",
       assertInDevelopment: false,
     );
     return found;
@@ -174,23 +172,22 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   /// Checks if there are circular dependencies with this Thing's dependencies.
   /// Perform DFS from each dependency to see if it eventually returns to this ThingFS.
+  /// The search follows the group and the id of each dependency: a Thing of another group with the same id is another Thing.
   /// This method is resource intensive and should be used with caution.
   bool hasCircularDependencies({required Set<ThingFS> allThings}) {
-    // Cache all Things by their IDs for quick lookup
-    final thingCache = {for (final thing in allThings) thing.id: thing};
+    // Cache all Things by their group and ID for quick lookup
+    final ThingLookup thingLookup = ThingLookup(allThings);
 
     // Definition of the method "Depth First Search" to detect cycles
-    bool depthFirstSearch(ThingFS currentThing, String targetId, Set<String> visitedIds) {
+    bool depthFirstSearch(ThingFS currentThing, String targetId, Set<(String, String)> visited) {
       // If we return to the target node, a cycle is detected
-      if (currentThing.id == targetId) return true;
+      if (currentThing.id == targetId && currentThing.groupId == groupId) return true;
       // If the node is null or already visited, no cycle is detected
-      if (currentThing.id == null || visitedIds.contains(currentThing.id)) return false;
-      // Mark the node as visited
-      visitedIds.add(currentThing.id!);
+      if (currentThing.id == null || !visited.add((currentThing.groupId, currentThing.id!))) return false;
       // Recursively visit all dependencies
-      for (var dependency in currentThing.dependencies) {
-        final dependentThing = thingCache[dependency.thingId];
-        if (dependentThing != null && depthFirstSearch(dependentThing, targetId, visitedIds)) {
+      for (final Dependency dependency in currentThing.dependencies) {
+        final ThingFS? dependentThing = thingLookup.requiredBy(dependency);
+        if (dependentThing != null && depthFirstSearch(dependentThing, targetId, visited)) {
           return true;
         }
       }
@@ -198,9 +195,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     }
 
     // Check for cycles starting from each dependency
-    for (var dependency in dependencies) {
-      final dependentThing = thingCache[dependency.thingId];
-      if (dependentThing != null && depthFirstSearch(dependentThing, id!, <String>{})) {
+    for (final Dependency dependency in dependencies) {
+      final ThingFS? dependentThing = thingLookup.requiredBy(dependency);
+      if (dependentThing != null && depthFirstSearch(dependentThing, id!, <(String, String)>{})) {
         return true;
       }
     }
