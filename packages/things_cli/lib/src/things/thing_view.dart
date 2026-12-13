@@ -47,8 +47,7 @@ class ThingState {
     date: now,
     endAvailableTime: endAvailableTime,
     allThings: library.things,
-    // A Thing with no dependencies reads no lookup, so it must not make the library build one.
-    lookup: thing.dependencies.isEmpty ? null : library.lookup,
+    lookup: library.lookup,
   );
 
   bool get ready => blockReason == null;
