@@ -16,11 +16,15 @@ void main() {
   late FakeFirestore firestore;
   late MemoryFileSystem fileSystem;
 
-  /// Replaces the Things of the person with a chain in `g1`: `c000`, and each next Thing waits for the Thing before it.
-  void seedChain(int size) {
+  void removeThings() {
     firestore.documents.removeWhere(
       (String path, Map<String, Object?> _) => path.startsWith("groups/g1/things/") || path.startsWith("groups/g2/things/"),
     );
+  }
+
+  /// Replaces the Things of the person with a chain in `g1`: `c000`, and each next Thing waits for the Thing before it.
+  void seedChain(int size) {
+    removeThings();
     for (int i = 0; i < size; i++) {
       final String id = "c${i.toString().padLeft(3, "0")}";
       firestore.documents["groups/g1/things/$id"] = <String, Object?>{
@@ -33,12 +37,6 @@ void main() {
           ],
       };
     }
-  }
-
-  void removeThings() {
-    firestore.documents.removeWhere(
-      (String path, Map<String, Object?> _) => path.startsWith("groups/g1/things/") || path.startsWith("groups/g2/things/"),
-    );
   }
 
   void seedThing(String groupId, String id, {bool finished = false, (String, String)? waitsFor}) {
@@ -187,15 +185,19 @@ void main() {
 
   test("the Things of a library refuse a change, so its lookup cannot go stale", () {
     final ThingFS thing = ThingFS(id: "t1", groupId: "g1", name: "Thing");
+    final Set<ThingFS> loaded = <ThingFS>{thing};
     final ThingsLibrary library = ThingsLibrary(
       user: UserFS(id: "u1"),
       userExists: true,
       groups: <GroupFS>[],
-      things: <ThingFS>{thing},
+      things: loaded,
     );
 
     expect(() => library.things.add(ThingFS(id: "t2", groupId: "g1", name: "Other")), throwsUnsupportedError);
     expect(() => library.things.remove(thing), throwsUnsupportedError);
+    // The library keeps its own copy, so a change of the set that the caller passed does not reach it.
+    loaded.add(ThingFS(id: "t3", groupId: "g1", name: "Late"));
+    expect(library.things, <ThingFS>{thing});
     expect(library.lookup.isBuiltFrom(library.things), isTrue);
   });
 }
