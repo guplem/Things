@@ -35,6 +35,25 @@ void main() {
     }
   }
 
+  void removeThings() {
+    firestore.documents.removeWhere(
+      (String path, Map<String, Object?> _) => path.startsWith("groups/g1/things/") || path.startsWith("groups/g2/things/"),
+    );
+  }
+
+  void seedThing(String groupId, String id, {bool finished = false, (String, String)? waitsFor}) {
+    firestore.documents["groups/$groupId/things/$id"] = <String, Object?>{
+      "creationId": "creation-$groupId-$id",
+      "name": "Thing $groupId/$id",
+      "documentType": "Thing",
+      if (finished) "completionDates": <Object?>["2025-12-30T10:00:00.000Z"],
+      if (waitsFor != null)
+        "dependencies": <Object?>[
+          <String, Object?>{"thingId": waitsFor.$2, "groupId": waitsFor.$1, "dependantThingId": id, "completionCriteria": 1},
+        ],
+    };
+  }
+
   setUp(() {
     firestore = FakeFirestore();
     seedLibrary(firestore);
@@ -68,6 +87,23 @@ void main() {
         ]);
       });
 
+      test("list of the blocked Things builds one lookup", () async {
+        final Map<String, Object?> out = await runJson(<String>["list", "--state", "blocked", "--json"]);
+
+        expect(ThingLookup.buildCount, 1);
+        expect(out["things"], hasLength(size - 1));
+      });
+
+      test("list builds one lookup for the text output", () async {
+        ThingLookup.buildCount = 0;
+        final CliRun result = await runThings(<String>["list"], server: firestore.server, fileSystem: fileSystem, clock: FakeClock(libraryNow));
+
+        expect(result.exitCode, 0, reason: result.err);
+        expect(ThingLookup.buildCount, 1);
+        expect(result.out, contains("ready  Step c000"));
+        expect("blocked  Step ".allMatches(result.out), hasLength(size - 1));
+      });
+
       test("next picks the first Thing and builds one lookup", () async {
         final Map<String, Object?> out = await runJson(<String>["next", "--json"]);
 
@@ -99,6 +135,54 @@ void main() {
     expect(out["thing"], isNull);
     expect(out["reason"], "nothingAvailable");
     expect(out["heldBackByUnmetNeeds"], 1);
+  });
+
+  test("next builds one lookup when the Thing that it picks waits for a finished Thing", () async {
+    removeThings();
+    seedThing("g1", "done", finished: true);
+    seedThing("g1", "pick", waitsFor: ("g1", "done"));
+
+    final Map<String, Object?> out = await runJson(<String>["next", "--json"]);
+
+    expect(ThingLookup.buildCount, 1);
+    final Map<String, Object?> thing = out["thing"]! as Map<String, Object?>;
+    expect(thing["id"], "pick");
+    expect(thing["dependencies"], <Object?>[
+      <String, Object?>{"thingId": "done", "groupId": "g1", "name": "Thing g1/done", "completionCriteria": "temporallyFinished", "completed": true},
+    ]);
+  });
+
+  test("list builds one lookup for a missing Thing and for one id in two groups, and reads each dependency in its own group", () async {
+    removeThings();
+    seedThing("g1", "x", finished: true);
+    seedThing("g2", "x");
+    seedThing("g1", "waitsForHome", waitsFor: ("g1", "x"));
+    seedThing("g1", "waitsForWork", waitsFor: ("g2", "x"));
+    seedThing("g1", "waitsForMissing", waitsFor: ("g1", "missing"));
+
+    final Map<String, Object?> out = await runJson(<String>["list", "--json"]);
+
+    expect(ThingLookup.buildCount, 1);
+    final Map<String, Map<String, Object?>> things = <String, Map<String, Object?>>{
+      for (final Map<String, Object?> thing in (out["things"]! as List<Object?>).cast<Map<String, Object?>>())
+        "${thing["groupId"]}/${thing["id"]}": thing,
+    };
+    expect(things.keys.toSet(), <String>{"g1/x", "g2/x", "g1/waitsForHome", "g1/waitsForWork", "g1/waitsForMissing"});
+    expect(
+      <String, Object?>{for (final MapEntry<String, Map<String, Object?>> entry in things.entries) entry.key: entry.value["blockReason"]},
+      // A finished Thing is blocked by its own completion, not by a dependency.
+      <String, Object?>{"g1/x": "completion", "g2/x": null, "g1/waitsForHome": null, "g1/waitsForWork": "dependency", "g1/waitsForMissing": null},
+    );
+    expect(things["g1/waitsForHome"]!["dependencies"], <Object?>[
+      <String, Object?>{"thingId": "x", "groupId": "g1", "name": "Thing g1/x", "completionCriteria": "temporallyFinished", "completed": true},
+    ]);
+    expect(things["g1/waitsForWork"]!["dependencies"], <Object?>[
+      <String, Object?>{"thingId": "x", "groupId": "g2", "name": "Thing g2/x", "completionCriteria": "temporallyFinished", "completed": false},
+    ]);
+    // The core counts a Thing that nobody can read as completed, so the dependant is ready.
+    expect(things["g1/waitsForMissing"]!["dependencies"], <Object?>[
+      <String, Object?>{"thingId": "missing", "groupId": "g1", "name": null, "completionCriteria": "temporallyFinished", "completed": true},
+    ]);
   });
 
   test("the Things of a library refuse a change, so its lookup cannot go stale", () {
