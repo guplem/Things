@@ -9,9 +9,10 @@ class ThingsLibrary {
     required this.user,
     required this.userExists,
     required List<GroupFS> groups,
-    required this.things,
+    required Set<ThingFS> things,
     this.updateTimes = const <String, String>{},
-  }) : groups = List<GroupFS>.unmodifiable(groups.toList()..sort((GroupFS a, GroupFS b) => _byName(a.name, a.id!, b.name, b.id!)));
+  }) : things = Set<ThingFS>.unmodifiable(things),
+       groups = List<GroupFS>.unmodifiable(groups.toList()..sort((GroupFS a, GroupFS b) => _byName(a.name, a.id!, b.name, b.id!)));
 
   final UserFS user;
 
@@ -21,8 +22,15 @@ class ThingsLibrary {
   /// The person's groups, sorted by name.
   final List<GroupFS> groups;
 
-  /// Every Thing of [groups], including deleted ones, as the app keeps them.
+  /// Every Thing of [groups], including deleted ones, as the app keeps them. It is a copy that refuses every change, so [lookup] never goes stale.
   final Set<ThingFS> things;
+
+  /// Finds a Thing of [things] by group and id.
+  ///
+  /// The library builds it once, at the first use, and every check of the command shares it. A lookup walks every Thing,
+  /// so one lookup per Thing shown makes the cost grow with the square of the library. [things] cannot change, so the
+  /// lookup never goes stale.
+  late final ThingLookup lookup = ThingLookup(things);
 
   /// The update time of the user document and of each loaded group and Thing, by document path (for example `groups/g1/things/t1`).
   /// A write that rewrites a list from a loaded copy sends it as a precondition, so a change in between is not lost.

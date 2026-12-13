@@ -43,7 +43,12 @@ class ThingState {
   final DateTime endAvailableTime;
 
   // The app's library and search screens pass no unmet Needs, so a Thing is ready exactly when it is not blocked.
-  late final ThingBlockReason? blockReason = thing.blockReason(date: now, endAvailableTime: endAvailableTime, allThings: library.things);
+  late final ThingBlockReason? blockReason = thing.blockReason(
+    date: now,
+    endAvailableTime: endAvailableTime,
+    allThings: library.things,
+    lookup: library.lookup,
+  );
 
   bool get ready => blockReason == null;
 
@@ -117,7 +122,7 @@ class ThingState {
   }
 
   Map<String, Object?> _dependencyJson(Dependency dependency) {
-    final ThingFS? required = library.things.where((ThingFS t) => t.id == dependency.thingId && t.groupId == dependency.groupId).firstOrNull;
+    final ThingFS? required = library.lookup.requiredBy(dependency);
     return <String, Object?>{
       "thingId": dependency.thingId,
       "groupId": dependency.groupId,
