@@ -325,7 +325,8 @@ void main() {
       );
     });
 
-    // No Thing reads the lookup on these paths, so only the check at the start of each call can refuse it.
+    // No Thing reads the lookup on these paths. With no dependency check, only the check at the start of getThingsToDo can
+    // refuse it; the pick and heldBackByUnmetNeeds rely on the checks of the calls that they make.
     test("each call refuses a stale lookup even when no Thing reads it", () {
       final Set<ThingFS> things = chain(20);
       expect(() => thingsToDo(things, onlyDoableNow: false, lookup: ThingLookup(chain(20))), throwsA(isA<AssertionError>()));

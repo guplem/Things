@@ -53,7 +53,6 @@ abstract final class Prioritization {
     required Map<String, Set<String>> validNeedIdsByGroup,
     bool preferShortDuration = false,
   }) {
-    assert(lookup == null || lookup.isBuiltFrom(allThings), "The lookup must be built from the set passed as allThings.");
     // One lookup for the whole call: each Thing with a dependency would build its own (issue #110).
     final ThingLookup thingLookup = lookup ?? ThingLookup(allThings);
 
@@ -313,7 +312,6 @@ abstract final class Prioritization {
     required Duration availableTime,
     Set<ThingFS> avoidSelecting = const {},
   }) {
-    assert(lookup == null || lookup.isBuiltFrom(allThings), "The lookup must be built from the set passed as allThings.");
     // Both lists read the same set, so one lookup serves both.
     final ThingLookup thingLookup = lookup ?? ThingLookup(allThings);
     Set<ThingFS> candidates(Map<String, Set<String>>? unmetNeeds) => getThingsToDo(
