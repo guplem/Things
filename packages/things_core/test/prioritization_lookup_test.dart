@@ -13,8 +13,9 @@ void main() {
   Dependency dependencyOn(String thingId, String groupId) =>
       Dependency(thingId: thingId, groupId: groupId, completionCriteria: FinishedStatus.fullyFinished);
 
-  ThingFS? best(Set<ThingFS> things, {Set<ThingFS> avoidSelecting = const <ThingFS>{}}) => Prioritization.getBest(
+  ThingFS? best(Set<ThingFS> things, {Set<ThingFS> avoidSelecting = const <ThingFS>{}, ThingLookup? lookup}) => Prioritization.getBest(
     allThings: things,
+    lookup: lookup,
     avoidSelecting: avoidSelecting,
     date: now,
     availableTime: hour,
@@ -210,6 +211,37 @@ void main() {
       });
     }
 
+    test("the pick and the Things that a Need holds back build no lookup when the caller passes one", () {
+      final Set<ThingFS> things = chain(200);
+      final ThingLookup lookup = ThingLookup(things);
+      ThingLookup.buildCount = 0;
+
+      expect(best(things, lookup: lookup)!.name, "t0");
+      expect(
+        Prioritization.pickActiveThing(
+          user: user,
+          allThings: things,
+          lookup: lookup,
+          groups: <GroupFS>[groupOfChain],
+          date: now,
+          availableTime: hour,
+        )!.name,
+        "t0",
+      );
+      expect(
+        Prioritization.heldBackByUnmetNeeds(
+          user: user,
+          allThings: things,
+          lookup: lookup,
+          groups: <GroupFS>[groupOfChain],
+          date: now,
+          availableTime: hour,
+        ),
+        isEmpty,
+      );
+      expect(ThingLookup.buildCount, 0);
+    });
+
     test("getThingsToDo builds no lookup when it does not check what can be done now", () {
       final Set<ThingFS> things = chain(20);
       ThingLookup.buildCount = 0;
@@ -219,11 +251,23 @@ void main() {
     });
 
     // A lookup of other Things would answer for them, and nothing in the result would show it.
-    test("getThingsToDo refuses a lookup that was built from another set of Things", () {
+    test("each call refuses a lookup that was built from another set of Things", () {
       final Set<ThingFS> things = chain(20);
       final ThingLookup stale = ThingLookup(chain(20));
 
       expect(() => thingsToDo(things, onlyDoableNow: true, lookup: stale), throwsA(isA<AssertionError>()));
+      expect(() => best(things, lookup: stale), throwsA(isA<AssertionError>()));
+      expect(
+        () => Prioritization.heldBackByUnmetNeeds(
+          user: user,
+          allThings: things,
+          lookup: stale,
+          groups: <GroupFS>[groupOfChain],
+          date: now,
+          availableTime: hour,
+        ),
+        throwsA(isA<AssertionError>()),
+      );
     });
   });
 }

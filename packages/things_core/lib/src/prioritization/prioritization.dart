@@ -32,13 +32,17 @@ abstract final class Prioritization {
   ///
   /// [unmetNeeds] is a Map of Group ID to set of unmet Need IDs for that Group.
   ///
+  /// [lookup] is optional and must be built from the same [allThings] (see [ThingFS.dependenciesThings]). Without it,
+  /// this call builds one.
+  ///
   /// **Performance optimizations:**
-  /// - Builds one [ThingLookup] for the whole call, so the cost grows in step with the library, not with its square
+  /// - Uses one [ThingLookup] for the whole call, so the cost grows in step with the library, not with its square
   /// - Pre-computes importance map outside filter loops to avoid O(n²) complexity
   /// - Caches urgency and duration values to avoid repeated method calls
   /// - Uses early returns when a single candidate remains after each filtering stage
   static ThingFS? getBest({
     required Set<ThingFS> allThings,
+    ThingLookup? lookup,
     Set<ThingFS> avoidSelecting = const {},
     required DateTime date,
     required Duration availableTime,
@@ -50,13 +54,14 @@ abstract final class Prioritization {
     bool preferShortDuration = false,
   }) {
     // For each Thing, calculate the importance of the Thing, considering the importance of the Things that are dependent on it
+    assert(lookup == null || lookup.isBuiltFrom(allThings), "The lookup must be built from the set passed as allThings.");
     // One lookup for the whole call: each Thing with a dependency would build its own (issue #110).
-    final ThingLookup lookup = ThingLookup(allThings);
+    final ThingLookup thingLookup = lookup ?? ThingLookup(allThings);
 
     Map<ThingFS, double> importanceMap = {};
     for (ThingFS thing in allThings) {
       importanceMap[thing] = thing.importanceComputed(avoidedGroups, avoidanceType: groupAvoidanceType);
-      Map<Dependency, ThingFS> dependencyMap = thing.dependenciesThings(allThings: allThings, lookup: lookup);
+      Map<Dependency, ThingFS> dependencyMap = thing.dependenciesThings(allThings: allThings, lookup: thingLookup);
       for (MapEntry<Dependency, ThingFS> entry in dependencyMap.entries) {
         ThingFS? requiredThing = entry.value;
         Dependency dependency = entry.key;
@@ -76,7 +81,7 @@ abstract final class Prioritization {
       date: date,
       includeOnlyThoseThatCanBeDoneAtGivenDate: true,
       allThings: allThings,
-      lookup: lookup,
+      lookup: thingLookup,
       unmetNeeds: unmetNeeds,
       minimumImportance: minimumImportance,
       avoidedGroups: avoidedGroups,
@@ -270,9 +275,12 @@ abstract final class Prioritization {
   /// that [user] marked as unmet. A Thing that needs an unmet Need is not ready, so it is never picked, exactly as the
   /// session schedule ([getSchedule]) leaves it out (issue #73). The app's `updateActiveThing` and the CLI's
   /// `things next` both call this, so they cannot drift apart.
+  ///
+  /// [lookup] is optional and must be built from the same [allThings] (see [ThingFS.dependenciesThings]).
   static ThingFS? pickActiveThing({
     required UserFS user,
     required Set<ThingFS> allThings,
+    ThingLookup? lookup,
     required Iterable<GroupFS> groups,
     required DateTime date,
     required Duration availableTime,
@@ -280,6 +288,7 @@ abstract final class Prioritization {
     bool preferShortDuration = false,
   }) => getBest(
     allThings: allThings,
+    lookup: lookup,
     avoidSelecting: avoidSelecting,
     date: date,
     availableTime: availableTime,
@@ -293,19 +302,23 @@ abstract final class Prioritization {
 
   /// The Things that [pickActiveThing] would consider if every Need of [user] were met: the ones that only an unmet
   /// Need holds back. Clients show it when nothing can be picked, so the person knows why.
+  ///
+  /// [lookup] is optional and must be built from the same [allThings] (see [ThingFS.dependenciesThings]).
   static Set<ThingFS> heldBackByUnmetNeeds({
     required UserFS user,
     required Set<ThingFS> allThings,
+    ThingLookup? lookup,
     required Iterable<GroupFS> groups,
     required DateTime date,
     required Duration availableTime,
     Set<ThingFS> avoidSelecting = const {},
   }) {
+    assert(lookup == null || lookup.isBuiltFrom(allThings), "The lookup must be built from the set passed as allThings.");
     // Both lists read the same set, so one lookup serves both.
-    final ThingLookup lookup = ThingLookup(allThings);
+    final ThingLookup thingLookup = lookup ?? ThingLookup(allThings);
     Set<ThingFS> candidates(Map<String, Set<String>>? unmetNeeds) => getThingsToDo(
       allThings: allThings,
-      lookup: lookup,
+      lookup: thingLookup,
       thingsToFilter: allThings.difference(avoidSelecting),
       date: date,
       endAvailableTime: date.add(availableTime),
