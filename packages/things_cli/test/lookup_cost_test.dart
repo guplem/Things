@@ -1,7 +1,8 @@
 import "dart:convert";
 
 import "package:test/test.dart";
-import "package:things_core/things_core.dart" show ThingLookup;
+import "package:things_cli/src/things/library.dart";
+import "package:things_core/things_core.dart";
 
 import "support/fake_firestore.dart";
 import "support/fakes.dart";
@@ -98,5 +99,19 @@ void main() {
     expect(out["thing"], isNull);
     expect(out["reason"], "nothingAvailable");
     expect(out["heldBackByUnmetNeeds"], 1);
+  });
+
+  test("the Things of a library refuse a change, so its lookup cannot go stale", () {
+    final ThingFS thing = ThingFS(id: "t1", groupId: "g1", name: "Thing");
+    final ThingsLibrary library = ThingsLibrary(
+      user: UserFS(id: "u1"),
+      userExists: true,
+      groups: <GroupFS>[],
+      things: <ThingFS>{thing},
+    );
+
+    expect(() => library.things.add(ThingFS(id: "t2", groupId: "g1", name: "Other")), throwsUnsupportedError);
+    expect(() => library.things.remove(thing), throwsUnsupportedError);
+    expect(library.lookup.isBuiltFrom(library.things), isTrue);
   });
 }
