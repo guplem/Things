@@ -121,6 +121,11 @@ void main() {
       expect(best(library), low);
     });
 
+    test("getBest picks the same Thing with a lookup that the caller passes", () {
+      expect(best(library, lookup: ThingLookup(library)), best(library));
+      expect(best(library, lookup: ThingLookup(library)), low);
+    });
+
     test("getBest then picks the Thing that the next most important blocked Thing waits for", () {
       expect(best(library, avoidSelecting: <ThingFS>{low}), sameIdOtherGroup);
       expect(best(library, avoidSelecting: <ThingFS>{low, sameIdOtherGroup}), free);
@@ -242,6 +247,56 @@ void main() {
       expect(ThingLookup.buildCount, 0);
     });
 
+    test("heldBackByUnmetNeeds returns the same Things with and without a lookup that the caller passes", () {
+      final GroupFS groupWithNeed = GroupFS(
+        id: "g",
+        name: "Group",
+        needs: <NeedDefinition>{NeedDefinition(id: "n1", name: "Car")},
+      );
+      final UserFS userWithoutCar = UserFS(
+        id: "u1",
+        unmetNeeds: <String, Set<String>>{
+          "g": <String>{"n1"},
+        },
+      );
+      final ThingFS done = ThingFS(id: "done", groupId: "g", name: "Done", completionDates: <DateTime>[now.subtract(const Duration(days: 1))]);
+      final ThingFS open = ThingFS(id: "open", groupId: "g", name: "Open");
+      final ThingFS needsCar = ThingFS(id: "needsCar", groupId: "g", name: "Needs the car", needs: <String>{"n1"});
+      final ThingFS needsCarAfterDone = ThingFS(
+        id: "needsCarAfterDone",
+        groupId: "g",
+        name: "Needs the car, waits for Done",
+        needs: <String>{"n1"},
+        dependencies: <Dependency>{dependencyOn("done", "g")},
+      );
+      // Its open dependency blocks it with or without the car, so the Need does not hold it back.
+      final ThingFS needsCarAfterOpen = ThingFS(
+        id: "needsCarAfterOpen",
+        groupId: "g",
+        name: "Needs the car, waits for Open",
+        needs: <String>{"n1"},
+        dependencies: <Dependency>{dependencyOn("open", "g")},
+      );
+      final Set<ThingFS> things = <ThingFS>{done, open, needsCar, needsCarAfterDone, needsCarAfterOpen};
+      Set<ThingFS> heldBack({ThingLookup? lookup}) => Prioritization.heldBackByUnmetNeeds(
+        user: userWithoutCar,
+        allThings: things,
+        lookup: lookup,
+        groups: <GroupFS>[groupWithNeed],
+        date: now,
+        availableTime: hour,
+      );
+
+      ThingLookup.buildCount = 0;
+      expect(heldBack(), <ThingFS>{needsCar, needsCarAfterDone});
+      expect(ThingLookup.buildCount, 1);
+
+      final ThingLookup lookup = ThingLookup(things);
+      ThingLookup.buildCount = 0;
+      expect(heldBack(lookup: lookup), <ThingFS>{needsCar, needsCarAfterDone});
+      expect(ThingLookup.buildCount, 0);
+    });
+
     test("getThingsToDo builds no lookup when it does not check what can be done now", () {
       final Set<ThingFS> things = chain(20);
       ThingLookup.buildCount = 0;
@@ -261,6 +316,29 @@ void main() {
         () => Prioritization.heldBackByUnmetNeeds(
           user: user,
           allThings: things,
+          lookup: stale,
+          groups: <GroupFS>[groupOfChain],
+          date: now,
+          availableTime: hour,
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+
+    // No Thing reads the lookup on these paths, so only the check at the start of each call can refuse it.
+    test("each call refuses a stale lookup even when no Thing reads it", () {
+      final Set<ThingFS> things = chain(20);
+      expect(() => thingsToDo(things, onlyDoableNow: false, lookup: ThingLookup(chain(20))), throwsA(isA<AssertionError>()));
+
+      Set<ThingFS> withoutDependencies() => <ThingFS>{for (int i = 0; i < 20; i++) ThingFS(id: "t$i", groupId: "g", name: "t$i")};
+      final Set<ThingFS> freeThings = withoutDependencies();
+      final ThingLookup stale = ThingLookup(withoutDependencies());
+
+      expect(() => best(freeThings, lookup: stale), throwsA(isA<AssertionError>()));
+      expect(
+        () => Prioritization.heldBackByUnmetNeeds(
+          user: user,
+          allThings: freeThings,
           lookup: stale,
           groups: <GroupFS>[groupOfChain],
           date: now,
