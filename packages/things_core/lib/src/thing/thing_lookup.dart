@@ -7,7 +7,7 @@ import "package:things_core/src/thing/thing_fs.dart";
 /// A Thing id is unique only inside its group, so a lookup by id alone can return a Thing of another group.
 ///
 /// The constructor walks every Thing. A caller that checks many Things builds one lookup and passes it to each check,
-/// or the cost grows with the square of the library (issue #40).
+/// or the cost grows with the square of the library (issues #40 and #110).
 class ThingLookup {
   /// How many lookups the program has built. A test reads it to pin that one call builds one lookup for the whole library.
   @visibleForTesting

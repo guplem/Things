@@ -3,6 +3,9 @@ import "package:things_core/things_core.dart";
 
 /// The pick of the next Thing and the list of the Things to do read the dependencies of every Thing (issue #110).
 /// These tests pin the results on a library that has each kind of dependency.
+///
+/// A lookup walks the whole library, so one call must build one lookup, not one per Thing. The result of a call cannot
+/// show how many lookups it built, so the cost tests read [ThingLookup.buildCount].
 void main() {
   final DateTime now = DateTime(2000, 10, 10, 10);
   const Duration hour = Duration(hours: 1);
@@ -21,8 +24,9 @@ void main() {
     validNeedIdsByGroup: const <String, Set<String>>{},
   );
 
-  Set<ThingFS> thingsToDo(Set<ThingFS> things, {required bool onlyDoableNow}) => Prioritization.getThingsToDo(
+  Set<ThingFS> thingsToDo(Set<ThingFS> things, {required bool onlyDoableNow, ThingLookup? lookup}) => Prioritization.getThingsToDo(
     allThings: things,
+    lookup: lookup,
     thingsToFilter: things.toSet(),
     date: now,
     endAvailableTime: now.add(hour),
@@ -98,6 +102,16 @@ void main() {
       });
     });
 
+    test("getThingsToDo returns the same Things with a lookup that the caller passes", () {
+      expect(names(thingsToDo(library, onlyDoableNow: true, lookup: ThingLookup(library))), <String>{
+        "Free",
+        "Low",
+        "Waits for Finished",
+        "Waits for a missing Thing",
+        "Other Finished",
+      });
+    });
+
     test("getThingsToDo returns every Thing that needs work when it does not check what can be done now", () {
       expect(names(thingsToDo(library, onlyDoableNow: false)), names(library.difference(<ThingFS>{finished})));
     });
@@ -130,6 +144,86 @@ void main() {
         "Waits for Finished",
         "Waits for a missing Thing",
       ]);
+    });
+  });
+
+  group("one call builds one lookup", () {
+    final GroupFS groupOfChain = GroupFS(id: "g", name: "Group");
+    final UserFS user = UserFS(id: "u1");
+
+    // Every Thing but the first has a dependency, so every Thing but the first asks for a lookup.
+    Set<ThingFS> chain(int size) => <ThingFS>{
+      ThingFS(id: "t0", groupId: "g", name: "t0"),
+      for (int i = 1; i < size; i++) ThingFS(id: "t$i", groupId: "g", name: "t$i", dependencies: <Dependency>{dependencyOn("t${i - 1}", "g")}),
+    };
+
+    for (final int size in <int>[20, 200]) {
+      test("getBest builds one lookup for $size Things", () {
+        final Set<ThingFS> things = chain(size);
+        ThingLookup.buildCount = 0;
+
+        expect(best(things)!.name, "t0");
+        expect(ThingLookup.buildCount, 1);
+      });
+
+      test("pickActiveThing builds one lookup for $size Things", () {
+        final Set<ThingFS> things = chain(size);
+        ThingLookup.buildCount = 0;
+
+        final ThingFS? picked = Prioritization.pickActiveThing(
+          user: user,
+          allThings: things,
+          groups: <GroupFS>[groupOfChain],
+          date: now,
+          availableTime: hour,
+        );
+        expect(picked!.name, "t0");
+        expect(ThingLookup.buildCount, 1);
+      });
+
+      test("getThingsToDo builds one lookup for $size Things", () {
+        final Set<ThingFS> things = chain(size);
+        ThingLookup.buildCount = 0;
+
+        expect(names(thingsToDo(things, onlyDoableNow: true)), <String>{"t0"});
+        expect(ThingLookup.buildCount, 1);
+      });
+
+      test("getThingsToDo builds no lookup for $size Things when the caller passes one", () {
+        final Set<ThingFS> things = chain(size);
+        final ThingLookup lookup = ThingLookup(things);
+        ThingLookup.buildCount = 0;
+
+        expect(names(thingsToDo(things, onlyDoableNow: true, lookup: lookup)), <String>{"t0"});
+        expect(ThingLookup.buildCount, 0);
+      });
+
+      test("heldBackByUnmetNeeds builds one lookup for $size Things", () {
+        final Set<ThingFS> things = chain(size);
+        ThingLookup.buildCount = 0;
+
+        expect(
+          Prioritization.heldBackByUnmetNeeds(user: user, allThings: things, groups: <GroupFS>[groupOfChain], date: now, availableTime: hour),
+          isEmpty,
+        );
+        expect(ThingLookup.buildCount, 1);
+      });
+    }
+
+    test("getThingsToDo builds no lookup when it does not check what can be done now", () {
+      final Set<ThingFS> things = chain(20);
+      ThingLookup.buildCount = 0;
+
+      expect(thingsToDo(things, onlyDoableNow: false), things);
+      expect(ThingLookup.buildCount, 0);
+    });
+
+    // A lookup of other Things would answer for them, and nothing in the result would show it.
+    test("getThingsToDo refuses a lookup that was built from another set of Things", () {
+      final Set<ThingFS> things = chain(20);
+      final ThingLookup stale = ThingLookup(chain(20));
+
+      expect(() => thingsToDo(things, onlyDoableNow: true, lookup: stale), throwsA(isA<AssertionError>()));
     });
   });
 }
