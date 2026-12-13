@@ -166,13 +166,15 @@ abstract final class ThingMutations {
     return ThingDeletionStage.none;
   }
 
-  /// The dependants of the Thing [thingId] in [allThings], each without its dependencies on that Thing.
+  /// The dependants of the Thing at [reference] in [allThings], each without its dependencies on that Thing.
   /// Write them (full documents) when the Thing is permanently deleted.
-  static Set<ThingFS> dependantsWithoutDependencyOn({required String thingId, required Set<ThingFS> allThings}) {
-    final Set<ThingFS> dependants = allThings.where((ThingFS thing) => thing.dependencies.any((Dependency dep) => dep.thingId == thingId)).toSet();
+  ///
+  /// [reference] names the group too: a dependency on a Thing of another group with the same id stays.
+  static Set<ThingFS> dependantsWithoutDependencyOn({required ThingRef reference, required Set<ThingFS> allThings}) {
+    bool pointsToIt(Dependency dependency) => dependency.thingId == reference.thingId && dependency.groupId == reference.groupId;
     return {
-      for (final ThingFS dependant in dependants)
-        dependant.copyWith(dependencies: {...dependant.dependencies}..removeWhere((Dependency dep) => dep.thingId == thingId)),
+      for (final ThingFS dependant in allThings)
+        if (dependant.dependencies.any(pointsToIt)) dependant.copyWith(dependencies: {...dependant.dependencies}..removeWhere(pointsToIt)),
     };
   }
 

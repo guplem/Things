@@ -9,6 +9,7 @@ environment:
 dependencies:
   collection: ^1.18.0 # To have firstWhereOrNull without the app's Flutter-bound extensions
   dart_mappable: ^4.6.1 # To serialize the models to and from the stored (Firestore) JSON form
+  meta: ^1.15.0 # To mark the members that only tests may read (@visibleForTesting)
   uuid: ^4.4.2 # To generate ids for new schedules and needs
 
 dev_dependencies:

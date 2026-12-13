@@ -309,7 +309,7 @@ void main() {
 
   group("the loaded data in the zone of the run", () {
     // The date fields of a model, from its mapper: a single date, or a list, a set or a map of dates. A date inside a
-    // nested model (none today) would not show here; such a model needs its own entry in thingInZone or userInZone.
+    // nested model (none today) would not show here; such a model needs its own entry in ThingFS.withDates or userInZone.
     Set<String> dateKeys<T extends Object>(ClassMapperBase<T> mapper) => <String>{
       for (final Field<T, dynamic> field in mapper.fields.values)
         if (field is Field<T, DateTime?> ||
@@ -319,8 +319,8 @@ void main() {
           field.key,
     };
 
-    test("the conversion lists every date field of a Thing and of a user", () {
-      expect(dateKeys(ThingFSMapper.ensureInitialized()), thingDateKeys.toSet());
+    // The core lists the date fields of a Thing (`ThingFS.withDates`) and tests that list itself.
+    test("the conversion lists every date field of a user", () {
       expect(dateKeys(UserFSMapper.ensureInitialized()), userDateKeys.toSet());
     });
 

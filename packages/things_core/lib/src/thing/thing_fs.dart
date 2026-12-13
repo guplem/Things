@@ -9,6 +9,7 @@ import "package:things_core/src/frequency/time_period.dart";
 import "package:things_core/src/schedule/weekly_schedule.dart";
 import "package:things_core/src/thing/thing_block_reason.dart";
 import "package:things_core/src/thing/thing_invalid_reason.dart";
+import "package:things_core/src/thing/thing_lookup.dart";
 import "package:things_core/src/thing/thing_reference.dart";
 import "package:things_core/src/user/group_avoidance_type.dart";
 import "package:things_core/src/util/core_log.dart";
@@ -113,23 +114,44 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   ThingRef asRef() => ThingRef(thingId: id!, groupId: groupId);
 
-  /// The Things that this Thing depends on, obtained using the [dependencies] IDs.
+  /// This Thing with every date changed by [convert]. A client uses it to move the dates into its zone.
+  ///
+  /// A stored date decodes as a UTC date, and the core reads the day, the hour and the weekday of each date as they are.
+  /// So a client moves every date into the zone of its "now" before it calls the core: the app passes `toLocal`.
+  /// A test checks that this method converts every date field.
+  ThingFS withDates(DateTime Function(DateTime date) convert) {
+    DateTime? converted(DateTime? date) => date == null ? null : convert(date);
+    return copyWith(
+      completionDates: completionDates.map(convert).toList(),
+      deletionDate: converted(deletionDate),
+      startDate: converted(startDate),
+      finishDate: converted(finishDate),
+      lastRejection: converted(lastRejection),
+      lastUpdateOfDependants: converted(lastUpdateOfDependants),
+      updateDate: converted(updateDate),
+    );
+  }
+
+  /// The Things that this Thing depends on. Each one is found by the group and the id of its [Dependency], never by the id alone.
   ///
   /// **Performance optimization:**
   /// Uses a Map lookup for O(1) access per dependency instead of O(n) iteration.
-  /// Previous implementation used `allThings.any()` + `allThings.firstWhere()` which was O(n×m)
-  /// where n = number of things and m = number of dependencies.
-  /// Current implementation is O(n + m) - single pass to build lookup map, then O(1) per dependency.
-  Map<Dependency, ThingFS> dependenciesThings({required Set<ThingFS> allThings}) {
-    // Create a lookup map for O(1) access instead of O(n) iteration per dependency
-    final Map<String, ThingFS> thingLookup = {
-      for (final thing in allThings)
-        if (thing.id != null) thing.id!: thing,
-    };
+  /// A Thing with no dependencies returns at once and builds no lookup.
+  /// A lookup walks every Thing, so a caller that checks many Things builds one [ThingLookup] from [allThings]
+  /// and passes it as [lookup]. Without it, this call builds its own.
+  ///
+  /// **[lookup] replaces [allThings]:** when the caller passes one, this method reads only the lookup. So the caller must
+  /// build it from the same set object that it passes as [allThings], and build a new one after that set changes. A
+  /// debug build asserts the first part ([ThingLookup.isBuiltFrom]); nothing can check the second.
+  Map<Dependency, ThingFS> dependenciesThings({required Set<ThingFS> allThings, ThingLookup? lookup}) {
+    assert(lookup == null || lookup.isBuiltFrom(allThings), "The lookup must be built from the set passed as allThings.");
+    if (dependencies.isEmpty) return {};
+
+    final ThingLookup thingLookup = lookup ?? ThingLookup(allThings);
 
     final Map<Dependency, ThingFS> found = {};
     for (final Dependency dependency in dependencies) {
-      final ThingFS? thing = thingLookup[dependency.thingId];
+      final ThingFS? thing = thingLookup.requiredBy(dependency);
       if (thing != null) {
         found[dependency] = thing;
       }
@@ -137,13 +159,13 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
     CoreLog.warningIf(
       found.length != dependencies.length,
-      "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.\nMissing dependencies (${dependencies.length - found.length}): ${dependencies.where((dependency) => !found.containsKey(dependency)).map((dependency) => dependency.thingId).toList()}",
+      "Some dependencies were not found in the ThingRepository. Maybe the user has lost access or have been deleted.\nMissing dependencies (${dependencies.length - found.length}): ${dependencies.where((dependency) => !found.containsKey(dependency)).map((dependency) => "${dependency.groupId}/${dependency.thingId}").toList()}",
       assertInDevelopment: false,
     );
     return found;
   }
 
-  /// The Things that depend on this Thing, obtained using the [dependencies] IDs.
+  /// The Things that depend on this Thing: each one has a dependency with the group and the id of this Thing.
   ///
   /// ⚠️ **Warning:** This method is resource intensive and should be used with caution.
   /// It iterates through all things and their dependencies.
@@ -162,7 +184,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     final Map<Dependency, ThingFS> found = {};
     for (final ThingFS thing in allThings) {
       for (final Dependency dependency in thing.dependencies) {
-        if (dependency.thingId == thisId) {
+        if (dependency.thingId == thisId && dependency.groupId == groupId) {
           // Create a new Dependency with dependantThingId set to ensure uniqueness in the Map
           final Dependency uniqueDependency = dependency.copyWith(dependantThingId: thing.id);
           found[uniqueDependency] = thing;
@@ -174,23 +196,22 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
 
   /// Checks if there are circular dependencies with this Thing's dependencies.
   /// Perform DFS from each dependency to see if it eventually returns to this ThingFS.
+  /// The search follows the group and the id of each dependency: a Thing of another group with the same id is another Thing.
   /// This method is resource intensive and should be used with caution.
   bool hasCircularDependencies({required Set<ThingFS> allThings}) {
-    // Cache all Things by their IDs for quick lookup
-    final thingCache = {for (final thing in allThings) thing.id: thing};
+    // Cache all Things by their group and ID for quick lookup
+    final ThingLookup thingLookup = ThingLookup(allThings);
 
     // Definition of the method "Depth First Search" to detect cycles
-    bool depthFirstSearch(ThingFS currentThing, String targetId, Set<String> visitedIds) {
+    bool depthFirstSearch(ThingFS currentThing, String targetId, Set<(String, String)> visited) {
       // If we return to the target node, a cycle is detected
-      if (currentThing.id == targetId) return true;
+      if (currentThing.id == targetId && currentThing.groupId == groupId) return true;
       // If the node is null or already visited, no cycle is detected
-      if (currentThing.id == null || visitedIds.contains(currentThing.id)) return false;
-      // Mark the node as visited
-      visitedIds.add(currentThing.id!);
+      if (currentThing.id == null || !visited.add((currentThing.groupId, currentThing.id!))) return false;
       // Recursively visit all dependencies
-      for (var dependency in currentThing.dependencies) {
-        final dependentThing = thingCache[dependency.thingId];
-        if (dependentThing != null && depthFirstSearch(dependentThing, targetId, visitedIds)) {
+      for (final Dependency dependency in currentThing.dependencies) {
+        final ThingFS? dependentThing = thingLookup.requiredBy(dependency);
+        if (dependentThing != null && depthFirstSearch(dependentThing, targetId, visited)) {
           return true;
         }
       }
@@ -198,9 +219,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     }
 
     // Check for cycles starting from each dependency
-    for (var dependency in dependencies) {
-      final dependentThing = thingCache[dependency.thingId];
-      if (dependentThing != null && depthFirstSearch(dependentThing, id!, <String>{})) {
+    for (final Dependency dependency in dependencies) {
+      final ThingFS? dependentThing = thingLookup.requiredBy(dependency);
+      if (dependentThing != null && depthFirstSearch(dependentThing, id!, <(String, String)>{})) {
         return true;
       }
     }
@@ -266,8 +287,9 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     return enough;
   }
 
-  bool hasUnfinishedDependency({required DateTime date, required Set<ThingFS> allThings}) {
-    Map<Dependency, ThingFS> dep = {...dependenciesThings(allThings: allThings)};
+  /// [lookup] is optional and must be built from the same [allThings] (see [dependenciesThings]).
+  bool hasUnfinishedDependency({required DateTime date, required Set<ThingFS> allThings, ThingLookup? lookup}) {
+    Map<Dependency, ThingFS> dep = {...dependenciesThings(allThings: allThings, lookup: lookup)};
     dep.removeWhere((dependency, thing) {
       return dependency.isCompleted(date: date, requiredThing: thing);
     });
@@ -322,6 +344,11 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     // rebuild the DateTime from calendar fields instead, in the zone of the
     // completion: day overflow carries into later months and the offset is
     // resolved again, keeping the original time of day in every timezone.
+    // The calendar day that is [days] days after the completion. A UTC date has no clock change, so the day is exact.
+    // `add(Duration(days: n))` on the completion drifts by one hour over a clock change: 00:30 becomes 23:30 of the day
+    // before, which can be in another month.
+    DateTime calendarDayAfter(int days) => DateTime.utc(lastCompletion.year, lastCompletion.month, lastCompletion.day + days);
+
     int days = 0;
     if (waitUnit == TimePeriod.day) {
       days += wait;
@@ -329,11 +356,11 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
       days += 7 * wait;
     } else if (waitUnit == TimePeriod.month) {
       for (int i = 0; i < wait; i++) {
-        days += lastCompletion.add(Duration(days: days)).daysInMonth;
+        days += calendarDayAfter(days).daysInMonth;
       }
     } else if (waitUnit == TimePeriod.year) {
       for (int i = 0; i < wait; i++) {
-        days += lastCompletion.add(Duration(days: days)).daysInYear;
+        days += calendarDayAfter(days).daysInYear;
       }
     }
 
@@ -505,7 +532,10 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// Reason why it is waiting for something (can NOT be done right now), or null if it is not blocked.
   /// The checks run in a fixed order and the first match wins; the app shows the reason to the user.
   /// See [blocked] for more information
-  ThingBlockReason? blockReason({required DateTime date, required DateTime endAvailableTime, required Set<ThingFS> allThings}) {
+  ///
+  /// [lookup] is optional. A caller that checks many Things passes one [ThingLookup], which must be built from the same
+  /// [allThings] (see [dependenciesThings]).
+  ThingBlockReason? blockReason({required DateTime date, required DateTime endAvailableTime, required Set<ThingFS> allThings, ThingLookup? lookup}) {
     if ((startDate != null && startDate!.isAfter(date))) return ThingBlockReason.startDate;
     if ((deletionDate != null && deletionDate!.isBefore(date))) return ThingBlockReason.deletion;
     if ((weeklySchedule != null && !weeklySchedule!.isDateIncluded(date))) return ThingBlockReason.schedule;
@@ -513,7 +543,7 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
     if ((nextExecutionDate(date: date)?.isAfter(date) ?? false)) return ThingBlockReason.nextExecution;
     if (fullyFinished(date: date)) return ThingBlockReason.completion;
     if (hasBeenRejectedRecently(date: date)) return ThingBlockReason.recentRejection;
-    if (hasUnfinishedDependency(date: date, allThings: allThings)) return ThingBlockReason.dependency;
+    if (hasUnfinishedDependency(date: date, allThings: allThings, lookup: lookup)) return ThingBlockReason.dependency;
     return null;
   }
 
@@ -521,8 +551,10 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// This state is for Things that may be waiting for a start date to pass, or they may be waiting for a requirement (dependency Thing) to be completed before they can begin.
   /// This stat may be used by fully completed Thing
   /// See [blockReason] for more information
-  bool blocked({required DateTime date, required DateTime endAvailableTime, required Set<ThingFS> allThings}) {
-    return blockReason(date: date, endAvailableTime: endAvailableTime, allThings: allThings) != null;
+  ///
+  /// [lookup] is optional and must be built from the same [allThings] (see [dependenciesThings]).
+  bool blocked({required DateTime date, required DateTime endAvailableTime, required Set<ThingFS> allThings, ThingLookup? lookup}) {
+    return blockReason(date: date, endAvailableTime: endAvailableTime, allThings: allThings, lookup: lookup) != null;
   }
 
   /// Impossible to do because there is an unmet need.
@@ -559,14 +591,17 @@ class ThingFS extends FirestoreDocument with ThingFSMappable {
   /// Ready to be started (can be done right now)
   /// This state is for Things that are ready to be done
   /// This stat may be used by Things that are not fully completed
+  ///
+  /// [lookup] is optional and must be built from the same [allThings] (see [dependenciesThings]).
   bool readyToDo({
     Map<String, Set<String>>? unmetNeeds,
     Set<String>? validNeedIds,
     required DateTime endAvailableTime,
     required DateTime date,
     required Set<ThingFS> allThings,
+    ThingLookup? lookup,
   }) {
-    return !blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings) &&
+    return !blocked(date: date, endAvailableTime: endAvailableTime, allThings: allThings, lookup: lookup) &&
         !impossibleToDo(unmetNeeds: unmetNeeds, validNeedIds: validNeedIds);
   }
 

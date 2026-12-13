@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:things/global/widgets/heatmap/heatmap_days.dart";
 
 // Modified version from flutter_heatmap_calendar package
 
@@ -142,31 +143,14 @@ class _HeatMapState extends State<HeatMap> {
 
   List<_WeekData> _computeWeeks() {
     final List<_WeekData> weeks = [];
-    final int dateDiff = _effectiveEndDate.difference(_effectiveStartDate).inDays;
-
-    // Start from the beginning of the week containing startDate
-    int dayOffset = -(_effectiveStartDate.weekday % 7);
-
-    while (dayOffset <= dateDiff) {
-      final DateTime weekStart = _effectiveStartDate.add(Duration(days: dayOffset));
-      final List<_DayData> days = [];
-
-      for (int d = 0; d < 7; d++) {
-        final DateTime dayDate = weekStart.add(Duration(days: d));
-
-        if (dayDate.isBefore(_effectiveStartDate) || dayDate.isAfter(_effectiveEndDate)) {
-          days.add(_DayData(date: dayDate, value: null, isVisible: false));
-        } else {
-          final DateTime dateKey = DateTime(dayDate.year, dayDate.month, dayDate.day);
-          final int? value = _normalizedDatasets[dateKey];
-          days.add(_DayData(date: dayDate, value: value, isVisible: true));
-        }
-      }
-
-      weeks.add(_WeekData(startDate: weekStart, days: days, month: weekStart.month));
-      dayOffset += 7;
+    for (final List<HeatMapDay> week in heatMapWeeks(start: _effectiveStartDate, end: _effectiveEndDate)) {
+      final List<_DayData> days = [
+        // Each day is at local midnight, like the keys of the normalized datasets.
+        for (final HeatMapDay day in week)
+          _DayData(date: day.date, value: day.isVisible ? _normalizedDatasets[day.date] : null, isVisible: day.isVisible),
+      ];
+      weeks.add(_WeekData(startDate: week.first.date, days: days, month: week.first.date.month));
     }
-
     return weeks;
   }
 

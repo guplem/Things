@@ -5,7 +5,7 @@ import "package:things/module/group/data/group_fs.dart";
 import "package:things/module/need/data/need_definition.dart";
 import "package:things/module/thing/data/thing_fs.dart";
 import "package:things/module/user/data/user_fs.dart";
-import "package:things_core/things_core.dart" show GroupDeletion, GroupDeletionUserChanges, GroupMembership, GroupMutations, thingFromStored;
+import "package:things_core/things_core.dart" show GroupDeletion, GroupDeletionUserChanges, GroupMembership, GroupMutations;
 import "package:things/module/thing/data/thing_repository.dart";
 import "package:things/flutter_essentials/library.dart";
 import "package:things/data/i_streamed_repository.dart";
@@ -170,7 +170,7 @@ class GroupRepository extends iStreamedRepository<GroupFS> {
       }
       if (!fresh.exists) return;
       final Map<String, dynamic>? fields = GroupDeletion.dependantFields(
-        dependant: thingFromStored(fresh.data()!, id: fresh.id, groupId: cached.groupId),
+        dependant: thingFromFirestore(fresh.data()!, id: fresh.id, groupId: cached.groupId),
         groupId: groupId,
         now: now,
       );
