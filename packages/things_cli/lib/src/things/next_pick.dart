@@ -22,6 +22,7 @@ class NextPick {
     final ThingFS? best = Prioritization.pickActiveThing(
       user: library.user,
       allThings: library.things,
+      lookup: library.lookup,
       groups: library.groups,
       date: now,
       availableTime: availableTime,
@@ -37,6 +38,7 @@ class NextPick {
       heldBackByUnmetNeeds: Prioritization.heldBackByUnmetNeeds(
         user: library.user,
         allThings: library.things,
+        lookup: library.lookup,
         groups: library.groups,
         date: now,
         availableTime: availableTime,

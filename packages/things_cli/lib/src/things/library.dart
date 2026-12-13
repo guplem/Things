@@ -24,6 +24,13 @@ class ThingsLibrary {
   /// Every Thing of [groups], including deleted ones, as the app keeps them.
   final Set<ThingFS> things;
 
+  /// Finds a Thing of [things] by group and id.
+  ///
+  /// It is built once, at the first use, and every check of the command shares it: a lookup walks every Thing, so one
+  /// lookup per Thing shown makes the cost grow with the square of the library. No command changes [things] after the
+  /// load, so it never goes stale.
+  late final ThingLookup lookup = ThingLookup(things);
+
   /// The update time of the user document and of each loaded group and Thing, by document path (for example `groups/g1/things/t1`).
   /// A write that rewrites a list from a loaded copy sends it as a precondition, so a change in between is not lost.
   final Map<String, String> updateTimes;
